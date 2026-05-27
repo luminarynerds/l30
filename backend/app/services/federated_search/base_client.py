@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Base client abstract class for federated search protocols.
-
-Provides common interface and patterns for different search protocols (Z39.50, SRU, etc.)
-with standardized error handling, retry logic, timeout management, and result normalization.
-"""
 
 import asyncio
 import logging

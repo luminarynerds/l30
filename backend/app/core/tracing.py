@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""OpenTelemetry distributed tracing setup.
-
-Configures end-to-end request tracing across:
-- FastAPI (incoming HTTP requests)
-- SQLAlchemy (database queries)
-- Redis (cache operations)
-- httpx (outbound HTTP calls)
-
-Usage:
-    Call ``setup_tracing(app)`` once during application startup.
-    Call ``shutdown_tracing()`` during application shutdown.
-
-Environment variables (see core/config.py for full list):
-    OTEL_ENABLED=true               Enable tracing
-    OTEL_SERVICE_NAME=l30-library   Service name in traces
-    OTEL_EXPORTER_OTLP_ENDPOINT     Collector endpoint (default: localhost:4317)
-    OTEL_TRACES_SAMPLE_RATE          Sampling rate 0.0-1.0 (default: 1.0)
-    OTEL_LOG_SPANS=true              Also log spans to console (dev mode)
-"""
 
 import logging
 from typing import Optional

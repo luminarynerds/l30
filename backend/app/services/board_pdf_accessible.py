@@ -1,10 +1,3 @@
-"""PDF/UA accessibility layer for board document generation.
-
-Provides AccessibleDocTemplate (drop-in SimpleDocTemplate replacement) and
-post-processing to add PDF/UA metadata, structure tags, and language info.
-
-Uses pypdf for post-processing since pikepdf is not available.
-"""
 
 from io import BytesIO
 

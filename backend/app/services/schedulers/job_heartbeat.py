@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job Heartbeat Monitor (Dead Man's Switch).
-
-Checks that critical scheduled jobs have actually run within their expected
-intervals. If a job is missing its schedule, an alert is fired.
-
-This addresses Monitoring Checklist Item #8: if the scheduler dies or a job
-gets deregistered, all scheduled operations silently cease with no alert.
-"""
 
 from datetime import datetime, timedelta, timezone
 

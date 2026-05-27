@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reversal Strategy Base Classes and Shared Types
-
-Provides the base protocol for all reversal strategies, shared data classes,
-and constants used across the reversal subsystem.
-"""
 
 import logging
 from dataclasses import dataclass, field

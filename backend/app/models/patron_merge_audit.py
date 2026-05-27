@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Merge Audit Model for tracking patron account merges.
-
-This model provides a complete audit trail when patron accounts are merged,
-including what data was transferred and a snapshot of the deleted patron's
-data for potential recovery.
-"""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Text
 from sqlalchemy.dialects.postgresql import JSON

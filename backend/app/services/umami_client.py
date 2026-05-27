@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Umami analytics HTTP client.
-
-Provides a single token-cached client for talking to the Umami v3 API.
-Settings come from app.core.config (umami_url / umami_username /
-umami_password / umami_website_id). The token is cached for 1 hour to
-avoid hammering /api/auth/login on every request.
-
-Callers that need to expose Umami data over an HTTP route should still
-guard against missing configuration explicitly. Background jobs (e.g.
-annual report generation) should catch UmamiUnavailable and degrade
-gracefully rather than failing the parent operation.
-"""
 
 import logging
 from datetime import datetime, timezone

@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Query Builder
-
-Extracts the common patron filtering, sorting, and search query logic from
-staff/main.py into reusable helper functions.
-
-Handles:
-- Text search (name, email, library card)
-- Active status filter
-- Membership date range filter
-- Fines balance range filter
-- Checkout count threshold filter
-- Overdue items filter
-- Multi-field sorting with direction
-"""
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional

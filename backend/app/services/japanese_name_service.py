@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service for managing Japanese names in the catalog system.
-
-Integrates Japanese name handling with the BIBFRAME contributor system,
-enabling:
-- Flexible name order (family-given vs given-family)
-- Romanization and kanji/hiragana support
-- Searching across name variations
-- Authority record linking to VIAF/LCNAF/NDLSH
-- Pseudonym management
-"""
 
 import logging
 from typing import List, Optional, Dict, Any, Tuple

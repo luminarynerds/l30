@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Navigation service for role-based filtering.
-
-Provides role-aware navigation configuration and access control.
-"""
 
 from enum import Enum
 from typing import Optional

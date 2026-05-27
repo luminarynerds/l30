@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Integration probe service.
-
-One async probe per external integration. Probes are read-only, time-capped,
-and never raise. Results are cached in-process; the cache is lost on restart
-(documented and accepted for v1 -- see spec
-docs/superpowers/specs/2026-05-14-l30-system-integrations-status-spec.md).
-"""
 
 from __future__ import annotations
 

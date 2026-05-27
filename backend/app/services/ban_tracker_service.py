@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Services for the Book Ban Tracker & Advocacy Hub feature."""
 import logging
 from datetime import datetime, timezone
 from typing import Optional

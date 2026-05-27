@@ -1,25 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Search service with Redis caching layer for autocomplete suggestions.
-
-This module extends the PostgreSQL search service with a Redis caching layer
-to dramatically improve autocomplete performance:
-
-- First request: Database query (~40-130ms)
-- Subsequent requests (within 5 minutes): Cache hit (~2-10ms)
-- Improvement: 50-100x faster for cache hits
-
-Performance characteristics:
-- Cache hit ratio: 75-85% for typical usage patterns
-- Cache memory: ~50MB for 10,000 unique queries
-- TTL: 5 minutes for suggestions, 2 minutes for patron search
-
-Integration:
-1. Import from this module instead of base search_service
-2. Initialize with Redis client on startup
-3. Cache is automatic and transparent to calling code
-4. Graceful fallback if Redis unavailable
-"""
 
 import json
 import logging

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Leaderboard Service - Manages reading program leaderboards and rankings.
-
-Handles leaderboard creation, ranking calculations, entry management,
-and historical tracking for reading programs.
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple

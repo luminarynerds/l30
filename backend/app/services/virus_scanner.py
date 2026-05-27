@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Virus/Malware Scanning Service for File Uploads
-
-Provides multi-layered security scanning for uploaded files:
-1. ClamAV integration (primary) - Real antivirus scanning via clamd daemon
-2. Magic bytes validation - Ensures file content matches claimed type
-3. Hash-based checking - Blocks known malware signatures
-
-Configuration:
-- VIRUS_SCAN_ENABLED: Enable/disable scanning (default: True in production)
-- CLAMAV_SOCKET: Path to ClamAV socket (default: /var/run/clamav/clamd.sock)
-- CLAMAV_HOST: ClamAV TCP host (alternative to socket)
-- CLAMAV_PORT: ClamAV TCP port (default: 3310)
-"""
 
 import hashlib
 import logging

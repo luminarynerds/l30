@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cron entrypoint for the nightly stub-lesson sweep (Wave 1 / W1-B).
-
-Wired into ``app.core.scheduler.init_scheduler()`` to run daily at
-02:00 UTC. The actual sweep policy + email-cap discipline lives in
-``app.services.lesson_sweep_service`` -- this module is the
-session-owning wrapper APScheduler calls.
-
-Manual invocation::
-
-    python -m app.tasks.lesson_sweep
-"""
 from __future__ import annotations
 
 import asyncio

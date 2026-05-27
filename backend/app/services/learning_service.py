@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Learning Service for enrollment and progress tracking.
-
-Provides functionality for:
-- User course enrollment
-- Progress tracking
-- Course completion
-- Progress percentage calculation
-"""
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any
 

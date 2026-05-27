@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Outcomes and Impact Reporting Models.
-
-This module provides:
-- Learner outcome tracking (GED, employment, advancement)
-- Program-wide impact metrics and reporting
-- Cohort analysis and success tracking
-- Milestone achievement and celebration records
-"""
 
 from enum import Enum
 from datetime import datetime, date

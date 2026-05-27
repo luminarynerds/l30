@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for hub favorites, hub stats, and hub visits."""
 
 from __future__ import annotations
 

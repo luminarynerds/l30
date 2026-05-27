@@ -1,39 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Common/Standard Response Schemas for L30 API v1
-
-This module provides standardized response wrappers and error schemas used across
-all API endpoints. By centralizing these definitions, we ensure consistency in:
-
-1. Pagination responses
-2. Error responses
-3. Success responses
-4. Bulk operation responses
-
-All endpoints should use these schemas for consistent API behavior.
-
-Example Usage:
-    from schemas.common import PaginatedResponse, ErrorResponse
-
-    # List endpoint
-    @router.get("/items")
-    async def list_items(...):
-        items = [...]
-        return PaginatedResponse(
-            data=items,
-            total=100,
-            page=1,
-            per_page=20
-        )
-
-    # Error response (automatic via HTTPException)
-    if not found:
-        raise HTTPException(
-            status_code=404,
-            detail="Item not found"
-        )
-"""
 
 from datetime import datetime, timezone
 from typing import Any, Generic, List, Optional, TypeVar, Union

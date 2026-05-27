@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Vetting pipeline orchestrator.
-
-Runs the full automated review pipeline for an indie ebook submission:
-1. Extract full text + compute SimHash
-2. Dedup gate (compare SimHash)
-3. Parallel fan-out: plagiarism, cover art, content review, accessibility
-4. AI failure rate monitoring (spec 4.5, 8.6)
-5. Traffic light aggregation
-6. Return PipelineResult for storage
-
-Spec Sections 4.1-4.6, 8.6.
-"""
 from __future__ import annotations
 
 import asyncio

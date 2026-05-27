@@ -1,42 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Standardized Error Response Helpers
-
-Centralizes error response formatting to ensure consistent structure across
-all API endpoints. Provides helper functions for common error scenarios.
-
-Standard error response structure:
-{
-    "detail": "Error message",
-    "code": "ERROR_CODE" (optional),
-    "status_code": 400
-}
-
-Usage:
-    from core.error_responses import (
-        validation_error,
-        auth_error,
-        not_found_error,
-        conflict_error,
-        server_error,
-    )
-
-    # Simple error
-    raise validation_error("Invalid email format")
-
-    # Error with field name
-    raise validation_error("Email", "Invalid format")
-
-    # Error with custom code
-    raise validation_error("Email", "Invalid format", code="INVALID_EMAIL")
-
-    # Auth errors
-    raise auth_error("Invalid credentials")
-
-    # Not found
-    raise not_found_error("User", "user_id=123")
-"""
 
 from typing import Optional, Dict, Any
 from fastapi import HTTPException, status

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Series Management Service
-
-Comprehensive service for managing book series features:
-- Reading order tracking
-- Patron reading history
-- Series completion tracking
-- Series recommendations and suggestions
-- Series notifications and alerts
-- Series popularity metrics
-"""
 
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Tuple

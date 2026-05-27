@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification Preferences Service
-
-Manages patron notification preferences including per-type channel controls,
-digest configuration, and quiet hours.
-"""
 
 from typing import List
 

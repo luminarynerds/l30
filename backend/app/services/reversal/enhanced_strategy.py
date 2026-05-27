@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Enhanced Reversal Strategy
-
-Handles enhanced reversal operations:
-- Hold placement undo (within 30 minutes)
-- Renewal undo (within 1 day)
-- Fine payment undo (within 7 days)
-- Patron suspension reversal
-- Soft delete recovery
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

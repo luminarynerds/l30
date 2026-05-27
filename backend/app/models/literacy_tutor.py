@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Tutor Models for Registration, Qualifications, and Training.
-
-This module provides:
-- Tutor profile and specialization tracking
-- Qualification and certification management
-- Tutor training and professional development
-- Language and expertise specializations
-"""
 
 from enum import Enum
 from datetime import datetime, date

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Public Records Request Models for handling FOIA and state open records requests.
-
-This module provides tracking for Freedom of Information Act (FOIA) requests,
-state public records requests, and media inquiries regarding library operations.
-
-Key differences from Law Enforcement requests:
-- Requesters are typically citizens, journalists, or organizations (not agencies)
-- Response deadlines are jurisdiction-specific and legally mandated
-- Redaction workflows are common for exempt information
-- Fee assessment and collection may be required
-- Public disclosure logs may be required for transparency
-"""
 
 from datetime import date, datetime, timedelta
 from enum import Enum

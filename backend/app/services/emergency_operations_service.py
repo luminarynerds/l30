@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Emergency Operations Service
-
-Comprehensive service for managing library operations during and after crisis situations.
-Handles offline mode, data synchronization, emergency communications, and recovery procedures.
-"""
 from datetime import datetime, timedelta
 from typing import List, Optional, Dict, Any, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession

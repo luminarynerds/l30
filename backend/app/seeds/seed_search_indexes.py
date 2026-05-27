@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed script for catalog full-text search infrastructure.
-
-Creates the search_tsv tsvector column, trigger, and GIN indexes
-that the PostgresSearchService requires. Also fixes PG enum case
-(uppercase -> lowercase) for all public enum types. Idempotent.
-"""
 
 import logging
 

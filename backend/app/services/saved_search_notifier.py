@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nightly new-arrival notifier for patron saved searches.
-
-For every saved search with ``notify_on_new = True`` this service:
-
-1. Re-runs the saved search restricted to catalog items the patron has
-   never been notified about (``catalog_items.id > last_notified_item_id``).
-2. Skips if there are no new matches OR the search was already notified
-   in the last 24h (throttle).
-3. Skips silently when the org-wide ``saved_searches_enabled`` feature
-   flag is off (defense-in-depth -- the patron-facing UI is already
-   hidden when the flag is off, but a stale row could still exist).
-4. Delivers via the same channels used by ``reference_chat`` staff
-   replies (PR #544): a ``PatronNotification`` row for in-app, plus an
-   email via the shared :func:`app.core.email.send_email` helper. Both
-   channels are idempotent on ``source_event_id``.
-5. Advances ``last_notified_item_id`` to the max id of the delivered
-   batch and stamps ``last_run_at``.
-
-Delivery failures on one row never block the rest: each saved search
-is processed in its own try/except so a single bad address can't take
-out the nightly run.
-"""
 from __future__ import annotations
 
 import logging

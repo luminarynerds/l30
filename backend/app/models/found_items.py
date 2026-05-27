@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Found Items Management Models
-
-Comprehensive models for managing items found by library staff including:
-- Found item logging with photos, descriptions, and location details
-- Storage location tracking with secure storage for valuable items
-- Automatic matching of found items to patron lost reports
-- Claim verification process with identity confirmation
-- Retention period tracking with donation/disposal workflow
-"""
 
 import enum
 from datetime import datetime

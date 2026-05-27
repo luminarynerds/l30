@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-TOTP (Time-based One-Time Password) utilities for two-factor authentication.
-
-Uses pyotp for TOTP generation/verification and provides:
-- Secret generation and encryption
-- QR code URI generation
-- Code verification with time window tolerance
-- Recovery code generation and verification
-- Device hash computation for known-device tracking
-- User-Agent parsing for friendly device names
-"""
 
 import hashlib
 import ipaddress

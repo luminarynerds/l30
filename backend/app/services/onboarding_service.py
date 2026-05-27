@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Onboarding Service - Business Logic
-
-Provides services for:
-- Onboarding initialization and management
-- Pre-arrival checklist tracking
-- Orientation scheduling
-- Training module assignments
-- Policy acknowledgments
-- System access provisioning
-- Check-in meeting scheduling
-- Feedback collection
-- Probation period tracking
-"""
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 from sqlalchemy import and_, func, select

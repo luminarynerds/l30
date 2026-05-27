@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive event seed data for Bébé Memorial Library.
-
-Covers:
-- Event timing: past, today, this week, this month, future
-- Event types: in-person, virtual, hybrid, multi-day, recurring, one-time
-- Event categories: children's, teen, adult, all-ages, author visits, book clubs, STEM, crafts, movies, community
-- Event statuses: published, draft, cancelled, full, waitlist
-- Event data: registrations, reviews, attendance info
-"""
 
 import asyncio
 import logging

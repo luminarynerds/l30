@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Meeting Prep Service
-
-Aggregates all data needed for a board meeting prep packet:
-agenda, motions, action items, financial snapshot, compliance status,
-and previous meeting minutes.
-
-Also handles AI brief generation via Ollama.
-"""
 
 import json
 import logging

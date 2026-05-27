@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Storage Service - Abstraction layer for file storage.
-
-Supports both local filesystem and S3-compatible object storage.
-Enables horizontal scaling by centralizing file storage.
-"""
 import hashlib
 import logging
 import os

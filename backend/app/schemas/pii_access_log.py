@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for the granular PII access log flow.
-
-These cover the per-record write path (staff frontend posts one event per
-PII surface viewed). The middleware/batched flow keeps using
-:func:`app.core.pii_audit.log_pii_access` directly and does not need
-schemas.
-"""
 
 from __future__ import annotations
 

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PTO (Paid Time Off) Management Models
-
-This module handles PTO requests, approvals, accruals, and balance tracking.
-Emphasizes positive messaging: time off is essential, not weakness.
-"""
 
 from datetime import date
 from enum import Enum

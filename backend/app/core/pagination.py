@@ -1,38 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pagination Utilities
-
-Centralized pagination handling for API endpoints.
-Provides reusable PaginationParams class and helper functions for consistent
-pagination across all list endpoints.
-
-Usage:
-    from fastapi import APIRouter, Depends
-    from core.pagination import PaginationParams
-
-    @router.get("/items")
-    async def list_items(
-        pagination: PaginationParams = Depends(),
-        db: AsyncSession = Depends(get_db),
-    ):
-        # Calculate offset and limit
-        offset = pagination.offset
-        limit = pagination.limit
-
-        # Query with pagination
-        query = select(Item).offset(offset).limit(limit)
-        result = await db.execute(query)
-        items = result.scalars().all()
-
-        return {
-            "items": items,
-            "page": pagination.page,
-            "page_size": pagination.page_size,
-            "offset": offset,
-            "limit": limit,
-        }
-"""
 
 from typing import Tuple
 from pydantic import BaseModel, Field, field_validator

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Notification Service.
-
-Handles notifications for library patron circulation:
-checkout receipts, due date reminders, overdue notices, hold ready/expiring.
-"""
 
 import logging
 from typing import Optional

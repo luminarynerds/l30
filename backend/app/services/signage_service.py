@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Signage Control System Service Layer
-
-Provides comprehensive management of digital signage displays, content,
-scheduling, approval workflows, and analytics.
-"""
 
 from datetime import datetime, timedelta, time
 from typing import Optional, List, Dict, Any

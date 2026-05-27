@@ -1,36 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reading Programs API Schemas
-
-This module provides Pydantic models for reading program-related entities including
-prizes, certificates, leaderboards, and associated response schemas.
-
-It includes:
-1. Prize Schemas - For managing reading incentives and rewards
-2. Certificate Schemas - For program completion certificates
-3. Leaderboard Schemas - For tracking and displaying user rankings
-4. Pagination and Error Schemas - Common response wrappers
-5. Utility Enums - For status and type classifications
-
-All schemas use `from_attributes = True` for SQLAlchemy ORM compatibility.
-
-Example Usage:
-    from schemas.reading_programs import PrizeResponse, CertificateTemplateResponse
-    from schemas.reading_programs import LeaderboardEntryResponse
-
-    # Create a prize
-    prize_data = PrizeCreate(
-        name="Gold Medal",
-        description="Awarded for 50 books read",
-        prize_type="badge",
-        threshold_type="books",
-        threshold_value=50,
-        program_id=1,
-        available_from=date.today(),
-        available_until=date(2026, 12, 31)
-    )
-"""
 
 from datetime import date, datetime
 from enum import Enum

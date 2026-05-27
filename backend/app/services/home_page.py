@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Resolve the L30 home page from DB rows.
-
-Everything that renders on `/` comes from rows — no fallback content, no
-hard-coded shelves. If the DB is empty, the endpoint returns an empty payload
-and the frontend renders an admin-editable empty state.
-
-Caching: composite payload cached under Redis key `home:page` with a 60s TTL.
-Any admin write to home tables must call :func:`bust_home_page_cache`.
-"""
 
 from __future__ import annotations
 

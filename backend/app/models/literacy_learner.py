@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Learner Models for Intake, Assessment, and Profile Management.
-
-This module provides:
-- Learner profile and enrollment tracking
-- Assessment records and proficiency levels
-- Confidential learner information storage
-- Learner goals and milestone tracking
-- Progress aggregation and analytics
-"""
 
 from enum import Enum
 from datetime import datetime, date

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job queue service for managing makerspace print/fabrication jobs.
-
-Handles job submission, review, queue management, and lifecycle tracking.
-"""
 
 import logging
 import secrets

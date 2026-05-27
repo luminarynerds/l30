@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Activity Report Builder.
-
-Consolidates patron engagement metrics previously scattered across
-board_report_service, branch_reporting_service, and annual_report_service.
-"""
 
 import asyncio
 import logging

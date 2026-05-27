@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Release Tracker models.
-Tracks upcoming book releases and patron author follows.
-"""
 
 import enum
 import uuid

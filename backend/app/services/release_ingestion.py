@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Release Ingestion Service.
-Handles fetching, deduplication, and storage of book releases.
-"""
 
 import logging
 from datetime import date, datetime, timedelta, timezone

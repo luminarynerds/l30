@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Learning Team Service
-
-Aggregates training progress for a manager's direct reports.
-
-The "manager" link is reused from `StaffOnboarding.manager_id` so we don't need
-a new column on `users` (avoids a 220-model migration on prod). A user's
-"reports" are the users whose `StaffOnboarding.manager_id == manager_id`.
-
-This is a read-only service — no `flush()`/`commit()` needed.
-"""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

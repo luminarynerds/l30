@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library of Congress BIBFRAME Import Service
-
-This service enables importing bibliographic data from the Library of Congress
-BIBFRAME resources at id.loc.gov. It supports:
-
-- Searching LC BIBFRAME data by title, author, subject, ISBN, LCCN
-- Fetching individual Work and Instance records
-- Converting LC BIBFRAME JSON-LD to local BIBFRAME entities
-- Linking to LC authority files (LCNAF, LCSH)
-
-API Documentation:
-- LC Linked Data Service: https://id.loc.gov/techcenter/
-- BIBFRAME at LC: https://www.loc.gov/bibframe/
-
-Note: This service uses the public LC API which has rate limits.
-Production use should implement caching and rate limiting.
-"""
 
 import asyncio
 import json

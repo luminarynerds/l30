@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Reading Insights Service
-
-Aggregates patron checkout and reading data into insight summaries,
-genre breakdowns, velocity charts, heatmaps, and year-in-review data.
-"""
 
 from datetime import date, timedelta
 from collections import Counter, defaultdict

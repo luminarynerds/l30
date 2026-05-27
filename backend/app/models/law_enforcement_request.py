@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Law Enforcement Request Models for handling government data requests.
-
-This module provides secure, auditable tracking of law enforcement requests
-for patron data, including subpoenas, warrants, and national security letters.
-
-Access is restricted to DIRECTOR and LEGAL roles only.
-Audit logs are immutable and cannot be modified after creation.
-"""
 
 from enum import Enum
 from typing import Optional

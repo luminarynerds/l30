@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for advanced catalog search operations.
-
-Provides flexible search functionality with support for:
-- Multi-field search (title, author, subject, ISBN, publisher)
-- Boolean operators (AND, OR)
-- Exclusion filters (NOT)
-- Type, status, year range, and location filters
-- SQL injection protection
-- Case-insensitive matching
-"""
 
 import logging
 from typing import Optional

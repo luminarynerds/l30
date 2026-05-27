@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Program and Program Registration Models for Library Programs and Tracking.
-
-This module provides:
-- Program definition and scheduling
-- Program registration and attendance tracking
-- Program demographics and participant data
-- Compliance reporting for state annual reports
-- Program audience segmentation (children, teen, adult, senior)
-"""
 
 import enum
 from datetime import date, datetime, time

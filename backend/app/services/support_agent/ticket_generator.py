@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Ticket draft generation.
-
-When the support agent decides to escalate, this module takes the
-conversation, the library context, and any docs the agent cited, and
-asks Claude to produce a structured ticket draft. The staff member
-reviews and edits before the draft is committed to the tickets table.
-"""
 
 from __future__ import annotations
 

@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Volunteer Management Service - Business Logic
-
-Provides services for:
-- Volunteer application and onboarding
-- Background check tracking
-- Training completion records
-- Shift scheduling and sign-up
-- Hour logging and verification
-- Recognition milestones
-- Skill matching to opportunities
-- Availability preferences
-- Communication tools
-- Reference letter generation
-- Volunteer appreciation tracking
-"""
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional, Tuple
 from sqlalchemy import and_, func, or_, select

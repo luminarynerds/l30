@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Migration project service — orchestrates multi-phase library migrations.
-
-Enforces sequential phase gating: each phase must complete before the next
-can begin. Wraps ImportService for actual record creation.
-"""
 
 import logging
 from datetime import datetime, timezone

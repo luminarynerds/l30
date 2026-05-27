@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Staff Panic Alert System.
-
-Discreet panic alert system for staff safety.
-"""
 
 from datetime import datetime
 from typing import Any, Literal, Optional

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""On-the-fly translation service using local Ollama LLM with Redis caching."""
 
 import hashlib
 import json

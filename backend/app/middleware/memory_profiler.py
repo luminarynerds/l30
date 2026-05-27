@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Middleware for profiling memory allocations per request.
-
-Uses tracemalloc to capture memory deltas and peak increases per endpoint.
-"""
 
 import logging
 import random

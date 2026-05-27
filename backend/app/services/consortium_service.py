@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Consortium management service for library consortiums.
-
-Handles:
-- Consortium and member management
-- Reciprocal borrowing settings and validation
-- Single sign-on / cross-authentication
-- Shared catalog access
-- Patron linking across consortium members
-- White-labeling configuration
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

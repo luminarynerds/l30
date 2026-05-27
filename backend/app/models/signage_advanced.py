@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Advanced Signage Features Models
-
-Extends base signage system with:
-- Weather-based content triggers
-- Occupancy detection
-- Content optimization recommendations
-"""
 
 from enum import Enum
 from datetime import datetime

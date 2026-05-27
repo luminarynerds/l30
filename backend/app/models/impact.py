@@ -1,25 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Impact measurement layer — Phase 1 governance models.
-
-Two tables:
-  * ``outcome_indicators`` — catalog of community-level outcomes the
-    library is willing to claim contribution to. Approval-gated.
-  * ``theory_of_change_claims`` — links a program or strategic initiative
-    to an outcome indicator with stated mechanism, evidence ladder, and
-    an enforced annual review.
-
-Phase 1 ships governance scaffolding only: no community_baseline
-ingestion, no peer-set differentials, no equity snapshots, no public
-dashboard. See ``docs/superpowers/specs/2026-05-19-l30-impact-measurement-layer.md``
-for the full six-layer roadmap.
-
-Enum values live as ``String`` columns rather than PG ENUM types to
-minimise alembic enum-evolution pain (L30 convention for vocabularies
-likely to grow). The Pydantic boundary in ``schemas/impact.py`` and the
-CHECK constraints below pin the allowed set.
-"""
 from sqlalchemy import (
     Boolean,
     CheckConstraint,

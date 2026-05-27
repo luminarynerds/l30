@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Author identity verification evidence model."""
 import enum
 from datetime import datetime, timezone
 

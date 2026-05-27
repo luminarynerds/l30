@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Collection Management Alerts Model
-
-Tracks alerts for staff regarding collection health and inventory management:
-- Last available copy checkout alerts
-- High-demand item hold warnings
-- Non-circulating items (12+ months)
-- Long hold queues
-- Low inventory alerts by branch
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Index, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean

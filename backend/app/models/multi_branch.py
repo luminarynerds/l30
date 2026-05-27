@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Multi-branch and consortium architecture models for library systems.
-
-This module provides:
-- Branch hierarchy: System > Region > Branch
-- Branch-specific settings (hours, contact, policies)
-- Consortium features (shared catalog, reciprocal borrowing)
-- Transit system for moving items between branches
-- Floating collection support
-- Cost sharing and billing between consortium members
-- White-labeling for consortium members
-"""
 
 import enum
 from datetime import date, datetime, time

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board of Trustees PDF Generation Service
-
-Generates PDF documents for board governance including:
-- Meeting Agendas
-- Meeting Minutes
-- Public Meeting Notices
-- Board Packets
-- Vote Records
-"""
 
 from datetime import datetime, timezone
 from io import BytesIO

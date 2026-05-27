@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SMS Service using Twilio
-
-Provides SMS sending functionality with:
-- Phone number validation and formatting (E.164)
-- Character counting and multi-part message handling
-- Do Not Disturb hours checking
-- Delivery status tracking via webhooks
-- Retry logic with exponential backoff
-- Cost tracking per message
-- Opt-out handling (STOP/START)
-"""
 import hashlib
 import re
 import secrets

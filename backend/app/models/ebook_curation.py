@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Ebook Curation — Staff-managed featured ebooks and collections.
-
-Local to L30 (not MetisLib). Stores references to MetisLib ebook IDs.
-Ebook metadata is hydrated from MetisLib at display time via Redis-cached client.
-"""
 from sqlalchemy import (
     Column, Integer, String, Text, DateTime, ForeignKey, UniqueConstraint, Enum as SAEnum
 )

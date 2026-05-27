@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Scheduling System
-
-Consolidates all background job scheduling across the application into a single,
-extensible system. Reduces code duplication and provides a consistent interface
-for registering, executing, and managing scheduled jobs.
-
-Design:
-- SchedulingService: Central service managing all scheduled jobs
-- ScheduleType enum: Categorizes all job types (FINE_CALCULATION, TECH_BOOKING, etc.)
-- JobRegistry: Registry of all available job types and their metadata
-- Strategy pattern: Domain-specific logic in strategy classes
-"""
 
 from __future__ import annotations
 

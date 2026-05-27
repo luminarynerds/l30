@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive SQL Query Debugging Tool
-
-Captures SQLAlchemy queries before execution, prints compiled SQL with parameters,
-and provides tools to systematically test queries with filters removed.
-"""
 
 import logging
 from typing import Any, Optional

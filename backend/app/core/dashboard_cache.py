@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Dashboard-specific caching helpers built on top of app.core.cache."""
 
 import logging
 from typing import Any, Callable, List, Optional

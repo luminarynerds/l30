@@ -1,29 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pure rule evaluator for survey branching.
-
-Rule schema (stored on SurveyQuestion.branching_rules as a JSON list):
-
-    [
-      {
-        "if":   {"op": "gte", "value": 7},
-        "then": {"action": "set_track", "track": "demystify"}
-      },
-      {
-        "if":   {"op": "lt", "value": 4},
-        "then": {"action": "trigger_outcome", "outcome_type": "peer_tip_shown",
-                 "target": "review-bias-tips"}
-      }
-    ]
-
-Operators (op): eq, neq, gt, gte, lt, lte, in, not_in, contains, missing.
-Actions: set_track, jump_to_question, serve_remedial_lesson, trigger_outcome,
-         award_badge.
-
-Rules are evaluated in order; multiple matches are allowed (e.g. set track
-AND queue a peer tip). Evaluation is purely a function of (answer, rules);
-no DB access.
-"""
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 

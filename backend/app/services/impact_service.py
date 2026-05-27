@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for the impact measurement layer (Phase 1).
-
-Encapsulates CRUD plus the governance state transitions (approve,
-review, promote, retire) for ``OutcomeIndicator`` and
-``TheoryOfChangeClaim``. Each state-changing call writes an audit row
-through the existing ``AuditLog`` infrastructure.
-
-Phase 1 scope: no ingestion, no peer sets, no equity bindings.
-"""
 from __future__ import annotations
 
 import logging

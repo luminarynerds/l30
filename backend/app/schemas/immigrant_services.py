@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Immigrant Services API.
-
-Provides validation schemas for:
-- Citizenship resources
-- ESL classes and enrollments
-- Conversation circles
-- Cultural programs
-- Translation services
-- Community liaison contacts
-- Multilingual resources
-- Welcome packets
-- Partner organizations
-- Impact stories
-"""
 
 from typing import List, Optional
 from datetime import date, datetime

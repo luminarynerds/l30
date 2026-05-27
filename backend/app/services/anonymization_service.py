@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Anonymization Service - strips PII from text before it enters the knowledge base.
-
-Two-layer approach:
-  1. Regex patterns catch structured PII (emails, phones, card numbers, SSNs, DOBs)
-  2. Ollama NER catches unstructured PII (names, addresses) that regex misses
-
-Falls back to regex-only if Ollama is unavailable.
-"""
 
 import json
 import logging

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Preference Learning Service
-
-Learns staff scheduling preferences from historical data:
-- Shift swap patterns (what they trade away vs seek)
-- Call-out patterns (when they tend to call out)
-- Actual shift completion patterns
-- Stated preferences vs actual behavior
-
-Produces confidence-weighted preference profiles that the constraint
-solver uses to improve schedule satisfaction.
-"""
 
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple

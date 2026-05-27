@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Boundary Management Models
-
-Comprehensive patron boundary management system to protect library staff from
-scope creep and patron manipulation with proper escalation procedures and appeal processes.
-"""
 from enum import Enum
 from typing import Optional
 

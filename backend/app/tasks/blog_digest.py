@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Blog email digest task.
-
-Runs periodically and sends a digest of recent published blog posts to each
-confirmed subscriber whose ``last_sent_at`` is older than their frequency
-window.
-
-Wiring: NOT yet wired into ``app/core/scheduler.py``. To wire, add the
-following to ``init_scheduler()``:
-
-    from ..tasks.blog_digest import send_blog_digests_job
-    scheduler.add_job(
-        send_blog_digests_job,
-        CronTrigger(minute=0),  # hourly
-        id="send_blog_digests",
-        name="Send Blog Digest Emails",
-        replace_existing=True,
-    )
-
-Left unwired in this PR so the model + API can land + be observed before
-any actual outbound mail goes out.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

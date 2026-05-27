@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Identifier Normalization Utilities
-
-This module provides comprehensive normalization and validation for bibliographic
-identifiers including ISBN, LCCN, ISSN, and OCLC numbers.
-
-Features:
-- ISBN-10 to ISBN-13 conversion with checksum validation
-- LCCN normalization (whitespace removal)
-- ISSN formatting with hyphenation
-- Checksum validation for ISBNs
-- Consistent identifier formatting across services
-"""
 
 import re
 from typing import Optional, Tuple

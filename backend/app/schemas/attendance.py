@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Attendance Tracking API.
-
-Covers: session management, check-ins (QR, card scan, walk-in, head count),
-survey delivery, trends/analytics, and ROI calculation.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Outreach Program Service.
-
-Handles business logic for outreach tracking including:
-- Statistics aggregation and integration with ProgramStatistics
-- Overdue bulk checkout notifications
-- Visit reminder emails
-- Deposit expiry warnings
-- Monthly statistics generation
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

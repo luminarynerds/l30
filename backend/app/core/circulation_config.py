@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Configuration
-
-Centralized configuration for circulation-related constants and settings.
-These constants are used by both patron and staff circulation operations.
-"""
 from decimal import Decimal
 from datetime import datetime, timezone
 

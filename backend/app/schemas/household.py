@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Household and Family Account Schemas
-
-Pydantic models for household linking, link requests, and household overviews.
-"""
 
 from datetime import datetime
 from typing import Optional, List

@@ -1,32 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service Error Handler Decorator
-
-Provides a reusable decorator for consistent error handling across API endpoints.
-Captures and converts service exceptions to appropriate HTTP responses.
-
-Usage:
-    from fastapi import APIRouter
-    from core.service_error_handler import handle_service_errors
-    from core.exceptions import APIError
-
-    @router.get("/items/{item_id}")
-    @handle_service_errors()
-    async def get_item(item_id: int):
-        # Service call that may raise APIError
-        return await service.get_item(item_id)
-
-    @router.post("/items")
-    @handle_service_errors("Failed to create item")
-    async def create_item(data: ItemCreate):
-        return await service.create_item(data)
-
-    @router.put("/items/{item_id}")
-    @handle_service_errors(status_code=422)
-    async def update_item(item_id: int, data: ItemUpdate):
-        return await service.update_item(item_id, data)
-"""
 
 import logging
 import functools

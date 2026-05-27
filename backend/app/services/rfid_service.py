@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RFID Reader Service.
-
-Handles RFID reader communication, tag programming, batch operations,
-security gate integration, and inventory scanning.
-
-Supports:
-- SIP2 (Standard Interchange Protocol 2)
-- NCIP (NISO Circulation Interchange Protocol)
-- REST API (modern readers)
-- TCP Socket (raw communication)
-"""
 
 import asyncio
 import logging

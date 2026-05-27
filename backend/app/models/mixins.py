@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reusable model mixins to eliminate column definition duplication."""
 from datetime import datetime, timezone
 from typing import Optional
 from sqlalchemy import Column, DateTime, Integer, ForeignKey, Boolean, String, event, func

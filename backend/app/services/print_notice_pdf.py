@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Notice PDF Generation Service
-
-Generates PDF notices for mailing using ReportLab, with library branding
-and USPS-compliant address formatting.
-"""
 
 import os
 from datetime import datetime, timezone

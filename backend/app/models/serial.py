@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Serials management models for periodical subscriptions, issues, and claiming."""
 
 from enum import Enum
 from decimal import Decimal

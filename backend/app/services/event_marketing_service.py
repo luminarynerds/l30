@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Event Marketing Automation Service
-
-Orchestrates the creation and distribution of event marketing across channels:
-- Website posting
-- Social media (Facebook, Instagram, Nextdoor)
-- Community calendar submissions
-- Print flyer generation with QR codes
-- Email notifications to interested patrons
-- Shareable graphics generation
-- Registration source tracking
-- Post-event archiving and feedback collection
-"""
 import logging
 import secrets
 from datetime import datetime, timedelta, timezone

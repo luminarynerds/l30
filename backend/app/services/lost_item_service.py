@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Lost Item Detection Service
-
-Provides functionality to automatically detect and process items that have been
-overdue for an extended period (default 30+ days) and mark them as lost.
-
-When an item is marked lost:
-- The checkout status is updated to "lost"
-- The catalog item status is updated to "lost"
-- A "lost item" fine is created for the patron (replacement cost)
-- Optionally, the patron is notified via email
-"""
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal

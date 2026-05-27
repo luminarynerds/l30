@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Notification Models
-
-Manages patron notification preferences, templates, queue, and history.
-Supports email notifications for circulation events.
-"""
 from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime, Index, Integer, String, Text, JSON

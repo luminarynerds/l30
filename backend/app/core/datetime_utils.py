@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Timezone-aware datetime helpers used across backend services.
-
-This module intentionally normalizes all date math to UTC so API responses,
-database comparisons, and cache timestamps use one consistent timeline.
-
-Side effects:
-    * ``ensure_utc`` logs a warning when a naive datetime is received because
-      callers should ideally pass timezone-aware values.
-    * ``iso_to_datetime`` logs an error and returns ``None`` for invalid input
-      instead of raising. This keeps parser failures non-fatal in API flows.
-"""
 
 import logging
 from datetime import UTC, datetime, timedelta

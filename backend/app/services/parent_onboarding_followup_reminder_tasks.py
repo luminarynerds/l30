@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled reminder pass for parent-onboarding session follow-ups.
-
-Two passes:
-  - due-tomorrow:  due_date == today + 1, tag "parent-onboarding-followup-reminder"
-  - overdue:       due_date == today,     tag "parent-onboarding-followup-overdue"
-
-Each pass groups follow-ups by assignee and sends ONE email per assignee
-listing their items, rather than N emails per assignee. This keeps the
-daily Resend volume low and respects the L30 daily-cap safeguard (see
-feedback_l30_email_safeguard_cap_masks_failure).
-
-Resend rejects sends with duplicate tag names within a batch
-(feedback_resend_tag_name_uniqueness). The two passes use DISTINCT tag
-names so they cannot collide; each send within a pass uses ONE tag.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
-"""
 import logging
 from collections import defaultdict
 from datetime import date, timedelta

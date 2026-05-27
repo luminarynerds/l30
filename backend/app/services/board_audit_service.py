@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board Audit Logging Service
-
-Provides utilities for logging all board governance activities to the audit trail.
-This service should be called whenever significant board-related operations occur.
-"""
 
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional

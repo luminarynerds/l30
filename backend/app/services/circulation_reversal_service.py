@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Reversal Service
-
-Thin facade that delegates to the unified reversal service.
-Maintains backward compatibility for all existing imports.
-
-Original functionality:
-- Undo accidental checkout within 5 minutes
-- Reverse mistaken return
-- Revert item status changes
-- Audit trail of all reversals
-"""
 
 from typing import Any, Dict, List, Optional
 

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification Retry Job.
-
-Processes the failed_notification_records table, retrying email and SMS
-deliveries that previously failed. Uses exponential backoff.
-
-Addresses Monitoring Checklist Item #1 (email DLQ) and #2 (SMS DLQ).
-"""
 
 from datetime import datetime, timedelta, timezone
 

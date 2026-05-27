@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Link Health Monitoring Models.
-
-These models track the health status of external digital resource links:
-- LinkHealthCheck: Individual check results for URLs
-- LinkHealthConfig: Configuration for link monitoring behavior
-"""
 from datetime import datetime
 from enum import Enum
 

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Event Review Model for post-event feedback."""
 
 from enum import Enum
 from sqlalchemy import Column, DateTime, Integer, String, Text, CheckConstraint, ForeignKey

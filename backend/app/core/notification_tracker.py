@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification delivery tracking for email and SMS.
-
-Provides metrics counters and dead letter queue integration so that
-failed notifications are retried automatically and delivery rates
-are visible in dashboards and alerts.
-
-Usage in email.py / sms.py:
-    from .notification_tracker import track_notification
-
-    # After a send attempt:
-    await track_notification("email", "password_reset", to_email, success=True)
-    await track_notification("email", "hold_ready", to_email, success=False, error="timeout")
-"""
 
 import hashlib
 from datetime import datetime, timedelta, timezone

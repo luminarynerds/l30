@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive seed data for reading programs in L30.
-
-Creates:
-1. All required reading programs (summer, winter, upcoming, completed, by age group)
-2. Sample user registrations across programs
-3. Reading log entries with varied progress levels (just started, halfway, completed)
-4. Badge/achievement definitions and unlocks
-5. Progress tracking data
-"""
 
 import asyncio
 import logging

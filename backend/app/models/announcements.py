@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Announcements model for library-wide notifications."""
 
 from datetime import datetime, timezone
 from enum import Enum

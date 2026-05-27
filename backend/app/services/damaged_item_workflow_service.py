@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Damaged Item Workflow Service
-
-Comprehensive service for managing damaged items including:
-- Report damage with assessment
-- Evaluate repairability (repairable vs withdraw)
-- Send to mending queue
-- Track repair progress
-- Charge patron if appropriate
-- Withdraw items beyond repair
-- Restore repaired items to circulation
-"""
 
 import logging
 from dataclasses import dataclass

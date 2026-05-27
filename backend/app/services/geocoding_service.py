@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Geocoding Service for address-to-coordinates conversion and distance calculations.
-
-Provides:
-- Address geocoding (with caching)
-- Haversine distance calculation
-- Route optimization using nearest-neighbor algorithm
-"""
 import math
 import re
 from typing import Optional

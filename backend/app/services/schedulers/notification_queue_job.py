@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Notification queue processor job.
-
-Periodically picks up PENDING notifications from the queue, sends them
-via SendGrid, and marks them SENT (or retries on failure).
-"""
 
 from ...core.database import AsyncSessionLocal
 from ...core.logging import get_logger

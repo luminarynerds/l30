@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Tutor Matching Service - Intelligent Pairing Algorithm.
-
-This service handles:
-- Tutor-learner compatibility analysis
-- Intelligent matching based on multiple criteria
-- Session scheduling
-- Availability checking
-"""
 
 from typing import List, Optional, Dict, Tuple
 from datetime import datetime, date, time, timezone

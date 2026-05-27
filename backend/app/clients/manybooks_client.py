@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""ManyBooks catalog client.
-
-ManyBooks (manybooks.net) curates free ebooks from multiple sources including
-Project Gutenberg, with community ratings and curated reading lists.
-
-Note: ManyBooks does not have an official public API. This client uses
-their OPDS catalog feed for structured access to their collection.
-"""
 
 import logging
 import xml.etree.ElementTree as ET

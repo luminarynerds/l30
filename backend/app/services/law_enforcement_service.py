@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Law Enforcement Request Service.
-
-Handles business logic for law enforcement data requests including:
-- Request creation and management
-- Workflow processing
-- Audit logging (immutable)
-- Patron data export for compliance
-- Transparency reporting
-"""
 
 import logging
 import os

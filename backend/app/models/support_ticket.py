@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Support Ticket Model
-Manages support tickets and escalations from guides and support requests
-"""
 
 from enum import Enum
 from datetime import datetime, timezone

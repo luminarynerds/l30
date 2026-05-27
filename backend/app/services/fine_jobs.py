@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for fine and overdue management.
-
-This module provides scheduled tasks for:
-- Daily fine calculation for overdue checkouts
-- Daily overdue notifications to patrons
-- Outreach overdue checkout processing
-"""
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal

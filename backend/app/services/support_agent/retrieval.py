@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Retrieval for the L30 support agent.
-
-Vector similarity search via pgvector, filtered by L30 version compatibility
-and optionally by doc_type. Returns chunks ranked by cosine similarity.
-
-Adapted for SQLAlchemy async sessions (L30 backend pattern).
-"""
 
 from __future__ import annotations
 

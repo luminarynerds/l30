@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Staff Onboarding System Models
-
-Provides models for:
-- Pre-arrival checklist items and completion
-- Day one orientation scheduling
-- Training module assignments
-- Buddy/mentor assignment tracking
-- Check-in meeting schedule (30/60/90 day)
-- Policy acknowledgment tracking
-- System access provisioning
-- Introduction announcements
-- Feedback collection
-- Probation period tracking
-"""
 from enum import Enum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Index, Integer, String, Text,

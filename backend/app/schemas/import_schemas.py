@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for the bulk import pipeline.
-"""
 
 from datetime import datetime
 from typing import Any, Optional

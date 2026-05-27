@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Recovery Strategy
-
-Handles patron recovery operations:
-- Restore deactivated patron accounts
-- Unblock administratively blocked patrons
-- Unsuspend temporarily suspended patrons
-- List recoverable patrons
-"""
 
 import logging
 from typing import Any, Dict, List, Optional

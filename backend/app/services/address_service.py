@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Address Verification and Formatting Service
-
-Provides USPS-compliant address formatting, validation, and normalization.
-"""
 import re
 from dataclasses import dataclass
 from typing import Optional

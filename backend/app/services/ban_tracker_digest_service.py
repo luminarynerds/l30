@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Ban-tracker digest worker (phase 3).
-
-Reads active ``BanTrackerSubscription`` rows, computes the per-row set
-of new ``BanReport`` rows since ``last_sent_at`` (or ``created_at`` for
-never-sent rows), and dispatches a digest email via the shared Resend
-pipeline in ``app.core.email``.
-
-Cron registration lives in ``app.core.scheduler``; this module just
-exposes the pure functions so the scheduler stays declarative.
-"""
 from __future__ import annotations
 
 import logging

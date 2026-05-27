@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Copyleaks plagiarism detection service.
-
-Spec Section 4.2 Track 1: Full text checked against web + published works.
-Returns match percentage and matched source URLs.
-Degrades gracefully when API key not configured.
-"""
 from __future__ import annotations
 
 import base64

@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled job for Digest Mode notification batching.
-
-When a patron enables Digest Mode, the preference gate
-(``services/notifications/preference_gate.py``) suppresses immediate
-per-event emails and instead enqueues a lightweight row in
-``notification_digest_queue``. This job runs hourly, finds the patrons whose
-configured digest time falls in the current hour, aggregates each one's
-pending rows into a single summary email, sends it, and clears the queue.
-
-REQUIRED notification types never reach the queue -- they always send
-immediately and bypass the gate.
-
-Time-window matching: ``digest_preferred_time`` is an "HH:MM" string. This job
-runs hourly and matches on the *hour* only, so a patron who picks "09:30"
-receives their digest sometime in the 09:00-09:59 window. Weekly digests also
-require ``digest_preferred_day`` (0=Monday) to equal the current weekday.
-"""
 
 from __future__ import annotations
 

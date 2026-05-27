@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Search analytics: query logging, trending queries, did-you-mean, CTR signals.
-
-Backs the trending/suggest endpoints and feeds CTR-boosted ranking back into
-SiteSearchService. Failures here are non-fatal — search must never break
-because the analytics path errored.
-"""
 
 from __future__ import annotations
 

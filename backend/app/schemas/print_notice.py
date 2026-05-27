@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Notice Schemas
-
-Pydantic schemas for print notice API requests and responses.
-"""
 
 from datetime import datetime
 from decimal import Decimal

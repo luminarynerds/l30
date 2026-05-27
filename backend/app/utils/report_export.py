@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Utility for inline report exporting from existing endpoint data.
-
-Converts dict/list data returned by report endpoints into downloadable
-CSV, Excel, or PDF responses. Used by adding an optional `format` query
-parameter to existing report endpoints.
-"""
 
 import csv
 import io

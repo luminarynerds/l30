@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-CIPA Compliance Models
-
-Models for Children's Internet Protection Act (CIPA) compliance:
-- Internet Policy Acceptance (AUP acknowledgment)
-- Filter Bypass Requests (for adult research)
-- Computer Session Management
-"""
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 

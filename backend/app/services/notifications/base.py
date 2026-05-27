@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Base notification service class and shared utilities.
-
-Provides the core notification sending, queuing, and preference management
-infrastructure used by all domain-specific notification services.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

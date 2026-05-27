@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Item Issues Service
-
-Provides unified query and filtering for lost items, damaged items, and claims-returned disputes.
-Combines data from three different tables into a single view for operational management.
-"""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone

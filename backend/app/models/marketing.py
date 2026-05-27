@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Marketing Communication Models
-
-Handles:
-- Newsletter subscriptions with patron account integration
-- Interest-based mailing lists (category/genre preferences)
-- New arrival alerts by category
-- Unsubscribe token management
-- Marketing consent and preference tracking
-- Mailchimp sync status
-"""
 import secrets
 from datetime import datetime, timezone
 from enum import Enum

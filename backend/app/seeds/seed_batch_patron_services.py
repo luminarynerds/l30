@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for patron services — homebound delivery, accounts, tech help, cards, and more."""
 
 import json
 import random

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Board Report Email Distribution Service
-
-Handles sending generated board reports to board members via email.
-"""
 
 import logging
 from datetime import datetime, timezone

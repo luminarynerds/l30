@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Batch Check-in Service for high-volume processing.
-
-This module provides:
-- Optimized batch processing of multiple items
-- Parallel processing capabilities
-- Aggregated results and statistics
-- Integration with SIP2 sorting systems
-- Exception queue management
-"""
 
 import asyncio
 import logging

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Federated Search Service — orchestrates parallel searches across multiple sources.
-
-Fan-out to configured sources (local catalog, Z39.50, SRU), collects results with
-per-source timeouts, deduplicates, and returns merged results.
-"""
 
 import asyncio
 import logging

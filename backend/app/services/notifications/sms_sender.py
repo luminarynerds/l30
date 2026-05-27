@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SMS notification sender.
-
-Handles SMS delivery for notifications.
-"""
 
 import logging
 from typing import Optional

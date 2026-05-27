@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Work Relationship Service
-
-Manages cross-format adaptations and links between works:
-- Creating and managing work relationships (manga-to-anime, etc.)
-- Finding related works in different formats
-- Generating "If you liked X, try Y" suggestions
-- Maintaining cross-format discovery cache
-"""
 
 import logging
 from typing import Optional, List

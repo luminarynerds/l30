@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Course lifecycle stage service.
-
-Centralizes stage-transition rules + audit-log writes for the new
-admin-courses lifecycle (PR-C1 of the spec). Endpoints land in PR-C2.
-
-This module is the single source of truth for "what stage can a course
-move to from here" — endpoints, scheduled jobs, and tests must call
-``transition_course_stage`` rather than mutating ``Course.lifecycle_stage``
-directly so the audit table stays complete.
-"""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

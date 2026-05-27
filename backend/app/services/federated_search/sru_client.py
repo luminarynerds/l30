@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SRU (Search/Retrieve via URL) Client Implementation
-
-Implements both SRU REST and SOAP profiles for searching bibliographic databases.
-Supports both CQL and Type-1 query syntax with XML response parsing.
-
-Standards:
-- SRU 2.0 (https://www.loc.gov/standards/sru/)
-- CQL 1.2 (https://www.loc.gov/standards/sru/cql/)
-"""
 
 import asyncio
 import logging

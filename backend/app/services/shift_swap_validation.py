@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Validation
-
-Provides validation helpers for shift swap operations:
-- Time range validation
-- Date validation
-- Shift overlap detection
-- Business rule enforcement
-"""
 
 from datetime import date, time, datetime, timedelta
 from typing import Tuple, Optional

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive seed script for learning platform content.
-Populates all 59 learning and training tables with realistic library staff training content.
-
-Covers:
-- Tier 1: Core courses, modules, lessons, quiz questions
-- Tier 2: Learning paths, enrollments, progress tracking, completions
-- Tier 3: Engagement (badges, streaks, feedback)
-- Tier 4: Knowledge base articles
-"""
 
 import json
 import random

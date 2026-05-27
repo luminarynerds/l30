@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron email notification service for circulation events.
-
-Nightly sweep job that catches any notifications missed by inline triggers:
-- Hold available: ready holds where notified_at is NULL (email failed or was skipped)
-- Courtesy reminder: items due in 3 days (deduped via NotificationHistory)
-- Overdue notice: items past due date with accruing fines (deduped via NotificationHistory)
-
-This complements the existing inline notifications (checkout_service hold-ready,
-send_smart_automated_communications pre-due/overdue escalation) by acting as a
-safety net with proper deduplication through notification_history.
-"""
 
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal

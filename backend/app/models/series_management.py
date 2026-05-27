@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Series Management Models
-
-Comprehensive series management features for L30:
-- Explicit reading order for series books
-- Patron reading history and series tracking
-- Series completion tracking and progress
-- Series recommendations and suggestions
-- Series waitlists for upcoming releases
-- Series-based notifications and alerts
-"""
 
 from datetime import datetime
 from enum import Enum

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Household Management Models
-
-Tracks family account linking relationships, allowing parents to manage
-child accounts and view unified household data (holds, checkouts, fines).
-"""
 
 from enum import Enum
 

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board Audit Log Model for tracking all board governance activities.
-
-This model provides comprehensive audit trails for board operations including:
-- Meeting creation, updates, cancellations
-- Motion creation and state changes
-- Vote creation and casting
-- Minutes approval
-- Document publication
-- Action item tracking
-- Committee management
-- Strategic planning changes
-"""
 
 from enum import Enum
 

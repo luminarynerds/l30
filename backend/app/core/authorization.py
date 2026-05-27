@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Authorization module for L30 Library.
-Provides permission and role settings checking with stampede protection.
-"""
 
 import asyncio
 import logging

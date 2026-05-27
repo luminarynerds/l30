@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cloudflare Turnstile verification helper.
-
-Used to gate public, unauthenticated POST endpoints (e.g. event registration)
-against bot abuse. Production deployments must set CF_TURNSTILE_SECRET; if
-unset, verification fails open with a warning to keep dev/test ergonomic.
-"""
 import logging
 
 import httpx

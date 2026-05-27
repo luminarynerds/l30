@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Financial Reports Schema Definitions
-
-Defines request and response schemas for financial reporting endpoints.
-"""
 
 from datetime import datetime
 from decimal import Decimal

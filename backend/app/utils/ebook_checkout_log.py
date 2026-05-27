@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Helper to write ebook checkout log entries."""
 import logging
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.ebook_checkout_log import EbookCheckoutLog

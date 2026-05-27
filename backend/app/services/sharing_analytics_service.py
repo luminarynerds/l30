@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Sharing Analytics Service for L30 Library.
-Provides analytics for social sharing metrics including platform breakdown,
-top shared resources, active sharers, and trends.
-"""
 
 import asyncio
 import logging

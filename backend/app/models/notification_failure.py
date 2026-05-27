@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification Failure Tracking Models for email and SMS delivery monitoring.
-
-This module provides:
-- FailedNotificationRecord: Dead letter queue for failed email/SMS deliveries
-- NotificationMetrics: Aggregated delivery metrics for alerting
-"""
 
 from datetime import datetime
 from enum import Enum

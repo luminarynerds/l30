@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Journey Analytics Schemas
-
-Request/response schemas for journey analytics API endpoints.
-Provides funnel metrics, drop-off analysis, and real-time updates.
-"""
 
 from datetime import datetime
 from typing import Optional, List, Dict, Any

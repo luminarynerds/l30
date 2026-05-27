@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for storytime program features.
-
-Provides validation schemas for:
-- Storytime series configuration
-- Session scheduling
-- Attendance tracking
-- Theme and book management
-- Craft planning
-- Caregiver communication
-- Sub leader scheduling
-- Annual planning
-"""
 
 from datetime import date, datetime
 from typing import List, Optional

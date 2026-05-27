@@ -1,36 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reading-program patron notifications.
-
-Foundation pass for P2-6. This module **writes Notification rows** (the
-queueable internal model) but does **not** send email yet. The follow-up
-PR will add three SendGrid templates and a worker that picks up rows
-where ``notification_type LIKE 'reading_program_%'`` and ``status =
-PENDING`` and dispatches them. Until that ships:
-
-* The row's ``status`` is left at ``PENDING`` and never transitions.
-* ``subject`` and ``message`` are populated with reasonable plaintext
-  defaults so a "send raw text" worker can ship the row as-is if needed.
-* In-app delivery is unaffected -- the live notification feed already
-  reads from a sibling table (``PatronNotification``).
-
-What this module ships:
-
-* :func:`maybe_send_progress_nudge` -- fires when a registration crosses
-  a goal threshold (50 percent, 80 percent). Dedup is keyed on
-  ``(user_id, notification_type, context_data->>'registration_id',
-  context_data->>'threshold')`` so a patron only ever gets one nudge per
-  threshold per registration.
-
-Out of scope for this PR (tracked in the design doc at
-``docs/superpowers/specs/2026-05-12-l30-reading-program-notifications-spec.md``):
-
-* Streak alerts (need a nightly job).
-* Prize unlock notifications (need an upstream "prize earned" trigger
-  the codebase does not have today).
-* SendGrid templates and an outbound worker.
-* COPPA parent-notify routing for minor patrons.
-"""
 
 import logging
 from typing import Optional

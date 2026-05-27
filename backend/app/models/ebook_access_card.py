@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Ebook Access Card Model
-
-Paid annual subscription cards for out-of-district patrons to access
-the indie ebook catalog. Supports the non-resident ebook lending
-business model at up to $50/year.
-"""
 from enum import Enum
 
 from sqlalchemy import (

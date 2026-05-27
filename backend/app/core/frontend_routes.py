@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized frontend route configuration.
-
-Backend services (emails, notifications, SMS) build links to the frontend.
-This module centralizes those route patterns so a fork with a different
-frontend can override them via environment variables instead of editing
-dozens of service files.
-
-Every path is relative to FRONTEND_URL (configured in config.py).
-Dynamic segments use Python str.format() placeholders, e.g. "/catalog/{id}".
-"""
 
 from functools import lru_cache
 

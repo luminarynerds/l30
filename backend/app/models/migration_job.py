@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Migration job models for library data migration wizard.
-
-Supports migrating from Sirsi/Symphony, Koha, and generic CSV sources.
-Tracks migration status through analysis, mapping, dry-run, and execution phases.
-"""
 
 import enum
 from datetime import datetime

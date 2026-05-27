@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Delivery Notification Service - Backward Compatibility Shim
-
-All functionality has been consolidated into unified_notification_service.py.
-This module re-exports delivery-related types and classes from the unified service.
-"""
 
 from typing import Optional
 

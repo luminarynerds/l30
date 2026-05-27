@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Genealogy Research Platform Pydantic Schemas.
-
-Schemas for all genealogy research API requests and responses.
-"""
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 

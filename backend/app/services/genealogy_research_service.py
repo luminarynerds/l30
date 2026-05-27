@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Genealogy Research Platform Service Layer.
-
-Business logic for:
-- Research project management and collaboration
-- Person/family tree operations
-- Document management with OCR processing
-- Record linking engine (automatic similarity matching)
-- Research guidance AI (suggest next steps)
-- Timeline aggregation
-- External database integration
-"""
 import json
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple

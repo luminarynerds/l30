@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Configuration manager for federated search servers.
-
-Manages:
-- Loading server configurations from environment and files
-- Predefined configurations for major library systems
-- Runtime server registration and validation
-- Server enable/disable management
-"""
 
 import json
 import logging

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Claims Returned Dispute Service
-
-Service for managing patron disputes when they claim they returned an item
-that the library shows as still checked out. Includes:
-- Filing claims
-- Investigation workflow
-- Search tracking
-- Resolution with credits
-- History tracking for repeat claims
-"""
 
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone

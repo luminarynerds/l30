@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shared utilities and logging functions for legal services.
-"""
 
 import logging
 from datetime import datetime, timezone

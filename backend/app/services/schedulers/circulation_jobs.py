@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Circulation management (fines, holds, overdues)."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

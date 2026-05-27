@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for fund management and fiscal year operations.
-
-Handles:
-- Fund lifecycle (creation, closure, rollover)
-- Budget validation and enforcement
-- Fiscal year transitions
-"""
 import logging
 from decimal import Decimal
 from typing import Optional

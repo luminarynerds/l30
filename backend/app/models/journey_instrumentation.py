@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Journey Instrumentation Models
-
-Tracks user journeys through key library workflows to enable:
-- Funnel analysis (step completion rates)
-- Drop-off detection (where users abandon journeys)
-- Real-time metrics (completion rates, time-to-completion)
-- Segmentation analysis (by device, user type, accessibility)
-- Regression detection (24-hour alerts on completion rate drops)
-- Historical trends (7/28-day comparisons)
-"""
 
 from datetime import datetime
 from typing import Optional

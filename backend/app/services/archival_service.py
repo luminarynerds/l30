@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for archival collection-level cataloging.
-
-Owns CRUD for ArchivalCollection / ArchivalComponent, hierarchical tree
-loading, EAD3 export and import, and MARC crosswalks (856 finding-aid
-URL on the collection record; 773 host-item entry on linked component
-items).
-"""
 from __future__ import annotations
 
 import logging

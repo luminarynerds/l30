@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Representative lookup using US Census geocoder + congress-legislators dataset.
-
-Replaces the deprecated Google Civic Information API representatives endpoint.
-Uses free, no-key-required sources:
-  1. US Census Bureau geocoder  -> state FIPS + congressional district from address
-  2. Nominatim (OpenStreetMap)  -> fallback geocoder for zip-only / partial addresses
-  3. unitedstates/congress-legislators YAML -> actual rep contact info
-
-State legislators are looked up via the Census Bureau's state legislative
-district data when available.
-"""
 
 import logging
 import re

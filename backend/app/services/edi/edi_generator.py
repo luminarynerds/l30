@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDIFACT message generator for purchase orders.
-Generates UN/EDIFACT ORDERS messages compliant with library EDI standards.
-"""
 
 import json
 import logging

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Safety and Panic System Models
-
-Comprehensive staff protection features including:
-- Panic button alerts with confidentiality
-- Incident reporting with good-faith protections
-- Retaliation prevention policies
-- Anonymous reporting for pattern detection
-- Union notification automation
-- Data access restrictions and retention policies
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, JSON

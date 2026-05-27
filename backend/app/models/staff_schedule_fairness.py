@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff scheduling fairness rules and equity management.
-
-This module provides:
-- Staff shift scheduling and assignment
-- Fairness policies for equitable scheduling
-- Policy exceptions and overrides
-- Constraint violation tracking
-- Schedule balance metrics
-"""
 
 import enum
 from datetime import date, datetime, time

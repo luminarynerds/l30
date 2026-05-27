@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Task Batching Models
-
-Intelligent task batching system that analyzes pending work and suggests
-grouping similar tasks together to reduce context-switching and improve efficiency.
-"""
 from enum import Enum
 from typing import Optional
 

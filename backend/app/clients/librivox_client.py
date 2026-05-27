@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""LibriVox API client.
-
-LibriVox provides free public domain audiobooks read by volunteers.
-API documentation: https://librivox.org/api/info
-"""
 
 import logging
 from dataclasses import dataclass, field

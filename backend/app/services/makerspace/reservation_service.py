@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reservation service for managing makerspace reservations.
-
-Handles reservation creation, approval, check-in/out,
-cancellation, and no-show tracking.
-"""
 
 import logging
 from datetime import datetime, date, timedelta, timezone

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Archival collection-level cataloging (DACS / EAD3 aligned).
-
-Models hierarchical archival description: a top-level ArchivalCollection
-(fonds / collection) with recursive ArchivalComponent children
-(series, subseries, file, item).
-
-Supports finding-aid generation (EAD3 export), single-record MARC
-crosswalk via 856 (finding-aid URL) and 773 (host-item entry on the
-component side), and optional linking of item-level components to
-CatalogItem records when a physical archival item is also circulated.
-"""
 from enum import Enum
 
 from sqlalchemy import (

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Transit service for moving items between branches.
-
-Handles:
-- Transit request creation and management
-- Shipment creation and tracking
-- Item pickup and receipt
-- Transit statistics and reporting
-- Floating collection return handling
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Staff Message Board models - internal forum for library staff.
-
-Provides a virtual break room / internal wiki where staff can post:
-- Memos and announcements
-- Library happenings
-- State-level news and updates
-- General discussion
-"""
 
 from datetime import datetime, timezone
 from enum import Enum

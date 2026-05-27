@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Batch notification processing.
-
-Handles queuing and sending notifications in batches.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

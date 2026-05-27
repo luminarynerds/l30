@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Discovery Service: Hidden Gems + Author Similarity
-
-Provides:
-1. Hidden Gem Discovery - Find underrated books with high subject similarity
-   to popular titles but low circulation counts.
-2. Author-to-Author Similarity - Find authors whose works share thematic
-   similarity based on aggregated book embeddings (centroid approach).
-
-Performance:
-- Pre-computed gem scores stored in hidden_gem_scores table
-- Author embeddings aggregated as centroids and stored in author_embeddings
-- HNSW index for fast nearest-neighbor on author embeddings
-- Background tasks for score recalculation
-"""
 
 import hashlib
 import json

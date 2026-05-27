@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Certification service for managing patron certifications.
-
-Handles certification types, user certifications, training,
-quiz submissions, and expiration tracking.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

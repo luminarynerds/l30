@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Panic Alert Input Validators
-
-Security-focused validators for panic alert inputs to prevent:
-- SQL injection attacks
-- XSS (Cross-Site Scripting) attacks
-- Buffer overflow attacks
-- Malformed JSON/metadata
-- Excessively large payloads
-"""
 
 import re
 import logging

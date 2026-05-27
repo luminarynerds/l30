@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification type enums and shared types.
-
-Provides domain-specific notification type enums and shared data structures
-used across all notification services.
-"""
 
 import logging
 from dataclasses import dataclass

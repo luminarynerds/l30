@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Library migration wizard service.
-
-Handles file upload, analysis, field mapping, dry-run, and execution for
-migrating data from other ILS systems (Sirsi, Koha, generic CSV).
-"""
 
 import io
 import csv as csv_mod

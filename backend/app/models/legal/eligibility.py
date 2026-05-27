@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Legal eligibility threshold model."""
 
 from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer
 from sqlalchemy.orm import relationship

@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Cached Autocomplete Service with Redis Integration
-
-Wraps the optimized autocomplete service with Redis caching to:
-- Reduce database load for repeated queries (50-70% cache hit rate expected)
-- Provide sub-5ms response times for cached queries
-- Use distributed locking to prevent cache stampede
-- Implement stale-while-revalidate for resilience
-
-Performance characteristics:
-- Cache hit: 2-5ms
-- Cache miss: 15-25ms (optimized query)
-- Average (60% hit rate): ~10-12ms
-- Improvement: 85-95% faster than uncached baseline
-"""
 
 import logging
 import time

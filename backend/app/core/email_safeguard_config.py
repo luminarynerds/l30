@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Resolver for email safeguard knobs that live in both env and DB.
-
-The admin UI (EmailMarketingSection.tsx) writes three values into
-``organization_features.configuration.email_marketing``:
-
-- ``email_daily_send_cap``
-- ``email_alert_threshold``
-- ``email_dedup_window_hours``
-
-The runtime in :mod:`app.core.email_safeguards` historically only read them
-from env-backed :class:`Settings`, so the UI inputs were decorative. This
-module bridges the two: env wins if explicitly set (proxied by "differs
-from hardcoded default"), otherwise DB wins, otherwise the env default
-applies. Spec: ``docs/superpowers/specs/2026-05-14-l30-email-safeguard-db-config-spec.md``.
-
-No caching: safeguard call sites run ~once per email send, and the
-single-row lookup over ``organization_features`` is cheap.
-"""
 from typing import Optional
 
 from sqlalchemy import select

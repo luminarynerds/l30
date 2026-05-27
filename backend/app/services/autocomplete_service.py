@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Intelligent Autocomplete Service with Typo Tolerance
-
-Combines:
-- pg_trgm trigram similarity for typo-tolerant matching
-- Semantic embedding search for concept-aware suggestions
-- Popularity-weighted ranking
-
-Performance optimizations:
-- GIN trigram indexes on title/author columns
-- Result caching via Redis/in-memory
-- Short-circuit on exact prefix matches
-"""
 
 import logging
 import time

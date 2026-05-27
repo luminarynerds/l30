@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for MARC macros.
-
-A macro is an ordered list of MARC field edits. Each step targets a
-``tag$subfield`` pair (e.g. ``650$a``) and one of four operations:
-
-  set            replace the field value with ``value``
-  clear          set the field to NULL / empty
-  find_replace   literal-string replace ``find`` with ``replace`` in the field
-  append         append ``value`` to a list-shaped field (e.g. subjects)
-
-Targets are translated to ``CatalogItem`` columns via ``SUPPORTED_TARGETS``.
-"""
 
 from __future__ import annotations
 

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Local catalog client for federated search.
-
-Wraps the local L30 catalog search so it participates in federated search
-alongside external sources, with consistent NormalizedSearchResult output.
-"""
 
 import logging
 from typing import Any, List, Optional

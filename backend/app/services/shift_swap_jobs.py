@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Background Jobs
-
-Periodic tasks for:
-- Finding compatible shift swaps
-- Sending notifications for matches
-- Cleaning up expired listings
-- Calculating reliability scores
-"""
 
 from datetime import datetime, timedelta
 from typing import List

@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Usage Statistics Models for IMLS/PLA Reporting
-
-Comprehensive models for tracking library usage statistics including:
-- Circulation statistics (checkouts, renewals, holds)
-- Collection statistics (items owned, added, withdrawn)
-- Patron statistics (registrations, active users)
-- Program statistics (events, attendance)
-- Computer usage (sessions, hours)
-- Reference questions (count, type, method)
-- Visit statistics (door counts)
-- Peer comparison data
-- Statistical reports
-"""
 
 import enum
 from datetime import date, datetime

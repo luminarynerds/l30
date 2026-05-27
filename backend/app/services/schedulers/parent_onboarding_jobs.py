@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for parent-onboarding follow-up reminders.
-
-Two daily passes:
-  - due-tomorrow at 08:00 UTC  (tag: parent-onboarding-followup-reminder)
-  - overdue at 09:00 UTC       (tag: parent-onboarding-followup-overdue)
-
-Distinct tag names are required by Resend
-(feedback_resend_tag_name_uniqueness). Each pass groups follow-ups by
-assignee and sends ONE email per assignee.
-
-Wired into the main scheduler via app/services/schedulers/main.py.
-"""
 
 from ...core.database import AsyncSessionLocal
 from ...core.logging import get_logger

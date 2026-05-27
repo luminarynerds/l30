@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Data Retention Service
-
-Implements automated data retention policies:
-- Purge expired refresh tokens
-- Purge old password history beyond retention limit
-- Process scheduled account deletions (GDPR Article 17)
-- Anonymize old checkout records
-- Clean up expired parental consent tokens
-- Clean up expired email re-registration blocks
-
-These jobs should be run periodically via the scheduler.
-"""
 
 import hashlib
 import logging

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-NCIP Service
-
-Handles incoming NCIP requests from other libraries for interlibrary loan
-operations. Acts as an NCIP responder/server.
-"""
 
 import logging
 from datetime import datetime, timedelta

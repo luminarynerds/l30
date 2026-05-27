@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Panic Alert Service
-
-Handles the creation, management, and notification of discreet panic alerts
-for staff safety.
-"""
 
 from datetime import datetime, timedelta
 from typing import Optional

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RFID Reader Simulator for Testing.
-
-Simulates RFID reader hardware for development and testing purposes.
-Provides endpoints to simulate tag reads, security alerts, and reader status changes.
-"""
 
 import asyncio
 import logging

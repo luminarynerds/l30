@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for material cost comparison transparency tool.
-
-This module provides factual cost breakdowns for different material formats
-to help patrons understand the economics of library materials.
-"""
 
 from decimal import Decimal
 from pydantic import BaseModel, Field

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Transaction Log Model
-
-Records all SIP2 protocol transactions for auditing and troubleshooting.
-"""
 
 from enum import Enum
 

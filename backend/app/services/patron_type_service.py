@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Type Detection Service
-Determines user type for CTA logic: resident, subscriber, or anonymous.
-"""
 from enum import Enum
 from typing import Optional
 

@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Book Club models for managing reading groups, kits, and discussion materials.
-"""
 
 from datetime import datetime
 from enum import Enum

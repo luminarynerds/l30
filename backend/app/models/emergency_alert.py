@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Medical Emergency Alerts Model
-
-Tracks alerts for critical medical incidents requiring immediate staff response:
-- Medical emergencies (patron or staff)
-- AED deployment and defibrillator use
-- First aid response coordination
-- Staff medical training and availability
-- Patron medical information (allergies, conditions)
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float

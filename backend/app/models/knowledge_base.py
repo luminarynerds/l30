@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Knowledge Base models for library staff expertise sharing and staff knowledge base."""
 
 from enum import Enum
 from sqlalchemy import (JSON, Boolean, Column, DateTime, ForeignKey, Index,

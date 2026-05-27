@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Constraint-Based Fair Schedule Solver
-
-Uses constraint programming (CP-SAT inspired approach) to generate optimal
-staff schedules that balance:
-- Coverage requirements (hard constraint)
-- Staff availability (hard constraint)
-- Skill requirements (hard constraint)
-- Maximum hours (hard constraint)
-- Clopening prevention (hard constraint)
-- Staff preferences (soft constraint, weighted)
-- Fairness across staff (soft constraint, weighted)
-- Part-time / full-time desirable shift equity (soft constraint)
-- Seniority consideration (soft constraint)
-
-The solver models scheduling as a constraint satisfaction / optimization
-problem and finds the best feasible solution within time limits.
-"""
 
 from datetime import date, datetime, time, timedelta
 from typing import Dict, List, Optional, Tuple, Set

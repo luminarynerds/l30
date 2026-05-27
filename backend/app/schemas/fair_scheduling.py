@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fair Scheduling System Pydantic Schemas
-
-Request/response schemas for:
-- Constraint solver schedule generation
-- Schedule transparency / explanations
-- Preference learning
-- Call-out coverage
-- Exhaustion / fatigue tracking
-- Payroll integration
-- Staff scheduling profiles
-- Dashboard aggregations
-"""
 
 from datetime import date, datetime, time
 from typing import Dict, List, Optional, Any

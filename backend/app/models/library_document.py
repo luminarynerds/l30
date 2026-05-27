@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library Document Models for Newsletter & Report Ingestion
-
-Supports uploading library newsletters, annual reports, board summaries,
-flyers, and other marketing/communications content. Documents are split
-into chunks for semantic search via the embedding pipeline.
-"""
 
 from enum import Enum
 

@@ -1,7 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for staff-facing admin panels — KB articles, decision trees,
-dashboards, reports, impact stories, learning data, and cohorts."""
 
 import json
 import random

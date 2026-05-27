@@ -1,35 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nightly sweep of empty stub lessons (Wave 1 / W1-B).
-
-Empty stub lessons are created by ``POST /admin/modules/{id}/lessons/stub``
-so admins can navigate straight into the rich lesson editor without
-filling out the full LessonCreate form first. Stubs that never got
-filled in (``title == ''`` AND content body empty) get deleted by this
-sweep 24 hours after creation. Before deletion, the course's
-``created_by_id`` admin gets an email digest of the about-to-go lessons
-so they can rescue work-in-progress.
-
-CRITICAL email-cap discipline (see
-``feedback_l30_email_safeguard_cap_masks_failure``)
----------------------------------------------------
-L30's daily-cap safeguard silently drops outbound mail once the cap is
-hit -- ``send_email`` returns ``False`` without raising. A naive sweep
-that calls ``send_email`` then ``await db.delete(lesson)`` will happily
-delete the row even when the notification was dropped, which is exactly
-the silent-deletion failure mode the email exists to prevent.
-
-So this sweep is bounded by the *remaining* email budget for the day,
-not the daily cap in the abstract. If
-``email_cap_remaining() < needed`` we defer the *entire* sweep to the
-next nightly run, emit the ``stub_sweep_deferred_email_cap`` Sentry
-breadcrumb, and delete nothing. Better to let stubs live an extra day
-than to lose work whose notification got silently swallowed.
-
-Courses with ``created_by_id IS NULL`` (historical rows pre-dating Wave 1)
-are swept without an email -- there is nobody to notify -- but those
-lessons are not counted against the email-cap budget either.
-"""
 from __future__ import annotations
 
 import logging

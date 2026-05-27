@@ -1,30 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Validation Service
-
-Consolidates validation functions scattered across the codebase into a single
-reusable service. Provides consistent validation for common operations like
-email, password, entity existence checks, and status transitions.
-
-Usage:
-    from services.validation_service import validation_service
-
-    # Basic field validation
-    validation_service.validate_email("user@example.com")
-    validation_service.validate_password("SecurePass123!")
-
-    # Entity existence checks
-    await validation_service.check_user_exists(user_id, db)
-    await validation_service.check_catalog_item_exists(item_id, db)
-
-    # Complex validations
-    await validation_service.validate_status_transition(
-        current_status="ACTIVE",
-        new_status="ARCHIVED",
-        status_enum=UserStatus
-    )
-"""
 
 import logging
 import re

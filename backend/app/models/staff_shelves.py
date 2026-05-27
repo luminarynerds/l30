@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Shelves Model
-
-Lightweight readers'-advisory shelves surfaced on /discover as a chip row.
-Item membership is stored as an ordered JSON array of catalog_items.id (no
-per-item editorial fields). For richer per-item curation use StaffPicksList.
-"""
 import enum
 
 from sqlalchemy import (

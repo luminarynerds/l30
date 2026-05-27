@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-End-of-Day (EOD) Automation Models.
-
-This module provides models for:
-- EOD closing checklists and task templates
-- EOD sessions tracking
-- EOD task status and completion
-- EOD statistics and summaries
-- Backup confirmations and security checks
-"""
 
 import enum
 from datetime import datetime

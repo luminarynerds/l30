@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Emergency Routing Service
-
-Handles after-hours emergency incident management including:
-- Building status tracking
-- Emergency incident classification and routing
-- Contact notification based on severity
-- On-call manager escalation
-- Follow-up task creation and tracking
-- System security status verification
-"""
 
 import logging
 from datetime import datetime, timezone, timedelta

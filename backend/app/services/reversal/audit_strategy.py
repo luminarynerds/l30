@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Audit Reversal Strategy
-
-Handles all audit trail reversal operations including:
-- User update reversals
-- Lock/unlock reversals
-- Privacy change reversals
-- Patron merge reversals
-- Fine action reversals (via audit trail)
-- Extension granted reversals
-- Privacy setting changed reversals
-- Content moderation action reversals
-- Meeting action reversals
-- Action item status change reversals
-- Note added reversals
-- Status changed reversals
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

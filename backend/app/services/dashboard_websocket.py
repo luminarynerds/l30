@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-WebSocket connection manager for real-time dashboard updates.
-Handles client connections, broadcasts, and message routing.
-"""
 import asyncio
 import json
 import logging

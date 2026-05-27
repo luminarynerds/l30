@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Learner Service - Intake, Assessment, and Profile Management.
-
-This service handles:
-- Learner intake and enrollment
-- Assessment administration and scoring
-- Learner profile management
-- Progress tracking and metrics
-"""
 
 from typing import List, Optional, Dict
 from datetime import datetime, date, timezone

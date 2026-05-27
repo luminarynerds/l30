@@ -1,25 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Operations Audit Log - Comprehensive audit trail for answering future questions.
-
-This module goes beyond the existing AuditLog (focused on admin/user actions) to capture
-the full operational picture of the library. It's designed to answer questions like:
-
-- "Why did circulation drop 40% in March 2027?"
-- "Which staff member waived $50K in fines?"
-- "When did we change the checkout limit policy?"
-- "What happened to patron #12847's account?"
-- "Why do we have 500 items with no checkout history?"
-
-Design principles:
-- Append-only: rows are never updated or deleted
-- Self-contained: each row captures enough context to be meaningful years later
-  (no reliance on foreign keys that might be nulled by cascading deletes)
-- Queryable: indexed for the access patterns auditors actually use
-- Migration-safe: uses a dedicated table so schema changes to core tables don't
-  destroy the audit trail
-"""
 
 from enum import Enum
 

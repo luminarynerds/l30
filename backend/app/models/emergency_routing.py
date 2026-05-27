@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-After-Hours Emergency Routing Models
-
-Provides comprehensive emergency incident management:
-- Building open/closed status tracking
-- Emergency incident classification and routing
-- Security company and on-call manager notification
-- Police dispatch (non-emergency and 911)
-- Camera/alarm system integration
-- Next-day follow-up workflow
-- Emergency contact management
-"""
 
 from datetime import datetime, timezone
 from enum import Enum

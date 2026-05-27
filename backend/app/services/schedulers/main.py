@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Main scheduler initialization and job registration.
-
-This module sets up the APScheduler scheduler and registers all jobs from the
-specialized job modules. It maintains backward compatibility by exposing the same
-public interface as the original scheduler_service module.
-
-Uses a file lock to ensure only one gunicorn worker runs the scheduler.
-"""
 
 import fcntl
 from typing import Optional

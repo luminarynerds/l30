@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for found items management API.
-
-Request/response schemas for:
-- Logging found items
-- Uploading photos
-- Managing storage locations
-- Auto-matching to lost reports
-- Claiming and verifying found items
-"""
 
 from datetime import datetime
 from decimal import Decimal

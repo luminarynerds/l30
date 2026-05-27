@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library of Congress Subject Headings (LCSH) Service
-
-Provides autocomplete and validation for controlled subject headings.
-Uses a curated subset of common LC subject headings.
-"""
 import logging
 from typing import List
 

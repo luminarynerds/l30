@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Medical Emergency Alert Service
-
-Handles creation and management of medical emergency alerts for immediate staff response.
-Coordinates:
-- Medical emergency alert triggers
-- Staff with medical training notification
-- Patron medical information retrieval
-- Emergency services coordination (911)
-- AED and first aid kit location management
-"""
 import json
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any

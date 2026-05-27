@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Fine Policy Configuration System
-
-This module provides a comprehensive fine policy system for the library,
-allowing configuration of fine amounts, grace periods, maximum fines, and
-special handling for different user categories.
-
-Key features:
-- Configurable fine rates (daily, weekly, tiered)
-- Grace periods for overdue items
-- Maximum fine caps per user
-- Special policies for children (reading minutes)
-- Item-specific fine multipliers (reference materials, equipment)
-- Bulk operation and batch processing support
-"""
 
 from decimal import Decimal
 from dataclasses import dataclass

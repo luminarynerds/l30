@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Marketing Content Generation Service
-
-Wraps the OllamaService with marketing-specific system prompts and context gathering.
-Pulls data from reading programs, events, and campaigns to give the AI relevant
-library context when generating marketing materials.
-"""
 
 import logging
 from typing import Optional

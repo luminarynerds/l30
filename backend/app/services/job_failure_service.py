@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job Failure Handling Service.
-
-Provides comprehensive failure handling for background jobs including:
-- Retry logic with exponential backoff
-- Dead letter queue management
-- Job execution tracking
-- Alerting on error thresholds
-"""
 
 import asyncio
 import os

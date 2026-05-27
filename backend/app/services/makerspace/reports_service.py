@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reports service for makerspace analytics.
-
-Generates utilization, revenue, popularity, and incident reports.
-"""
 
 import logging
 from datetime import datetime, date, timedelta, timezone

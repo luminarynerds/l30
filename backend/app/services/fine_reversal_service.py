@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fine Reversal Service
-
-Thin facade that delegates to the unified reversal service.
-Maintains backward compatibility for all existing imports.
-
-Original functionality:
-- Undo fine waiver
-- Revert fine payment
-- Audit trail of all reversals
-"""
 
 from decimal import Decimal
 from typing import Any, Dict, List, Optional

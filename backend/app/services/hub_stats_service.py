@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Hub stats dispatcher.
-
-Each hub registers an async function that returns a list of counters for its
-header chips. Unknown slugs return an empty list (frontend treats empty as
-\"no chips\"); we never 404 from the stats endpoint.
-
-Keep counter functions cheap (single COUNT queries) and use existing services
-rather than inventing new schema.
-"""
 
 from __future__ import annotations
 

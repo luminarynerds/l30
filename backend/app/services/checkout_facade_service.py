@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Checkout Facade Service - Orchestrates complex circulation operations
-
-Builds on unified_circulation_service.py to provide:
-- Staff checkout/checkin operations
-- Checkout listing with advanced filtering
-- Hold and override renewal management
-- Lost item detection and processing
-
-Consolidates business logic from staff_circulation.py router.
-Addresses: 7 database queries
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

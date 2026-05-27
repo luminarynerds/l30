@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Activity Model - Tracks patron activities for activity timeline
-
-This module provides:
-- PatronActivity model for tracking various patron events
-- Activity types for different library interactions
-"""
 from enum import Enum
 
 from sqlalchemy import Column, DateTime, Index, Text

@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""HTTP client for the librarian-agent KB service.
-
-All methods are best-effort: failures (network error, non-2xx, misconfig)
-return ``None`` / ``[]`` and never raise. Callers in the save path must
-NOT depend on the result — librarian-kb may be down, mis-configured, or
-disabled in this environment.
-
-Endpoint contract (server-side implemented in Task 14):
-    POST {base_url}/v1/akus/emit  — mirror an acquisition rationale as an AKU
-    POST {base_url}/v1/search     — semantic search across emitted AKUs
-
-Auth: ``X-API-Key: {api_key}`` header when ``api_key`` is non-empty;
-header is omitted in dev mode (no key configured).
-
-When ``base_url`` is empty (default), all calls short-circuit and return
-``None`` / ``[]`` without attempting any I/O.
-"""
 
 import logging
 from typing import Optional

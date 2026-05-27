@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Quiz Service for handling quiz operations.
-
-Provides functionality for:
-- Grading quiz answers
-- Tracking quiz attempts
-- Calculating scores and feedback
-- Passing/failing status
-"""
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple, Dict, Any
 from sqlalchemy import select, and_

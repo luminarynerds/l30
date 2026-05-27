@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-COUNTER R5 report generation for database usage statistics.
-
-Implements the COUNTER R5 Code of Practice Database Master Report (DR_D1):
-https://www.projectcounter.org/code-of-practice-five-sections/3-0-technical-specifications-for-counter-reports/
-
-Output is tab-separated values (TSV) with a Report_Header block followed by
-column headers and one row per database, aggregated over the reporting
-period. Libraries paste this into state library annual reports.
-
-Manual entry only. SUSHI automation lives in a separate adoption track.
-"""
 from __future__ import annotations
 
 import csv

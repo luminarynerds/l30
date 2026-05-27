@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Lightweight internationalization (i18n) support for backend user-facing strings.
-
-Provides translation lookup for email templates, notification messages, and SMS.
-Translations are stored as JSON files in backend/app/translations/.
-
-Usage:
-    from app.core.i18n import t, get_translator
-
-    # Simple lookup (defaults to English)
-    message = t("email.checkout_receipt.heading")  # "Item Checked Out"
-
-    # With language
-    message = t("email.checkout_receipt.heading", lang="es")  # "Artículo prestado"
-
-    # With variable substitution
-    message = t("email.checkout_receipt.subject", lang="es", item_title="Don Quixote")
-    # "Recibo de préstamo: Don Quixote"
-
-    # Get a translator bound to a specific language
-    tr = get_translator("es")
-    message = tr("email.hold_ready.heading")  # "¡Tu reserva está lista!"
-"""
 
 import json
 import os

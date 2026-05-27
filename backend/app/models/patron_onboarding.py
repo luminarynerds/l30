@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Onboarding Models
-
-Tracks patron onboarding flow completion, reading preferences,
-and analytics for the 5-step onboarding wizard:
-1. Welcome
-2. Reading Preferences (genres, formats, reading goal)
-3. Home Branch selection
-4. Quick Tour
-5. Completion
-"""
 from enum import Enum
 
 from sqlalchemy import (

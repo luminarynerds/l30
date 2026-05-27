@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Public Records Request Service.
-
-Handles business logic for FOIA and public records requests including:
-- Request creation and tracking
-- Deadline management
-- Fee estimation and tracking
-- Redaction workflow
-- Response generation
-- Disclosure log generation
-- Appeal handling
-"""
 
 import logging
 import secrets

@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Branding configuration for the library platform.
-
-Centralizes all library-specific branding, contact info, and visual identity
-so a fork can rebrand by editing one file (branding.json in the project root).
-
-System identifiers (card prefixes, cache namespaces, etc.) live alongside
-public-facing fields (name, email, colors) in a single config object.
-
-Override priority:
-  1. Environment variables (existing behavior, highest priority)
-  2. branding.json file (new, for fork-friendly overrides)
-  3. Defaults defined below (L30 values)
-"""
 
 import json
 from functools import lru_cache

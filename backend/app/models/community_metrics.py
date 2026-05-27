@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Community Metrics Snapshots model for pre-aggregated outcome data."""
 
 from sqlalchemy import (
     Column, Date, DateTime, ForeignKey, Index, Integer, String, UniqueConstraint,

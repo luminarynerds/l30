@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-WebSocket Manager for Real-time RFID Scanning.
-
-Provides real-time updates to connected clients when tags are scanned,
-security alerts trigger, or session status changes.
-
-Includes message queuing for brief disconnections to ensure message delivery
-during poor network conditions.
-"""
 
 import asyncio
 import json

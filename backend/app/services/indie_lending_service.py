@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie ebook lending service -- borrow, return, waitlist, metadata hydration."""
 import asyncio
 import logging
 import secrets

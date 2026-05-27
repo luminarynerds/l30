@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Emergency Notification Service.
-
-Handles notifications for emergency situations:
-911 dispatch, security company alerts, building staff alerts,
-fire alerts, medical alerts, and panic alerts.
-"""
 
 import logging
 from datetime import datetime, timezone

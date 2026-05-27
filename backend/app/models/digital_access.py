@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Digital Access Card Models for Indie Vault
-
-One-time purchase digital access cards that grant patrons access to specific
-indie ebooks. Different from EbookAccessCard (annual subscriptions for
-non-residents) - this is a per-book purchase model.
-
-Revenue model: $20 fixed price
-  - Stripe fee: 3.5% ($0.70)
-  - Author share: 50% of net ($9.65)
-  - Library share: 50% of net ($9.65)
-"""
 from sqlalchemy import (
     Column, Integer, String, Text, DateTime,
     ForeignKey, Enum as SQLEnum, Float

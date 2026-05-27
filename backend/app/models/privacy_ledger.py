@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Privacy Ledger Models - Consent Records, Data Sharing Log, Data Corrections
-
-These models support data subject rights under privacy law:
-- ConsentRecord: Proves when, how, and for what purpose consent was given/withdrawn
-- DataSharingLog: Tracks every instance of patron data shared with third parties
-- DataCorrectionLog: Maintains an edit trail when patron data is corrected
-"""
 
 from enum import Enum
 

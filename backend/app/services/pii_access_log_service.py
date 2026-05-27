@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Granular PII access log service.
-
-This is the per-record write path: one row per individual PII surface
-viewed/revealed/exported/printed. Designed to be called from the staff
-frontend hook (via the POST endpoint) and from any backend code that
-wants the same provenance shape.
-
-For the existing middleware-batched flow see
-:func:`app.core.pii_audit.log_pii_access`. Both flows write to the same
-``pii_access_log`` table -- the granular columns are nullable so old
-batched rows just leave them empty.
-"""
 
 from __future__ import annotations
 

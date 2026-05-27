@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-HTTP 405 Method Not Allowed Error Monitoring Service.
-
-Provides:
-- 405 error tracking and analytics
-- Client and endpoint pattern detection
-- Trend analysis over time
-- Alert threshold management
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

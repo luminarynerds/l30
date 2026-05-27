@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Redis caching utilities for search and other operations."""
 import asyncio
 import json
 import hashlib

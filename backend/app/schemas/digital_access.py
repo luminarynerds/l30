@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for the Indie Vault Digital Access Card API.
-
-Covers order creation, card issuance, admin views, and revenue reporting.
-"""
 from pydantic import BaseModel, Field
 
 from app.schemas._base import StrictInputSchema

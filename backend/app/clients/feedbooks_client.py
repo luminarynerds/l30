@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Feedbooks OPDS catalog client.
-
-Feedbooks provides public domain ebooks through OPDS catalog feeds.
-Documentation: http://www.feedbooks.com/api/primer
-"""
 
 import logging
 import xml.etree.ElementTree as ET

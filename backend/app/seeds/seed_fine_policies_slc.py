@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed fine policies based on Salt Lake County Library fee schedule.
-
-Run: docker compose exec backend python -m app.seeds.seed_fine_policies_slc
-"""
 
 import asyncio
 import logging

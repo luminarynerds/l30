@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Endpoint rate limit configuration with per-category limits.
-
-Every API endpoint is mapped to a category, and each category defines
-rate limits for read (GET/HEAD/OPTIONS) and write (POST/PUT/PATCH/DELETE)
-operations. Limits are enforced per client IP using Redis-backed sliding
-window counters for distributed tracking across multiple server instances.
-
-Categories align with the 17 domain groups in api/v1/registry.py plus
-additional functional categories for search, reports, and system endpoints.
-"""
 
 from dataclasses import dataclass
 from enum import Enum

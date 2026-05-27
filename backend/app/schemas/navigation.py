@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Navigation schema for role-based navigation filtering.
-
-Defines the structure of navigation items and the API response.
-"""
 
 from typing import Optional
 from pydantic import BaseModel

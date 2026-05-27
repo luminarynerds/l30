@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Response Utility Functions for L30 API
-
-Provides helper functions for building standardized API responses across
-all endpoints. These utilities ensure consistent response formatting and
-pagination handling.
-
-Usage:
-    from core.response_utils import paginated_response, error_response
-
-    # List endpoint with pagination
-    @router.get("/items")
-    async def list_items(page: int = 1, per_page: int = 20, db: AsyncSession = Depends(get_db)):
-        query = select(Item)
-        total = await db.scalar(select(func.count()).select_from(query))
-        items = await db.execute(query.offset((page-1)*per_page).limit(per_page))
-        return paginated_response(items.scalars().all(), total, page, per_page)
-"""
 
 import logging
 import uuid

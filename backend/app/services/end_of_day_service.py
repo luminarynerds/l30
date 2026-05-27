@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-End-of-Day Automation Service.
-
-Manages all end-of-day closing automation including:
-- Generating closing checklists
-- Processing register closings
-- Creating holds pull lists
-- Sending overdue notices
-- Backup confirmations
-- Security check prompts
-- Statistics summaries
-- Tomorrow's events reminders
-- Auto-logout scheduling
-
-This enables reducing closing time from 20 minutes to 5 minutes.
-"""
 
 import logging
 from datetime import date, datetime, timedelta, timezone

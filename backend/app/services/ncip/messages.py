@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-NCIP Message Parser and Generator
-
-Implements NISO Circulation Interchange Protocol (NCIP) version 2.02
-for interlibrary loan operations.
-
-NCIP uses XML for message encoding and supports operations like:
-- LookupItem/LookupUser: Query item/patron information
-- RequestItem: Place ILL requests
-- CheckOutItem/CheckInItem: Circulation for ILL materials
-- AcceptItem: Accept incoming ILL materials
-- CancelRequestItem: Cancel ILL requests
-
-Reference: NISO Z39.83-2012
-"""
 
 import logging
 from dataclasses import dataclass, field

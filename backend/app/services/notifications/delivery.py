@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Delivery Notification Service.
-
-Handles notifications for home delivery services:
-delivery reminders, scheduling updates, feedback requests.
-"""
 
 import logging
 from datetime import date, datetime, timedelta, timezone

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for account management.
-
-This module provides scheduled tasks for:
-- Child-to-adult account transitions
-- Patron suspension expiration processing
-"""
 
 from datetime import date, datetime, timezone
 

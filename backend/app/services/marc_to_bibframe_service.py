@@ -1,26 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-MARC to BIBFRAME Conversion Service
-
-This service converts MARC21 records to BIBFRAME 2.0 entities (Work, Instance, Item).
-It follows the Library of Congress MARC to BIBFRAME conversion specifications:
-https://www.loc.gov/bibframe/mtbf/
-
-The conversion maps MARC fields to BIBFRAME properties while preserving
-relationships and linking to external authority files where possible.
-
-Key mappings:
-- MARC Leader + 008 → Work type, Instance type
-- MARC 0XX (control fields) → Identifiers
-- MARC 1XX (main entry) → Primary contributor
-- MARC 2XX (titles/edition/publication) → Title, Edition, Publication
-- MARC 3XX (physical description) → Extent, Carrier, Media
-- MARC 5XX (notes) → Notes
-- MARC 6XX (subjects) → Subjects
-- MARC 7XX (added entries) → Contributors
-- MARC 8XX (series) → Series
-"""
 
 import json
 import re

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Equipment Lending Service.
-
-Handles equipment checkout, return, agreements, maintenance, and reservations
-with equipment-specific rules (shorter loan periods, higher fines).
-"""
 
 import logging
 from datetime import date, datetime, timedelta

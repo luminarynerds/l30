@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Collectible card model — physical keepsake cards for digital purchases."""
 from sqlalchemy import (
     Column, Integer, String, Boolean, DateTime, ForeignKey,
     Text, Enum as SQLEnum,

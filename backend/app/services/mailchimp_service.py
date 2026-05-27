@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Mailchimp Integration Service
-
-Handles:
-- Syncing newsletter subscriptions to Mailchimp
-- Managing Mailchimp audience members
-- Syncing interest groups
-- Handling webhooks from Mailchimp
-- Campaign management
-"""
 import hashlib
 from datetime import datetime, timezone
 from typing import Optional

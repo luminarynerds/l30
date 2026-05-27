@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Management Models
-
-Manages print job submission, release, payment, quotas, and device integration
-for a complete printing ecosystem with device-agnostic job submission,
-release stations with card scanning, and comprehensive accounting.
-"""
 from decimal import Decimal
 from enum import Enum
 from typing import Optional

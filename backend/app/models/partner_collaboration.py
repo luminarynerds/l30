@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Partner Collaboration System Models
-
-Provides enhanced partnership management features including:
-- Shared event calendar and coordination
-- Resource sharing requests and tracking
-- Co-sponsored program management
-- Enhanced contact directory
-- Meeting notes and history
-- MOU/Agreement tracking
-- Joint grant opportunities
-- Impact reporting and metrics
-- Partner recognition and appreciation
-"""
 
 from enum import Enum
 from sqlalchemy import (

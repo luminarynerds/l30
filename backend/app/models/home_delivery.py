@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-HomeDelivery Patron Delivery Service Models
-
-Provides models for:
-- HomeDelivery patron enrollment and applications
-- Delivery volunteers and schedules
-- Reading preference profiles
-- Delivery routes and optimization
-- Delivery tracking and status
-- Patron feedback
-- Volunteer hour tracking
-"""
 from enum import Enum
 
 from sqlalchemy import (

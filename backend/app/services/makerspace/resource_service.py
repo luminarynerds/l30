@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Makerspace resource/equipment service.
-
-Handles CRUD operations and availability checking for makerspace resources.
-"""
 
 import logging
 from datetime import datetime, date, timedelta, timezone

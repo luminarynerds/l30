@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Active Threat Response Service
-
-Handles:
-- Threat alert initiation
-- 911 emergency dispatch
-- Lockdown procedures
-- Staff accountability (check-ins)
-- Evacuation management
-- Reunification of children with guardians
-- Parent notification
-- Media response protocols
-- All-clear announcements
-"""
 
 import logging
 from datetime import datetime, timezone

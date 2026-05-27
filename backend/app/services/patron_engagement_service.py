@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Engagement Service - Celebrations and Recognition
-
-Handles:
-1. Checkout milestones (100th checkout celebration)
-2. Library card anniversary recognition
-3. Event attendance thank you messages
-"""
 
 from datetime import datetime, timezone
 from typing import Optional

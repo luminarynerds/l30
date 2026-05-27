@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pay-rate lookups + mutations. Effective-from/to windows must not overlap."""
 from __future__ import annotations
 from datetime import date, timedelta
 from decimal import Decimal

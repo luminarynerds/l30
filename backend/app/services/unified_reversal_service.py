@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Reversal Service
-
-Orchestrator that delegates to domain-specific reversal strategy classes.
-Handles reversals for:
-- Audit trail actions (user updates, locks, unlocks, privacy changes, merges)
-- Circulation operations (checkout undo, return reversal, item status revert)
-- Enhanced operations (hold undo, renewal undo, fine payment undo, suspension reversal)
-- Fine operations (waiver undo, payment reversal)
-- Patron recovery (restore deactivated, unblock, unsuspend)
-
-This unified service provides a consistent interface for all reversal/recovery
-types across the system. Domain-specific logic lives in the strategy classes
-within the `reversal` package.
-"""
 
 import logging
 from decimal import Decimal

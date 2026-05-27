@@ -1,35 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Custom Exception Classes for L30 API v1
-
-Provides domain-specific exception classes that maintain consistent error response
-formatting across all endpoints. Each exception class can carry error codes,
-validation details, and additional context for debugging.
-
-Usage:
-    from core.exceptions import (
-        ValidationError,
-        ResourceNotFoundError,
-        InsufficientPermissionsError,
-        BusinessLogicError
-    )
-    from core.error_codes import ErrorCode
-
-    # Validation error with field details
-    raise ValidationError(
-        code=ErrorCode.INVALID_EMAIL,
-        details=[{"field": "email", "message": "Invalid format"}]
-    )
-
-    # Not found error
-    raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND)
-
-    # Permission error
-    raise InsufficientPermissionsError(
-        message="User role does not permit this operation"
-    )
-"""
 
 from typing import Any, Dict, List, Optional
 

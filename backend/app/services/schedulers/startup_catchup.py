@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Startup Catch-Up Mechanism for Daily Scheduled Jobs.
-
-On scheduler startup, this module checks if any daily scheduled jobs missed their
-last run and triggers them immediately if they're overdue (haven't run in 26+ hours).
-
-This addresses the problem of jobs getting skipped during downtime or outages.
-"""
 
 from datetime import datetime, timedelta, timezone
 

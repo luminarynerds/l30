@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Enum helper utilities for L30.
-
-Ensures SQLAlchemy SQLEnum always uses Python enum VALUES (lowercase),
-not NAMES (uppercase). Every new SQLEnum column should use EnumColumn.
-
-The root cause of enum drift: SQLAlchemy's SQLEnum.enums returns member
-NAMES (e.g., 'ACTIVE') not VALUES (e.g., 'active') for (str, Enum)
-subclasses. This module provides the correct values_callable and a
-Column shorthand that bakes it in.
-"""
 
 from enum import Enum
 from typing import Type

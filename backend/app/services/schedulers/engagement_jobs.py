@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for engagement surveys.
-
-Currently: dispatch longitudinal follow-up surveys 3-6 months after course
-completion via single-use magic links.
-"""
 import secrets
 from datetime import datetime, timedelta, timezone
 

@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Monitoring and Alerting Models for Privacy Changes and Moderation Issues.
-
-Provides:
-- Alert definitions for privacy anomalies
-- Moderation queue status tracking
-- System health monitoring
-- Alert thresholds and configuration
-"""
 
 from datetime import datetime, timezone
 from decimal import Decimal

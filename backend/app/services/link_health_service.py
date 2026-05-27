@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Link Health Monitoring Service.
-
-Provides functionality to:
-- Check health of external URLs (HEAD/GET requests)
-- Track historical check results
-- Generate alerts for broken/degraded links
-- Provide health summaries and reports
-"""
 import asyncio
 import hashlib
 import logging

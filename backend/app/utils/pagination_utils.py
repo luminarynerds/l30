@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pagination utilities for consistent pagination handling across the API.
-
-This module provides helpers for calculating pagination metadata,
-handling offset/limit calculations, and generating paginated responses.
-"""
 
 from math import ceil
 from typing import Any, Generic, NamedTuple, Optional, TypeVar

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Database Subscription Management Models.
-
-Models for managing licensed database subscriptions with:
-- Subscription tracking with expiration dates
-- EZproxy/OpenAthens proxy configuration
-- Usage statistics integration
-- Renewal notifications
-- Vendor contact management
-"""
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum as PyEnum

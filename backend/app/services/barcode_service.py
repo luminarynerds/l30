@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Barcode Validation Service
-
-Provides validation for barcode formats commonly used in libraries:
-- Codabar: Traditional library barcode format (used by many libraries)
-- Code 39: Alphanumeric barcode (used for patron cards, items)
-- Code 128: High-density barcode (modern library systems)
-- Interleaved 2 of 5: Numeric only (some older systems)
-
-Each format has specific character sets and optional check digits.
-"""
 
 import re
 from dataclasses import dataclass

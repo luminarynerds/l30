@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron-facing catalog search query parser.
-
-Turns free-text patron input into three buckets:
-
-    residue : the bag-of-words / phrase text we hand to
-              ``websearch_to_tsquery('english', ...)`` for FTS scoring.
-    scoped  : ``{field: [value, ...]}`` for ``field:value`` and
-              ``field:"quoted value"`` tokens. Supported fields:
-              title, author, subject, series, isbn.
-    isbn    : a bare 10/13-digit ISBN (with optional hyphens) so the
-              caller can short-circuit straight to the indexed ISBN column.
-
-Design choices worth knowing:
-
-* ``websearch_to_tsquery`` handles quotes, ``OR``, and ``-negation``
-  natively, so we just pass the residue through unchanged. No more
-  hand-rolled ``& :*`` glue.
-* Unknown ``foo:bar`` tokens are NOT errors -- we leave them in the
-  residue so they degrade to bag-of-words instead of silently being
-  dropped. The patron typed something; we should try to honor it.
-* The parser does not call into Postgres or SQLAlchemy. It's a pure
-  string -> dataclass transform so it can be unit-tested cheaply.
-"""
 from __future__ import annotations
 
 import re

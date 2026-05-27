@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDI invoice reconciliation service.
-Handles matching invoices to purchase orders and identifying discrepancies.
-"""
 
 import json
 import logging

@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shelf Reading Service.
-
-Provides business logic for shelf reading operations:
-- Starting and managing shelf reading sessions
-- Scanning items and detecting order/placement issues
-- Calculating accuracy and awarding gamification points
-- Generating reports and tracking historical trends
-"""
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional

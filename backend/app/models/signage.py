@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Signage Control System Models
-
-Provides comprehensive digital signage management with:
-- Display management across all locations
-- Content scheduling by time/date
-- Content approval workflows
-- Template library for common signs
-- Emergency message overrides
-- Live data integration (wait times, availability)
-- Event-based promotions
-- Branch-specific content
-- Usage analytics and reporting
-"""
 
 from enum import Enum
 from datetime import datetime

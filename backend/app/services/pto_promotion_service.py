@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PTO Promotion Service - Positive messaging and encouragement for time off
-
-Implements promotion features that encourage healthy work-life balance:
-1. "You have X days to use" reminders
-2. Encourage advance planning
-3. Coverage is manageable messaging
-4. No guilt for using time
-5. Return refreshed not buried
-6. Pre-vacation task triage
-7. Auto-delegate while away
-8. Gradual inbox return
-9. Celebrate vacations
-10. "Time off isn't weakness" messaging
-"""
 
 from datetime import datetime, date, timedelta
 from typing import List, Optional, Dict

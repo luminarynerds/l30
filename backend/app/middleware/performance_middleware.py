@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Middleware for tracking API endpoint performance metrics.
-
-Records request/response times, error rates, and generates performance alerts.
-"""
 
 import logging
 import time

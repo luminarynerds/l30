@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pre-built Workflow Templates
-
-Three ready-to-use workflow templates that automate the most common
-time-consuming manual processes:
-
-1. Overdue Notice Escalation
-2. Hold Fulfillment
-3. New Item Processing
-
-Staff can instantiate any template to create a working workflow immediately.
-"""
 from __future__ import annotations
 
 from typing import Any, Dict, List

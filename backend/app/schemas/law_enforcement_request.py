@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for law enforcement request handling.
-
-These schemas provide validation for API requests and responses
-related to law enforcement data requests.
-"""
 
 from datetime import datetime
 from typing import Any, Optional

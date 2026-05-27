@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Scheduled background jobs for automated consortium billing.
-
-Handles:
-- Automatic billing generation at configurable intervals
-- Invoice creation for billing records
-- Overdue notification and payment reminders
-- Email delivery of invoices to consortium members
-"""
 
 import asyncio
 import logging

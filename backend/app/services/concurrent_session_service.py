@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Concurrent user enforcement for database subscriptions.
-
-Uses Redis sorted sets with TTL-scored members to approximate
-active sessions. Fails open if Redis is unreachable.
-"""
 import logging
 import time
 import uuid

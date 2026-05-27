@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background task for the lone-worker home-visit safety mechanic.
-
-Runs every 5 minutes via the APScheduler init in `app.core.scheduler`.
-The task:
-  1. Early-returns if `home_visit_safety_enabled` is off (cheap path).
-  2. Finds visits where checkin happened, the due-at deadline passed,
-     no checkout was recorded, and no overdue flag is set yet.
-  3. For each: stamp `safety_overdue_flagged_at` then dispatch email
-     alerts to the visit's safety buddy + all DIRECTOR / ADMIN /
-     SUPER_ADMIN users (the "supervisor" pool).
-
-Notification failures are logged + tracked but DO NOT raise -- a buddy
-who briefly bounces should not block the supervisor alert. The DB flag
-is set BEFORE notifications fan out so retry-on-next-tick cannot
-duplicate-alert if one of the network calls hangs past the next 5-min
-boundary.
-"""
 import logging
 from datetime import datetime, timezone
 from typing import Iterable

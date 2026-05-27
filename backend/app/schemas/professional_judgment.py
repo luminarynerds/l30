@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Professional Judgment features.
-
-Supports policy overrides, committee participation, project leadership,
-policy feedback, expertise recognition, and professional development.
-"""
 
 from datetime import datetime
 from typing import Optional

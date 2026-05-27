@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Usage Statistics Schemas for IMLS/PLA Reporting.
-
-Pydantic schemas for API request/response validation.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal

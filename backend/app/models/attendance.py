@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Attendance Tracking Models for Library Events and Programs.
-
-Replaces paper sign-in sheets with digital attendance tracking:
-- QR code sign-in at events
-- Library card scanning for registered patrons
-- Quick-add walk-ins
-- Head count mode for large events
-- Age range estimation
-- Repeat attendee recognition
-- Post-event survey link delivery
-- Attendance trends and ROI analytics
-"""
 
 import enum
 import uuid

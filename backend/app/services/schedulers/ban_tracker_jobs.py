@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for the Book Ban Tracker feature."""
 
 from app.core.database import AsyncSessionLocal
 from app.core.logging import get_logger

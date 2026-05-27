@@ -1,26 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Report Factory with async generation, progress tracking, and Redis caching.
-
-Usage:
-    factory = ReportFactory(db, redis_client)
-
-    # Synchronous generation
-    report_bytes = await factory.generate(
-        ReportType.FINANCIAL,
-        filters=ReportFilters(start_date=..., end_date=...),
-        output=OutputFormat.PDF,
-    )
-
-    # Async generation with progress tracking
-    report_id = await factory.generate_async(
-        ReportType.CIRCULATION,
-        filters=...,
-        output=OutputFormat.EXCEL,
-    )
-    progress = await factory.get_progress(report_id)
-"""
 
 import asyncio
 import hashlib

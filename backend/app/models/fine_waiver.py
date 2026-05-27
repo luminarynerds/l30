@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Fine waiver records — supports partial waivers + approval workflow."""
 
 from decimal import Decimal
 from enum import Enum

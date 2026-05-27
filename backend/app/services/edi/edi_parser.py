@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDIFACT message parser for vendor responses.
-Parses UN/EDIFACT messages: ORDRSP, DESADV, INVOIC
-"""
 
 import logging
 import re

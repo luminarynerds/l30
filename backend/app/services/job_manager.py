@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Job scheduler management and initialization.
-
-This module handles the core scheduler lifecycle:
-- Initialization with job registration
-- Shutdown
-- Configuration management
-"""
 
 from datetime import date, datetime, timezone
 from typing import Optional

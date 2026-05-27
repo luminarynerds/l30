@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Compliance Audit Platform Models
-
-Consolidates L30's scattered compliance features into a unified audit platform:
-- ComplianceRequirement: Maps regulation → implementation → verification
-- ImmutableAuditEntry: Tamper-evident, hash-chained audit log
-- ComplianceViolation: Flagged policy violations with severity/remediation
-- RetentionPolicyRule: Configurable data retention enforcement rules
-- ComplianceIncident: Structured incident reporting workflow
-- StaffAccessLog: Per-staff member data access tracking
-- ComplianceReport: Generated reports for regulators, board, and officers
-
-Covers CIPA, COPPA, FERPA, GDPR, state-specific regulations, and more.
-"""
 
 import hashlib
 from datetime import date, datetime

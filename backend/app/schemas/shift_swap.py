@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Board Pydantic Schemas
-
-Provides request/response schemas for:
-- Shift swap listings
-- Shift swap claims
-- Staff preferences
-- Reliability scores
-- Notifications
-- Matches
-"""
 
 from datetime import datetime, date, time
 from typing import Optional, List

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for emergency routing endpoints.
-
-Provides validation schemas for:
-- Building status updates
-- Emergency incident reporting
-- Emergency contact configuration
-- On-call schedule management
-- Follow-up task tracking
-"""
 
 from datetime import datetime
 from typing import List, Optional, Dict, Any

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-COPPA (Children's Online Privacy Protection Act) compliance utilities.
-
-Provides age verification functions used by the card application
-and registration flows to ensure PII is not collected from children
-under 13 without verifiable parental consent.
-"""
 
 from datetime import date
 

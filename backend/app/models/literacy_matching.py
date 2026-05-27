@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Tutor-Learner Matching and Session Scheduling Models.
-
-This module provides:
-- Tutor-learner matching and pairing
-- Session scheduling and booking
-- Session logging and attendance tracking
-- Session notes and documentation
-- Match feedback and evaluation
-"""
 
 from enum import Enum
 from datetime import datetime, date, time

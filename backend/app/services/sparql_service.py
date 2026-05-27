@@ -1,41 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SPARQL Query Service for BIBFRAME Data
-
-This service provides a basic SPARQL endpoint for querying BIBFRAME data.
-It translates a subset of SPARQL to SQL queries against the BIBFRAME tables.
-
-Supported SPARQL features:
-- SELECT queries with DISTINCT
-- Basic graph patterns (triple patterns)
-- OPTIONAL patterns
-- FILTER with comparison operators
-- LIMIT and OFFSET
-- ORDER BY
-
-Limitations:
-- No UNION, MINUS, or subqueries
-- Limited function support (STR, CONTAINS, REGEX, LANG)
-- No named graphs
-- No property paths
-
-Example queries:
-```sparql
-SELECT ?work ?title WHERE {
-  ?work a bf:Work .
-  ?work bf:title ?titleNode .
-  ?titleNode bf:mainTitle ?title .
-}
-LIMIT 10
-
-SELECT ?work ?title ?author WHERE {
-  ?work a bf:Work .
-  ?work bf:title/bf:mainTitle ?title .
-  ?work bf:contribution/bf:agent/rdfs:label ?author .
-}
-```
-"""
 
 import re
 from dataclasses import dataclass, field

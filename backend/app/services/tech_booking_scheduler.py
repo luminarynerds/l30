@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job scheduler for technology assistance bookings.
-
-This module provides scheduled tasks for:
-- Sending appointment reminders (24 hours before)
-- Marking no-shows (grace period after start time)
-- Automatic follow-up suggestions
-"""
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional

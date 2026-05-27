@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PII Field Visibility Engine.
-
-Provides role-based PII (Personally Identifiable Information) scoping so that
-report outputs only include patron fields appropriate for the requesting user's
-role. This prevents accidental exposure of sensitive patron data -- for example,
-a volunteer exporting an overdue report that includes full addresses and phone
-numbers.
-
-Sensitivity levels (ascending):
-    PUBLIC      -- safe for any authenticated user (name, last-4 of card)
-    INTERNAL    -- staff-level (masked email, full card number, checkout summary)
-    SENSITIVE   -- librarian-level (full email, phone, date of birth, full history)
-    RESTRICTED  -- admin-only (full address, SSN, linked accounts, law-enforcement flags)
-"""
 
 from __future__ import annotations
 

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed realistic sample fines based on SLC fee schedule scenarios.
-
-Run: docker compose exec backend python -m app.seeds.seed_sample_fines_slc
-"""
 
 import asyncio
 import logging

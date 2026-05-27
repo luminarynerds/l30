@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Parent Onboarding Models
-
-Comprehensive system for serving new families in crisis, providing:
-- Welcome to Parenthood onboarding sessions (in-person intake)
-- Postpartum care coordinator assignments and check-ins
-- Emergency childcare session management
-- Parent connection groups for building community
-- Social service enrollment facilitation
-- Resource guide content management (hybrid CMS/i18n)
-- Home visit scheduling and tracking
-"""
 from enum import Enum
 
 from sqlalchemy import (

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Catalog demand signal model.
-
-Captures evidence that the collection is missing something patrons
-want -- failed searches, ILL requests, peak hold pressure, and
-agent-driven 'no match found' results. PR7 ships only the
-``failed_search`` ingest hook; other signal types are populated by
-follow-up PRs.
-
-See ``alembic/versions/20260520_catalog_demand_signals_001_*.py`` for
-the schema. SQLAlchemy column types here are kept tolerant
-(``String`` instead of the pg-native enum) so the model also loads
-under SQLite for unit tests.
-"""
 
 from enum import Enum
 

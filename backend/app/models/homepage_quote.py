@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Homepage quote model - admin-curated literary quotes shown on the home page."""
 
 from sqlalchemy import Boolean, Column, Index, Integer, String, Text
 

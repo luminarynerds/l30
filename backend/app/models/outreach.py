@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Outreach Program Tracking models for school/organization partnerships,
-classroom checkouts, deposits, visit scheduling, and institutional cards.
-"""
 
 from enum import Enum
 

@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Time Configuration Module
-
-This module consolidates all time-based hardcoded values across the application.
-All time constants are organized by functional category and configurable via
-environment variables for flexibility across different deployment environments.
-
-Time units are converted to a common base (minutes) internally for consistency.
-"""
 
 import os
 from dataclasses import dataclass, field

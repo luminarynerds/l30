@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized seeding orchestrator for database initialization.
-
-This module provides a unified interface to run all seed scripts in the correct order.
-It handles:
-- Idempotent operations (safe to run multiple times)
-- Proper sequencing of seed dependencies
-- Error handling and logging
-- Integration with application startup
-"""
 
 import logging
 from enum import Enum

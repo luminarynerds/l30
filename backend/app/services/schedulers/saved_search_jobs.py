@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""APScheduler wrapper for the saved-search new-arrival notifier.
-
-Lives alongside the other ``services/schedulers/*_jobs.py`` modules so
-``schedulers/main.py`` can import a single zero-arg coroutine and wire
-it into a CronTrigger without knowing about the session lifecycle.
-"""
 from __future__ import annotations
 
 from ...core.database import AsyncSessionLocal

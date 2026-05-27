@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Google Books API Fetcher Service.
-Fetches author and book data from Google Books API.
-"""
 import logging
 import re
 from datetime import date

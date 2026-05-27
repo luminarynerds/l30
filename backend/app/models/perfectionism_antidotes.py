@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Perfectionism Antidotes Model
-
-Tracks user wellness metrics, coaching sessions, and growth mindset development
-to help patrons and staff overcome perfectionism.
-"""
 
 from datetime import datetime
 from enum import Enum

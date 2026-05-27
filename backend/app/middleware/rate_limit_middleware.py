@@ -1,40 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Redis-backed distributed rate limiting middleware with fallback.
-
-Uses a sliding-window counter stored in Redis sorted sets to enforce
-per-category, per-IP rate limits.  Every incoming request is classified
-into an :class:`~app.core.rate_limit_config.EndpointCategory` and checked
-against that category's configured limit.
-
-Algorithm
----------
-For each ``(category, ip)`` pair a Redis sorted set (ZSET) is maintained:
-
-* **Member**: a monotonically increasing request counter (within the window).
-* **Score**: the request timestamp in milliseconds.
-
-On each request:
-
-1. Remove all members whose score is older than ``now - window``.
-2. Count remaining members.
-3. If the count exceeds the limit, return **429 Too Many Requests** with a
-   ``Retry-After`` header.
-4. Otherwise, add a new member and set a TTL on the key equal to the window
-   size so stale keys are garbage-collected.
-
-This gives true sliding-window semantics and works correctly across
-multiple application instances sharing the same Redis.
-
-Fallback behavior
------------------
-If Redis is unavailable and fallback is enabled, the middleware switches to
-an in-memory token bucket rate limiter. The in-memory limiter applies stricter
-limits (configurable, default 50% of normal) since state isn't shared across
-workers. This prevents a Redis outage from disabling all rate limiting.
-
-If fallback is disabled, requests are allowed through (legacy behavior).
-"""
 
 import logging
 import time

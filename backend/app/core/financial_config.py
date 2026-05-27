@@ -1,36 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Financial Configuration Module
-
-This module consolidates all hardcoded financial thresholds, charges, and rates
-used throughout the library system. It provides a single source of truth for:
-- Fine calculations and tier structures
-- Item replacement and damage charges
-- SMS and processing fees
-- Claim limits
-
-All values can be overridden via environment variables for flexibility across
-different deployment environments.
-
-Environment Variables:
-    FINE_BASE_DAILY_RATE: Base daily fine rate (default: 0.25)
-    FINE_MAX_PER_USER: Maximum fine per user (default: 25.00)
-    FINE_TIER_1_RATE: Tier 1 daily rate (default: 0.25)
-    FINE_TIER_1_MAX_DAYS: Maximum days for Tier 1 (default: 7)
-    FINE_TIER_2_RATE: Tier 2 daily rate (default: 0.50)
-    FINE_TIER_2_MAX_DAYS: Maximum days for Tier 2 (default: 14)
-    FINE_TIER_3_RATE: Tier 3 daily rate (default: 1.00)
-    ITEM_REPLACEMENT_COST: Default replacement cost for lost items (default: 25.00)
-    DAMAGE_CHARGE_MINOR: Damage charge for minor damage (default: 0.00)
-    DAMAGE_CHARGE_MODERATE: Damage charge for moderate damage (default: 0.25)
-    DAMAGE_CHARGE_MAJOR: Damage charge for major damage (default: 0.50)
-    DAMAGE_CHARGE_DESTROYED: Damage charge for destroyed items (default: 1.00)
-    PROCESSING_FEE: Processing fee for claims (default: 5.00)
-    MAX_CLAIMS_PER_YEAR: Maximum claims per patron per year (default: 3)
-    SMS_COST_PER_SEGMENT_CENTS: Cost per SMS segment in cents (default: 1)
-    SMS_MAX_SEGMENTS_PER_MESSAGE: Maximum segments per SMS message (default: 3)
-"""
 
 import os
 from enum import Enum

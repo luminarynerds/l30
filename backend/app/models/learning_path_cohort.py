@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Learning Path cohort: opt-in pair-up + shared discussion thread.
-
-V1 scope (Enhancement §3):
-- One member table (opt-in/leave with soft-delete).
-- One flat discussion-post wall PER PATH (not per cohort).
-- No facilitator UI, no moderation beyond soft-delete, no matchmaking,
-  no email notifications.
-"""
 
 from sqlalchemy import (
     Column,

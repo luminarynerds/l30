@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Notification dispatch for staff replies to patron reference chats.
-
-Triggered after a staff member replies on /staff/reference-chat. Creates:
-- A PatronNotification row (in-app live notification) if the session has a user_id.
-- An email to the patron's account email OR to the session's patron_followup_email.
-- Idempotent on staff_reply conversation id (safe to retry on dispatch failure).
-"""
 import logging
 from typing import Optional
 

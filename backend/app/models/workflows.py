@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Workflow Automation Models
-
-Models for staff-created automated workflows that handle multi-step processes
-without manual intervention. Supports event-driven, scheduled, and manual
-triggers with sequential step execution including actions, conditions,
-delays, and notifications.
-"""
 from datetime import datetime, timezone
 from enum import Enum
 

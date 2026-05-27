@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-HomeDelivery Patron Delivery Service - Business Logic
-
-Provides services for:
-- Application processing and enrollment
-- Volunteer management
-- Delivery scheduling and tracking
-- Route optimization
-- Circulation integration
-- Reports and analytics
-"""
 import math
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional

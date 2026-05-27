@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for home delivery patron delivery service.
-"""
 from datetime import date, datetime
 from typing import Optional
 

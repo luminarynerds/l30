@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board Data Portability Export Service
-
-Generates a ZIP archive of all board governance records in JSON + PDF format
-with SHA-256 checksums for data integrity verification.
-"""
 
 import hashlib
 import io

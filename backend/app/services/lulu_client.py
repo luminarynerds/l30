@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Lulu Direct API client for print-on-demand."""
 import logging
 from typing import Optional
 

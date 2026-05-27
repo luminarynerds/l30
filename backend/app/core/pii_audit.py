@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PII Access Audit Logging.
-
-Every time a user accesses patron PII above the PUBLIC level, an audit record
-is created.  Records capture *who* accessed *what* fields, which fields were
-redacted for them, and when.
-
-The log is written both to Python's standard logging (structured JSON) and to
-the ``pii_access_log`` database table so it can be queried for compliance
-reviews.
-
-The same table also stores granular per-record events written from the
-frontend hook -- those rows populate ``patron_id`` / ``subject_type`` /
-``subject_id`` / ``action`` / ``reason`` instead of (or alongside) the
-existing batched fields.
-"""
 
 from __future__ import annotations
 

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Board Report Scheduler Service
-
-Handles automated scheduling and execution of board report generation using APScheduler.
-"""
 
 import asyncio
 import logging

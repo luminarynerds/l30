@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Beta welcome email - send to new beta testers with getting-started guide."""
 
 from ..core.config import get_settings
 from ..core.email import send_email

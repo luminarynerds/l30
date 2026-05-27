@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed script for programs, outreach, marketing, and community data.
-
-Populates:
-- Cultural programs (~8) with registrations (~50)
-- Outreach partners (~5) with visits (~20), deposits (~5), cards (~5)
-- Announcements (~10)
-- Event marketing campaigns (~8) with flyers and distributions
-- Volunteer hours (~100)
-"""
 
 import asyncio
 from datetime import datetime, timedelta, time, timezone

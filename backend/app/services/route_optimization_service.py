@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Route Optimization Service for HomeDelivery Deliveries
-
-Provides intelligent route optimization with support for:
-- Geographic clustering of deliveries
-- Distance and travel time estimation
-- Configurable mapping API integration (Google Maps, OpenStreetMap, etc.)
-- Time window constraints
-- Vehicle capacity constraints
-
-Supported Mapping Providers:
-- Google Maps Directions API
-- OSRM (Open Source Routing Machine)
-- Mapbox Directions API
-"""
 import logging
 import math
 from dataclasses import dataclass

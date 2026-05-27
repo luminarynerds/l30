@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Prize/Reward Service for Reading Programs
-
-Handles prize management, redemption tracking, and eligibility verification.
-"""
 
 import uuid
 from datetime import datetime, timedelta, timezone

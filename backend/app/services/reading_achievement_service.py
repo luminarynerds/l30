@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reading Achievement Service - Automatically awards badges for reading milestones.
-
-This service checks user progress and awards achievements/badges when milestones are hit.
-"""
 
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple

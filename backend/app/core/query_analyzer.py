@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PostgreSQL Query Analyzer for L30 Library System.
-
-Profiles slow queries affecting patron search, catalog browsing, and reporting.
-Provides EXPLAIN ANALYZE integration, query plan analysis, and actionable
-optimization recommendations.
-
-Measured Performance Targets:
-- Patron search: < 50ms (p95)
-- Catalog browsing: < 100ms (p95)
-- Report generation: < 2s (p95)
-- Hold queue lookup: < 30ms (p95)
-"""
 
 import logging
 import re

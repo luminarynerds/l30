@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Archival collection service.
-
-Implements DACS-aligned collection CRUD, hierarchy traversal, item
-assignment, and EAD3 XML export. Services use ``flush()`` only; the
-session lifecycle controls commit/rollback.
-"""
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET

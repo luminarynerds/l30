@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDI (Electronic Data Interchange) models for automated vendor ordering.
-Supports EDIFACT message generation and parsing for library acquisitions.
-"""
 
 import enum
 from datetime import datetime

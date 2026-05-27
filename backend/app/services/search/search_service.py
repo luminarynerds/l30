@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PostgreSQL-native Search Service.
-
-Replaces ILIKE-based search with PostgreSQL 16 full-text search capabilities:
-- tsvector/tsquery with English stemming and prefix matching
-- ts_rank_cd for weighted relevance ranking (title=A, author=B, subject=C, description=D)
-- pg_trgm trigram similarity for fuzzy/typo-tolerant search on short queries
-- Faceted filtering (item type, status/availability, publication year range)
-- Hybrid integration with pgvector semantic search via reciprocal rank fusion
-- Search suggestions using trigram similarity
-
-This is the default search engine. Elasticsearch is fully optional (env flag).
-"""
 
 import logging
 import re

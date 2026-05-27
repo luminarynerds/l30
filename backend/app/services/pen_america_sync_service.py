@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""PEN America data sync service for the Book Ban Tracker feature.
-
-Supports two ingestion modes:
-1. CSV upload — admin uploads a CSV/spreadsheet exported from PEN America's index
-2. Automated fetch — pulls from PEN America's public Google Sheets export (if available)
-"""
 import csv
 import io
 import logging

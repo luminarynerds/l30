@@ -1,38 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Call Number Sorting Service
-
-Implements sorting algorithms for Library of Congress (LC), Dewey Decimal,
-and Manga/Graphic Novel call numbers to ensure proper shelf ordering in library catalogs.
-
-Library of Congress Call Number Format:
-- Class letters (1-3): A, AB, ABC
-- Class number: 1-9999
-- Cutter number(s): .A1-Z99
-- Date/volume: 2024, v.1, etc.
-
-Example LC: PS3557.R3355 A44 2020
-
-Dewey Decimal Call Number Format:
-- Class number: 000-999
-- Decimal extension: .123456...
-- Cutter: A123
-- Date/volume: 2024
-
-Example Dewey: 813.54 S655m 2020
-
-Manga/Graphic Novel Call Number Format:
-- Prefix: GN, MANGA, or COMIC
-- Series title or author: (Author Name | Series Name)
-- Volume number: v.1, v.2, etc.
-- Optional year
-
-Example Manga:
-  GN NARUTO v.1
-  MANGA "Attack on Titan" v.3
-  COMIC "Spider-Man" v.42 2020
-"""
 
 import re
 from dataclasses import dataclass

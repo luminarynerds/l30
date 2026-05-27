@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Daily version check against GitHub releases. Notification only."""
 import httpx
 from packaging.version import Version, InvalidVersion
 from app.core.config import get_settings

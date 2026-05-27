@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Collection Alert Service
-
-Handles generation and management of collection management alerts for staff.
-Monitors:
-- Last available copy checkouts
-- High-demand holds
-- Non-circulating items
-- Long hold queues
-- Low inventory by branch
-"""
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone

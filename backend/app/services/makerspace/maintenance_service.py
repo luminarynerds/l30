@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Equipment maintenance service.
-
-Handles scheduling, tracking, and completing maintenance tasks
-for makerspace equipment.
-"""
 
 import logging
 from datetime import datetime, date, timedelta, timezone

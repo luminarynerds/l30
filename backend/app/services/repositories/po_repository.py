@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Purchase Order Repository - Data access layer for PO operations
-
-Handles all database queries related to:
-- Purchase orders (CRUD, filtering, counting)
-- Purchase order items
-- Fund validation and updates
-- PO status transitions
-"""
 
 from decimal import Decimal
 from typing import Optional, List, Tuple

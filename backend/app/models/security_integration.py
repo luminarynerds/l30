@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Building Security Systems Integration Models
-
-Manages integration with:
-- CCTV/Camera systems
-- Access control (door locks)
-- Alarm systems
-- Emergency lighting
-- PA systems
-- HVAC controls
-- Visitor management
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float, JSON

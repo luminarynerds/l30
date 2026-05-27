@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Compliance Audit Service
-
-Consolidates all compliance operations into a single service layer:
-- Automated compliance scanning and violation detection
-- Tamper-evident audit trail management
-- Retention policy enforcement
-- Staff access tracking and anomaly detection
-- Report generation (CIPA, COPPA, FERPA, board executive, etc.)
-- Incident workflow management
-- Compliance requirement verification
-"""
 
 import logging
 import uuid

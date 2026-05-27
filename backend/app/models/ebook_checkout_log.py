@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Ebook Checkout Log — append-only circ stats across all ebook providers.
-
-Sources: 'metislib', 'indie', 'vault'
-Actions: 'borrow', 'return', 'hold', 'download', 'purchase'
-
-Design decisions:
-- VARCHAR over Postgres ENUM for source/action — no migration needed to add providers
-- Denormalized title/author — avoids cross-system joins for reports
-- JSONB metadata — flexible for different ebook providers
-- Append-only log — fast writes, no row contention
-- No FKs to external systems — MetisLib IDs, indie IDs, vault IDs coexist safely
-"""
 from sqlalchemy import (
     Column, BigInteger, Integer, String, DateTime, Index
 )

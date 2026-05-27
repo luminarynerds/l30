@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Advanced unified staff search service.
-
-Provides comprehensive search across patrons, items, orders/checkouts, and events
-with fuzzy matching, suggestions, and performance optimization.
-"""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-FAQ Chatbot Service - Pattern matching, semantic search, and response generation.
-Handles intelligent FAQ question matching and patron interaction tracking.
-"""
 
 import re
 from datetime import datetime

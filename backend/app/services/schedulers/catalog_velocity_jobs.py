@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nightly refresh of the catalog_circulation_velocity_mv materialized view.
-
-The MV is defined in alembic ``catalog_velocity_mv_001`` and powers the
-``/admin/reports/collection-velocity`` weed / buy-more / cold-spend
-report. We refresh it once per night, *after* the data-retention sweep
-(03:00 UTC) so any rows expired in the previous step are reflected.
-
-REFRESH MATERIALIZED VIEW CONCURRENTLY requires the unique index on
-``catalog_item_id`` (also created by the migration). Concurrency is
-important here: a non-concurrent refresh takes an ACCESS EXCLUSIVE
-lock that blocks any staff who happens to be reading the report at
-the refresh moment.
-"""
 
 from __future__ import annotations
 

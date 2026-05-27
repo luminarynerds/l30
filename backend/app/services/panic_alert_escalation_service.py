@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Panic Alert Escalation Service
-
-Handles automatic escalation of panic alerts after 5 minutes of no acknowledgment.
-Escalates to managers and higher-level staff.
-"""
 
 from datetime import datetime, timedelta
 from typing import Optional

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for fetching cover images from various APIs.
-
-Supports:
-- Books: Open Library, Google Books
-- Music (CDs/Vinyl): iTunes Search, MusicBrainz Cover Art Archive
-- Movies/DVDs: iTunes Search, OMDb (if API key configured)
-- Games: RAWG (if API key configured)
-"""
 
 import logging
 from typing import Optional

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Memory management utilities for preventing circular reference issues.
-
-This module provides utilities for breaking circular references that can
-prevent garbage collection, especially in SQLAlchemy models with
-bidirectional relationships.
-"""
 import gc
 import weakref
 from typing import Any, Callable, Optional, TypeVar, Union

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Normalized subject vocabulary + per-item join table.
-
-Replaces the denormalized ``catalog_items.subjects`` text column (which caused
-substring false positives like "Cooking" matching "Bookkeeping for Cooks")
-with a proper join model. Authority linkage (LCSH/Sears IRIs, broader/narrower
-edges) is intentionally out of scope here — see ``catalog_authority`` for the
-parallel authority graph used by the browse endpoint.
-"""
 from sqlalchemy import (
     Column,
     ForeignKey,

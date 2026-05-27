@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Checkout Resolution Service - One-click resolution actions for checkout problems
-
-Handles staff actions to resolve checkout failures:
-- Override holds, card expiration, fine blocks, checkout limits
-- Waive/pay fines
-- Swap items (return one, check out another)
-- Update item status
-- Clear patron suspensions/blocks
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

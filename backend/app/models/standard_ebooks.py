@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Standard Ebooks integration models.
-
-Standard Ebooks (standardebooks.org) produces high-quality, carefully formatted
-public domain ebooks. They offer ~800 beautifully typeset classics with
-professional cover art and modern editorial standards.
-"""
 
 from sqlalchemy import (
     Boolean,

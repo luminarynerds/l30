@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Catalog ingestion service for free ebook sources.
-
-Converts cached records from free ebook sources (Open Library, Standard Ebooks,
-LibriVox, Feedbooks, ManyBooks, Gutenberg) into CatalogItem records so they
-appear in the library's general catalog alongside physical holdings.
-"""
 
 import json
 import logging

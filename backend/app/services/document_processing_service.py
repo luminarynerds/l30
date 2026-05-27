@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Document Processing Service for Library Document Ingestion
-
-Handles:
-- PDF text extraction (using PyMuPDF/fitz if available, fallback to basic extraction)
-- Text chunking with overlap for embedding generation
-- Document lifecycle management (create, list, delete)
-"""
 
 import hashlib
 import logging

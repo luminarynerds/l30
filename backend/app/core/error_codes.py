@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Error Codes Registry for L30 API v1
-
-This module defines all standardized error codes used throughout the API.
-Each error code is machine-readable for client-side error handling and paired
-with a human-readable message template.
-
-Error codes follow the pattern:
-- DOMAIN_SPECIFIC_ERROR
-- Examples: USER_NOT_FOUND, CATALOG_ITEM_INVALID, INSUFFICIENT_PERMISSIONS
-
-Error codes are organized by domain:
-- AUTHENTICATION: Auth and token-related errors
-- AUTHORIZATION: Permission and role-based errors
-- VALIDATION: Request validation and input errors
-- RESOURCE: Resource lookup and state errors
-- OPERATION: Business logic and operation errors
-- SYSTEM: System and infrastructure errors
-"""
 
 from enum import Enum
 from typing import Dict

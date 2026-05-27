@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""OCLC submission queue service.
-
-Spec Section 6.1: Validated MARC records queued for batch OCLC submission.
-Toggle-able via OCLC_ENABLED config (off until membership established).
-"""
 from __future__ import annotations
 
 import logging

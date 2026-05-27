@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Interlibrary Loan (ILL) service.
-
-Handles:
-- ILL request creation, updates, and lifecycle
-- Partner library management
-- Auto-search of partner catalogs
-- One-click request submission
-- Tracking updates to patrons
-- Due date reminder scheduling
-- Return shipping label generation
-- Cost tracking and reporting
-- Fill rate analytics
-- Reciprocal lending dashboard
-"""
 
 import logging
 import os

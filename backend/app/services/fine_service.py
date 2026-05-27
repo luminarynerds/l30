@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for fine management and processing.
-
-This service provides:
-- Fine creation and updates based on overdue checkouts
-- Fine payment processing
-- Fine waiver management
-- User fine summaries and reporting
-
-Amount representation conventions:
-- Domain layer (PatronAccount aggregate): amounts in **int cents** (e.g. 1050 = $10.50)
-- Service/model layer (this module, Fine model): amounts in **Decimal dollars** (e.g. Decimal("10.50"))
-Use ``cents_to_dollars`` / ``dollars_to_cents`` when crossing the boundary.
-"""
 
 import logging
 from decimal import Decimal

@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for patron/reading/community-related tables — reading history,
-preferences, notifications, shared lists, achievements, leaderboards, tags,
-daily wins, joy jar, and reminders."""
 
 import json
 import random

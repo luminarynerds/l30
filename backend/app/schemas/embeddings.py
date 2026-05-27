@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for embedding-related API responses and requests.
-
-Covers:
-- Semantic search results with similarity scores
-- Hybrid search with RRF fusion details
-- Autocomplete suggestions with typo tolerance
-- Hidden gem discovery
-- Author-to-author similarity
-- Embedding management (generation progress, stats)
-"""
 
 from datetime import datetime
 from typing import Any, Optional

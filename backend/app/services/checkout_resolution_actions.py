@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Checkout Problem Resolution Actions
-
-Handlers for executing one-click resolutions to checkout problems.
-Implements actions like: override, waive, pay, swap_item, renew_card, update_status.
-
-Each action handler:
-- Validates the action is applicable
-- Performs necessary updates (database, fine system, etc.)
-- Returns success/failure status
-- Can chain to re-attempt checkout
-"""
 
 import logging
 from datetime import timedelta

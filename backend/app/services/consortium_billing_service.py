@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Consortium billing service for cost sharing between consortium members.
-
-Handles:
-- Transaction recording for billing
-- Billing generation and invoice creation
-- Payment tracking
-- Dispute handling
-- Cost sharing calculations
-- Financial reporting
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

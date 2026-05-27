@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Palace Project API client.
-
-The Palace Project is an open-source library ebook/audiobook lending platform
-originally developed as SimplyE by NYPL. It uses OPDS (Open Publication
-Distribution System) feeds for catalog access and the Circulation Manager
-API for patron operations.
-
-More info: https://thepalaceproject.org/
-"""
 
 import logging
 from datetime import datetime, timedelta

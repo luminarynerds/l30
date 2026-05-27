@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Compliance Deadline Scheduler
-
-Provides scheduled background tasks for compliance tracking:
-- Daily check for upcoming compliance deadlines
-- Creation of deadline alerts and notifications
-- Escalation of critical deadlines
-- Reminder notifications to staff
-"""
 
 from datetime import datetime, date
 from sqlalchemy import select

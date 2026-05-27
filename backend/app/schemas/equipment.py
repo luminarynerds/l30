@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Equipment Lending Schemas for API validation.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal

@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Analytics Schemas for L30 Library.
-"""
 
 from datetime import datetime
 from decimal import Decimal

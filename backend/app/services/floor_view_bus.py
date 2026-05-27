@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pub/sub event bus for the staff Public Computers Floor View.
-
-Architecture
-------------
-Multiple gunicorn workers each maintain a local set of connected staff
-WebSockets. When a session-lifecycle event fires (end, reopen, extend,
-status change), the originating worker publishes a small JSON payload to
-a Redis channel. Every worker has a background subscriber that fans the
-event out to its locally-connected sockets.
-
-This keeps the in-process connection state simple while making sure all
-clients see all events, regardless of which worker they're attached to
-or which worker handled the originating request.
-
-Event payloads are intentionally tiny — clients refetch the full
-`/staff/floor-view` state on any event, which is cheap and avoids any
-diff-merge complexity on the frontend.
-"""
 
 from __future__ import annotations
 

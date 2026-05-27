@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Segmentation Models
-
-This module provides models for:
-- Tags: Labels for categorizing patrons (Senior, Student, Staff, VIP, etc.)
-- PatronTag: Junction table linking patrons to tags
-- PatronGroup: Groups for organizing patrons (Book Club, Summer Reading, etc.)
-- PatronGroupMember: Junction table linking patrons to groups
-"""
 from datetime import datetime
 from enum import Enum
 from typing import Optional

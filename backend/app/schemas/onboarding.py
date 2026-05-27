@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for staff onboarding API.
-
-Request/response schemas for:
-- Staff onboarding initialization
-- Checklist management
-- Training module assignments
-- Policy acknowledgments
-- System access provisioning
-- Check-in meetings
-- Feedback collection
-- Probation tracking
-"""
 
 from datetime import date, datetime
 from typing import List, Optional

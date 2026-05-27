@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""EDI background jobs for polling inbound messages and processing retries."""
 
 from ...core.database import AsyncSessionLocal
 from ...core.logging import get_logger

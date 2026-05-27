@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for found items management.
-
-Handles business logic for:
-- Logging and managing found items
-- Storage location tracking
-- Automatic matching to lost reports
-- Claim verification workflow
-- Retention period and disposal management
-"""
 
 from datetime import datetime, timedelta
 from decimal import Decimal

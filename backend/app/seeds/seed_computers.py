@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed realistic computer lab and digital services data for L30 library.
-
-This script populates:
-- ~17 public computers (desktop & laptop, multiple areas)
-- ~100 computer reservations (past, future, various statuses)
-- ~200 computer sessions (realistic usage patterns, CIPA compliance)
-- ~30 daily usage statistics (aggregated metrics)
-- ~50 computer system logs (activity tracking)
-- Guest passes and waitlist entries for busy times
-"""
 
 import asyncio
 import random

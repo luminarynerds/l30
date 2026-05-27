@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Call-Out Coverage Service
-
-Rapid response system for finding coverage when staff call out.
-Priority-ranked approach:
-1. Auto-match from staff who want extra hours (StaffPreferenceProfile)
-2. Check learned preferences for willing replacements
-3. Rank by reliability score, fatigue level, and fairness
-4. Notify eligible staff in priority order
-5. Track response and resolution
-"""
 
 from datetime import date, datetime, time, timedelta
 from typing import Dict, List, Optional, Tuple

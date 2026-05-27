@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fair Scheduling System Models
-
-Extends the staff scheduling system with:
-- Constraint-based schedule generation tracking
-- Schedule transparency / explanation records
-- Staff preference learning from historical data
-- Exhaustion and fatigue monitoring
-- Call-out coverage tracking
-- Payroll integration records
-- Part-time / full-time desirable shift balance
-"""
 
 import enum
 from datetime import date, datetime, time

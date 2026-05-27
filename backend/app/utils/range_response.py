@@ -1,33 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-HTTP Range Request Utilities for Large File Downloads
-
-Implements HTTP 206 Partial Content support for resumable downloads.
-
-This module provides:
-- Range header parsing (single and multi-part ranges)
-- 206 Partial Content streaming responses
-- 416 Range Not Satisfiable error handling
-- ETag generation for cache validation
-- Accept-Ranges and Content-Range headers
-
-RFC 7233 compliant implementation:
-https://tools.ietf.org/html/rfc7233
-
-Usage:
-    from app.utils.range_response import create_range_response
-
-    @router.get("/download/{file_id}")
-    async def download_file(file_id: int, request: Request):
-        file_path = get_file_path(file_id)
-        return await create_range_response(
-            request=request,
-            file_path=file_path,
-            media_type="application/pdf",
-            filename="document.pdf"
-        )
-"""
 
 import hashlib
 import mimetypes

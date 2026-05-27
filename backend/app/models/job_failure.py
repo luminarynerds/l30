@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Job Failure Tracking Models for background job failure handling.
-
-This module provides:
-- FailedJobRecord: Dead letter queue for tracking failed job items
-- JobExecutionLog: Persistent tracking of job executions and metrics
-"""
 
 from datetime import datetime
 from enum import Enum

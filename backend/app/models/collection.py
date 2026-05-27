@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Collection model with DACS-aligned archival description.
-
-Supports hierarchical archival arrangement (fonds -> series -> file -> item)
-with DACS (Describing Archives, A Content Standard) required and optimum
-elements. Existing rows remain valid: all archival fields are nullable, and
-rows without a parent become top-level archival units.
-"""
 
 from enum import Enum
 

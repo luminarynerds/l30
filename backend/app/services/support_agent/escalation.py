@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Escalation handling.
-
-Detects when the agent has decided to escalate, generates a draft ticket,
-returns it for staff review, and persists on confirmation.
-
-The agent itself does not write to the tickets table directly. It signals
-escalation intent in its response, the application code catches that signal,
-generates the draft, and shows it to the staff member for review.
-
-Two ways to detect escalation:
-
-1. Explicit signal: the agent response contains a marker like
-   <<ESCALATE: reason>>. The application strips this from the displayed
-   message and passes the reason to the ticket generator.
-
-2. Inferred from behavior: if confidence is low (RAG retrieval is weak)
-   or the staff member explicitly says "send this to support", the
-   application escalates without waiting for the agent.
-
-This module covers both paths.
-"""
 
 from __future__ import annotations
 

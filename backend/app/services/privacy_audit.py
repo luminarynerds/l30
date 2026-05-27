@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Privacy Audit Logging Service
-
-Handles audit logging for all privacy setting changes across the system.
-Provides utilities for creating privacy audit log entries with consistent data structure.
-"""
 
 import logging
 from datetime import datetime, timezone

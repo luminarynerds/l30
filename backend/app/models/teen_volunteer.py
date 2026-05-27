@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Teen Volunteer Program Models
-
-Provides models for:
-- Teen volunteer registration and profiles
-- Service hour tracking and community impact
-- School verification letters and documentation
-- Age-appropriate task assignments
-- Parent/guardian consent tracking
-- Mentorship pairings
-- College application support
-- Teen advisory board integration
-- Fun incentives and recognition badges
-- Safety protocols for minors
-"""
 from enum import Enum
 
 from app.models.mixins import TimestampMixin

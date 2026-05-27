@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Attendance Tracking Service Layer.
-
-Handles business logic for:
-- Session management (create, open, close, finalize)
-- QR code generation and validation
-- Library card lookup and check-in
-- Walk-in registration
-- Head count mode
-- Repeat attendee detection
-- Post-event survey distribution
-- Attendance trends computation
-- ROI calculations
-"""
 
 import logging
 import uuid

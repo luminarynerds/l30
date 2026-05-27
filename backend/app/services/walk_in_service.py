@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Walk-in room management service for library rooms."""
 
 import logging
 from datetime import datetime, timedelta, timezone

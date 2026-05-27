@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Bulk Operations Service for Staff Patron Management
-
-Extracts the common bulk operation logic (iterate over patron IDs, apply action,
-collect results, handle errors) from staff/main.py into a reusable service layer.
-
-Provides methods for:
-- Bulk block/unblock patrons
-- Bulk waive fines
-- Bulk send notifications
-"""
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any

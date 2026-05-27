@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Suspension Service - Manages patron account suspensions
-
-This service provides functionality for:
-- Auto-suspending patrons with overdue items or unpaid fines
-- Auto-lifting suspensions when conditions are met
-- Staff-initiated suspend/unsuspend operations
-- Checking suspension status during circulation operations
-"""
 
 import logging
 from datetime import datetime, timedelta

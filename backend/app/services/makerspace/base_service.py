@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Base service class for makerspace services.
-
-Provides common CRUD operations with pagination support
-that can be inherited by specific service classes.
-"""
 
 import logging
 from typing import Any, TypeVar, Generic

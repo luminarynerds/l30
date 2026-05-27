@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Deduplication and merging algorithms for federated search results.
-
-Implements:
-- ISBN-based exact matching
-- Fuzzy matching for title and author
-- Fingerprinting for duplicate detection
-- Metadata merging from multiple sources
-- Confidence scoring for deduplication quality
-"""
 
 import hashlib
 import logging

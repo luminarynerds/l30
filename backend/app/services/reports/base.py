@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Abstract ReportBuilder base class and shared types.
-
-All report generators inherit from ReportBuilder and implement:
-  - query_data(): fetch raw data from database
-  - aggregate(): transform raw data into structured results
-  - format(): serialize results into the requested output format
-"""
 
 import csv
 import io

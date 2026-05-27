@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Publisher and Imprint Models for L30
-
-Comprehensive publisher management supporting:
-- Publisher/Imprint hierarchies (Viz Media > Shonen Jump)
-- Publisher-specific metadata (website, territory, contact)
-- Manga serialization tracking (magazine origin)
-- Out-of-print status tracking
-- Publisher-specific age ratings and series tracking
-"""
 
 from datetime import datetime
 from enum import Enum

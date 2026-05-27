@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library Pitch PDF Generation Service
-
-Generates a 1-page PDF leave-behind for librarian pitch meetings.
-Features comparison, budget impact, and QR code for indie vault signup.
-"""
 
 import io
 from reportlab.lib.pagesizes import letter

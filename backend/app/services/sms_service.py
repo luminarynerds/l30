@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SMS Notification Service
-
-Handles SMS notification queuing, sending, delivery tracking, and cost management.
-Integrates with Twilio via the core SMS module.
-"""
 import logging
 from datetime import datetime, time, timedelta, timezone
 from typing import Optional

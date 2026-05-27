@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Home Visit Day Plan service.
-
-Three responsibilities:
-
-1. **Geocode** an address against the public Nominatim API, cached in the
-   ``home_visit_geocode_cache`` table keyed on sha256(normalized address).
-   Public-instance rate limit is 1 req/sec + must include a User-Agent --
-   so all callers go through this service, not raw httpx, to keep the
-   rate limit central.
-
-2. **Route** between consecutive day-plan stops via the public OSRM demo
-   server. Falls back to a haversine great-circle distance + a speed
-   estimate when OSRM is unreachable, so the day plan still renders
-   useful drive/walk minutes for the visitor.
-
-3. **Assemble** the day-plan response for a visitor on a date -- merging
-   home_visits, access notes, geocodes, and legs into a single payload.
-
-All network calls timeout aggressively (3s for Nominatim, 5s for OSRM)
-and absorb errors as warnings on the response. The page must never 500
-because a public API is slow or down.
-"""
 import asyncio
 import hashlib
 import logging

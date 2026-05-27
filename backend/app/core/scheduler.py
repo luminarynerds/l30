@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Background job scheduler configuration.
-Handles scheduled tasks like monthly resets and card expiration checks.
-"""
 import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone

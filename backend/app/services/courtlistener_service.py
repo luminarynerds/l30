@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""CourtListener API integration for bankruptcy filing data.
-
-Uses the free CourtListener REST API (https://www.courtlistener.com/help/api/rest/)
-to fetch recent bankruptcy filings. Results cached in Redis for 1 hour.
-
-API token stored in settings as COURTLISTENER_API_TOKEN.
-Rate limit: 5,000 requests/hour (authenticated).
-"""
 
 import json
 import logging

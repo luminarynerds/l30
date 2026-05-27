@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Project Gutenberg integration models.
-
-Project Gutenberg is a digital library of free public domain ebooks.
-This module provides models for caching and tracking Gutenberg catalog items.
-"""
 
 from enum import Enum as PyEnum
 

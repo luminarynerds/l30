@@ -1,32 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification preference gate.
-
-Single source of truth for deciding whether an outbound patron notification
-should actually be delivered, based on the preferences a patron saves on the
-/notifications/preferences page.
-
-Those preferences are persisted to ``UserNotificationPreference`` (the canonical
-model written by ``NotificationPreferencesService``). Senders consult this gate
-before delivering so that per-channel toggles, Quiet Hours, and Digest Mode are
-honored.
-
-REQUIRED notification types (hold ready, hold expiring, overdue notice) are
-always delivered: they bypass channel toggles, Quiet Hours, and Digest Mode.
-This matches the frontend ``CRITICAL_NOTIFICATION_TYPES`` constant and the
-explicit promise on the preferences page that urgent notices always send.
-
-Digest Mode: when a patron has Digest Mode enabled, ``should_send_email``
-suppresses the immediate email AND -- if the caller passes digest content
-(``summary``) -- enqueues a row in ``notification_digest_queue``. The
-scheduled ``send_notification_digests`` job later batches those rows into one
-summary email at the patron's cadence. Callers that do not pass ``summary``
-keep the suppress-only behavior, so this is backward compatible.
-
-Timezone NOTE: Quiet Hours start/end and quiet days are evaluated against
-server time (UTC). Per-patron timezone is a known follow-up; see the PR.
-"""
 
 import logging
 from datetime import datetime, timezone

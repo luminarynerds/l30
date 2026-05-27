@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""AI Guardrails enforcement service.
-
-Applies content guardrails before and after every AI generation:
-- Blocked topics: scans user prompts for blocked keywords
-- Required disclaimers: appends/prepends text to AI responses
-- Content filters: enforces length limits, strips URLs/code
-- Response prefixes: adds a prefix to the system prompt
-- Usage limits: checks per-role daily/hourly limits
-- Model allowlist: validates the model is permitted
-"""
 
 import logging
 import re

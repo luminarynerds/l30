@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Title Extraction Utilities
-
-This module provides reusable functions for extracting and normalizing titles
-from various data structures encountered in BIBFRAME, MARC, and JSON-LD processing.
-
-Handles multiple variants:
-- Simple string titles
-- Dictionary-based BIBFRAME structures with bf:mainTitle and bf:title
-- Array-wrapped titles
-- Nested title objects with multiple property names
-- Empty or missing titles with sensible defaults
-"""
 
 import logging
 from typing import Any, List, Optional

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Circulation Service - Consolidated checkout/checkin/renewal logic
-
-Eliminates 700+ lines of duplication between patron and staff circulation endpoints.
-Provides role-based conditional logic for fine checks, notifications, and overrides.
-
-Key Design:
-- Single service methods with optional parameters for role-based behavior
-- Centralized business rules (checkout limits, hold processing, status transitions)
-- Shared response builders and helper functions
-- Clear RBAC separation at router level (thin dependency injection)
-"""
 
 import logging
 from dataclasses import dataclass

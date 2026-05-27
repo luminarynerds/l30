@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Focus Time Management Models
-
-Comprehensive focus time management system allowing staff to schedule protected
-deep work periods with manager approval workflows, emergency override capabilities,
-and detailed analytics tracking.
-"""
 from enum import Enum
 from typing import Optional
 

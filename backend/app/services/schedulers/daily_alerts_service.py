@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Daily operational alerts service for staff morning dashboard.
-
-Generates a comprehensive operational dashboard with alerts for:
-- Items due today (phone call reminders)
-- Holds ready for pickup (expiring soon)
-- New patron registrations
-- Events happening today
-- Staff birthdays/anniversaries
-- Items in transit 7+ days
-- Overdue items by days overdue (1, 7, 14, 30 day buckets)
-"""
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone

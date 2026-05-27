@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Domain-specific Redis caching strategies for L30 Library System.
-
-Provides tiered TTL caching, write-through invalidation, cascade
-invalidation, and cache warming for core library workflows.
-
-Key Design Principles:
-- Short TTL for volatile data (checkouts, holds, fines) - 30-60s
-- Medium TTL for semi-stable data (catalog, patron profiles) - 5-15min
-- Long TTL for reference data (branches, policies, schedules) - 1-24hr
-- Write-through invalidation on mutations
-- Cascade invalidation via dependency graph
-- Stampede protection via distributed locks (existing in cache.py)
-
-Redis Key Namespace Strategy:
-    {ns}:{domain}:{entity}:{id_or_hash}
-    {ns}:{domain}:list:{hash_of_params}
-    {ns}:{domain}:count:{hash_of_params}
-"""
 
 import logging
 from enum import Enum

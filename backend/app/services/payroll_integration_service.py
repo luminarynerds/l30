@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Payroll Integration Service
-
-Connects scheduling data to payroll processing:
-- Generates payroll records from completed shifts
-- Calculates regular, overtime, holiday, and differential pay hours
-- Exports payroll data in standard formats (CSV, JSON, ADP, Paychex)
-- Tracks discrepancies between scheduled and actual hours
-- Provides approval workflow for payroll submissions
-"""
 
 import csv
 import io

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""SSL/TLS certificate monitoring service.
-
-This module provides automated monitoring of SSL certificates to prevent
-outages due to certificate expiration. It checks:
-1. Let's Encrypt certificates on the server
-2. Configurable external domains
-3. SIP2 TLS certificates (if configured)
-
-Metrics are exported for Prometheus alerting.
-"""
 
 import ssl
 import socket

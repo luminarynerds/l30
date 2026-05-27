@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reading Log models for Read to Reduce program.
-Children can log reading minutes to reduce their "reading minutes owed" balance.
-"""
 
 from datetime import date
 from enum import Enum

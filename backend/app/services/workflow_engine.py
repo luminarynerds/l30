@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Workflow Engine Service
-
-Executes staff-defined workflows step-by-step, evaluating conditions,
-performing actions, waiting through delays, and sending notifications.
-Provides async execution with progress tracking, retry logic, and
-staff-notification on failure.
-"""
 from __future__ import annotations
 
 import asyncio

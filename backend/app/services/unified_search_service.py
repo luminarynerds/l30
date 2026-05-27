@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Unified Search Service.
-
-Provides server-side unified search across physical catalog and digital collections:
-- Local catalog items (physical books, DVDs, etc.)
-- Palace Project digital content (ebooks, audiobooks)
-- Indie ebooks
-
-Features:
-- Parallel search across all sources
-- Result deduplication by ISBN
-- Unified availability display
-- Relevance scoring and sorting
-"""
 import asyncio
 import hashlib
 import logging

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Smart hold shelf service for automated shelf management.
-
-Provides:
-- Optimal shelf slot assignment
-- Expiring holds sorted to front
-- No-show tracking by patron
-- QR code generation for self-pickup
-- Automatic re-queue after pickup window
-- Hold shelf capacity alerts
-- Patron on-way hold extension
-"""
 
 import hashlib
 import logging

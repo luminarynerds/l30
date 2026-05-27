@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Lost/Damaged Items Reports Service
-
-Comprehensive reporting for lost and damaged items including:
-- Financial reports: charges, collections, credits for found items
-- Inventory reports: items lost by category, location, time period
-- Trend analysis and summary statistics
-"""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone

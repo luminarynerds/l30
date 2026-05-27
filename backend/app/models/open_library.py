@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Open Library integration models.
-
-Open Library (openlibrary.org) is a project of the Internet Archive offering
-access to millions of book records and over 1.7 million scanned public domain texts.
-This module provides models for caching and tracking Open Library catalog items.
-"""
 
 from sqlalchemy import (
     Boolean,

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Board records retention service -- legal hold checks and disposition logging."""
 
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession

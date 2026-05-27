@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Job retry and failure handling for scheduled jobs."""
 
 from ..core.config import get_settings
 from ..core.logging import get_logger

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Semantic Search Service for AI-Powered Search
-
-Provides:
-- Text embedding generation using OpenAI-compatible embedding API
-- Vector similarity search using pgvector with HNSW indexes
-- Hybrid search combining semantic and keyword approaches (reciprocal rank fusion)
-- Cross-collection discovery: local catalog + Gutenberg
-- Result caching for performance
-- Batch embedding generation with progress tracking
-"""
 
 import hashlib
 import asyncio

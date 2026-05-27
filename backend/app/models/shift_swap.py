@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Board Models
-
-Provides models for:
-- Shift swap listings (offering and requesting shifts)
-- Shift swap claims and approval workflow
-- Staff shift preferences and extra hour requests
-- Swapper reliability scoring (karma system)
-- Match notifications for compatible swaps
-- System-generated shift matches
-- Prevention of gaming (swaps followed by call-outs)
-"""
 
 from enum import Enum
 from datetime import datetime, date, time

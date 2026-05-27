@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-MARC Record Generation Service for Main Catalog Items
-
-Extends MARC21 support from indie ebooks to main library catalog items.
-Enables professional library interoperability and ILS integration.
-"""
 import os
 from datetime import datetime, timezone
 from io import BytesIO

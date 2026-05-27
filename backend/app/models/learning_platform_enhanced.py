@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Enhanced Learning Platform Models - Comprehensive 5-Phase Implementation
-
-This module contains all models for an advanced learning platform with:
-- Phase 1: Progress Tracking (Milestones, Objectives)
-- Phase 2: Engagement Features (Streaks, Study Sessions, Checkpoints)
-- Phase 3: Assessment & Recognition (Assessments, Badges)
-- Phase 4: Personalization (Recommendations, Interests)
-- Phase 5: Analytics & Reporting (Metrics, Analytics, Reports, Events)
-"""
 
 from enum import Enum
 from datetime import datetime, date

@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Compliance Tracking Service
-
-Handles all business logic for compliance management including:
-- Deadline calculations and tracking
-- Reminder notifications
-- Compliance status updates
-- Audit trail logging
-"""
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession

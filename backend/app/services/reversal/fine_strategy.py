@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fine Reversal Strategy
-
-Handles fine-related reversal operations:
-- Undo fine waiver (restore to unpaid)
-- Reverse fine payment (partial or full refund)
-"""
 
 import logging
 from decimal import Decimal

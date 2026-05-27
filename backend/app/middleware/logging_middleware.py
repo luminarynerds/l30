@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Request/response logging middleware for tracking API calls with HTTP 405 error monitoring."""
 
 import json
 import logging

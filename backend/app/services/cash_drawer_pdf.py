@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""PDF generation for cash drawer reconciliation reports and deposit slips."""
 import os
 from datetime import datetime
 from decimal import Decimal

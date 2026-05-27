@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Rubric models for reusable assessment rubrics.
-from app.models.mixins import TimestampMixin
-
-A rubric consists of:
-- Rubric: The top-level container with metadata
-- RubricCriterion: Individual criteria/categories being assessed (e.g., "Fairness and Bias")
-- Each criterion has levels defined in a JSONB field with scoring descriptors
-
-This design allows rubrics to be:
-- Standalone assessment tools (like the Ethical AI rubric)
-- Attached to lessons/courses for structured evaluation
-- Used for self-assessment or peer assessment
-"""
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text, UniqueConstraint)

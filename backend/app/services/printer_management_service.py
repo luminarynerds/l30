@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Printer Management Service
-
-Manages printer registration, status tracking, supply levels, alerts, and maintenance.
-"""
 from datetime import datetime, timedelta
 from typing import Optional, List
 

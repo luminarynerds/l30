@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""EZproxy stanza file parser for database subscription import."""
 import re
 from dataclasses import dataclass, field
 from typing import Optional

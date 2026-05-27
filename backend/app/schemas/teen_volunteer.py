@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for teen volunteer features.
-
-Provides validation schemas for:
-- Teen volunteer registration and profile management
-- Service hour logging and tracking
-- Task assignment and completion
-- Parent/guardian consent
-- Mentorship pairings
-- College application support
-- Achievements and recognition
-- Summer reading helper assignments
-"""
 
 from datetime import date, datetime
 from typing import List, Optional

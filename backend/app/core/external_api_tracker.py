@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-External API health tracking wrapper.
-
-Wraps httpx calls to external services (Google Books, OpenLibrary,
-Twilio, SendGrid, Stripe, etc.) and emits per-service
-metrics for success/error rates, latency, and rate limit status.
-
-Monitoring Checklist Item #30: Centralized external API health dashboard.
-
-Usage:
-    from ..core.external_api_tracker import track_external_call
-
-    async with track_external_call("google_books"):
-        response = await client.get(url)
-        response.raise_for_status()
-"""
 
 import time
 from contextlib import asynccontextmanager

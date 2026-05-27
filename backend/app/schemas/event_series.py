@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Schemas for the per-series enrollment page.
-
-Series are modeled implicitly via Event.series_id (a String identifier) and
-Event.series_name; there is no separate series table. The metadata returned
-by GET /events/series/{series_id} is derived from the next upcoming event in
-the series so it reflects the most current presenter/location/audience.
-"""
 from datetime import datetime
 
 from pydantic import BaseModel, Field

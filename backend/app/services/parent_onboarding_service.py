@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Parent Onboarding Service - Business Logic
-
-Provides services for:
-- Session scheduling and management
-- Care coordinator assignment and check-in tracking
-- Childcare capacity management
-- Connection group membership
-- Service enrollment facilitation
-- Home visit scheduling
-- Dashboard metrics
-"""
 import logging
 from datetime import date, datetime, timezone
 from typing import Optional

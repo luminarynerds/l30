@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Catalog Enrichment Service
-
-Wraps the OllamaService with catalog-specific prompts for generating
-library-quality descriptions and subject headings from item metadata.
-Follows the same pattern as marketing_content_service.py.
-"""
 
 import logging
 from typing import Optional

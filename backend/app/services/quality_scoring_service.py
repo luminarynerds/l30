@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Quality scoring for training examples.
-
-Composite score (0-100) with five weighted components:
-  - Patron satisfaction (30%)
-  - Staff correction bonus (25%)
-  - Consistency / no conflicts (20%)
-  - Freshness / not expired (15%)
-  - Completeness / word count (10%)
-"""
 
 import logging
 import os

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""ImportService class: orchestrates the staged bulk-import pipeline.
-
-Pipeline stages:
-  1. Upload   -> store file, create ImportJob
-  2. Validate -> parse every row, check types/required fields/uniqueness
-  3. Preview  -> return first N rows with validation status
-  4. Dry Run  -> simulate import, report creates/updates/skips
-  5. Import   -> create records in batches, track progress
-  6. Rollback -> undo all changes from a given job
-"""
 
 import csv
 import io

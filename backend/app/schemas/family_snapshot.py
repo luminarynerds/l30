@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the parent-onboarding family-snapshot pane.
-
-Two read shapes (``redacted`` and ``revealed``) and one consent write
-shape. The redacted shape is what ``GET /family-snapshot`` returns by
-default; the revealed shape comes back from the explicit
-``POST /family-snapshot/reveal`` action. Both go through the
-``pii_access_log`` granular service.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
-"""
 
 from __future__ import annotations
 

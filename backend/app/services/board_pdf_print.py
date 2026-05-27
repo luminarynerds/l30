@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Print-friendly board packet PDF generator.
-
-Optimized for physical printing: 3-hole punch margins, table of contents,
-section dividers with page breaks, headers/footers with page numbers.
-"""
 
 from datetime import datetime, timezone
 from io import BytesIO

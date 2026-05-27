@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Scheduling Strategy Classes
-
-Domain-specific job logic extracted into reusable strategy classes.
-
-This module provides strategy implementations for all major scheduling domains:
-- Fine calculations and hold expiration
-- Tech booking management
-- Staff scheduling fairness
-- Compliance deadline tracking
-- Board report generation
-- Consortium billing
-
-Each strategy encapsulates the business logic for its domain, making it easy
-to test, extend, and refactor independently.
-"""
 
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta, timezone

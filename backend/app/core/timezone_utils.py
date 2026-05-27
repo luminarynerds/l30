@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Timezone utilities for library branch-specific time handling
-Converts UTC timestamps to local timezone for display and scheduling
-"""
 
 import logging
 from datetime import UTC, datetime

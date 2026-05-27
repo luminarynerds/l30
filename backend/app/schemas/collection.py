@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for archival collection management.
-
-Mirrors DACS-aligned fields on the Collection model and the
-CollectionItem junction. Used by the staff archival cataloging API.
-"""
 from datetime import datetime
 from typing import Optional
 

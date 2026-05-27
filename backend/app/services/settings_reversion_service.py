@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Settings Reversion Service
-
-Provides functionality for:
-- Reverting system settings changes
-- Tracking setting change history
-- Point-in-time restoration
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

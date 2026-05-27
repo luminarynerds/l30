@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Command-line interface for database seeding.
-
-This module provides CLI commands for managing database initialization:
-- Run all seeds
-- Run specific seed tasks
-- Dry-run mode for verification
-- Verbose logging for debugging
-
-Usage:
-    python -m app.seeds.cli seed
-    python -m app.seeds.cli seed --dry-run
-    python -m app.seeds.cli seed --verbose
-    python -m app.seeds.cli bootstrap
-"""
 
 import asyncio
 import logging

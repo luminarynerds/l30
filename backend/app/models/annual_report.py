@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-State Annual Report Models for L30 Library.
-
-Comprehensive models for generating state-required annual reports including:
-- Pre-populated statistical fields from multiple modules
-- Circulation counts by category
-- Patron registration numbers and demographics
-- Program attendance totals
-- Collection size and acquisitions
-- Financial figures from budget module
-- Staff FTE calculations
-- Hours open calculations
-- Building square footage
-- Technology counts
-- Year-over-year comparisons
-- Data validation and submission tracking
-"""
 
 import enum
 from datetime import date, datetime

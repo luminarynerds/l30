@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Background tasks for ebook access card management.
-Handles monthly resets, expiration checking, and renewal reminders.
-"""
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 import logging

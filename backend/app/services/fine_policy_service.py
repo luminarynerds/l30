@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for managing fine policies and calculating fines based on policies.
-
-This service handles:
-- Fine policy creation, retrieval, and updates
-- Fine calculation based on applicable policies
-- Policy matching for specific checkouts/users
-- Support for multiple policy types (daily_rate, progressive, tiered, maximum_cap)
-"""
 
 import json
 import logging

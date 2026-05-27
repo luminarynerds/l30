@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Program Planning Tools Models for Library Program Management.
-
-Provides models for:
-- Program templates (reusable program definitions)
-- Copying successful programs from previous years
-- Budget tracking per program
-- Supply checklist management
-- Room and equipment auto-booking
-- Marketing timeline reminders
-- Volunteer assignment to programs
-- Post-program evaluation and feedback
-- Success metrics comparison across programs
-"""
 
 import enum
 from datetime import date, datetime, time

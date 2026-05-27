@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Notice Service
-
-Manages the print notice queue, batching, merging, cost calculation,
-and integration with the notification system.
-"""
 
 import os
 import uuid

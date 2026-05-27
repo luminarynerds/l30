@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Volunteer Management System Models
-
-Provides models for:
-- Volunteer application and onboarding
-- Background check tracking
-- Training completion records
-- Shift scheduling and sign-up
-- Hour logging and verification
-- Recognition milestones (100 hours!)
-- Skill matching to opportunities
-- Availability preferences
-- Communication tools
-- Reference letter generation
-- Volunteer appreciation tracking
-"""
 from enum import Enum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,

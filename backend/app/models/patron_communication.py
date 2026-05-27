@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Communication Models
-
-Models for staff-patron communication:
-- PatronNote: Staff notes on patron accounts (internal use only)
-- PatronMessage: History of messages sent to patrons
-"""
 from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text

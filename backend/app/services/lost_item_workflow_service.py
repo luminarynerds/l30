@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Lost Item Workflow Service
-
-Comprehensive service for managing lost items including:
-- Mark lost (by patron, in transit, overdue conversion)
-- Calculate replacement cost (item price + processing fee)
-- Charge patron
-- Update inventory status
-- Process found items (credit patron, restore item)
-- Track complete workflow history
-"""
 
 import logging
 from dataclasses import dataclass

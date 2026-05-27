@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Dual-write synchronization between catalog_items and BIBFRAME.
-
-When a catalog_item is created/updated/deleted, automatically sync to BIBFRAME
-Work/Instance/Item hierarchy to keep linked data current.
-"""
 
 from typing import Optional
 from sqlalchemy import or_, select, text

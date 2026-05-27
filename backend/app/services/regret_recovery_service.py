@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Regret Recovery Service
-
-Maps every destructive action to its recovery timeline:
-- Can they undo within 5 minutes?
-- Can they undo within 1 hour?
-- Can they undo with help within 1 day?
-- Can they undo with IT help within 1 week?
-- Is it truly gone forever after that?
-
-Regret is human. Recovery should be possible.
-"""
 
 import logging
 from dataclasses import dataclass, field

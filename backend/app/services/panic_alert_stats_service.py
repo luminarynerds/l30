@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Panic Alert Statistics Service
-
-Provides analytics and statistics for panic alerts.
-"""
 
 from datetime import datetime, timedelta
 from typing import Optional

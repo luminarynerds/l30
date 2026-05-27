@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-L30 docs ingestion pipeline.
-
-Walks the docs directory, chunks each markdown file, embeds new/changed
-chunks, and upserts them into Postgres.
-
-Idempotent: re-running only re-embeds chunks whose content hash has changed.
-Chunks belonging to deleted files are removed.
-
-Adapted for SQLAlchemy async sessions (L30 backend pattern).
-"""
 
 from __future__ import annotations
 

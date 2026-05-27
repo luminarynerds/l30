@@ -1,31 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Field-level encryption for sensitive PII data.
-
-This module provides encryption utilities for protecting personally
-identifiable information (PII) at rest in the database.
-
-Encryption uses Fernet (AES-128-CBC with HMAC) which provides:
-- Authenticated encryption (prevents tampering)
-- Key-based encryption with secure key derivation
-- URL-safe base64 encoding for storage
-
-Key rotation support:
-- Set PII_ENCRYPTION_KEY to the new key
-- Set PII_ENCRYPTION_KEY_PREVIOUS to the old key
-- decrypt_pii() will try the current key first, then fall back to the previous key
-- Run the re-encryption migration script to update all records
-
-Usage:
-    from app.core.encryption import encrypt_pii, decrypt_pii
-
-    # Encrypt before storing
-    user.phone = encrypt_pii(plain_phone)
-
-    # Decrypt when reading
-    plain_phone = decrypt_pii(user.phone)
-"""
 
 import base64
 import hashlib

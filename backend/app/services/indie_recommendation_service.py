@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""On-the-fly indie ebook recommendations from borrow overlap."""
 import logging
 from sqlalchemy import func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession

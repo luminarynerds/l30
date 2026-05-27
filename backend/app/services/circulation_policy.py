@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Resolver for the circulation_policy sparse matrix.
-
-Walks (collection, role, item_type, binding) tuples from most-specific to
-most-general, falling back to system_settings and finally LOAN_PERIOD_DAYS.
-Each policy field falls through INDEPENDENTLY (per-field), so a row can
-override only one knob and inherit the rest.
-"""
 from __future__ import annotations
 
 import logging

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Teacher Application Model
-
-Self-serve teacher signup with librarian approval. Mirrors the
-card-application pattern: a PATRON user submits, a librarian approves and
-flips users.role to TEACHER + sets users.school_id.
-"""
 from enum import Enum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text

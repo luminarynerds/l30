@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Teen Volunteer Program - Business Logic
-
-Provides services for:
-- Teen volunteer registration and profile management
-- Service hour tracking and verification
-- Task assignment and completion
-- Parent/guardian consent management
-- Mentorship pairing and tracking
-- College application support
-- Achievement/badge recognition
-- Summer reading helper program
-- Teen advisory board management
-- Safety and compliance protocols
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional

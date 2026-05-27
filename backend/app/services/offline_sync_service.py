@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Offline sync service -- route preparation, departure, return, batch sync."""
 
 import logging
 import secrets

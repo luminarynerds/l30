@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Local authority records.
-
-A local authority is a controlled-vocabulary heading maintained by the
-library itself (as opposed to LCNAF / VIAF / FAST headings which come from
-external sources). Use cases:
-  - Local subject headings that don't exist in LCSH (community names,
-    hyperlocal events, regional history)
-  - Indie author name authorities not yet in LCNAF
-  - Series / uniform titles created in-house
-
-A LocalAuthority can be referenced from BIBFRAME entities through the
-existing AuthorityLink table by setting source=AuthoritySource.LOCAL and
-authority_id to the LocalAuthority's stringified id.
-"""
 
 from enum import Enum
 

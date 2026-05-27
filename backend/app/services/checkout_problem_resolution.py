@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Intelligent Problem Resolution for Checkout Operations
-
-Transforms generic error codes into actionable solutions with context,
-enabling staff to resolve issues with one click instead of hunting for problems.
-
-Each problem includes:
-- Problem description (WHY checkout failed)
-- Contextual details (hold info, fine amounts, etc.)
-- Suggested solutions
-- One-click resolution actions
-"""
 
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta

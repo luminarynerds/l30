@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Runtime endpoint tracking middleware for monitoring API usage patterns."""
 
 import asyncio
 import logging

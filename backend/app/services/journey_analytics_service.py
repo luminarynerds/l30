@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Journey Analytics Service
-
-Aggregates journey event data for analytics dashboard.
-Computes funnel metrics, drop-offs, and real-time updates.
-"""
 
 import logging
 from datetime import datetime, timezone, timedelta

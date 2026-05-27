@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Compliance Tracking System Models
-
-Provides models for:
-- ADA accessibility status and requirements
-- CIPA compliance (internet filtering & children's policies)
-- COPPA compliance (children's data protection)
-- PCI compliance (payment processing)
-- State library requirements and regulations
-- Insurance and liability tracking
-- Safety inspection management
-- Staff certification and credential tracking
-- Policy review scheduling
-- Audit readiness checklists
-"""
 from enum import Enum
 from datetime import datetime, date
 from sqlalchemy import (

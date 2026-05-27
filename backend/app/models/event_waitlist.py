@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""ORM model for event_waitlist_entries.
-
-This is the canonical waitlist surface for events going forward. The legacy
-EventRegistration.status='waitlisted' value is being drained (existing rows
-keep working through the legacy cancel-registration promotion path) but no
-new code writes to it.
-"""
 import enum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text

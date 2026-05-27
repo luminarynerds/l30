@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Schemas for Lost and Damaged Item Workflows API
-"""
 
 from datetime import date, datetime
 from decimal import Decimal

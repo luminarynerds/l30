@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Track which indie ebook releases each follower has already been emailed about."""
 
 from sqlalchemy import (
     Column,

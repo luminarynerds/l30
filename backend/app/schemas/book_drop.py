@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Book Drop and Batch Check-in operations.
-
-This module provides request/response schemas for:
-- Book drop configuration
-- Batch check-in sessions
-- Check-in statistics
-- SIP2 device management
-- Exception handling
-"""
 
 from datetime import date, datetime, time
 from decimal import Decimal

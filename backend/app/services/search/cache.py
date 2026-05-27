@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Redis-backed cache service for search suggestions and query results.
-
-Provides a caching layer for expensive search operations to dramatically improve
-autocomplete performance. Cache hit latency is typically 2-10ms vs 40-130ms for
-database queries.
-
-Features:
-- TTL-based expiration (5 minutes for suggestions, 2 minutes for patron search)
-- Automatic invalidation on data changes
-- Graceful fallback when Redis unavailable
-- Configurable cache key prefixes
-- LRU eviction policy
-"""
 
 import json
 import logging

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""User-scoped hub state: per-user favorites and visit logs across staff hubs.
-
-Replaces the localStorage-only favorites pattern in ReportHubPage et al. with
-server-side storage that syncs across devices and survives cache wipes. Visit
-logging is fire-and-forget; aggregation/decay is left to a later wave.
-"""
 import uuid
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, String, UniqueConstraint

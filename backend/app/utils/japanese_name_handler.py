@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Japanese name handling utilities for L30.
-
-Supports:
-- Name order flexibility (family-given vs given-family)
-- Romanization variations (Tezuka Osamu vs Osamu Tezuka)
-- Kanji/hiragana display options
-- Pseudonym linking
-- Search across name variations
-- Authority record linking to VIAF/LC
-"""
 
 import json
 import re

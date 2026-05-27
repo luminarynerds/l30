@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Usage Statistics Service for IMLS/PLA Reporting.
-
-Provides comprehensive statistics collection, aggregation, and analysis
-for library usage reporting following IMLS/PLA guidelines.
-"""
 
 import asyncio
 import logging

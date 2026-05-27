@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""RRULE expansion for recurring events.
-
-This utility expands an Event with a `recurrence_rule` (RFC 5545 RRULE string)
-into a list of virtual instance dicts within a requested window. The expanded
-instances are NOT persisted — they are computed on demand. The caller is
-responsible for capping the window to a sensible upper bound to prevent
-runaway expansion of unbounded rules.
-
-NOTE: This utility is intentionally NOT yet wired into the GET /events list
-endpoint. That integration is deferred to a follow-up PR so this PR stays
-focused on schema + persistence.
-"""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

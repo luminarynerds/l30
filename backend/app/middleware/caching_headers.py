@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Response caching headers middleware for optimizing client-side and CDN caching.
-
-This middleware adds appropriate Cache-Control headers to GET endpoints based on
-their content type and freshness requirements. This enables efficient caching at the
-browser, CDN, and proxy levels.
-"""
 
 import re
 from typing import Callable

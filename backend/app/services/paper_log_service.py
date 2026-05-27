@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Paper-log / kiosk claim-code service.
-
-Patrons (or staff on their behalf) generate a printable reading log via the
-reading-programs API. The PDF carries an 8-char claim code; later, staff at
-the desk or a patron at a kiosk redeems the code to bulk-credit reading log
-entries to the registration.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-programs-printable-paper-log.md
-"""
 from __future__ import annotations
 
 import secrets

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MetisLib platform API client with Redis caching."""
 import json
 import hashlib
 import asyncio

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Content Flag Model for AI-powered review analysis.
-
-Stores flagged content and analysis results for staff review.
-"""
 
 from enum import Enum
 from sqlalchemy import (

@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Input validation and sanitization for AI services
-Security-first approach to handle untrusted data before AI processing
-"""
 
 import html
 import logging

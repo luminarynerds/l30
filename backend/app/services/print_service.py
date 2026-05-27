@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Service
-
-Manages print job submission, processing, cost calculation, quota tracking,
-and integration with payment systems.
-"""
 import os
 import uuid
 from datetime import datetime, timedelta, timezone

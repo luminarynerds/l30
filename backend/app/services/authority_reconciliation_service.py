@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Batch Authority Reconciliation Service
-
-Matches unlinked BibframeContributor and BibframeSubject records against
-Library of Congress authority files (LCNAF for names, LCSH for subjects).
-
-Records imported before BIBFRAME activation, or with incomplete MARC
-authority fields, may lack AuthorityLinks.  This service fills that gap
-by querying the LC suggest2 API and creating links for high-confidence
-(exact-match) results.
-
-Rate limit: max 1 request/second to id.loc.gov per their guidelines.
-"""
 import asyncio
 import logging
 from typing import Any

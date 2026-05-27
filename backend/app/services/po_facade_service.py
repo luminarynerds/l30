@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Purchase Order Facade Service - Orchestrates complex PO operations
-
-Consolidates business logic extracted from acquisition_po.py router:
-- PO CRUD operations with validation
-- PO workflow (draft -> pending approval -> approved -> submitted -> received)
-- Budget encumbrance and spending tracking
-- Item receiving with catalog creation and lifecycle events
-- Email notifications and PDF generation coordination
-
-Addresses: 38 database queries in acquisition_po.py
-"""
 
 import asyncio
 import logging

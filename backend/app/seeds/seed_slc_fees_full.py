@@ -1,15 +1,3 @@
-"""Seed all remaining SLC fee schedule data into L30.
-
-Covers:
-- Card fees (non-resident cards, replacement)
-- Room rates and equipment
-- Makerspace/Create Space pricing
-- Library of Things replacement costs (equipment updates)
-- Print pricing
-- Supplies for sale
-
-Run: docker compose exec backend python /tmp/seed_slc_fees_full.py
-"""
 
 import asyncio
 import logging

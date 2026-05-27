@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie author model -- local metadata for MetisLib indie authors."""
 from sqlalchemy import Column, Integer, String, Text
 
 from app.core.database import Base

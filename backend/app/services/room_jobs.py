@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for room reservation management.
-
-This module provides scheduled tasks for:
-- Room no-show processing
-- Room reservation completion
-- Room reservation reminder notifications
-"""
 
 from datetime import datetime, timezone
 

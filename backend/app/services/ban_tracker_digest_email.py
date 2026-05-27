@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""HTML/plaintext renderer for ban-tracker digest emails.
-
-Kept inline (no Jinja templates dir) because the L30 email pipeline
-uses inline-styled HTML strings throughout app.core.email -- consistent
-with that style instead of introducing a new template engine for one
-template.
-"""
 from __future__ import annotations
 
 import html as _html

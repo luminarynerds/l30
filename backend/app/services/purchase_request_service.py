@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Purchase Request Service
-
-Handles duplicate detection against the catalog, external review source
-lookups, notification dispatch, and fulfillment statistics.
-"""
 
 import json
 import logging

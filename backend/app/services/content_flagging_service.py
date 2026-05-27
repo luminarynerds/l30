@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Content Flagging Service for AI-powered review analysis.
-
-Analyzes review text for:
-- Spam/advertising (URLs, promotional language)
-- Hate speech/slurs
-- Excessive caps/punctuation
-- Suspicious patterns (random characters)
-- Off-topic content
-- Duplicate/similar reviews from same user
-
-Returns confidence scores (0-100) for each category.
-"""
 
 import logging
 import re

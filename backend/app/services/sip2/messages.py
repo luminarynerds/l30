@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Message Parser and Generator
-
-Implements the 3M Standard Interchange Protocol version 2.00 (SIP2) for
-communication between Automated Circulation Systems (ACS) and self-checkout
-terminals (SC).
-
-Message Format:
-- 2-digit command identifier
-- Fixed-length fields (position-based)
-- Variable-length fields (2-char ID + value + '|')
-- Checksum (optional): 'AZ' + 4-char hex checksum
-- Sequence number (optional): 'AY' + 1-digit sequence
-"""
 
 import logging
 from dataclasses import dataclass, field

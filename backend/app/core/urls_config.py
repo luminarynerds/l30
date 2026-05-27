@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized URL Configuration Module
-
-This module consolidates all hardcoded URLs used throughout the application
-into a single, configurable source. All URLs can be overridden via environment
-variables for flexibility across development, staging, and production environments.
-
-Categories:
-- Internal URLs: Frontend and backend services
-- External Library/Reference Services: Authority control systems (VIAF, LOC, etc.)
-- Book/Media Services: Metadata and cover art services
-- Library of Congress Services: LC-specific APIs and search interfaces
-- Court Portal URLs: State and county court system URLs
-- Placeholder/Default URLs: Fallback values for missing content
-"""
 
 import logging
 import os

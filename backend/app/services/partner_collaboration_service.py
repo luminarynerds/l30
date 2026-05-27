@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for partner collaboration features.
-
-Provides business logic for:
-- Shared event calendar management
-- Resource sharing requests
-- Co-sponsored program tracking
-- Meeting notes management
-- MOU/Agreement tracking
-- Grant opportunities
-- Impact reporting
-- Partner recognition
-"""
 
 import logging
 from datetime import datetime, timezone

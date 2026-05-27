@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service for exporting consortium billing invoices in multiple formats.
-
-Supports:
-- PDF invoice generation with proper formatting
-- CSV exports for accounting software integration
-- Bulk exports for multiple invoices
-"""
 
 import csv
 import io

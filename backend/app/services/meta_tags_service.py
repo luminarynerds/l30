@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service for generating dynamic Open Graph and Twitter Card meta tags.
-
-Supports books, events, authors, and reading lists with tailored metadata
-for optimal social sharing and search engine optimization.
-"""
 
 import logging
 import os

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Program Planning Tools.
-
-Covers: templates, budget tracking, supply checklists, room/equipment booking,
-marketing milestones, volunteer assignments, and post-program evaluations.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal

@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Smart Weeding Recommendation Service.
-
-Implements CREW method (Continuous Review, Evaluation, and Weeding) criteria
-to generate intelligent weeding recommendations that take the guesswork out
-of collection maintenance.
-
-Key analysis capabilities:
-- CREW-based age thresholds by subject area
-- Circulation analysis (last checkout, never circulated)
-- Physical condition scoring
-- Duplicate detection across the collection
-- Outdated content flagging (medical, travel, tech, law)
-- Superseded edition detection
-- Space pressure analysis by section
-- Disposition recommendation (donate vs. recycle)
-"""
 
 import json
 import logging

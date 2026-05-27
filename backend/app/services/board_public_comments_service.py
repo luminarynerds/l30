@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Board Public Comments Service
-
-Thin service layer for public-comment business logic that benefits from
-audit-trail integration or shared reuse (moderation, read-into-record,
-speaker timing). Simple CRUD lives in the router.
-"""
 
 from datetime import datetime, timezone
 from typing import Optional

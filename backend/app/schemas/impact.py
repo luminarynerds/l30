@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the impact measurement layer (Phase 1)."""
 from datetime import date, datetime
 from enum import Enum
 from typing import Optional

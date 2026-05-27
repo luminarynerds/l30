@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comic & Graphic Novel Cataloging Models
-
-Comprehensive cataloging system for comics, graphic novels, and sequential art with:
-- Issue number tracking for single issues and collected editions
-- Story arc grouping and crossover event support
-- Variant cover tracking and notation
-- Comic-specific creator roles (penciller, inker, colorist, letterer)
-- Publisher imprint management
-- Content warnings and reading advisories
-- Trade paperback vs single issue distinction
-- Reading order for complex storylines
-"""
 
 from datetime import datetime
 from enum import Enum

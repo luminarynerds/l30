@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Helpers shared between alembic data migrations and their pytest coverage.
-
-Keeping the data-mutation logic here (rather than inline in the alembic
-file) lets us unit-test it before the migration runs against prod.
-"""
 from __future__ import annotations
 
 from datetime import datetime, timezone

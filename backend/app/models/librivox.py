@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""LibriVox integration models.
-
-LibriVox (librivox.org) provides free public domain audiobooks read by
-volunteers from around the world. Over 18,000 audiobook recordings available.
-"""
 
 from enum import Enum as PyEnum
 

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Active Threat Response System Models
-
-Provides:
-- Threat alert management
-- Staff check-in tracking
-- Evacuation routes and rally points
-- Reunification procedures
-- Media response protocols
-- All-clear procedures
-"""
 
 from datetime import datetime
 from enum import Enum

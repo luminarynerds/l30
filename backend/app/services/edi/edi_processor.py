@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDI processor service for orchestrating EDI operations.
-Handles sending orders, receiving responses, and processing transactions.
-"""
 
 import asyncio
 import json

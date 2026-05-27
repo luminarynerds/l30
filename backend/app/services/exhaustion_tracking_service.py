@@ -1,30 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Exhaustion / Fatigue Tracking Service
-
-Monitors staff fatigue patterns to prevent burnout:
-- Tracks cumulative workload indicators
-- Calculates composite fatigue scores
-- Triggers alerts when fatigue reaches concerning levels
-- Provides trend analysis for proactive scheduling
-
-Fatigue Score Formula (0-100):
-  score = (
-    consecutive_days_factor * 0.25 +
-    weekly_hours_factor * 0.25 +
-    closing_density_factor * 0.15 +
-    short_turnaround_factor * 0.15 +
-    overtime_factor * 0.10 +
-    days_since_off_factor * 0.10
-  )
-
-Levels:
-  0-30: LOW (green)
-  31-55: MODERATE (yellow)
-  56-80: HIGH (orange)
-  81-100: CRITICAL (red)
-"""
 
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional, Tuple

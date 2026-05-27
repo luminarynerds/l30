@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Resource Limits Configuration Module
-
-This module consolidates all hardcoded resource limits, thresholds, and capacity
-constraints used across the application. It provides a single source of truth for:
-- Database connection pooling
-- Password security requirements
-- SMS/messaging constraints
-- Cache and memory management
-- Service WebSocket and queue limits
-- Security thresholds
-- Docker resource allocations
-
-All values are configurable via environment variables for flexible deployment
-across different environments (development, staging, production).
-
-Benefits:
-- Single point of maintenance for all resource limits
-- Easy configuration per deployment environment
-- Centralized validation logic
-- Prevents inconsistencies and hardcoding throughout codebase
-- Facilitates capacity planning and performance tuning
-"""
 
 import os
 from dataclasses import dataclass, field

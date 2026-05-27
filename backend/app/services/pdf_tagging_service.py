@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Post-process PDFs to add accessibility structure tags via pikepdf."""
 
 import logging
 from io import BytesIO

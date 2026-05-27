@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Structured Logging for Panic Alert System
-
-Provides comprehensive structured logging for all panic alert operations including:
-- Alert creation and lifecycle events
-- Email send attempts and failures
-- Status transitions (active -> acknowledged -> resolved)
-- API errors and performance issues
-"""
 
 import json
 import logging

@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Document management services for legal resources (forms, packets, guides).
-"""
 
 import logging
 from typing import Optional

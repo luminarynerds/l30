@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Sentry error tracking and monitoring integration."""
 
 import sentry_sdk
 from sentry_sdk.integrations.fastapi import FastApiIntegration

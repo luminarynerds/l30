@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Professional Judgment Models
-
-Supports staff as trusted professionals by providing:
-- Policy override tracking with reason-based (not permission-based) accountability
-- Exception documentation for institutional learning
-- Committee participation management
-- Project leadership and proposals
-- Policy feedback and voice mechanisms
-- Expertise recognition and registry
-- Professional development choice tracking
-"""
 from datetime import datetime
 from enum import Enum
 from typing import Optional

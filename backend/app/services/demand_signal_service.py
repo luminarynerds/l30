@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Demand signal capture + aggregation service.
-
-Two responsibilities:
-
-1. ``record_signal`` -- insert one row into ``catalog_demand_signals``.
-   This is observability instrumentation; it MUST NEVER raise into the
-   caller's path. All exceptions are caught and logged.
-
-2. ``get_top_demand`` -- aggregate signals over a trailing window for
-   the staff "selection assistant" report. Groups by
-   ``normalized_isbn`` when present, otherwise by ``normalized_title``;
-   ranks by recency-weighted count (recent signals weigh more).
-
-Future PRs add ingest hooks for ILL / peak-hold-depth / agent-unfound
-on top of this same service. PR7 only ships the failed-search hook.
-"""
 
 from __future__ import annotations
 

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Legal Compliance and Document Management Models
-
-Comprehensive models for legal document lifecycle, compliance tracking,
-audit trails, and regulatory requirements management across all 4 phases.
-
-Phase 1: Core legal document management
-Phase 2: Compliance tracking and requirements
-Phase 3: Audit logging and review cycles
-Phase 4: Dashboard metrics, alerts, and regulatory tracking
-"""
 from enum import Enum
 from datetime import datetime, date
 

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pure helper functions: file-format detection, similarity, date parsing."""
 
 from datetime import datetime
 from difflib import SequenceMatcher

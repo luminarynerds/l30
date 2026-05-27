@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Public Computer session management.
-
-Both jobs are gated by feature flags in settings (default OFF) so deploy
-of this module is inert until enabled per-branch. Once on, the no-show
-job runs every 5 minutes and the auto-logout job runs every minute.
-"""
 
 from ...core.database import AsyncSessionLocal
 from ...core.logging import get_logger

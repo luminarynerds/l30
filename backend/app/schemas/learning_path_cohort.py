@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the learning-path cohort feature (V1).
-
-Privacy: cohort member listings expose first name only — no last name,
-no email. Matches the patron-privacy framing in the feature spec.
-"""
 
 from datetime import datetime
 from typing import List

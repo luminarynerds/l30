@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SMS Notification Models
-
-Models for SMS messaging, delivery tracking, cost tracking, and templates.
-Supports Twilio integration with opt-out handling and do-not-disturb hours.
-"""
 from datetime import time
 from decimal import Decimal
 from enum import Enum

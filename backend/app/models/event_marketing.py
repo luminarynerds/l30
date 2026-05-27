@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Event Marketing Automation Models
-
-Handles:
-- Multi-channel event distribution (website, social media, calendars, email, print)
-- Social media platform configurations (Facebook, Instagram, Nextdoor)
-- Community calendar submissions
-- Print flyer generation with QR codes
-- Shareable graphics generation
-- Registration source tracking (UTM-style)
-- Post-event auto-archiving and feedback collection
-"""
 import secrets
 from enum import Enum
 

@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Audit Reversal Service
-
-Thin facade that delegates to the unified reversal service.
-Maintains backward compatibility for all existing imports.
-
-Original functionality:
-- Checks if an action is reversible
-- Performs the reversal using data stored in audit log details
-- Creates new audit log entries for reversal actions
-"""
 
 from typing import Any, Dict, List, Optional
 

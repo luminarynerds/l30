@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Engagement survey models.
-
-Multi-stage surveys layered on top of the courses/learning system to
-track psychological and civic shifts of learners (Entry Pulse → Bias
-Challenge → Pre-Certificate → Longitudinal). Badge awards from these
-surveys reuse the existing ``learning_badges`` infrastructure
-(see ``learning_platform_enhanced.py``); we do not introduce a new
-badge table here.
-"""
 from enum import Enum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Index, Integer,

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Closure management service for handling graceful branch closures.
-
-Handles:
-- One-click "close today" functionality
-- Patron notification (holds, checkouts)
-- Event cancellation with notifications
-- Program rescheduling
-- Staff notification cascade
-- External service updates (website, maps, social media)
-- Partner organization notifications
-- Reopening announcements
-"""
 
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo

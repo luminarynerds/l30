@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron Account Service - balance management, charges, deposits, refunds."""
 
 import logging
 import uuid

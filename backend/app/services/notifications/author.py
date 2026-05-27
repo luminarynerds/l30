@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Author Notification Service.
-
-Handles notifications for author royalty payouts:
-payout sent, earnings summary, payout failed.
-"""
 
 import logging
 from typing import List

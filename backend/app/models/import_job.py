@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Import job models for bulk data import pipeline.
-
-Supports importing patrons, catalog items, holdings, MARC records,
-and circulation history from CSV/MARC/JSON files.
-"""
 
 import enum
 from datetime import datetime

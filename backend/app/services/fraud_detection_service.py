@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fraud Detection Service — Patron fine-avoidance exploit countermeasures.
-
-Provides:
-1. Stolen card report workflow with timestamped fraud flagging
-2. Waiver frequency alerts for unusual patron waiver counts
-3. Claims-returned escalation for high denial rates
-4. Check payment clearance tracking (delegates to suspension_service)
-"""
 
 import logging
 import secrets

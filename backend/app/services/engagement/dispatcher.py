@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Dispatcher: applies branching Actions as side effects.
-
-Responses are immutable; this module produces ``SurveyOutcome`` rows that
-describe what was done in response to each Action. Followed by a flush
-(no commit) per CLAUDE.md transaction rules.
-"""
 from typing import List, Optional
 
 from sqlalchemy import select

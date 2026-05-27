@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Progress Tracking Service - Learner Analytics and Progression.
-
-This service handles:
-- Session recording and metrics
-- Progress calculation and aggregation
-- Level readiness assessment
-- Recommendation generation
-"""
 
 from typing import List, Optional, Dict
 from datetime import datetime, date, timedelta

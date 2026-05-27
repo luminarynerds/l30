@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for BIBFRAME entities.
-
-These schemas provide validation and serialization for BIBFRAME
-Work, Instance, Item, Contributor, Subject, and Authority Link entities.
-"""
 
 from datetime import datetime
 from typing import Any, Optional

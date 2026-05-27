@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Interlibrary Loan (ILL) models.
-
-Tracks borrowing and lending of materials between libraries,
-including partner library management, request workflows,
-cost tracking, and reciprocal lending metrics.
-"""
 
 from enum import Enum
 

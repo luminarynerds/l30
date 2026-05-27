@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Audit Log Model for tracking admin actions on users and system-wide events.
-
-This module provides comprehensive audit logging for:
-- Administrative actions on user accounts
-- Privacy setting changes
-- Circulation operations
-- Board and governance actions
-- Legal and compliance events
-- Content moderation
-"""
 
 from enum import Enum
 from typing import Optional

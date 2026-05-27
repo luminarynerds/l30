@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Open Library API client.
-
-Open Library provides a free, open JSON API for book metadata and access
-to millions of scanned public domain texts via the Internet Archive.
-API documentation: https://openlibrary.org/developers/api
-"""
 
 import logging
 from dataclasses import dataclass, field

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Project Gutenberg API client using Gutendex.
-
-Gutendex is a free, open JSON API for Project Gutenberg ebook metadata.
-API documentation: https://gutendex.com/
-
-This client provides methods to search and fetch book metadata from
-Project Gutenberg's catalog of 70,000+ free public domain ebooks.
-"""
 
 import json
 import logging

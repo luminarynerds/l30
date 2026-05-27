@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Protocol Service for Materials Handling Integration.
-
-This module provides:
-- SIP2 message formatting and parsing
-- Communication with AMH (Automated Materials Handling) systems
-- Sorting bin routing based on check-in results
-- Device status monitoring
-
-SIP2 (Standard Interchange Protocol version 2) is the library industry
-standard for communication between ILS and self-service equipment.
-"""
 
 import asyncio
 import logging

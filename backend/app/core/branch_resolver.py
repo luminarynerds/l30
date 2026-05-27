@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Canonical branch-label resolver.
-
-Maps the free-text branch labels still present in legacy `branch_location`
-VARCHAR columns to the integer `branches.id` introduced by Phase 1 of the
-DB brittleness reduction. The source of truth for the canonical map lives
-in backend/migrations/backfill_branch_id_phase2.sql; mirror new entries
-there.
-
-Used by Phase 3 adapters and service rewrites that need to accept either
-a branch_id (canonical) or a branch_location (legacy) and normalize to
-branch_id for filters / writes.
-
-See: docs/specs/2026-05-13-db-brittleness-reduction-spec.md (Item 1).
-"""
 
 from typing import Optional
 

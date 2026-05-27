@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for patron tag management operations.
-
-Uses PostgreSQL JSONB functions to perform tag operations at the SQL level
-instead of loading all rows into Python memory. Falls back to Python-level
-iteration when running on SQLite (test environment).
-"""
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -1,33 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cross-encoder reranker for catalog search relevance.
-
-Wraps the ``bge-reranker-v2-m3`` cross-encoder model (the same one driving
-the AKU Civic Knowledge Commons retrieval pipeline). Postgres FTS gives us
-a fast top-N candidate set via ``ts_rank_cd``; this module reorders those
-candidates with cross-encoder query-document semantics so a search for
-"books for a nervous first-day-of-school reader" surfaces titles whose
-title/subjects/description actually fit, not just the ones that happen to
-share the most lexemes.
-
-Operational notes:
-
-* Model load is ~600MB resident + ~3-5s cold start. We lazy-load on first
-  call so backend boot stays fast (relevant when only some workers ever
-  rerank). The model is cached process-globally via ``lru_cache``.
-* ``predict()`` is synchronous and CPU-bound. We run it through
-  ``asyncio.to_thread`` so the event loop is not blocked while a search
-  is being reranked.
-* ``bge-reranker-v2-m3``'s ``predict()`` returns sigmoid 0-1 scores when
-  called with ``activation_fn=None`` (the model's classifier head is a
-  single sigmoid layer). Established thresholds from the AKU pipeline:
-  0.3 = high relevance, 0.1 = partial. We do not threshold here -- callers
-  get the full sorted list and decide.
-* On CPU and unloaded model, expect ~30-50ms per (query, document) pair on
-  a 2-vCPU container. With a top-50 candidate set, that's a ~1.5s tail.
-  We log per-call latency so we can tune ``CATALOG_RERANK_TOP_N_CANDIDATES``
-  if budgets are exceeded in production.
-"""
 from __future__ import annotations
 
 import asyncio

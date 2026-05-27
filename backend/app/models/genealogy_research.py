@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Genealogy Research Platform Models.
-
-Comprehensive models for a collaborative genealogy research platform:
-- Research projects with team collaboration and permissions
-- Person records with biographical data
-- Family relationships (parent-child, spouse, sibling, etc.)
-- Document management with OCR metadata
-- Timeline events for visual family histories
-- Research notes and source citations
-- Record linking engine for automatic document matching
-- DNA matching interface for future integration
-- Research guidance tracking
-"""
 from datetime import datetime
 from enum import Enum as PyEnum
 

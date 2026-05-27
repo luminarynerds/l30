@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 TCP Socket Server
-
-Asyncio-based TCP server that handles SIP2 connections from self-checkout kiosks.
-Supports multiple concurrent connections with session management.
-"""
 
 import asyncio
 import ssl

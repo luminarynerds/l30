@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Z39.50 Copy Cataloging Service
-
-Enables librarians to search and retrieve MARC records from external sources
-like OCLC WorldCat and Library of Congress for copy cataloging.
-
-Supports two search backends:
-1. PyZ3950 (Z39.50 protocol) - if installed
-2. SRU (Search/Retrieve via URL) - HTTP-based fallback, always available
-
-Configuration is loaded from environment variables:
-- Z3950_LOC_HOST, Z3950_LOC_PORT, Z3950_LOC_DATABASE
-- Z3950_OCLC_HOST, Z3950_OCLC_PORT, Z3950_OCLC_DATABASE
-- Z3950_OCLC_REQUIRES_AUTH
-- Z3950_LOC_SRU_URL (SRU endpoint for Library of Congress)
-"""
 import json
 import logging
 import os

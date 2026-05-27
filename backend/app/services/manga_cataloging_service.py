@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for manga cataloging efficiency features
-
-Handles:
-- Template management
-- Quick volume addition
-- Copy and increment volume records
-- ISBN-based cover image fetching
-- Batch volume creation
-"""
 
 import logging
 from typing import Optional

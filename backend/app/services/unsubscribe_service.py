@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Email Unsubscribe Service
-
-Handles:
-- Generating unsubscribe tokens for all email types
-- Processing one-click unsubscribe (CAN-SPAM compliance)
-- Managing subscription preferences via token
-- List-Unsubscribe header generation
-"""
 import secrets
 from datetime import datetime, timezone
 from typing import Optional

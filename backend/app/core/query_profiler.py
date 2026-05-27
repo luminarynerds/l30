@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Database query profiling and monitoring integration with SQLAlchemy.
-
-Provides hooks to track query execution, timing, and detect slow queries.
-Integrates with the performance monitoring system.
-"""
 
 import logging
 import re

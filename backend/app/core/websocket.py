@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron-facing WebSocket Manager for Real-time Notifications.
-
-Builds on the event sourcing infrastructure (app/infrastructure/) to deliver
-real-time updates to authenticated patrons and staff. Follows the same
-patterns as RFIDWebSocketManager but adds:
-
-- JWT-based authentication during WebSocket handshake
-- Per-patron connection pools keyed by user ID
-- Channel subscriptions: holds, checkouts, fines, programs, catalog
-- Integration with EventStore subscribers for domain event dispatch
-
-Architecture:
-    EventStore.append() → _dispatch() → subscriber → PatronWebSocketManager.notify()
-"""
 
 from __future__ import annotations
 

@@ -1,26 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-State Compliance Service.
-
-Provides business logic for state-specific compliance requirements including:
-- Patron confidentiality law enforcement
-- Data retention period management
-- Law enforcement request validation
-- State library reporting
-- ID verification requirements
-
-Usage:
-    service = StateComplianceService(db)
-    config = await service.get_state_config("CA")
-
-    # Check if disclosure is allowed
-    can_disclose = await service.validate_disclosure_request(
-        state_code="CA",
-        request_type="subpoena",
-        record_type="circulation"
-    )
-"""
 
 import logging
 from datetime import date, datetime, timedelta, timezone

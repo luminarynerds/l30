@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Generated Marketing Content Models
-
-Stores AI-generated marketing materials created via the Marketing Hub.
-Supports social posts, newsletter content, flyers, program promos, and event promos.
-"""
 
 from datetime import datetime, timezone
 from enum import Enum

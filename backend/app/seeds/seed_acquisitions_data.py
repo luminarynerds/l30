@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed data for acquisitions module: selection list items, order templates,
-and additional purchase orders to cover the full workflow.
-
-Populates (idempotent - checks counts before inserting):
-- Selection list items (~10) in various statuses
-- Order templates (2) with JSON template_items
-- Additional purchase orders (4) covering draft, approved, partially_received statuses
-
-Existing data preserved:
-- 5 funds (already seeded)
-- 5 vendors (already seeded)
-- 8 purchase orders PO-2026-001 through PO-2026-008 (already seeded)
-- 24 purchase order items (already seeded)
-"""
 
 import json
 from datetime import date, datetime, timedelta, timezone

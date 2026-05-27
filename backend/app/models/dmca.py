@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""DMCA takedown workflow models — 17 U.S.C. § 512(c) compliance."""
 import enum
 from datetime import datetime, timezone
 

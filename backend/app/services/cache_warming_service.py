@@ -1,37 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cache warming service for reducing cold-start latency.
-
-This service pre-populates critical caches on application startup
-and periodically refreshes them to ensure optimal performance.
-
-Includes a priority-based warming pipeline that:
-- Assigns priority levels to cache warming tasks (CRITICAL > HIGH > NORMAL > LOW)
-- Executes higher-priority warmers first during startup
-- Supports adding custom warmers at runtime
-- Runs with concurrency control to avoid overwhelming Redis/DB
-
-Key caches warmed:
-1. Redis connection - establishes connection pool
-2. Database connection pool - pre-warms connections
-3. Popular catalog items - frequently accessed items
-4. System settings - configuration that rarely changes
-5. Recommendation hot data - popular ebook recommendations
-
-Usage:
-    from app.services.cache_warming_service import warm_caches, get_cache_status
-
-    # On startup
-    await warm_caches()
-
-    # Check status
-    status = await get_cache_status()
-
-    # Register a custom warmer
-    from app.services.cache_warming_service import get_warming_pipeline
-    pipeline = get_warming_pipeline()
-    pipeline.register("my_warmer", my_warmer_func, priority=WarmingPriority.NORMAL)
-"""
 
 import asyncio
 import logging

@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Unified report schedule model.
-
-Generalizes board_report_schedules so any report type (circulation, financial,
-patron_activity, collection, compliance, community_outcomes) can be scheduled
-for recurring email delivery in CSV, Excel, or PDF format.
-"""
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Recovery Service
-
-Thin facade that delegates to the unified reversal service.
-Maintains backward compatibility for all existing imports.
-
-Original functionality:
-- Restore soft-deleted patron (deactivated account)
-- Unblock patron
-- Unsuspend patron
-- List recoverable patrons
-- Audit trail of all restorations
-"""
 
 from typing import Any, Dict, List, Optional
 

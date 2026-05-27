@@ -7,7 +7,6 @@
 #   - frontend/src/components/ReadingLogEntryForm.tsx   (reading log entry fields)
 #   - frontend/src/pages/ReadingMinutesPage.tsx         (minutes min/max)
 # ──────────────────────────────────────────────────────────────────────────────
-"""Schemas for Reading Log endpoints and Reading Programs."""
 
 from datetime import date, datetime
 from typing import List, Optional

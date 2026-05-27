@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Confidentiality and Data Protection Models.
-
-This module provides:
-- Comprehensive audit logging for data access
-- Consent management for learners and guardians
-- Confidential field tracking
-- Access control and permission enforcement
-"""
 
 from enum import Enum
 from datetime import datetime

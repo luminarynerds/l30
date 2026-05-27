@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Notification dispatch for parent resource guide flag-filed events.
-
-When a staff member flags a resource as out of date, the most recent
-verifier (or, if never verified, the last editor) gets an email so they
-can take action without watching the queue page. This module is the
-single owner of that side effect; route handlers call `notify_flag_filed`
-and we handle the rest.
-
-Failures here MUST NOT propagate -- the flag row is the system of record;
-the notification is best-effort. The route handler logs and swallows
-exceptions; this module logs at INFO/WARNING but does not raise.
-
-Resend tag is ``parent_resource_guide_flag_filed`` -- a distinct tag name
-because Resend 422s on duplicates within a single batch
-(feedback_resend_tag_name_uniqueness).
-
-The daily cap can silently swallow an outbound email
-(feedback_l30_email_safeguard_cap_masks_failure). When that happens the
-core ``send_email`` helper returns False; we log a WARNING but do not
-attempt fallback delivery. v2: in-app fallback once we add a notification
-category for resource-guide events.
-"""
 from __future__ import annotations
 
 import logging

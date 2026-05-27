@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Technology assistance booking models for one-on-one tech help sessions."""
 
 from datetime import datetime
 from enum import Enum

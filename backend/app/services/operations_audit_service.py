@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Operations Audit Service - Records operational events for long-term forensic analysis.
-
-This service is the single entry point for writing to the operations_audit_log and
-policy_change_log tables. It's designed to be called from service and API layers
-without disrupting the main transaction on failure.
-
-Usage patterns:
-    # In a checkout service:
-    await ops_audit.log_checkout(db, patron=user, item=item, checkout=checkout, staff=staff_user)
-
-    # In a fine waiver endpoint:
-    await ops_audit.log_fine_waived(db, fine=fine, staff=staff_user, patron=patron, reason="...")
-
-    # In a policy change:
-    await ops_audit.log_policy_change(db, staff=admin, policy_type="role_settings", ...)
-"""
 
 import logging
 import uuid

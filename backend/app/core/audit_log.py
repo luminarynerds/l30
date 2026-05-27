@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Immutable Audit Log
-
-Provides a tamper-evident audit trail for security-critical events.
-Uses multiple layers of protection:
-1. Separate log file with append-only semantics
-2. HMAC-signed log entries to detect tampering
-3. Chained hashes (each entry includes hash of previous entry)
-
-This implementation is designed to prevent cover-up attacks after system compromise.
-Even if an attacker gains filesystem access, they cannot modify past audit entries
-without invalidating the chain.
-"""
 
 import hashlib
 import hmac

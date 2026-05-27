@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Storytime Program Management System Models
-
-Provides models for:
-- Storytime session scheduling and series management
-- Age group targeting and content management
-- Attendance tracking (no registration required)
-- Theme and book tracking
-- Craft supply planning
-- Repeat attendee recognition
-- Caregiver communication
-- Weather cancellation handling
-- Sub storytime leader scheduling
-- Annual planning calendar
-- Song and rhyme library
-"""
 from enum import Enum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,

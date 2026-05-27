@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for outreach services.
-
-This module provides scheduled tasks for:
-- Outreach overdue checkout notifications
-- Outreach visit reminders
-- Outreach deposit expiry warnings
-- Outreach monthly statistics aggregation
-- Outreach institutional card expiration processing
-"""
 
 from datetime import date, timedelta
 

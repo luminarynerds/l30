@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PTO and Time Off Promotion Notification Service
-
-Provides positive messaging to encourage healthy work-life balance.
-Implements notifications for:
-- "You have X days to use" reminders
-- Encouragement for advance planning
-- Coverage is manageable messaging
-- No guilt for using time off
-- Return refreshed not buried
-- Vacation celebration messages
-- Welcome back messages
-"""
 
 from typing import Dict, Optional, List
 from dataclasses import dataclass

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Literacy Program API requests and responses.
-
-Schemas for:
-- Learner intake and profiles
-- Assessments
-- Goals and progress
-- Tutor management
-- Matching and sessions
-- Resources and recommendations
-- Outcomes and reporting
-"""
 
 from datetime import date, datetime
 from typing import Optional, List, Dict

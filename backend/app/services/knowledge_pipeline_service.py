@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Knowledge Pipeline Service - unified ingestion for the knowledge base.
-
-Four ingestion paths:
-  manual            - staff-curated entries, auto-approved
-  patron_interaction - captured from chat/reference interactions, pending review
-  document_import   - Q&A pairs extracted from LibraryDocument chunks via Ollama
-  synthetic         - AI-generated entries (not yet used; reserved)
-"""
 
 import hashlib
 import logging

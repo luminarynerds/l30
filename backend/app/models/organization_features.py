@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Organization-wide feature toggles model."""
 
 from sqlalchemy import (Boolean, Column, ForeignKey, Integer)
 from sqlalchemy.dialects.postgresql import JSONB

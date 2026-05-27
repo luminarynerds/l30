@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Emergency Operations Models
-
-Comprehensive system for managing library operations during and after crisis situations:
-- Offline mode for system outages and data loss prevention
-- Paper backup procedures and form management
-- Data synchronization when system comes back online
-- Emergency contact cascade for rapid communication
-- Building closure communication protocols
-- Service continuity priorities matrix
-- Collection recovery and damage assessment
-- Insurance documentation and claim support
-- Post-disaster assessment tools
-- Community resource hub activation
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float, JSON

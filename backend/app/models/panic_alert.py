@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Panic Alert System
-
-Discreet panic alert system for staff safety. Allows staff to silently request
-immediate assistance without visible indication to patrons.
-"""
 from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, JSON

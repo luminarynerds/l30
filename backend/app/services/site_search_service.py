@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Site-wide search service - aggregates results across multiple catalogs.
-
-Adds (May 2026):
-  * PostgreSQL FTS with English stemming + popularity-weighted catalog ranking
-  * Facet counts by entity_type
-  * Optional cursor-based pagination (alongside legacy page-based)
-  * CTR-boosted scoring from historical click logs
-  * Did-you-mean suggestion for low-result queries
-  * Per-query logging into search_query_log
-
-All new behavior is gracefully degraded on SQLite / when pg_trgm or FTS index
-isn't available.
-"""
 
 import base64
 import binascii

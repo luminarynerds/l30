@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-State-Specific Compliance Configuration Models.
-
-Supports:
-- Patron confidentiality laws (varies by state)
-- Data retention periods (state-specific overrides)
-- Law enforcement response requirements
-- State library reporting requirements
-- ID verification requirements
-
-Each state has unique library regulations. This model allows
-per-state configuration of compliance requirements.
-"""
 
 from enum import Enum
 from typing import Optional

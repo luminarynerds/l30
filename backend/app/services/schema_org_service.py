@@ -1,26 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Schema.org Markup Generator for SEO
-
-This service generates Schema.org JSON-LD markup for catalog records
-to enable rich search results and improve SEO.
-
-Schema.org types used:
-- Book: For books and ebooks
-- Audiobook: For audiobooks
-- Movie: For DVDs
-- MusicAlbum: For CDs
-- Periodical: For magazines
-- CreativeWork: For other items
-- Person/Organization: For contributors
-- Library: For the library organization
-- LibrarySystem: For the library holdings
-
-References:
-- Schema.org: https://schema.org/
-- Google Structured Data: https://developers.google.com/search/docs/appearance/structured-data
-"""
 
 import json
 import logging

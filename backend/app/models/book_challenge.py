@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Book challenge tracking models for intellectual freedom documentation."""
 
 from enum import Enum
 

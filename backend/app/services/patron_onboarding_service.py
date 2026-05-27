@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for streamlined patron onboarding and registration."""
 
 import logging
 from datetime import datetime, timezone

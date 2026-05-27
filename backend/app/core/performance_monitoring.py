@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Performance monitoring system for database queries and API endpoints.
-
-Provides comprehensive metrics collection for:
-- Query execution times and patterns
-- API endpoint latency and throughput
-- Index usage patterns
-- Performance degradation detection
-"""
 
 import logging
 from collections import defaultdict

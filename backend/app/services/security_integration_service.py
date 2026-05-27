@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Security Integration Service
-
-Orchestrates integration with building security systems:
-- Camera recording and live feeds
-- Door lock/unlock control
-- Alarm system activation
-- Emergency lighting
-- PA system announcements
-- HVAC emergency controls
-- Visitor management lockout
-"""
 
 import logging
 import asyncio

@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Cache Key Normalization for Search Queries
-
-Improves cache hit ratio by normalizing query variations.
-
-Problem: Different query variations miss the cache
-- "Harry Potter" vs "harry  potter" vs "HARRY POTTER"
-- "O'Connor" vs "oconnor" (apostrophe variations)
-- Extra whitespace and punctuation
-
-Solution: Normalize all queries to canonical form
-- Lowercase
-- Trim and collapse whitespace
-- Remove common punctuation variations
-- Handle phonetic variations for common misspellings
-
-Improvement: Cache hit ratio 75% → 85-90% (15-20% better)
-"""
 
 import re
 import logging

@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Email safeguards to prevent notification storms.
-
-Provides:
-1. Daily send cap -- hard limit on outbound emails per day
-2. Per-patron deduplication -- prevents the same notification type
-   from being sent to the same patron within a configurable window
-3. Hourly rate alerting -- warns when send rate exceeds threshold
-"""
 import logging
 from datetime import datetime, timezone
 

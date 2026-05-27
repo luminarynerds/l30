@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for patron-facing community features — reading activities, milestones, ambassadors, parent groups, etc."""
 
 from datetime import date, datetime, timedelta, timezone
 

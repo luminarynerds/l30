@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Search and resolve signal references from candidate tables.
-
-Backs the "what signal informed this acquisition?" UI: given a catalog item,
-returns plausible records from reference_questions, patron_purchase_requests,
-and agent_conversations. Returns are privacy-safe summaries -- no raw PII.
-"""
 
 from dataclasses import dataclass
 from typing import Any, Optional

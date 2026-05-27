@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Book Drop and Automated Check-in Models.
-
-This module provides models for:
-- Book drop locations and configurations
-- Batch check-in sessions
-- Check-in statistics tracking
-- SIP2 device integration
-- Exception handling during check-in
-"""
 
 import enum
 from datetime import datetime, time

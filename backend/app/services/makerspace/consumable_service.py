@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Consumable inventory service.
-
-Handles CRUD operations for consumable items, stock management,
-and usage tracking.
-"""
 
 import logging
 from decimal import Decimal

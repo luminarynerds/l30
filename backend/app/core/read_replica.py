@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Read Replica Database Routing for L30 Library System.
-
-Routes analytics, reporting, and heavy read queries to PostgreSQL read replicas
-while keeping write operations on the primary database. This prevents
-report generation from impacting operational checkout/hold/fine workflows.
-
-Architecture:
-    Primary (read-write): Checkouts, holds, fines, patron updates
-    Replica (read-only):  Reports, analytics, statistics, catalog search
-
-Usage:
-    from app.core.read_replica import get_replica_db, get_primary_db
-
-    # In a report endpoint:
-    async def generate_overdue_report(db: AsyncSession = Depends(get_replica_db)):
-        ...
-
-    # In a checkout endpoint (default behavior):
-    async def checkout_item(db: AsyncSession = Depends(get_db)):
-        ...
-"""
 
 import logging
 from typing import AsyncGenerator, Optional

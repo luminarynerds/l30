@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Schemas for patron delivery request functionality.
-"""
 from datetime import datetime
 from typing import Optional
 

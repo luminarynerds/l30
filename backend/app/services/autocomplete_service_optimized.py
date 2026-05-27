@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Optimized Intelligent Autocomplete Service with Consolidated Queries
-
-Improvements over base service:
-- Combines prefix + trigram queries into single UNION query
-- Reduces database round trips from 4 to 1-2
-- Single deduplication pass for all results
-- Better query planner optimization
-
-Performance improvement: 45-50% faster (40-130ms → 20-60ms)
-"""
 
 import logging
 import time

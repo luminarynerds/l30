@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Work Relationships Model
-from app.models.mixins import TimestampMixin
-
-Handles cross-format adaptations and relationships between works:
-- Manga linked to anime adaptations
-- Light novels linked to manga adaptations
-- Film novelizations linked to movies
-- Soundtrack CDs linked to series
-- Art books linked to main series
-- "If you liked X, try Y" suggestions
-
-This enables patrons to discover all formats of their favorite stories.
-"""
 
 from datetime import datetime
 from enum import Enum

@@ -1,24 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Bootstrap seed script for the library system.
-
-This script creates the initial library system structure with:
-- Main library system entry
-- Regions (geographic groupings)
-- Branches (individual library locations)
-- System settings with sensible defaults
-- Branch-specific hours and settings
-
-The script is idempotent and safe to run multiple times. It skips creation
-if the system already exists.
-
-Usage:
-    python -m app.seeds.bootstrap_library_system [--dry-run] [--verbose]
-
-Environment:
-    DATABASE_URL: Connection string for the database (required)
-"""
 
 import asyncio
 import logging

@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification template provider.
-
-Provides templates for all notification types across different domains.
-Contains all inline HTML email templates extracted from the unified service.
-
-Supports internationalization (i18n) for patron-facing email templates.
-Use the `lang` parameter on render functions to generate localized emails.
-"""
 
 import html
 from typing import Dict

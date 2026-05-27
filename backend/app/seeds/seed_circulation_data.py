@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed realistic circulation data (checkouts, holds, reviews, reading statuses) for L30 library.
-
-This script populates:
-- ~500 historical checkouts (mix of returned, active, overdue)
-- ~150 holds (active, ready, fulfilled, expired)
-- ~300 catalog reviews (1-5 stars, with text)
-- ~400 reading statuses (want to read, currently reading, finished, abandoned)
-- Updates catalog_items.total_checkouts to match actual checkout history
-"""
 
 import asyncio
 import random

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Unified Report Scheduler Service.
-
-Handles recurring generation and email delivery of any unified report type
-(circulation, financial, patron_activity, collection, compliance,
-community_outcomes).  Mirrors the board_report_scheduler pattern but delegates
-report generation to the unified ReportFactory.
-"""
 
 import logging
 from datetime import datetime, timezone

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-System Status Service
-
-Proactive monitoring, health checking, and transparent status management.
-Automatically detects degradation, notifies staff before patrons ask,
-and manages graceful degradation of services.
-
-Philosophy: Honesty about tech problems reduces stress for everyone.
-Staff are never blamed for technology failures.
-"""
 import logging
 import time
 from datetime import datetime, timedelta

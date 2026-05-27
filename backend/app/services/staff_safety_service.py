@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Safety and Panic System Service
-
-Comprehensive staff protection features:
-- Panic button activation and response
-- Incident reporting with good-faith protections
-- Retaliation prevention policy management
-- Anonymous incident pattern tracking
-- Union notification automation
-- Data access restrictions and audit trails
-- Data retention enforcement
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

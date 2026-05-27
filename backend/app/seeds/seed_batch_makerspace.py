@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for makerspace, equipment, collections/catalog, and comics domains."""
 
 import random
 import datetime as _dt

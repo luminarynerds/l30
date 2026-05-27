@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Set catalog item cover_url to Unsplash placeholder images.
-
-Maps item IDs to curated Unsplash photos matching each title/genre.
-Runs after catalog items are created. Idempotent -- overwrites any
-existing cover_url with the canonical Unsplash URL.
-"""
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 

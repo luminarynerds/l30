@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Knowledge Base Schemas
-Pydantic schemas for staff knowledge base API endpoints
-"""
 from datetime import datetime
 from typing import Optional, List, Any
 from pydantic import BaseModel, Field

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Branch reporting service for multi-branch library systems.
-
-Handles:
-- Branch-level circulation statistics
-- System-level aggregated reporting
-- Collection statistics by branch
-- Comparative analysis across branches
-- IMLS/PLA reporting integration
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal

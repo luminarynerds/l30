@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Legal Compliance Service
-
-Business logic for:
-- Dashboard metric calculations
-- Alert generation
-- Compliance tracking
-- Report generation
-"""
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional
 

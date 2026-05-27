@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Lost and Damaged Item Workflow Models
-
-Comprehensive models for managing lost and damaged items including:
-- Item status tracking (LOST_BY_PATRON, LOST_IN_TRANSIT, DAMAGED_REPAIRABLE, etc.)
-- Lost item records with replacement cost calculation
-- Damaged item assessment and repair workflows
-- Claims returned dispute handling
-- Found item processing with patron credits
-"""
 
 import enum
 from datetime import datetime

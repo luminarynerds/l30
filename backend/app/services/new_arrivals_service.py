@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-New Arrival Alerts Service
-
-Handles:
-- Detecting new catalog items
-- Matching items to subscriber alerts
-- Sending new arrival notification emails
-- Batch processing of alerts
-"""
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 

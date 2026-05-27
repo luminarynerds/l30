@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-System Status Monitoring Models
-
-Comprehensive system status monitoring, transparent health reporting,
-offline mode tracking, paper backup procedures, and staff notification
-capabilities. Honesty about tech problems reduces stress for everyone.
-"""
 from datetime import datetime
 from enum import Enum
 

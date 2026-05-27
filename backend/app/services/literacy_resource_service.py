@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Resource Recommendation Service - AI-Powered Resource Matching.
-
-This service handles:
-- Intelligent resource recommendations
-- Collection curation and management
-- Resource discovery
-- Learning path suggestions
-"""
 
 from typing import List, Dict, Optional
 from datetime import datetime

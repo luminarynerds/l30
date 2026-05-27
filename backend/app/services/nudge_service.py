@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nudge Service - Evaluates nudge eligibility for a patron at read time."""
 from datetime import datetime, timezone
 from typing import Any
 

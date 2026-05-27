@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Genealogy Management Models.
-
-Models for managing:
-- Genealogy research training courses and enrollment
-- Genealogist inquiries/contact forms
-- Community archives submissions
-"""
 from datetime import datetime
 from enum import Enum as PyEnum
 

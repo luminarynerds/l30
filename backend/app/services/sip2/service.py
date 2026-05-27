@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Service
-
-Handles SIP2 protocol business logic for self-checkout kiosk integration.
-Integrates with existing circulation services for checkout, checkin, and renewal operations.
-"""
 
 import hashlib
 import secrets

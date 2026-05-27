@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Migration project models for multi-phase library migration tracking.
-
-Orchestrates phased migrations (assessment → catalog → holdings → patrons →
-active circulation → historical data) with per-phase status and progress.
-"""
 
 import enum
 

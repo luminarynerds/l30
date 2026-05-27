@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Literacy Program Resources and Recommendations Models.
-
-This module provides:
-- Literacy learning materials and resources
-- Resource recommendations by learner level
-- Curated reading collections and lists
-- Resource metadata and categorization
-"""
 
 from enum import Enum
 from datetime import datetime

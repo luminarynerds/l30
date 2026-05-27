@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for Program Planning Tools.
-
-Handles business logic for:
-- Program template CRUD and copying
-- Budget tracking with auto-totaling
-- Supply checklist management
-- Room and equipment auto-booking
-- Marketing timeline with reminders
-- Volunteer assignment
-- Post-program evaluation
-- Success metrics comparison
-"""
 
 import logging
 from datetime import date, datetime, time, timedelta, timezone

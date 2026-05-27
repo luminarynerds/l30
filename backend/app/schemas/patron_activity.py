@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Activity Schemas
-
-Pydantic schemas for patron activity timeline data.
-"""
 from datetime import datetime
 from typing import Optional
 

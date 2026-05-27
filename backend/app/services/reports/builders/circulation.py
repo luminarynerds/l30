@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Report Builder.
-
-Consolidates logic from reports.py daily/overdue endpoints and
-board_report_service circulation metrics into a single builder.
-"""
 
 import asyncio
 import logging

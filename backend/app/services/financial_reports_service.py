@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Financial Reports Service for L30 Library.
-
-Provides comprehensive financial analytics and reporting including:
-- Revenue summary breakdown
-- Fine trends over time
-- Payment method analysis
-- Waived/adjusted fines tracking
-- Outstanding balances aging report
-- Budget vs actual analysis
-- CSV/Excel/PDF export capabilities
-"""
 
 import asyncio
 import csv

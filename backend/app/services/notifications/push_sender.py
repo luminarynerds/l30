@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Push notification sender.
-
-Handles push notification delivery.
-"""
 
 import logging
 from typing import Optional

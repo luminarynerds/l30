@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Beta Feedback Model - Structured feedback from beta testers."""
 
 from enum import Enum
 from sqlalchemy import (

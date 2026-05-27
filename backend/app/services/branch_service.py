@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Branch management service for multi-branch library systems.
-
-Handles:
-- Library system, region, and branch hierarchy management
-- Branch settings and policy management
-- Branch hours and closures
-- Item location tracking across branches
-- Setting inheritance and overrides
-"""
 
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal

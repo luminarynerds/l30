@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Annual Report Service for State Compliance Reporting.
-
-Comprehensive service for generating, validating, and exporting
-state-required annual reports with pre-populated statistical data
-from all library modules.
-
-Features:
-- Automatic data aggregation from circulation, patron, collection, financial, and staff modules
-- Year-over-year comparisons
-- Data validation against state-specific rules
-- Multi-format export (PDF, Excel, XML)
-- Audit trail and change history tracking
-"""
 
 import asyncio
 import json

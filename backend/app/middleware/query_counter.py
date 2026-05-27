@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Middleware that counts SQL queries per request.
-
-Uses SQLAlchemy engine events to count how many SQL statements are executed
-during each HTTP request.  When a configurable threshold is exceeded, a
-WARNING is logged.  In debug mode the count is also exposed via the
-``X-Query-Count`` response header so developers can spot N+1 regressions
-during local testing.
-
-Usage — register in ``main.py``::
-
-    from .middleware.query_counter import QueryCounterMiddleware
-    app.add_middleware(QueryCounterMiddleware, threshold=10, debug=settings.debug)
-"""
 
 import contextvars
 import logging

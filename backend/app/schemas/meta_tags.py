@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Schemas for dynamic Open Graph and Twitter Card meta tags.
-
-Supports social sharing for books, events, authors, and reading lists.
-"""
 
 import os
 from typing import Optional

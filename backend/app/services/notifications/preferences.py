@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-User notification preferences management.
-
-Handles getting and updating user notification preferences.
-"""
 
 import logging
 from typing import Dict, Optional

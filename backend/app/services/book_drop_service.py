@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Book Drop Service for automated check-in processing.
-
-This module provides:
-- Backdated check-in support (items returned overnight)
-- Book drop configuration management
-- Automatic hold trapping
-- Automatic transit routing
-- Fine calculation with backdate adjustments
-"""
 
 import logging
 import uuid

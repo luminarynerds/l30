@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Support agent chat service.
-
-Manages conversation state, retrieves documentation via RAG, calls Claude
-for responses, and detects escalation signals.
-"""
 
 from __future__ import annotations
 

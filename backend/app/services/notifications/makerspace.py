@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Makerspace Notification Service.
-
-Handles notifications for makerspace operations:
-reservations, jobs, waitlists, workshops, and certifications.
-"""
 
 import logging
 from datetime import datetime, timedelta, timezone

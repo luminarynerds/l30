@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Partner Collaboration features.
-
-Includes schemas for:
-- Shared event calendar
-- Resource sharing requests
-- Co-sponsored programs
-- Contact directory
-- Meeting notes
-- MOUs/Agreements
-- Grant opportunities
-- Impact reporting
-- Recognition
-"""
 
 from datetime import date, datetime
 from typing import List, Optional, Dict, Any

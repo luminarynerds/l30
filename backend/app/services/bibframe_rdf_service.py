@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-RDF Serialization Service for BIBFRAME Entities
-
-This service converts BIBFRAME Work, Instance, and Item entities to various
-RDF serialization formats including JSON-LD, Turtle, N-Triples, and RDF/XML.
-
-The JSON-LD output follows the Library of Congress BIBFRAME 2.0 ontology:
-https://id.loc.gov/ontologies/bibframe.html
-
-Supported formats:
-- JSON-LD: Native linked data format, ideal for web APIs
-- Turtle: Human-readable RDF syntax
-- N-Triples: Simple line-based RDF format
-- RDF/XML: XML-based RDF serialization
-"""
 
 import json
 import logging

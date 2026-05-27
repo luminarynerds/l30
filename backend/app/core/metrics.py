@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized monitoring counters for the L30 application.
-
-Provides a lightweight, process-local metrics registry that can be
-scraped by a /metrics endpoint or exported to Prometheus.
-
-This module is the single source of truth for all application-level
-counters and gauges added as part of the monitoring checklist.
-"""
 
 from typing import Optional
 

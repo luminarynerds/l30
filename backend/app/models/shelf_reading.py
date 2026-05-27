@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shelf reading models.
-
-Shelf reading is the process of verifying that items on library shelves
-are in correct call number order. This module provides:
-- ShelfReadingSession: A shelf reading session for a specific shelf/range
-- ShelfReadingScan: Individual item scans within a session
-- ShelfReadingSchedule: Recurring shelf read schedules
-- ShelfReadingStats: Aggregated accuracy statistics per branch
-"""
 
 import enum
 from datetime import datetime

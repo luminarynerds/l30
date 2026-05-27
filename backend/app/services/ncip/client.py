@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-NCIP Client
-
-HTTP client for communicating with remote NCIP servers for interlibrary loan
-operations. Supports NCIP 2.0 over HTTP/HTTPS.
-"""
 
 import logging
 from dataclasses import dataclass

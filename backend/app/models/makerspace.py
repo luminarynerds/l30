@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Makerspace resource management models.
-
-Includes equipment/resources, reservations, 3D print job queue,
-patron certifications, safety incidents, and maintenance scheduling.
-"""
 
 from decimal import Decimal
 from enum import Enum

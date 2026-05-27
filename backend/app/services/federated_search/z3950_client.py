@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Z39.50 protocol client for federated search.
-
-Wraps the existing z3950_service.py to conform to the BaseSearchClient interface,
-adapting parse_marc_record output into NormalizedSearchResult objects.
-"""
 
 import logging
 from typing import Any, List, Optional

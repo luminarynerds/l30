@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Equipment Lending Models.
-
-Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
-- Equipment-specific attributes (serial numbers, maintenance schedules)
-- Lending agreement workflow
-- Maintenance history tracking
-- Reservation system for high-demand items
-"""
 
 import enum
 import os

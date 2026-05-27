@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""OPDS 1.2 (Atom XML) and OPDS 2.0 (JSON) serializers.
-
-These build feed documents that match the OPDS catalog spec
-(https://specs.opds.io/opds-1.2 and https://drafts.opds.io/opds-2.0):
-
-* ``to_opds1_nav`` / ``to_opds1_acq``  -- Atom XML for OPDS 1.2 consumers
-  (Aldiko Next, KOReader, Thorium, Foliate, library apps via Palace).
-* ``to_opds2_nav`` / ``to_opds2_acq``  -- JSON for OPDS 2.0 consumers and
-  for MetisLib federation.
-
-The serializers stay deliberately dumb: callers do the SQL and pass plain
-:class:`CatalogItem` rows in. Every acquisition feed in the routes module
-should drive off ``_execute_catalog_search`` so OPDS responses can never
-drift from the catalog's own search/visibility semantics.
-
-XML uses ``lxml`` for proper namespace + pretty-printing support (already in
-the backend container image; verified via ``pip show lxml``).
-"""
 from __future__ import annotations
 
 from datetime import datetime, timezone

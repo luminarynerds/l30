@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Service
-
-Handles business logic for:
-- Creating and managing shift swap listings
-- Processing claims and approvals
-- Automated shift matching algorithm
-- Reliability scoring (karma system)
-- Prevention of gaming (swaps followed by call-outs)
-"""
 
 import json
 from datetime import datetime, date, timedelta, time

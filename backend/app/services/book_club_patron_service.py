@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Book Club Patron Service
-
-Handles patron-facing book club operations: browsing, joining, leaving,
-discussion threads, replies, and chat message management.
-"""
 
 from typing import List, Optional
 from datetime import datetime, timezone

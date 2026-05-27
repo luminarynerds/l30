@@ -1,34 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Parent Onboarding Weekly Summary report service.
-
-Generates an anonymized 7-day rollup of parent-onboarding activity for
-board packets and grant funders. Patron names are redacted to
-first-initial + last-initial; coordinator names are left intact.
-
-Anonymization rules (do not soften):
-
-1. Patron ``first_name`` and ``last_name`` are reduced to ``F.L.``
-   initials. Missing first or last leaves an empty token in that slot
-   (``.S.`` or ``M.``). Missing both yields ``Unknown patron`` -- never
-   blank, because absence reveals deletion.
-2. Patron IDs must NEVER appear in the CSV/PDF body, headers, or
-   filenames.
-3. Activity log rows are sorted by date and within-date by record type,
-   not by patron. Patron-stable ordering across weekly reports would
-   make re-identification trivial.
-4. Records without an attached patron (placeholder rows) are excluded
-   from the activity log but still counted in aggregates.
-5. When ``coordinator_id`` is set AND that coordinator has fewer than
-   5 distinct patrons in the window, aggregate cells of count 1-5 are
-   suppressed to ``<=5``. Whole-team reports do not need
-   small-cell suppression -- the population is large enough.
-
-The report is the artifact that leaves the building. Treat the output
-as untrusted: redact at serialization time, never trust the caller to
-strip later.
-"""
 
 from __future__ import annotations
 

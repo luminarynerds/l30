@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circuit Breaker Pattern Implementation
-
-Prevents cascading failures by:
-1. Detecting when a service is failing
-2. Stopping requests to prevent cascading failures
-3. Attempting recovery after a timeout
-
-States:
-- CLOSED: Normal operation, requests pass through
-- OPEN: Service is down, requests fail immediately
-- HALF_OPEN: Testing if service has recovered
-"""
 
 import asyncio
 import logging

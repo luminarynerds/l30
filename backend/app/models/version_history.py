@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Version History Model for tracking record changes over time.
-
-Provides:
-- Complete version history for any entity
-- Soft delete tracking
-- Field-level change tracking
-- Restoration capability
-"""
 
 from enum import Enum
 from datetime import datetime, timezone

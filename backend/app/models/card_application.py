@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library Card Application Model
-
-Provides a workflow for patrons to apply for library cards with staff approval.
-"""
 from enum import Enum
 
 from sqlalchemy import (

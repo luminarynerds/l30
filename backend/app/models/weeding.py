@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Weeding models.
-Supports CREW method (Continuous Review, Evaluation, and Weeding) criteria
-and smart recommendation engine for collection maintenance.
-"""
 
 import enum
 from datetime import date, datetime

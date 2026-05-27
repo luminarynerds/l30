@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the circulation_policy admin API.
-
-Mirrors app.models.circulation_policy.CirculationPolicy plus a flattened
-ResolvedPolicy + per-field provenance shape consumed by the admin UI.
-"""
 from __future__ import annotations
 
 from datetime import datetime

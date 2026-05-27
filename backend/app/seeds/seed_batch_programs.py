@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed batch: programs, cultural, volunteer, community, ESL, teen, family challenges.
-
-Seeds empty program/community/cultural tables with realistic library data.
-Uses raw SQL via text() — no ORM models.
-"""
 
 import json
 import random

@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff schedule fairness rules engine and validation service.
-
-This service implements all fairness rules and constraints for equitable
-staff scheduling. Rules include:
-- Equal weekend rotation
-- Holiday rotation tracking
-- Preferred shift distribution
-- Overtime distribution equity
-- Consecutive days off requirements
-- Clopening prevention
-- Maximum hours per week
-- Minimum hours guaranteed
-- Seniority considerations
-"""
 
 from datetime import datetime, date, timedelta
 from typing import List, Dict, Tuple, Optional

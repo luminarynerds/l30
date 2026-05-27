@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Strategic Leadership Service - Business logic for all 5 phases."""
 
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any

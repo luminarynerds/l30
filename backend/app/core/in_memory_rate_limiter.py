@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""In-memory fallback rate limiter for when Redis is unavailable.
-
-Uses a token bucket algorithm with LRU eviction to limit memory growth.
-Applied as a fallback when Redis is unreachable, with stricter limits
-(50% of normal by default) since state is not shared across workers.
-
-This is not a replacement for Redis-based rate limiting—it's a safety net
-to prevent complete loss of rate limiting during Redis outages.
-"""
 
 import threading
 import time

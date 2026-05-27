@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MARC editing macros.
-
-A macro is a saved, ordered list of MARC field edits that staff can run
-against a single record or a multi-select of records. Modeled after MarcEdit's
-task list rather than a record/replay editor: each step is an explicit op
-(set, clear, find_replace, append) on a MARC tag/subfield, stored as JSON.
-
-Personal macros belong to one user (visibility=private). Library-wide macros
-have visibility=shared and may be edited by admin/director roles only.
-"""
 
 from enum import Enum
 

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Beta Invite System - Invite codes with tracking for beta launch."""
 
 from enum import Enum
 from sqlalchemy import (

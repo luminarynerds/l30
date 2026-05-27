@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Cover art verification: TinEye reverse search + Ollama AI-generated detection.
-
-Spec Section 4.2 Track 2:
-- TinEye: Reverse image search for stolen/stock art
-- Ollama: AI flags for AI-generated or stock photo patterns
-- Proof check: Commissioned/licensed art requires uploaded proof document
-"""
 from __future__ import annotations
 
 import logging

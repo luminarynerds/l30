@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Age group classification and limit lookups.
-
-Pure utility module — no DB calls. Classifies patrons by date of birth
-and resolves per-age-group circulation limits from organization features.
-"""
 
 from datetime import date
 from typing import Optional

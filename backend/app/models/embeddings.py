@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Vector Embedding Models for AI-Powered Semantic Search
-
-Supports:
-- Text embeddings with pgvector storage (real Vector columns)
-- Author similarity embeddings
-- Hidden gem discovery scoring
-- Cross-collection embedding unification (local + Gutenberg)
-- Embedding metadata tracking
-- Semantic search caching
-- Batch embedding generation tracking
-"""
 
 from datetime import datetime, timezone
 from enum import Enum

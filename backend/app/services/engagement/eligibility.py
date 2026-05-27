@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Survey eligibility checks: should we prompt user X for survey Y?"""
 from typing import List, Optional
 
 from sqlalchemy import and_, or_, select

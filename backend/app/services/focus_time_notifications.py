@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Focus Time Notification Service
-
-Handles notifications for focus time events including:
-- Approval requests and decisions
-- Upcoming focus time reminders
-- Emergency override alerts
-- Manager notifications about interruptions
-"""
 from datetime import datetime, timedelta
 from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession

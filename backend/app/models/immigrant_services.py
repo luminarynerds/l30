@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Immigrant Services and Community Integration Models
-
-Provides models for:
-- Citizenship resource collection
-- ESL class scheduling
-- Conversation circle management
-- Cultural program tracking
-- Translation service coordination
-- Community liaison contacts
-- Multilingual collection development
-- Welcome packet assembly
-- Partner organization directory
-- Impact storytelling
-"""
 from enum import Enum
 from typing import List, Optional
 

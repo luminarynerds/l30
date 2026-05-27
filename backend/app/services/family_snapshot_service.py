@@ -1,22 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Family-snapshot read service.
-
-Composes patron + household + family-group data into the
-``FamilySnapshotResponse`` shape and routes around the consent gate:
-
-  - consent missing/revoked -> redacted payload with no member data
-  - consent granted + ``reveal=False`` -> redacted payload with member
-    age ranges + initials
-  - consent granted + ``reveal=True`` -> full payload with first names
-    and full household notes
-
-The endpoint layer is responsible for the ``pii_access_log`` write
-after a successful call; this module stays side-effect-free so it's
-easy to unit-test.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
-"""
 
 from __future__ import annotations
 

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for strategic planning endpoints.
-
-Shared across all strategic planning sub-routers to ensure consistent
-request/response contracts.
-"""
 
 import os
 from datetime import datetime

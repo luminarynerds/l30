@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Notification Service
-
-Manages in-app live notifications for patrons. Notifications are created
-from domain events (via handlers registered on the message bus) and
-served through the patron-facing API.
-
-This service handles:
-  - Creating notifications from domain events (idempotent via source_event_id)
-  - Fetching unread/all notifications for a patron
-  - Marking notifications as read or dismissed
-  - Providing unread counts for UI badges
-"""
 
 from __future__ import annotations
 
