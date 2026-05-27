@@ -11,7 +11,7 @@ import base64
 from base64 import b64decode, b64encode
 
 import pyotp
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 import bcrypt
 
 from .config import get_settings
@@ -52,7 +52,7 @@ def decrypt_totp_secret(encrypted: str) -> str:
     f = _get_totp_fernet()
     try:
         return f.decrypt(encrypted.encode()).decode()
-    except Exception:
+    except (InvalidToken, ValueError):
         # Fallback: try legacy XOR decryption for existing secrets
         try:
             key = settings.secret_key.encode()
@@ -61,7 +61,7 @@ def decrypt_totp_secret(encrypted: str) -> str:
                 e ^ key[i % len(key)] for i, e in enumerate(encrypted_bytes)
             )
             return decrypted.decode()
-        except Exception:
+        except (ValueError, UnicodeDecodeError, TypeError):
             raise ValueError("Failed to decrypt TOTP secret") from None
 
 
@@ -90,7 +90,7 @@ async def verify_totp_code_once(secret: str, code: str, user_id: int) -> bool:
         if not was_set:
             return False  # Code already used
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001  # fail-open boundary — Redis outage must not block 2FA verification
         # If Redis is down, allow the code (fail-open for availability)
         return True
 

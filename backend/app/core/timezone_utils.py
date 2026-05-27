@@ -3,7 +3,7 @@
 
 import logging
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo, available_timezones
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +19,7 @@ def validate_timezone(timezone_str: str) -> bool:
     try:
         ZoneInfo(timezone_str)
         return True
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         return False
 
 
@@ -35,7 +35,7 @@ def utc_to_local(utc_dt: datetime, timezone_str: str) -> datetime:
         # Convert to target timezone
         local_tz = ZoneInfo(timezone_str)
         return utc_dt.astimezone(local_tz)
-    except Exception as e:
+    except (ZoneInfoNotFoundError, ValueError, TypeError) as e:
         logger.error("Timezone conversion error: %s", e)
         return utc_dt
 
@@ -53,7 +53,7 @@ def local_to_utc(local_dt: datetime, timezone_str: str) -> datetime:
 
         # Convert to UTC
         return local_dt.astimezone(UTC)
-    except Exception as e:
+    except (ZoneInfoNotFoundError, ValueError, TypeError) as e:
         logger.error("Timezone conversion error: %s", e)
         return local_dt
 
@@ -74,7 +74,7 @@ def get_timezone_offset(timezone_str: str) -> str:
         offset = now.strftime("%z")
         # Format as +HH:MM or -HH:MM
         return f"{offset[:3]}:{offset[3:]}"
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         return "+00:00"
 
 

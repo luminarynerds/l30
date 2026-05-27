@@ -78,7 +78,7 @@ def setup_tracing(app) -> None:
                 "protocol": settings.otel_exporter_otlp_protocol,
             },
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup boundary — OTLP exporter setup must not block app boot
         logger.warning("Failed to configure OTLP exporter: %s", e)
 
     # Optional console exporter for local development
@@ -112,7 +112,7 @@ def shutdown_tracing() -> None:
     try:
         _tracer_provider.shutdown()
         logger.info("OpenTelemetry tracer provider shut down")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # shutdown boundary — tracer flush must not block app shutdown
         logger.warning("Error shutting down tracer provider: %s", e)
     finally:
         _tracer_provider = None
@@ -132,7 +132,7 @@ def _instrument_fastapi(app) -> None:
             excluded_urls="health,health/db",
         )
         logger.info("FastAPI instrumented for tracing")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup boundary — instrumentation must not block app boot
         logger.warning("Failed to instrument FastAPI: %s", e)
 
 
@@ -148,7 +148,7 @@ def _instrument_sqlalchemy() -> None:
             logger.info("SQLAlchemy instrumented for tracing")
         else:
             logger.info("SQLAlchemy engine is None (migration mode?), skipping instrumentation")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup boundary — instrumentation must not block app boot
         logger.warning("Failed to instrument SQLAlchemy: %s", e)
 
 
@@ -158,7 +158,7 @@ def _instrument_redis() -> None:
 
         RedisInstrumentor().instrument()
         logger.info("Redis instrumented for tracing")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup boundary — instrumentation must not block app boot
         logger.warning("Failed to instrument Redis: %s", e)
 
 
@@ -168,7 +168,7 @@ def _instrument_httpx() -> None:
 
         HTTPXClientInstrumentor().instrument()
         logger.info("httpx instrumented for tracing")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup boundary — instrumentation must not block app boot
         logger.warning("Failed to instrument httpx: %s", e)
 
 

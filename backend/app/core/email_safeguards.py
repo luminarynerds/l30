@@ -17,7 +17,7 @@ async def _get_redis_client():
     try:
         from .cache import get_redis
         return await get_redis()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — Redis outage must not block email
         logger.warning(
             "Email safeguards: Redis unavailable, failing open",
             extra={"error": str(e), "error_type": type(e).__name__},
@@ -73,7 +73,7 @@ async def check_daily_cap() -> bool:
             return False
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — daily-cap check must not block email on Redis errors
         logger.warning(
             "Email safeguards: check_daily_cap failed, failing open",
             extra={"error": str(e), "error_type": type(e).__name__},
@@ -117,7 +117,7 @@ async def increment_daily_count() -> int:
             )
 
         return new_daily_count
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — counter failures must not block email
         logger.warning(
             "Email safeguards: increment_daily_count failed",
             extra={"error": str(e), "error_type": type(e).__name__},
@@ -136,7 +136,7 @@ async def increment_cap_skipped() -> int:
         if new_count == 1:
             await client.expire(key, 48 * 3600)  # 48-hour TTL for auto-cleanup
         return new_count
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — skip-counter failures must not block email
         logger.warning(
             "Email safeguards: increment_cap_skipped failed",
             extra={"error": str(e), "error_type": type(e).__name__},
@@ -152,7 +152,7 @@ async def get_cap_skipped_today() -> int:
         key = f"email:cap_skipped:{_today_key()}"
         raw = await client.get(key)
         return int(raw) if raw is not None else 0
-    except Exception:
+    except Exception:  # noqa: BLE001  # fail-open boundary — stats lookup, default to 0 on any error
         return 0
 
 
@@ -180,7 +180,7 @@ async def check_dedup(patron_id: int, notification_type: str) -> bool:
             return False
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — dedup check must not block email
         logger.warning(
             "Email safeguards: check_dedup failed, failing open",
             extra={
@@ -204,7 +204,7 @@ async def mark_sent(patron_id: int, notification_type: str) -> None:
         key = f"email:dedup:{patron_id}:{notification_type}:{time_key}"
         ttl_seconds = window_hours * 3600
         await client.setex(key, ttl_seconds, "1")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — dedup mark failures must not block email
         logger.warning(
             "Email safeguards: mark_sent failed",
             extra={
@@ -260,14 +260,14 @@ async def get_email_stats() -> dict:
             "cap_skipped_today": cap_skipped_today,
             "status": email_status,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — stats endpoint must not raise; return sentinel dict
         logger.warning(
             "Email safeguards: get_email_stats failed",
             extra={"error": str(e), "error_type": type(e).__name__},
         )
         try:
             fallback_cap = await get_daily_send_cap()
-        except Exception:
+        except Exception:  # noqa: BLE001  # fallback cap lookup — must always yield a value
             fallback_cap = get_settings().email_daily_send_cap
         return {
             "daily_count": -1,
@@ -289,12 +289,12 @@ async def email_cap_remaining() -> int:
         if count is None or int(count) < 0:
             return cap
         return max(0, cap - int(count))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # fail-open boundary — remaining-cap lookup, return full cap on any error
         logger.warning(
             "Email safeguards: email_cap_remaining failed, failing open",
             extra={"error": str(e), "error_type": type(e).__name__},
         )
         try:
             return await get_daily_send_cap()
-        except Exception:
+        except Exception:  # noqa: BLE001  # fallback cap lookup — must always yield a value
             return get_settings().email_daily_send_cap

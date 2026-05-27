@@ -104,7 +104,7 @@ class QueryDebugger:
                     quoted_value = QueryDebugger._quote_value(value)
                     compiled = compiled.replace(placeholder, quoted_value, 1)
                 return compiled
-            except Exception as e:
+            except (TypeError, AttributeError, ValueError) as e:
                 logger.warning("Failed to bind dict parameters: %s", e)
                 return f"{statement} /* params: {parameters} */"
 
@@ -122,7 +122,7 @@ class QueryDebugger:
                     elif "%s" in compiled:
                         compiled = compiled.replace("%s", quoted_value, 1)
                 return compiled
-            except Exception as e:
+            except (TypeError, AttributeError, ValueError) as e:
                 logger.warning("Failed to bind tuple parameters: %s", e)
                 return f"{statement} /* params: {parameters} */"
 

@@ -242,7 +242,7 @@ async def check_replica_lag() -> dict:
                 "lag_seconds": round(lag, 2),
                 "message": f"Replication lag: {lag:.2f}s",
             }
-    except Exception as e:
+    except sa_exc.SQLAlchemyError as e:
         logger.warning("Failed to check replica lag: %s", e)
         return {
             "status": "error",

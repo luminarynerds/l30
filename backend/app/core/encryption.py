@@ -37,7 +37,7 @@ def _get_fernet():
         try:
             from cryptography.fernet import Fernet
             _fernet = Fernet(settings.pii_encryption_key.encode())
-        except Exception as e:
+        except (ValueError, TypeError, ImportError) as e:
             logger.error("Failed to initialize Fernet encryption: %s", e)
             return None
 
@@ -56,7 +56,7 @@ def _get_fernet_previous():
         try:
             from cryptography.fernet import Fernet
             _fernet_previous = Fernet(settings.pii_encryption_key_previous.encode())
-        except Exception as e:
+        except (ValueError, TypeError, ImportError) as e:
             logger.error("Failed to initialize previous Fernet encryption key: %s", e)
             return None
 
@@ -69,7 +69,7 @@ def _track_decryption_fallback():
     try:
         from .metrics import increment
         increment("pii_decryption_fallback_total")
-    except Exception:
+    except Exception:  # noqa: BLE001  # metrics emission must never affect decryption path
         logger.debug("Failed to emit decryption fallback metric", exc_info=True)
 
 
@@ -79,7 +79,7 @@ def _track_decryption_failure():
     try:
         from .metrics import increment
         increment("pii_decryption_failure_total")
-    except Exception:
+    except Exception:  # noqa: BLE001  # metrics emission must never affect decryption path
         logger.debug("Failed to emit decryption failure metric", exc_info=True)
 
 
@@ -103,7 +103,7 @@ def encrypt_pii(plaintext: Optional[str]) -> Optional[str]:
     try:
         encrypted = fernet.encrypt(plaintext.encode())
         return encrypted.decode()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # exception translation boundary — any encrypt failure must refuse plaintext storage
         logger.critical("Failed to encrypt PII -- refusing to store plaintext: %s", e)
         raise ValueError(f"PII encryption failed: {e}") from e
 
@@ -116,11 +116,13 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
     if fernet is None:
         return ciphertext  # Return as-is if encryption disabled
 
+    from cryptography.fernet import InvalidToken
+
     # Try current key first
     try:
         decrypted = fernet.decrypt(ciphertext.encode())
         return decrypted.decode()
-    except Exception:
+    except InvalidToken:
         logger.debug("PII decryption failed with current key, trying fallback")
 
     # Try previous key (key rotation support)
@@ -134,7 +136,7 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
             )
             _track_decryption_fallback()
             return decrypted.decode()
-        except Exception:
+        except InvalidToken:
             logger.debug("PII decryption failed with previous key too")
 
     # Neither key worked — likely unencrypted legacy data
@@ -191,8 +193,9 @@ def encrypt_token(plaintext: str) -> str:
 
 
 def decrypt_token(ciphertext: str) -> str:
+    from cryptography.fernet import InvalidToken
     try:
         f = _get_token_fernet()
         return f.decrypt(ciphertext.encode()).decode()
-    except Exception:
+    except InvalidToken:
         return ciphertext
