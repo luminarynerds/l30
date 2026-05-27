@@ -513,7 +513,6 @@ async def get_program_book_recommendations(
             program_id = int(checkout.notes.split("Reading Program ID: ")[1].split(".")[0])
         except (IndexError, ValueError) as e:
             logger.warning("Failed to extract program ID from checkout notes: %s", e)
-            pass
 
     # Get shared reading lists that might be relevant
     conditions = [SharedReadingList.partner_id == checkout.partner_id]

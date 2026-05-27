@@ -135,7 +135,6 @@ class SchemaOrgService:
                     schema["genre"] = genres
             except (json.JSONDecodeError, TypeError) as e:
                 logger.warning("Failed to parse genre_form JSON for schema.org markup: %s", e)
-                pass
 
         # Add classification
         if work.dewey_classification:

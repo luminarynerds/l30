@@ -145,7 +145,6 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
             return config.config_value.get("base_url", get_settings().ollama_base_url)
     except Exception as e:
         logger.warning("Failed to load Ollama base URL from config: %s", e)
-        pass
 
     return get_settings().ollama_base_url
 

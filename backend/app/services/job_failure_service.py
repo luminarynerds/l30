@@ -213,7 +213,6 @@ class JobExecutionContext:
             set_gauge("job_duration_seconds", duration, {"job": self.job_id})
         except Exception:
             logger.debug("Failed to emit job execution metrics for %s", self.job_id)
-            pass
 
         # #3: Alert if item-level failure rate exceeds 5%
         if self.items_processed > 0 and failure_ratio > 0.05:

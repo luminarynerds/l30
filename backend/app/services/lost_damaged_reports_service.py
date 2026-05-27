@@ -256,7 +256,6 @@ class LostDamagedReportsService:
                 query = query.where(LostItemRecord.status == status)
             except ValueError:
                 logger.warning("Invalid lost item status filter value: %s", status_filter)
-                pass
 
         # Get count
         count_query = select(func.count()).select_from(LostItemRecord).where(

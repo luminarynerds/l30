@@ -18,7 +18,6 @@ def _track_parse_error(service: str, field: str, record_id: Any = None) -> None:
         increment("data_parse_error_total", {"service": service, "field": field})
     except Exception:
         logging.getLogger(__name__).debug("Failed to emit data_parse_error metric for %s.%s", service, field)
-        pass
     logging.getLogger(__name__).warning(
         f"JSON parse error in {service}",
         extra={"service": service, "field": field, "record_id": record_id},

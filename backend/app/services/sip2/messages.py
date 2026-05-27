@@ -205,7 +205,6 @@ def parse_sip2_date(date_str: str) -> datetime | None:
             return datetime.strptime(date_str[:8], "%Y%m%d")
     except ValueError:
         logger.warning("Failed to parse SIP2 date: %s", date_str)
-        pass
 
     return None
 
@@ -261,7 +260,6 @@ class SIP2Parser:
                     sequence = int(parts[1][0])
                 except (ValueError, IndexError) as e:
                     logger.warning("Failed to parse SIP2 sequence number: %s", e)
-                    pass
 
         # Parse variable fields (delimited by |)
         parts = remaining.split("|")

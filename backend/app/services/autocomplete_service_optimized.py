@@ -183,7 +183,6 @@ class OptimizedAutocompleteService:
                         authors_str = ", ".join(a.get("name", "") for a in authors_list)
                     except (ValueError, TypeError) as e:
                         logger.warning("Failed to parse Gutenberg authors JSON: %s", e)
-                        pass
 
                 suggestions.append({
                     "id": item_id,

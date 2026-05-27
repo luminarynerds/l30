@@ -415,14 +415,12 @@ class DiscoveryService:
                         authors_str = ", ".join(a.get("name", "") for a in al)
                     except (ValueError, TypeError) as e:
                         logger.warning("Failed to parse authors JSON for book %s: %s", book.id, e)
-                        pass
                 subjects = None
                 if book.subjects:
                     try:
                         subjects = json.loads(book.subjects) if isinstance(book.subjects, str) else book.subjects
                     except (ValueError, TypeError) as e:
                         logger.warning("Failed to parse subjects JSON for book %s: %s", book.id, e)
-                        pass
                 return book.title, authors_str, subjects
             return "Unknown", None, None
 

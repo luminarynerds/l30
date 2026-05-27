@@ -204,7 +204,6 @@ def add_span_attributes(**attrs) -> None:
                     span.set_attribute(key, value)
     except ImportError:
         logger.debug("OpenTelemetry not installed, skipping span attribute setting")
-        pass
 
 
 def record_exception(exc: BaseException) -> None:
@@ -216,7 +215,6 @@ def record_exception(exc: BaseException) -> None:
             span.set_status(trace.StatusCode.ERROR, str(exc))
     except ImportError:
         logger.debug("OpenTelemetry not installed, skipping exception recording")
-        pass
 
 
 # ---------------------------------------------------------------------------

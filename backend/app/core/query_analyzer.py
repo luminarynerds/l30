@@ -275,7 +275,6 @@ class QueryAnalyzer:
                 await db.rollback()
             except Exception as rollback_err:
                 logger.debug("Rollback after failed query plan also failed: %s", rollback_err)
-                pass
             return None
 
     def _parse_plan(self, raw_plan: str) -> QueryPlan:
