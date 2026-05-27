@@ -88,14 +88,6 @@ class LibriVoxSearchResult:
 
 
 class LibriVoxClient:
-    """Async client for the LibriVox API.
-
-    Example usage:
-        async with LibriVoxClient() as client:
-            results = await client.search("pride and prejudice")
-            for book in results.books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(
         self,
@@ -159,7 +151,6 @@ class LibriVoxClient:
             raise LibriVoxClientError(f"Request failed: {e}")
 
     def _parse_audiobook(self, data: dict) -> LibriVoxAudiobookData:
-        """Parse audiobook data from API response."""
         authors = []
         for author in data.get("authors", []):
             authors.append(LibriVoxAuthor(
@@ -228,7 +219,6 @@ class LibriVoxClient:
         offset: int = 0,
         extended: bool = True,
     ) -> LibriVoxSearchResult:
-        """Search LibriVox audiobooks."""
         params: dict[str, Any] = {
             "limit": limit,
             "offset": offset,
@@ -267,7 +257,6 @@ class LibriVoxClient:
         )
 
     async def get_audiobook(self, librivox_id: int) -> LibriVoxAudiobookData | None:
-        """Get a specific audiobook by LibriVox ID."""
         try:
             response = await self._make_request("audiobooks", {"id": librivox_id, "extended": 1, "coverart": 1})
             books = response.get("books", [])
@@ -278,7 +267,6 @@ class LibriVoxClient:
             return None
 
     async def get_recent(self, *, limit: int = 50) -> LibriVoxSearchResult:
-        """Get recently cataloged audiobooks."""
         return await self.search(limit=limit)
 
     async def iter_all_audiobooks(
@@ -287,7 +275,6 @@ class LibriVoxClient:
         batch_size: int = 50,
         max_batches: int | None = None,
     ):
-        """Iterate through all audiobooks for catalog sync."""
         offset = 0
         batch_count = 0
 

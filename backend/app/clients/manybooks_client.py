@@ -70,14 +70,6 @@ class ManyBooksSearchResult:
 
 
 class ManyBooksClient:
-    """Async client for ManyBooks catalog.
-
-    Example usage:
-        async with ManyBooksClient() as client:
-            results = await client.get_popular()
-            for book in results.books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(self, timeout: float = 30.0):
         self.timeout = timeout
@@ -123,7 +115,6 @@ class ManyBooksClient:
             raise ManyBooksClientError(f"Request failed: {e}")
 
     def _parse_entry(self, entry: ET.Element) -> ManyBooksBookData:
-        """Parse a single OPDS entry."""
         entry_id = entry.findtext(f"{{{ATOM_NS}}}id", "")
         manybooks_id = entry_id.rstrip("/").split("/")[-1] if entry_id else ""
 
@@ -204,7 +195,6 @@ class ManyBooksClient:
         return ManyBooksSearchResult(count=total, books=books, next_url=next_url)
 
     async def get_popular(self, *, page: int = 1) -> ManyBooksSearchResult:
-        """Get popular free ebooks."""
         params: dict[str, Any] = {}
         if page > 1:
             params["page"] = page
@@ -212,7 +202,6 @@ class ManyBooksClient:
         return self._parse_feed(xml_text)
 
     async def get_recent(self, *, page: int = 1) -> ManyBooksSearchResult:
-        """Get recently added free ebooks."""
         params: dict[str, Any] = {}
         if page > 1:
             params["page"] = page
@@ -220,7 +209,6 @@ class ManyBooksClient:
         return self._parse_feed(xml_text)
 
     async def search(self, query: str, *, page: int = 1) -> ManyBooksSearchResult:
-        """Search ManyBooks catalog."""
         params: dict[str, Any] = {"q": query}
         if page > 1:
             params["page"] = page
@@ -228,7 +216,6 @@ class ManyBooksClient:
         return self._parse_feed(xml_text)
 
     async def get_by_category(self, category: str, *, page: int = 1) -> ManyBooksSearchResult:
-        """Get books by category."""
         params: dict[str, Any] = {}
         if page > 1:
             params["page"] = page
@@ -239,7 +226,6 @@ class ManyBooksClient:
         return self._parse_feed(xml_text)
 
     async def iter_catalog(self, *, max_pages: int | None = None):
-        """Iterate through catalog for syncing."""
         page = 1
         while True:
             if max_pages and page > max_pages:

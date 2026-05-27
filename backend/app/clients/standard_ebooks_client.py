@@ -74,14 +74,6 @@ class StandardEbooksSearchResult:
 
 
 class StandardEbooksClient:
-    """Async client for Standard Ebooks feeds.
-
-    Example usage:
-        async with StandardEbooksClient() as client:
-            books = await client.get_catalog()
-            for book in books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(self, timeout: float = 30.0):
         self.timeout = timeout
@@ -110,7 +102,6 @@ class StandardEbooksClient:
             self._client = None
 
     async def _fetch_feed(self, url: str) -> str:
-        """Fetch a feed URL and return raw XML."""
         client = await self._get_client()
         try:
             response = await client.get(url)
@@ -126,7 +117,6 @@ class StandardEbooksClient:
             raise StandardEbooksClientError(f"Request failed: {e}")
 
     def _parse_atom_entry(self, entry: ET.Element) -> StandardEbookData:
-        """Parse a single Atom entry into StandardEbookData."""
         # Extract identifier from entry ID or link
         entry_id = entry.findtext(f"{{{ATOM_NS}}}id", "")
         se_identifier = entry_id.replace(f"{SE_BASE_URL}/ebooks/", "").strip("/")
@@ -221,7 +211,6 @@ class StandardEbooksClient:
             return None
 
     async def get_new_releases(self) -> list[StandardEbookData]:
-        """Get new releases from the public Atom feed."""
         xml_text = await self._fetch_feed(SE_ATOM_FEED_URL)
         root = ET.fromstring(xml_text)
 
@@ -237,11 +226,6 @@ class StandardEbooksClient:
         return books
 
     async def get_catalog(self) -> list[StandardEbookData]:
-        """Get the full catalog.
-
-        Note: Full OPDS catalog requires Patron access.
-        Falls back to new releases feed if OPDS is unavailable.
-        """
         try:
             xml_text = await self._fetch_feed(f"{SE_OPDS_FEED_URL}/all")
             root = ET.fromstring(xml_text)
@@ -262,11 +246,6 @@ class StandardEbooksClient:
             return await self.get_new_releases()
 
     async def search(self, query: str) -> list[StandardEbookData]:
-        """Search the catalog.
-
-        Since Standard Ebooks doesn't have a public search API,
-        this fetches the catalog and filters locally.
-        """
         catalog = await self.get_catalog()
         query_lower = query.lower()
 

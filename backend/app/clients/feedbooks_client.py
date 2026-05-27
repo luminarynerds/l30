@@ -74,14 +74,6 @@ class FeedbooksSearchResult:
 
 
 class FeedbooksClient:
-    """Async client for Feedbooks OPDS catalog.
-
-    Example usage:
-        async with FeedbooksClient() as client:
-            results = await client.get_popular()
-            for book in results.books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(self, timeout: float = 30.0):
         self.timeout = timeout
@@ -126,7 +118,6 @@ class FeedbooksClient:
             raise FeedbooksClientError(f"Request failed: {e}")
 
     def _parse_entry(self, entry: ET.Element) -> FeedbooksBookData:
-        """Parse a single OPDS/Atom entry."""
         # ID
         entry_id = entry.findtext(f"{{{ATOM_NS}}}id", "")
         feedbooks_id = entry_id.rstrip("/").split("/")[-1] if entry_id else ""
@@ -212,7 +203,6 @@ class FeedbooksClient:
         )
 
     def _parse_feed(self, xml_text: str) -> FeedbooksSearchResult:
-        """Parse an OPDS feed into search results."""
         root = ET.fromstring(xml_text)
 
         books = []
@@ -236,7 +226,6 @@ class FeedbooksClient:
         return FeedbooksSearchResult(count=total, books=books, next_url=next_url)
 
     async def get_popular(self, *, page: int = 1) -> FeedbooksSearchResult:
-        """Get popular public domain books."""
         url = FEEDBOOKS_PUBLIC_DOMAIN
         params = {}
         if page > 1:
@@ -245,7 +234,6 @@ class FeedbooksClient:
         return self._parse_feed(xml_text)
 
     async def get_recent(self, *, page: int = 1) -> FeedbooksSearchResult:
-        """Get recently added public domain books."""
         params = {}
         if page > 1:
             params["page"] = page
@@ -253,7 +241,6 @@ class FeedbooksClient:
         return self._parse_feed(xml_text)
 
     async def search(self, query: str, *, page: int = 1) -> FeedbooksSearchResult:
-        """Search the public domain catalog."""
         params: dict[str, Any] = {"query": query}
         if page > 1:
             params["page"] = page
@@ -265,7 +252,6 @@ class FeedbooksClient:
         *,
         max_pages: int | None = None,
     ):
-        """Iterate through the catalog for syncing."""
         page = 1
         while True:
             if max_pages and page > max_pages:
