@@ -107,7 +107,7 @@ async def search_authors(
                             image_url=ext_author.image_url,
                         )
                     )
-        except Exception:
+        except Exception:  # noqa: BLE001  # external author search best-effort — fail silently
             pass  # Fail silently on external search
 
     return AuthorSearchResultsResponse(results=results)

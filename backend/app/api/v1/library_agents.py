@@ -295,7 +295,7 @@ async def chat_with_agent(  # noqa: role-check -- public agent chat, optional au
                 satisfaction_signal=None,
                 patron_id=current_user.id if current_user else None,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # knowledge pipeline best-effort — chat response already returned
             logger.warning(f"Failed to capture interaction for pipeline: {e}")
 
     # Generate suggested follow-ups
@@ -935,7 +935,7 @@ async def generate_agent_response(
                         rag_context += f"- {r['text_content']}\n"
                     rag_context += "---\n"
                 enriched_prompt = system_prompt + rag_context
-            except Exception as rag_err:
+            except Exception as rag_err:  # noqa: BLE001  # RAG context best-effort — continue without
                 logger.warning(f"RAG context unavailable, continuing without it: {rag_err}")
                 enriched_prompt = system_prompt
 
@@ -955,7 +955,7 @@ async def generate_agent_response(
                 max_tokens=config_max_tokens,
             )
             return result["response"], detected_intent
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # Ollama unavailable — fall back to rule-based
         logger.warning(f"Ollama unavailable, falling back to rules: {e}")
 
     # Fallback to existing rule-based logic

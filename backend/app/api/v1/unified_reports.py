@@ -92,7 +92,7 @@ async def _get_factory(db: AsyncSession) -> ReportFactory:
     redis = None
     try:
         redis = await get_redis()
-    except Exception:
+    except Exception:  # noqa: BLE001  # Redis optional — report caching disabled if unavailable
         logger.debug("Redis not available; report caching disabled")
     return ReportFactory(db, redis)
 
@@ -471,7 +471,7 @@ def _extract_record_count(data: bytes, fmt: OutputFormat) -> Optional[int]:
                     return len(parsed[key])
             if "total" in parsed and isinstance(parsed["total"], int):
                 return parsed["total"]
-    except Exception:
+    except Exception:  # noqa: BLE001  # count helper — return None on any parse failure
         pass
     return None
 

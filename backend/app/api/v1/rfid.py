@@ -940,7 +940,7 @@ async def rfid_websocket(
 
     except WebSocketDisconnect:
         await rfid_ws_manager.disconnect(websocket)
-    except Exception:
+    except Exception:  # noqa: BLE001  # WebSocket cleanup on any error path
         await rfid_ws_manager.disconnect(websocket)
 
 

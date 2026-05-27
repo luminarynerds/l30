@@ -132,7 +132,7 @@ async def create_report_schedule(
         scheduler = get_report_scheduler()
         if scheduler.scheduler and scheduler.scheduler.running:
             await scheduler.add_schedule(sched)
-    except Exception:
+    except Exception:  # noqa: BLE001  # scheduler may not be running — picked up on next restart
         logger.debug("Scheduler not running; schedule will be picked up on next restart")
 
     logger.info("Created report schedule %d: %s", sched.id, sched.name)
@@ -169,7 +169,7 @@ async def update_report_schedule(
                 await scheduler.update_schedule(sched)
             else:
                 await scheduler.remove_schedule(sched.id)
-    except Exception:
+    except Exception:  # noqa: BLE001  # scheduler may not be running
         logger.debug("Scheduler not running")
 
     return sched
@@ -194,7 +194,7 @@ async def delete_report_schedule(
         scheduler = get_report_scheduler()
         if scheduler.scheduler and scheduler.scheduler.running:
             await scheduler.remove_schedule(sched.id)
-    except Exception:
+    except Exception:  # noqa: BLE001  # scheduler may not be running
         pass
 
     await db.delete(sched)

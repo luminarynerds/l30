@@ -76,7 +76,7 @@ async def run_job_now(
             "job_id": job_id,
             "result": result,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # manual job execution — surface any error to operator
         return {
             "status": "error",
             "job_id": job_id,

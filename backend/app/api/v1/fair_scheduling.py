@@ -759,7 +759,7 @@ async def get_fair_scheduling_dashboard(
             ),
             "alerts": [r for r in fatigue_results if r.get("alert")],
         }
-    except Exception:
+    except Exception:  # noqa: BLE001  # fatigue summary best-effort — return empty on any failure
         fatigue_summary = {"total_staff": 0, "levels": {}, "average_score": 0, "alerts": []}
 
     # Open callouts

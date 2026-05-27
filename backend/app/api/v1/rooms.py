@@ -564,7 +564,7 @@ async def cancel_my_reservation(
             await room_service.send_cancellation_notification(
                 reservation, room, cancelled_by_staff=False, reason=reason, patron=current_user
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort cancellation email — reservation already cancelled
             logger.error(f"Failed to send cancellation email: {e}")
 
     logger.info(
@@ -1076,7 +1076,7 @@ async def create_reservation(
         await room_service.send_reservation_confirmation(reservation, room, current_user)
         reservation.confirmation_sent_at = datetime.now(timezone.utc)
         await db.commit()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort confirmation email — reservation already created
         logger.error(f"Failed to send confirmation email: {e}")
 
     logger.info(
