@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -52,10 +53,9 @@ class MigrationProjectService:
     ) -> MigrationProject:
         strategy = None
         if cutover_strategy:
-            try:
+            # Unknown strategy strings fall back to None.
+            with contextlib.suppress(ValueError):
                 strategy = CutoverStrategy(cutover_strategy)
-            except ValueError:
-                pass
 
         project = MigrationProject(
             name=name,

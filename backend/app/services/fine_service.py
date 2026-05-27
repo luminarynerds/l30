@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 from decimal import Decimal
 from math import ceil
@@ -109,11 +110,9 @@ async def count_closure_days(
                 if end_dt < start_dt:
                     _accumulate_dates(closed, start_dt, date(year, 12, 31),
                                       range_start, range_end, one_day)
-                    try:
+                    with contextlib.suppress(ValueError):
                         _accumulate_dates(closed, date(year, 1, 1), end_dt,
                                           range_start, range_end, one_day)
-                    except ValueError:
-                        pass
                 else:
                     _accumulate_dates(closed, start_dt, end_dt,
                                       range_start, range_end, one_day)

@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import contextlib
 import json
 import os
 import subprocess
@@ -155,10 +156,8 @@ async def save_branding(payload: BrandingCreate) -> SetupResponse:
     path = _branding_path()
     existing: dict = {}
     if path.exists():
-        try:
+        with contextlib.suppress(json.JSONDecodeError, OSError):
             existing = json.loads(path.read_text())
-        except (json.JSONDecodeError, OSError):
-            pass
 
     existing.update({
         "primary_color": payload.primary_color,
@@ -192,10 +191,8 @@ async def upload_logo(file: UploadFile = File(...)) -> SetupResponse:
     path = _branding_path()
     existing: dict = {}
     if path.exists():
-        try:
+        with contextlib.suppress(json.JSONDecodeError, OSError):
             existing = json.loads(path.read_text())
-        except (json.JSONDecodeError, OSError):
-            pass
     existing["logo_path"] = str(logo_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(existing, indent=2))
@@ -240,10 +237,8 @@ async def save_domain(payload: DomainUpdate) -> SetupResponse:
     path = _branding_path()
     existing: dict = {}
     if path.exists():
-        try:
+        with contextlib.suppress(json.JSONDecodeError, OSError):
             existing = json.loads(path.read_text())
-        except (json.JSONDecodeError, OSError):
-            pass
 
     existing["domain"] = payload.domain
     path.parent.mkdir(parents=True, exist_ok=True)

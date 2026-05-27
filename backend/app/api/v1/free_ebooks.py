@@ -11,6 +11,7 @@ Provides a single entry point to search across all free ebook sources:
 - ManyBooks (50,000+ curated free ebooks)
 """
 
+import contextlib
 import logging
 from enum import Enum as PyEnum
 
@@ -94,10 +95,9 @@ async def unified_search(
         active_sources = []
         for s in sources.split(","):
             s = s.strip()
-            try:
+            # Silently drop unknown source identifiers from the query string.
+            with contextlib.suppress(ValueError):
                 active_sources.append(FreeEbookSource(s))
-            except ValueError:
-                pass
 
     results: list[UnifiedBookResult] = []
     sources_searched: list[str] = []

@@ -34,6 +34,7 @@ Skip-noise (cancel within grace window):
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -274,10 +275,8 @@ async def _notify_librarian_of_teacher_action(
                 "Failed to commit in-app librarian notification rows",
                 extra={"action_type": action_type},
             )
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001 - defensive rollback after failed commit
                 await db.rollback()
-            except Exception:  # pragma: no cover - defensive  # noqa: BLE001  # defensive rollback — best-effort
-                pass
 
         # --- Email fan-out ------------------------------------------------
         # Lazy import to keep this module importable in test environments

@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import random
 from datetime import datetime, timedelta, timezone, date
 
@@ -518,12 +519,11 @@ async def seed_simple_domains(session: AsyncSession) -> bool:
         "cash_drawers", "volunteer_skills", "kpi_dashboards",
     ]
     for table in seq_tables:
-        try:
+        # Some tables don't have standard sequence naming; skip silently.
+        with contextlib.suppress(SQLAlchemyError):
             await session.execute(text(
                 f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
             ))
-        except SQLAlchemyError:
-            pass  # Some tables might not have standard sequence naming
 
     await session.commit()
     print("  Simple domains seeding complete!")

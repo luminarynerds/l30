@@ -5,6 +5,7 @@ Conftest for app/tests - provides database fixtures for integration tests.
 Uses the same PostgreSQL test database as tests/conftest.py.
 """
 
+import contextlib
 import os
 
 # Derive test DB URL from the app's DATABASE_URL (swap database name)
@@ -69,25 +70,17 @@ async def db():
     try:
         yield session
     finally:
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort fixture cleanup
             await session.rollback()
-        except Exception:  # noqa: BLE001  # best-effort fixture cleanup
-            pass
         try:
             from sqlalchemy import text
             from app.core.database import Base
             for table in reversed(Base.metadata.sorted_tables):
-                try:
+                with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort table truncate
                     await session.execute(text(f'DELETE FROM "{table.name}"'))
-                except Exception:  # noqa: BLE001  # best-effort fixture cleanup
-                    pass
             await session.commit()
-        except Exception:  # noqa: BLE001  # best-effort fixture cleanup
-            try:
+        except Exception:  # noqa: BLE001 - outer cleanup; swallow + rollback below
+            with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort rollback after failed commit
                 await session.rollback()
-            except Exception:  # noqa: BLE001  # best-effort fixture cleanup
-                pass
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort session close
             await session.close()
-        except Exception:  # noqa: BLE001  # best-effort fixture cleanup
-            pass

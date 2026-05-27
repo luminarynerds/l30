@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
@@ -55,10 +56,8 @@ async def record_signal(
         await db.commit()
     except SQLAlchemyError:  # pragma: no cover -- defensive
         logger.warning("demand_signal.record_failed", exc_info=True)
-        try:
+        with contextlib.suppress(SQLAlchemyError):
             await db.rollback()
-        except SQLAlchemyError:
-            pass
 
 
 async def record_signal_detached(

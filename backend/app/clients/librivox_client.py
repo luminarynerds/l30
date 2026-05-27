@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 from dataclasses import dataclass, field
 from typing import Any
@@ -179,10 +180,9 @@ class LibriVoxClient:
         gutenberg_id = None
         url_text = data.get("url_text_source", "")
         if "gutenberg.org" in url_text:
-            try:
+            # Best-effort Gutenberg ID extraction; unparseable URLs leave None.
+            with contextlib.suppress(ValueError, IndexError):
                 gutenberg_id = int(url_text.rstrip("/").split("/")[-1])
-            except (ValueError, IndexError):
-                pass
 
         return LibriVoxAudiobookData(
             librivox_id=int(data.get("id", 0)),

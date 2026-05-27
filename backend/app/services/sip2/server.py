@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import ssl
 from datetime import datetime, timezone
 from typing import Callable, TYPE_CHECKING
@@ -122,10 +123,8 @@ class SIP2Server:
         # Close all client connections
         for session_id, task in list(self._connections.items()):
             task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await task
-            except asyncio.CancelledError:
-                pass
 
         # Stop the server
         if self._server:
@@ -377,10 +376,8 @@ async def shutdown_sip2_server() -> None:
 
     if _server_task:
         _server_task.cancel()
-        try:
+        with contextlib.suppress(asyncio.CancelledError):
             await _server_task
-        except asyncio.CancelledError:
-            pass
         _server_task = None
 
     log.info("SIP2 server shutdown complete")

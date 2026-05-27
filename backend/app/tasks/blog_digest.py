@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Iterable
@@ -153,10 +154,8 @@ async def send_blog_digests(db: AsyncSession) -> dict:
             )
             # Roll back any partial state from the failure on this row so
             # the next iteration starts clean.
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort rollback in batch loop
                 await db.rollback()
-            except Exception:  # noqa: BLE001  # best-effort rollback in batch loop
-                pass
 
     logger.info("Blog digest run finished: %s", counters)
     return counters

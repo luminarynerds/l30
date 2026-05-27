@@ -208,7 +208,7 @@ extend-exclude = ["migrations", "*.ipynb"]
 
 [tool.ruff.lint]
 # Sweep B rules are added incrementally. Each PR enables one rule.
-select = ["PIE790", "B904", "BLE001"]
+select = ["PIE790", "B904", "BLE001", "SIM105"]
 ignore = []
 
 [tool.ruff.lint.per-file-ignores]

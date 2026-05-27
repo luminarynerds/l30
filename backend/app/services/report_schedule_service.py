@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -61,10 +62,8 @@ class UnifiedReportScheduler:
 
     def _register(self, sched: UnifiedReportSchedule) -> None:
         job_id = f"report_schedule_{sched.id}"
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - idempotent re-register: missing job is the desired end-state
             self.scheduler.remove_job(job_id)
-        except Exception:  # noqa: BLE001 -- idempotent re-register: missing job is the desired end-state
-            pass
 
         trigger = self._build_trigger(sched)
         if trigger is None:
@@ -101,10 +100,8 @@ class UnifiedReportScheduler:
         self._register(sched)
 
     async def remove_schedule(self, schedule_id: int) -> None:
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - idempotent removal: missing job is the desired end-state
             self.scheduler.remove_job(f"report_schedule_{schedule_id}")
-        except Exception:  # noqa: BLE001 -- idempotent removal: missing job is the desired end-state
-            pass
 
     # ------------------------------------------------------------------
     # Execution
