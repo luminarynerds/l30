@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Toaster } from 'react-hot-toast'
 import { useTranslation} from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
+import { lazyWithRetry } from '../utils/lazyWithRetry'
 import Layout from './Layout'
 import ScrollToTop from './ScrollToTop'
 import RouteAnnouncer from './RouteAnnouncer'
