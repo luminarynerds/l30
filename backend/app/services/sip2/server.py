@@ -201,7 +201,7 @@ class SIP2Server:
             writer.close()
             try:
                 await writer.wait_closed()
-            except Exception as e:
+            except (OSError, asyncio.CancelledError) as e:
                 log.debug("Error closing SIP2 client writer: %s", e)
 
             log.info(
