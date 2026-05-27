@@ -51,8 +51,9 @@ from ...schemas.onboarding import (
 from ...services.onboarding_service import (
     StaffOnboardingService, PreArrivalChecklistService,
     OrientationScheduleService, TrainingModuleService, PolicyService,
-    SystemAccessService, CheckInMeetingService, OnboardingFeedbackService,
-    ProbationService
+    SystemAccessService, CheckInMeetingService,
+    ProbationService,
+    create_feedback as create_onboarding_feedback,
 )
 from .auth import get_current_user
 from .dependencies import require_authenticated, require_staff
@@ -697,7 +698,7 @@ async def create_feedback(
 ):
     """Create onboarding feedback."""
     try:
-        feedback = await OnboardingFeedbackService.create_feedback(
+        feedback = await create_onboarding_feedback(
             db=db,
             onboarding_id=onboarding_id,
             feedback_type=request.feedback_type,
