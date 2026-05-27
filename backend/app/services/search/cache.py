@@ -3,6 +3,8 @@
 
 import json
 import logging
+
+from redis.exceptions import RedisError
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
@@ -34,7 +36,7 @@ class SearchCache:
             if cached:
                 logger.debug(f"Cache hit: {cache_key}")
                 return json.loads(cached)
-        except Exception as e:
+        except (RedisError, json.JSONDecodeError, TypeError) as e:
             logger.warning(f"Cache read failed: {e}")
             # Fall through to None return
 
@@ -58,7 +60,7 @@ class SearchCache:
             )
             logger.debug(f"Cache set: {cache_key} (TTL: {self.ttl_suggestions}s)")
             return True
-        except Exception as e:
+        except RedisError as e:
             logger.warning(f"Cache write failed: {e}")
             return False
 
@@ -78,7 +80,7 @@ class SearchCache:
             if cached:
                 logger.debug(f"Cache hit: {cache_key}")
                 return json.loads(cached)
-        except Exception as e:
+        except (RedisError, json.JSONDecodeError, TypeError) as e:
             logger.warning(f"Cache read failed: {e}")
 
         return None
@@ -102,7 +104,7 @@ class SearchCache:
             )
             logger.debug(f"Cache set: {cache_key} (TTL: {self.ttl_patron_search}s)")
             return True
-        except Exception as e:
+        except RedisError as e:
             logger.warning(f"Cache write failed: {e}")
             return False
 
@@ -117,7 +119,7 @@ class SearchCache:
                 deleted = await self.redis.delete(*keys)
                 logger.info(f"Invalidated {deleted} suggestion cache keys")
                 return deleted
-        except Exception as e:
+        except RedisError as e:
             logger.warning(f"Cache invalidation failed: {e}")
 
         return 0
@@ -132,7 +134,7 @@ class SearchCache:
                 deleted = await self.redis.delete(*keys)
                 logger.info(f"Invalidated {deleted} patron search cache keys")
                 return deleted
-        except Exception as e:
+        except RedisError as e:
             logger.warning(f"Cache invalidation failed: {e}")
 
         return 0
@@ -159,7 +161,7 @@ class SearchCache:
                 "hit_ratio": info.get("keyspace_hits", 0),
                 "misses": info.get("keyspace_misses", 0),
             }
-        except Exception as e:
+        except RedisError as e:
             logger.warning(f"Failed to get cache stats: {e}")
             return {"enabled": True, "error": str(e)}
 
