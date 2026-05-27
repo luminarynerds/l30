@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import logging
 import random
 import secrets
@@ -300,10 +301,8 @@ class RFIDSimulator:
     async def stop_auto_scan(self, session_id: int):
         if session_id in self._auto_scan_tasks:
             self._auto_scan_tasks[session_id].cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._auto_scan_tasks[session_id]
-            except asyncio.CancelledError:
-                pass
             del self._auto_scan_tasks[session_id]
             logger.info(f"Stopped auto-scan for session {session_id}")
 

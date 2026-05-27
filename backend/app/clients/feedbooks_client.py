@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -147,10 +148,9 @@ class FeedbooksClient:
         published_str = entry.findtext(f"{{{ATOM_NS}}}published") or entry.findtext(f"{{{DC_NS}}}issued")
         published_at = None
         if published_str:
-            try:
+            # Unparseable feed dates fall back to None.
+            with contextlib.suppress(ValueError, TypeError):
                 published_at = datetime.fromisoformat(published_str.replace("Z", "+00:00"))
-            except (ValueError, TypeError):
-                pass
 
         # Links
         epub_url = None

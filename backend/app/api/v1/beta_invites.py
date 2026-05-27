@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Beta Invites API - Generate and validate invite codes."""
 
+import contextlib
 import secrets
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -121,15 +122,14 @@ async def redeem_invite(
     db.add(BetaInviteRedemption(invite_id=invite.id, user_id=current_user.id))
     await db.commit()
 
-    # Send welcome email (fire-and-forget, don't block redemption)
-    try:
+    # Send welcome email (fire-and-forget, don't block redemption).
+    # Email failure shouldn't block redemption — invite is already committed.
+    with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort welcome email; redemption is committed
         await send_beta_welcome_email(
             to_email=current_user.email,
             invite_code=code.upper(),
             user_name=current_user.first_name,
         )
-    except Exception:  # noqa: BLE001  # best-effort welcome email — redemption already committed
-        pass  # Email failure shouldn't block redemption
 
     settings = get_settings()
     return {"message": f"Welcome to the {settings.library_name} beta!", "success": True}

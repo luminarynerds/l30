@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import json
 import logging
 import secrets
@@ -189,10 +190,8 @@ class RFIDWebSocketManager:
         self._running = False
         if self._cleanup_task and not self._cleanup_task.done():
             self._cleanup_task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._cleanup_task
-            except asyncio.CancelledError:
-                pass
             logger.info("Stopped WebSocket session cleanup task")
 
     async def _cleanup_loop(self):

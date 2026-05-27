@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import contextlib
 import csv
 import io
 import logging
@@ -226,10 +227,8 @@ async def run_import(
             raw_year = rec.get("year") or None
             pub_year: int | None = None
             if raw_year:
-                try:
+                with contextlib.suppress(ValueError):
                     pub_year = int(raw_year)
-                except ValueError:
-                    pass
 
             new_item = CatalogItem(
                 title=title[:500],

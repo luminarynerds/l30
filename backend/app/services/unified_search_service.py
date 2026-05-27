@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
+import contextlib
 import hashlib
 import logging
 from dataclasses import dataclass, field
@@ -318,10 +319,9 @@ class UnifiedSearchService:
             if formats:
                 item_types_sql = []
                 for f in formats:
-                    try:
+                    # Skip unknown formats; the enum has been extended without DB sync at times.
+                    with contextlib.suppress(ValueError):
                         item_types_sql.append(_ItemType(f.value))
-                    except ValueError:
-                        pass
                 item_types_sql = item_types_sql or None
 
             is_browse = query in ("", "*")

@@ -12,6 +12,7 @@ Provides endpoints for the 7-component parent onboarding system:
 6. Social service enrollment facilitation
 7. Home visit scheduling and tracking
 """
+import contextlib
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -2456,21 +2457,17 @@ async def get_home_visit_day_plan(
     # address + access notes. One row per patron, action='read'.
     for stop in plan.stops:
         if stop.access_notes is not None:
-            try:
-                await pii_access_log_service.log_access(
-                    db,
-                    user_id=current_user.id,
-                    patron_id=stop.patron_id,
-                    subject_type="home_visit_access_notes",
-                    action="read",
-                    user_role=current_user.role,
-                    reason="day_plan_view",
-                )
-            except ValueError:
-                # log_access only raises on an unknown action; we control
-                # the input above, so this is unreachable. Defensive
-                # except so an audit failure can never break the page.
-                pass
+            # log_access only raises ValueError on unknown action; we
+            # control the action above, so this call cannot raise.
+            await pii_access_log_service.log_access(
+                db,
+                user_id=current_user.id,
+                patron_id=stop.patron_id,
+                subject_type="home_visit_access_notes",
+                action="read",
+                user_role=current_user.role,
+                reason="day_plan_view",
+            )
     return plan
 
 
@@ -2591,19 +2588,17 @@ async def get_home_visit_access_notes(
             )
 
     row = await day_plan_service.get_or_create_access_notes(db, patron_id)
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=patron_id,
-            subject_type="home_visit_access_notes",
-            subject_id=row.id,
-            action="read",
-            user_role=current_user.role,
-            reason="staff_view",
-        )
-    except ValueError:
-        pass
+    # log_access only raises ValueError on unknown action; action is hard-coded.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=patron_id,
+        subject_type="home_visit_access_notes",
+        subject_id=row.id,
+        action="read",
+        user_role=current_user.role,
+        reason="staff_view",
+    )
     return HomeVisitAccessNotesRead.model_validate(row)
 
 
@@ -3371,7 +3366,9 @@ async def list_session_handouts(
     # The session belongs to a patron, and the handout list reveals what
     # services were referenced for that family. Action ``read`` per the
     # ALLOWED_ACTIONS contract in pii_access_log_service.
-    try:
+    # PII log failure must not 500 the read; the middleware-batched
+    # flow already captures the access at a coarser grain.
+    with contextlib.suppress(Exception):  # noqa: BLE001 - any log failure is non-fatal to the read
         await pii_access_log_service.log_access(
             db,
             user_id=current_user.id,
@@ -3381,10 +3378,6 @@ async def list_session_handouts(
             action="read",
             user_role=current_user.role,
         )
-    except Exception:  # noqa: BLE001
-        # PII log failure must not 500 the read; the middleware-batched
-        # flow already captures the access at a coarser grain.
-        pass
 
     return SessionHandoutListResponse(
         handouts=[_compose_session_handout_response(r) for r in rows],
@@ -3688,22 +3681,18 @@ async def reveal_session_family_snapshot(
         db, session=session, reveal=True
     )
 
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=session.patron_id,
-            subject_type="parent_onboarding.family_snapshot.reveal",
-            subject_id=session.id,
-            action="reveal",
-            user_role=current_user.role,
-            reason="staff_reveal",
-        )
-    except ValueError:
-        # ``log_access`` only raises on unknown ``action``; we control
-        # the input. Defensive except so an audit failure can never
-        # break the staff-facing surface.
-        pass
+    # ``log_access`` only raises ValueError on unknown ``action``; the
+    # action below is hard-coded so the call cannot raise.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=session.patron_id,
+        subject_type="parent_onboarding.family_snapshot.reveal",
+        subject_id=session.id,
+        action="reveal",
+        user_role=current_user.role,
+        reason="staff_reveal",
+    )
 
     await db.commit()
     return payload
@@ -3736,19 +3725,17 @@ async def get_session_family_snapshot(
         db, session=session, reveal=False
     )
 
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=session.patron_id,
-            subject_type="parent_onboarding.family_snapshot",
-            subject_id=session.id,
-            action="read",
-            user_role=current_user.role,
-            reason="staff_view",
-        )
-    except ValueError:
-        pass
+    # log_access only raises ValueError on unknown action; action is hard-coded.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=session.patron_id,
+        subject_type="parent_onboarding.family_snapshot",
+        subject_id=session.id,
+        action="read",
+        user_role=current_user.role,
+        reason="staff_view",
+    )
 
     await db.commit()
     return payload
@@ -3806,20 +3793,18 @@ async def record_patron_family_snapshot_consent(
 
     # The consent decision itself is a small piece of PII (we now know
     # what the patron answered). Log under a distinct subject_type so
-    # the audit viewer can filter consent changes.
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=patron_id,
-            subject_type="patron_consent.family_snapshot",
-            subject_id=row.id,
-            action="read",
-            user_role=current_user.role,
-            reason="record_consent",
-        )
-    except ValueError:
-        pass
+    # the audit viewer can filter consent changes. log_access only
+    # raises ValueError on unknown action; action is hard-coded.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=patron_id,
+        subject_type="patron_consent.family_snapshot",
+        subject_id=row.id,
+        action="read",
+        user_role=current_user.role,
+        reason="record_consent",
+    )
 
     await db.commit()
     return PatronConsentRead.model_validate(row)

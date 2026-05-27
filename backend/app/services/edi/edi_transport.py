@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import ftplib
 import io
 import logging
@@ -110,11 +111,10 @@ class EDITransport:
 
                 sftp = paramiko.SFTPClient.from_transport(transport)
 
-                # Test directory access
-                try:
+                # Test directory access; absence is fine, we just need
+                # to confirm we can issue the call.
+                with contextlib.suppress(FileNotFoundError):
                     sftp.listdir(self.outbound_dir)
-                except FileNotFoundError:
-                    pass  # Directory might not exist yet
 
                 sftp.close()
                 transport.close()
@@ -159,11 +159,9 @@ class EDITransport:
                 if self.protocol == TransportProtocol.FTPS:
                     ftp.prot_p()  # Switch to secure data connection
 
-                # Test directory access
-                try:
+                # Test directory access; missing dir is fine for the probe.
+                with contextlib.suppress(ftplib.error_perm):
                     ftp.cwd(self.outbound_dir)
-                except ftplib.error_perm:
-                    pass  # Directory might not exist yet
 
                 ftp.quit()
 
@@ -268,10 +266,11 @@ class EDITransport:
             try:
                 sftp.stat(current)
             except FileNotFoundError:
-                try:
+                # Best-effort mkdir; directory may already exist owned
+                # by a different uid, in which case the stat above just
+                # raced us.
+                with contextlib.suppress(PermissionError):
                     sftp.mkdir(current)
-                except PermissionError:
-                    pass  # Might not have permission, but directory might exist
 
     async def _upload_ftp(
         self,

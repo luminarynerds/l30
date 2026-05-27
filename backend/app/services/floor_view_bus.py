@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 from dataclasses import dataclass, field
@@ -112,12 +113,8 @@ def start_subscriber() -> None:
 async def stop_subscriber() -> None:
     if _state.subscriber_task and not _state.subscriber_task.done():
         _state.subscriber_task.cancel()
-        try:
+        with contextlib.suppress(asyncio.CancelledError, Exception):  # noqa: BLE001 - shutdown cleanup: subscriber task ending is the goal
             await _state.subscriber_task
-        except (asyncio.CancelledError, Exception):  # noqa: BLE001 -- shutdown cleanup: subscriber task ending is the goal, swallow exceptions
-            pass
     if _state.redis_client is not None:
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - shutdown cleanup: best-effort redis close
             await _state.redis_client.close()
-        except Exception:  # noqa: BLE001 -- shutdown cleanup: Redis client close best-effort during teardown
-            pass

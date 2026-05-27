@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import time
@@ -96,10 +97,8 @@ class PatronWebSocketManager:
         self._running = False
         if self._cleanup_task and not self._cleanup_task.done():
             self._cleanup_task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._cleanup_task
-            except asyncio.CancelledError:
-                pass
             logger.info("PatronWebSocketManager cleanup task stopped")
 
     async def _cleanup_loop(self) -> None:

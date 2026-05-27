@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from datetime import datetime, timezone
 
 from sqlalchemy import delete, select
@@ -162,10 +163,8 @@ async def send_notification_digests() -> None:
                             entity_id=user_id,
                         )
                 except Exception as e:
-                    try:
+                    with contextlib.suppress(SQLAlchemyError):
                         await db.rollback()
-                    except SQLAlchemyError:
-                        pass
                     logger.error(
                         "Failed to send notification digest",
                         extra={"user_id": user_id, "error": str(e)},
