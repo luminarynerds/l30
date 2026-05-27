@@ -23,7 +23,7 @@ class _Chainer(cst.CSTTransformer):
 
     def leave_ExceptHandler(
         self,
-        original_node: cst.ExceptHandler,
+        _original_node: cst.ExceptHandler,
         updated_node: cst.ExceptHandler,
     ) -> cst.ExceptHandler:
         self._except_stack.pop()
@@ -31,7 +31,7 @@ class _Chainer(cst.CSTTransformer):
 
     def leave_Raise(
         self,
-        original_node: cst.Raise,
+        _original_node: cst.Raise,
         updated_node: cst.Raise,
     ) -> cst.Raise:
         if not self._except_stack:
