@@ -11,7 +11,6 @@ from ..core.database import Base
 
 
 class Favorite(Base, TimestampMixin):
-    """User favorite on a catalog item."""
 
     __tablename__ = "favorites"
 

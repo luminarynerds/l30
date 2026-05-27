@@ -28,10 +28,6 @@ from ..core.database import Base
 
 
 class HomeShelfQueryKind(str, Enum):
-    """How a shelf resolves its items at request time.
-
-    Values intentionally lowercase per [[feedback_l30_enum_case]].
-    """
 
     new_arrivals = "new_arrivals"
     staff_picks = "staff_picks"

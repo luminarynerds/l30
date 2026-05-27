@@ -27,7 +27,6 @@ from ..core.database import Base
 
 
 class LibriVoxBookType(str, PyEnum):
-    """Types of LibriVox recordings."""
     SOLO = "solo"            # Single reader
     GROUP = "group"          # Multiple readers
     DRAMATIC = "dramatic"    # Dramatic reading
@@ -35,10 +34,6 @@ class LibriVoxBookType(str, PyEnum):
 
 
 class LibriVoxAudiobook(Base):
-    """Cached audiobook from LibriVox catalog.
-
-    Stores metadata fetched from the LibriVox API.
-    """
     __tablename__ = "librivox_audiobooks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -107,7 +102,6 @@ class LibriVoxAudiobook(Base):
 
 
 class LibriVoxListen(Base):
-    """Track patron listens of LibriVox audiobooks."""
     __tablename__ = "librivox_listens"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -130,7 +124,6 @@ class LibriVoxListen(Base):
 
 
 class LibriVoxFavorite(Base):
-    """Track patron favorites of LibriVox audiobooks."""
     __tablename__ = "librivox_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -150,7 +143,6 @@ class LibriVoxFavorite(Base):
 
 
 class LibriVoxSyncStatus(Base):
-    """Track catalog sync status with LibriVox."""
     __tablename__ = "librivox_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -37,7 +37,6 @@ from ..core.database import Base
 # ============================================================================
 
 class RegulationType(str, Enum):
-    """Federal and state regulation categories."""
     CIPA = "cipa"
     COPPA = "coppa"
     FERPA = "ferpa"
@@ -52,7 +51,6 @@ class RegulationType(str, Enum):
 
 
 class RequirementStatus(str, Enum):
-    """Status of a compliance requirement's implementation."""
     not_implemented = "not_implemented"
     in_progress = "in_progress"
     implemented = "implemented"
@@ -63,7 +61,6 @@ class RequirementStatus(str, Enum):
 
 
 class VerificationMethod(str, Enum):
-    """How a compliance requirement is verified."""
     automated_scan = "automated_scan"
     manual_review = "manual_review"
     external_audit = "external_audit"
@@ -74,7 +71,6 @@ class VerificationMethod(str, Enum):
 
 
 class ViolationSeverity(str, Enum):
-    """Severity level of a compliance violation."""
     critical = "critical"
     high = "high"
     medium = "medium"
@@ -83,7 +79,6 @@ class ViolationSeverity(str, Enum):
 
 
 class ViolationStatus(str, Enum):
-    """Lifecycle status of a compliance violation."""
     detected = "detected"
     confirmed = "confirmed"
     investigating = "investigating"
@@ -94,7 +89,6 @@ class ViolationStatus(str, Enum):
 
 
 class RetentionAction(str, Enum):
-    """What to do when retention period expires."""
     delete = "delete"
     anonymize = "anonymize"
     archive = "archive"
@@ -102,7 +96,6 @@ class RetentionAction(str, Enum):
 
 
 class ComplianceIncidentSeverity(str, Enum):
-    """Severity of a compliance incident."""
     critical = "critical"
     major = "major"
     minor = "minor"
@@ -110,7 +103,6 @@ class ComplianceIncidentSeverity(str, Enum):
 
 
 class IncidentStatus(str, Enum):
-    """Lifecycle status of a compliance incident."""
     reported = "reported"
     triaging = "triaging"
     investigating = "investigating"
@@ -121,7 +113,6 @@ class IncidentStatus(str, Enum):
 
 
 class IncidentCategory(str, Enum):
-    """Category of compliance incident."""
     data_breach = "data_breach"
     unauthorized_access = "unauthorized_access"
     policy_violation = "policy_violation"
@@ -136,7 +127,6 @@ class IncidentCategory(str, Enum):
 
 
 class AccessType(str, Enum):
-    """Type of data access for staff access logging."""
     view = "view"
     search = "search"
     export = "export"
@@ -147,7 +137,6 @@ class AccessType(str, Enum):
 
 
 class DataCategory(str, Enum):
-    """Category of data accessed."""
     patron_pii = "patron_pii"
     minor_data = "minor_data"
     checkout_history = "checkout_history"
@@ -161,7 +150,6 @@ class DataCategory(str, Enum):
 
 
 class ReportType(str, Enum):
-    """Type of compliance report."""
     cipa_erate = "cipa_erate"
     coppa_annual = "coppa_annual"
     ferpa_audit = "ferpa_audit"
@@ -177,7 +165,6 @@ class ReportType(str, Enum):
 
 
 class ReportStatus(str, Enum):
-    """Status of a compliance report."""
     generating = "generating"
     generated = "generated"
     reviewed = "reviewed"
@@ -191,15 +178,6 @@ class ReportStatus(str, Enum):
 # ============================================================================
 
 class UnifiedComplianceRequirement(Base):
-    """
-    Maps a compliance requirement to its implementation and verification.
-
-    This is the core of the unified compliance database:
-    Regulation → Requirement → Implementation → Verification
-
-    Example: CIPA → "Must filter internet for minors" → "ContentFilter v3.2 active"
-             → "Automated scan verifies filter is running"
-    """
     __tablename__ = "unified_compliance_requirements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -286,23 +264,6 @@ class UnifiedComplianceRequirement(Base):
 # ============================================================================
 
 class ImmutableAuditEntry(Base):
-    """
-    Immutable, tamper-evident audit log entry with hash chaining.
-
-    Each entry includes a SHA-256 hash of:
-    - Previous entry's hash (chain)
-    - Timestamp
-    - Actor ID
-    - Action
-    - Resource details
-    - IP address
-
-    This creates a blockchain-like chain where tampering with any entry
-    breaks the hash chain and is detectable. Entries cannot be updated
-    or deleted (enforced at DB trigger level).
-
-    Covers: who accessed what, when, why.
-    """
     __tablename__ = "immutable_audit_entries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -376,7 +337,6 @@ class ImmutableAuditEntry(Base):
         resource_id: str,
         ip_address: str,
     ) -> str:
-        """Compute SHA-256 hash for tamper evidence."""
         payload = (
             f"{previous_hash}|{timestamp}|{actor_id}|{action}"
             f"|{resource_type}|{resource_id}|{ip_address}"
@@ -389,12 +349,6 @@ class ImmutableAuditEntry(Base):
 # ============================================================================
 
 class ComplianceViolation(Base):
-    """
-    Tracks detected compliance violations and their remediation.
-
-    Violations can be detected by automated scanning or manual review.
-    Each violation links back to the specific requirement it violates.
-    """
     __tablename__ = "compliance_violations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -473,12 +427,6 @@ class ComplianceViolation(Base):
 # ============================================================================
 
 class RetentionPolicyRule(Base):
-    """
-    Configurable data retention enforcement rules.
-
-    Defines what data to retain/delete, for how long, and what action
-    to take when the period expires. Supports per-state overrides.
-    """
     __tablename__ = "retention_policy_rules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -551,14 +499,6 @@ class RetentionPolicyRule(Base):
 # ============================================================================
 
 class ComplianceIncident(Base):
-    """
-    Structured incident reporting workflow for compliance events.
-
-    Tracks the full lifecycle: report → triage → investigate → contain
-    → remediate → resolve → close.
-
-    Includes mandatory fields for regulatory notification tracking.
-    """
     __tablename__ = "compliance_incidents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -664,13 +604,6 @@ class ComplianceIncident(Base):
 # ============================================================================
 
 class StaffAccessLog(Base):
-    """
-    Per-staff member audit of data access.
-
-    Logs every time a staff member accesses patron data, compliance
-    records, or sensitive system information. Enables per-staff
-    access reviews and anomaly detection.
-    """
     __tablename__ = "staff_access_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -745,12 +678,6 @@ class StaffAccessLog(Base):
 # ============================================================================
 
 class ComplianceReport(Base):
-    """
-    Generated compliance reports for regulators, board, and officers.
-
-    Supports CIPA E-rate reports, public records summaries, law enforcement
-    transparency reports, board executive summaries, and full audit reports.
-    """
     __tablename__ = "compliance_reports"
 
     id = Column(Integer, primary_key=True, index=True)

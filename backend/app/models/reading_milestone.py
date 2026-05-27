@@ -11,7 +11,6 @@ from .mixins import TimestampMixin
 
 
 class ReadingMilestone(Base, TimestampMixin):
-    """A milestone achievement for a patron."""
 
     __tablename__ = "reading_milestones"
 

@@ -35,7 +35,6 @@ from ..core.database import Base
 
 
 class ProxyType(str, PyEnum):
-    """Supported proxy authentication types."""
     EZPROXY = "ezproxy"
     OPENATHENS = "openathens"
     DIRECT = "direct"  # No proxy needed (IP-authenticated or open access)
@@ -44,7 +43,6 @@ class ProxyType(str, PyEnum):
 
 
 class SubscriptionStatus(str, PyEnum):
-    """Status of a database subscription."""
     ACTIVE = "active"
     EXPIRING_SOON = "expiring_soon"  # Within renewal window
     EXPIRED = "expired"
@@ -54,7 +52,6 @@ class SubscriptionStatus(str, PyEnum):
 
 
 class DatabaseCategory(str, PyEnum):
-    """Categories for organizing databases."""
     GENERAL_REFERENCE = "general_reference"
     ACADEMIC = "academic"
     NEWSPAPERS = "newspapers"
@@ -77,12 +74,6 @@ class DatabaseCategory(str, PyEnum):
 
 
 class ProxyConfiguration(Base):
-    """
-    Global proxy server configuration for remote access.
-
-    Stores EZproxy or OpenAthens server settings used
-    to generate proxied URLs for licensed resources.
-    """
     __tablename__ = "proxy_configurations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -128,15 +119,6 @@ class ProxyConfiguration(Base):
     databases = relationship("DatabaseSubscription", back_populates="proxy_config")
 
     def generate_proxy_url(self, target_url: str) -> str:
-        """
-        Generate a proxied URL for the given target URL.
-
-        Args:
-            target_url: The original database URL to proxy
-
-        Returns:
-            The proxied URL for remote access
-        """
         if self.proxy_type == ProxyType.DIRECT.value:
             return target_url
 
@@ -154,11 +136,6 @@ class ProxyConfiguration(Base):
 
 
 class DatabaseVendor(Base):
-    """
-    Database vendor/publisher information.
-
-    Centralizes vendor contact info for multiple subscriptions.
-    """
     __tablename__ = "database_vendors"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -196,17 +173,6 @@ class DatabaseVendor(Base):
 
 
 class SUSHICredential(Base):
-    """
-    COUNTER R5 SUSHI harvest credentials for a database vendor.
-
-    A vendor may publish multiple SUSHI endpoints (one per platform or
-    consortium). Each credential pairs a vendor with a base URL and the
-    customer/requestor identifiers needed to authenticate the harvest.
-
-    The api_key value is encrypted at rest via ``encrypt_token`` and is
-    write-only at the API layer. Decryption uses ``decrypt_token`` and is
-    intended only for the future SUSHI harvest client.
-    """
     __tablename__ = "sushi_credentials"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -260,12 +226,6 @@ class SUSHICredential(Base):
 
 
 class DatabaseSubscription(Base):
-    """
-    Licensed database subscription tracking.
-
-    Manages subscription dates, costs, access URLs,
-    proxy configuration, and renewal notifications.
-    """
     __tablename__ = "database_subscriptions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -360,12 +320,10 @@ class DatabaseSubscription(Base):
 
     @property
     def is_expired(self) -> bool:
-        """Check if subscription has expired."""
         return self.subscription_end < date.today()
 
     @property
     def is_expiring_soon(self) -> bool:
-        """Check if subscription is expiring within reminder window."""
         if self.is_expired:
             return False
         if self.renewal_reminder_days is None:
@@ -375,16 +333,9 @@ class DatabaseSubscription(Base):
 
     @property
     def days_until_expiry(self) -> int:
-        """Calculate days until subscription expires."""
         return (self.subscription_end - date.today()).days
 
     def get_proxy_url(self) -> str:
-        """
-        Get the proxied access URL for this database.
-
-        Returns the custom proxy URL if set, otherwise generates
-        one using the linked proxy configuration.
-        """
         if self.custom_proxy_url:
             return self.custom_proxy_url
 
@@ -398,12 +349,6 @@ class DatabaseSubscription(Base):
 
 
 class DatabaseUsageStats(Base):
-    """
-    COUNTER-compliant usage statistics for databases.
-
-    Stores monthly usage metrics for reporting and
-    cost-per-use analysis.
-    """
     __tablename__ = "database_usage_stats"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -454,7 +399,6 @@ class DatabaseUsageStats(Base):
 
     @property
     def cost_per_use(self) -> Decimal | None:
-        """Calculate cost per use for this month."""
         if self.subscription and self.subscription.annual_cost and self.total_item_requests:
             monthly_cost = self.subscription.annual_cost / 12
             return monthly_cost / Decimal(self.total_item_requests)
@@ -462,12 +406,6 @@ class DatabaseUsageStats(Base):
 
 
 class DatabaseAccessLog(Base):
-    """
-    Individual database access events for analytics.
-
-    Logs each access for usage tracking and troubleshooting.
-    Privacy-conscious: stores minimal user data.
-    """
     __tablename__ = "database_access_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -511,12 +449,6 @@ class DatabaseAccessLog(Base):
 
 
 class DatabaseRenewalNotification(Base):
-    """
-    Tracks renewal notification history.
-
-    Records when notifications were sent and to whom
-    for subscription renewal reminders.
-    """
     __tablename__ = "database_renewal_notifications"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -13,7 +13,6 @@ from app.models.mixins import TimestampMixin
 
 
 class PositivityEntryType(str, Enum):
-    """Types of positivity entries"""
     FEEDBACK = "feedback"
     WIN = "win"
     PROGRAM = "program"
@@ -24,20 +23,17 @@ class PositivityEntryType(str, Enum):
 
 
 class PositivitySource(str, Enum):
-    """Where the positivity entry originated"""
     STAFF = "staff"
     PATRON = "patron"
 
 
 class ModerationStatus(str, Enum):
-    """Moderation status for patron submissions"""
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
 
 
 class PositivityEntry(Base, TimestampMixin):
-    """A positivity entry logged by staff or submitted by patrons"""
     __tablename__ = "positivity_entries"
 
     id = Column(Integer, primary_key=True, index=True)

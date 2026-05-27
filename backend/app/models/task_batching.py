@@ -16,7 +16,6 @@ from ..core.database import Base
 
 
 class TaskBatchType(str, Enum):
-    """Types of tasks that can be batched together"""
     PRINT_HOLD_SLIPS = "print_hold_slips"
     PROCESS_CARDS = "process_cards"
     BATCH_CHECKINS = "batch_checkins"
@@ -38,7 +37,6 @@ class TaskBatchType(str, Enum):
 
 
 class BatchSuggestReason(str, Enum):
-    """Reasons why a batch was suggested"""
     VOLUME_THRESHOLD = "volume_threshold"  # Enough tasks to batch
     TIME_EFFICIENCY = "time_efficiency"  # Time savings expected
     PROXIMITY = "proximity"  # Tasks in same location
@@ -52,7 +50,6 @@ class BatchSuggestReason(str, Enum):
 
 
 class TaskPriorityLevel(str, Enum):
-    """Priority levels for daily execution planning."""
     CRITICAL = "critical"
     HIGH = "high"
     MEDIUM = "medium"
@@ -60,12 +57,6 @@ class TaskPriorityLevel(str, Enum):
 
 
 class TaskBatchSuggestion(Base):
-    """
-    Intelligent suggestions for batching similar tasks together
-
-    Analyzes current workload and suggests grouping tasks to reduce
-    context-switching and improve efficiency.
-    """
     __tablename__ = "task_batch_suggestions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -130,12 +121,6 @@ class TaskBatchSuggestion(Base):
 
 
 class BatchProcessingSession(Base):
-    """
-    Tracks a batch processing session to measure efficiency
-
-    Records actual time, completion rate, and staff feedback
-    to improve future suggestions.
-    """
     __tablename__ = "batch_processing_sessions"
 
     id = Column(Integer, primary_key=True, index=True)

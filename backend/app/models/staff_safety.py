@@ -21,7 +21,6 @@ from ..core.database import Base
 
 
 class StaffPanicAlertStatus(str, Enum):
-    """Status of a panic alert"""
     ACTIVATED = "activated"      # Just triggered
     ACKNOWLEDGED = "acknowledged"  # Responder received notification
     RESPONDED = "responded"      # Responder en route or arrived
@@ -30,7 +29,6 @@ class StaffPanicAlertStatus(str, Enum):
 
 
 class SafetyIncidentType(str, Enum):
-    """Types of staff incidents that can be reported"""
     THREAT = "threat"            # Physical threat or threat of violence
     HARASSMENT = "harassment"    # Verbal harassment or hostile behavior
     ASSAULT = "assault"          # Physical assault
@@ -42,7 +40,6 @@ class SafetyIncidentType(str, Enum):
 
 
 class SafetyIncidentSeverity(str, Enum):
-    """Severity level of incident"""
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -50,7 +47,6 @@ class SafetyIncidentSeverity(str, Enum):
 
 
 class IncidentStatus(str, Enum):
-    """Status of an incident report"""
     REPORTED = "reported"        # Initial report filed
     UNDER_REVIEW = "under_review"  # Management investigating
     ACTION_TAKEN = "action_taken"  # Corrective action implemented
@@ -59,21 +55,12 @@ class IncidentStatus(str, Enum):
 
 
 class AnonymityLevel(str, Enum):
-    """Level of anonymity for a report"""
     IDENTIFIED = "identified"    # Staff identity disclosed
     SEMI_ANONYMOUS = "semi_anonymous"  # Known to management only
     FULLY_ANONYMOUS = "fully_anonymous"  # Completely anonymous
 
 
 class StaffPanicAlert(Base):
-    """
-    Panic button activation record
-
-    Protections:
-    - Confidentiality: Limited access to responders
-    - No retaliation: Activation logs protected from retaliation review
-    - Full transparency: Staff can review own alerts
-    """
     __tablename__ = "staff_panic_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -119,16 +106,6 @@ class StaffPanicAlert(Base):
 
 
 class StaffIncidentReport(Base):
-    """
-    Incident report filed by staff
-
-    Protections:
-    - Good-faith protection: No punishment for good-faith reports
-    - Anonymous option: Can report without identification
-    - Confidentiality: Access strictly limited
-    - Union notification: Automatic union contact if applicable
-    - Data access restriction: Staff can only view own reports
-    """
     __tablename__ = "staff_incident_reports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -200,12 +177,6 @@ class StaffIncidentReport(Base):
 
 
 class AnonymousIncidentPattern(Base):
-    """
-    Aggregated anonymous incident patterns for system health monitoring
-
-    Used to detect patterns without revealing individual reporter identities.
-    Only accessed by directors/admins for systemic improvement.
-    """
     __tablename__ = "anonymous_incident_patterns"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -237,12 +208,6 @@ class AnonymousIncidentPattern(Base):
 
 
 class RetaliationPreventionPolicy(Base):
-    """
-    Documented policies protecting staff from retaliation
-
-    Creates transparency and accountability for non-retaliation commitment.
-    All staff can review these policies.
-    """
     __tablename__ = "retaliation_prevention_policies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -278,11 +243,6 @@ class RetaliationPreventionPolicy(Base):
 
 
 class StaffProtectionMeasure(Base):
-    """
-    Document specific protection measures taken for individual staff
-
-    Ensures accountability and staff visibility into protection actions.
-    """
     __tablename__ = "staff_protection_measures"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -322,11 +282,6 @@ class StaffProtectionMeasure(Base):
 
 
 class StaffSupportResource(Base):
-    """
-    Support resources always available to staff
-
-    Includes mental health, legal, union, and safety resources.
-    """
     __tablename__ = "staff_support_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -355,11 +310,6 @@ class StaffSupportResource(Base):
 
 
 class DataRetentionPolicy(Base):
-    """
-    Defines data retention rules for staff safety data
-
-    Balances need to protect staff and prevent retaliation with privacy.
-    """
     __tablename__ = "data_retention_policies"
 
     id = Column(Integer, primary_key=True, index=True)

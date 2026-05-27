@@ -13,18 +13,12 @@ from ..core.database import Base
 
 
 class ReviewModerationStatus(str, Enum):
-    """Status of event review moderation."""
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
 
 
 class EventReview(Base, TimestampMixin):
-    """
-    Stores patron reviews/feedback for events they attended.
-    Only allows reviews for past events the user registered for.
-    Reviews require moderation before being displayed to other patrons.
-    """
 
     __tablename__ = "event_reviews"
 

@@ -15,7 +15,6 @@ from ..core.database import Base
 
 
 class PlanStatus(str, enum.Enum):
-    """Strategic plan status."""
 
     DRAFT = "draft"
     ACTIVE = "active"
@@ -24,7 +23,6 @@ class PlanStatus(str, enum.Enum):
 
 
 class GoalStatus(str, enum.Enum):
-    """Goal progress status."""
 
     NOT_STARTED = "not_started"
     ON_TRACK = "on_track"
@@ -34,7 +32,6 @@ class GoalStatus(str, enum.Enum):
 
 
 class InitiativeStatus(str, enum.Enum):
-    """Strategic initiative status."""
 
     PLANNING = "planning"
     APPROVED = "approved"
@@ -45,7 +42,6 @@ class InitiativeStatus(str, enum.Enum):
 
 
 class RiskLevel(str, enum.Enum):
-    """Risk severity levels."""
 
     LOW = "low"
     MEDIUM = "medium"
@@ -54,7 +50,6 @@ class RiskLevel(str, enum.Enum):
 
 
 class RiskStatus(str, enum.Enum):
-    """Risk management status."""
 
     IDENTIFIED = "identified"
     ASSESSING = "assessing"
@@ -65,7 +60,6 @@ class RiskStatus(str, enum.Enum):
 
 
 class KPIFrequency(str, enum.Enum):
-    """KPI tracking frequency."""
 
     DAILY = "daily"
     WEEKLY = "weekly"
@@ -75,7 +69,6 @@ class KPIFrequency(str, enum.Enum):
 
 
 class StrategicAlertSeverity(str, enum.Enum):
-    """Alert severity levels."""
 
     INFO = "info"
     WARNING = "warning"
@@ -83,7 +76,6 @@ class StrategicAlertSeverity(str, enum.Enum):
 
 
 class BudgetStatus(str, enum.Enum):
-    """Budget status."""
 
     DRAFT = "draft"
     PROPOSED = "proposed"
@@ -93,7 +85,6 @@ class BudgetStatus(str, enum.Enum):
 
 
 class BudgetTransactionType(str, enum.Enum):
-    """Budget transaction types."""
 
     ALLOCATION = "allocation"
     EXPENSE = "expense"
@@ -103,7 +94,6 @@ class BudgetTransactionType(str, enum.Enum):
 
 
 class ReportFrequency(str, enum.Enum):
-    """Report generation frequency."""
 
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -112,7 +102,6 @@ class ReportFrequency(str, enum.Enum):
 
 
 class StrategicPlan(Base):
-    """Library strategic plan with mission, vision, and goals."""
 
     __tablename__ = "strategic_plans"
 
@@ -181,7 +170,6 @@ class StrategicPlan(Base):
 # ============================================================================
 
 class StrategicInitiative(Base):
-    """Major strategic initiatives with board decision tracking."""
 
     __tablename__ = "strategic_initiatives"
 
@@ -229,7 +217,6 @@ class StrategicInitiative(Base):
 
 
 class InitiativeMilestone(Base):
-    """Milestones for tracking initiative progress."""
 
     __tablename__ = "initiative_milestones"
 
@@ -260,7 +247,6 @@ class InitiativeMilestone(Base):
 
 
 class BoardDecisionLink(Base):
-    """Links initiatives to specific board decisions and minutes."""
 
     __tablename__ = "board_decision_links"
 
@@ -292,7 +278,6 @@ class BoardDecisionLink(Base):
 # ============================================================================
 
 class StrategicKPI(Base):
-    """Key Performance Indicators for strategic plan tracking."""
 
     __tablename__ = "strategic_kpis"
 
@@ -351,7 +336,6 @@ class StrategicKPI(Base):
 
 
 class KPIValue(Base):
-    """Historical values for KPI tracking."""
 
     __tablename__ = "kpi_values"
 
@@ -379,7 +363,6 @@ class KPIValue(Base):
 
 
 class KPIDashboard(Base):
-    """Custom dashboard configurations for different audiences."""
 
     __tablename__ = "kpi_dashboards"
 
@@ -410,7 +393,6 @@ class KPIDashboard(Base):
 
 
 class KPIAlert(Base):
-    """Alerts for KPI threshold violations."""
 
     __tablename__ = "kpi_alerts"
 
@@ -447,7 +429,6 @@ class KPIAlert(Base):
 # ============================================================================
 
 class StrategicBudget(Base):
-    """Budget planning and tracking for strategic initiatives."""
 
     __tablename__ = "strategic_budgets"
 
@@ -487,7 +468,6 @@ class StrategicBudget(Base):
 
 
 class BudgetItem(Base):
-    """Individual line items in strategic budget."""
 
     __tablename__ = "budget_items"
 
@@ -522,7 +502,6 @@ class BudgetItem(Base):
 
 
 class BudgetAllocation(Base):
-    """Allocation of budget amounts to specific purposes."""
 
     __tablename__ = "budget_allocations"
 
@@ -552,7 +531,6 @@ class BudgetAllocation(Base):
 
 
 class BudgetTransaction(Base):
-    """Individual budget transactions (expenses, transfers, etc.)."""
 
     __tablename__ = "budget_transactions"
 
@@ -591,7 +569,6 @@ class BudgetTransaction(Base):
 # ============================================================================
 
 class StrategicRisk(Base):
-    """Strategic risks and mitigation strategies."""
 
     __tablename__ = "strategic_risks"
 
@@ -638,7 +615,6 @@ class StrategicRisk(Base):
 
 
 class RiskAssessment(Base):
-    """Periodic risk assessments and re-evaluations."""
 
     __tablename__ = "risk_assessments"
 
@@ -670,7 +646,6 @@ class RiskAssessment(Base):
 
 
 class RiskMitigationStrategy(Base):
-    """Strategies for mitigating identified risks."""
 
     __tablename__ = "risk_mitigation_strategies"
 
@@ -706,7 +681,6 @@ class RiskMitigationStrategy(Base):
 
 
 class RiskReview(Base):
-    """Periodic reviews of risk status and mitigation progress."""
 
     __tablename__ = "risk_reviews"
 
@@ -742,7 +716,6 @@ class RiskReview(Base):
 # ============================================================================
 
 class ExecutiveDashboard(Base):
-    """Executive-level dashboards for strategic plan oversight."""
 
     __tablename__ = "executive_dashboards"
 
@@ -781,7 +754,6 @@ class ExecutiveDashboard(Base):
 
 
 class DashboardWidget(Base):
-    """Individual widgets for executive dashboards."""
 
     __tablename__ = "dashboard_widgets"
 
@@ -817,7 +789,6 @@ class DashboardWidget(Base):
 
 
 class ExecutiveReport(Base):
-    """Executive reports for board and leadership."""
 
     __tablename__ = "executive_reports"
 
@@ -871,7 +842,6 @@ class ExecutiveReport(Base):
 
 
 class ReportSchedule(Base):
-    """Automated report generation schedules."""
 
     __tablename__ = "report_schedules"
 
@@ -910,7 +880,6 @@ class ReportSchedule(Base):
 # ============================================================================
 
 class StrategicGoal(Base):
-    """Individual goal within a strategic plan."""
 
     __tablename__ = "strategic_goals"
 
@@ -1004,7 +973,6 @@ class StrategicGoal(Base):
 
 
 class StrategicMilestone(Base):
-    """Milestones and achievements to celebrate."""
 
     __tablename__ = "strategic_milestones"
 
@@ -1060,7 +1028,6 @@ class StrategicMilestone(Base):
 
 
 class StrategicComment(Base):
-    """Comments and discussions on strategic goals."""
 
     __tablename__ = "strategic_comments"
 
@@ -1100,7 +1067,6 @@ class StrategicComment(Base):
 
 
 class StrategicNotification(Base):
-    """In-app notifications for strategic planning activities."""
 
     __tablename__ = "strategic_notifications"
     __table_args__ = (
@@ -1143,7 +1109,6 @@ class StrategicNotification(Base):
 
 
 class StrategicAttachment(Base):
-    """File attachments for goals and milestones."""
 
     __tablename__ = "strategic_attachments"
 
@@ -1179,7 +1144,6 @@ class StrategicAttachment(Base):
 
 
 class StrategicMetric(Base):
-    """Enhanced metrics with tracking capabilities for strategic goals."""
 
     __tablename__ = "strategic_metrics"
 
@@ -1214,7 +1178,6 @@ class StrategicMetric(Base):
 
 
 class StrategicMetricHistory(Base):
-    """Historical tracking of metric values over time."""
 
     __tablename__ = "strategic_metric_history"
 
@@ -1239,7 +1202,6 @@ class StrategicMetricHistory(Base):
 
 
 class StrategicGoalTemplate(Base):
-    """Reusable templates for creating strategic goals."""
 
     __tablename__ = "strategic_goal_templates"
 
@@ -1262,7 +1224,6 @@ class StrategicGoalTemplate(Base):
 
 
 class StrategicAuditLog(Base):
-    """Audit trail for all strategic planning changes."""
 
     __tablename__ = "strategic_audit_logs"
 

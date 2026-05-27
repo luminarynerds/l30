@@ -28,7 +28,6 @@ from .mixins import TimestampMixin
 # ---------------------------------------------------------------------------
 
 class ILLRequestStatus(str, Enum):
-    """Lifecycle of an ILL request."""
     pending = "pending"                # Patron submitted, awaiting staff review
     searching = "searching"            # Auto-searching partner libraries
     located = "located"                # Item found at partner library
@@ -47,7 +46,6 @@ class ILLRequestStatus(str, Enum):
 
 
 class ILLRequestType(str, Enum):
-    """Whether our library is borrowing or lending."""
     borrow = "borrow"
     lend = "lend"
 
@@ -81,7 +79,6 @@ class ILLCostCategory(str, Enum):
 # ---------------------------------------------------------------------------
 
 class PartnerLibrary(Base, TimestampMixin):
-    """A library we exchange ILL materials with."""
     __tablename__ = "ill_partner_libraries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -132,7 +129,6 @@ class PartnerLibrary(Base, TimestampMixin):
 # ---------------------------------------------------------------------------
 
 class ILLRequest(Base, TimestampMixin):
-    """An interlibrary loan request – borrowing or lending."""
     __tablename__ = "ill_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -235,7 +231,6 @@ class ILLRequest(Base, TimestampMixin):
 # ---------------------------------------------------------------------------
 
 class ILLTrackingUpdate(Base, TimestampMixin):
-    """Status updates and notes on an ILL request, visible to patron."""
     __tablename__ = "ill_tracking_updates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -266,7 +261,6 @@ class ILLTrackingUpdate(Base, TimestampMixin):
 # ---------------------------------------------------------------------------
 
 class ILLCostRecord(Base, TimestampMixin):
-    """Individual cost line items for an ILL transaction."""
     __tablename__ = "ill_cost_records"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -21,7 +21,6 @@ class ShelfStatus(str, enum.Enum):
 
 
 class ReadingStatus(Base, TimestampMixin):
-    """Tracks a user's reading status for a catalog item (one status per user-book pair)."""
 
     __tablename__ = "reading_statuses"
 

@@ -28,7 +28,6 @@ from app.core.enum_helpers import EnumColumn
 
 
 class ArchivalLevel(str, Enum):
-    """DACS levels of archival description, fonds-down."""
 
     collection = "collection"
     fonds = "fonds"
@@ -42,12 +41,6 @@ class ArchivalLevel(str, Enum):
 
 
 class CollectionItem(Base):
-    """Junction linking CatalogItem to a Collection component.
-
-    Position lets archivists fix the arrangement order within a parent
-    component; the (collection_id, catalog_item_id) pair is unique so
-    the same item is never linked twice into the same component.
-    """
 
     __tablename__ = "collection_items"
 
@@ -87,12 +80,6 @@ class CollectionItem(Base):
 
 
 class Collection(Base):
-    """Hierarchical archival/library collection aligned with DACS.
-
-    A row can be a flat group (legacy use) or a node in an archival
-    hierarchy. ``parent_id`` is self-referential; ``level`` records the
-    DACS level. Top-level fonds have ``parent_id IS NULL``.
-    """
 
     __tablename__ = "collection"
 

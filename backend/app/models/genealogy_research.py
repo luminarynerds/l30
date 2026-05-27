@@ -43,7 +43,6 @@ from ..core.database import Base
 
 
 class ProjectRole(str, PyEnum):
-    """Roles within a research project."""
     OWNER = "owner"
     ADMIN = "admin"
     EDITOR = "editor"
@@ -51,7 +50,6 @@ class ProjectRole(str, PyEnum):
 
 
 class PersonGender(str, PyEnum):
-    """Gender options for person records."""
     MALE = "male"
     FEMALE = "female"
     OTHER = "other"
@@ -59,7 +57,6 @@ class PersonGender(str, PyEnum):
 
 
 class RelationshipType(str, PyEnum):
-    """Types of family relationships."""
     PARENT_CHILD = "parent_child"
     SPOUSE = "spouse"
     SIBLING = "sibling"
@@ -72,7 +69,6 @@ class RelationshipType(str, PyEnum):
 
 
 class DocumentType(str, PyEnum):
-    """Types of genealogy documents."""
     BIRTH_CERTIFICATE = "birth_certificate"
     DEATH_CERTIFICATE = "death_certificate"
     MARRIAGE_CERTIFICATE = "marriage_certificate"
@@ -96,7 +92,6 @@ class DocumentType(str, PyEnum):
 
 
 class DocumentStatus(str, PyEnum):
-    """Processing status of a document."""
     UPLOADED = "uploaded"
     PROCESSING = "processing"
     OCR_COMPLETE = "ocr_complete"
@@ -106,7 +101,6 @@ class DocumentStatus(str, PyEnum):
 
 
 class TimelineEventType(str, PyEnum):
-    """Types of timeline events."""
     BIRTH = "birth"
     DEATH = "death"
     MARRIAGE = "marriage"
@@ -126,7 +120,6 @@ class TimelineEventType(str, PyEnum):
 
 
 class ResearchNoteType(str, PyEnum):
-    """Types of research notes."""
     OBSERVATION = "observation"
     HYPOTHESIS = "hypothesis"
     CONCLUSION = "conclusion"
@@ -139,7 +132,6 @@ class ResearchNoteType(str, PyEnum):
 
 
 class RecordLinkStatus(str, PyEnum):
-    """Status of a suggested record link."""
     SUGGESTED = "suggested"
     CONFIRMED = "confirmed"
     REJECTED = "rejected"
@@ -147,7 +139,6 @@ class RecordLinkStatus(str, PyEnum):
 
 
 class DNATestType(str, PyEnum):
-    """Types of DNA tests."""
     AUTOSOMAL = "autosomal"
     Y_DNA = "y_dna"
     MT_DNA = "mt_dna"
@@ -155,7 +146,6 @@ class DNATestType(str, PyEnum):
 
 
 class DNAMatchStatus(str, PyEnum):
-    """Status of a DNA match relationship."""
     NEW = "new"
     REVIEWING = "reviewing"
     CONFIRMED = "confirmed"
@@ -164,7 +154,6 @@ class DNAMatchStatus(str, PyEnum):
 
 
 class ResearchGuidanceType(str, PyEnum):
-    """Types of AI research guidance suggestions."""
     NEXT_RECORD = "next_record"
     ALTERNATE_SPELLING = "alternate_spelling"
     GEOGRAPHIC_LEAD = "geographic_lead"
@@ -176,7 +165,6 @@ class ResearchGuidanceType(str, PyEnum):
 
 
 class ExternalDatabaseSource(str, PyEnum):
-    """External genealogy database sources."""
     FAMILYSEARCH = "familysearch"
     ANCESTRY = "ancestry"
     FINDAGRAVE = "findagrave"
@@ -195,10 +183,6 @@ class ExternalDatabaseSource(str, PyEnum):
 
 
 class GenealogyResearchProject(Base):
-    """
-    A research project is the top-level container for genealogy research.
-    Multiple users can collaborate on a project with different permission levels.
-    """
     __tablename__ = "genealogy_research_projects"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -232,9 +216,6 @@ class GenealogyResearchProject(Base):
 
 
 class ProjectCollaborator(Base):
-    """
-    Tracks who has access to a research project and their permission level.
-    """
     __tablename__ = "genealogy_project_collaborators"
     __table_args__ = (
         UniqueConstraint("project_id", "user_id", name="unique_project_collaborator"),
@@ -267,9 +248,6 @@ class ProjectCollaborator(Base):
 
 
 class GenealogyPerson(Base):
-    """
-    A person record in the family tree. Core entity for all genealogy research.
-    """
     __tablename__ = "genealogy_persons"
     __table_args__ = (
         Index("ix_genealogy_persons_names", "given_names", "surname"),
@@ -340,12 +318,6 @@ class GenealogyPerson(Base):
 
 
 class FamilyRelationship(Base):
-    """
-    Represents a relationship between two persons in the family tree.
-    Uses person1_id and person2_id where the direction depends on the type.
-    For PARENT_CHILD: person1 is parent, person2 is child.
-    For SPOUSE: order doesn't matter.
-    """
     __tablename__ = "genealogy_family_relationships"
     __table_args__ = (
         UniqueConstraint("person1_id", "person2_id", "relationship_type", name="unique_family_relationship"),
@@ -390,9 +362,6 @@ class FamilyRelationship(Base):
 
 
 class GenealogyDocument(Base):
-    """
-    A genealogy document (scan, photograph, record) with OCR metadata.
-    """
     __tablename__ = "genealogy_documents"
     __table_args__ = (
         Index("ix_genealogy_docs_project_type", "project_id", "document_type"),
@@ -448,9 +417,6 @@ class GenealogyDocument(Base):
 
 
 class PersonDocumentLink(Base):
-    """
-    Links a person to a document (many-to-many with metadata).
-    """
     __tablename__ = "genealogy_person_document_links"
     __table_args__ = (
         UniqueConstraint("person_id", "document_id", name="unique_person_document"),
@@ -482,9 +448,6 @@ class PersonDocumentLink(Base):
 
 
 class TimelineEvent(Base):
-    """
-    A life event for a person, used in timeline visualization.
-    """
     __tablename__ = "genealogy_timeline_events"
     __table_args__ = (
         Index("ix_timeline_person_date", "person_id", "event_date_normalized"),
@@ -538,9 +501,6 @@ class TimelineEvent(Base):
 
 
 class ResearchNote(Base):
-    """
-    Research notes, hypotheses, and documentation of the research process.
-    """
     __tablename__ = "genealogy_research_notes"
     __table_args__ = (
         Index("ix_research_notes_project_type", "project_id", "note_type"),
@@ -588,10 +548,6 @@ class ResearchNote(Base):
 
 
 class RecordLink(Base):
-    """
-    Suggested or confirmed links between documents and/or persons
-    based on similarity analysis. Powers the automatic record linking engine.
-    """
     __tablename__ = "genealogy_record_links"
     __table_args__ = (
         Index("ix_record_links_project_status", "project_id", "status"),
@@ -637,10 +593,6 @@ class RecordLink(Base):
 
 
 class DNAProfile(Base):
-    """
-    DNA test profile linked to a person. Stores test metadata
-    for future integration with DNA matching services.
-    """
     __tablename__ = "genealogy_dna_profiles"
     __table_args__ = (
         UniqueConstraint("person_id", "test_type", name="unique_person_dna_test"),
@@ -683,10 +635,6 @@ class DNAProfile(Base):
 
 
 class DNAMatch(Base):
-    """
-    A DNA match between two profiles. Tracks shared DNA segments
-    and predicted relationships for future integration.
-    """
     __tablename__ = "genealogy_dna_matches"
     __table_args__ = (
         UniqueConstraint("profile1_id", "profile2_id", name="unique_dna_match"),
@@ -725,10 +673,6 @@ class DNAMatch(Base):
 
 
 class ResearchGuidanceSuggestion(Base):
-    """
-    AI-generated research suggestions based on known data.
-    Helps researchers identify next steps in their research.
-    """
     __tablename__ = "genealogy_research_guidance"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -772,10 +716,6 @@ class ResearchGuidanceSuggestion(Base):
 
 
 class ExternalRecordReference(Base):
-    """
-    References to records in external genealogy databases
-    (FamilySearch, Ancestry, etc.). Enables cross-database linking.
-    """
     __tablename__ = "genealogy_external_references"
     __table_args__ = (
         UniqueConstraint("person_id", "source", "external_id", name="unique_external_ref"),

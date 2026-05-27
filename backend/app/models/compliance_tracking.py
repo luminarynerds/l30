@@ -35,7 +35,6 @@ from ..core.database import Base
 # ============================================================================
 
 class TrackingComplianceStatus(str, Enum):
-    """General compliance status."""
     not_started = "not_started"
     in_progress = "in_progress"
     compliant = "compliant"
@@ -45,7 +44,6 @@ class TrackingComplianceStatus(str, Enum):
 
 
 class ADAStatus(str, Enum):
-    """ADA accessibility compliance status."""
     compliant = "compliant"
     partial = "partial"
     non_compliant = "non_compliant"
@@ -54,7 +52,6 @@ class ADAStatus(str, Enum):
 
 
 class CIPAStatus(str, Enum):
-    """CIPA compliance status."""
     compliant = "compliant"
     monitoring_required = "monitoring_required"
     non_compliant = "non_compliant"
@@ -62,7 +59,6 @@ class CIPAStatus(str, Enum):
 
 
 class COPPAStatus(str, Enum):
-    """COPPA compliance status."""
     compliant = "compliant"
     minor_collection_prohibited = "minor_collection_prohibited"
     parental_consent_required = "parental_consent_required"
@@ -70,7 +66,6 @@ class COPPAStatus(str, Enum):
 
 
 class PCIStatus(str, Enum):
-    """PCI DSS compliance status."""
     not_applicable = "not_applicable"
     compliant = "compliant"
     non_compliant = "non_compliant"
@@ -79,7 +74,6 @@ class PCIStatus(str, Enum):
 
 
 class StateComplianceStatus(str, Enum):
-    """State-specific library regulation compliance."""
     compliant = "compliant"
     non_compliant = "non_compliant"
     partial_compliance = "partial_compliance"
@@ -88,7 +82,6 @@ class StateComplianceStatus(str, Enum):
 
 
 class InsuranceType(str, Enum):
-    """Types of insurance coverage."""
     general_liability = "general_liability"
     property_insurance = "property_insurance"
     cyber_liability = "cyber_liability"
@@ -99,7 +92,6 @@ class InsuranceType(str, Enum):
 
 
 class SafetyInspectionType(str, Enum):
-    """Types of safety inspections."""
     fire_safety = "fire_safety"
     building_code = "building_code"
     emergency_preparedness = "emergency_preparedness"
@@ -111,7 +103,6 @@ class SafetyInspectionType(str, Enum):
 
 
 class CertificationType(str, Enum):
-    """Types of staff certifications and credentials."""
     cpr_first_aid = "cpr_first_aid"
     food_handler = "food_handler"
     mental_health_training = "mental_health_training"
@@ -124,7 +115,6 @@ class CertificationType(str, Enum):
 
 
 class PolicyReviewStatus(str, Enum):
-    """Status of policy review cycle."""
     current = "current"
     pending_review = "pending_review"
     under_revision = "under_revision"
@@ -133,7 +123,6 @@ class PolicyReviewStatus(str, Enum):
 
 
 class AuditItemStatus(str, Enum):
-    """Status of audit readiness items."""
     not_applicable = "not_applicable"
     ready = "ready"
     needs_work = "needs_work"
@@ -146,7 +135,6 @@ class AuditItemStatus(str, Enum):
 # ============================================================================
 
 class ADACompliance(Base):
-    """ADA accessibility status and requirements tracking."""
     __tablename__ = "ada_compliance"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -201,7 +189,6 @@ class ADACompliance(Base):
 # ============================================================================
 
 class CIPACompliance(Base):
-    """CIPA compliance tracking for internet filtering."""
     __tablename__ = "cipa_compliance_tracking"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -257,7 +244,6 @@ class CIPACompliance(Base):
 # ============================================================================
 
 class COPPACompliance(Base):
-    """COPPA compliance for children's data protection (under 13)."""
     __tablename__ = "coppa_compliance"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -314,7 +300,6 @@ class COPPACompliance(Base):
 # ============================================================================
 
 class PCICompliance(Base):
-    """PCI DSS compliance for payment card handling."""
     __tablename__ = "pci_compliance"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -374,7 +359,6 @@ class PCICompliance(Base):
 # ============================================================================
 
 class StateLibraryRequirement(Base):
-    """State-specific library regulation requirements."""
     __tablename__ = "state_library_requirements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -425,7 +409,6 @@ class StateLibraryRequirement(Base):
 # ============================================================================
 
 class InsurancePolicy(Base):
-    """Insurance coverage tracking."""
     __tablename__ = "insurance_policies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -499,7 +482,6 @@ class InsurancePolicy(Base):
 
 
 class LiabilityIncident(Base):
-    """Liability incident tracking."""
     __tablename__ = "liability_incidents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -553,7 +535,6 @@ class LiabilityIncident(Base):
 # ============================================================================
 
 class SafetyInspection(Base):
-    """Safety inspection schedule and tracking."""
     __tablename__ = "safety_inspections"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -611,7 +592,6 @@ class SafetyInspection(Base):
 # ============================================================================
 
 class StaffCertification(Base):
-    """Staff member certifications and credentials."""
     __tablename__ = "staff_certifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -670,7 +650,6 @@ class StaffCertification(Base):
 # ============================================================================
 
 class PolicyReview(Base):
-    """Policy review scheduling and tracking."""
     __tablename__ = "policy_reviews"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -733,7 +712,6 @@ class PolicyReview(Base):
 # ============================================================================
 
 class AuditReadinessChecklist(Base):
-    """Audit readiness checklist items and tracking."""
     __tablename__ = "audit_readiness_checklists"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -792,7 +770,6 @@ class AuditReadinessChecklist(Base):
 # ============================================================================
 
 class ComplianceDeadlineAlert(Base):
-    """Tracks compliance deadline alerts and notifications sent."""
     __tablename__ = "compliance_deadline_alerts"
 
     id = Column(Integer, primary_key=True, index=True)

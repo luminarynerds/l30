@@ -26,7 +26,6 @@ from .mixins import SoftDeleteMixin, TimestampMixin
 
 
 class EntityType(str, Enum):
-    """Types of entities that can have version history."""
     CHECKOUT = "checkout"
     HOLD = "hold"
     FINE = "fine"
@@ -42,7 +41,6 @@ class EntityType(str, Enum):
 
 
 class ChangeType(str, Enum):
-    """Type of change made to an entity."""
     CREATE = "create"
     UPDATE = "update"
     DELETE = "delete"
@@ -51,15 +49,6 @@ class ChangeType(str, Enum):
 
 
 class VersionHistory(Base, TimestampMixin):
-    """
-    Complete version history for entities in the system.
-
-    Stores every change made to important entities, allowing:
-    - Complete audit trail
-    - Point-in-time restoration
-    - Change analysis
-    - Soft delete tracking
-    """
     __tablename__ = "version_history"
 
     id = Column(Integer, primary_key=True, index=True)

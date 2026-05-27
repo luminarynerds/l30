@@ -43,7 +43,6 @@ from ..core.database import Base
 
 
 class SeriesType(str, Enum):
-    """Type of book series."""
     main_series = "main_series"  # Primary book series
     subseries = "subseries"      # Part of a larger series
     spin_off = "spin_off"        # Spin-off from main series
@@ -52,7 +51,6 @@ class SeriesType(str, Enum):
 
 
 class NotificationTrigger(str, Enum):
-    """Trigger events for series notifications."""
     new_release = "new_release"           # New book in series arrives
     next_available = "next_available"     # Next unread book in series available
     series_complete = "series_complete"   # All books in series available
@@ -61,7 +59,6 @@ class NotificationTrigger(str, Enum):
 
 
 class WaitlistStatus(str, Enum):
-    """Status of a series waitlist entry."""
     active = "active"           # Waiting for book
     notified = "notified"       # Notified, waiting for patron action
     fulfilled = "fulfilled"     # Patron obtained book
@@ -70,7 +67,6 @@ class WaitlistStatus(str, Enum):
 
 
 class RecommendationReason(str, Enum):
-    """Reason for series recommendation."""
     similar_genre = "similar_genre"           # Similar genre to books read
     same_author = "same_author"               # Same author
     same_series = "same_series"               # Same series
@@ -87,12 +83,6 @@ class RecommendationReason(str, Enum):
 
 
 class SeriesReadingOrder(Base):
-    """
-    Explicit reading order for books within a series.
-
-    Allows fine-grained control over the sequence of books in a series,
-    including main series, subseries, and spin-offs with proper ordering.
-    """
     __tablename__ = "series_reading_order"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -147,15 +137,6 @@ class SeriesReadingOrder(Base):
 
 
 class PatronReadingHistory(Base):
-    """
-    Tracks which books a patron has read, including:
-    - Completion status
-    - Reading dates
-    - Ratings and reviews
-    - Reading preferences
-
-    Enables series completion tracking and recommendations.
-    """
     __tablename__ = "patron_reading_history"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -203,14 +184,6 @@ class PatronReadingHistory(Base):
 
 
 class SeriesCompletion(Base):
-    """
-    Tracks a patron's progress through a book series.
-
-    Provides series-level completion tracking, e.g.:
-    - "Read 3 of 7 books"
-    - "Read books 1-3"
-    - "Next: Book 4"
-    """
     __tablename__ = "series_completion"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -258,13 +231,6 @@ class SeriesCompletion(Base):
 
 
 class SeriesWaitlist(Base):
-    """
-    Patron waitlist for upcoming series releases.
-
-    Allows patrons to register interest in forthcoming books in a series:
-    - "Notify me when Book 5 is available"
-    - Automatically triggers when book arrives
-    """
     __tablename__ = "series_waitlist"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -319,15 +285,6 @@ class SeriesWaitlist(Base):
 
 
 class SeriesRecommendation(Base, TimestampMixin):
-    """
-    Series recommendations for patrons.
-
-    Provides personalized series suggestions based on:
-    - Reading history
-    - Preferences
-    - Similar readers
-    - Popularity
-    """
     __tablename__ = "series_recommendations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -379,15 +336,6 @@ class SeriesRecommendation(Base, TimestampMixin):
 
 
 class SeriesNotificationRule(Base):
-    """
-    Rules for sending series-based notifications.
-
-    Enables customizable notification triggers:
-    - "Notify when any book in [Series] arrives"
-    - "Notify when popular series update"
-    - "Notify when series I'm following has next book"
-    - "Notify when book 5 specifically arrives"
-    """
     __tablename__ = "series_notification_rules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -434,14 +382,6 @@ class SeriesNotificationRule(Base):
 
 
 class SeriesPopularity(Base):
-    """
-    Track series popularity metrics for smart notifications.
-
-    Helps identify "popular series" for:
-    - Smart notification triggers
-    - Trending recommendations
-    - Collection development decisions
-    """
     __tablename__ = "series_popularity"
 
     id = Column(Integer, primary_key=True, index=True)

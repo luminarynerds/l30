@@ -26,7 +26,6 @@ from app.core.database import Base
 
 
 class LostItemStatus(str, enum.Enum):
-    """Status of a lost item record."""
     REPORTED = "reported"  # Initial report of lost item
     CONFIRMED = "confirmed"  # Staff confirmed item is lost
     CHARGED = "charged"  # Replacement charge applied to patron
@@ -36,7 +35,6 @@ class LostItemStatus(str, enum.Enum):
 
 
 class LostItemType(str, enum.Enum):
-    """How the item was lost."""
     LOST_BY_PATRON = "lost_by_patron"  # Patron reports item lost
     LOST_IN_TRANSIT = "lost_in_transit"  # Lost during ILL or branch transfer
     OVERDUE_CONVERSION = "overdue_conversion"  # Auto-converted from overdue
@@ -45,7 +43,6 @@ class LostItemType(str, enum.Enum):
 
 
 class DamagedItemStatus(str, enum.Enum):
-    """Status of a damaged item record."""
     REPORTED = "reported"  # Initial report of damage
     ASSESSMENT_PENDING = "assessment_pending"  # Waiting for staff assessment
     REPAIRABLE = "repairable"  # Can be repaired, sent to mending
@@ -56,7 +53,6 @@ class DamagedItemStatus(str, enum.Enum):
 
 
 class DamageSeverity(str, enum.Enum):
-    """Severity level of damage."""
     MINOR = "minor"  # Small issues like small tears, marks
     MODERATE = "moderate"  # Noticeable damage affecting usability
     SEVERE = "severe"  # Major damage, may require withdrawal
@@ -64,7 +60,6 @@ class DamageSeverity(str, enum.Enum):
 
 
 class ClaimDisputeStatus(str, enum.Enum):
-    """Status of a claims returned dispute."""
     PENDING = "pending"  # Dispute filed, awaiting review
     UNDER_REVIEW = "under_review"  # Staff is reviewing the claim
     SEARCH_IN_PROGRESS = "search_in_progress"  # Actively searching for item
@@ -74,12 +69,6 @@ class ClaimDisputeStatus(str, enum.Enum):
 
 
 class LostItemRecord(Base):
-    """
-    Record of a lost item with full tracking of status, charges, and resolution.
-
-    Tracks the complete lifecycle of a lost item from initial report through
-    resolution (found, written off, or dispute resolved).
-    """
     __tablename__ = "lost_item_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -178,12 +167,6 @@ class LostItemRecord(Base):
 
 
 class DamagedItemRecord(Base):
-    """
-    Record of a damaged item with assessment, repair, and charge tracking.
-
-    Tracks the complete lifecycle of a damaged item from initial report
-    through assessment, repair (if applicable), and resolution.
-    """
     __tablename__ = "damaged_item_records"
 
     id = Column(Integer, primary_key=True)
@@ -282,12 +265,6 @@ class DamagedItemRecord(Base):
 
 
 class ClaimsReturnedDispute(Base):
-    """
-    Dispute record when a patron claims they returned an item.
-
-    Tracks the investigation process and resolution of claims where
-    a patron believes they returned an item but it was never checked in.
-    """
     __tablename__ = "claims_returned_disputes"
 
     id = Column(Integer, primary_key=True)
@@ -374,11 +351,6 @@ class ClaimsReturnedDispute(Base):
 
 
 class MendingQueue(Base):
-    """
-    Queue for items waiting for or currently being repaired.
-
-    Provides a dedicated workflow for tracking items in the mending process.
-    """
     __tablename__ = "mending_queue"
 
     id = Column(Integer, primary_key=True)
@@ -442,11 +414,6 @@ class MendingQueue(Base):
 
 
 class LostDamagedSettings(Base):
-    """
-    Configuration settings for lost and damaged item processing.
-
-    Allows branch-level configuration of fees, thresholds, and policies.
-    """
     __tablename__ = "lost_damaged_settings"
 
     id = Column(Integer, primary_key=True, index=True)

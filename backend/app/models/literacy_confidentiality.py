@@ -25,7 +25,6 @@ from app.models.mixins import TimestampMixin
 
 
 class LiteracyAuditAction(str, Enum):
-    """Types of actions on learner data"""
     DATA_ACCESSED = "data_accessed"
     ASSESSMENT_VIEWED = "assessment_viewed"
     NOTES_VIEWED = "notes_viewed"
@@ -40,7 +39,6 @@ class LiteracyAuditAction(str, Enum):
 
 
 class LiteracyConsentType(str, Enum):
-    """Types of consents from learners or guardians"""
     DATA_COLLECTION = "data_collection"  # Allow collecting learner data
     OUTCOME_REPORTING = "outcome_reporting"  # Use data in reports/publications
     PARTNER_SHARING = "partner_sharing"  # Share data with partner organizations
@@ -51,7 +49,6 @@ class LiteracyConsentType(str, Enum):
 
 
 class LiteracyConsentStatus(str, Enum):
-    """Status of a consent record"""
     PENDING = "pending"  # Not yet obtained
     ACCEPTED = "accepted"  # Learner/guardian consented
     DECLINED = "declined"  # Learner/guardian declined
@@ -60,13 +57,6 @@ class LiteracyConsentStatus(str, Enum):
 
 
 class LiteracyAuditLog(Base, TimestampMixin):
-    """
-    Comprehensive audit trail for literacy program data access.
-
-    Logs all access to learner data including who accessed it,
-    when, what data, and the reason. Supports confidentiality
-    and compliance investigations.
-    """
     __tablename__ = "literacy_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -112,12 +102,6 @@ class LiteracyAuditLog(Base, TimestampMixin):
 
 
 class LiteracyConsentRecord(Base, TimestampMixin):
-    """
-    Consent record for learner or guardian approvals.
-
-    Records when learners or guardians provide or refuse
-    consent for data use, with version tracking and expiration.
-    """
     __tablename__ = "literacy_consent_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -162,12 +146,6 @@ class LiteracyConsentRecord(Base, TimestampMixin):
 
 
 class LiteracyConfidentialityMask(Base):
-    """
-    Field-level confidentiality masking configuration.
-
-    Defines which fields require special protection and
-    what access level is needed to view them.
-    """
     __tablename__ = "literacy_confidentiality_masks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -192,12 +170,6 @@ class LiteracyConfidentialityMask(Base):
 
 
 class LiteracyDataAccessPolicy(Base, TimestampMixin):
-    """
-    Data access policies for roles in the literacy program.
-
-    Defines what types of data each role can access and
-    under what circumstances.
-    """
     __tablename__ = "literacy_data_access_policies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -233,12 +205,6 @@ class LiteracyDataAccessPolicy(Base, TimestampMixin):
 
 
 class LiteracyAccessRequest(Base, TimestampMixin):
-    """
-    Formal request for access to confidential learner data.
-
-    Used when staff needs to access sensitive information
-    that requires approval and audit logging.
-    """
     __tablename__ = "literacy_access_requests"
 
     id = Column(Integer, primary_key=True, index=True)

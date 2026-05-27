@@ -27,7 +27,6 @@ from app.core.database import Base
 
 
 class EODTaskType(str, enum.Enum):
-    """Types of end-of-day tasks"""
     CLOSE_REGISTERS = "close_registers"
     PROCESS_HOLDS = "process_holds"
     SEND_OVERDUE_NOTICES = "send_overdue_notices"
@@ -39,7 +38,6 @@ class EODTaskType(str, enum.Enum):
 
 
 class EODTaskStatus(str, enum.Enum):
-    """Status of an EOD task"""
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -48,7 +46,6 @@ class EODTaskStatus(str, enum.Enum):
 
 
 class EODSessionStatus(str, enum.Enum):
-    """Status of an EOD closing session"""
     STARTED = "started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -57,7 +54,6 @@ class EODSessionStatus(str, enum.Enum):
 
 
 class SecurityCheckType(str, enum.Enum):
-    """Types of security checks during EOD"""
     DOOR_LOCKS = "door_locks"
     ALARM_SYSTEM = "alarm_system"
     SAFE_LOCKED = "safe_locked"
@@ -68,12 +64,6 @@ class SecurityCheckType(str, enum.Enum):
 
 
 class EODTemplate(Base):
-    """
-    End-of-Day closing checklist template.
-
-    Defines the standard checklist of tasks that should be completed
-    during end-of-day closing procedures.
-    """
     __tablename__ = "eod_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -108,12 +98,6 @@ class EODTemplate(Base):
 
 
 class EODSession(Base):
-    """
-    End-of-Day closing session.
-
-    Tracks a complete end-of-day closing procedure with all associated tasks,
-    completions, and outcomes.
-    """
     __tablename__ = "eod_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -183,11 +167,6 @@ class EODSession(Base):
 
 
 class EODTask(Base):
-    """
-    Individual end-of-day task.
-
-    Represents a single task within an EOD closing session.
-    """
     __tablename__ = "eod_tasks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -254,11 +233,6 @@ class EODTask(Base):
 
 
 class EODSecurityCheck(Base):
-    """
-    Security check result during EOD closing.
-
-    Tracks individual security checks performed during end-of-day.
-    """
     __tablename__ = "eod_security_checks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -298,11 +272,6 @@ class EODSecurityCheck(Base):
 
 
 class EODStatistics(Base):
-    """
-    Daily end-of-day statistics and summaries.
-
-    Aggregates performance metrics from EOD sessions.
-    """
     __tablename__ = "eod_statistics"
 
     id = Column(Integer, primary_key=True, index=True)

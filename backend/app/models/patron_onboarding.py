@@ -24,17 +24,12 @@ from ..core.database import Base
 
 
 class ReadingGoal(str, Enum):
-    """Patron reading frequency goal."""
     casual = "casual"        # 1-2 books/month
     regular = "regular"      # 3-4 books/month
     avid = "avid"            # 5+ books/month
 
 
 class PatronOnboardingProgress(Base):
-    """
-    Tracks each patron's onboarding flow progress and preferences.
-    One record per patron; created on first login or registration.
-    """
     __tablename__ = "patron_onboarding_progress"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -76,10 +71,6 @@ class PatronOnboardingProgress(Base):
 
 
 class OnboardingAnalyticsEvent(Base):
-    """
-    Tracks analytics events for the onboarding flow.
-    Used to measure completion rates, drop-off points, and engagement.
-    """
     __tablename__ = "onboarding_analytics_events"
 
     id = Column(Integer, primary_key=True, index=True)

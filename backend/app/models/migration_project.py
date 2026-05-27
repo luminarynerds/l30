@@ -20,7 +20,6 @@ from app.models.mixins import TimestampMixin
 
 
 class MigrationPhase(str, enum.Enum):
-    """Ordered phases of a library migration project."""
     ASSESSMENT = "assessment"
     CATALOG = "catalog"
     HOLDINGS = "holdings"
@@ -30,7 +29,6 @@ class MigrationPhase(str, enum.Enum):
 
 
 class MigrationPhaseStatus(str, enum.Enum):
-    """Pipeline status for a single migration phase."""
     LOCKED = "locked"
     READY = "ready"
     UPLOADING = "uploading"
@@ -44,7 +42,6 @@ class MigrationPhaseStatus(str, enum.Enum):
 
 
 class MigrationProjectStatus(str, enum.Enum):
-    """Overall status of a migration project."""
     CREATED = "created"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -53,13 +50,11 @@ class MigrationProjectStatus(str, enum.Enum):
 
 
 class CutoverStrategy(str, enum.Enum):
-    """Strategy for cutting over from the source system."""
     BIG_BANG = "big_bang"
     PARALLEL_RUN = "parallel_run"
 
 
 class MigrationProject(Base, TimestampMixin):
-    """Tracks a multi-phase library migration project."""
 
     __tablename__ = "migration_projects"
 
@@ -108,7 +103,6 @@ class MigrationProject(Base, TimestampMixin):
 
 
 class MigrationProjectPhase(Base, TimestampMixin):
-    """Tracks a single phase within a migration project."""
 
     __tablename__ = "migration_project_phases"
     __table_args__ = (

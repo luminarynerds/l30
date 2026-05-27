@@ -7,7 +7,6 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 class ChecklistCategory(str, Enum):
-    """Checklist item categories for end-of-shift workflow"""
     WRAP_UP = "wrap_up"  # Close out tasks and open items
     HANDOFF = "handoff"  # Hand off in-progress items
     TOMORROW = "tomorrow"  # Clear priorities for next day
@@ -20,7 +19,6 @@ class ChecklistItemStatus(str, Enum):
     SKIPPED = "skipped"
 
 class ShiftChecklistSession(Base):
-    """Session tracking staff member's end-of-shift checklist"""
     __tablename__ = "shift_checklist_sessions"
     id = Column(Integer, primary_key=True, index=True)
     organization_id = Column(Integer, nullable=False, index=True)
@@ -36,7 +34,6 @@ class ShiftChecklistSession(Base):
     checklist_items = relationship("ChecklistItem", back_populates="session", cascade="all, delete-orphan")
 
 class ChecklistItem(Base):
-    """Individual checklist item within a session"""
     __tablename__ = "checklist_items"
     id = Column(Integer, primary_key=True, index=True)
     session_id = Column(Integer, ForeignKey("shift_checklist_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -51,7 +48,6 @@ class ChecklistItem(Base):
     session = relationship("ShiftChecklistSession", back_populates="checklist_items")
 
 class DailyWin(Base):
-    """Staff daily accomplishments and celebrations"""
     __tablename__ = "daily_wins"
     id = Column(Integer, primary_key=True, index=True)
     organization_id = Column(Integer, nullable=False, index=True)
@@ -65,7 +61,6 @@ class DailyWin(Base):
     session = relationship("ShiftChecklistSession")
 
 class ChecklistTemplate(Base):
-    """Organization-specific checklist templates"""
     __tablename__ = "checklist_templates"
     id = Column(Integer, primary_key=True, index=True)
     organization_id = Column(Integer, nullable=False, index=True)

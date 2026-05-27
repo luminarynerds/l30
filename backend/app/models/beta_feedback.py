@@ -39,7 +39,6 @@ class FeedbackStatus(str, Enum):
 
 
 class BetaFeedback(Base):
-    """Feedback submissions from beta testers."""
 
     __tablename__ = "beta_feedback"
 

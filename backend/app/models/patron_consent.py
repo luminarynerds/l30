@@ -33,7 +33,6 @@ from app.core.database import Base
 
 
 class PatronConsent(Base):
-    """A single recorded patron consent decision."""
 
     __tablename__ = "patron_consents"
 

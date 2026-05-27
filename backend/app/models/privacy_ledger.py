@@ -27,7 +27,6 @@ from ..core.database import Base
 
 
 class ConsentType(str, Enum):
-    """Types of consent a patron may grant or withdraw."""
     ACCOUNT_CREATION = "account_creation"
     READING_HISTORY_TRACKING = "reading_history_tracking"
     EMAIL_NOTIFICATIONS = "email_notifications"
@@ -42,7 +41,6 @@ class ConsentType(str, Enum):
 
 
 class ConsentMethod(str, Enum):
-    """How consent was captured."""
     WEB_FORM = "web_form"
     IN_PERSON = "in_person"
     EMAIL_CONFIRMATION = "email_confirmation"
@@ -53,14 +51,12 @@ class ConsentMethod(str, Enum):
 
 
 class ConsentStatus(str, Enum):
-    """Current status of a consent record."""
     GRANTED = "granted"
     WITHDRAWN = "withdrawn"
     EXPIRED = "expired"
 
 
 class DataSharingPurpose(str, Enum):
-    """Purpose for sharing data with a third party."""
     LAW_ENFORCEMENT_REQUEST = "law_enforcement_request"
     INTERLIBRARY_LOAN = "interlibrary_loan"
     PAYMENT_PROCESSING = "payment_processing"
@@ -74,7 +70,6 @@ class DataSharingPurpose(str, Enum):
 
 
 class CorrectionStatus(str, Enum):
-    """Status of a data correction request."""
     PENDING = "pending"
     APPROVED = "approved"
     APPLIED = "applied"
@@ -87,19 +82,6 @@ class CorrectionStatus(str, Enum):
 
 
 class ConsentRecord(Base):
-    """
-    Immutable ledger of consent given or withdrawn by patrons.
-
-    Each row records a single consent event. To determine current consent status,
-    query the most recent record for a given (user_id, consent_type) pair.
-
-    Privacy law requires that we can prove:
-    - What the patron consented to
-    - When consent was given
-    - How consent was captured (method)
-    - The specific policy version they agreed to
-    - When/if consent was withdrawn
-    """
     __tablename__ = "consent_records"
 
     __table_args__ = (
@@ -166,19 +148,6 @@ class ConsentRecord(Base):
 
 
 class DataSharingLog(Base):
-    """
-    Log of every instance where patron data was shared with a third party.
-
-    Answers the question: "Who have you shared my data with?"
-
-    Each record documents:
-    - Which patron's data was shared
-    - With whom it was shared (recipient)
-    - What data was shared (data_categories)
-    - Why it was shared (purpose)
-    - The legal basis for sharing
-    - Whether patron was notified
-    """
     __tablename__ = "data_sharing_logs"
 
     __table_args__ = (
@@ -240,14 +209,6 @@ class DataSharingLog(Base):
 
 
 class DataCorrectionLog(Base):
-    """
-    Audit trail for data corrections made to patron records.
-
-    Answers the question: "Correct this wrong data" with a full edit trail
-    showing what was changed, when, by whom, and why.
-
-    Each record captures the before/after state of a specific field correction.
-    """
     __tablename__ = "data_correction_logs"
 
     __table_args__ = (

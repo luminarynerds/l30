@@ -18,7 +18,6 @@ from ..core.database import Base
 
 
 class NotificationType(str, Enum):
-    """Types of notifications sent to patrons"""
 
     # Circulation notifications
     CHECKOUT_RECEIPT = "checkout_receipt"
@@ -88,7 +87,6 @@ class NotificationType(str, Enum):
 
 
 class NotificationStatus(str, Enum):
-    """Status of a notification in the queue"""
 
     PENDING = "pending"
     SENT = "sent"
@@ -97,7 +95,6 @@ class NotificationStatus(str, Enum):
 
 
 class PatronNotificationCategory(str, Enum):
-    """Categories of patron-facing notifications for live notification system"""
 
     # Hold-related
     HOLD_AVAILABLE = "hold_available"
@@ -125,7 +122,6 @@ class PatronNotificationCategory(str, Enum):
 
 
 class Notification(Base):
-    """General notification model for internal notification tracking"""
 
     __tablename__ = "notifications"
     __table_args__ = (
@@ -167,7 +163,6 @@ class Notification(Base):
 
 
 class PatronNotification(Base):
-    """Live patron-facing notifications for real-time display"""
 
     __tablename__ = "patron_notifications"
 
@@ -217,7 +212,6 @@ class PatronNotification(Base):
 
 
 class NotificationPreferences(Base):
-    """Patron notification preferences"""
 
     __tablename__ = "notification_preferences"
 
@@ -313,7 +307,6 @@ class NotificationPreferences(Base):
 
 
 class NotificationQueue(Base):
-    """Queue of notifications to be sent"""
 
     __tablename__ = "notification_queue"
 
@@ -356,7 +349,6 @@ class NotificationQueue(Base):
 
 
 class NotificationHistory(Base):
-    """Historical record of sent notifications"""
 
     __tablename__ = "notification_history"
 
@@ -382,17 +374,6 @@ class NotificationHistory(Base):
 
 
 class NotificationDigestQueue(Base):
-    """Pending digest items for patrons in Digest Mode.
-
-    When a patron has Digest Mode enabled, the preference gate suppresses the
-    immediate per-event email and instead drops a lightweight row here. The
-    scheduled digest job (send_notification_digests) aggregates a patron's
-    pending rows into one summary email at their configured cadence, sends it,
-    and deletes the rows.
-
-    REQUIRED notification types are never queued here -- they always send
-    immediately and bypass the gate entirely.
-    """
 
     __tablename__ = "notification_digest_queue"
     __table_args__ = (
@@ -438,7 +419,6 @@ class NotificationDigestQueue(Base):
 
 
 class TrainingAnnouncementType(str, Enum):
-    """Types of training announcements"""
 
     NEW_COURSE = "new_course"
     NEW_FEATURE = "new_feature"
@@ -448,7 +428,6 @@ class TrainingAnnouncementType(str, Enum):
 
 
 class TrainingAnnouncement(Base):
-    """Training announcements for 'What's New' banner and notifications"""
 
     __tablename__ = "training_announcements"
 
@@ -484,7 +463,6 @@ class TrainingAnnouncement(Base):
 
 
 class TrainingAnnouncementDismissal(Base):
-    """Track which users have dismissed which announcements"""
 
     __tablename__ = "training_announcement_dismissals"
 

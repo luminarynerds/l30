@@ -9,7 +9,6 @@ from ..core.database import Base
 
 
 class ModuleSession(Base):
-    """A scheduled in-person session for a course module."""
     __tablename__ = "module_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -32,7 +31,6 @@ class ModuleSession(Base):
 
 
 class SessionRSVP(Base):
-    """RSVP tracking for module sessions."""
     __tablename__ = "session_rsvps"
     __table_args__ = (UniqueConstraint("session_id", "user_id", name="uq_session_rsvp"),)
 

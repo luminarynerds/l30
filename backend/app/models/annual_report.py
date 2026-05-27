@@ -34,7 +34,6 @@ from app.core.database import Base
 
 
 class ReportStatus(str, enum.Enum):
-    """Status of annual report generation and submission."""
     DRAFT = "draft"
     GENERATED = "generated"
     VALIDATED = "validated"
@@ -43,12 +42,6 @@ class ReportStatus(str, enum.Enum):
 
 
 class AnnualReport(Base):
-    """
-    Comprehensive state annual report with pre-populated statistical fields.
-
-    Captures all required state reporting metrics aggregated over a fiscal year,
-    including circulation, patron, collection, financial, and operational data.
-    """
     __tablename__ = "annual_reports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -336,12 +329,6 @@ class AnnualReport(Base):
 
 
 class AnnualReportValidationRule(Base):
-    """
-    Validation rules for annual report fields.
-
-    Defines state-specific or general validation requirements,
-    constraints, and data dependencies for report fields.
-    """
     __tablename__ = "annual_report_validation_rules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -366,12 +353,6 @@ class AnnualReportValidationRule(Base):
 
 
 class AnnualReportHistory(Base):
-    """
-    History of annual report changes for audit trail.
-
-    Tracks all modifications to annual reports for compliance
-    and audit purposes.
-    """
     __tablename__ = "annual_report_history"
 
     id = Column(Integer, primary_key=True, index=True)

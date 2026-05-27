@@ -25,10 +25,6 @@ from ..core.database import Base
 
 
 class StandardEbook(Base):
-    """Cached ebook from Standard Ebooks catalog.
-
-    Stores metadata fetched from the Standard Ebooks OPDS feed.
-    """
     __tablename__ = "standard_ebooks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -93,7 +89,6 @@ class StandardEbook(Base):
 
 
 class StandardEbookDownload(Base):
-    """Track patron downloads of Standard Ebooks."""
     __tablename__ = "standard_ebook_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -114,7 +109,6 @@ class StandardEbookDownload(Base):
 
 
 class StandardEbookFavorite(Base):
-    """Track patron favorites of Standard Ebooks."""
     __tablename__ = "standard_ebook_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -134,7 +128,6 @@ class StandardEbookFavorite(Base):
 
 
 class StandardEbookSyncStatus(Base):
-    """Track catalog sync status with Standard Ebooks."""
     __tablename__ = "standard_ebook_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

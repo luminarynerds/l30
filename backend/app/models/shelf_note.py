@@ -13,7 +13,6 @@ from .mixins import TimestampMixin
 
 
 class ShelfNoteCategory(str, Enum):
-    """Categories for shelf notes."""
     content_warning = "content_warning"
     recommendation = "recommendation"
     context = "context"
@@ -22,7 +21,6 @@ class ShelfNoteCategory(str, Enum):
 
 
 class ShelfNote(Base, TimestampMixin):
-    """A short informational annotation on a catalog item, contributed by a patron."""
 
     __tablename__ = "shelf_notes"
 

@@ -32,7 +32,6 @@ class FindingAidStatus(str, Enum):
 
 
 class ArchivalLevel(str, Enum):
-    """DACS / EAD3 level designators for hierarchical archival description."""
     collection = "collection"
     fonds = "fonds"
     recordgrp = "recordgrp"
@@ -45,12 +44,6 @@ class ArchivalLevel(str, Enum):
 
 
 class ArchivalCollection(Base, TimestampMixin):
-    """Top-level archival collection (fonds / collection) with finding-aid metadata.
-
-    Field naming follows DACS (Describing Archives: A Content Standard) elements
-    so EAD3 export and MARC crosswalk are mechanical. Element references in
-    comments use DACS chapter/section numbers.
-    """
     __tablename__ = "archival_collections"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -135,11 +128,6 @@ class ArchivalCollection(Base, TimestampMixin):
 
 
 class ArchivalComponent(Base, TimestampMixin):
-    """Hierarchical archival component (series / subseries / file / item).
-
-    Modeled as a self-referential tree rooted at an ArchivalCollection. EAD3
-    <c> elements with @level map directly to the level enum.
-    """
     __tablename__ = "archival_components"
 
     id = Column(Integer, primary_key=True, index=True)

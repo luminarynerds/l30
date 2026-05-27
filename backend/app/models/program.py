@@ -28,7 +28,6 @@ from app.models.mixins import TimestampMixin
 
 
 class ProgramAudience(str, enum.Enum):
-    """Target audience for a program"""
     CHILDREN = "children"      # Ages 0-12
     TEEN = "teen"              # Ages 13-18
     ADULT = "adult"            # Ages 19-64
@@ -38,7 +37,6 @@ class ProgramAudience(str, enum.Enum):
 
 
 class LibraryProgramType(str, enum.Enum):
-    """Type/category of program"""
     STORYTIME = "storytime"
     WORKSHOP = "workshop"
     BOOK_CLUB = "book_club"
@@ -56,7 +54,6 @@ class LibraryProgramType(str, enum.Enum):
 
 
 class ProgramStatus(str, enum.Enum):
-    """Status of a program instance"""
     PLANNED = "planned"
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
@@ -68,7 +65,6 @@ class ProgramStatus(str, enum.Enum):
 
 
 class ProgramRegistrationStatus(str, enum.Enum):
-    """Status of a participant's registration"""
     REGISTERED = "registered"
     WAITLISTED = "waitlisted"
     ATTENDED = "attended"
@@ -77,13 +73,6 @@ class ProgramRegistrationStatus(str, enum.Enum):
 
 
 class Program(Base, TimestampMixin):
-    """
-    Library program definition and scheduling.
-
-    Tracks individual program offerings with scheduling, audience, capacity,
-    and compliance reporting information. Used for state annual report
-    aggregation of program statistics.
-    """
     __tablename__ = "programs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -193,12 +182,6 @@ class Program(Base, TimestampMixin):
 
 
 class ProgramRegistration(Base, TimestampMixin):
-    """
-    Program participant registration and attendance tracking.
-
-    Captures registration and attendance data for each participant in a program.
-    Used to aggregate program statistics and demographics for state annual reports.
-    """
     __tablename__ = "program_registrations"
 
     id = Column(Integer, primary_key=True, index=True)

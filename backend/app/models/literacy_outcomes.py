@@ -25,7 +25,6 @@ from app.models.mixins import TimestampMixin
 
 
 class OutcomeType(str, Enum):
-    """Types of learner outcomes"""
     GED_PASSED = "ged_passed"
     GED_FAILED = "ged_failed"
     HIGH_SCHOOL_EQUIVALENT = "high_school_equivalent"
@@ -40,7 +39,6 @@ class OutcomeType(str, Enum):
 
 
 class OutcomeCategory(str, Enum):
-    """Categories for grouping outcomes"""
     EDUCATIONAL = "educational"  # GED, certification, etc.
     EMPLOYMENT = "employment"  # Job-related outcomes
     PERSONAL_DEVELOPMENT = "personal_development"
@@ -49,7 +47,6 @@ class OutcomeCategory(str, Enum):
 
 
 class ReportingPeriod(str, Enum):
-    """Time periods for impact reporting"""
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
     SEMI_ANNUAL = "semi_annual"
@@ -57,12 +54,6 @@ class ReportingPeriod(str, Enum):
 
 
 class LiteracyOutcome(Base, TimestampMixin):
-    """
-    Learner outcome and advancement record.
-
-    Tracks significant learner achievements including GED
-    completion, employment gains, and educational advancement.
-    """
     __tablename__ = "literacy_outcomes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -122,12 +113,6 @@ class LiteracyOutcome(Base, TimestampMixin):
 
 
 class LiteracyProgramOutcomeMetrics(Base, TimestampMixin):
-    """
-    Aggregated program impact metrics for reporting periods.
-
-    Captures program-wide statistics and outcomes for
-    funders, stakeholders, and annual reporting.
-    """
     __tablename__ = "literacy_impact_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -183,12 +168,6 @@ class LiteracyProgramOutcomeMetrics(Base, TimestampMixin):
 
 
 class LiteracyCohort(Base, TimestampMixin):
-    """
-    Cohort of learners for tracking and analysis.
-
-    Groups learners who started the program together or
-    are being analyzed together for outcomes research.
-    """
     __tablename__ = "literacy_cohorts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -222,12 +201,6 @@ class LiteracyCohort(Base, TimestampMixin):
 
 
 class LiteracyLearnerCohort(Base):
-    """
-    Association of learners to cohorts for tracking.
-
-    Links learners to specific cohorts for cohort-based
-    analysis and reporting.
-    """
     __tablename__ = "literacy_learner_cohorts"
 
     id = Column(Integer, primary_key=True, index=True)

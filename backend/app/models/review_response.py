@@ -19,19 +19,12 @@ from ..core.database import Base
 
 
 class ResponseModerationStatus(str, Enum):
-    """Status of review response moderation."""
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
 
 
 class EventReviewResponse(Base):
-    """
-    Author or staff response to an event review.
-
-    Only the event author or library staff can create responses.
-    Responses require moderation before being displayed.
-    """
 
     __tablename__ = "event_review_responses"
 

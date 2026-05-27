@@ -15,12 +15,6 @@ from ..core.database import Base
 
 
 class SearchQueryLog(Base, TimestampMixin):
-    """One row per search executed against the site search.
-
-    `normalized_query` is the lowercased/trimmed query, used as the join key
-    for trending and CTR aggregation. `query` keeps the original casing for
-    display.
-    """
 
     __tablename__ = "search_query_log"
 
@@ -41,10 +35,6 @@ class SearchQueryLog(Base, TimestampMixin):
 
 
 class SearchClickLog(Base, TimestampMixin):
-    """One row per result-click on the site search results page.
-
-    Used to compute per-(query, result) CTR for re-ranking.
-    """
 
     __tablename__ = "search_click_log"
 

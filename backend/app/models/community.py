@@ -11,17 +11,6 @@ from ..core.database import Base
 
 
 class StaffBio(Base, TimestampMixin):
-    """
-    Staff Biography - introduce library staff to the community.
-
-    Examples:
-    - Marlene (Director)
-    - Stevie (Assistant Director)
-    - Patty (Reference Librarian with 40 years experience)
-    - Thel (Circulation)
-    - Jasmine (Youth Services)
-    - Donna Fay (Elmdale Branch Manager)
-    """
 
     __tablename__ = "staff_bios"
 

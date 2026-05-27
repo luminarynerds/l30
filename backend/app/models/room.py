@@ -17,7 +17,6 @@ from ..core.database import Base
 
 
 class RoomType(str, Enum):
-    """Type of room - determines approval workflow."""
     study_room = "study_room"  # Auto-approved
     meeting_room = "meeting_room"  # Requires staff approval
     computer_lab = "computer_lab"  # Auto-approved
@@ -25,7 +24,6 @@ class RoomType(str, Enum):
 
 
 class ReservationStatus(str, Enum):
-    """Status of a room reservation."""
     pending = "pending"  # Awaiting approval (meeting rooms)
     confirmed = "confirmed"  # Approved and confirmed
     checked_in = "checked_in"  # Patron has checked in
@@ -36,7 +34,6 @@ class ReservationStatus(str, Enum):
 
 
 class RejectionReason(str, Enum):
-    """Content-neutral structured rejection categories for room reservation denials."""
     schedule_conflict = "schedule_conflict"
     capacity_exceeded = "capacity_exceeded"
     incomplete_information = "incomplete_information"
@@ -47,7 +44,6 @@ class RejectionReason(str, Enum):
 
 
 class RecurrencePattern(str, Enum):
-    """Pattern for recurring reservations."""
     daily = "daily"
     weekly = "weekly"
     biweekly = "biweekly"
@@ -55,7 +51,6 @@ class RecurrencePattern(str, Enum):
 
 
 class Room(TimestampMixin, Base):
-    """Library room available for reservation."""
     __tablename__ = "rooms"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -136,7 +131,6 @@ class Room(TimestampMixin, Base):
 
 
 class RoomReservation(TimestampMixin, Base):
-    """A reservation for a library room."""
     __tablename__ = "room_reservations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -283,7 +277,6 @@ class RoomReservation(TimestampMixin, Base):
 
 
 class RoomEquipment(Base):
-    """Equipment items that can be added to room reservations."""
     __tablename__ = "room_equipment"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -303,14 +296,12 @@ class RoomEquipment(Base):
 
 
 class RoomWaitlistStatus(str, Enum):
-    """Status of a waitlist entry."""
     pending = "pending"  # Waiting for a cancellation
     notified = "notified"  # Room became available, patron notified
     expired = "expired"  # Waitlist entry expired
 
 
 class RoomWaitlist(Base):
-    """Waitlist for rooms during popular times."""
     __tablename__ = "room_waitlist"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -360,7 +351,6 @@ class RoomWaitlist(Base):
 
 
 class RoomPrepNote(Base):
-    """Preparation notes for staff to set up a room."""
     __tablename__ = "room_prep_notes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -395,7 +385,6 @@ class RoomPrepNote(Base):
 
 
 class RoomUsageStats(Base):
-    """Aggregated usage statistics for rooms (updated periodically)."""
     __tablename__ = "room_usage_stats"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -424,7 +413,6 @@ class RoomUsageStats(Base):
 
 
 class RoomQueue(Base):
-    """Queue for patrons waiting for a walk-in room."""
     __tablename__ = "room_queues"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -451,7 +439,6 @@ class RoomQueue(Base):
 
 
 class RoomOccupancySensor(Base):
-    """Occupancy sensor readings for walk-in rooms."""
     __tablename__ = "room_occupancy_sensors"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -481,7 +468,6 @@ class RoomOccupancySensor(Base):
 
 
 class RoomAmenity(Base):
-    """Amenities available in a room (projector, whiteboard, wifi, etc.)."""
     __tablename__ = "room_amenities"
 
     id = Column(Integer, primary_key=True, index=True)

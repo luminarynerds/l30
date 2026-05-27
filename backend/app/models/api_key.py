@@ -8,7 +8,6 @@ from ..core.database import Base
 
 
 class APIKey(Base):
-    """API keys for vendor integrations (hoopla, Kanopy, etc.)."""
 
     __tablename__ = "api_keys"
 

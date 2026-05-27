@@ -34,7 +34,6 @@ from .mixins import TimestampMixin
 
 
 class MangaCatalogingTemplate(Base, TimestampMixin):
-    """Template for manga series with common defaults"""
 
     __tablename__ = "manga_cataloging_templates"
 
@@ -88,7 +87,6 @@ class MangaCatalogingTemplate(Base, TimestampMixin):
 
 
 class MangaVolumeRecord(Base):
-    """Track volume-specific information for manga series"""
 
     __tablename__ = "manga_volume_records"
 

@@ -43,7 +43,6 @@ from ..core.database import Base
 
 
 class ComicFormat(str, Enum):
-    """Format type for comic items."""
     single_issue = "single_issue"        # Individual comic book issue
     trade_paperback = "trade_paperback"  # Collected trade paperback
     hardcover = "hardcover"              # Hardcover collection
@@ -55,7 +54,6 @@ class ComicFormat(str, Enum):
 
 
 class ComicContentWarning(str, Enum):
-    """Content warning types for comics."""
     violence = "violence"
     graphic_violence = "graphic_violence"
     sexual_content = "sexual_content"
@@ -73,7 +71,6 @@ class ComicContentWarning(str, Enum):
 
 
 class VariantCoverType(str, Enum):
-    """Classification of variant covers."""
     first_print = "first_print"              # Original print run
     second_print = "second_print"            # Later reprint
     virgin_cover = "virgin_cover"            # Cover art without text
@@ -97,13 +94,6 @@ class VariantCoverType(str, Enum):
 
 
 class ComicSeries(Base):
-    """
-    Comic series definition and metadata.
-
-    Represents a comic series independent of individual issues,
-    tracking overall series information and distinguishing from
-    literary series.
-    """
     __tablename__ = "comic_series"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -149,12 +139,6 @@ class ComicSeries(Base):
 
 
 class ComicIssue(Base):
-    """
-    Individual comic issue or collected volume with comprehensive metadata.
-
-    Tracks issue-level information including issue numbers, variants,
-    story arcs, creators, and content warnings.
-    """
     __tablename__ = "comic_issues"
     __table_args__ = (
         UniqueConstraint("series_id", "issue_number", name="unique_series_issue"),
@@ -230,12 +214,6 @@ class ComicIssue(Base):
 
 
 class VariantCover(Base):
-    """
-    Track variant covers for an issue.
-
-    Comics often have multiple variant cover printings.
-    This tracks each variant with its type and identifying information.
-    """
     __tablename__ = "variant_covers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -267,12 +245,6 @@ class VariantCover(Base):
 
 
 class ComicIssueCreator(Base):
-    """
-    Track individual creators and their roles for each issue.
-
-    Supports comic-specific creator roles and allows multiple creators
-    for each role (e.g., multiple writers or artists per issue).
-    """
     __tablename__ = "comic_issue_creators"
     __table_args__ = (
         UniqueConstraint("issue_id", "creator_name", "creator_role", name="unique_issue_creator_role"),
@@ -301,13 +273,6 @@ class ComicIssueCreator(Base):
 
 
 class StoryArc(Base):
-    """
-    Story arc definition spanning multiple issues.
-
-    Comics often have multi-issue story arcs (also called "runs" or "sagas").
-    This allows grouping of issues across a narrative arc and optionally
-    across different series (for crossovers).
-    """
     __tablename__ = "story_arcs"
     __table_args__ = (
         UniqueConstraint("series_id", "arc_title", name="unique_series_arc"),
@@ -377,13 +342,6 @@ story_arc_issues = Table(
 
 
 class ComicPublisherImprint(Base):
-    """
-    Publisher imprint management.
-
-    Comics are published under various imprints (e.g., DC Comics publishes
-    under Vertigo, DC Black Label, etc.). This tracks the relationship
-    between series and specific imprints.
-    """
     __tablename__ = "comic_publisher_imprints"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -401,12 +359,6 @@ class ComicPublisherImprint(Base):
 
 
 class ComicContentAdvisory(Base):
-    """
-    Detailed content advisories for comic material.
-
-    Extends basic content warnings with detailed advisory text and
-    severity information for accessibility and parental guidance.
-    """
     __tablename__ = "comic_content_advisories"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -431,12 +383,6 @@ class ComicContentAdvisory(Base):
 
 
 class ReadingOrderEvent(Base):
-    """
-    Complex reading order for crossover events and related series.
-
-    Manages reading order across multiple series and issues for
-    major crossover events (e.g., "Crisis on Infinite Earths").
-    """
     __tablename__ = "reading_order_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -459,12 +405,6 @@ class ReadingOrderEvent(Base):
 
 
 class ReadingOrderEventIssue(Base):
-    """
-    Individual issues within a reading order event with sequence information.
-
-    Defines the precise reading order for complex events spanning multiple
-    issues and series.
-    """
     __tablename__ = "reading_order_event_issues"
     __table_args__ = (
         UniqueConstraint("event_id", "sequence_number", name="unique_event_sequence"),

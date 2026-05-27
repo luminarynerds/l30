@@ -26,7 +26,6 @@ from ..core.database import Base
 
 
 class ManyBooksBook(Base):
-    """Cached book from ManyBooks catalog."""
     __tablename__ = "manybooks_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -89,7 +88,6 @@ class ManyBooksBook(Base):
 
 
 class ManyBooksDownload(Base):
-    """Track patron downloads of ManyBooks books."""
     __tablename__ = "manybooks_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -110,7 +108,6 @@ class ManyBooksDownload(Base):
 
 
 class ManyBooksFavorite(Base):
-    """Track patron favorites of ManyBooks books."""
     __tablename__ = "manybooks_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -130,7 +127,6 @@ class ManyBooksFavorite(Base):
 
 
 class ManyBooksSyncStatus(Base):
-    """Track catalog sync status with ManyBooks."""
     __tablename__ = "manybooks_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

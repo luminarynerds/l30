@@ -20,7 +20,6 @@ from ..core.database import Base
 
 
 class PolicyType(str, Enum):
-    """Types of policies that can be acknowledged."""
     INTERNET_USE = "internet_use"
     COMPUTER_LAB = "computer_lab"
     WIFI_ACCESS = "wifi_access"
@@ -28,7 +27,6 @@ class PolicyType(str, Enum):
 
 
 class BypassReason(str, Enum):
-    """Approved reasons for content filter bypass."""
     BONA_FIDE_RESEARCH = "bona_fide_research"
     MEDICAL_INFORMATION = "medical_information"
     LEGAL_RESEARCH = "legal_research"
@@ -37,7 +35,6 @@ class BypassReason(str, Enum):
 
 
 class BypassStatus(str, Enum):
-    """Status of a filter bypass request."""
     ACTIVE = "active"
     EXPIRED = "expired"
     REVOKED = "revoked"
@@ -45,7 +42,6 @@ class BypassStatus(str, Enum):
 
 
 class ComputerSessionStatus(str, Enum):
-    """Status of a public computer session."""
     ACTIVE = "active"
     ENDED = "ended"
     TIMED_OUT = "timed_out"
@@ -53,13 +49,6 @@ class ComputerSessionStatus(str, Enum):
 
 
 class InternetPolicyAcceptance(Base):
-    """
-    Tracks patron acceptance of Internet Safety Policy (Acceptable Use Policy).
-
-    CIPA requires libraries to have an Internet Safety Policy. This model
-    tracks when patrons acknowledge and accept the policy before using
-    library computers or WiFi.
-    """
     __tablename__ = "internet_policy_acceptances"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -108,7 +97,6 @@ class InternetPolicyAcceptance(Base):
 
     @property
     def is_valid(self) -> bool:
-        """Check if acceptance is still valid (within 24 hours for sessions)."""
         if self.accepted_at is None:
             return False
         expiry = self.accepted_at + timedelta(hours=24)
@@ -116,13 +104,6 @@ class InternetPolicyAcceptance(Base):
 
 
 class FilterBypassRequest(Base):
-    """
-    Tracks staff-approved content filter bypass requests.
-
-    CIPA permits disabling content filtering for adults engaged in
-    "bona fide research or other lawful purposes." This model provides
-    an audit trail for all bypass requests.
-    """
     __tablename__ = "filter_bypass_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -191,7 +172,6 @@ class FilterBypassRequest(Base):
 
     @property
     def is_active(self) -> bool:
-        """Check if bypass is currently active."""
         if self.status != BypassStatus.ACTIVE:
             return False
         now = datetime.now(timezone.utc)
@@ -199,7 +179,6 @@ class FilterBypassRequest(Base):
 
     @property
     def duration_minutes(self) -> int:
-        """Get the duration of the bypass in minutes."""
         if self.bypass_start and self.bypass_end:
             delta = self.bypass_end - self.bypass_start
             return int(delta.total_seconds() / 60)
@@ -207,12 +186,6 @@ class FilterBypassRequest(Base):
 
 
 class ComputerSession(Base):
-    """
-    Tracks public computer sessions for CIPA compliance and E-rate reporting.
-
-    Provides detailed session tracking including policy acceptance,
-    filter status, and usage duration.
-    """
     __tablename__ = "computer_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -319,7 +292,6 @@ class ComputerSession(Base):
 
     @property
     def duration_minutes(self) -> int:
-        """Get the current/final duration of the session in minutes."""
         end_time = self.ended_at or datetime.now(timezone.utc)
         if self.started_at:
             delta = end_time - self.started_at
@@ -328,16 +300,12 @@ class ComputerSession(Base):
 
     @property
     def is_overtime(self) -> bool:
-        """Check if session has exceeded time limit."""
         if self.status != ComputerSessionStatus.ACTIVE:
             return False
         return self.duration_minutes > self.max_duration_minutes
 
 
 class CIPAComplianceReport(Base):
-    """
-    Stores generated CIPA compliance reports for E-rate documentation.
-    """
     __tablename__ = "cipa_compliance_reports"
 
     id = Column(Integer, primary_key=True, index=True)

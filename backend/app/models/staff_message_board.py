@@ -25,7 +25,6 @@ from .mixins import TimestampMixin
 
 
 class MessageBoardCategory(str, Enum):
-    """Categories for message board posts."""
 
     MEMO = "memo"
     LIBRARY_HAPPENINGS = "library_happenings"
@@ -36,7 +35,6 @@ class MessageBoardCategory(str, Enum):
 
 
 class BoardPost(Base, TimestampMixin):
-    """A top-level post on the staff message board."""
 
     __tablename__ = "staff_board_posts"
 
@@ -71,7 +69,6 @@ class BoardPost(Base, TimestampMixin):
 
 
 class BoardReply(Base, TimestampMixin):
-    """A reply to a board post."""
 
     __tablename__ = "staff_board_replies"
 

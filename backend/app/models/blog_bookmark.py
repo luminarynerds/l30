@@ -12,7 +12,6 @@ from app.core.database import Base
 
 
 class BlogPostBookmark(Base):
-    """Per-user saved blog post (a.k.a. bookmark)."""
 
     __tablename__ = "blog_post_bookmarks"
 

@@ -33,7 +33,6 @@ from .mixins import TimestampMixin
 
 
 class SavedSearch(Base, TimestampMixin):
-    """A patron-named catalog search the patron can replay or get alerts for."""
 
     __tablename__ = "saved_searches"
 

@@ -19,13 +19,11 @@ from app.models.mixins import TimestampMixin
 
 
 class EDIStandard(str, enum.Enum):
-    """Supported EDI standards"""
     EDIFACT = "edifact"  # UN/EDIFACT - most common for international
     X12 = "x12"  # ANSI X12 - common in North America
 
 
 class EDIMessageType(str, enum.Enum):
-    """Types of EDI messages"""
     ORDERS = "orders"  # Purchase order
     ORDRSP = "ordrsp"  # Order response
     DESADV = "desadv"  # Despatch advice (shipping notice)
@@ -33,7 +31,6 @@ class EDIMessageType(str, enum.Enum):
 
 
 class TransportProtocol(str, enum.Enum):
-    """Transport protocols for EDI file exchange"""
     FTP = "ftp"
     SFTP = "sftp"
     FTPS = "ftps"
@@ -42,7 +39,6 @@ class TransportProtocol(str, enum.Enum):
 
 
 class EDITransactionStatus(str, enum.Enum):
-    """Status of EDI transactions"""
     PENDING = "pending"  # Waiting to be sent/processed
     SENT = "sent"  # Message sent, awaiting acknowledgement
     ACKNOWLEDGED = "acknowledged"  # Received ACK from vendor
@@ -52,7 +48,6 @@ class EDITransactionStatus(str, enum.Enum):
 
 
 class EDIInvoiceStatus(str, enum.Enum):
-    """Status of EDI invoice reconciliation"""
     PENDING = "pending"  # Not yet reconciled
     MATCHED = "matched"  # Fully matched to PO
     PARTIAL_MATCH = "partial_match"  # Some items matched
@@ -62,7 +57,6 @@ class EDIInvoiceStatus(str, enum.Enum):
 
 
 class VendorEDIProfile(Base, TimestampMixin):
-    """EDI configuration for a specific vendor"""
 
     __tablename__ = "vendor_edi_profiles"
 
@@ -137,7 +131,6 @@ class VendorEDIProfile(Base, TimestampMixin):
 
 
 class EDITransaction(Base, TimestampMixin):
-    """Record of individual EDI transactions"""
 
     __tablename__ = "edi_transactions"
 
@@ -201,7 +194,6 @@ class EDITransaction(Base, TimestampMixin):
 
 
 class EDIInvoice(Base, TimestampMixin):
-    """EDI invoices received from vendors"""
 
     __tablename__ = "edi_invoices"
 
@@ -282,7 +274,6 @@ class EDIInvoice(Base, TimestampMixin):
 
 
 class EDIShipmentNotice(Base, TimestampMixin):
-    """Shipping notices (DESADV) received from vendors"""
 
     __tablename__ = "edi_shipment_notices"
 
@@ -340,7 +331,6 @@ class EDIShipmentNotice(Base, TimestampMixin):
 
 
 class EDIOrderResponse(Base, TimestampMixin):
-    """Order responses (ORDRSP) received from vendors"""
 
     __tablename__ = "edi_order_responses"
 

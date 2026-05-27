@@ -10,7 +10,6 @@ from ...core.database import Base
 
 
 class LegalEligibilityThreshold(Base):
-    """Income eligibility thresholds for legal service providers."""
     __tablename__ = "legal_eligibility_thresholds"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -31,7 +31,6 @@ from ..core.database import Base
 
 
 class OperationCategory(str, Enum):
-    """High-level categories of operations being audited."""
     CIRCULATION = "circulation"
     FINE = "fine"
     ACCOUNT = "account"
@@ -43,10 +42,6 @@ class OperationCategory(str, Enum):
 
 
 class OperationType(str, Enum):
-    """Specific operation types within each category.
-
-    Named to be self-documenting when read years from now.
-    """
     # Circulation operations
     CHECKOUT_CREATED = "checkout_created"
     CHECKOUT_RETURNED = "checkout_returned"
@@ -120,24 +115,6 @@ class OperationType(str, Enum):
 
 
 class OperationsAuditLog(Base):
-    """
-    Append-only audit log designed for long-term operational forensics.
-
-    Unlike the existing AuditLog (which tracks admin actions on users),
-    this table captures every operationally significant event in the library
-    with enough denormalized context to remain meaningful even after the
-    referenced entities are modified or deleted.
-
-    Key design decisions:
-    - Denormalized: patron_identifier, staff_identifier, and item_identifier
-      are snapshot strings (e.g., "card:29001234567" or "barcode:31201001234567")
-      so the audit trail survives patron deletions and item withdrawals.
-    - amount_cents: Financial impact stored as integer cents for precision.
-    - before_state / after_state: JSONB snapshots of relevant state, so we can
-      always reconstruct what changed without joining to potentially-altered tables.
-    - correlation_id: Links related operations (e.g., a return that triggers a
-      fine assessment and a hold promotion are all correlated).
-    """
     __tablename__ = "operations_audit_log"
 
     __table_args__ = (
@@ -230,15 +207,6 @@ class OperationsAuditLog(Base):
 
 
 class PolicyChangeLog(Base):
-    """
-    Dedicated table for tracking policy and configuration changes.
-
-    Answers: "When did we change the checkout limit policy?" and
-    "What were the old settings before the change?"
-
-    Every policy change gets a full before/after snapshot so we can
-    reconstruct the policy state at any point in time.
-    """
     __tablename__ = "policy_change_log"
 
     __table_args__ = (

@@ -38,7 +38,6 @@ from ..core.database import Base
 
 
 class EmbeddingEntityType(str, Enum):
-    """Types of entities that can have embeddings."""
     CATALOG_ITEM_TITLE = "catalog_item_title"
     CATALOG_ITEM_AUTHOR = "catalog_item_author"
     CATALOG_ITEM_DESCRIPTION = "catalog_item_description"
@@ -53,14 +52,12 @@ class EmbeddingEntityType(str, Enum):
 
 
 class SearchType(str, Enum):
-    """Types of semantic search."""
     SEMANTIC = "semantic"
     HYBRID = "hybrid"
     KEYWORD = "keyword"
 
 
 class EmbeddingStatus(str, Enum):
-    """Status of embedding generation."""
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -76,14 +73,6 @@ EMBEDDING_DIM = int(os.environ.get("EMBEDDING_DIMENSION", "1536"))
 
 
 class TextEmbedding(Base):
-    """
-    Stores vector embeddings for text content using pgvector.
-
-    Uses pgvector's Vector type for efficient similarity search with
-    cosine distance (<=>), L2 distance (<->), and inner product (<#>).
-
-    Supports IVFFlat and HNSW indexes for approximate nearest neighbor search.
-    """
     __tablename__ = "text_embeddings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -142,13 +131,6 @@ class TextEmbedding(Base):
 
 
 class AuthorEmbedding(Base):
-    """
-    Stores aggregated author embeddings for author-to-author similarity.
-
-    An author's embedding is computed from the centroid of all their
-    book embeddings, weighted by recency and popularity. This enables
-    "find similar authors" discovery.
-    """
     __tablename__ = "author_embeddings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -196,13 +178,6 @@ class AuthorEmbedding(Base):
 
 
 class HiddenGemScore(Base):
-    """
-    Tracks "hidden gem" scores for underrated book discovery.
-
-    A hidden gem is a book with high subject-similarity to popular books
-    but low circulation/download counts. Score = similarity / popularity,
-    so highly relevant but rarely-checked-out books float to the top.
-    """
     __tablename__ = "hidden_gem_scores"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -250,12 +225,6 @@ class HiddenGemScore(Base):
 
 
 class EmbeddingMetadata(Base):
-    """
-    Tracks embedding generation progress for batch operations.
-
-    Monitors progress, failures, and status of embedding generation
-    across different entity types.
-    """
     __tablename__ = "embedding_metadata"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -281,7 +250,6 @@ class EmbeddingMetadata(Base):
 
     @property
     def progress_percent(self) -> float:
-        """Calculate progress percentage."""
         if self.total_count == 0:
             return 0.0
         return round((self.embedded_count / self.total_count) * 100, 2)
@@ -301,12 +269,6 @@ class EmbeddingMetadata(Base):
 
 
 class SemanticSearchCache(Base):
-    """
-    Caches semantic search results for performance.
-
-    Reduces latency for repeated queries and embedding API calls.
-    Cache entries expire after 24 hours by default.
-    """
     __tablename__ = "semantic_search_cache"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -332,7 +294,6 @@ class SemanticSearchCache(Base):
     )
 
     def is_expired(self) -> bool:
-        """Check if cache entry has expired."""
         return datetime.now(timezone.utc) > self.expires_at
 
     def to_dict(self):

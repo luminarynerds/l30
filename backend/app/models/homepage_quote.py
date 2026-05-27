@@ -9,7 +9,6 @@ from app.models.mixins import TimestampMixin
 
 
 class HomepageQuote(Base, TimestampMixin):
-    """An admin-curated quote rotated on the patron homepage."""
 
     __tablename__ = "homepage_quotes"
 

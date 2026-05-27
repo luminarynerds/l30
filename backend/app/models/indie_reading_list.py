@@ -17,7 +17,6 @@ def _generate_token() -> str:
 
 
 class IndieReadingList(Base):
-    """User-created indie ebook reading list."""
     __tablename__ = "indie_reading_lists"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -34,7 +33,6 @@ class IndieReadingList(Base):
 
 
 class IndieReadingListItem(Base):
-    """Item in an indie reading list."""
     __tablename__ = "indie_reading_list_items"
 
     id = Column(Integer, primary_key=True, index=True)

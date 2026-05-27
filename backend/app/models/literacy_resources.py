@@ -25,7 +25,6 @@ from app.models.mixins import TimestampMixin
 
 
 class LiteracyResourceType(str, Enum):
-    """Type of literacy resource"""
     BOOK = "book"
     AUDIOBOOK = "audiobook"
     DIGITAL_MATERIAL = "digital_material"
@@ -39,7 +38,6 @@ class LiteracyResourceType(str, Enum):
 
 
 class ResourceFormat(str, Enum):
-    """Format/delivery method of resource"""
     PRINT = "print"
     DIGITAL = "digital"
     AUDIO = "audio"
@@ -49,7 +47,6 @@ class ResourceFormat(str, Enum):
 
 
 class AssessmentLevel(str, Enum):
-    """Literacy level classifications for resources"""
     PRE_LITERACY = "pre_literacy"
     EMERGENT = "emergent"
     BEGINNING = "beginning"
@@ -59,7 +56,6 @@ class AssessmentLevel(str, Enum):
 
 
 class ResourceTheme(str, Enum):
-    """General themes for reading materials"""
     FICTION_GENERAL = "fiction_general"
     MYSTERY = "mystery"
     ROMANCE = "romance"
@@ -78,12 +74,6 @@ class ResourceTheme(str, Enum):
 
 
 class LiteracyResource(Base, TimestampMixin):
-    """
-    Literacy learning material and resources.
-
-    Tracks books, worksheets, videos, tools, and other materials
-    used in literacy instruction, with level classifications and themes.
-    """
     __tablename__ = "literacy_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -165,12 +155,6 @@ class LiteracyResource(Base, TimestampMixin):
 
 
 class LiteracyResourceRecommendation(Base, TimestampMixin):
-    """
-    AI-powered resource recommendations for learners.
-
-    Recommends materials based on learner level, goals,
-    and learning preferences with scoring and reasoning.
-    """
     __tablename__ = "literacy_resource_recommendations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -201,12 +185,6 @@ class LiteracyResourceRecommendation(Base, TimestampMixin):
 
 
 class LiteracyCollection(Base, TimestampMixin):
-    """
-    Curated reading collections and lists for literacy learners.
-
-    Theme-based or level-based reading lists created by
-    library staff or literacy coordinators.
-    """
     __tablename__ = "literacy_collections"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -252,12 +230,6 @@ class LiteracyCollection(Base, TimestampMixin):
 
 
 class LiteracyCollectionItem(Base, TimestampMixin):
-    """
-    Item membership in a literacy collection.
-
-    Links resources to curated collections with
-    position ordering within the collection.
-    """
     __tablename__ = "literacy_collection_items"
 
     id = Column(Integer, primary_key=True, index=True)

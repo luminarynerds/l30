@@ -13,7 +13,6 @@ from ..core.database import Base
 
 
 class DocChunk(Base):
-    """RAG document chunk with embedding for support agent retrieval."""
     __tablename__ = "doc_chunks"
 
     id = Column(BigInteger, primary_key=True, index=True)
@@ -48,7 +47,6 @@ class DocChunk(Base):
 
 
 class AgentSupportTicket(Base):
-    """Support ticket generated from agent escalation."""
     __tablename__ = "agent_support_tickets"
 
     id = Column(BigInteger, primary_key=True, index=True)
@@ -93,7 +91,6 @@ class AgentSupportTicket(Base):
 
 
 class AgentSupportTicketReply(Base):
-    """Reply or activity on an agent support ticket."""
     __tablename__ = "agent_support_ticket_replies"
 
     id = Column(BigInteger, primary_key=True, index=True)

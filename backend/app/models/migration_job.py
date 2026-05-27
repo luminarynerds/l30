@@ -22,14 +22,12 @@ from app.models.mixins import TimestampMixin
 
 
 class MigrationSourceSystem(str, enum.Enum):
-    """Source ILS systems that can be migrated from."""
     SIRSI = "sirsi"
     KOHA = "koha"
     GENERIC_CSV = "csv"
 
 
 class MigrationJobStatus(str, enum.Enum):
-    """Pipeline status for a migration job."""
     PENDING = "pending"
     ANALYZING = "analyzing"
     READY = "ready"
@@ -42,7 +40,6 @@ class MigrationJobStatus(str, enum.Enum):
 
 
 class MigrationJob(Base, TimestampMixin):
-    """Tracks a library migration job through the wizard pipeline."""
 
     __tablename__ = "migration_jobs"
 

@@ -11,7 +11,6 @@ from .mixins import TimestampMixin
 
 
 class PatronShelfPreferences(Base, TimestampMixin):
-    """Per-patron shelf display preferences."""
 
     __tablename__ = "patron_shelf_preferences"
 

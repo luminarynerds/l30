@@ -11,11 +11,6 @@ from .mixins import TimestampMixin
 
 
 class Review(Base, TimestampMixin):
-    """A review or rating on a catalog item.
-
-    Staff: can set rating, title, body, is_published.
-    Patrons: can set rating only (title/body enforced null at service layer).
-    """
 
     __tablename__ = "reviews"
 

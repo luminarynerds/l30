@@ -25,12 +25,10 @@ from ..core.database import Base
 
 
 class StreamingService(str, PyEnum):
-    """Supported streaming services."""
     PALACE = "palace"
 
 
 class StreamingContentType(str, PyEnum):
-    """Types of streaming content."""
     MOVIE = "movie"
     TV_SERIES = "tv_series"
     TV_EPISODE = "tv_episode"
@@ -42,14 +40,12 @@ class StreamingContentType(str, PyEnum):
 
 
 class StreamingCheckoutStatus(str, PyEnum):
-    """Status of a streaming checkout."""
     ACTIVE = "active"
     EXPIRED = "expired"
     RETURNED = "returned"
 
 
 class StreamingServiceConfig(Base):
-    """Configuration for a streaming service integration."""
     __tablename__ = "streaming_service_configs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -78,7 +74,6 @@ class StreamingServiceConfig(Base):
 
 
 class StreamingBudget(Base):
-    """Library-wide budget for a streaming service."""
     __tablename__ = "streaming_budgets"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -108,19 +103,16 @@ class StreamingBudget(Base):
 
     @property
     def remaining_amount(self) -> Decimal:
-        """Calculate remaining budget amount."""
         return self.allocated_amount - self.spent_amount
 
     @property
     def remaining_checkouts(self) -> int | None:
-        """Calculate remaining checkouts. Returns None if unlimited."""
         if self.max_checkouts is None:
             return None
         return max(0, self.max_checkouts - self.current_checkouts)
 
 
 class PatronStreamingLimit(Base):
-    """Monthly checkout limits per patron per streaming service."""
     __tablename__ = "patron_streaming_limits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -148,12 +140,10 @@ class PatronStreamingLimit(Base):
 
     @property
     def remaining_checkouts(self) -> int:
-        """Calculate remaining checkouts for this month."""
         return max(0, self.monthly_limit - self.current_month_checkouts)
 
 
 class StreamingCatalogItem(Base):
-    """Cached catalog item from a streaming service."""
     __tablename__ = "streaming_catalog_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -205,7 +195,6 @@ class StreamingCatalogItem(Base):
 
 
 class StreamingCheckout(Base):
-    """Record of a streaming checkout by a patron."""
     __tablename__ = "streaming_checkouts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -246,7 +235,6 @@ class StreamingCheckout(Base):
 
 
 class StreamingUsageStats(Base):
-    """Aggregated usage statistics for streaming services."""
     __tablename__ = "streaming_usage_stats"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -278,7 +266,6 @@ class StreamingUsageStats(Base):
 
 
 class DefaultPatronStreamingLimit(Base):
-    """Default monthly streaming limits by user role."""
     __tablename__ = "default_patron_streaming_limits"
 
     id = Column(Integer, primary_key=True, index=True)

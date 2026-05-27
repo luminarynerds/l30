@@ -16,7 +16,6 @@ from app.core.database import Base
 
 
 class IndieAuthorFollow(Base):
-    """A patron follows an indie author for release notifications + curation."""
 
     __tablename__ = "indie_author_follows"
 

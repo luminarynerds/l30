@@ -22,7 +22,6 @@ class InviteStatus(str, Enum):
 
 
 class BetaInvite(Base):
-    """Beta invite codes for controlled user onboarding."""
 
     __tablename__ = "beta_invites"
 
@@ -53,7 +52,6 @@ class BetaInvite(Base):
 
 
 class BetaInviteRedemption(Base):
-    """Tracks each individual redemption of a beta invite code."""
 
     __tablename__ = "beta_invite_redemptions"
 

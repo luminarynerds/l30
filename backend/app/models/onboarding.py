@@ -33,7 +33,6 @@ from ..core.database import Base
 # ============================================================================
 
 class OnboardingStatus(str, Enum):
-    """Overall status of staff onboarding process."""
     pending = "pending"
     in_progress = "in_progress"
     completed = "completed"
@@ -42,7 +41,6 @@ class OnboardingStatus(str, Enum):
 
 
 class OnboardingChecklistItemStatus(str, Enum):
-    """Status of individual checklist items."""
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
@@ -51,7 +49,6 @@ class OnboardingChecklistItemStatus(str, Enum):
 
 
 class TrainingModuleStatus(str, Enum):
-    """Status of training module completion."""
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
@@ -60,7 +57,6 @@ class TrainingModuleStatus(str, Enum):
 
 
 class SystemAccessStatus(str, Enum):
-    """Status of system access provisioning."""
     not_requested = "not_requested"
     requested = "requested"
     provisioned = "provisioned"
@@ -69,7 +65,6 @@ class SystemAccessStatus(str, Enum):
 
 
 class CheckInPeriod(str, Enum):
-    """Types of check-in meetings during onboarding."""
     first_day = "first_day"
     one_week = "one_week"
     thirty_day = "thirty_day"
@@ -78,7 +73,6 @@ class CheckInPeriod(str, Enum):
 
 
 class ProbationStatus(str, Enum):
-    """Status of probation period."""
     active = "active"
     passed = "passed"
     failed = "failed"
@@ -87,7 +81,6 @@ class ProbationStatus(str, Enum):
 
 
 class FeedbackType(str, Enum):
-    """Type of onboarding feedback."""
     training = "training"
     orientation = "orientation"
     buddy_mentor = "buddy_mentor"
@@ -100,7 +93,6 @@ class FeedbackType(str, Enum):
 # ============================================================================
 
 class StaffOnboarding(Base):
-    """Main staff onboarding profile tracking the entire onboarding journey."""
     __tablename__ = "staff_onboarding"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -168,7 +160,6 @@ class StaffOnboarding(Base):
 # ============================================================================
 
 class PreArrivalChecklistItem(Base):
-    """Pre-arrival checklist items (office setup, equipment, accounts, keys, etc.)."""
     __tablename__ = "pre_arrival_checklist_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -218,7 +209,6 @@ class PreArrivalChecklistItem(Base):
 # ============================================================================
 
 class OrientationSchedule(Base):
-    """Day one orientation schedule and activities."""
     __tablename__ = "orientation_schedules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -259,7 +249,6 @@ class OrientationSchedule(Base):
 # ============================================================================
 
 class TrainingModule(Base):
-    """Training modules that must be completed during onboarding."""
     __tablename__ = "training_modules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -285,7 +274,6 @@ class TrainingModule(Base):
 
 
 class TrainingModuleAssignment(Base):
-    """Training module assignments for individual staff members."""
     __tablename__ = "training_module_assignments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -337,7 +325,6 @@ class TrainingModuleAssignment(Base):
 # ============================================================================
 
 class Policy(Base):
-    """Policies that must be acknowledged during onboarding."""
     __tablename__ = "policies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -364,7 +351,6 @@ class Policy(Base):
 
 
 class PolicyAcknowledgment(Base):
-    """Policy acknowledgments by staff members."""
     __tablename__ = "policy_acknowledgments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -402,7 +388,6 @@ class PolicyAcknowledgment(Base):
 # ============================================================================
 
 class SystemAccess(Base):
-    """System access that needs to be provisioned."""
     __tablename__ = "system_access"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -416,7 +401,6 @@ class SystemAccess(Base):
 
 
 class SystemAccessProvisioning(Base):
-    """System access provisioning for individual staff members."""
     __tablename__ = "system_access_provisioning"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -478,7 +462,6 @@ class SystemAccessProvisioning(Base):
 # ============================================================================
 
 class CheckInMeeting(Base):
-    """Check-in meetings scheduled during onboarding."""
     __tablename__ = "check_in_meetings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -531,7 +514,6 @@ class CheckInMeeting(Base):
 # ============================================================================
 
 class IntroductionAnnouncement(Base):
-    """Announcements introducing new staff members."""
     __tablename__ = "introduction_announcements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -575,7 +557,6 @@ class IntroductionAnnouncement(Base):
 # ============================================================================
 
 class OnboardingFeedback(Base):
-    """Feedback collected during and after onboarding."""
     __tablename__ = "onboarding_feedback"
 
     id = Column(Integer, primary_key=True, index=True)

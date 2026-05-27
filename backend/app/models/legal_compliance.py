@@ -32,7 +32,6 @@ from ..core.database import Base
 # ============================================================================
 
 class LegalDocumentType(str, Enum):
-    """Type of legal document."""
     policy = "policy"
     procedure = "procedure"
     regulation = "regulation"
@@ -49,7 +48,6 @@ class LegalDocumentType(str, Enum):
 
 
 class DocumentCategory(str, Enum):
-    """Category of legal document."""
     governance = "governance"
     hr_employment = "hr_employment"
     patron_services = "patron_services"
@@ -67,7 +65,6 @@ class DocumentCategory(str, Enum):
 
 
 class LegalDocumentStatus(str, Enum):
-    """Status of a legal document."""
     draft = "draft"
     in_review = "in_review"
     approved = "approved"
@@ -78,7 +75,6 @@ class LegalDocumentStatus(str, Enum):
 
 
 class ComplianceStatus(str, Enum):
-    """Compliance requirement status."""
     compliant = "compliant"
     partially_compliant = "partially_compliant"
     non_compliant = "non_compliant"
@@ -88,7 +84,6 @@ class ComplianceStatus(str, Enum):
 
 
 class RequirementType(str, Enum):
-    """Type of compliance requirement."""
     federal_law = "federal_law"
     state_law = "state_law"
     local_ordinance = "local_ordinance"
@@ -101,7 +96,6 @@ class RequirementType(str, Enum):
 
 
 class ReviewFrequency(str, Enum):
-    """Frequency of document review cycles."""
     annual = "annual"
     biannual = "biannual"
     quarterly = "quarterly"
@@ -111,7 +105,6 @@ class ReviewFrequency(str, Enum):
 
 
 class ReviewStatus(str, Enum):
-    """Status of a document review."""
     pending = "pending"
     in_progress = "in_progress"
     completed = "completed"
@@ -121,7 +114,6 @@ class ReviewStatus(str, Enum):
 
 
 class LegalAlertSeverity(str, Enum):
-    """Severity level of compliance alerts."""
     critical = "critical"
     high = "high"
     medium = "medium"
@@ -131,7 +123,6 @@ class LegalAlertSeverity(str, Enum):
 
 
 class AlertStatus(str, Enum):
-    """Status of compliance alerts."""
     active = "active"
     acknowledged = "acknowledged"
     resolved = "resolved"
@@ -140,7 +131,6 @@ class AlertStatus(str, Enum):
 
 
 class LegalChangeType(str, Enum):
-    """Type of regulatory change."""
     new_regulation = "new_regulation"
     amendment = "amendment"
     repeal = "repeal"
@@ -150,7 +140,6 @@ class LegalChangeType(str, Enum):
 
 
 class EnforcementAction(str, Enum):
-    """Type of policy enforcement action."""
     warning = "warning"
     training_required = "training_required"
     policy_review = "policy_review"
@@ -161,7 +150,6 @@ class EnforcementAction(str, Enum):
 
 
 class AuditEventType(str, Enum):
-    """Type of audit event."""
     created = "created"
     updated = "updated"
     deleted = "deleted"
@@ -179,7 +167,6 @@ class AuditEventType(str, Enum):
 # ============================================================================
 
 class LegalDocument(Base):
-    """Core legal document tracking."""
     __tablename__ = "legal_documents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -287,7 +274,6 @@ class LegalDocument(Base):
 
 
 class DocumentVersion(Base):
-    """Version control for legal documents."""
     __tablename__ = "document_versions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -340,7 +326,6 @@ class DocumentVersion(Base):
 # ============================================================================
 
 class LegalComplianceRequirement(Base):
-    """Compliance requirements tracking."""
     __tablename__ = "legal_compliance_requirements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -414,7 +399,6 @@ class LegalComplianceRequirement(Base):
 
 
 class ComplianceDocumentLink(Base):
-    """Links between compliance requirements and documents."""
     __tablename__ = "compliance_document_links"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -456,7 +440,6 @@ class ComplianceDocumentLink(Base):
 
 
 class ComplianceChecklistItem(Base):
-    """Individual checklist items for compliance requirements."""
     __tablename__ = "compliance_checklist_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -507,7 +490,6 @@ class ComplianceChecklistItem(Base):
 # ============================================================================
 
 class DocumentAuditLog(Base):
-    """Audit trail for all document changes."""
     __tablename__ = "document_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -559,7 +541,6 @@ class DocumentAuditLog(Base):
 
 
 class DocumentReviewCycle(Base):
-    """Scheduled review cycles for documents."""
     __tablename__ = "document_review_cycles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -631,7 +612,6 @@ class DocumentReviewCycle(Base):
 
 
 class DocumentReview(Base):
-    """Individual reviews within a review cycle."""
     __tablename__ = "document_reviews"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -694,7 +674,6 @@ class DocumentReview(Base):
 # ============================================================================
 
 class ComplianceDashboardMetric(Base):
-    """Aggregated metrics for compliance dashboard."""
     __tablename__ = "compliance_dashboard_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -740,7 +719,6 @@ class ComplianceDashboardMetric(Base):
 
 
 class ComplianceAlert(Base):
-    """Compliance alerts and notifications."""
     __tablename__ = "compliance_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -830,7 +808,6 @@ class ComplianceAlert(Base):
 
 
 class RegulatoryChange(Base):
-    """Tracking of regulatory and legal changes."""
     __tablename__ = "regulatory_changes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -899,7 +876,6 @@ class RegulatoryChange(Base):
 
 
 class PolicyEnforcementTracking(Base):
-    """Tracking of policy violations and enforcement actions."""
     __tablename__ = "policy_enforcement_tracking"
 
     id = Column(Integer, primary_key=True, index=True)

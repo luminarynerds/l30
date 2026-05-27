@@ -9,7 +9,6 @@ from ..core.database import Base
 
 
 class OfflineSyncSession(Base):
-    """Tracks a bookmobile departure/return cycle or emergency offline session."""
 
     __tablename__ = "offline_sync_sessions"
     __table_args__ = (
@@ -33,7 +32,6 @@ class OfflineSyncSession(Base):
 
 
 class ProcessedOfflineOp(Base):
-    """Idempotency tracking for offline sync operations. TTL: 48 hours."""
 
     __tablename__ = "processed_offline_ops"
 

@@ -26,7 +26,6 @@ from app.core.database import Base
 
 
 class FoundItemStatus(str, enum.Enum):
-    """Status of a found item record."""
     LOGGED = "logged"  # Staff logged the found item
     WAITING_CLAIM = "waiting_claim"  # Waiting for patron to claim
     CLAIMED = "claimed"  # Patron has claimed the item
@@ -37,7 +36,6 @@ class FoundItemStatus(str, enum.Enum):
 
 
 class MatchConfidenceLevel(str, enum.Enum):
-    """Confidence level for auto-match between found and lost items."""
     LOW = "low"  # 25-50% match score
     MEDIUM = "medium"  # 50-75% match score
     HIGH = "high"  # 75-90% match score
@@ -45,7 +43,6 @@ class MatchConfidenceLevel(str, enum.Enum):
 
 
 class ClaimVerificationStatus(str, enum.Enum):
-    """Status of claim verification process."""
     PENDING = "pending"  # Claim filed, waiting for verification
     UNDER_REVIEW = "under_review"  # Staff reviewing the claim
     APPROVED = "approved"  # Claim approved, item returned
@@ -54,7 +51,6 @@ class ClaimVerificationStatus(str, enum.Enum):
 
 
 class DisposalMethod(str, enum.Enum):
-    """How a found item was disposed after retention period."""
     DONATED_TO_CHARITY = "donated_to_charity"
     DONATED_TO_SCHOOL = "donated_to_school"
     DONATED_TO_COMMUNITY = "donated_to_community"
@@ -64,12 +60,6 @@ class DisposalMethod(str, enum.Enum):
 
 
 class FoundItem(Base):
-    """
-    Record of an item found by library staff.
-
-    Tracks the complete lifecycle of a found item from initial logging through
-    claiming, verification, and final disposition (return, donation, or disposal).
-    """
     __tablename__ = "found_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -147,11 +137,6 @@ class FoundItem(Base):
 
 
 class FoundItemPhoto(Base):
-    """
-    Photos associated with a found item.
-
-    Allows multiple photos per item for better identification and documentation.
-    """
     __tablename__ = "found_item_photos"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -187,11 +172,6 @@ class FoundItemPhoto(Base):
 
 
 class FoundItemStorageLocation(Base):
-    """
-    Physical storage location for found items.
-
-    Tracks where found items are stored, with support for secure storage areas.
-    """
     __tablename__ = "found_item_storage_locations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -227,12 +207,6 @@ class FoundItemStorageLocation(Base):
 
 
 class FoundItemMatch(Base):
-    """
-    Auto-matched pairing between a found item and a lost item report.
-
-    Tracks potential and confirmed matches between found items and patron
-    lost item reports, with match confidence scoring.
-    """
     __tablename__ = "found_item_matches"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -290,12 +264,6 @@ class FoundItemMatch(Base):
 
 
 class FoundItemClaimVerification(Base):
-    """
-    Claim verification process for a found item.
-
-    Tracks the complete verification process when a patron claims a found item,
-    including identity verification and item confirmation.
-    """
     __tablename__ = "found_item_claim_verifications"
 
     id = Column(Integer, primary_key=True, index=True)

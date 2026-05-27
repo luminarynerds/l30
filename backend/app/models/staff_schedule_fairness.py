@@ -32,7 +32,6 @@ from app.core.database import Base
 # =============================================================================
 
 class FairnessShiftType(str, enum.Enum):
-    """Type of shift"""
     OPENING = "opening"          # Early shift, opens branch
     CLOSING = "closing"          # Late shift, closes branch
     MIDDAY = "midday"            # Middle shift, 10am-3pm typically
@@ -42,7 +41,6 @@ class FairnessShiftType(str, enum.Enum):
 
 
 class ShiftStatus(str, enum.Enum):
-    """Status of a shift assignment"""
     UNSCHEDULED = "unscheduled"
     ASSIGNED = "assigned"
     CONFIRMED = "confirmed"
@@ -52,14 +50,12 @@ class ShiftStatus(str, enum.Enum):
 
 
 class PreferenceType(str, enum.Enum):
-    """Type of shift preference"""
     PREFERRED = "preferred"      # Staff wants this
     ACCEPTABLE = "acceptable"    # Staff can do this
     UNAVAILABLE = "unavailable"  # Staff cannot work
 
 
 class FairnessPolicyType(str, enum.Enum):
-    """Type of fairness policy rule"""
     WEEKEND_ROTATION = "weekend_rotation"
     HOLIDAY_ROTATION = "holiday_rotation"
     SHIFT_DISTRIBUTION = "shift_distribution"
@@ -72,7 +68,6 @@ class FairnessPolicyType(str, enum.Enum):
 
 
 class ViolationType(str, enum.Enum):
-    """Type of constraint violation"""
     HARD_VIOLATION = "hard_violation"    # Must not occur
     SOFT_VIOLATION = "soft_violation"    # Undesirable, minimize
     WARNING = "warning"                  # Informational alert
@@ -83,11 +78,6 @@ class ViolationType(str, enum.Enum):
 # =============================================================================
 
 class StaffShift(Base):
-    """
-    A shift assignment for a staff member at a specific branch.
-
-    Tracks all shift assignments, their status, and hours worked.
-    """
     __tablename__ = "staff_shifts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -132,11 +122,6 @@ class StaffShift(Base):
 
 
 class ShiftPreference(Base):
-    """
-    Staff member's preferences for shifts, days, and hours.
-
-    Records what times, shift types, and days staff prefer or are unavailable.
-    """
     __tablename__ = "shift_preferences"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -170,11 +155,6 @@ class ShiftPreference(Base):
 
 
 class FairnessPolicy(Base):
-    """
-    Fairness policy rules for a branch or system-wide.
-
-    Defines the rules and constraints for fair schedule distribution.
-    """
     __tablename__ = "fairness_policies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -210,11 +190,6 @@ class FairnessPolicy(Base):
 
 
 class PolicyException(Base):
-    """
-    Exceptions or overrides to fairness policy rules.
-
-    Allows documented exceptions when business needs require temporary violations.
-    """
     __tablename__ = "policy_exceptions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -258,11 +233,6 @@ class PolicyException(Base):
 
 
 class ShiftConstraintViolation(Base):
-    """
-    Tracks violations of fairness constraints in schedules.
-
-    Logs what constraint violations exist, where, when, and for whom.
-    """
     __tablename__ = "shift_constraint_violations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -303,11 +273,6 @@ class ShiftConstraintViolation(Base):
 
 
 class ScheduleBalanceMetrics(Base):
-    """
-    Metrics tracking schedule balance and fairness for each staff member.
-
-    Periodically updated snapshot of each staff member's schedule equity.
-    """
     __tablename__ = "schedule_balance_metrics"
 
     id = Column(Integer, primary_key=True, index=True)

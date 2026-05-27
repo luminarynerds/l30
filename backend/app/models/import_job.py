@@ -22,7 +22,6 @@ from app.models.mixins import TimestampMixin
 
 
 class ImportJobType(str, enum.Enum):
-    """Types of data that can be bulk imported."""
     PATRONS = "patrons"
     CATALOG_ITEMS = "catalog_items"
     HOLDINGS = "holdings"
@@ -33,7 +32,6 @@ class ImportJobType(str, enum.Enum):
 
 
 class ImportJobStatus(str, enum.Enum):
-    """Pipeline status for an import job."""
     PENDING = "pending"
     VALIDATING = "validating"
     VALIDATED = "validated"
@@ -46,7 +44,6 @@ class ImportJobStatus(str, enum.Enum):
 
 
 class ImportFileFormat(str, enum.Enum):
-    """Supported import file formats."""
     CSV = "csv"
     MARC21 = "marc21"
     MARCXML = "marcxml"
@@ -54,14 +51,12 @@ class ImportFileFormat(str, enum.Enum):
 
 
 class DuplicateAction(str, enum.Enum):
-    """How to handle duplicate records during import."""
     SKIP = "skip"
     MERGE = "merge"
     CREATE_NEW = "create_new"
 
 
 class ImportJob(Base, TimestampMixin):
-    """Tracks a bulk import job through the pipeline stages."""
 
     __tablename__ = "import_jobs"
 
@@ -157,7 +152,6 @@ class ImportJob(Base, TimestampMixin):
 
 
 class ImportRecordStatus(str, enum.Enum):
-    """Status of an individual imported record."""
     PENDING = "pending"
     VALID = "valid"
     WARNING = "warning"
@@ -170,7 +164,6 @@ class ImportRecordStatus(str, enum.Enum):
 
 
 class ImportRecord(Base, TimestampMixin):
-    """Tracks individual record within an import job for rollback support."""
 
     __tablename__ = "import_records"
 

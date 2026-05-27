@@ -10,7 +10,6 @@ from .mixins import TimestampMixin
 
 
 class CommunityResourceLink(Base, TimestampMixin):
-    """A community resource link that can appear on multiple public pages."""
 
     __tablename__ = "community_resource_links"
 

@@ -11,7 +11,6 @@ from .mixins import TimestampMixin
 
 
 class ReadingProgress(Base, TimestampMixin):
-    """A single progress log entry for a user's reading of a catalog item."""
 
     __tablename__ = "reading_progress"
 

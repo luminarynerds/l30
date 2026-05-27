@@ -12,14 +12,6 @@ from ..core.database import Base
 
 
 class AITool(Base, TimestampMixin):
-    """
-    AI Tool Configuration - stores personality and settings for each AI assistant.
-
-    Examples:
-    - Ernie (library cat chatbot)
-    - Reader's Advisory (book recommendations)
-    - Writing Assistant (help with essays, letters)
-    """
 
     __tablename__ = "ai_tools"
 

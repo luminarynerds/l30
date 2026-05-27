@@ -40,7 +40,6 @@ from ..core.database import Base
 
 
 class SignageDisplayType(str, Enum):
-    """Types of signage displays."""
 
     wall_mounted = "wall_mounted"
     kiosk = "kiosk"
@@ -52,7 +51,6 @@ class SignageDisplayType(str, Enum):
 
 
 class SignageDisplayStatus(str, Enum):
-    """Status of a signage display."""
 
     active = "active"
     inactive = "inactive"
@@ -61,7 +59,6 @@ class SignageDisplayStatus(str, Enum):
 
 
 class SignageContentType(str, Enum):
-    """Types of content that can be displayed."""
 
     announcement = "announcement"
     promotion = "promotion"
@@ -76,7 +73,6 @@ class SignageContentType(str, Enum):
 
 
 class SignageApprovalStatus(str, Enum):
-    """Status of content approval."""
 
     draft = "draft"
     pending_review = "pending_review"
@@ -88,7 +84,6 @@ class SignageApprovalStatus(str, Enum):
 
 
 class SignageScheduleType(str, Enum):
-    """Type of scheduling."""
 
     one_time = "one_time"
     recurring_daily = "recurring_daily"
@@ -118,12 +113,6 @@ signage_display_branch = Table(
 
 
 class SignageDisplay(Base, TimestampMixin):
-    """
-    Represents a physical digital signage display.
-
-    Each display can show multiple content items scheduled at different times.
-    Displays can be assigned to specific branches or be system-wide.
-    """
 
     __tablename__ = "signage_display"
 
@@ -179,12 +168,6 @@ class SignageDisplay(Base, TimestampMixin):
 
 
 class SignageTemplate(Base, TimestampMixin):
-    """
-    Reusable templates for common signage content.
-
-    Templates can be customized with variables and data sources
-    to create multiple content items quickly.
-    """
 
     __tablename__ = "signage_template"
 
@@ -215,12 +198,6 @@ class SignageTemplate(Base, TimestampMixin):
 
 
 class SignageContent(Base, TimestampMixin):
-    """
-    Content that can be displayed on signage displays.
-
-    Content can be created from templates or as standalone items.
-    All content goes through an approval workflow before being scheduled.
-    """
 
     __tablename__ = "signage_content"
 
@@ -279,11 +256,6 @@ class SignageContent(Base, TimestampMixin):
 
 
 class SignageSchedule(Base):
-    """
-    Scheduling rules for when content should be displayed on specific displays.
-
-    Supports one-time, recurring, and event-based scheduling.
-    """
 
     __tablename__ = "signage_schedule"
 
@@ -327,12 +299,6 @@ class SignageSchedule(Base):
 
 
 class SignageEmergencyMessage(Base):
-    """
-    Emergency messages that override all normal content.
-
-    Provides the ability to display critical system messages
-    on all or specific displays immediately.
-    """
 
     __tablename__ = "signage_emergency_message"
 
@@ -367,11 +333,6 @@ class SignageEmergencyMessage(Base):
 
 
 class SignageAnalytics(Base):
-    """
-    Tracks usage and performance metrics for signage content.
-
-    Provides insights into content effectiveness and display usage patterns.
-    """
 
     __tablename__ = "signage_analytics"
 
@@ -398,12 +359,6 @@ class SignageAnalytics(Base):
 
 
 class SignageEventPromotion(Base):
-    """
-    Automatically display event information on signage.
-
-    Events can be configured to automatically create and display
-    promotional content on relevant displays.
-    """
 
     __tablename__ = "signage_event_promotion"
 
@@ -435,12 +390,6 @@ class SignageEventPromotion(Base):
 
 
 class SignageBranchContent(Base):
-    """
-    Branch-specific content configuration for signage displays.
-
-    Allows different branches to display branch-specific information
-    on their displays while maintaining central management.
-    """
 
     __tablename__ = "signage_branch_content"
 
@@ -467,12 +416,6 @@ class SignageBranchContent(Base):
 
 
 class SignageWayfinderNode(Base):
-    """
-    Nodes in the wayfinding system for directory and navigation displays.
-
-    Enables dynamic wayfinding content that helps patrons navigate
-    the building and find services.
-    """
 
     __tablename__ = "signage_wayfinder_node"
 

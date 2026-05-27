@@ -22,7 +22,6 @@ from app.models.weeding import WeedingCandidate  # noqa: F401 — needed for ORM
 
 
 class LifecycleEventType(str, enum.Enum):
-    """Types of lifecycle events for items"""
 
     # Acquisition events
     ORDERED = "ordered"
@@ -70,7 +69,6 @@ class LifecycleEventType(str, enum.Enum):
 
 
 class ItemLifecycleEvent(Base):
-    """Complete audit trail of all events in an item copy's lifecycle"""
 
     __tablename__ = "item_lifecycle_events"
     __table_args__ = (

@@ -9,7 +9,6 @@ from ...core.database import Base
 
 
 class BoardRecordRetentionSchedule(Base, TimestampMixin):
-    """Configurable retention schedule per board record type."""
     __tablename__ = "board_record_retention_schedules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -26,7 +25,6 @@ class BoardRecordRetentionSchedule(Base, TimestampMixin):
 
 
 class BoardLegalHold(Base, TimestampMixin):
-    """Legal hold that suspends disposition of board records."""
     __tablename__ = "board_legal_holds"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -51,7 +49,6 @@ class BoardLegalHold(Base, TimestampMixin):
 
 
 class BoardRecordDisposition(Base, TimestampMixin):
-    """Record of what was disposed, when, and why."""
     __tablename__ = "board_record_dispositions"
 
     id = Column(Integer, primary_key=True, index=True)

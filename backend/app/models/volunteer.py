@@ -35,7 +35,6 @@ from ..core.database import Base
 # ============================================================================
 
 class VolunteerApplicationStatus(str, Enum):
-    """Status of volunteer application."""
     draft = "draft"
     submitted = "submitted"
     under_review = "under_review"
@@ -45,7 +44,6 @@ class VolunteerApplicationStatus(str, Enum):
 
 
 class VolunteerRoleCategory(str, Enum):
-    """Categories of volunteer roles."""
     delivery = "delivery"
     programming = "programming"
     tech_support = "tech_support"
@@ -60,7 +58,6 @@ class VolunteerRoleCategory(str, Enum):
 
 
 class VolunteerStatus(str, Enum):
-    """Current status of a volunteer."""
     pending_background = "pending_background"
     pending_training = "pending_training"
     active = "active"
@@ -72,7 +69,6 @@ class VolunteerStatus(str, Enum):
 
 
 class BackgroundCheckStatus(str, Enum):
-    """Status of background check."""
     not_started = "not_started"
     in_progress = "in_progress"
     clear = "clear"
@@ -82,7 +78,6 @@ class BackgroundCheckStatus(str, Enum):
 
 
 class TrainingStatus(str, Enum):
-    """Status of training completion."""
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
@@ -91,7 +86,6 @@ class TrainingStatus(str, Enum):
 
 
 class AvailabilityType(str, Enum):
-    """Type of availability preference."""
     specific_days = "specific_days"
     flexible = "flexible"
     weekend_only = "weekend_only"
@@ -100,7 +94,6 @@ class AvailabilityType(str, Enum):
 
 
 class ShiftSignupStatus(str, Enum):
-    """Status of shift signup."""
     confirmed = "confirmed"
     pending = "pending"
     cancelled = "cancelled"
@@ -109,7 +102,6 @@ class ShiftSignupStatus(str, Enum):
 
 
 class HourLogStatus(str, Enum):
-    """Status of hour log."""
     pending = "pending"
     submitted = "submitted"
     verified = "verified"
@@ -117,7 +109,6 @@ class HourLogStatus(str, Enum):
 
 
 class MilestoneType(str, Enum):
-    """Types of volunteer milestones."""
     hours_25 = "hours_25"
     hours_50 = "hours_50"
     hours_100 = "hours_100"
@@ -131,7 +122,6 @@ class MilestoneType(str, Enum):
 
 
 class VolunteerCommunicationType(str, Enum):
-    """Type of communication to volunteer."""
     email = "email"
     sms = "sms"
     phone = "phone"
@@ -140,7 +130,6 @@ class VolunteerCommunicationType(str, Enum):
 
 
 class AppreciationType(str, Enum):
-    """Type of appreciation/recognition."""
     thank_you_email = "thank_you_email"
     certificate = "certificate"
     badge = "badge"
@@ -155,7 +144,6 @@ class AppreciationType(str, Enum):
 # ============================================================================
 
 class Volunteer(Base):
-    """Main volunteer profile."""
     __tablename__ = "volunteers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -220,7 +208,6 @@ class Volunteer(Base):
 # ============================================================================
 
 class VolunteerApplication(Base):
-    """Volunteer application submitted by potential volunteers."""
     __tablename__ = "volunteer_applications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -281,7 +268,6 @@ class VolunteerApplication(Base):
 
 
 class VolunteerReference(Base):
-    """Reference provided by volunteer applicant."""
     __tablename__ = "volunteer_references"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -310,7 +296,6 @@ class VolunteerReference(Base):
 # ============================================================================
 
 class BackgroundCheck(Base):
-    """Background check record for volunteer."""
     __tablename__ = "background_checks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -365,7 +350,6 @@ class BackgroundCheck(Base):
 # ============================================================================
 
 class TrainingType(Base):
-    """Types of training available to volunteers."""
     __tablename__ = "training_types"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -380,7 +364,6 @@ class TrainingType(Base):
 
 
 class TrainingRecord(Base):
-    """Training completion record for volunteer."""
     __tablename__ = "training_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -435,7 +418,6 @@ class TrainingRecord(Base):
 # ============================================================================
 
 class AvailabilityPreference(Base):
-    """Volunteer availability preferences."""
     __tablename__ = "availability_preferences"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -479,7 +461,6 @@ class AvailabilityPreference(Base):
 # ============================================================================
 
 class VolunteerShift(Base):
-    """Available volunteer shift/opportunity."""
     __tablename__ = "volunteer_shifts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -532,7 +513,6 @@ class VolunteerShift(Base):
 
 
 class ShiftSignup(Base):
-    """Volunteer signup for a shift."""
     __tablename__ = "shift_signups"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -583,7 +563,6 @@ class ShiftSignup(Base):
 # ============================================================================
 
 class VolunteerSkill(Base):
-    """Skills that a volunteer possesses."""
     __tablename__ = "volunteer_skills"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -607,7 +586,6 @@ class VolunteerSkill(Base):
 
 
 class SkillOpportunity(Base):
-    """Opportunity that requires specific skills."""
     __tablename__ = "skill_opportunities"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -635,7 +613,6 @@ class SkillOpportunity(Base):
 
 
 class SkillMatch(Base):
-    """Match between volunteer skills and opportunity requirements."""
     __tablename__ = "skill_matches"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -671,7 +648,6 @@ class SkillMatch(Base):
 # ============================================================================
 
 class GeneralVolunteerHourLog(Base):
-    """Volunteer hour logging for general volunteer program."""
     __tablename__ = "general_volunteer_hour_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -725,7 +701,6 @@ class GeneralVolunteerHourLog(Base):
 # ============================================================================
 
 class VolunteerMilestone(Base):
-    """Milestone achievement for volunteer (e.g., 100 hours!)."""
     __tablename__ = "volunteer_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -759,7 +734,6 @@ class VolunteerMilestone(Base):
 
 
 class RecognitionAward(Base):
-    """Special recognition/award given to volunteer."""
     __tablename__ = "recognition_awards"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -796,7 +770,6 @@ class RecognitionAward(Base):
 # ============================================================================
 
 class VolunteerCommunication(Base):
-    """Communication sent to/from volunteer."""
     __tablename__ = "volunteer_communications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -843,7 +816,6 @@ class VolunteerCommunication(Base):
 # ============================================================================
 
 class ReferenceLetter(Base):
-    """Reference letter generated for volunteer."""
     __tablename__ = "reference_letters"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -898,7 +870,6 @@ class ReferenceLetter(Base):
 # ============================================================================
 
 class AppreciationRecord(Base):
-    """Track appreciation and recognition given to volunteers."""
     __tablename__ = "appreciation_records"
 
     id = Column(Integer, primary_key=True, index=True)

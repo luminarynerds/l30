@@ -19,7 +19,6 @@ from app.core.database import Base
 
 
 class WeedingStatus(str, enum.Enum):
-    """Status of items in the weeding workflow"""
 
     CANDIDATE = "candidate"
     UNDER_REVIEW = "under_review"
@@ -29,7 +28,6 @@ class WeedingStatus(str, enum.Enum):
 
 
 class WeedingReason(str, enum.Enum):
-    """Reasons for weeding an item"""
 
     LOW_CIRCULATION = "low_circulation"
     POOR_CONDITION = "poor_condition"
@@ -45,7 +43,6 @@ class WeedingReason(str, enum.Enum):
 
 
 class DisposalMethod(str, enum.Enum):
-    """Methods for disposing of weeded items"""
 
     DISCARD = "discard"
     DONATION = "donation"
@@ -56,7 +53,6 @@ class DisposalMethod(str, enum.Enum):
 
 
 class CREWCategory(str, enum.Enum):
-    """CREW method subject categories with recommended age thresholds"""
 
     GENERAL_WORKS = "000"         # 10 years
     PHILOSOPHY = "100"            # 10 years
@@ -76,7 +72,6 @@ class CREWCategory(str, enum.Enum):
 
 
 class DispositionRecommendation(str, enum.Enum):
-    """System recommendation for how to dispose of weeded items"""
 
     DONATE_GOOD_CONDITION = "donate_good_condition"
     RECYCLE_POOR_CONDITION = "recycle_poor_condition"
@@ -86,7 +81,6 @@ class DispositionRecommendation(str, enum.Enum):
 
 
 class WeedingCandidate(Base):
-    """Items marked for potential weeding with full workflow tracking"""
 
     __tablename__ = "weeding_candidates"
     __table_args__ = (
@@ -193,7 +187,6 @@ class WeedingCandidate(Base):
 
 
 class WeedingRule(Base):
-    """Configurable CREW-based rules for automatic weeding recommendations"""
 
     __tablename__ = "weeding_rules"
 

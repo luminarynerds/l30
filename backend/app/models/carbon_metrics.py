@@ -9,7 +9,6 @@ from app.core.database import Base
 
 
 class CarbonMetric(Base):
-    """Aggregated carbon metrics per time period and site section."""
 
     __tablename__ = "carbon_metrics"
 

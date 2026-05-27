@@ -16,7 +16,6 @@ from ..core.database import Base
 
 
 class ChallengeStatus(str, Enum):
-    """Status of a book challenge."""
     RECEIVED = "received"
     UNDER_REVIEW = "under_review"
     COMMITTEE_REVIEW = "committee_review"
@@ -28,7 +27,6 @@ class ChallengeStatus(str, Enum):
 
 
 class ChallengeOutcome(str, Enum):
-    """Final outcome of a resolved book challenge."""
     RETAINED = "retained"  # Book stays in collection unchanged
     RETAINED_WITH_CHANGES = "retained_with_changes"  # Kept but moved/relabeled
     RESTRICTED = "restricted"  # Limited access (e.g., parent permission required)
@@ -38,7 +36,6 @@ class ChallengeOutcome(str, Enum):
 
 
 class ChallengeReason(str, Enum):
-    """Common reasons books are challenged."""
     SEXUAL_CONTENT = "sexual_content"
     LGBTQ_CONTENT = "lgbtq_content"
     VIOLENCE = "violence"
@@ -54,13 +51,6 @@ class ChallengeReason(str, Enum):
 
 
 class BookChallenge(TimestampMixin, Base):
-    """
-    Track formal challenges to library materials.
-
-    This model documents when patrons formally request that materials
-    be restricted or removed from the library collection, following
-    the library's reconsideration policy.
-    """
     __tablename__ = "book_challenges"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -135,7 +125,6 @@ class BookChallenge(TimestampMixin, Base):
 
 
 class BookChallengeNote(TimestampMixin, Base):
-    """Internal notes and timeline entries for a book challenge."""
     __tablename__ = "book_challenge_notes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -161,11 +150,6 @@ class BookChallengeNote(TimestampMixin, Base):
 
 
 class IntellectualFreedomResource(TimestampMixin, Base):
-    """
-    Educational resources about intellectual freedom and banned books.
-
-    Used for the public-facing banned books information page.
-    """
     __tablename__ = "intellectual_freedom_resources"
 
     id = Column(Integer, primary_key=True, index=True)

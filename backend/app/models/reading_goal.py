@@ -11,7 +11,6 @@ from .mixins import TimestampMixin
 
 
 class ReadingGoal(Base, TimestampMixin):
-    """Tracks a patron's yearly reading goal (e.g. read 24 books in 2026)."""
 
     __tablename__ = "reading_goals"
 

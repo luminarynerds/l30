@@ -9,7 +9,6 @@ from app.core.database import Base
 
 
 class IndieReadingProgress(Base):
-    """Tracks reading position for a user in an indie ebook."""
     __tablename__ = "indie_reading_progress"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -25,7 +25,6 @@ class ReadingLogStatus(str, Enum):
 
 
 class ReadingLog(Base, TimestampMixin):
-    """Track reading minutes logged by patrons for the Read to Reduce program."""
 
     __tablename__ = "reading_logs"
 
@@ -70,7 +69,6 @@ class ReadingLog(Base, TimestampMixin):
 
 
 class ReadingStats(Base):
-    """Track reading gamification stats per user."""
 
     __tablename__ = "reading_stats"
 
@@ -101,17 +99,14 @@ class ReadingStats(Base):
 
     @property
     def level(self) -> int:
-        """Calculate level from XP. Every 100 XP = 1 level."""
         return (self.xp // 100) + 1
 
     @property
     def xp_to_next_level(self) -> int:
-        """XP needed for next level."""
         return 100 - (self.xp % 100)
 
 
 class ReadingExport(Base):
-    """Track reading report exports for verification."""
 
     __tablename__ = "reading_exports"
 
@@ -145,7 +140,6 @@ class ReadingExport(Base):
 
 
 class ReadingProgramType(str, Enum):
-    """Types of reading programs."""
 
     summer = "summer"  # Summer reading challenge
     winter = "winter"  # Winter reading challenge
@@ -154,7 +148,6 @@ class ReadingProgramType(str, Enum):
 
 
 class ReadingProgram(Base, TimestampMixin):
-    """Reading programs and challenges (summer reading, etc)."""
 
     __tablename__ = "reading_programs"
 
@@ -206,7 +199,6 @@ class ReadingProgram(Base, TimestampMixin):
 
 
 class ReadingRegistration(Base):
-    """Patron registration in a reading program."""
 
     __tablename__ = "reading_registrations"
 
@@ -243,11 +235,6 @@ class ReadingRegistration(Base):
 
 
 class ReadingLogFormat(str, Enum):
-    """Reading format for a single log entry.
-
-    Stored as plain VARCHAR; validation happens at the schema layer so a
-    new value can be added without an ALTER TYPE migration.
-    """
 
     print = "print"
     large_print = "large_print"
@@ -257,7 +244,6 @@ class ReadingLogFormat(str, Enum):
 
 
 class ReadingLogEntry(Base):
-    """Individual reading log entry for a program registration."""
 
     __tablename__ = "reading_log_entries"
 
@@ -315,14 +301,6 @@ class ReadingLogEntry(Base):
 
 
 class EventReadingProgramCredit(Base, TimestampMixin):
-    """Maps an event to one or more reading programs that grant credit for it.
-
-    Library staff designate which events grant reading-program credit and how
-    much. On AttendanceCheckIn, the attendance service grants the configured
-    credit to the patron's active registration in each linked program.
-
-    Example: ``Storytime #42`` grants 30 minutes toward ``Summer Reading 2026``.
-    """
 
     __tablename__ = "event_reading_program_credits"
 
@@ -355,7 +333,6 @@ class EventReadingProgramCredit(Base, TimestampMixin):
 
 
 class ReadingAchievement(Base):
-    """Unlocked achievements/badges for reading programs."""
 
     __tablename__ = "reading_achievements"
 
@@ -386,7 +363,6 @@ class ReadingAchievement(Base):
 
 
 class SharedReadingList(Base):
-    """Shared reading lists curated between librarians and teachers."""
 
     __tablename__ = "shared_reading_lists"
 
@@ -430,7 +406,6 @@ class SharedReadingList(Base):
 
 
 class SharedReadingListItem(Base):
-    """Individual book/item in a shared reading list."""
 
     __tablename__ = "shared_reading_list_items"
 
@@ -464,10 +439,6 @@ class SharedReadingListItem(Base):
 
 
 class ReadingListRequest(Base):
-    """A teacher-initiated request for copies of a SharedReadingList for their classroom.
-
-    Single table - status discriminates pending/approved/fulfilled/rejected/cancelled.
-    """
 
     __tablename__ = "reading_list_requests"
 
@@ -510,7 +481,6 @@ class ReadingListRequest(Base):
 
 
 class SchoolBadge(Base):
-    """School-specific badges/achievements for reading programs."""
 
     __tablename__ = "school_badges"
 
@@ -542,7 +512,6 @@ class SchoolBadge(Base):
 
 
 class SchoolBadgeEarned(Base):
-    """Tracks when a student earns a school-specific badge."""
 
     __tablename__ = "school_badges_earned"
 
@@ -568,7 +537,6 @@ class SchoolBadgeEarned(Base):
 
 
 class FamilyReadingChallenge(Base):
-    """Family-focused reading challenges for parent-child engagement."""
 
     __tablename__ = "family_reading_challenges"
 
@@ -608,7 +576,6 @@ class FamilyReadingChallenge(Base):
 
 
 class FamilyChallengeRegistration(Base):
-    """Family unit registration in a family reading challenge."""
 
     __tablename__ = "family_challenge_registrations"
 
@@ -649,7 +616,6 @@ class FamilyChallengeRegistration(Base):
 
 
 class TakeHomeReadingBundle(Base):
-    """Curated take-home reading bundles for family engagement."""
 
     __tablename__ = "take_home_reading_bundles"
 
@@ -687,7 +653,6 @@ class TakeHomeReadingBundle(Base):
 
 
 class BundleDistribution(Base):
-    """Track take-home bundle distribution to families."""
 
     __tablename__ = "bundle_distributions"
 
@@ -719,7 +684,6 @@ class BundleDistribution(Base):
 
 
 class TeacherTrainingModule(Base):
-    """Professional development training modules for teachers."""
 
     __tablename__ = "teacher_training_modules"
 
@@ -752,7 +716,6 @@ class TeacherTrainingModule(Base):
 
 
 class TrainingCompletion(Base):
-    """Tracks teacher completion of professional development modules."""
 
     __tablename__ = "training_completions"
 
@@ -779,10 +742,6 @@ class TrainingCompletion(Base):
 
 
 class LibraryVisitRequest(Base):
-    """A teacher-initiated request for a library visit, plus the scheduled visit once approved.
-
-    Single table - status discriminates pending/scheduled/rejected/cancelled.
-    """
 
     __tablename__ = "library_visit_requests"
 
@@ -818,7 +777,6 @@ class LibraryVisitRequest(Base):
 
 
 class ReadingAmbassadorCertification(Base):
-    """Certification for teacher reading ambassadors."""
 
     __tablename__ = "reading_ambassador_certifications"
 
@@ -856,7 +814,6 @@ class ReadingAmbassadorCertification(Base):
 
 
 class LibrarianConsultationSlot(Base):
-    """Scheduling for librarian-teacher consultations."""
 
     __tablename__ = "librarian_consultation_slots"
 
@@ -899,7 +856,6 @@ class LibrarianConsultationSlot(Base):
 
 
 class ConsultationAttendee(Base):
-    """Track attendees for librarian consultations."""
 
     __tablename__ = "consultation_attendees"
 
@@ -927,7 +883,6 @@ class ConsultationAttendee(Base):
 # Prize/Reward System Models
 
 class PrizeType(str, Enum):
-    """Types of prizes available"""
     PHYSICAL = "physical"      # Books, bookmarks, etc
     DIGITAL = "digital"        # eBook, audiobook credits
     EXPERIENCE = "experience"  # Library event, author visit
@@ -936,11 +891,6 @@ class PrizeType(str, Enum):
 
 
 class ReadingPrize(Base, TimestampMixin):
-    """
-    Prizes/rewards available for reading program completion or milestones.
-
-    Tracks prize definitions, availability, and eligibility criteria.
-    """
     __tablename__ = "reading_prizes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1002,14 +952,12 @@ class ReadingPrize(Base, TimestampMixin):
 
     @property
     def remaining_quantity(self) -> int:
-        """Calculate remaining prizes available."""
         if self.quantity_available is None:
             return float('inf')
         return max(0, self.quantity_available - self.quantity_redeemed)
 
     @property
     def is_available_now(self) -> bool:
-        """Check if prize is currently available."""
         today = date.today()
         return (self.is_active and
                 self.remaining_quantity > 0 and
@@ -1017,7 +965,6 @@ class ReadingPrize(Base, TimestampMixin):
 
 
 class RedemptionStatus(str, Enum):
-    """Status of a prize redemption"""
     PENDING = "pending"       # Claimed but not yet delivered
     APPROVED = "approved"     # Verified and approved
     DELIVERED = "delivered"   # Prize distributed
@@ -1026,11 +973,6 @@ class RedemptionStatus(str, Enum):
 
 
 class PrizeRedemption(Base, TimestampMixin):
-    """
-    Track prize redemptions by users participating in reading programs.
-
-    Manages the complete lifecycle: claim -> verify -> approve -> deliver
-    """
     __tablename__ = "prize_redemptions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1114,11 +1056,6 @@ class PrizeRedemption(Base, TimestampMixin):
 
 
 class CertificateTemplate(Base, TimestampMixin):
-    """
-    Template for generating reading program completion certificates.
-
-    Supports customizable designs per program or organization-wide defaults.
-    """
     __tablename__ = "certificate_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1174,11 +1111,6 @@ class CertificateTemplate(Base, TimestampMixin):
 
 
 class CompletionCertificate(Base, TimestampMixin):
-    """
-    Issued completion certificates for reading program participants.
-
-    Tracks when certificates are generated, issued, and verified.
-    """
     __tablename__ = "completion_certificates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1259,7 +1191,6 @@ class CompletionCertificate(Base, TimestampMixin):
 
 
 class LeaderboardType(str, Enum):
-    """Types of leaderboards"""
     PROGRAM = "program"        # Specific reading program
     REGIONAL = "regional"      # By region/branch
     AGE_GROUP = "age_group"    # By age group
@@ -1268,7 +1199,6 @@ class LeaderboardType(str, Enum):
 
 
 class LeaderboardPeriod(str, Enum):
-    """Leaderboard competition periods"""
     WEEKLY = "weekly"
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
@@ -1277,11 +1207,6 @@ class LeaderboardPeriod(str, Enum):
 
 
 class Leaderboard(Base, TimestampMixin):
-    """
-    Leaderboard configuration for reading programs and competition tracking.
-
-    Supports multiple leaderboard types and scoring periods.
-    """
     __tablename__ = "leaderboards"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1364,11 +1289,6 @@ class Leaderboard(Base, TimestampMixin):
 
 
 class LeaderboardEntry(Base):
-    """
-    Individual leaderboard ranking entry.
-
-    Snapshot of user rank and score for a specific leaderboard and period.
-    """
     __tablename__ = "leaderboard_entries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1424,11 +1344,6 @@ class LeaderboardEntry(Base):
 
 
 class LeaderboardHistory(Base):
-    """
-    Historical snapshots of leaderboard entries for trend analysis.
-
-    Useful for tracking how rankings changed over time.
-    """
     __tablename__ = "leaderboard_history"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1469,7 +1384,6 @@ class LeaderboardHistory(Base):
 
 
 class ProgramBooklistItem(Base):
-    """A curated catalog item attached to a reading program."""
 
     __tablename__ = "program_booklist"
 

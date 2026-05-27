@@ -25,7 +25,6 @@ class EvidenceStatus(str, enum.Enum):
 
 
 class AuthorIdentityEvidence(Base):
-    """A piece of identity evidence submitted by an author."""
     __tablename__ = "author_identity_evidence"
 
     id = Column(Integer, primary_key=True, index=True)

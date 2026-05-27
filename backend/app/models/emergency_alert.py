@@ -20,7 +20,6 @@ from ..core.database import Base
 
 
 class EmergencyAlertType(str, Enum):
-    """Types of medical emergency alerts"""
     MEDICAL_EMERGENCY = "medical_emergency"  # General medical emergency
     CARDIAC_EVENT = "cardiac_event"  # Suspected heart attack, arrhythmia
     RESPIRATORY_DISTRESS = "respiratory_distress"  # Choking, asthma, difficulty breathing
@@ -31,14 +30,12 @@ class EmergencyAlertType(str, Enum):
 
 
 class EmergencyAlertSeverity(str, Enum):
-    """Emergency severity levels - all are critical but prioritized"""
     LIFE_THREATENING = "life_threatening"  # Unconscious, cardiac, severe respiratory
     URGENT = "urgent"  # Severe injury, respiratory distress, allergic reaction
     SERIOUS = "serious"  # Stable medical emergency
 
 
 class EmergencyAlertStatus(str, Enum):
-    """Emergency alert status"""
     ACTIVE = "active"
     EMERGENCY_SERVICES_CALLED = "emergency_services_called"
     STAFF_RESPONDING = "staff_responding"
@@ -49,7 +46,6 @@ class EmergencyAlertStatus(str, Enum):
 
 
 class MedicalEmergencyAlert(Base):
-    """Medical emergency alert for immediate response"""
     __tablename__ = "medical_emergency_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -120,7 +116,6 @@ class MedicalEmergencyAlert(Base):
 
 
 class StaffMedicalTraining(Base):
-    """Track staff members with medical training/certifications"""
     __tablename__ = "staff_medical_training"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -151,7 +146,6 @@ class StaffMedicalTraining(Base):
 
 
 class PatronMedicalInfo(Base):
-    """Patron medical information for emergency response"""
     __tablename__ = "patron_medical_info"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -189,7 +183,6 @@ class PatronMedicalInfo(Base):
 
 
 class AEDLocation(Base):
-    """Automated External Defibrillator locations"""
     __tablename__ = "aed_locations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -223,7 +216,6 @@ class AEDLocation(Base):
 
 
 class FirstAidKitLocation(Base):
-    """First aid kit storage locations"""
     __tablename__ = "first_aid_kit_locations"
 
     id = Column(Integer, primary_key=True, index=True)

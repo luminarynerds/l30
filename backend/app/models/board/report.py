@@ -32,7 +32,6 @@ class ReportFrequency(str, Enum):
 
 
 class BoardReport(Base):
-    """Archive and configuration for auto-generated board reports"""
     __tablename__ = "board_reports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -84,7 +83,6 @@ class BoardReport(Base):
 
 
 class BoardReportTemplate(Base):
-    """Customizable templates for board reports"""
     __tablename__ = "board_report_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -117,7 +115,6 @@ class BoardReportTemplate(Base):
 
 
 class BoardReportSchedule(Base):
-    """Schedule for auto-generating and sending board reports"""
     __tablename__ = "board_report_schedules"
 
     id = Column(Integer, primary_key=True, index=True)

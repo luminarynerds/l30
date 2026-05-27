@@ -27,7 +27,6 @@ class EnrollmentStatus(str, Enum):
 
 
 class LearningPath(Base, TimestampMixin):
-    """A curated sequence of courses forming a learning journey."""
 
     __tablename__ = "learning_paths"
 
@@ -64,7 +63,6 @@ class LearningPath(Base, TimestampMixin):
 
 
 class PathCourse(Base):
-    """Association table linking courses to learning paths with metadata."""
 
     __tablename__ = "path_courses"
 
@@ -93,7 +91,6 @@ class PathCourse(Base):
 
 
 class PathEnrollment(Base):
-    """Tracks user enrollment and progress in learning paths."""
 
     __tablename__ = "path_enrollments"
 

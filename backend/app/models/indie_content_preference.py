@@ -10,7 +10,6 @@ from app.core.database import Base
 
 
 class IndieContentPreference(Base):
-    """Stores a user's content warning filter preferences."""
     __tablename__ = "indie_content_preferences"
 
     id = Column(Integer, primary_key=True, index=True)

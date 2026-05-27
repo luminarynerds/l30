@@ -33,13 +33,11 @@ from ..core.database import Base
 # ============================================================================
 
 class ShiftSwapListingType(str, Enum):
-    """Type of shift swap listing"""
     giving_away = "giving_away"     # Staff offering their shift to others
     looking_for = "looking_for"      # Staff seeking additional shifts
 
 
 class ShiftSwapListingStatus(str, Enum):
-    """Status of a shift swap listing"""
     open = "open"                    # Active and available for claiming
     claimed = "claimed"              # Someone has claimed it
     completed = "completed"          # Swap was completed/approved
@@ -48,7 +46,6 @@ class ShiftSwapListingStatus(str, Enum):
 
 
 class ShiftSwapClaimStatus(str, Enum):
-    """Status of a shift swap claim"""
     pending = "pending"              # Awaiting approval
     approved = "approved"            # Claim approved, swap confirmed
     completed = "completed"          # Swap successfully completed
@@ -57,7 +54,6 @@ class ShiftSwapClaimStatus(str, Enum):
 
 
 class ShiftType(str, Enum):
-    """Type of shift"""
     opening = "opening"              # Morning shift (opens branch)
     closing = "closing"              # Evening shift (closes branch)
     mid_day = "mid_day"              # Middle shift
@@ -66,7 +62,6 @@ class ShiftType(str, Enum):
 
 
 class SwapMatchStatus(str, Enum):
-    """Status of an automated shift match"""
     pending_notification = "pending_notification"  # Match found, not yet notified
     notified = "notified"                          # Match notified to both parties
     accepted = "accepted"                          # Both parties accepted
@@ -75,7 +70,6 @@ class SwapMatchStatus(str, Enum):
 
 
 class ShiftSwapNotificationType(str, Enum):
-    """Type of shift swap notification"""
     new_match = "new_match"                  # New compatible match found
     match_accepted = "match_accepted"        # Other party accepted your match
     match_rejected = "match_rejected"        # Match was rejected
@@ -90,7 +84,6 @@ class ShiftSwapNotificationType(str, Enum):
 # ============================================================================
 
 class ShiftSwapListing(Base):
-    """Staff posting shifts they want to give away or seeking to pick up"""
     __tablename__ = "shift_swap_listings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -163,7 +156,6 @@ class ShiftSwapListing(Base):
 
 
 class ShiftSwapClaim(Base):
-    """Someone claiming/responding to a shift swap listing"""
     __tablename__ = "shift_swap_claims"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -227,7 +219,6 @@ class ShiftSwapClaim(Base):
 # ============================================================================
 
 class StaffPreferenceProfile(Base):
-    """Staff standing preferences for shift swaps and extra hours"""
     __tablename__ = "staff_preference_profiles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -270,7 +261,6 @@ class StaffPreferenceProfile(Base):
 
 
 class SwapperReliabilityScore(Base):
-    """Karma/reliability score for staff swappers"""
     __tablename__ = "swapper_reliability_scores"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -318,7 +308,6 @@ class SwapperReliabilityScore(Base):
 # ============================================================================
 
 class ShiftSwapMatch(Base):
-    """System-generated matches between compatible swaps"""
     __tablename__ = "shift_swap_matches"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -380,7 +369,6 @@ class ShiftSwapMatch(Base):
 
 
 class ShiftSwapNotification(Base):
-    """Notifications for shift swap events"""
     __tablename__ = "shift_swap_notifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -437,7 +425,6 @@ class ShiftSwapNotification(Base):
 # ============================================================================
 
 class ShiftSwapAudit(Base):
-    """Audit log for shift swap activities to prevent gaming"""
     __tablename__ = "shift_swap_audits"
 
     id = Column(Integer, primary_key=True, index=True)

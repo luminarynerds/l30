@@ -12,7 +12,6 @@ from app.core.database import Base
 
 
 class TrainingExample(Base):
-    """A scored instruction/response pair ready for model fine-tuning."""
 
     __tablename__ = "training_examples"
 

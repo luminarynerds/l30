@@ -23,7 +23,6 @@ from ..core.database import Base
 # =============================================================================
 
 class PartnerType(str, Enum):
-    """Type of outreach partner organization."""
     SCHOOL = "school"
     DAYCARE = "daycare"
     SENIOR_CENTER = "senior_center"
@@ -39,7 +38,6 @@ class PartnerType(str, Enum):
 
 
 class OutreachPartnerStatus(str, Enum):
-    """Status of partnership."""
     PROSPECT = "prospect"
     ACTIVE = "active"
     INACTIVE = "inactive"
@@ -48,7 +46,6 @@ class OutreachPartnerStatus(str, Enum):
 
 
 class PartnershipTier(str, Enum):
-    """Tier level for partnerships."""
     BRONZE = "bronze"  # Basic partnership: standard visits + bulk checkouts
     SILVER = "silver"  # Enhanced: dedicated programs + monthly collections
     GOLD = "gold"  # Premium: custom programs + librarian consultation + ambassadors
@@ -56,7 +53,6 @@ class PartnershipTier(str, Enum):
 
 
 class SchoolLevel(str, Enum):
-    """School education level."""
     PRESCHOOL = "preschool"
     ELEMENTARY = "elementary"
     MIDDLE = "middle"
@@ -67,7 +63,6 @@ class SchoolLevel(str, Enum):
 
 
 class DepositStatus(str, Enum):
-    """Status of a deposit."""
     HELD = "held"
     PARTIALLY_APPLIED = "partially_applied"
     FULLY_APPLIED = "fully_applied"
@@ -76,7 +71,6 @@ class DepositStatus(str, Enum):
 
 
 class DepositType(str, Enum):
-    """Type of deposit."""
     CLASSROOM_CHECKOUT = "classroom_checkout"
     BULK_CHECKOUT = "bulk_checkout"
     INSTITUTIONAL_CARD = "institutional_card"
@@ -85,7 +79,6 @@ class DepositType(str, Enum):
 
 
 class VisitStatus(str, Enum):
-    """Status of an outreach visit."""
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
     IN_PROGRESS = "in_progress"
@@ -96,7 +89,6 @@ class VisitStatus(str, Enum):
 
 
 class VisitType(str, Enum):
-    """Type of outreach visit."""
     STORYTIME = "storytime"
     LIBRARY_TOUR = "library_tour"
     BOOK_DELIVERY = "book_delivery"
@@ -112,7 +104,6 @@ class VisitType(str, Enum):
 
 
 class InstitutionalCardStatus(str, Enum):
-    """Status of an institutional library card."""
     ACTIVE = "active"
     SUSPENDED = "suspended"
     EXPIRED = "expired"
@@ -120,7 +111,6 @@ class InstitutionalCardStatus(str, Enum):
 
 
 class BulkCheckoutStatus(str, Enum):
-    """Status of a bulk/classroom checkout."""
     ACTIVE = "active"
     RETURNED = "returned"
     PARTIALLY_RETURNED = "partially_returned"
@@ -133,10 +123,6 @@ class BulkCheckoutStatus(str, Enum):
 # =============================================================================
 
 class OutreachPartner(Base):
-    """
-    Organization or school that partners with the library for outreach services.
-    Tracks partnership details, contacts, and service agreements.
-    """
     __tablename__ = "outreach_partners"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -224,10 +210,6 @@ class OutreachPartner(Base):
 
 
 class OutreachPartnerContact(Base):
-    """
-    Additional contacts for an outreach partner organization.
-    Allows multiple contacts per organization with different roles.
-    """
     __tablename__ = "outreach_partner_contacts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -262,10 +244,6 @@ class OutreachPartnerContact(Base):
 # =============================================================================
 
 class OutreachDeposit(Base):
-    """
-    Tracks deposits collected for bulk checkouts, institutional cards,
-    or special collections. Manages refunds and applications to fines.
-    """
     __tablename__ = "outreach_deposits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -327,10 +305,6 @@ class OutreachDeposit(Base):
 
 
 class DepositApplication(Base):
-    """
-    Tracks when deposit funds are applied to fines, fees, or lost item charges.
-    Creates an audit trail for all deposit usage.
-    """
     __tablename__ = "deposit_applications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -365,10 +339,6 @@ class DepositApplication(Base):
 # =============================================================================
 
 class OutreachVisit(Base):
-    """
-    Scheduled outreach visits to partner organizations.
-    Tracks planning, execution, and outcomes of library outreach activities.
-    """
     __tablename__ = "outreach_visits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -460,11 +430,6 @@ class OutreachVisit(Base):
 # =============================================================================
 
 class InstitutionalCard(Base):
-    """
-    Library card issued to an organization for shared use.
-    Allows organizations to check out materials under one account
-    with special policies and checkout limits.
-    """
     __tablename__ = "institutional_cards"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -537,10 +502,6 @@ class InstitutionalCard(Base):
 
 
 class InstitutionalCheckout(Base):
-    """
-    Tracks individual checkouts made using an institutional card.
-    Links to the main circulation system while maintaining institutional tracking.
-    """
     __tablename__ = "institutional_checkouts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -588,11 +549,6 @@ class InstitutionalCheckout(Base):
 # =============================================================================
 
 class BulkCheckout(Base):
-    """
-    Manages bulk checkouts for classrooms or organizations.
-    Tracks collections of items checked out together with
-    shared due dates, deposits, and return handling.
-    """
     __tablename__ = "bulk_checkouts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -670,10 +626,6 @@ class BulkCheckout(Base):
 
 
 class BulkCheckoutItem(Base):
-    """
-    Individual items within a bulk checkout.
-    Tracks each item's status for partial returns and lost item handling.
-    """
     __tablename__ = "bulk_checkout_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -721,10 +673,6 @@ class BulkCheckoutItem(Base):
 # =============================================================================
 
 class OutreachStatistics(Base):
-    """
-    Aggregated statistics for outreach programs.
-    Tracks metrics over time for reporting and analysis.
-    """
     __tablename__ = "outreach_statistics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -789,7 +737,6 @@ class OutreachStatistics(Base):
 # =============================================================================
 
 class OutreachNotificationType(str, Enum):
-    """Types of outreach notifications."""
     VISIT_SCHEDULED = "visit_scheduled"
     VISIT_REMINDER = "visit_reminder"
     VISIT_CONFIRMED = "visit_confirmed"
@@ -812,7 +759,6 @@ class OutreachNotificationType(str, Enum):
 
 
 class OutreachNotificationChannel(str, Enum):
-    """Channels for outreach notifications."""
     EMAIL = "email"
     SMS = "sms"
     IN_APP = "in_app"
@@ -820,10 +766,6 @@ class OutreachNotificationChannel(str, Enum):
 
 
 class OutreachNotificationTemplate(Base):
-    """
-    Configurable notification templates for outreach communications.
-    Supports multiple channels and variable substitution.
-    """
     __tablename__ = "outreach_notification_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -871,10 +813,6 @@ class OutreachNotificationTemplate(Base):
 
 
 class OutreachNotificationLog(Base):
-    """
-    Log of all outreach notifications sent.
-    Tracks delivery status and enables audit trail.
-    """
     __tablename__ = "outreach_notification_logs"
 
     id = Column(Integer, primary_key=True, index=True)

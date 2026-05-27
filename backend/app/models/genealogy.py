@@ -29,7 +29,6 @@ from ..core.database import Base
 
 
 class ResearchTopics(str, PyEnum):
-    """Research topics for genealogy inquiries."""
     GETTING_STARTED = "getting-started"
     VITAL_RECORDS = "vital-records"
     CENSUS = "census"
@@ -42,22 +41,12 @@ class ResearchTopics(str, PyEnum):
 
 
 class CourseLevel(str, PyEnum):
-    """Course difficulty levels."""
     BEGINNER = "beginner"
     INTERMEDIATE = "intermediate"
     ADVANCED = "advanced"
 
 
 class GenealogyInquiry(Base):
-    """
-    Genealogy research inquiry/question submitted by patrons.
-
-    Tracks:
-    - User contact information
-    - Research topic and description
-    - Genealogist responses
-    - Communication history
-    """
     __tablename__ = "genealogy_inquiries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -93,13 +82,6 @@ class GenealogyInquiry(Base):
 
 
 class GenealogyTrainingCourse(Base):
-    """
-    Genealogy training course offered by the library.
-
-    Tracks:
-    - Course metadata (title, description, level)
-    - Schedule and enrollment
-    """
     __tablename__ = "genealogy_training_courses"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -136,9 +118,6 @@ class GenealogyTrainingCourse(Base):
 
 
 class CourseEnrollment(Base):
-    """
-    Track which patrons are enrolled in genealogy training courses.
-    """
     __tablename__ = "course_enrollments"
     __table_args__ = (
         UniqueConstraint('user_id', 'course_id', name='unique_enrollment'),
@@ -167,15 +146,6 @@ class CourseEnrollment(Base):
 
 
 class CommunityArchiveSubmission(Base):
-    """
-    Submissions to the community archives.
-
-    Tracks:
-    - Submitted materials (photographs, documents, etc.)
-    - Metadata and descriptions
-    - Rights and permissions
-    - Review and approval status
-    """
     __tablename__ = "community_archive_submissions"
 
     id = Column(Integer, primary_key=True, index=True)

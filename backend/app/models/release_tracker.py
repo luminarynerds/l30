@@ -22,7 +22,6 @@ from app.core.database import Base
 
 
 class AgeRating(str, enum.Enum):
-    """Age rating for books"""
 
     ADULT = "adult"
     TEEN = "teen"
@@ -30,7 +29,6 @@ class AgeRating(str, enum.Enum):
 
 
 class ReleaseStatus(str, enum.Enum):
-    """Status of a tracked release"""
 
     UPCOMING = "upcoming"
     RELEASED = "released"
@@ -39,14 +37,12 @@ class ReleaseStatus(str, enum.Enum):
 
 
 class ProfileType(str, enum.Enum):
-    """User profile type for filtering content"""
 
     PARENT = "parent"
     CHILD = "child"
 
 
 class TrackerAuthor(Base):
-    """Authors being tracked for new releases"""
 
     __tablename__ = "tracker_authors"
 
@@ -84,7 +80,6 @@ class TrackerAuthor(Base):
 
 
 class TrackerBook(Base):
-    """Upcoming or tracked book releases"""
 
     __tablename__ = "tracker_books"
 
@@ -152,13 +147,11 @@ class TrackerBook(Base):
         return self.author.name if self.author else None
 
     def set_normalized_title(self):
-        """Set normalized title for deduplication"""
         if self.title:
             self.normalized_title = self.title.lower().strip()
 
 
 class UserFollow(Base):
-    """User subscriptions to authors for release notifications"""
 
     __tablename__ = "user_follows"
 

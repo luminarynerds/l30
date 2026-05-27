@@ -13,7 +13,6 @@ from ..core.database import Base
 
 
 class ReadingList(Base, TimestampMixin):
-    """User-created reading list."""
 
     __tablename__ = "reading_lists"
 
@@ -37,7 +36,6 @@ class ReadingList(Base, TimestampMixin):
 
 
 class ListItem(Base):
-    """Item in a reading list."""
 
     __tablename__ = "list_items"
 

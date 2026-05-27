@@ -26,7 +26,6 @@ from ..core.database import Base
 # =============================================================================
 
 class ResourceType(str, Enum):
-    """Types of makerspace equipment/resources."""
     printer_3d = "printer_3d"
     laser_cutter = "laser_cutter"
     cnc_router = "cnc_router"
@@ -43,7 +42,6 @@ class ResourceType(str, Enum):
 
 
 class ResourceStatus(str, Enum):
-    """Status of a makerspace resource."""
     available = "available"
     in_use = "in_use"
     maintenance = "maintenance"
@@ -53,7 +51,6 @@ class ResourceStatus(str, Enum):
 
 
 class MakerspaceReservationStatus(str, Enum):
-    """Status of a makerspace reservation."""
     pending = "pending"           # Awaiting staff approval
     confirmed = "confirmed"       # Approved and scheduled
     checked_in = "checked_in"     # Patron has started session
@@ -64,7 +61,6 @@ class MakerspaceReservationStatus(str, Enum):
 
 
 class JobStatus(str, Enum):
-    """Status of a makerspace job (3D print, etc.)."""
     submitted = "submitted"       # Initial submission
     pending_review = "pending_review"  # Awaiting staff review
     rejected = "rejected"         # Staff rejected the job
@@ -80,7 +76,6 @@ class JobStatus(str, Enum):
 
 
 class JobPriority(str, Enum):
-    """Priority level for jobs."""
     low = "low"
     normal = "normal"
     high = "high"
@@ -88,7 +83,6 @@ class JobPriority(str, Enum):
 
 
 class CertificationStatus(str, Enum):
-    """Status of a patron's certification."""
     pending = "pending"           # Training scheduled/in progress
     active = "active"            # Certified and can use equipment
     expired = "expired"          # Certification expired
@@ -97,7 +91,6 @@ class CertificationStatus(str, Enum):
 
 
 class MakerspaceIncidentSeverity(str, Enum):
-    """Severity level of safety incidents."""
     minor = "minor"              # No injury, minor issue
     moderate = "moderate"         # Minor injury or near-miss
     serious = "serious"          # Injury requiring first aid
@@ -105,7 +98,6 @@ class MakerspaceIncidentSeverity(str, Enum):
 
 
 class MaintenanceType(str, Enum):
-    """Type of maintenance."""
     preventive = "preventive"     # Scheduled routine maintenance
     corrective = "corrective"     # Fix a known issue
     emergency = "emergency"       # Urgent repair needed
@@ -115,7 +107,6 @@ class MaintenanceType(str, Enum):
 
 
 class MaintenanceStatus(str, Enum):
-    """Status of maintenance task."""
     scheduled = "scheduled"
     in_progress = "in_progress"
     completed = "completed"
@@ -124,7 +115,6 @@ class MaintenanceStatus(str, Enum):
 
 
 class ConsumableUnit(str, Enum):
-    """Units for consumable inventory."""
     grams = "grams"
     kilograms = "kilograms"
     meters = "meters"
@@ -136,7 +126,6 @@ class ConsumableUnit(str, Enum):
 
 
 class PaymentStatus(str, Enum):
-    """Status of makerspace fee payment."""
     pending = "pending"
     paid = "paid"
     waived = "waived"
@@ -149,7 +138,6 @@ class PaymentStatus(str, Enum):
 # =============================================================================
 
 class MakerspaceResource(Base):
-    """A piece of equipment or resource in the makerspace."""
     __tablename__ = "makerspace_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -257,7 +245,6 @@ class MakerspaceResource(Base):
 # =============================================================================
 
 class MakerspaceCertificationType(Base):
-    """Types of certifications available in the makerspace."""
     __tablename__ = "makerspace_certification_types"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -295,7 +282,6 @@ class MakerspaceCertificationType(Base):
 
 
 class MakerspaceCertification(Base, TimestampMixin):
-    """A patron's certification for using makerspace equipment."""
     __tablename__ = "makerspace_certifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -364,7 +350,6 @@ class MakerspaceCertification(Base, TimestampMixin):
 # =============================================================================
 
 class MakerspaceReservation(Base):
-    """A reservation for using makerspace equipment."""
     __tablename__ = "makerspace_reservations"
 
     id = Column(Integer, primary_key=True)
@@ -449,7 +434,6 @@ class MakerspaceReservation(Base):
 # =============================================================================
 
 class MakerspaceJob(Base):
-    """A job in the makerspace queue (3D print, laser cut, etc.)."""
     __tablename__ = "makerspace_jobs"
 
     id = Column(Integer, primary_key=True)
@@ -572,7 +556,6 @@ class MakerspaceJob(Base):
 # =============================================================================
 
 class MakerspacePayment(Base):
-    """Payment record for makerspace fees."""
     __tablename__ = "makerspace_payments"
 
     id = Column(Integer, primary_key=True)
@@ -625,7 +608,6 @@ class MakerspacePayment(Base):
 # =============================================================================
 
 class ConsumableItem(Base):
-    """A consumable item in the makerspace inventory."""
     __tablename__ = "makerspace_consumables"
 
     id = Column(Integer, primary_key=True)
@@ -675,7 +657,6 @@ class ConsumableItem(Base):
 
 
 class ConsumableUsage(Base):
-    """Record of consumable usage for a job or reservation."""
     __tablename__ = "makerspace_consumable_usage"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -719,7 +700,6 @@ class ConsumableUsage(Base):
 # =============================================================================
 
 class SafetyIncident(Base):
-    """Record of a safety incident in the makerspace."""
     __tablename__ = "makerspace_safety_incidents"
 
     id = Column(Integer, primary_key=True)
@@ -809,7 +789,6 @@ class SafetyIncident(Base):
 # =============================================================================
 
 class MakerspaceWaitlistStatus(str, Enum):
-    """Status of a waitlist entry."""
     waiting = "waiting"
     notified = "notified"
     expired = "expired"
@@ -818,7 +797,6 @@ class MakerspaceWaitlistStatus(str, Enum):
 
 
 class MakerspaceWaitlist(Base):
-    """Waitlist entry for equipment when fully booked."""
     __tablename__ = "makerspace_waitlist"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -876,7 +854,6 @@ class MakerspaceWaitlist(Base):
 # =============================================================================
 
 class WorkshopStatus(str, Enum):
-    """Status of a workshop."""
     draft = "draft"
     published = "published"
     cancelled = "cancelled"
@@ -884,7 +861,6 @@ class WorkshopStatus(str, Enum):
 
 
 class WorkshopLevel(str, Enum):
-    """Skill level for workshop."""
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
@@ -892,7 +868,6 @@ class WorkshopLevel(str, Enum):
 
 
 class MakerspaceWorkshop(Base):
-    """A workshop or class in the makerspace."""
     __tablename__ = "makerspace_workshops"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1012,7 +987,6 @@ class MakerspaceWorkshop(Base):
 
 
 class MakerspaceRegistrationStatus(str, Enum):
-    """Status of a workshop registration."""
     registered = "registered"
     waitlisted = "waitlisted"
     confirmed = "confirmed"
@@ -1022,7 +996,6 @@ class MakerspaceRegistrationStatus(str, Enum):
 
 
 class WorkshopRegistration(Base, TimestampMixin):
-    """Registration for a workshop."""
     __tablename__ = "makerspace_workshop_registrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1101,7 +1074,6 @@ class WorkshopRegistration(Base, TimestampMixin):
 
 
 class MakerspaceEquipmentMaintenance(Base):
-    """Maintenance schedule and records for makerspace equipment."""
     __tablename__ = "makerspace_maintenance"
 
     id = Column(Integer, primary_key=True)

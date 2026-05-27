@@ -10,10 +10,6 @@ from ..core.database import Base
 
 
 class OrganizationFeatures(Base, TimestampMixin):
-    """
-    Singleton model for organization-wide feature toggles.
-    Only one row should exist in this table.
-    """
 
     __tablename__ = "organization_features"
 

@@ -22,7 +22,6 @@ from ..core.database import Base
 
 
 class EbookCheckoutLog(Base):
-    """Append-only log of all ebook circulation events."""
     __tablename__ = "ebook_checkout_log"
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)

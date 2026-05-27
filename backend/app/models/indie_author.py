@@ -7,11 +7,6 @@ from app.core.database import Base
 
 
 class IndieAuthor(Base):
-    """Local metadata for indie authors (pen_name, bio, etc.).
-
-    Author details (books, borrows, ratings) live in MetisLib.
-    This table stores supplemental info managed by L30 staff.
-    """
     __tablename__ = "indie_authors"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -17,7 +17,6 @@ from ..core.database import Base
 
 
 class UserHubFavorite(Base):
-    """A user-pinned item within a staff hub (e.g. /staff/reports/circulation/overdues)."""
 
     __tablename__ = "user_hub_favorites"
 
@@ -43,7 +42,6 @@ class UserHubFavorite(Base):
 
 
 class UserHubVisit(Base):
-    """Append-only log of which hub items a user opened (foundation for usage-aware shortcuts)."""
 
     __tablename__ = "user_hub_visits"
 

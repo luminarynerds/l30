@@ -17,12 +17,6 @@ from app.models.mixins import TimestampMixin
 
 
 class PatronCategory(Base, TimestampMixin):
-    """Library-managed patron differentiation category.
-
-    Codes are stored uppercase by convention (matching Branch.code).
-    Seeded canonical defaults on migration: ADULT, JUVENILE, SENIOR,
-    STUDENT, TEACHER, NONRES.
-    """
 
     __tablename__ = "patron_categories"
 

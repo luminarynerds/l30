@@ -26,7 +26,6 @@ from app.models.mixins import TimestampMixin
 
 
 class MatchStatus(str, Enum):
-    """Status of tutor-learner match"""
     PROPOSED = "proposed"  # Pending acceptance
     ACTIVE = "active"  # Currently matched
     PAUSED = "paused"  # Temporarily paused
@@ -35,7 +34,6 @@ class MatchStatus(str, Enum):
 
 
 class MatchReason(str, Enum):
-    """Reason for tutor selection"""
     AVAILABILITY = "availability"
     SPECIALIZATION = "specialization"
     LOCATION = "location"
@@ -46,7 +44,6 @@ class MatchReason(str, Enum):
 
 
 class LiteracySessionStatus(str, Enum):
-    """Status of scheduled tutoring sessions"""
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
     IN_PROGRESS = "in_progress"
@@ -57,7 +54,6 @@ class LiteracySessionStatus(str, Enum):
 
 
 class AttendanceStatus(str, Enum):
-    """Attendance status for completed sessions"""
     ATTENDED = "attended"
     PARTIALLY_ATTENDED = "partially_attended"
     NOT_ATTENDED = "not_attended"
@@ -66,12 +62,6 @@ class AttendanceStatus(str, Enum):
 
 
 class LiteracyTutorMatch(Base, TimestampMixin):
-    """
-    Tutor-learner pairing for literacy instruction.
-
-    Tracks active or historical pairings between tutors and learners,
-    including match scoring, feedback, and end dates.
-    """
     __tablename__ = "literacy_tutor_matches"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -126,12 +116,6 @@ class LiteracyTutorMatch(Base, TimestampMixin):
 
 
 class LiteracySessionSchedule(Base, TimestampMixin):
-    """
-    Scheduled tutoring session between learner and tutor.
-
-    Records session bookings with date, time, duration,
-    location, and links to session logs when completed.
-    """
     __tablename__ = "literacy_session_schedules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -176,12 +160,6 @@ class LiteracySessionSchedule(Base, TimestampMixin):
 
 
 class LiteracySessionLog(Base, TimestampMixin):
-    """
-    Record of completed tutoring session.
-
-    Documents actual session occurrence, duration, attendance,
-    and detailed session notes with topics and activities.
-    """
     __tablename__ = "literacy_session_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -232,12 +210,6 @@ class LiteracySessionLog(Base, TimestampMixin):
 
 
 class LiteracySessionNotes(Base, TimestampMixin):
-    """
-    Detailed notes and documentation for individual sessions.
-
-    Records topics covered, activities, homework, learner progress,
-    behavioral observations, and next steps.
-    """
     __tablename__ = "literacy_session_notes"
 
     id = Column(Integer, primary_key=True, index=True)

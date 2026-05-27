@@ -9,7 +9,6 @@ from app.core.database import Base
 
 
 class PatronTrainingOptOut(Base):
-    """Tracks patron opt-out/opt-in for AI training data capture."""
 
     __tablename__ = "patron_training_opt_outs"
 
@@ -22,7 +21,6 @@ class PatronTrainingOptOut(Base):
 
     @property
     def is_opted_out(self) -> bool:
-        """True if patron is currently opted out (no later opt-in)."""
         if self.opted_in_at is None:
             return True
         return self.opted_out_at > self.opted_in_at

@@ -23,7 +23,6 @@ from .enums import (
 # ============================================================================
 
 class LegalTopic(Base):
-    """Hierarchical taxonomy of legal topics."""
     __tablename__ = "legal_topics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -96,7 +95,6 @@ class LegalTopic(Base):
 # ============================================================================
 
 class LegalGuide(Base):
-    """Step-by-step legal guide for common situations."""
     __tablename__ = "legal_guides"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -193,7 +191,6 @@ class LegalGuide(Base):
 # ============================================================================
 
 class DeadlineRule(Base):
-    """Rules for calculating legal deadlines."""
     __tablename__ = "deadline_rules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -246,7 +243,6 @@ class DeadlineRule(Base):
     topic = relationship("LegalTopic")
 
 class DeadlineCalculation(Base):
-    """Stored deadline calculation for patron reference."""
     __tablename__ = "deadline_calculations"
 
     id = Column(Integer, primary_key=True)
@@ -301,7 +297,6 @@ class DeadlineCalculation(Base):
 # ============================================================================
 
 class KnowYourRightsGuide(Base):
-    """Know Your Rights guides for specific situations."""
     __tablename__ = "know_your_rights_guides"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -375,7 +370,6 @@ class KnowYourRightsGuide(Base):
 # ============================================================================
 
 class LegalContentFeedback(Base):
-    """Feedback on legal content pages."""
     __tablename__ = "legal_content_feedback"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -440,7 +434,6 @@ class LegalContentFeedback(Base):
 # ============================================================================
 
 class LegalContentAuditLog(Base):
-    """Audit log for legal content changes."""
     __tablename__ = "legal_content_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -476,7 +469,6 @@ class LegalContentAuditLog(Base):
 # ============================================================================
 
 class LegalResourceStatistics(Base):
-    """Anonymized usage statistics for legal resources."""
     __tablename__ = "legal_resource_statistics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -510,7 +502,6 @@ class LegalResourceStatistics(Base):
     )
 
 class LegalSearchLog(Base):
-    """Anonymized search log for improving content."""
     __tablename__ = "legal_search_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -544,7 +535,6 @@ class LegalSearchLog(Base):
 # ============================================================================
 
 class LegalStaffGuideline(Base):
-    """Guidelines for staff on legal resource boundaries."""
     __tablename__ = "legal_staff_guidelines"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -589,7 +579,6 @@ class LegalStaffGuideline(Base):
 # ============================================================================
 
 class LegalCatalogLink(Base):
-    """Links between legal topics/guides and library catalog items."""
     __tablename__ = "legal_catalog_links"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -639,11 +628,6 @@ class LegalCatalogLink(Base):
 # ============================================================================
 
 class LegalCollection(Base):
-    """Scenario-based curated journey bundles for legal self-help.
-
-    Collections combine related forms, guides, clinics, and providers
-    into a guided path for specific legal situations (e.g., "Facing Eviction").
-    """
     __tablename__ = "legal_collections"
 
     id = Column(Integer, primary_key=True, index=True)

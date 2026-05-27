@@ -27,8 +27,6 @@ from app.models.mixins import TimestampMixin
 
 
 class ShelfAudience(str, enum.Enum):
-    """Audience the shelf is curated for. Values are lowercase per the L30
-    enum-case discipline (3-layer defense)."""
 
     kids = "kids"
     teens = "teens"
@@ -37,8 +35,6 @@ class ShelfAudience(str, enum.Enum):
 
 
 class StaffShelf(Base, TimestampMixin):
-    """A curated readers'-advisory shelf shown on /discover and as a banner
-    when /catalog?shelf=<slug> is opened."""
 
     __tablename__ = "staff_shelves"
 

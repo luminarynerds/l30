@@ -17,7 +17,6 @@ from ..core.database import Base
 
 
 class SystemStatus(str, Enum):
-    """System status levels - honest, transparent labels"""
     OPERATIONAL = "operational"
     DEGRADED = "degraded"
     SLOW = "slow"
@@ -27,7 +26,6 @@ class SystemStatus(str, Enum):
 
 
 class IssueComponent(str, Enum):
-    """System components that can have issues"""
     DATABASE = "database"
     CACHE = "cache"
     SEARCH = "search"
@@ -46,7 +44,6 @@ class IssueComponent(str, Enum):
 
 
 class StaffNotificationType(str, Enum):
-    """Types of staff notifications for system events"""
     ISSUE_DETECTED = "issue_detected"
     ISSUE_UPDATED = "issue_updated"
     ISSUE_RESOLVED = "issue_resolved"
@@ -60,7 +57,6 @@ class StaffNotificationType(str, Enum):
 
 
 class PaperBackupType(str, Enum):
-    """Types of paper backup procedures available during outages"""
     CHECKOUT_FORM = "checkout_form"
     RETURN_FORM = "return_form"
     PATRON_REGISTRATION = "patron_registration"
@@ -72,12 +68,6 @@ class PaperBackupType(str, Enum):
 
 
 class SystemStatusLog(Base):
-    """
-    Tracks system issues, maintenance windows, and status changes.
-
-    Provides transparent communication about system health to staff and patrons.
-    Staff are notified before patrons ask. Tech failures are never blamed on staff.
-    """
     __tablename__ = "system_status_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -129,12 +119,6 @@ class SystemStatusLog(Base):
 
 
 class SystemHealthMetrics(Base):
-    """
-    Real-time performance metrics.
-
-    Records response times, resource usage, and error rates for health monitoring.
-    When things are slow, we acknowledge it honestly rather than pretending everything is fine.
-    """
     __tablename__ = "system_health_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -173,12 +157,6 @@ class SystemHealthMetrics(Base):
 
 
 class StaffStatusNotification(Base):
-    """
-    Staff notifications about system status changes.
-
-    Staff should always be informed before patrons ask. This ensures
-    staff can proactively help patrons and never feel blindsided.
-    """
     __tablename__ = "staff_status_notifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -208,12 +186,6 @@ class StaffStatusNotification(Base):
 
 
 class PaperBackupProcedure(Base):
-    """
-    Paper backup procedures for when technology fails.
-
-    Having printable forms and clear manual procedures ready means
-    library service never stops, even during a complete outage.
-    """
     __tablename__ = "paper_backup_procedures"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -245,12 +217,6 @@ class PaperBackupProcedure(Base):
 
 
 class OfflineModeSession(Base):
-    """
-    Tracks offline mode sessions and pending sync data.
-
-    When the system goes down, staff can continue working in offline mode.
-    All transactions are auto-saved locally and synced when connectivity returns.
-    """
     __tablename__ = "offline_mode_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -278,12 +244,6 @@ class OfflineModeSession(Base):
 
 
 class AutoSaveEntry(Base):
-    """
-    Auto-saved work from staff and patron sessions.
-
-    Everything is auto-saved always. No one should ever lose work
-    because of a system hiccup.
-    """
     __tablename__ = "auto_save_entries"
 
     id = Column(Integer, primary_key=True, index=True)

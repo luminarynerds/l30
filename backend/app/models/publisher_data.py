@@ -41,14 +41,12 @@ from ..core.database import Base
 
 
 class PublisherType(str, Enum):
-    """Type of publisher entity."""
     publisher = "publisher"           # Main publisher
     imprint = "imprint"              # Sub-label/imprint of a publisher
     independent = "independent"      # Self-published or independent
 
 
 class PublisherRegion(str, Enum):
-    """Geographic regions served by publisher."""
     north_america = "north_america"
     europe = "europe"
     asia = "asia"
@@ -59,7 +57,6 @@ class PublisherRegion(str, Enum):
 
 
 class OutOfPrintStatus(str, Enum):
-    """Out-of-print status for items."""
     in_print = "in_print"
     limited_availability = "limited_availability"
     out_of_print = "out_of_print"
@@ -68,7 +65,6 @@ class OutOfPrintStatus(str, Enum):
 
 
 class ContentRatingSystem(str, Enum):
-    """Age rating system used by publisher."""
     teen = "teen"                   # All ages (Shonen)
     young_adult = "young_adult"     # Young adult (Shojo)
     mature = "mature"               # Mature (Seinen)
@@ -81,16 +77,6 @@ class ContentRatingSystem(str, Enum):
 
 
 class Publisher(Base):
-    """
-    Publisher entity with full metadata.
-
-    Represents a publishing company or imprint with:
-    - Basic identification and contact info
-    - Serialization magazine relationships
-    - Territory information
-    - Website and resources
-    - Series tracking
-    """
     __tablename__ = "publishers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -188,14 +174,6 @@ class Publisher(Base):
 
 
 class MangaMagazine(Base):
-    """
-    Manga magazine (e.g., Weekly Shonen Jump).
-
-    Tracks serialization source for manga:
-    - Magazine name and publication schedule
-    - Publisher relationship
-    - Historical run dates
-    """
     __tablename__ = "manga_magazines"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -248,13 +226,6 @@ class MangaMagazine(Base):
 
 
 class MangaSerialization(Base):
-    """
-    Track manga serialization in magazines.
-
-    Records when and where a manga was originally serialized:
-    - "Serialized in Weekly Shonen Jump, 2019-2023"
-    - Links BIBFRAME Work to magazine + dates
-    """
     __tablename__ = "manga_serializations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -304,14 +275,6 @@ class MangaSerialization(Base):
 
 
 class PublisherSeries(Base):
-    """
-    Track series by publisher/imprint.
-
-    Links publisher to series for collection development:
-    - "All Shonen Jump titles"
-    - "All Viz Media Shonen Jump manga"
-    - "All Kodansha titles"
-    """
     __tablename__ = "publisher_series"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -358,16 +321,6 @@ class PublisherSeries(Base):
 
 
 class MangaMetadata(Base):
-    """
-    Manga-specific metadata extending BIBFRAME Work.
-
-    Adds manga-specific fields:
-    - Original Japanese title
-    - Translator name
-    - Chapter/volume structure
-    - Localization information
-    - Reading direction
-    """
     __tablename__ = "manga_metadata"
 
     id = Column(Integer, primary_key=True, index=True)

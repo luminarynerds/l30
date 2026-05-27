@@ -31,7 +31,6 @@ from ..core.database import Base
 
 
 class WeatherCondition(str, Enum):
-    """Weather conditions for triggering content."""
 
     sunny = "sunny"
     cloudy = "cloudy"
@@ -44,7 +43,6 @@ class WeatherCondition(str, Enum):
 
 
 class OccupancyLevel(str, Enum):
-    """Building occupancy levels."""
 
     empty = "empty"  # <10% occupancy
     low = "low"  # 10-30%
@@ -54,15 +52,6 @@ class OccupancyLevel(str, Enum):
 
 
 class SignageWeatherTrigger(Base):
-    """
-    Automatically display content based on weather conditions.
-
-    Enables weather-sensitive signage like:
-    - Umbrella reminders on rainy days
-    - Outdoor event cancellations in storms
-    - Extended hours during severe weather
-    - Special promotions on nice days
-    """
 
     __tablename__ = "signage_weather_trigger"
 
@@ -88,11 +77,6 @@ class SignageWeatherTrigger(Base):
 
 
 class SignageWeatherData(Base):
-    """
-    Cache of weather data for decision making.
-
-    Stores current weather to avoid excessive API calls.
-    """
 
     __tablename__ = "signage_weather_data"
 
@@ -119,14 +103,6 @@ class SignageWeatherData(Base):
 
 
 class SignageOccupancySensor(Base):
-    """
-    Occupancy data from sensors or external systems.
-
-    Allows content to adapt based on building occupancy:
-    - Show promotional content when building is busy
-    - Show quiet hours reminders when empty
-    - Adjust display brightness based on occupancy
-    """
 
     __tablename__ = "signage_occupancy_sensor"
 
@@ -160,14 +136,6 @@ class SignageOccupancySensor(Base):
 
 
 class SignageOccupancyTrigger(Base):
-    """
-    Display content based on occupancy levels.
-
-    Examples:
-    - "Please visit our quieter floor" during peak hours
-    - "Come visit us!" during slow periods
-    - Event announcements when building is busy
-    """
 
     __tablename__ = "signage_occupancy_trigger"
 
@@ -191,15 +159,6 @@ class SignageOccupancyTrigger(Base):
 
 
 class SignageContentOptimization(Base):
-    """
-    AI-driven recommendations for content optimization.
-
-    Analyzes:
-    - Content performance metrics
-    - Viewer engagement patterns
-    - Optimal display times/locations
-    - A/B testing results
-    """
 
     __tablename__ = "signage_content_optimization"
 

@@ -25,7 +25,6 @@ from ..core.database import Base
 
 
 class MonitoringAlertSeverity(str, Enum):
-    """Alert severity levels."""
     LOW = "low"              # Yellow - monitor but not urgent
     MEDIUM = "medium"        # Orange - needs attention soon
     HIGH = "high"            # Red - urgent action required
@@ -33,7 +32,6 @@ class MonitoringAlertSeverity(str, Enum):
 
 
 class PrivacyChangeType(str, Enum):
-    """Type of privacy-related event."""
     CONTENT_VISIBILITY = "content_visibility"      # Public/private toggle on content
     PROFILE_VISIBILITY = "profile_visibility"      # Public/private on profile
     LIST_VISIBILITY = "list_visibility"            # Sharing status of reading lists
@@ -42,7 +40,6 @@ class PrivacyChangeType(str, Enum):
 
 
 class PrivacyAlert(Base):
-    """Alert triggered by suspicious privacy change patterns."""
     __tablename__ = "privacy_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -100,7 +97,6 @@ class PrivacyAlert(Base):
 
 
 class ModerationAlert(Base):
-    """Alert for moderation queue status and overdue items."""
     __tablename__ = "moderation_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -154,7 +150,6 @@ class ModerationAlert(Base):
 
 
 class AlertThreshold(Base):
-    """Configurable thresholds for triggering alerts."""
     __tablename__ = "alert_thresholds"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -185,7 +180,6 @@ class AlertThreshold(Base):
 
 
 class SystemHealth(Base):
-    """System health snapshot for monitoring."""
     __tablename__ = "system_health"
 
     id = Column(Integer, primary_key=True, index=True)

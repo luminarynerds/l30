@@ -31,7 +31,6 @@ from app.models.mixins import TimestampMixin
 # ============================================================================
 
 class LearningMilestoneType(str, Enum):
-    """Types of learning milestones"""
     COURSE_COMPLETION = "course_completion"
     MODULE_COMPLETION = "module_completion"
     SKILL_MASTERY = "skill_mastery"
@@ -42,7 +41,6 @@ class LearningMilestoneType(str, Enum):
 
 
 class ObjectiveStatus(str, Enum):
-    """Status of learning objectives"""
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -50,7 +48,6 @@ class ObjectiveStatus(str, Enum):
 
 
 class CheckpointType(str, Enum):
-    """Types of progress checkpoints"""
     QUIZ = "quiz"
     ASSIGNMENT = "assignment"
     PROJECT = "project"
@@ -59,7 +56,6 @@ class CheckpointType(str, Enum):
 
 
 class AssessmentType(str, Enum):
-    """Types of assessments"""
     QUIZ = "quiz"
     EXAM = "exam"
     PRACTICAL = "practical"
@@ -69,7 +65,6 @@ class AssessmentType(str, Enum):
 
 
 class QuestionType(str, Enum):
-    """Types of assessment questions"""
     MULTIPLE_CHOICE = "multiple_choice"
     TRUE_FALSE = "true_false"
     SHORT_ANSWER = "short_answer"
@@ -79,7 +74,6 @@ class QuestionType(str, Enum):
 
 
 class BadgeType(str, Enum):
-    """Types of badges"""
     ACHIEVEMENT = "achievement"
     SKILL = "skill"
     MILESTONE = "milestone"
@@ -89,7 +83,6 @@ class BadgeType(str, Enum):
 
 
 class BadgeRarity(str, Enum):
-    """Rarity levels for badges"""
     COMMON = "common"
     UNCOMMON = "uncommon"
     RARE = "rare"
@@ -98,7 +91,6 @@ class BadgeRarity(str, Enum):
 
 
 class RecommendationType(str, Enum):
-    """Types of recommendations"""
     COURSE = "course"
     LEARNING_PATH = "learning_path"
     SKILL = "skill"
@@ -106,7 +98,6 @@ class RecommendationType(str, Enum):
 
 
 class RecommendationSource(str, Enum):
-    """Source of recommendations"""
     COLLABORATIVE_FILTERING = "collaborative_filtering"
     CONTENT_BASED = "content_based"
     SKILL_GAP = "skill_gap"
@@ -116,7 +107,6 @@ class RecommendationSource(str, Enum):
 
 
 class InterestLevel(str, Enum):
-    """User interest levels"""
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -124,7 +114,6 @@ class InterestLevel(str, Enum):
 
 
 class MetricType(str, Enum):
-    """Types of platform metrics"""
     ENROLLMENT = "enrollment"
     COMPLETION = "completion"
     ENGAGEMENT = "engagement"
@@ -135,7 +124,6 @@ class MetricType(str, Enum):
 
 
 class AnalyticsPeriod(str, Enum):
-    """Analytics time periods"""
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -144,7 +132,6 @@ class AnalyticsPeriod(str, Enum):
 
 
 class EventType(str, Enum):
-    """Types of engagement events"""
     LOGIN = "login"
     COURSE_VIEW = "course_view"
     LESSON_START = "lesson_start"
@@ -162,7 +149,6 @@ class EventType(str, Enum):
 # ============================================================================
 
 class Milestone(Base, TimestampMixin):
-    """Learning milestones that users can achieve"""
     __tablename__ = "learning_milestones"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -197,7 +183,6 @@ class Milestone(Base, TimestampMixin):
 
 
 class UserMilestone(Base, TimestampMixin):
-    """Tracks user achievement of milestones"""
     __tablename__ = "learning_user_milestones"
     __table_args__ = (
         UniqueConstraint("user_id", "milestone_id", name="uq_user_milestone"),
@@ -222,7 +207,6 @@ class UserMilestone(Base, TimestampMixin):
 
 
 class LearningObjective(Base, TimestampMixin):
-    """Specific learning objectives users can set"""
     __tablename__ = "learning_objectives"
     __table_args__ = (
         Index("idx_objective_user_status", "user_id", "status"),
@@ -260,7 +244,6 @@ class LearningObjective(Base, TimestampMixin):
 # ============================================================================
 
 class LearningStreak(Base, TimestampMixin):
-    """Tracks daily learning streaks"""
     __tablename__ = "learning_streaks"
     __table_args__ = (
         UniqueConstraint("user_id", name="uq_user_streak"),
@@ -289,7 +272,6 @@ class LearningStreak(Base, TimestampMixin):
 
 
 class StudySession(Base, TimestampMixin):
-    """Tracks individual study sessions"""
     __tablename__ = "learning_study_sessions"
     __table_args__ = (
         Index("idx_session_user_date", "user_id", "session_date"),
@@ -323,7 +305,6 @@ class StudySession(Base, TimestampMixin):
 
 
 class ProgressCheckpoint(Base, TimestampMixin):
-    """Checkpoints within courses for tracking detailed progress"""
     __tablename__ = "learning_progress_checkpoints"
     __table_args__ = (
         Index("idx_checkpoint_course", "course_id"),
@@ -360,7 +341,6 @@ class ProgressCheckpoint(Base, TimestampMixin):
 
 
 class UserCheckpoint(Base, TimestampMixin):
-    """Tracks user progress on checkpoints"""
     __tablename__ = "learning_user_checkpoints"
     __table_args__ = (
         UniqueConstraint("user_id", "checkpoint_id", name="uq_user_checkpoint"),
@@ -393,7 +373,6 @@ class UserCheckpoint(Base, TimestampMixin):
 # ============================================================================
 
 class Assessment(Base, TimestampMixin):
-    """Formal assessments (quizzes, exams, projects)"""
     __tablename__ = "learning_assessments"
     __table_args__ = (
         Index("idx_assessment_course", "course_id"),
@@ -444,7 +423,6 @@ class Assessment(Base, TimestampMixin):
 
 
 class AssessmentQuestion(Base, TimestampMixin):
-    """Questions within assessments"""
     __tablename__ = "learning_assessment_questions"
     __table_args__ = (
         Index("idx_question_assessment", "assessment_id"),
@@ -479,7 +457,6 @@ class AssessmentQuestion(Base, TimestampMixin):
 
 
 class AssessmentAttempt(Base, TimestampMixin):
-    """User attempts at assessments"""
     __tablename__ = "learning_assessment_attempts"
     __table_args__ = (
         Index("idx_attempt_user_assessment", "user_id", "assessment_id"),
@@ -519,7 +496,6 @@ class AssessmentAttempt(Base, TimestampMixin):
 
 
 class Badge(Base, TimestampMixin):
-    """Badges that can be earned"""
     __tablename__ = "learning_badges"
     __table_args__ = (
         Index("idx_badge_type", "badge_type"),
@@ -562,7 +538,6 @@ class Badge(Base, TimestampMixin):
 
 
 class UserBadge(Base, TimestampMixin):
-    """Badges earned by users"""
     __tablename__ = "learning_user_badges"
     __table_args__ = (
         UniqueConstraint("user_id", "badge_id", "earned_at", name="uq_user_badge_earned"),
@@ -594,7 +569,6 @@ class UserBadge(Base, TimestampMixin):
 # ============================================================================
 
 class CourseRecommendation(Base, TimestampMixin):
-    """Course recommendations for users"""
     __tablename__ = "learning_course_recommendations"
     __table_args__ = (
         UniqueConstraint("user_id", "course_id", "recommendation_source", name="uq_course_recommendation"),
@@ -628,7 +602,6 @@ class CourseRecommendation(Base, TimestampMixin):
 
 
 class LearningPathRecommendation(Base, TimestampMixin):
-    """Learning path recommendations for users"""
     __tablename__ = "learning_path_recommendations"
     __table_args__ = (
         UniqueConstraint("user_id", "learning_path_id", name="uq_path_recommendation"),
@@ -658,7 +631,6 @@ class LearningPathRecommendation(Base, TimestampMixin):
 
 
 class UserInterest(Base, TimestampMixin):
-    """User interests and preferences"""
     __tablename__ = "learning_user_interests"
     __table_args__ = (
         UniqueConstraint("user_id", "topic", name="uq_user_interest"),
@@ -690,7 +662,6 @@ class UserInterest(Base, TimestampMixin):
 # ============================================================================
 
 class PlatformMetric(Base, TimestampMixin):
-    """Overall platform metrics"""
     __tablename__ = "learning_platform_metrics"
     __table_args__ = (
         UniqueConstraint("metric_date", "metric_type", name="uq_platform_metric"),
@@ -717,7 +688,6 @@ class PlatformMetric(Base, TimestampMixin):
 
 
 class CourseAnalytics(Base, TimestampMixin):
-    """Analytics data for courses"""
     __tablename__ = "learning_course_analytics"
     __table_args__ = (
         UniqueConstraint("course_id", "analytics_date", name="uq_course_analytics"),
@@ -758,7 +728,6 @@ class CourseAnalytics(Base, TimestampMixin):
 
 
 class UserLearningReport(Base, TimestampMixin):
-    """Periodic learning reports for users"""
     __tablename__ = "learning_user_reports"
     __table_args__ = (
         UniqueConstraint("user_id", "report_date", "report_type", name="uq_user_report"),
@@ -807,7 +776,6 @@ class UserLearningReport(Base, TimestampMixin):
 
 
 class EngagementEvent(Base):
-    """Tracks detailed user engagement events"""
     __tablename__ = "learning_engagement_events"
     __table_args__ = (
         Index("idx_event_user_date", "user_id", "event_date"),

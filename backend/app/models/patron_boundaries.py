@@ -17,7 +17,6 @@ from ..core.database import Base
 
 
 class BoundaryType(str, Enum):
-    """Types of patron boundaries"""
     CIRCULATION_SUSPENSION = "circulation_suspension"
     LOCATION_RESTRICTION = "location_restriction"
     BEHAVIOR_CONTRACT = "behavior_contract"
@@ -31,7 +30,6 @@ class BoundaryType(str, Enum):
 
 
 class BoundaryStatus(str, Enum):
-    """Status of patron boundaries"""
     PENDING_APPROVAL = "pending_approval"
     ACTIVE = "active"
     UNDER_REVIEW = "under_review"
@@ -42,7 +40,6 @@ class BoundaryStatus(str, Enum):
 
 
 class AppealStatus(str, Enum):
-    """Appeal status"""
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -51,7 +48,6 @@ class AppealStatus(str, Enum):
 
 
 class EscalationLevel(str, Enum):
-    """Escalation hierarchy levels"""
     STAFF = "staff"
     MANAGER = "manager"
     DIRECTOR = "director"
@@ -59,12 +55,6 @@ class EscalationLevel(str, Enum):
 
 
 class PatronBoundary(TimestampMixin, Base):
-    """
-    Core boundary enforcement with status tracking and appeal process
-
-    Tracks behavioral and usage boundaries on patrons with proper
-    escalation procedures and supporting documentation.
-    """
     __tablename__ = "patron_boundaries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -120,11 +110,6 @@ class PatronBoundary(TimestampMixin, Base):
 
 
 class OutOfScopeRequest(Base):
-    """
-    Tracks requests outside service offerings to identify scope creep patterns
-
-    Documents patterns of unreasonable demands to support boundary enforcement.
-    """
     __tablename__ = "out_of_scope_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -159,11 +144,6 @@ class OutOfScopeRequest(Base):
 
 
 class BoundaryTemplate(Base):
-    """
-    Pre-written scripts and responses for common boundary scenarios
-
-    Provides consistent communication templates for boundary enforcement.
-    """
     __tablename__ = "boundary_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -189,11 +169,6 @@ class BoundaryTemplate(Base):
 
 
 class BoundaryPolicy(Base):
-    """
-    System-wide policies backing boundary enforcement
-
-    Documents organizational policies and procedures for boundary management.
-    """
     __tablename__ = "boundary_policies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -222,11 +197,6 @@ class BoundaryPolicy(Base):
 
 
 class UnreasonableDemandLog(Base):
-    """
-    Documents unreasonable demands with evidence and staff impact
-
-    Tracks patterns of unreasonable behavior to protect against gaslighting.
-    """
     __tablename__ = "unreasonable_demand_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -255,11 +225,6 @@ class UnreasonableDemandLog(Base):
 
 
 class BoundaryEscalation(Base):
-    """
-    Tracks escalation path with proper authority levels
-
-    Documents the chain of escalation from staff to legal with decision audit trail.
-    """
     __tablename__ = "boundary_escalations"
 
     id = Column(Integer, primary_key=True, index=True)

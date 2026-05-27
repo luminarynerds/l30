@@ -11,11 +11,6 @@ from ..core.database import Base
 
 
 class AIGuardrail(Base):
-    """Content guardrails and safety policies for AI tools.
-
-    Admins configure these to control what AI tools can and cannot discuss.
-    Applied before every AI generation request.
-    """
 
     __tablename__ = "ai_guardrails"
 
@@ -59,11 +54,6 @@ class AIGuardrail(Base):
 
 
 class AIModelAllowlist(Base):
-    """Controls which Ollama models are allowed to be used.
-
-    Only models on this list can be selected for AI tools.
-    If no entries exist, all models are allowed (open mode).
-    """
 
     __tablename__ = "ai_model_allowlist"
 
@@ -84,10 +74,6 @@ class AIModelAllowlist(Base):
 
 
 class AIUsageLog(Base):
-    """Audit log for every AI generation request.
-
-    Tracks who used what, when, and whether guardrails were triggered.
-    """
 
     __tablename__ = "ai_usage_logs"
 
@@ -128,10 +114,6 @@ class AIUsageLog(Base):
 
 
 class AIUsageLimit(Base):
-    """Per-role usage limits for AI features.
-
-    Admins can set daily/hourly limits per user role to control costs and abuse.
-    """
 
     __tablename__ = "ai_usage_limits"
 

@@ -26,14 +26,12 @@ from ..core.database import Base
 
 
 class ThreatLevel(str, Enum):
-    """Active threat severity levels."""
     SHELTER_IN_PLACE = "shelter_in_place"  # Immediate threat nearby, lockdown
     EVACUATION = "evacuation"               # Must leave building
     ALL_CLEAR = "all_clear"                 # Threat resolved
 
 
 class ThreatType(str, Enum):
-    """Type of active threat."""
     ACTIVE_SHOOTER = "active_shooter"
     ARMED_INTRUDER = "armed_intruder"
     BOMB_THREAT = "bomb_threat"
@@ -43,7 +41,6 @@ class ThreatType(str, Enum):
 
 
 class ThreatAlert(Base):
-    """Active threat alert triggered at facility."""
     __tablename__ = "threat_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -142,7 +139,6 @@ class ThreatAlert(Base):
 
 
 class StaffCheckIn(Base):
-    """Staff member check-in during active threat."""
     __tablename__ = "staff_checkins"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -184,7 +180,6 @@ class StaffCheckIn(Base):
 
 
 class EvacuationRoute(Base):
-    """Evacuation routes for facility."""
     __tablename__ = "evacuation_routes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -216,7 +211,6 @@ class EvacuationRoute(Base):
 
 
 class RallyPoint(Base):
-    """Assembly point for evacuees outside building."""
     __tablename__ = "rally_points"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -252,7 +246,6 @@ class RallyPoint(Base):
 
 
 class EvacuationEvent(Base):
-    """Evacuation event during active threat."""
     __tablename__ = "evacuation_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -285,7 +278,6 @@ class EvacuationEvent(Base):
 
 
 class ReunificationEvent(Base):
-    """Reunification of children with parents/guardians after threat."""
     __tablename__ = "reunification_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -332,7 +324,6 @@ class ReunificationEvent(Base):
 
 
 class MediaResponseProtocol(Base):
-    """Media response protocol and statement templates."""
     __tablename__ = "media_response_protocols"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -367,7 +358,6 @@ class MediaResponseProtocol(Base):
 
 
 class AllClearAnnouncement(Base):
-    """All-clear announcement after threat resolution."""
     __tablename__ = "allclear_announcements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -406,7 +396,6 @@ class AllClearAnnouncement(Base):
 
 
 class ThreatResponsePlan(Base):
-    """Facility threat response plan configuration."""
     __tablename__ = "threat_response_plans"
 
     id = Column(Integer, primary_key=True, index=True)

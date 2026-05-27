@@ -12,7 +12,6 @@ from ..core.database import Base
 
 
 class HomepageQuickLink(Base):
-    """Staff-managed homepage quick-action tiles."""
 
     __tablename__ = "homepage_quick_links"
 
@@ -28,7 +27,6 @@ class HomepageQuickLink(Base):
 
 
 class LibraryHours(Base):
-    """Weekly library schedule — exactly 7 rows, one per day."""
 
     __tablename__ = "library_hours"
 
@@ -47,7 +45,6 @@ class LibraryHours(Base):
 
 
 class LibraryHoursOverride(Base):
-    """Date-specific overrides for library hours (holidays, snow days)."""
 
     __tablename__ = "library_hours_overrides"
 

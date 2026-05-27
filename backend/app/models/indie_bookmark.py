@@ -8,7 +8,6 @@ from app.core.database import Base
 
 
 class IndieBookmark(Base):
-    """Patron bookmark for an indie ebook (save for later)."""
     __tablename__ = "indie_bookmarks"
 
     id = Column(Integer, primary_key=True, index=True)

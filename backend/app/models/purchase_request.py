@@ -42,7 +42,6 @@ class RequestMaterialType(str, enum.Enum):
 
 
 class PatronPurchaseRequest(Base, TimestampMixin):
-    """Patron-submitted purchase/acquisition request."""
 
     __tablename__ = "patron_purchase_requests"
 
@@ -115,7 +114,6 @@ class PatronPurchaseRequest(Base, TimestampMixin):
 
 
 class DeclineReasonTemplate(Base, TimestampMixin):
-    """Reusable templates for decline reasons shown to patrons."""
 
     __tablename__ = "decline_reason_templates"
 

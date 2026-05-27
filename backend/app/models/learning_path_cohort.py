@@ -26,15 +26,6 @@ from ..core.database import Base
 
 
 class LearningPathCohortMember(Base):
-    """A user who has opted in to a learning path's cohort.
-
-    Soft-delete via ``deleted_at``. The unique constraint is partial
-    (active rows only) so a user can leave and rejoin a path's cohort
-    later — enforced at the alembic-migration level with a partial
-    unique index (Postgres supports this; SQLAlchemy's
-    ``UniqueConstraint`` is non-partial, so the model-level constraint
-    is intentionally omitted in favor of the migration's partial index).
-    """
 
     __tablename__ = "learning_path_cohort_members"
 
@@ -72,14 +63,6 @@ class LearningPathCohortMember(Base):
 
 
 class LearningPathDiscussionPost(Base):
-    """A single post on a learning path's shared discussion wall.
-
-    One flat wall per path (V1: no threading, no replies, no FTS). Soft
-    delete via ``deleted_at`` for moderation parity with the book-club
-    pattern. ``author_display_name`` is cached at insert time so the
-    feed still renders cleanly after a user is deleted (user_id ->
-    NULL).
-    """
 
     __tablename__ = "learning_path_discussion_posts"
 

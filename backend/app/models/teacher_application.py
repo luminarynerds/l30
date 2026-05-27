@@ -18,14 +18,12 @@ from ..core.database import Base
 
 
 class TeacherApplicationStatus(str, Enum):
-    """Status of a teacher self-serve application."""
     pending = "pending"
     approved = "approved"
     denied = "denied"
 
 
 class TeacherApplication(Base):
-    """Patron-submitted application to become a TEACHER, gated on librarian review."""
 
     __tablename__ = "teacher_applications"
 

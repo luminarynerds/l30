@@ -20,7 +20,6 @@ from ..core.database import Base
 
 
 class PatronActivityType(str, Enum):
-    """Types of patron activities that can be tracked."""
     checkout = "checkout"
     return_item = "return"
     fine_created = "fine_created"
@@ -38,11 +37,6 @@ class PatronActivityType(str, Enum):
 
 
 class PatronActivity(TimestampMixin, Base):
-    """
-    Model for tracking patron activities.
-
-    Used to build activity timelines showing chronological patron history.
-    """
     __tablename__ = "patron_activities"
 
     id = Column(Integer, primary_key=True, index=True)

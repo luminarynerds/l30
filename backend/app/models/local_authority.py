@@ -36,7 +36,6 @@ from ..core.enum_helpers import EnumColumn
 
 
 class LocalAuthorityType(str, Enum):
-    """MARC 1XX-style authority record types."""
     name_personal = "name_personal"
     name_corporate = "name_corporate"
     name_meeting = "name_meeting"
@@ -51,19 +50,12 @@ class LocalAuthorityType(str, Enum):
 
 
 class LocalAuthorityStatus(str, Enum):
-    """Lifecycle state of a local authority record."""
     provisional = "provisional"  # awaiting cataloger review
     active = "active"
     deprecated = "deprecated"    # superseded by use_instead
 
 
 class LocalAuthority(Base):
-    """A library-maintained authority record.
-
-    The authorized heading is `label`; alternate forms ("see from") live in
-    `variants`. When a heading is retired, set status=deprecated and point
-    `use_instead_id` at the replacement record.
-    """
     __tablename__ = "bibframe_local_authorities"
 
     id = Column(Integer, primary_key=True, index=True)

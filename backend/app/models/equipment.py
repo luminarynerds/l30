@@ -29,7 +29,6 @@ from app.core.database import Base
 
 
 class EquipmentType(str, enum.Enum):
-    """Types of equipment available for lending."""
     LAPTOP = "laptop"
     HOTSPOT = "hotspot"
     PROJECTOR = "projector"
@@ -55,7 +54,6 @@ class EquipmentType(str, enum.Enum):
 
 
 class EquipmentStatus(str, enum.Enum):
-    """Status of equipment items."""
     AVAILABLE = "available"
     CHECKED_OUT = "checked_out"
     RESERVED = "reserved"
@@ -66,7 +64,6 @@ class EquipmentStatus(str, enum.Enum):
 
 
 class EquipmentCondition(str, enum.Enum):
-    """Condition rating for equipment."""
     EXCELLENT = "excellent"
     GOOD = "good"
     FAIR = "fair"
@@ -76,7 +73,6 @@ class EquipmentCondition(str, enum.Enum):
 
 
 class EquipmentMaintenanceType(str, enum.Enum):
-    """Types of maintenance performed on equipment."""
     ROUTINE_CHECK = "routine_check"
     CLEANING = "cleaning"
     SOFTWARE_UPDATE = "software_update"
@@ -91,7 +87,6 @@ class EquipmentMaintenanceType(str, enum.Enum):
 
 
 class EquipmentMaintenanceStatus(str, enum.Enum):
-    """Status of maintenance records."""
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -99,7 +94,6 @@ class EquipmentMaintenanceStatus(str, enum.Enum):
 
 
 class AgreementStatus(str, enum.Enum):
-    """Status of patron equipment agreements."""
     PENDING = "pending"
     SIGNED = "signed"
     EXPIRED = "expired"
@@ -107,7 +101,6 @@ class AgreementStatus(str, enum.Enum):
 
 
 class EquipmentReservationStatus(str, enum.Enum):
-    """Status of equipment reservations."""
     PENDING = "pending"
     CONFIRMED = "confirmed"
     READY_FOR_PICKUP = "ready_for_pickup"
@@ -119,7 +112,6 @@ class EquipmentReservationStatus(str, enum.Enum):
 
 
 class Equipment(Base):
-    """Equipment items available for lending."""
 
     __tablename__ = "equipment"
     __table_args__ = (
@@ -217,19 +209,16 @@ class Equipment(Base):
 
     @property
     def is_available(self) -> bool:
-        """Check if equipment is available for checkout."""
         return self.status == EquipmentStatus.AVAILABLE
 
     @property
     def needs_maintenance(self) -> bool:
-        """Check if equipment is due for maintenance."""
         if not self.next_maintenance_date:
             return False
         return date.today() >= self.next_maintenance_date
 
 
 class EquipmentCheckout(Base):
-    """Track equipment checkouts."""
 
     __tablename__ = "equipment_checkouts"
     __table_args__ = (
@@ -327,7 +316,6 @@ class EquipmentCheckout(Base):
 
 
 class EquipmentAgreement(Base):
-    """Patron equipment lending agreements."""
 
     __tablename__ = "equipment_agreements"
     __table_args__ = (
@@ -386,7 +374,6 @@ class EquipmentAgreement(Base):
 
     @property
     def is_valid(self) -> bool:
-        """Check if agreement is currently valid."""
         if self.status != AgreementStatus.SIGNED:
             return False
         now = datetime.now(timezone.utc)
@@ -396,7 +383,6 @@ class EquipmentAgreement(Base):
 
 
 class EquipmentMaintenance(Base):
-    """Equipment maintenance records."""
 
     __tablename__ = "equipment_maintenance"
     __table_args__ = (
@@ -467,12 +453,10 @@ class EquipmentMaintenance(Base):
 
     @property
     def total_cost(self) -> Decimal:
-        """Calculate total maintenance cost."""
         return (self.parts_cost or Decimal("0")) + (self.labor_cost or Decimal("0"))
 
 
 class EquipmentReservation(Base):
-    """Equipment reservations for high-demand items."""
 
     __tablename__ = "equipment_reservations"
     __table_args__ = (
@@ -541,7 +525,6 @@ class EquipmentReservation(Base):
 
 
 class EquipmentConditionLog(Base):
-    """Track equipment condition changes over time."""
 
     __tablename__ = "equipment_condition_logs"
 
@@ -588,7 +571,6 @@ class EquipmentConditionLog(Base):
 
 
 class EquipmentAlert(Base):
-    """Alerts for overdue equipment, maintenance due, etc."""
 
     __tablename__ = "equipment_alerts"
     __table_args__ = (
@@ -770,10 +752,6 @@ EQUIPMENT_AGREEMENT_TEMPLATES: dict[str, str] = {
 
 
 def get_agreement_template(equipment_type: "EquipmentType | None" = None) -> str:
-    """Return the appropriate agreement template for an equipment type.
-
-    Falls back to the default template for types without a specific one.
-    """
     if equipment_type is not None:
         type_value = equipment_type.value if hasattr(equipment_type, "value") else equipment_type
         template = EQUIPMENT_AGREEMENT_TEMPLATES.get(type_value)

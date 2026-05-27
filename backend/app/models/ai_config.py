@@ -12,7 +12,6 @@ from ..core.database import Base
 
 
 class AIConfiguration(Base, TimestampMixin):
-    """Store AI model configurations."""
 
     __tablename__ = "ai_configurations"
 

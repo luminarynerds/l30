@@ -35,7 +35,6 @@ class MarcMacroVisibility(str, Enum):
 
 
 class MarcMacro(Base, TimestampMixin):
-    """A reusable sequence of MARC field edits."""
     __tablename__ = "marc_macros"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -7,7 +7,6 @@ from ..core.database import Base
 
 
 class PageMetaTag(Base):
-    """Per-page SEO meta tag configuration managed by admins."""
 
     __tablename__ = "page_meta_tags"
 

@@ -20,7 +20,6 @@ from ..core.database import Base
 
 
 class NoteCategory(str, Enum):
-    """Categories for staff notes on patron accounts"""
 
     GENERAL = "general"
     ACCOMMODATION_NEEDS = "accommodation_needs"
@@ -31,7 +30,6 @@ class NoteCategory(str, Enum):
 
 
 class NotePriority(str, Enum):
-    """Priority levels for staff notes"""
 
     LOW = "low"
     NORMAL = "normal"
@@ -40,7 +38,6 @@ class NotePriority(str, Enum):
 
 
 class MessageType(str, Enum):
-    """Types of messages that can be sent to patrons"""
 
     OVERDUE_NOTICE = "overdue_notice"
     HOLD_READY = "hold_ready"
@@ -51,7 +48,6 @@ class MessageType(str, Enum):
 
 
 class MessageChannel(str, Enum):
-    """Communication channels for patron messages"""
 
     EMAIL = "email"
     SMS = "sms"
@@ -59,7 +55,6 @@ class MessageChannel(str, Enum):
 
 
 class MessageStatus(str, Enum):
-    """Lifecycle status of a patron message."""
 
     QUEUED = "queued"
     SENT = "sent"
@@ -69,13 +64,6 @@ class MessageStatus(str, Enum):
 
 
 class PatronNote(Base, TimestampMixin, SoftDeleteMixin):
-    """
-    Staff-only notes on patron accounts.
-
-    These notes are visible only to staff members and are used for
-    internal communication about patron accounts, accommodation needs,
-    incidents, and follow-ups.
-    """
 
     __tablename__ = "patron_notes"
 
@@ -129,12 +117,6 @@ class PatronNote(Base, TimestampMixin, SoftDeleteMixin):
 
 
 class PatronMessage(Base):
-    """
-    History of messages sent to patrons.
-
-    Tracks all communications (email, SMS) sent to patrons by staff,
-    including template-based messages and custom messages.
-    """
 
     __tablename__ = "patron_messages"
 
@@ -184,11 +166,6 @@ class PatronMessage(Base):
 
 
 class NoteAudit(Base):
-    """
-    Audit trail for patron note changes.
-
-    Tracks all modifications to patron notes for compliance and accountability.
-    """
 
     __tablename__ = "note_audits"
 
@@ -218,12 +195,6 @@ class NoteAudit(Base):
 
 
 class NoteTemplate(Base):
-    """
-    Quick templates for common staff notes.
-
-    Allows staff to quickly create notes for frequent situations like
-    "Patron prefers large print", "Fragile items", "Damaged books", etc.
-    """
 
     __tablename__ = "note_templates"
 
@@ -261,12 +232,6 @@ class NoteTemplate(Base):
 
 
 class PatronPreference(Base):
-    """
-    Patron-level preferences and accessibility flags.
-
-    These are preferences that affect how staff interact with the patron
-    and how items are handled (e.g., large print preference, fragile items).
-    """
 
     __tablename__ = "patron_preferences"
 

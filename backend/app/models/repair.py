@@ -44,7 +44,6 @@ VALID_REPAIR_TRANSITIONS = {
 
 
 class RepairRecord(Base, TimestampMixin):
-    """Tracks items sent for binding or repair."""
     __tablename__ = "repair_records"
 
     id = Column(Integer, primary_key=True, index=True)

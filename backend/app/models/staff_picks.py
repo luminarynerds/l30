@@ -12,7 +12,6 @@ from app.models.mixins import TimestampMixin
 
 
 class StaffPicksList(Base, TimestampMixin):
-    """A curated reading list created by staff for patron discovery"""
     __tablename__ = "staff_picks_lists"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -33,7 +32,6 @@ class StaffPicksList(Base, TimestampMixin):
 
 
 class StaffPicksItem(Base):
-    """An item in a staff picks list"""
     __tablename__ = "staff_picks_items"
 
     id = Column(Integer, primary_key=True, index=True)

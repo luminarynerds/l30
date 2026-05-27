@@ -35,14 +35,12 @@ from ..core.database import Base
 # ============================================================================
 
 class OverrideCategory(str, Enum):
-    """Categories of policy overrides."""
     immediate = "immediate"          # Safety, accommodation, de-escalation
     documented = "documented"        # Fine adjustments, circulation exceptions
     reviewed = "reviewed"            # Multi-patron impact, financial threshold
 
 
 class OverrideStatus(str, Enum):
-    """Status of a policy override."""
     active = "active"
     resolved = "resolved"
     reviewed = "reviewed"
@@ -50,7 +48,6 @@ class OverrideStatus(str, Enum):
 
 
 class ExceptionOutcome(str, Enum):
-    """Outcome of an exception decision."""
     positive = "positive"
     neutral = "neutral"
     mixed = "mixed"
@@ -58,7 +55,6 @@ class ExceptionOutcome(str, Enum):
 
 
 class CommitteeStatus(str, Enum):
-    """Status of a committee."""
     active = "active"
     on_hold = "on_hold"
     completed = "completed"         # For ad-hoc committees
@@ -66,7 +62,6 @@ class CommitteeStatus(str, Enum):
 
 
 class CommitteeMemberRole(str, Enum):
-    """Role within a committee."""
     member = "member"
     chair = "chair"
     secretary = "secretary"
@@ -74,14 +69,12 @@ class CommitteeMemberRole(str, Enum):
 
 
 class MembershipStatus(str, Enum):
-    """Status of committee membership."""
     active = "active"
     on_leave = "on_leave"
     departed = "departed"
 
 
 class ProjectStatus(str, Enum):
-    """Status of a staff-led project."""
     proposed = "proposed"
     approved = "approved"
     in_progress = "in_progress"
@@ -91,7 +84,6 @@ class ProjectStatus(str, Enum):
 
 
 class PolicyFeedbackType(str, Enum):
-    """Type of policy feedback."""
     comment = "comment"
     proposal = "proposal"
     concern = "concern"
@@ -100,7 +92,6 @@ class PolicyFeedbackType(str, Enum):
 
 
 class PolicyFeedbackStatus(str, Enum):
-    """Status of policy feedback."""
     submitted = "submitted"
     under_review = "under_review"
     accepted = "accepted"
@@ -110,7 +101,6 @@ class PolicyFeedbackStatus(str, Enum):
 
 
 class ExpertiseLevel(str, Enum):
-    """Self-assessed expertise level."""
     developing = "developing"
     proficient = "proficient"
     advanced = "advanced"
@@ -118,7 +108,6 @@ class ExpertiseLevel(str, Enum):
 
 
 class DevelopmentCategory(str, Enum):
-    """Categories of professional development."""
     technical_skills = "technical_skills"
     subject_expertise = "subject_expertise"
     leadership = "leadership"
@@ -128,7 +117,6 @@ class DevelopmentCategory(str, Enum):
 
 
 class DevelopmentActivityType(str, Enum):
-    """Types of professional development activities."""
     conference = "conference"
     course = "course"
     workshop = "workshop"
@@ -142,7 +130,6 @@ class DevelopmentActivityType(str, Enum):
 
 
 class ProfessionalRecognitionType(str, Enum):
-    """Types of expertise recognition."""
     peer_recognition = "peer_recognition"
     conference_presentation = "conference_presentation"
     internal_training_led = "internal_training_led"
@@ -156,13 +143,6 @@ class ProfessionalRecognitionType(str, Enum):
 # ============================================================================
 
 class PolicyOverride(TimestampMixin, Base):
-    """
-    Tracks policy overrides with reason-based accountability.
-
-    Override with reason, not permission. Staff document why they deviated
-    from standard policy, building institutional knowledge about where
-    policies need revision.
-    """
     __tablename__ = "policy_overrides"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -227,12 +207,6 @@ class PolicyOverride(TimestampMixin, Base):
 # ============================================================================
 
 class StaffCommittee(TimestampMixin, Base):
-    """
-    Library committees that staff may voluntarily join.
-
-    Participation is optional, never compelled. All staff levels
-    have equal voice in committee discussions.
-    """
     __tablename__ = "committees"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -272,12 +246,6 @@ class StaffCommittee(TimestampMixin, Base):
 
 
 class StaffCommitteeMember(TimestampMixin, Base):
-    """
-    Tracks voluntary committee membership.
-
-    Staff may join, leave, or switch committees as their interests change.
-    Time spent on committees counts as work time.
-    """
     __tablename__ = "committee_members"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -318,12 +286,6 @@ class StaffCommitteeMember(TimestampMixin, Base):
 # ============================================================================
 
 class StaffProject(TimestampMixin, Base):
-    """
-    Staff-led project proposals and tracking.
-
-    Leadership based on expertise and interest, not hierarchy. Any staff
-    member can propose and lead a project.
-    """
     __tablename__ = "staff_projects"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -387,12 +349,6 @@ class StaffProject(TimestampMixin, Base):
 # ============================================================================
 
 class PolicyFeedback(TimestampMixin, Base):
-    """
-    Staff voice in policy changes.
-
-    Any staff member can propose changes, comment on policies, or raise
-    concerns. Anonymous submission is supported.
-    """
     __tablename__ = "policy_feedback"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -449,12 +405,6 @@ class PolicyFeedback(TimestampMixin, Base):
 # ============================================================================
 
 class StaffExpertise(TimestampMixin, Base):
-    """
-    Staff expertise registry.
-
-    Staff self-identify areas of expertise, indicate willingness to mentor,
-    and are consulted as domain experts in decision-making.
-    """
     __tablename__ = "staff_expertise"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -495,12 +445,6 @@ class StaffExpertise(TimestampMixin, Base):
 
 
 class ExpertiseRecognition(TimestampMixin, Base):
-    """
-    Peer and organizational recognition of staff expertise.
-
-    Tracks conference presentations, internal training led, publications,
-    mentorship, and peer recognition.
-    """
     __tablename__ = "expertise_recognitions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -546,12 +490,6 @@ class ExpertiseRecognition(TimestampMixin, Base):
 # ============================================================================
 
 class ProfessionalDevelopmentPlan(TimestampMixin, Base):
-    """
-    Staff-created professional development plan.
-
-    Created by the staff member, not imposed by management. Reflects their
-    career goals and interests. Reviewed collaboratively, not evaluated.
-    """
     __tablename__ = "professional_development_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -591,11 +529,6 @@ class ProfessionalDevelopmentPlan(TimestampMixin, Base):
 
 
 class ProfessionalDevelopmentActivity(TimestampMixin, Base):
-    """
-    Individual professional development activities.
-
-    Staff choose their own activities. Diverse forms of growth are recognized.
-    """
     __tablename__ = "professional_development_activities"
 
     id = Column(Integer, primary_key=True, index=True)

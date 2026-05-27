@@ -23,7 +23,6 @@ class DonationStatus(str, enum.Enum):
 
 
 class DonationRecord(Base, TimestampMixin):
-    """Tracks incoming material donations from the public."""
 
     __tablename__ = "donation_records"
 

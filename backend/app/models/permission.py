@@ -12,7 +12,6 @@ from .user import UserRole
 
 
 class Permission(Base, TimestampMixin):
-    """Individual permissions that can be assigned to roles."""
 
     __tablename__ = "permissions"
 
@@ -28,7 +27,6 @@ class Permission(Base, TimestampMixin):
 
 
 class RolePermission(Base):
-    """Junction table mapping roles to permissions."""
 
     __tablename__ = "role_permissions"
 
@@ -44,7 +42,6 @@ class RolePermission(Base):
 
 
 class RoleSettings(Base):
-    """Configuration settings for each role."""
 
     __tablename__ = "role_settings"
 

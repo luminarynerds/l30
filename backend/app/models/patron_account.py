@@ -40,7 +40,6 @@ class AccountPaymentMethod(str, enum.Enum):
 
 
 class PatronAccount(Base):
-    """Prepaid balance account for patron services (printing, etc.)."""
     __tablename__ = "patron_accounts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -72,7 +71,6 @@ class PatronAccount(Base):
 
 
 class PatronTransaction(Base):
-    """Individual debit/credit transaction for a patron account."""
     __tablename__ = "patron_transactions"
 
     id = Column(Integer, primary_key=True, index=True)

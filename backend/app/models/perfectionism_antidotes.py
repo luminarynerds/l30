@@ -17,7 +17,6 @@ from ..core.database import Base
 
 
 class AntidoteType(str, Enum):
-    """Types of perfectionism antidotes"""
     DONE_IS_BETTER = "done_is_better"  # Done is better than perfect
     TIME_LIMIT = "time_limit"  # Time limits on tasks
     MOVE_ON_PROMPT = "move_on_prompt"  # Move on when stuck
@@ -31,7 +30,6 @@ class AntidoteType(str, Enum):
 
 
 class SessionStatus(str, Enum):
-    """Coaching session status"""
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -42,14 +40,12 @@ class SessionStatus(str, Enum):
 
 
 class AdoptionStatus(str, Enum):
-    """User's adoption status for an antidote"""
     DISCOVERING = "discovering"
     TRYING = "trying"
     ADOPTED = "adopted"
 
 
 class PerfectionismAntidote(Base):
-    """Core antidote content and reminders"""
     __tablename__ = "perfectionism_antidotes"
 
     id = Column(Integer, primary_key=True)
@@ -75,7 +71,6 @@ class PerfectionismAntidote(Base):
 
 
 class UserAntidote(Base):
-    """User's relationship with antidotes - progress and adoption"""
     __tablename__ = "user_antidotes"
 
     id = Column(Integer, primary_key=True)
@@ -102,7 +97,6 @@ class UserAntidote(Base):
 
 
 class CoachingSession(Base):
-    """Coaching sessions to help users work through perfectionism"""
     __tablename__ = "coaching_sessions"
 
     id = Column(Integer, primary_key=True)
@@ -135,7 +129,6 @@ class CoachingSession(Base):
 
 
 class ProgressMilestone(Base):
-    """User's milestones in overcoming perfectionism"""
     __tablename__ = "perfectionism_milestones"
 
     id = Column(Integer, primary_key=True)
@@ -160,7 +153,6 @@ class ProgressMilestone(Base):
 
 
 class DailyReminder(Base):
-    """Daily perfectionism antidote reminders"""
     __tablename__ = "daily_reminders"
 
     id = Column(Integer, primary_key=True)
@@ -177,7 +169,6 @@ class DailyReminder(Base):
 
 
 class ManagerCoachingModel(Base):
-    """Manager's approach to modeling balance and healthy habits"""
     __tablename__ = "manager_coaching_models"
 
     id = Column(Integer, primary_key=True)

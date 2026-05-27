@@ -25,11 +25,6 @@ from ..core.database import Base
 
 
 class OpenLibraryBook(Base):
-    """Cached book from Open Library catalog.
-
-    Stores metadata fetched from the Open Library API for quick
-    searching and browsing without hitting the external API.
-    """
     __tablename__ = "open_library_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -91,7 +86,6 @@ class OpenLibraryBook(Base):
 
 
 class OpenLibraryDownload(Base):
-    """Track patron reads/downloads of Open Library books."""
     __tablename__ = "open_library_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -116,7 +110,6 @@ class OpenLibraryDownload(Base):
 
 
 class OpenLibraryFavorite(Base):
-    """Track patron favorites/bookmarks of Open Library books."""
     __tablename__ = "open_library_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -138,7 +131,6 @@ class OpenLibraryFavorite(Base):
 
 
 class OpenLibrarySyncStatus(Base):
-    """Track catalog sync status with Open Library."""
     __tablename__ = "open_library_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

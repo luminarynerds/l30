@@ -11,7 +11,6 @@ from .mixins import TimestampMixin
 
 
 class ReadingActivity(Base, TimestampMixin):
-    """A single activity feed entry."""
 
     __tablename__ = "reading_activities"
 

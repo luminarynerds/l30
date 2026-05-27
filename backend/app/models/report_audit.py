@@ -16,7 +16,6 @@ from ..core.database import Base
 
 
 class ReportGenerationLog(Base):
-    """Append-only log of every report generation request."""
 
     __tablename__ = "report_generation_log"
 

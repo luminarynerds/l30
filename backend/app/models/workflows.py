@@ -28,14 +28,12 @@ from .mixins import TimestampMixin
 # ---------------------------------------------------------------------------
 
 class TriggerType(str, Enum):
-    """How a workflow is initiated."""
     event = "event"
     schedule = "schedule"
     manual = "manual"
 
 
 class StepType(str, Enum):
-    """The kind of work a workflow step performs."""
     action = "action"
     condition = "condition"
     delay = "delay"
@@ -43,7 +41,6 @@ class StepType(str, Enum):
 
 
 class ActionType(str, Enum):
-    """Concrete actions a workflow step can execute."""
     send_email = "send_email"
     send_sms = "send_sms"
     create_transit = "create_transit"
@@ -63,7 +60,6 @@ class ActionType(str, Enum):
 
 
 class ExecutionStatus(str, Enum):
-    """State of a workflow execution run."""
     running = "running"
     completed = "completed"
     failed = "failed"
@@ -71,7 +67,6 @@ class ExecutionStatus(str, Enum):
 
 
 class StepResultStatus(str, Enum):
-    """Outcome of a single step execution."""
     pending = "pending"
     success = "success"
     failed = "failed"
@@ -83,12 +78,6 @@ class StepResultStatus(str, Enum):
 # ---------------------------------------------------------------------------
 
 class Workflow(Base, TimestampMixin):
-    """
-    A reusable, staff-defined automation workflow.
-
-    Workflows define a trigger (event / schedule / manual) and an ordered
-    sequence of steps that execute automatically when triggered.
-    """
     __tablename__ = "workflows"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -135,13 +124,6 @@ class Workflow(Base, TimestampMixin):
 # ---------------------------------------------------------------------------
 
 class WorkflowStep(Base, TimestampMixin):
-    """
-    A single step in a workflow.
-
-    Steps are executed in `order` sequence. Each step has a type
-    (action / condition / delay / notification) and carries type-specific
-    configuration in the `config` JSON column.
-    """
     __tablename__ = "workflow_steps"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -186,11 +168,6 @@ class WorkflowStep(Base, TimestampMixin):
 # ---------------------------------------------------------------------------
 
 class WorkflowExecution(Base):
-    """
-    A single execution run of a workflow.
-
-    Tracks the progress, step-by-step results, and final outcome.
-    """
     __tablename__ = "workflow_executions"
 
     id = Column(Integer, primary_key=True, index=True)

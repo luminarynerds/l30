@@ -33,7 +33,6 @@ from ..core.database import Base
 
 
 class ParentOnboardingExportLog(Base):
-    """Audit row written on every successful parent onboarding weekly export."""
 
     __tablename__ = "parent_onboarding_export_log"
 

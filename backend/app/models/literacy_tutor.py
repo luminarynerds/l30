@@ -25,7 +25,6 @@ from app.models.mixins import TimestampMixin
 
 
 class TutorStatus(str, Enum):
-    """Tutor availability and employment status"""
     PROSPECTIVE = "prospective"  # Initial inquiry
     IN_TRAINING = "in_training"  # Completing required training
     ACTIVE = "active"  # Actively tutoring
@@ -35,7 +34,6 @@ class TutorStatus(str, Enum):
 
 
 class QualificationType(str, Enum):
-    """Types of tutor qualifications and certifications"""
     HIGH_SCHOOL_DIPLOMA = "high_school_diploma"
     ASSOCIATE_DEGREE = "associate_degree"
     BACHELOR_DEGREE = "bachelor_degree"
@@ -49,7 +47,6 @@ class QualificationType(str, Enum):
 
 
 class TrainingTopic(str, Enum):
-    """Topics for tutor professional development"""
     ADULT_LEARNING_PRINCIPLES = "adult_learning_principles"
     PHONICS_INSTRUCTION = "phonics_instruction"
     COMPREHENSION_STRATEGIES = "comprehension_strategies"
@@ -66,12 +63,6 @@ class TrainingTopic(str, Enum):
 
 
 class TutorProfile(Base, TimestampMixin):
-    """
-    Tutor profile for literacy program instruction.
-
-    Tracks tutor information, qualifications, specializations,
-    and availability. Extends User model with literacy-specific data.
-    """
     __tablename__ = "literacy_tutors"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -165,12 +156,6 @@ class TutorProfile(Base, TimestampMixin):
 
 
 class LiteracyTutorQualification(Base, TimestampMixin):
-    """
-    Tutor certifications and educational qualifications.
-
-    Tracks tutor credentials including degrees, certificates,
-    and expiration dates.
-    """
     __tablename__ = "literacy_tutor_qualifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -197,12 +182,6 @@ class LiteracyTutorQualification(Base, TimestampMixin):
 
 
 class LiteracyTutorTrainingRecord(Base, TimestampMixin):
-    """
-    Tutor professional development and training participation.
-
-    Records training attended, topics covered, hours completed,
-    and trainer information for ongoing development.
-    """
     __tablename__ = "literacy_tutor_training_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -240,12 +219,6 @@ class LiteracyTutorTrainingRecord(Base, TimestampMixin):
 
 
 class LiteracyTutorAvailability(Base):
-    """
-    Recurring weekly availability slots for tutoring.
-
-    Defines when tutors are available to conduct sessions.
-    Supports different availability by day of week and time.
-    """
     __tablename__ = "literacy_tutor_availability"
 
     id = Column(Integer, primary_key=True, index=True)

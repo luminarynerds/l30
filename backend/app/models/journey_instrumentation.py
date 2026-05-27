@@ -34,11 +34,6 @@ JOURNEY_TYPES = {
 
 
 class JourneyEvent(Base, TimestampMixin):
-    """
-    Individual events within a user journey.
-
-    Enables funnel analysis by tracking progression through journey stages.
-    """
     __tablename__ = "journey_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -78,12 +73,6 @@ class JourneyEvent(Base, TimestampMixin):
 
 
 class JourneyMetrics(Base):
-    """
-    Hourly aggregated journey metrics for dashboards.
-
-    Provides pre-computed funnel data for fast dashboard rendering.
-    Segments data by device, user type, and accessibility.
-    """
     __tablename__ = "journey_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -133,11 +122,6 @@ class JourneyMetrics(Base):
 
 
 class JourneyDropOff(Base, TimestampMixin):
-    """
-    Drop-off events: sessions that abandoned a journey.
-
-    Enables identification of where users leave journeys for targeting improvements.
-    """
     __tablename__ = "journey_dropoffs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -177,11 +161,6 @@ class JourneyDropOff(Base, TimestampMixin):
 
 
 class JourneyAlert(Base):
-    """
-    24-hour regression alerts: automatically detect drops in completion rates.
-
-    Compares current 24-hour metrics against historical baseline to flag regressions.
-    """
     __tablename__ = "journey_alerts"
 
     id = Column(Integer, primary_key=True, index=True)

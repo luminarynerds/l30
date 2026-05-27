@@ -230,12 +230,6 @@ class SurveyResponse(Base, TimestampMixin):
 
 
 class UserDemographics(Base, TimestampMixin):
-    """Optional self-reported demographics, captured via Entry Pulse.
-
-    Kept in a separate table from ``users`` so it can be PII-scoped at the
-    role level and deleted independently (GDPR-friendly). Every column is
-    nullable — every demographic question is optional by policy.
-    """
     __tablename__ = "engagement_user_demographics"
     __table_args__ = (
         UniqueConstraint("user_id", name="uq_engagement_demographics_user"),
@@ -264,12 +258,6 @@ class UserDemographics(Base, TimestampMixin):
 
 
 class SurveyOutcome(Base, TimestampMixin):
-    """Side-effects produced by a survey response.
-
-    Responses are immutable; outcomes record what the dispatcher *did* with
-    a response (sent civic-link email, awarded badge, auto-enrolled in branch
-    course). Auditable trail for "we mailed you the AI Task Force link".
-    """
     __tablename__ = "engagement_survey_outcomes"
     __table_args__ = (
         Index("idx_engagement_outcome_response", "response_id"),

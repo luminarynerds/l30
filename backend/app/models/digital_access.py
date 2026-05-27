@@ -27,7 +27,6 @@ from ..core.database import Base
 # ============================================================================
 
 class OrderStatus(str, Enum):
-    """Status of a digital access order"""
     PENDING = "pending"
     APPROVED = "approved"        # Manually or via Stripe webhook
     COMPLETED = "completed"      # Card issued
@@ -37,7 +36,6 @@ class OrderStatus(str, Enum):
 
 
 class CardStatus(str, Enum):
-    """Status of a digital access card"""
     ACTIVE = "active"
     EXPIRED = "expired"
     REVOKED = "revoked"
@@ -49,12 +47,6 @@ class CardStatus(str, Enum):
 # ============================================================================
 
 class DigitalAccessOrder(Base):
-    """
-    Order for a one-time digital access card purchase.
-
-    Each order is tied to a specific ebook. When approved (manually or via
-    Stripe), a DigitalAccessCard is issued to the patron.
-    """
     __tablename__ = "digital_access_orders"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -101,11 +93,6 @@ class DigitalAccessOrder(Base):
 
 
 class DigitalAccessCard(Base):
-    """
-    Digital access card issued after a successful order.
-
-    One card per order, grants the patron access to a specific indie ebook.
-    """
     __tablename__ = "digital_access_cards"
 
     id = Column(Integer, primary_key=True, index=True)

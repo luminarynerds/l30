@@ -22,7 +22,6 @@ from ..core.database import Base
 
 
 class TagColor(str, Enum):
-    """Pre-defined tag colors for visual distinction."""
     BLUE = "blue"
     GREEN = "green"
     YELLOW = "yellow"
@@ -35,12 +34,6 @@ class TagColor(str, Enum):
 
 
 class Tag(Base):
-    """
-    Patron tags for categorization and segmentation.
-
-    Pre-defined tags: Senior, Student, Staff, Teacher, Volunteer, VIP, New Member
-    Custom tags can be created by admins.
-    """
     __tablename__ = "patron_tags_definitions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -56,10 +49,6 @@ class Tag(Base):
 
 
 class PatronTag(Base):
-    """
-    Junction table linking patrons to tags.
-    A patron can have multiple tags, and a tag can be applied to multiple patrons.
-    """
     __tablename__ = "patron_tags"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -80,10 +69,6 @@ class PatronTag(Base):
 
 
 class PatronGroup(Base):
-    """
-    Groups for organizing patrons (e.g., Book Club, Summer Reading, Class 2024).
-    Groups can be used for bulk operations, messaging, and statistics.
-    """
     __tablename__ = "patron_groups"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -102,10 +87,6 @@ class PatronGroup(Base):
 
 
 class PatronGroupMember(Base):
-    """
-    Junction table linking patrons to groups.
-    A patron can belong to multiple groups.
-    """
     __tablename__ = "patron_group_members"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -12,7 +12,6 @@ from app.core.database import Base
 
 
 class CommunityMetricsSnapshot(Base):
-    """Pre-aggregated community outcome metrics by period and category."""
 
     __tablename__ = "community_metrics_snapshots"
 

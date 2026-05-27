@@ -15,7 +15,6 @@ from ..core.database import Base
 
 
 class UnifiedReportSchedule(Base):
-    """Schedule for recurring unified report generation and email delivery."""
     __tablename__ = "unified_report_schedules"
 
     id = Column(Integer, primary_key=True, index=True)

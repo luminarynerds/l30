@@ -28,13 +28,11 @@ from ..core.database import Base
 
 
 class NotificationChannel(str, Enum):
-    """Delivery channel for the notification."""
     EMAIL = "email"
     SMS = "sms"
 
 
 class NotificationFailureStatus(str, Enum):
-    """Status of a failed notification record."""
     PENDING = "pending"        # Awaiting retry
     RETRYING = "retrying"      # Currently being retried
     DELIVERED = "delivered"    # Successfully delivered on retry
@@ -42,15 +40,6 @@ class NotificationFailureStatus(str, Enum):
 
 
 class FailedNotificationRecord(Base):
-    """
-    Dead letter queue for tracking failed email and SMS deliveries.
-
-    When an email or SMS fails to send, a record is created here for
-    automatic retry with exponential backoff. This provides:
-    - Visibility into delivery failures by channel and template
-    - Automatic retries with backoff
-    - Metrics for alerting on delivery degradation
-    """
     __tablename__ = "failed_notification_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -113,12 +102,6 @@ class FailedNotificationRecord(Base):
 
 
 class NotificationMetrics(Base):
-    """
-    Aggregated notification delivery metrics per time window.
-
-    Tracks success/failure counts by channel and template for alerting
-    and dashboards. Rows are upserted by a periodic aggregation job.
-    """
     __tablename__ = "notification_metrics"
 
     id = Column(Integer, primary_key=True, index=True)

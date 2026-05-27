@@ -26,7 +26,6 @@ from app.core.database import Base
 
 
 class ShelfReadingStatus(str, enum.Enum):
-    """Status of a shelf reading session."""
     IN_PROGRESS = "in_progress"
     PAUSED = "paused"
     COMPLETED = "completed"
@@ -34,14 +33,12 @@ class ShelfReadingStatus(str, enum.Enum):
 
 
 class ScanResult(str, enum.Enum):
-    """Result of scanning an individual item during shelf reading."""
     IN_ORDER = "in_order"
     OUT_OF_ORDER = "out_of_order"
     WRONG_SHELF = "wrong_shelf"
 
 
 class ScheduleFrequency(str, enum.Enum):
-    """Frequency for scheduled shelf reads."""
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
     MONTHLY = "monthly"
@@ -49,7 +46,6 @@ class ScheduleFrequency(str, enum.Enum):
 
 
 class ShelfReadingSession(Base):
-    """A shelf reading session covering a specific shelf range."""
 
     __tablename__ = "shelf_reading_sessions"
 
@@ -102,7 +98,6 @@ class ShelfReadingSession(Base):
 
 
 class ShelfReadingScan(Base):
-    """Individual item scan within a shelf reading session."""
 
     __tablename__ = "shelf_reading_scans"
     __table_args__ = (
@@ -142,7 +137,6 @@ class ShelfReadingScan(Base):
 
 
 class ShelfReadingSchedule(Base):
-    """Recurring schedule for shelf reading sessions."""
 
     __tablename__ = "shelf_reading_schedules"
 

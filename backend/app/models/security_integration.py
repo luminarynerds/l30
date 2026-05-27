@@ -22,7 +22,6 @@ from ..core.database import Base
 
 
 class SystemType(str, Enum):
-    """Type of building security system"""
     CAMERA = "camera"
     DOOR_LOCK = "door_lock"
     ALARM = "alarm"
@@ -33,7 +32,6 @@ class SystemType(str, Enum):
 
 
 class IntegrationStatus(str, Enum):
-    """Status of system integration"""
     ACTIVE = "active"
     INACTIVE = "inactive"
     ERROR = "error"
@@ -41,7 +39,6 @@ class IntegrationStatus(str, Enum):
 
 
 class SecuritySystem(Base):
-    """Registered building security system"""
     __tablename__ = "security_systems"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -84,7 +81,6 @@ class SecuritySystem(Base):
 
 
 class CameraSystem(Base):
-    """CCTV/Camera system integration"""
     __tablename__ = "camera_systems"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -115,7 +111,6 @@ class CameraSystem(Base):
 
 
 class CameraRecording(Base):
-    """Camera recording event"""
     __tablename__ = "camera_recordings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -143,7 +138,6 @@ class CameraRecording(Base):
 
 
 class DoorLock(Base):
-    """Door lock/access control integration"""
     __tablename__ = "door_locks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -175,7 +169,6 @@ class DoorLock(Base):
 
 
 class DoorLockEvent(Base):
-    """Door lock event log"""
     __tablename__ = "door_lock_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -204,7 +197,6 @@ class DoorLockEvent(Base):
 
 
 class AlarmSystemIntegration(Base):
-    """Alarm system integration"""
     __tablename__ = "alarm_system_integrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -232,7 +224,6 @@ class AlarmSystemIntegration(Base):
 
 
 class EmergencyLight(Base):
-    """Emergency lighting control"""
     __tablename__ = "emergency_lights"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -261,7 +252,6 @@ class EmergencyLight(Base):
 
 
 class PASystem(Base):
-    """Public Address/PA system integration"""
     __tablename__ = "pa_systems"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -288,7 +278,6 @@ class PASystem(Base):
 
 
 class HVACControl(Base):
-    """HVAC system emergency control"""
     __tablename__ = "hvac_controls"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -319,7 +308,6 @@ class HVACControl(Base):
 
 
 class VisitorManagement(Base):
-    """Visitor management system integration"""
     __tablename__ = "visitor_management_systems"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -344,7 +332,6 @@ class VisitorManagement(Base):
 
 
 class SecuritySystemLog(Base):
-    """Log of security system events"""
     __tablename__ = "security_system_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -365,7 +352,6 @@ class SecuritySystemLog(Base):
 
 
 class SecurityIntegrationLog(Base):
-    """Log of panic alert security system activations"""
     __tablename__ = "security_integration_logs"
 
     id = Column(Integer, primary_key=True, index=True)

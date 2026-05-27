@@ -14,7 +14,6 @@ from ..core.database import Base
 
 
 class SharePlatform(str, Enum):
-    """Social media platforms for sharing."""
     facebook = "facebook"
     twitter = "twitter"
     linkedin = "linkedin"
@@ -26,7 +25,6 @@ class SharePlatform(str, Enum):
 
 
 class ShareableResourceType(str, Enum):
-    """Types of resources that can be shared."""
     book = "book"
     event = "event"
     reading_list = "reading_list"
@@ -35,7 +33,6 @@ class ShareableResourceType(str, Enum):
 
 
 class ShareEvent(Base):
-    """Track share events for analytics."""
 
     __tablename__ = "share_events"
 
@@ -68,7 +65,6 @@ class ShareEvent(Base):
 
 
 class ShareStatistics(Base):
-    """Aggregate share statistics per resource (denormalized for performance)."""
 
     __tablename__ = "share_statistics"
 
@@ -98,7 +94,6 @@ class ShareStatistics(Base):
 
 
 class SocialSharingConfig(Base, TimestampMixin):
-    """Singleton configuration for social sharing feature settings."""
 
     __tablename__ = "social_sharing_config"
 

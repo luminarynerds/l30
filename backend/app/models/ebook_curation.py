@@ -22,7 +22,6 @@ class CollectionStatus(str, enum.Enum):
 
 
 class EbookFeatured(Base):
-    """Staff-curated featured ebook picks."""
     __tablename__ = "ebook_featured"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -40,7 +39,6 @@ class EbookFeatured(Base):
 
 
 class EbookCollection(Base):
-    """Curated reading list of ebooks."""
     __tablename__ = "ebook_collections"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
@@ -57,7 +55,6 @@ class EbookCollection(Base):
 
 
 class EbookCollectionItem(Base):
-    """Junction: ebook in a collection."""
     __tablename__ = "ebook_collection_items"
 
     collection_id = Column(Integer, ForeignKey("ebook_collections.id", ondelete="CASCADE"), primary_key=True)

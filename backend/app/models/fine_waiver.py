@@ -14,12 +14,6 @@ from .mixins import TimestampMixin
 
 
 class FineWaiverStatus(str, Enum):
-    """Lifecycle of a fine waiver request.
-
-    waived            -- approved (auto or by approver); fine balance reduced
-    pending_approval  -- awaiting admin/director review; fine balance untouched
-    rejected          -- approver declined; fine balance untouched
-    """
 
     waived = "waived"
     pending_approval = "pending_approval"
@@ -27,12 +21,6 @@ class FineWaiverStatus(str, Enum):
 
 
 class FineWaiver(Base, TimestampMixin):
-    """A request to waive part or all of a fine.
-
-    Decoupled from `Fine` so we can record the audit trail of waive
-    requests (including ones that were rejected or are pending) without
-    overloading the `Fine` table.
-    """
 
     __tablename__ = "fine_waivers"
     __table_args__ = (

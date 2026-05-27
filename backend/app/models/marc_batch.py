@@ -27,7 +27,6 @@ class MarcBatchJobStatus(str, Enum):
 
 
 class MarcBatchJob(Base, TimestampMixin):
-    """Tracks MARC batch import/export jobs."""
     __tablename__ = "marc_batch_jobs"
 
     id = Column(Integer, primary_key=True, index=True)

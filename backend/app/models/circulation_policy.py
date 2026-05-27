@@ -27,11 +27,6 @@ from .user import UserRole
 
 
 class CirculationPolicy(Base):
-    """Row in the (role x item_type x binding x collection) sparse matrix.
-
-    Lookup precedence (most specific wins) is implemented in
-    app.services.circulation_policy.resolve.
-    """
 
     __tablename__ = "circulation_policy"
 
