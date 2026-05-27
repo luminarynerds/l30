@@ -64,7 +64,7 @@ async def get_recommendations(
                             score=rec["score"],
                             reason=rec["reason"],
                         ))
-                except Exception:
+                except Exception:  # noqa: BLE001  # per-rec enrichment best-effort — skip on failure
                     logger.warning("Failed to enrich recommendation ebook %s", rec["ebook_id"])
     except MetisLibUnavailable:
         logger.warning("MetisLib unavailable for recommendation enrichment")

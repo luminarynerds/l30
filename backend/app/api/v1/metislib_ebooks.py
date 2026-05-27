@@ -382,7 +382,7 @@ async def get_featured_author(db: AsyncSession = Depends(get_db)):
             filters={"source_type": "indie"}, per_page=1,
         )
         book_count = catalog.get("total", 0)
-    except Exception:
+    except Exception:  # noqa: BLE001  # MetisLib catalog probe — book_count stays 0 on failure
         pass
 
     return {

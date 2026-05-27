@@ -109,7 +109,7 @@ async def check_endpoint_health(
         status_obj.response_time_ms = None  # Would be calculated from HTTP request
         status_obj.last_checked = utc_now()
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # endpoint probe — surface failure as status
         status_obj.status = "offline"
         status_obj.error = str(e)
         status_obj.last_checked = utc_now()
@@ -140,7 +140,7 @@ async def get_api_endpoints_status(
         from sqlalchemy import text
         await db.execute(text("SELECT 1"))
         db_status = "healthy"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # db connectivity probe — surface failure as status
         db_status = f"error: {str(e)}"
         logger.error(f"Database connectivity check failed: {e}")
 
@@ -1085,7 +1085,7 @@ async def get_status_summary(db: AsyncSession = Depends(get_db)):
         from sqlalchemy import text
         await db.execute(text("SELECT 1"))
         db_status = "healthy"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # db connectivity probe — surface failure as status
         db_status = f"error: {str(e)}"
 
     return {

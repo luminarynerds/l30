@@ -219,7 +219,7 @@ async def bulk_update_catalog_items(
 
             success_count += 1
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-item bulk update — record failure and continue
             failure_count += 1
             errors.append({"id": item_id, "error": str(e)})
             logger.error(f"Error updating item {item_id}: {e}")
@@ -353,7 +353,7 @@ async def delete_catalog_item(
     # Delete from BIBFRAME
     try:
         await CatalogBibframeSync.delete_from_catalog(db, item)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # BIBFRAME sync best-effort — don't block catalog delete
         logger.error(f"Failed to delete BIBFRAME item for catalog {item_id}: {e}")
         # Don't fail the catalog deletion if BIBFRAME sync fails
 

@@ -196,7 +196,7 @@ async def get_ollama_status(
             base_url=base_url,
             error="Connection refused - Ollama may not be running",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # external Ollama probe — surface any error as status
         return OllamaStatus(connected=False, base_url=base_url, error=str(e))
 
 
@@ -269,7 +269,7 @@ async def test_generation(
         return TestGenerationResponse(
             success=False, error="Connection refused - Ollama may not be running"
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # external Ollama probe — surface any error as status
         return TestGenerationResponse(success=False, error=str(e))
 
 

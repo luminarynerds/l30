@@ -109,7 +109,7 @@ async def unified_search(
             source_results = await _search_source(source, q, page, db)
             results.extend(source_results)
             sources_searched.append(source.value)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-source search — record failure and continue
             logger.warning(f"Failed to search {source.value}: {e}")
             sources_failed.append(source.value)
 
@@ -273,7 +273,7 @@ async def get_overview(
         try:
             result = await db.execute(select(func.count(model.id)))
             counts[name] = result.scalar() or 0
-        except Exception:
+        except Exception:  # noqa: BLE001  # per-model count — fall back to 0
             counts[name] = 0
 
     sources = [
