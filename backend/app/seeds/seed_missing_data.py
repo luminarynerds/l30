@@ -53,7 +53,6 @@ def _ts(days_ago: int = 0, hour: int = 10) -> str:
 
 
 async def seed_missing_data(session: AsyncSession) -> bool:
-    """Seed all missing patron/staff-facing data. Idempotent."""
 
     # --- Grab reusable IDs ---
     users_r = await session.execute(text("SELECT id, role FROM users"))

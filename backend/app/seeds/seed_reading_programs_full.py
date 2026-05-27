@@ -36,18 +36,15 @@ random.seed(42)
 
 
 def generate_verification_code(prefix: str, length: int = 6) -> str:
-    """Generate unique verification codes."""
     chars = string.ascii_uppercase + string.digits
     return f"{prefix}-{date.today().strftime('%Y')}-{''.join(random.choices(chars, k=length))}"
 
 
 def generate_certificate_code() -> str:
-    """Generate certificate codes in format CERT-2026-XXXXXX."""
     return generate_verification_code("CERT", 6)
 
 
 async def seed_reading_programs_full(session: AsyncSession):
-    """Seed comprehensive reading program ecosystem with all features."""
 
     try:
         # Get admin user
@@ -910,7 +907,6 @@ async def seed_reading_programs_full(session: AsyncSession):
 
 
 async def main():
-    """Run the seed function."""
     async with AsyncSessionLocal() as session:
         success = await seed_reading_programs_full(session)
         return 0 if success else 1

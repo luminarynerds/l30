@@ -10,11 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 utc = timezone.utc
 
 def _dt(s: str) -> datetime:
-    """Parse ISO-ish datetime string to timezone-aware datetime object."""
     return datetime.fromisoformat(s.replace("+00", "+00:00"))
 
 def _d(s: str) -> date:
-    """Parse date string like '2026-03-28' to date object."""
     return date.fromisoformat(s)
 
 
@@ -23,7 +21,6 @@ def _past(days_ago: int) -> datetime:
 
 
 async def seed_batch_community(session: AsyncSession) -> bool:
-    """Seed patron-facing community tables. Idempotent — checks each table."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

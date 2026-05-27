@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_events_and_related_data(session: AsyncSession) -> bool:
-    """Seed comprehensive event data with registrations, reviews, and attendance."""
 
     try:
         # Idempotency: skip if events already exist
@@ -67,7 +66,6 @@ async def seed_events_and_related_data(session: AsyncSession) -> bool:
 
 
 async def _seed_events(session: AsyncSession) -> None:
-    """Create events with comprehensive coverage of types, timing, and statuses."""
 
     today = date.today()
 
@@ -527,7 +525,6 @@ async def _seed_events(session: AsyncSession) -> None:
 
 
 async def _seed_event_registrations(session: AsyncSession) -> None:
-    """Create event registrations with various statuses."""
 
     # Get all published events (first 10 for registrations)
     result = await session.execute(text("""
@@ -574,7 +571,6 @@ async def _seed_event_registrations(session: AsyncSession) -> None:
 
 
 async def _seed_event_reviews(session: AsyncSession) -> None:
-    """Create event reviews with various ratings and moderation statuses."""
 
     # Get past events (events that have already occurred)
     result = await session.execute(text("""

@@ -29,7 +29,6 @@ def _future(days_ahead: int) -> datetime:
 
 
 async def seed_batch_makerspace(session: AsyncSession) -> bool:
-    """Seed makerspace, equipment, collections/catalog, and comics data. Idempotent."""
 
     now = datetime.now(utc)
 

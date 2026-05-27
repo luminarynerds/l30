@@ -33,19 +33,16 @@ utc = timezone.utc
 
 
 def past(days_ago: int) -> datetime:
-    """Generate a datetime days_ago in the past (with random hours)."""
     return datetime.now(utc) - timedelta(
         days=days_ago, hours=random.randint(0, 23), minutes=random.randint(0, 59)
     )
 
 
 def future(days_ahead: int) -> datetime:
-    """Generate a datetime days_ahead in the future."""
     return datetime.now(utc) + timedelta(days=days_ahead)
 
 
 async def seed_computers():
-    """Seed computer lab and digital services data."""
     async with AsyncSessionLocal() as session:
         print("\n=== Seeding Computer Lab and Digital Services Data ===\n")
 
@@ -567,7 +564,6 @@ async def seed_computers():
 
 
 async def main():
-    """Run the seed."""
     try:
         success = await seed_computers()
         return 0 if success else 1

@@ -23,7 +23,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_digital(session: AsyncSession) -> bool:
-    """Seed digital services, collections, and catalog-related tables. Idempotent."""
 
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))

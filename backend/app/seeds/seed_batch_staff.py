@@ -21,7 +21,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_staff(session: AsyncSession) -> bool:
-    """Seed staff/operations tables. Idempotent — checks each table."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

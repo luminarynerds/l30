@@ -216,7 +216,6 @@ COVERS: dict[int, str] = {
 
 
 async def seed_catalog_covers(session: AsyncSession):
-    """Update all catalog items with Unsplash cover URLs."""
     result = await session.execute(select(CatalogItem))
     items = result.scalars().all()
 

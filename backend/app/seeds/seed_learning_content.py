@@ -35,7 +35,6 @@ def _future_date(days_ahead: int) -> date:
 
 
 async def seed_learning_content(session: AsyncSession) -> bool:
-    """Seed comprehensive learning platform content."""
 
     # Get reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users LIMIT 200"))

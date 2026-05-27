@@ -42,7 +42,6 @@ from sqlalchemy import select, func
 
 
 async def seed_programs_and_registrations(session):
-    """Create cultural programs with registrations."""
     print("Seeding cultural programs...")
 
     cultural_programs = [
@@ -200,7 +199,6 @@ async def seed_programs_and_registrations(session):
 
 
 async def seed_outreach_partners(session):
-    """Create outreach partners with visits and deposits."""
     print("Seeding outreach partners...")
 
     partners_data = [
@@ -382,7 +380,6 @@ async def seed_outreach_partners(session):
 
 
 async def seed_announcements(session):
-    """Create library announcements."""
     print("Seeding announcements...")
 
     announcements_data = [
@@ -502,7 +499,6 @@ async def seed_announcements(session):
 
 
 async def seed_event_marketing(session):
-    """Create event marketing campaigns, flyers, and distributions."""
     print("Seeding event marketing campaigns...")
 
     # Get some programs to create campaigns for
@@ -583,7 +579,6 @@ async def seed_event_marketing(session):
 
 
 async def seed_volunteer_hours(session):
-    """Create volunteer records and hour logs."""
     print("Seeding volunteer hours...")
 
     volunteer_count = 0
@@ -737,7 +732,6 @@ async def seed_community_features(session):
 
 
 async def main():
-    """Run all seed functions."""
     async with AsyncSessionLocal() as session:
         try:
             print("Starting seed data generation for programs and community features...")

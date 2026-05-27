@@ -955,7 +955,6 @@ QA_ENTRIES = [
 # ============================================================================
 
 async def seed_staff_knowledge_base(db: AsyncSession) -> None:
-    """Seed the staff knowledge base with articles, decision trees, videos, and Q&A."""
 
     # Check if already seeded
     existing = await db.execute(

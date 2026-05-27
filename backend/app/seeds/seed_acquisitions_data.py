@@ -39,7 +39,6 @@ def _date_future(days: int) -> date:
 
 
 async def seed_acquisitions_data(session: AsyncSession) -> bool:
-    """Seed acquisitions demo data. Idempotent."""
 
     # --- Grab reusable IDs ---
     users_r = await session.execute(

@@ -17,12 +17,6 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_search_indexes(session: AsyncSession) -> None:
-    """Add search_tsv column, trigger, GIN indexes, and fix enum case.
-
-    If migration search_tsv_generated_001 has already converted search_tsv
-    into a GENERATED ALWAYS column, the trigger-based code path is skipped
-    (PostgreSQL forbids manual UPDATEs and triggers on generated columns).
-    """
 
     is_generated = await session.execute(text("""
         SELECT attgenerated = 's'

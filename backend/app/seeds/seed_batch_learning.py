@@ -27,7 +27,6 @@ def _future_date(days_ahead: int) -> date:
 
 
 async def seed_batch_learning(session: AsyncSession) -> bool:
-    """Seed all learning platform and literacy program tables. Idempotent."""
 
     # ── Grab reusable IDs ──────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))

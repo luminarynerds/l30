@@ -25,7 +25,6 @@ def _future_date(days_ahead: int) -> date:
 
 
 async def seed_batch_compliance(session: AsyncSession) -> bool:
-    """Seed all compliance/legal/policy/governance tables. Idempotent."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

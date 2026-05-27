@@ -69,7 +69,6 @@ SEED_LINKS = [
 
 
 async def seed_community_resource_links(db: AsyncSession) -> None:
-    """Seed community resource links. Idempotent -- skips if data exists."""
     result = await db.execute(text("SELECT count(*) FROM community_resource_links"))
     count = result.scalar()
     if count > 0:

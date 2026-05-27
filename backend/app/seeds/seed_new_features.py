@@ -18,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_with_raw_sql(session: AsyncSession):
-    """Seed using raw SQL to match exact migration schema."""
     
     try:
         # Get first user ID

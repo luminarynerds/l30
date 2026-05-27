@@ -22,7 +22,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_patron_facing(session: AsyncSession) -> bool:
-    """Seed all patron-facing tables. Idempotent — checks each table."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

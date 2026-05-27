@@ -641,7 +641,6 @@ Course Two is called The Reference Interview versus The Chatbot. It runs six hou
 
 
 async def seed_lesson_variants_ai_for_everyone(session: AsyncSession = None):
-    """Seed lesson_variants for the AI literacy intro course. Idempotent."""
     from app.core.database import async_session_maker
 
     if session is None:

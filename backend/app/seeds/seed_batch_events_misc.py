@@ -32,7 +32,6 @@ def _tok() -> str:
 
 
 async def seed_batch_events_misc(session: AsyncSession) -> bool:
-    """Seed events-adjacent and miscellaneous tables. Idempotent."""
 
     # ── Reusable IDs ──────────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))

@@ -25,7 +25,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_niche1(session: AsyncSession) -> bool:
-    """Seed genealogy domain. Idempotent."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))

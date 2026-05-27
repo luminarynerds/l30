@@ -24,7 +24,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_medium_domains(session: AsyncSession) -> bool:
-    """Seed medium-complexity domains. Idempotent."""
 
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()

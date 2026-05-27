@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_reading_programs_complete(session: AsyncSession):
-    """Seed complete reading program ecosystem with sample data."""
 
     try:
         # Get or create users for data

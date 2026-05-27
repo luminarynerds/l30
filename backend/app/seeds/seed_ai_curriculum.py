@@ -23,7 +23,6 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_ai_curriculum(session: AsyncSession = None):
-    """Seed AI training curriculum. Idempotent."""
     from app.core.database import async_session_maker
 
     if session is None:

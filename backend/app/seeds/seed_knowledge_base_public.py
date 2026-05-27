@@ -468,11 +468,6 @@ SEASONAL_FAQS = [
 # ============================================================================
 
 async def seed_knowledge_base_public(db: AsyncSession) -> bool:
-    """
-    Seed the patron-facing public knowledge base.
-
-    Idempotent: skips if knowledge_entries already has more than 5 rows.
-    """
     # Check if patron-facing FAQ entries already exist
     count_result = await db.execute(
         select(func.count()).select_from(KnowledgeEntry).where(
