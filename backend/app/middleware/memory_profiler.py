@@ -29,7 +29,6 @@ SKIP_MONITORING_PATHS = {
 
 
 class MemoryProfilerMiddleware(BaseHTTPMiddleware):
-    """Track memory allocations per endpoint using tracemalloc."""
 
     def __init__(self, app, sample_rate: float = 1.0):
         super().__init__(app)
@@ -39,7 +38,6 @@ class MemoryProfilerMiddleware(BaseHTTPMiddleware):
             logger.info("Memory profiler initialized with tracemalloc.")
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Process request and record memory delta."""
         if request.url.path in SKIP_MONITORING_PATHS:
             return await call_next(request)
 

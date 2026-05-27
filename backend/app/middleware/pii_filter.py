@@ -52,11 +52,6 @@ logger = logging.getLogger(__name__)
 
 
 def pii_filtered(fn: Callable) -> Callable:
-    """Decorator that applies PII scoping to the endpoint's response.
-
-    The decorated function **must** accept ``current_user`` and optionally
-    ``db`` as keyword arguments (typically injected via ``Depends``).
-    """
 
     @functools.wraps(fn)
     async def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -139,7 +134,6 @@ def pii_filtered(fn: Callable) -> Callable:
 # ---------------------------------------------------------------------------
 
 def _collect_pii_fields(data: dict, accumulator: list[str]) -> None:
-    """Walk *data* and collect field names that are classified as PII."""
     for key in data:
         if key in FIELD_SENSITIVITY and key not in accumulator:
             accumulator.append(key)
@@ -154,7 +148,6 @@ def _collect_pii_fields(data: dict, accumulator: list[str]) -> None:
 
 
 def _extract_patron_ids(data: Any) -> list[int]:
-    """Extract patron/user IDs from the response data."""
     patron_ids: list[int] = []
     if isinstance(data, dict):
         for key in ("patron_id", "user_id"):

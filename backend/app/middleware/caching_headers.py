@@ -17,7 +17,6 @@ from starlette.responses import Response
 
 # Patterns for endpoints with different caching strategies
 class CacheStrategy:
-    """Caching strategies for different endpoint types."""
 
     # Immutable/Reference data - cache aggressively (24 hours)
     # These endpoints return stable data that rarely changes
@@ -72,15 +71,6 @@ class CacheStrategy:
 
 
 def _get_cache_header(path: str, method: str) -> str | None:
-    """Determine the appropriate Cache-Control header for a path.
-
-    Args:
-        path: The request URL path
-        method: The HTTP method (GET, POST, etc.)
-
-    Returns:
-        The Cache-Control header value, or None if no caching should be applied
-    """
     # Only cache GET requests
     if method != "GET":
         return None
@@ -119,24 +109,8 @@ def _get_cache_header(path: str, method: str) -> str | None:
 
 
 class CachingHeadersMiddleware(BaseHTTPMiddleware):
-    """Add Cache-Control headers to GET endpoints for efficient caching.
-
-    This middleware adds appropriate Cache-Control headers based on endpoint type:
-    - Immutable data (catalogs): 24 hours, public
-    - Reference data: 1 hour, public
-    - Dynamic data: 5 minutes, private
-    - Search queries: 2 minutes, private
-    - Streaming/media: 30 minutes, public
-
-    Benefits:
-    - Reduces server load by allowing client-side caching
-    - Improves page load times with cached responses
-    - Enables CDN caching for public data
-    - Respects data freshness requirements for dynamic content
-    """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Add caching headers to response based on endpoint type."""
         response = await call_next(request)
         request_path = request.url.path
 

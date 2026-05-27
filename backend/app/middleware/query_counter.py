@@ -37,24 +37,14 @@ query_count_var = _query_count
 
 
 def increment_query_count() -> None:
-    """Increment the SQL query counter for the current request context."""
     _query_count.set(_query_count.get(0) + 1)
 
 
 def get_query_count() -> int:
-    """Return the current request's SQL query count."""
     return _query_count.get(0)
 
 
 def install_query_counter_hook(engine) -> None:
-    """Attach a ``before_cursor_execute`` listener to *engine*.
-
-    This is the bridge between SQLAlchemy and the per-request counter.
-    Must be called once at startup (after the engine is created).
-
-    For async engines, we listen on the underlying sync engine because
-    SQLAlchemy dispatches cursor-level events on the sync side.
-    """
     from sqlalchemy import event
 
     target = engine.sync_engine if hasattr(engine, "sync_engine") else engine
@@ -65,17 +55,6 @@ def install_query_counter_hook(engine) -> None:
 
 
 class QueryCounterMiddleware(BaseHTTPMiddleware):
-    """Count SQL queries per HTTP request and warn on excessive counts.
-
-    Parameters
-    ----------
-    threshold : int
-        Maximum number of queries before a WARNING is logged (default 10).
-    debug : bool
-        When ``True``, the ``X-Query-Count`` header is added to every
-        response so developers can observe query counts without reading
-        server logs.
-    """
 
     def __init__(self, app, threshold: int = 10, debug: bool = False):
         super().__init__(app)

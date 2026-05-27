@@ -29,14 +29,8 @@ SKIP_MONITORING_PATHS = {
 
 
 class PerformanceMiddleware(BaseHTTPMiddleware):
-    """
-    Track API endpoint performance metrics.
-
-    Records latency, error rates, and throughput for all endpoints.
-    """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Process request and track performance metrics."""
         # Skip monitoring for certain paths
         if request.url.path in SKIP_MONITORING_PATHS:
             return await call_next(request)

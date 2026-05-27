@@ -82,25 +82,10 @@ _in_memory_fallback = InMemoryRateLimiter(
 
 
 def _redis_key(category: EndpointCategory, client_ip: str) -> str:
-    """Build the Redis key for a sliding-window counter."""
     return f"{_KEY_PREFIX}:{category.value}:{client_ip}"
 
 
 class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
-    """Middleware that enforces per-category, per-IP rate limits via Redis.
-
-    Falls back to in-memory rate limiting if Redis is unavailable.
-
-    Parameters
-    ----------
-    app:
-        The ASGI application.
-    redis_getter:
-        An async callable that returns a ``redis.asyncio.Redis`` instance.
-        Typically ``app.core.cache.get_redis``.
-    enabled:
-        Master switch.  When ``False`` the middleware is a no-op.
-    """
 
     def __init__(self, app, redis_getter=None, enabled: bool = True):
         super().__init__(app)
@@ -231,32 +216,6 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
         limit: int,
         redis_exc: Exception,
     ) -> Response:
-        """Handle rate limiting using in-memory fallback.
-
-        Uses stricter limits than Redis to account for lack of shared state
-        across workers.
-
-        Parameters
-        ----------
-        request:
-            The incoming HTTP request
-        call_next:
-            The next middleware/handler in the chain
-        category:
-            The classified endpoint category
-        client_ip:
-            The client's IP address
-        limit:
-            The per-minute limit from config
-        redis_exc:
-            The exception that triggered fallback
-
-        Returns
-        -------
-        Response
-            Either a 429 if over limit, or the processed response with
-            ``X-RateLimit-Backend: memory`` header.
-        """
         # Log warning once per minute to avoid spam
         now = time.time()
         if _in_memory_fallback.warn_once(now, interval_seconds=60.0):
@@ -347,7 +306,6 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _get_client_ip(request: Request) -> str:
-        """Extract the client IP, respecting ``X-Forwarded-For``."""
         forwarded = request.headers.get("x-forwarded-for")
         if forwarded:
             # The first address in the chain is the original client
@@ -360,10 +318,4 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
     def _compute_retry_after(
         now_ms: int, window_ms: int, redis, key: str
     ) -> int:
-        """Best-effort Retry-After in seconds.
-
-        Returns the full window size as a safe default; a more precise
-        value would require an extra ``ZRANGEBYSCORE`` call which isn't
-        worth the latency on a rejected request.
-        """
         return WINDOW_SECONDS

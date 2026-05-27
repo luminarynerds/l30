@@ -19,7 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
-    """Enrich OpenTelemetry spans with domain-specific request context."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         # Skip health checks
@@ -71,7 +70,6 @@ class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
 
 
 def _categorize_request(path: str) -> str:
-    """Map a URL path to a business domain for span tagging."""
     p = path.lower()
     if "/auth/" in p or "/login" in p or "/register" in p:
         return "auth"
