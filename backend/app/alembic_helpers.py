@@ -16,21 +16,6 @@ from app.models.learning import Course, CourseLifecycleStage, CourseStageTransit
 
 
 async def backfill_course_stage_transitions(db: AsyncSession) -> int:
-    """Insert one synthetic ``imported_from_pre_lifecycle`` row per published
-    course that lacks any history. Idempotent: re-running inserts zero.
-
-    Returns the number of rows inserted.
-
-    Wave 2 / W2-E. The ``course_stage_transitions`` table was added in
-    pre-Wave-1 lifecycle work but holds zero rows in prod because all 12
-    published courses were direct-seeded and bypassed the transition API.
-    This populates the audit log so the admin "stage history" drawer
-    shows something meaningful for historical courses too.
-
-    Uses ``created_at`` from the course as the synthetic transition
-    timestamp when present, so the audit row sorts naturally with any
-    future real transitions.
-    """
     has_history = exists().where(
         CourseStageTransition.course_id == Course.id
     )
