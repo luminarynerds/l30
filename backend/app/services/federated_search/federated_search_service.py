@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import logging
 import time
 from dataclasses import dataclass, field
@@ -153,12 +154,10 @@ class FederatedSearchService:
 
             statuses.append(source_status)
 
-        # Disconnect all clients
+        # Disconnect all clients; cleanup must not break response delivery.
         for client_info in clients:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001 - disconnect cleanup must not break response delivery
                 await client_info["client"].disconnect()
-            except Exception:  # noqa: BLE001, S110  # disconnect cleanup must not break response delivery
-                pass
 
         # Deduplicate
         original_count = len(all_results)

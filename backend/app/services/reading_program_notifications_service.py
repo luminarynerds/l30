@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 import logging
 from typing import Optional
 
@@ -138,10 +139,8 @@ async def try_send_progress_nudge_safe(
             "rp-notify: progress nudge failed for registration=%s",
             registration_id,
         )
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort rollback after nudge failure
             await db.rollback()
-        except Exception:  # noqa: BLE001
-            pass
         return None
 
 

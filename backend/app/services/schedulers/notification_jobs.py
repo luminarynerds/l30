@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
@@ -879,10 +880,8 @@ async def send_event_reminders() -> None:
                 except Exception as e:
                     # Roll back any pending mutations on this session so a
                     # later row can still commit its own reminder_sent_at.
-                    try:
+                    with contextlib.suppress(SQLAlchemyError):
                         await db.rollback()
-                    except SQLAlchemyError:
-                        pass
                     logger.error(
                         "Failed to send event reminder",
                         extra={

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import logging
 import re
 from datetime import datetime, timedelta, timezone
@@ -258,10 +259,8 @@ class CivicApiService:
                 for gv in geo_values:
                     cd = gv.get("CD", gv.get("CONGRESSIONAL DISTRICT", ""))
                     if cd and cd not in ("ZZ", "98"):
-                        try:
+                        with contextlib.suppress(ValueError, TypeError):
                             district = int(cd)
-                        except (ValueError, TypeError):
-                            pass
                         break
                     # Fallback: parse district number from NAME field
                     if district is None:

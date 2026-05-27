@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import contextlib
 import logging
 import secrets
 import socket
@@ -81,11 +82,9 @@ class SIP2Client:
 
     async def disconnect(self):
         if self._socket:
-            try:
+            # Socket cleanup errors are non-critical.
+            with contextlib.suppress(socket.error, OSError):
                 self._socket.close()
-            except (socket.error, OSError):
-                # Socket cleanup errors are non-critical
-                pass
             self._socket = None
 
     def _build_message(self, command: str, fields: dict) -> str:
