@@ -102,7 +102,7 @@ class ShiftSwapJobs:
                         )
                         session.add(notification)
                         logger.info(f"Notified user {listing.user_id} about expiring listing {listing.id}")
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one listing notification failure must not crash sweep
                         logger.error(f"Error notifying about expiring listing: {e}")
 
                 await session.commit()
@@ -249,5 +249,5 @@ def register_shift_swap_jobs(scheduler):
         try:
             scheduler.add_job(**job_config)
             logger.info(f"Registered job: {job_config['name']}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- per-job boundary: one job registration failure must not block other scheduler jobs
             logger.error(f"Error registering job {job_config['id']}: {e}")

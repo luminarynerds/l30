@@ -417,7 +417,7 @@ class SiteSearchService:
             client = get_metislib_client()
             data = await client.search_catalog(query=query, per_page=limit)
             items = data.get("items", [])
-        except Exception:
+        except Exception:  # noqa: BLE001 -- federated source optional: skip MetisLib results on any failure, other sources continue
             logger.debug("MetisLib search unavailable, skipping ebooks", exc_info=True)
             return []
 

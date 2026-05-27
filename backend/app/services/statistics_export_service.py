@@ -94,7 +94,7 @@ class StatisticsExportService:
             report.status = ReportStatus.COMPLETED
             report.generated_at = datetime.now(timezone.utc)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- export job boundary: any failure marks report as FAILED for retry, never crash route
             logger.error(f"Failed to export statistics: {e}")
             report.status = ReportStatus.FAILED
             report.error_message = str(e)
@@ -759,7 +759,7 @@ class StatisticsExportService:
             report.status = ReportStatus.COMPLETED
             report.generated_at = datetime.now(timezone.utc)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- export job boundary: any failure marks report as FAILED for retry, never crash route
             logger.error(f"Failed to export IMLS survey: {e}")
             report.status = ReportStatus.FAILED
             report.error_message = str(e)

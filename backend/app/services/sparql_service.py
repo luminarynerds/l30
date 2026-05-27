@@ -289,7 +289,7 @@ class SparqlService:
         # Build and execute SQL query
         try:
             results = await self._execute_select(parsed, db)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- SPARQL query boundary: surface execution error in response, never crash route
             return {
                 "error": f"Query execution error: {str(e)}",
                 "head": {"vars": parsed.variables},

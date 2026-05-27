@@ -198,7 +198,7 @@ class PayrollIntegrationService:
                 record.exported_at = datetime.now()
                 record.export_batch_id = batch.batch_id
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- export job boundary: any failure marks batch as ERROR for retry, must not crash route
             batch.export_status = PayrollExportStatus.ERROR
             batch.error_message = str(e)
             data = ""

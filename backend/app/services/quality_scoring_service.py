@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from sqlalchemy import select, func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.knowledge_base import KnowledgeEntry, FAQChatbotConversation
@@ -96,7 +97,7 @@ class QualityScoringService:
             if total == 0:
                 return 50
             return int((positive / total) * 100)
-        except Exception:
+        except SQLAlchemyError:
             return 50
 
     @staticmethod

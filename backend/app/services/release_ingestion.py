@@ -63,7 +63,7 @@ class ReleaseIngestionService:
                 stats.books_updated += author_stats.books_updated
                 stats.duplicates_skipped += author_stats.duplicates_skipped
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one author failure must not crash full release scan
                 logger.error(f"Error processing author {author.name}: {e}")
                 stats.errors += 1
 
@@ -119,7 +119,7 @@ class ReleaseIngestionService:
                     )  # Add to list for future dedup checks
                     stats.books_added += 1
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one book failure must not crash author book sweep
                 logger.error(f"Error processing book '{ext_book.title}': {e}")
                 stats.errors += 1
 

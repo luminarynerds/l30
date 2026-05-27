@@ -556,7 +556,7 @@ class PrintNoticeService:
                 generated_count += 1
                 total_pages += notice.pages
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one PDF generation failure must not crash batch print job
                 # Log error but continue with other notices
                 print(f"Error generating PDF for notice {notice.id}: {e}")
 

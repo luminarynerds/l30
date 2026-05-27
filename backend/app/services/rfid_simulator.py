@@ -290,7 +290,7 @@ class RFIDSimulator:
                     await asyncio.sleep(interval_ms / 1000)
             except asyncio.CancelledError:
                 logger.info(f"Auto-scan stopped for session {session_id}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- scheduler job boundary: auto-scan loop must not crash background task
                 logger.error(f"Auto-scan error for session {session_id}: {e}")
 
         task = asyncio.create_task(_auto_scan_loop())

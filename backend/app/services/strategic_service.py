@@ -1201,7 +1201,7 @@ async def delete_attachment(attachment_id: int, db: AsyncSession) -> None:
         file_path = os.path.join(UPLOAD_DIR, os.path.basename(attachment.file_url))
         if os.path.exists(file_path):
             os.remove(file_path)
-    except Exception:
+    except OSError:
         pass  # Continue even if file deletion fails
 
     await db.delete(attachment)
