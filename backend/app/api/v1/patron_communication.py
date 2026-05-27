@@ -967,7 +967,7 @@ async def send_patron_message(
             else:
                 message.delivery_error = "Email delivery failed"
                 logger.warning(f"Failed to send email to patron {patron_id}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # email send — record delivery_error and continue
             message.delivery_error = str(e)[:500]
             logger.error(f"Email send error for patron {patron_id}: {e}")
     elif message_in.channel == MessageChannel.SMS and patron.phone:

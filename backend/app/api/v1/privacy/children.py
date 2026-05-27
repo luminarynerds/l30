@@ -132,7 +132,7 @@ async def register_child_account(
             child_name=f"{request.first_name} {request.last_name}",
             consent_token=consent_token,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort parental consent email — child row already saved
         logger.warning(f"Failed to send parental consent email: {e}")
 
     return {

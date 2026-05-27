@@ -1415,7 +1415,7 @@ async def _send_resend(*, to_email: str, subject: str, html: str, tag: str) -> b
             html_content=html,
             categories=[tag],
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # send_email helper — return False on any failure
         return False
 
 

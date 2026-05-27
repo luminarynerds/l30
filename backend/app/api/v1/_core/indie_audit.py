@@ -33,5 +33,5 @@ async def log_indie_action(
             "previous_state": json.dumps(previous_state) if previous_state else None,
             "new_state": json.dumps(new_state) if new_state else None,
         })
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # audit log best-effort — main op already committed
         logger.error(f"Failed to log indie audit action: {e}")

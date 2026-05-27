@@ -128,7 +128,7 @@ async def redeem_invite(
             invite_code=code.upper(),
             user_name=current_user.first_name,
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # best-effort welcome email — redemption already committed
         pass  # Email failure shouldn't block redemption
 
     settings = get_settings()
