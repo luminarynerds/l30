@@ -164,7 +164,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                 try:
                     from ..core.metrics import increment
                     increment("rate_limit_bypassed_total", {"reason": "redis_unavailable"})
-                except Exception:
+                except Exception:  # noqa: BLE001  # observability metric emit must not break request
                     logger.debug("Failed to emit rate_limit_bypassed metric")
                 return await call_next(request)
 
@@ -240,7 +240,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                     "category": category.value,
                     "backend": "memory",
                 })
-            except Exception:
+            except Exception:  # noqa: BLE001  # observability metric emit must not break request
                 logger.debug("Failed to emit rate_limit_exceeded metric")
 
             return response
@@ -260,7 +260,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                 "category": category.value,
                 "backend": "memory",
             })
-        except Exception:
+        except Exception:  # noqa: BLE001  # observability metric emit must not break request
             logger.debug("Failed to emit rate_limit_allowed metric")
 
         return response
