@@ -278,7 +278,7 @@ async def run_import(
         for item in items_to_add:
             try:
                 await CatalogBibframeSync.create_from_catalog(db, item)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- per-item boundary: one BIBFRAME sync failure must not block bulk catalog import
                 import logging
                 logging.getLogger(__name__).warning(
                     "BIBFRAME sync failed for imported catalog_item %s: %s",

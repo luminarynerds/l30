@@ -99,7 +99,7 @@ async def _get_index_html() -> str:
                 _INDEX_HTML = resp.text
                 _validate_template_placeholders(_INDEX_HTML)
                 return _INDEX_HTML
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # frontend index fetch best-effort — fall back to minimal SEO
         logger.warning("Could not fetch index.html from frontend: %s", e)
 
     # Minimal SEO-only fallback (crawlers only need meta tags)

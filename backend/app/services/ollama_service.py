@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -52,7 +53,7 @@ class OllamaService:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 response = await client.get(f"{self.base_url}/api/tags")
                 return response.status_code == 200
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError) as e:
             logger.debug(f"Ollama not available: {e}")
             return False
 
@@ -63,7 +64,7 @@ class OllamaService:
                 if response.status_code == 200:
                     data = response.json()
                     return [m["name"] for m in data.get("models", [])]
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError, KeyError) as e:
             logger.error(f"Failed to list Ollama models: {e}")
         return []
 

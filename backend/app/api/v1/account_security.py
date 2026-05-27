@@ -587,7 +587,7 @@ async def set_recovery_email(
             first_name=current_user.first_name,
             verification_url=verification_url,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort email — main op already committed
         logger.warning(f"Failed to send recovery email verification: {e}")
 
     return RecoveryEmailResponse(

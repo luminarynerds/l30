@@ -2196,7 +2196,7 @@ def _build_paper_log_pdf(
         story.append(
             RLImage(ImageReader(qr_buf), width=1.1 * inch, height=1.1 * inch)
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # QR optional; printed URL is fallback
         # QR optional; printed URL is sufficient fallback.
         pass
 
@@ -2245,7 +2245,7 @@ async def get_paper_log_pdf(
         feat = result.scalar_one_or_none()
         if feat and getattr(feat, "library_name", None):
             library_name = feat.library_name
-    except Exception:
+    except Exception:  # noqa: BLE001  # library name lookup best-effort — fall back to default
         pass
 
     patron_name = " ".join(
@@ -2351,7 +2351,7 @@ async def redeem_paper_log(
             registration_id=registration.id,
         )
         new_achievements = len(new)
-    except Exception:
+    except Exception:  # noqa: BLE001  # badge errors must not fail redemption
         # Never fail redemption on badge-side errors.
         pass
 

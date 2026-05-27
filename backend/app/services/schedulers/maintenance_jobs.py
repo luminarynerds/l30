@@ -93,7 +93,7 @@ async def refresh_caches() -> None:
             f"Cache refresh completed: {success_count}/{len(status.results)} caches refreshed "
             f"in {status.total_duration_ms:.2f}ms"
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # per-iteration scheduler job - must not crash scheduler loop
         # Cache refresh failures should not crash the scheduler
         logger.warning(f"Cache refresh failed (non-fatal): {e}")
 

@@ -23,7 +23,7 @@ def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:
         from ....core.metrics import increment
         increment("payment_total", {"type": payment_type, "status": "success"})
         increment("payment_amount_cents_total", {"type": payment_type}, int(amount * 100))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # metric emit best-effort
         logger.warning(
             "Failed to emit payment metrics for %s (amount: %s): %s",
             payment_type,

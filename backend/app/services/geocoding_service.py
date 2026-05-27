@@ -71,7 +71,7 @@ class GeocodingService:
                     GeocodingService._geocode_cache[cache_key] = (lat, lon)
                     return (lat, lon)
 
-        except Exception:
+        except (httpx.HTTPError, ValueError, KeyError, IndexError):
             # Log error in production, but don't fail the operation
             pass
 

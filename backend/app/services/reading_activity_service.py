@@ -90,7 +90,7 @@ class ReadingActivityService:
                 summary=f"Returned \u201c{title}\u201d",
                 catalog_item_id=catalog_item_id,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 -- activity log non-critical: return commit must not depend on log success
             logger.warning(
                 "Failed to log book_returned activity for user %s item %s",
                 user_id,
@@ -116,7 +116,7 @@ class ReadingActivityService:
                 summary=f"Ebook loan expired: \u201c{title}\u201d",
                 catalog_item_id=catalog_item_id,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 -- activity log non-critical: ebook expiry must not depend on log success
             logger.warning(
                 "Failed to log ebook_expired activity for user %s title %s",
                 user_id,

@@ -4,10 +4,11 @@
 import hashlib
 import secrets
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
@@ -405,7 +406,7 @@ class SIP2Service:
             balance = fines_summary.get("total_balance", 0)
             if balance > 0:
                 fee_amount = f"{balance:.2f}"
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.warning("Failed to retrieve patron fines summary for SIP2 response: %s", e)
 
         patron_name = self.field_mapping.PATRON_NAME_FORMAT.format(
@@ -502,7 +503,7 @@ class SIP2Service:
             fine_items_count = fines_summary.get("unpaid_count", 0)
             if balance > 0:
                 fee_amount = f"{balance:.2f}"
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.warning("Failed to get fines for SIP2 patron info: %s", e)
 
         # Build item lists based on summary field request
@@ -613,7 +614,7 @@ class SIP2Service:
                 due_date=checkout.due_date,
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SIP2 protocol boundary - must rollback and return SIP2 error
             await db.rollback()
             error_message = str(e)
 
@@ -739,7 +740,7 @@ class SIP2Service:
                 sort_bin="HOLD" if has_hold else "",
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SIP2 protocol boundary - must rollback and return SIP2 error
             await db.rollback()
             self.logger.error(
                 "SIP2 checkin failed",
@@ -926,7 +927,7 @@ class SIP2Service:
                 due_date=checkout.due_date,
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SIP2 protocol boundary - must rollback and return SIP2 error
             await db.rollback()
             error_message = str(e)
             if hasattr(e, "detail"):
@@ -1000,7 +1001,7 @@ class SIP2Service:
 
         try:
             fee_amount = Decimal(fee_amount_str)
-        except Exception:
+        except (InvalidOperation, ValueError, TypeError):
             return SIP2ResponseBuilder.fee_paid_response(
                 payment_accepted=False,
                 institution_id=self._institution_id,
@@ -1062,7 +1063,7 @@ class SIP2Service:
                 transaction_id=transaction_id,
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SIP2 protocol boundary - must rollback and return SIP2 error
             await db.rollback()
             self.logger.error(
                 "SIP2 fee payment failed",
@@ -1148,7 +1149,7 @@ class SIP2Service:
                     pickup_location=pickup_location,
                 )
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # SIP2 protocol boundary - must rollback and return SIP2 error
                 await db.rollback()
                 error_msg = e.detail if hasattr(e, "detail") else str(e)
                 return SIP2ResponseBuilder.hold_response(
@@ -1386,7 +1387,7 @@ class SIP2Service:
             try:
                 await renew_checkout(checkout, patron, db)
                 renewed.append(str(checkout.item_id or checkout.item_copy_id or checkout.id))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # per-item boundary - must continue with remaining renewals
                 unrenewed.append(str(checkout.item_id or checkout.item_copy_id or checkout.id))
                 self.logger.debug(
                     "SIP2 renew all - item failed",
@@ -1399,7 +1400,7 @@ class SIP2Service:
 
         try:
             await db.commit()
-        except Exception:
+        except SQLAlchemyError:
             await db.rollback()
             return SIP2ResponseBuilder.renew_all_response(
                 ok=False,
@@ -1482,7 +1483,7 @@ class SIP2Service:
         # Try to verify against stored password hash
         try:
             return await verify_password_async(password, patron.password_hash)
-        except Exception:
+        except Exception:  # noqa: BLE001  # password verify - fail closed for any hash error
             return False
 
     def _build_patron_status(self, patron: User) -> str:

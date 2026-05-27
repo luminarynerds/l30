@@ -12,6 +12,7 @@ from collections import OrderedDict
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy import Date, and_, cast, func, or_, select, extract
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -861,7 +862,7 @@ class FinancialReportsService:
                     min(total_collected / 50000, 1) * 0.2
                 ) * 100,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- report aggregation boundary: degrade to zeros rather than crash dashboard
             logger.error(f"Error getting financial health metrics: {e}")
             return {
                 "collection_effectiveness": {"rate": 0, "status": "Unknown"},
@@ -954,7 +955,7 @@ class FinancialReportsService:
                     "status": r.status,
                     "source": "database",
                 })
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.warning(f"Could not query BoardReport table: {e}")
 
         # Sort by generated_date descending, apply pagination

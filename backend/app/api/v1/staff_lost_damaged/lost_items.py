@@ -319,7 +319,7 @@ async def bulk_write_off_lost_items(
                     "success": False,
                     "message": result.message
                 })
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-record batch — record failure and continue
             failure_count += 1
             results.append({
                 "record_id": record_id,
@@ -385,7 +385,7 @@ async def bulk_mark_items_lost(
                         "success": False,
                         "message": f"[DRY RUN] Would fail: {msg}"
                     })
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # per-checkout dry-run — record failure and continue
                 failure_count += 1
                 results.append({
                     "checkout_id": checkout_id,
@@ -428,7 +428,7 @@ async def bulk_mark_items_lost(
                         "success": False,
                         "message": result.message
                     })
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # per-checkout batch — record failure and continue
                 failure_count += 1
                 results.append({
                     "checkout_id": checkout_id,

@@ -106,7 +106,7 @@ class LibrarianAgentClient:
             payload = self._build_emit_payload(
                 catalog_item=catalog_item, rationale=rationale,
             )
-        except Exception as e:  # defensive — payload build should never raise
+        except (AttributeError, TypeError, ValueError) as e:  # defensive — payload build should never raise
             logger.warning(
                 "librarian-agent emit payload build failed for rationale %s: %s",
                 getattr(rationale, "id", "?"), e,
@@ -122,7 +122,7 @@ class LibrarianAgentClient:
                 rationale.id, e,
             )
             return None
-        except Exception as e:  # belt and suspenders
+        except Exception as e:  # noqa: BLE001 - belt-and-suspenders boundary: save path must not propagate KB failures
             logger.warning(
                 "librarian-agent emit unexpected error for rationale %s: %s",
                 rationale.id, e,
@@ -138,7 +138,7 @@ class LibrarianAgentClient:
 
         try:
             return resp.json().get("aku_id")
-        except Exception as e:
+        except (ValueError, AttributeError) as e:
             logger.warning(
                 "librarian-agent emit bad JSON for rationale %s: %s",
                 rationale.id, e,
@@ -167,7 +167,7 @@ class LibrarianAgentClient:
         except httpx.HTTPError as e:
             logger.warning("librarian-agent search network error: %s", e)
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - belt-and-suspenders boundary: search results must degrade gracefully
             logger.warning("librarian-agent search unexpected error: %s", e)
             return []
 
@@ -181,6 +181,6 @@ class LibrarianAgentClient:
         try:
             hits = resp.json().get("hits", [])
             return hits if isinstance(hits, list) else []
-        except Exception as e:
+        except (ValueError, AttributeError) as e:
             logger.warning("librarian-agent search bad JSON: %s", e)
             return []

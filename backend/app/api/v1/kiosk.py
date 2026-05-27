@@ -121,7 +121,7 @@ async def get_kiosk_device(
         try:
             if verify_password(x_kiosk_token, device.token_hash):
                 return device
-        except Exception:
+        except Exception:  # noqa: BLE001  # per-device token compare — skip and continue
             continue
 
     raise HTTPException(
@@ -253,7 +253,7 @@ async def kiosk_checkout(
             message="Checkout successful",
         )
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # kiosk checkout boundary — log and surface as response
         await db.rollback()
         error_msg = e.detail if hasattr(e, "detail") else str(e)
 
@@ -310,7 +310,7 @@ async def kiosk_checkin(
 
         return CheckinResponse(success=True, title=item.title, message="Checkin successful")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # kiosk checkin boundary — log and surface as response
         await db.rollback()
         error_msg = str(e)
 

@@ -58,7 +58,7 @@ class QAExtractionService:
         except json.JSONDecodeError:
             logger.warning("Failed to parse Q&A extraction response as JSON")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- LLM extraction boundary: degrade to empty list on any failure, never crash caller
             logger.warning(f"Q&A extraction failed: {e}")
             return []
 

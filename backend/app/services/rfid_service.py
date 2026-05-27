@@ -136,7 +136,7 @@ class SIP2Client:
                 None, self._socket.recv, 4096
             )
             return self._parse_response(response.decode("utf-8"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- protocol boundary: socket/decode errors must not drop SIP2 connection state
             logger.error(f"SIP2 communication error: {e}")
             return None
 

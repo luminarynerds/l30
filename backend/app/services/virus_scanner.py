@@ -134,7 +134,7 @@ class VirusScannerService:
 
         except ImportError:
             logger.debug("clamd module not installed, ClamAV scanning disabled")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - external service boundary — ClamAV connection failure must not crash startup
             logger.warning(f"ClamAV connection failed: {e}")
 
         self._clamd_available = False
@@ -359,7 +359,7 @@ class VirusScannerService:
                     )
                 return None
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - external service boundary — ClamAV scan failure must not crash upload flow
             logger.error(f"ClamAV scan error: {e}")
             self._clamd = None  # Reset client for next attempt
             self._clamd_available = None

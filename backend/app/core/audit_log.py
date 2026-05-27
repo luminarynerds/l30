@@ -34,7 +34,7 @@ class AuditLogger:
             log_dir = os.path.dirname(log_path)
             if log_dir and not os.path.exists(log_dir):
                 os.makedirs(log_dir, mode=0o700, exist_ok=True)
-        except Exception as e:
+        except OSError as e:
             logger.error(f"Failed to create audit log directory {log_dir}: {e}")
 
         # Load existing hash chain on initialization
@@ -64,7 +64,7 @@ class AuditLogger:
                         except (json.JSONDecodeError, KeyError) as e:
                             logger.warning(f"Failed to parse last audit entry: {e}")
                             self._previous_hash = self.GENESIS_HASH
-        except Exception as e:
+        except (OSError, ValueError) as e:
             logger.error(f"Failed to load existing audit chain: {e}")
             self._previous_hash = self.GENESIS_HASH
 
@@ -191,7 +191,7 @@ def verify_audit_log(signing_key: str, log_path: str) -> tuple[bool, list[str]]:
                 entry_with_sig = json.dumps(entry, sort_keys=True)
                 previous_hash = hashlib.sha256(entry_with_sig.encode()).hexdigest()
 
-    except Exception as e:
+    except OSError as e:
         errors.append(f"Error reading log file: {e}")
         return False, errors
 

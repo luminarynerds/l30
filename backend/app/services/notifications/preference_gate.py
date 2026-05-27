@@ -5,6 +5,7 @@ import logging
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...models.notification import NotificationDigestQueue
@@ -79,7 +80,7 @@ async def _enqueue_digest_item(
         async with db.begin_nested():
             db.add(item)
             await db.flush()
-    except Exception:
+    except IntegrityError:
         # Most likely a duplicate (already queued this event). Suppression is
         # still correct -- the patron will get the already-queued copy.
         logger.debug(
@@ -107,7 +108,7 @@ async def should_send_email(
         )
         result = await db.execute(stmt)
         pref = result.scalar_one_or_none()
-    except Exception:
+    except SQLAlchemyError:
         logger.warning(
             "Notification preference lookup failed; failing open",
             extra={"user_id": user_id, "notification_type": notification_type},
@@ -162,7 +163,7 @@ async def should_send_email_by_email(
         stmt = select(User.id).where(func.lower(User.email) == normalized)
         result = await db.execute(stmt)
         user_id = result.scalar_one_or_none()
-    except Exception:
+    except SQLAlchemyError:
         logger.warning(
             "User-by-email lookup failed; failing open",
             extra={"notification_type": notification_type},

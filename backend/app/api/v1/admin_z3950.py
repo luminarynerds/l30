@@ -212,7 +212,7 @@ async def test_source(
                     message = f"SRU returned status {resp.status_code}"
         else:
             message = "No SRU URL configured; native Z39.50 test not available"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # connection test — surface failure as message
         message = f"Connection failed: {str(e)}"
 
     elapsed = int((datetime.now(timezone.utc) - start).total_seconds() * 1000)

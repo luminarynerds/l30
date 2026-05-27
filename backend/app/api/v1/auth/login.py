@@ -360,7 +360,7 @@ async def login(
                     ip_address=ip,
                     timestamp=datetime.now(timezone.utc).strftime("%B %d, %Y at %I:%M %p UTC"),
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # best-effort security alert email — login must not fail
                 logger.warning(f"Failed to send new login alert: {e}")
 
     # Audit log successful login
@@ -640,7 +640,7 @@ async def request_magic_link(
 
             try:
                 await send_magic_link_email(user.email, token, user.first_name)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # best-effort magic link email — log and continue
                 logger.warning(f"Failed to send magic link email for user_id={user.id}: {e}")
     else:
         log_security_event(

@@ -217,7 +217,7 @@ async def _notify_librarian_of_teacher_action(
             from ....core.config import get_settings
 
             frontend_url = get_settings().frontend_url or ""
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # pragma: no cover - defensive  # noqa: BLE001  # defensive settings import — fall back to empty URL
             frontend_url = ""
         deep_link = _staff_outreach_link(frontend_url, school_id or 0)
 
@@ -276,7 +276,7 @@ async def _notify_librarian_of_teacher_action(
             )
             try:
                 await db.rollback()
-            except Exception:  # pragma: no cover - defensive
+            except Exception:  # pragma: no cover - defensive  # noqa: BLE001  # defensive rollback — best-effort
                 pass
 
         # --- Email fan-out ------------------------------------------------
@@ -284,7 +284,7 @@ async def _notify_librarian_of_teacher_action(
         # that stub email/Resend.
         try:
             from ....core.email import send_email
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # pragma: no cover - defensive  # noqa: BLE001  # defensive lazy import — disable email if unavailable
             send_email = None  # type: ignore
 
         if send_email is not None:

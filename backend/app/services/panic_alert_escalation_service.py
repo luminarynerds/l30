@@ -164,7 +164,7 @@ class PanicAlertEscalationService:
                         user_id=user.id,
                         db=session,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 -- channel failure must not block other channels: one recipient failure won't block remaining recipients
                     logger.error(
                         f"Failed to send escalation notification to {user.email}: {e}",
                         extra={"alert_id": alert.id, "user_id": user.id, "escalation_level": alert.escalation_level}

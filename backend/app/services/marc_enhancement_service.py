@@ -28,7 +28,7 @@ class MarcEnhancementService:
                 items = data.get("items", [])
                 if items:
                     return items[0].get("volumeInfo", {})
-        except Exception as e:
+        except (httpx.HTTPError, ValueError) as e:
             logger.warning("Google Books API lookup failed: %s", e)
         return None
 

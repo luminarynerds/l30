@@ -187,7 +187,7 @@ class ServerConfigManager:
                 for config_dict in configs:
                     try:
                         self._register_from_dict(config_dict)
-                    except Exception as e:
+                    except (KeyError, ValueError, TypeError) as e:
                         logger.error(f"Failed to load server config: {e}")
             except json.JSONDecodeError as e:
                 logger.error(f"Failed to parse FEDERATED_SEARCH_SERVERS_JSON: {e}")

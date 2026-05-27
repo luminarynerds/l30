@@ -81,7 +81,7 @@ class NCIPService:
                     "Unsupported message type",
                 )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIP error XML not raise
             logger.error(f"Error processing NCIP request: {e}")
             return self._error_response(
                 NCIPProblemType.GENERAL_PROCESSING_ERROR,

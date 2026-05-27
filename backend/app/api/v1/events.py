@@ -1450,7 +1450,7 @@ async def delete_event(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send event cancellation email to {reg.patron_email}: {e}")
 
     # Mark registrations CANCELLED for audit clarity, then drop the event.
@@ -1615,7 +1615,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send event registration confirmation: {e}")
 
     # Build response with waitlist_position
@@ -1768,7 +1768,7 @@ async def cancel_registration(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send waitlist promotion email: {e}")
 
     # PR #999: also notify the first patron on the NEW waitlist table when a
@@ -1822,7 +1822,7 @@ async def cancel_registration(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send waitlist-spot-available email: {e}")
 
     cancelled_email = registration.patron_email
@@ -1956,7 +1956,7 @@ async def staff_cancel_registration(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send waitlist promotion email: {e}")
 
     cancelled_email = registration.patron_email
@@ -2120,7 +2120,7 @@ async def submit_event_review(
                     f"Event review flagged for moderation: event={event_id}, "
                     f"score={analysis_result.overall_score}, review_id={new_review.id}"
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort moderation — must not fail review submission
             # Log error but don't fail the review submission
             logger.error(f"Error running content flagging for review {new_review.id}: {e}")
 

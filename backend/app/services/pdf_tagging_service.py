@@ -40,6 +40,6 @@ def tag_pdf(pdf_bytes: bytes, title: str, lang: str = "en") -> bytes:
         pdf.save(output)
         return output.getvalue()
 
-    except Exception:
+    except Exception:  # noqa: BLE001 -- PDF tagging fallback: any failure returns untagged PDF, never crash route
         logger.warning(f"Failed to tag PDF '{title}', returning untagged", exc_info=True)
         return pdf_bytes

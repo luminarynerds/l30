@@ -284,10 +284,10 @@ async def process_scheduled_deletions(
             # Send final confirmation email (best effort, after commit)
             try:
                 await send_deletion_complete_email(user_email, user_first_name)
-            except Exception as email_error:
+            except Exception as email_error:  # noqa: BLE001 - best-effort post-deletion email; failure must not undo the completed deletion
                 logger.warning(f"Failed to send deletion confirmation email: {email_error}")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - per-iteration boundary: one user's deletion failure must not crash the batch over all users
             logger.error(f"Error processing deletion for user {user.id}: {e}")
             continue
 
@@ -1118,7 +1118,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
             else:
                 results[key] = await func(db)
             await db.commit()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - per-iteration boundary: one retention job's failure must not crash the other jobs in the schedule
             await db.rollback()
             logger.warning("Retention job '%s' failed (skipping): %s", key, e)
 
@@ -1144,7 +1144,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
                 )
                 minor_total += count
                 await db.commit()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary: one minor-retention job's failure must not crash the other minor jobs
                 await db.rollback()
                 logger.warning("Minor retention job '%s' failed (skipping): %s", label, e)
 
@@ -1167,7 +1167,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
                         )
             elif isinstance(count, int) and count > 0:
                 increment("data_retention_records_deleted", {"type": key}, count)
-    except Exception:
+    except Exception:  # noqa: BLE001 - best-effort metrics emission: metrics module failure must not impact retention job results returned to caller
         logger.debug("Failed to emit data retention deletion metrics")
 
     return results

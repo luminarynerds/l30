@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from sqlalchemy import select, and_, or_
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -111,7 +112,7 @@ class NewArrivalsService:
                     "cover_url": record.cover_image_url if hasattr(record, 'cover_image_url') else None,
                     "catalog_url": routes.url(settings.frontend_url, routes.catalog_item, id=record.id),
                 })
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Error querying catalog for alerts: {e}")
 
         return items
@@ -251,7 +252,7 @@ class NewArrivalsService:
                 db=db,
             )
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - notification boundary — SMS failure must not crash alert flow
             logger.error(f"Failed to send SMS alert: {e}")
             return False
 
@@ -277,7 +278,7 @@ class NewArrivalsService:
                     stats["alerts_sent"] += 1
                 else:
                     stats["alerts_skipped"] += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary — single alert failure must not crash batch
                 logger.error(f"Error processing alert {alert.id}: {e}")
                 stats["alerts_failed"] += 1
 

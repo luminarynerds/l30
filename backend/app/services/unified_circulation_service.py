@@ -487,7 +487,7 @@ async def checkout_item(
         if redis_client is not None and lock_key is not None and lock_token is not None:
             try:
                 await _release_lock(redis_client, lock_key, lock_token)
-            except Exception:
+            except Exception:  # noqa: BLE001 -- lock release best-effort: TTL expiry recovers
                 logger.warning(
                     "Failed to release checkout lock for item_copy_id=%s",
                     item_copy_id,

@@ -147,7 +147,7 @@ class LocBibframeService:
                 "query": query,
                 "error": f"HTTP error: {e.response.status_code}",
             }
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, ValueError) as e:
             return {
                 "results": [],
                 "total_results": 0,
@@ -304,7 +304,7 @@ class LocBibframeService:
             response = await client.get(uri)
             response.raise_for_status()
             return response.json()
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, ValueError) as e:
             print(f"Error fetching work {uri}: {e}")
             return None
 
@@ -321,7 +321,7 @@ class LocBibframeService:
             response = await client.get(uri)
             response.raise_for_status()
             return response.json()
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, ValueError) as e:
             print(f"Error fetching authority {uri}: {e}")
             return None
 

@@ -84,7 +84,7 @@ def check_file_certificate(cert_path: str) -> CertificateInfo:
             days_until_expiry=days_until_expiry,
         )
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- certificate parsing boundary: surface any failure as invalid cert to caller
         logger.error(f"Error reading certificate {cert_path}: {e}")
         return CertificateInfo(
             domain=domain,
@@ -134,7 +134,7 @@ def check_remote_certificate(hostname: str, port: int = 443) -> CertificateInfo:
             is_valid=False,
             error="Connection timed out",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- network/SSL probe boundary: surface any failure as invalid cert to caller
         return CertificateInfo(
             domain=hostname,
             is_valid=False,

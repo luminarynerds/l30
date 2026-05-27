@@ -181,7 +181,7 @@ async def generate_content(
             content_type=request.content_type,
             error=str(e),
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # content gen route boundary — translates to error response
         logger.error(f"Content generation failed: {e}")
         return GenerateContentResponse(
             success=False,
@@ -368,7 +368,7 @@ async def list_programs_for_context(
             )
             for p in programs
         ]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # list fallback — return empty on any failure
         logger.warning(f"Failed to list programs: {e}")
         return []
 
@@ -400,6 +400,6 @@ async def list_events_for_context(
             )
             for e in events
         ]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # list fallback — return empty on any failure
         logger.warning(f"Failed to list events: {e}")
         return []

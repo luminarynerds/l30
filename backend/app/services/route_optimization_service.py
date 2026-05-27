@@ -366,7 +366,7 @@ class RouteOptimizationService:
         except httpx.HTTPError as e:
             logger.error(f"Google Maps HTTP error: {e}")
             return self._optimize_with_basic_algorithm(stops, start_location)
-        except Exception as e:
+        except (KeyError, ValueError, TypeError) as e:
             logger.error(f"Google Maps optimization failed: {e}")
             return self._optimize_with_basic_algorithm(stops, start_location)
 
@@ -445,7 +445,7 @@ class RouteOptimizationService:
         except httpx.HTTPError as e:
             logger.error(f"OSRM HTTP error: {e}")
             return self._optimize_with_basic_algorithm(stops, start_location)
-        except Exception as e:
+        except (KeyError, ValueError, TypeError) as e:
             logger.error(f"OSRM optimization failed: {e}")
             return self._optimize_with_basic_algorithm(stops, start_location)
 
@@ -524,7 +524,7 @@ class RouteOptimizationService:
         except httpx.HTTPError as e:
             logger.error(f"Mapbox HTTP error: {e}")
             return self._optimize_with_basic_algorithm(stops, start_location)
-        except Exception as e:
+        except (KeyError, ValueError, TypeError) as e:
             logger.error(f"Mapbox optimization failed: {e}")
             return self._optimize_with_basic_algorithm(stops, start_location)
 

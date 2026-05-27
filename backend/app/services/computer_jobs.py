@@ -70,7 +70,7 @@ async def send_session_warnings(db: AsyncSession) -> None:
                     f"on computer {session.computer_id}"
                 )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error sending session warning for session {session.id}: {e}")
 
     await db.commit()
@@ -106,7 +106,7 @@ async def auto_logout_expired_sessions(db: AsyncSession) -> None:
             # Mark auto-logout as executed
             session.auto_logout_executed = True
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error auto-logging out session {session.id}: {e}")
 
     await db.commit()
@@ -139,7 +139,7 @@ async def process_completed_reservations(db: AsyncSession) -> None:
 
             logger.info(f"Processed completed reservation {reservation.id}")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error processing reservation {reservation.id}: {e}")
 
     await db.commit()
@@ -167,7 +167,7 @@ async def detect_no_shows(db: AsyncSession) -> None:
 
             logger.info(f"Marked reservation {reservation.id} as no-show")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error marking no-show for reservation {reservation.id}: {e}")
 
     await db.commit()
@@ -195,7 +195,7 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
                 f"for computer {entry.computer_id}"
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error expiring waitlist entry {entry.id}: {e}")
 
     # Also clean up notified entries that expired
@@ -212,7 +212,7 @@ async def cleanup_expired_waitlist_entries(db: AsyncSession) -> None:
         try:
             entry.status = ComputerWaitlistStatus.expired
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error expiring notified entry {entry.id}: {e}")
 
     await db.commit()
@@ -238,7 +238,7 @@ async def cleanup_expired_guest_passes(db: AsyncSession) -> None:
 
             logger.info(f"Deactivated expired guest pass {guest_pass.id}")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error deactivating guest pass {guest_pass.id}: {e}")
 
     await db.commit()
@@ -263,7 +263,7 @@ async def notify_next_waitlist(db: AsyncSession) -> None:
                     f"for computer {computer.id}"
                 )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
             logger.error(f"Error notifying waitlist for computer {computer.id}: {e}")
 
     await db.commit()
@@ -275,43 +275,43 @@ async def run_all_jobs(db: AsyncSession) -> None:
     try:
         await send_session_warnings(db)
         logger.info("Session warnings job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in session warnings job: {e}")
 
     try:
         await auto_logout_expired_sessions(db)
         logger.info("Auto-logout job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in auto-logout job: {e}")
 
     try:
         await process_completed_reservations(db)
         logger.info("Completed reservations job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in completed reservations job: {e}")
 
     try:
         await detect_no_shows(db)
         logger.info("No-show detection job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in no-show detection job: {e}")
 
     try:
         await cleanup_expired_waitlist_entries(db)
         logger.info("Waitlist cleanup job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in waitlist cleanup job: {e}")
 
     try:
         await cleanup_expired_guest_passes(db)
         logger.info("Guest pass cleanup job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in guest pass cleanup job: {e}")
 
     try:
         await notify_next_waitlist(db)
         logger.info("Waitlist notification job completed")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — per-job boundary — one job failure must not block remaining jobs
         logger.error(f"Error in waitlist notification job: {e}")
 
     logger.info("Computer management background jobs completed")

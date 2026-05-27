@@ -667,7 +667,7 @@ async def staff_bulk_sms(
                 failed += 1
                 errors.append({"patron_id": patron_id, "error": error})
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-patron SMS send — record failure and continue
             failed += 1
             errors.append({"patron_id": patron_id, "error": str(e)})
 

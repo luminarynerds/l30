@@ -7,6 +7,7 @@ from typing import Optional
 
 from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import and_, or_, select, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -132,7 +133,7 @@ async def _send_hold_expired_notification(
                         "item_id": item.id,
                     },
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SMS dispatch boundary - must not fail email-side success
             # SMS failure should not affect email notification success
             logger.warning(
                 "Failed to queue SMS for hold expired notification",
@@ -226,7 +227,7 @@ async def _send_hold_ready_notification(
                         "item_id": item.id,
                     },
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # SMS dispatch boundary - must not fail email-side success
             # SMS failure should not affect email notification success
             logger.warning(
                 "Failed to queue SMS for hold ready notification",
@@ -880,7 +881,7 @@ async def send_event_reminders() -> None:
                     # later row can still commit its own reminder_sent_at.
                     try:
                         await db.rollback()
-                    except Exception:
+                    except SQLAlchemyError:
                         pass
                     logger.error(
                         "Failed to send event reminder",

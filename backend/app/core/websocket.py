@@ -109,7 +109,7 @@ class PatronWebSocketManager:
                 await self._cleanup_stale()
             except asyncio.CancelledError:
                 break
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # long-running task boundary — loop must survive transient errors
                 logger.error("Cleanup loop error: %s", e)
 
     async def _cleanup_stale(self) -> None:
@@ -168,7 +168,7 @@ class PatronWebSocketManager:
         for msg in queued:
             try:
                 await websocket.send_json(msg)
-            except Exception:
+            except Exception:  # noqa: BLE001  # WebSocket send boundary — any send failure aborts drain, peer is gone
                 break
 
         logger.info(
@@ -237,7 +237,7 @@ class PatronWebSocketManager:
                     await conn.websocket.send_json(message)
                     self._total_messages_sent += 1
                     delivered += 1
-                except Exception:
+                except Exception:  # noqa: BLE001  # WebSocket send boundary — disconnect on any send failure
                     failed_ws.append(conn.websocket)
             else:
                 conn.queue_message(message, channel)
@@ -287,7 +287,7 @@ class PatronWebSocketManager:
             try:
                 await conn.websocket.send_json(message)
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001  # WebSocket send boundary — disconnect on any send failure
                 failed_ws.append(conn.websocket)
                 return False
 
@@ -362,6 +362,6 @@ def redact_websocket_url(url: str) -> str:
         return urlunsplit(
             (parsed.scheme, parsed.netloc, parsed.path, redacted_query, parsed.fragment)
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # logging boundary — URL sanitization must never raise
         # Never fail logging due to URL sanitization issues.
         return url

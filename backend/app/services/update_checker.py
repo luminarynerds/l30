@@ -43,7 +43,7 @@ async def check_for_updates() -> dict | None:
                     "release_url": data.get("html_url", ""),
                     "update_commands": "docker compose pull && docker compose up -d",
                 }
-    except (httpx.HTTPError, InvalidVersion, Exception):
+    except (httpx.HTTPError, InvalidVersion, ValueError, KeyError):
         return None  # Never crash on update check failure
 
     return None

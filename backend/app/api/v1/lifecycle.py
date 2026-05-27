@@ -373,7 +373,7 @@ async def create_batch_lifecycle_events(
                 )
             )
             total_success += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-item batch — record failure and continue
             results.append(
                 BatchResultItem(
                     item_copy_id=item.item_copy_id,

@@ -338,7 +338,7 @@ def _track_cache_fallback(reason: str) -> None:
     try:
         from .metrics import increment
         increment("cache_fallback_total", {"reason": reason})
-    except Exception:
+    except Exception:  # noqa: BLE001  # metrics emission must never affect cache fallback path
         logger.debug("Failed to track cache fallback metric for reason %s", reason)
 
 

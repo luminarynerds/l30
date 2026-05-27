@@ -575,7 +575,7 @@ async def embedding_health(db: AsyncSession = Depends(get_db)):
         stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.is_generated == True)
         embedding_count = (await db.execute(stmt)).scalar() or 0
         table_exists = True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # embeddings probe — report not-ready if model unavailable
         logger.warning("Failed to query embedding count for semantic search status: %s", e)
 
     ready = table_exists and embedding_count > 100

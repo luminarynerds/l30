@@ -156,7 +156,7 @@ def init_scheduler() -> None:
                 tablename="apscheduler_jobs",
             )
             logger.info("Using SQLAlchemy job store for persistent job tracking")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # job store init - fall back to memory not crash scheduler boot
             logger.warning(
                 f"Failed to initialize SQLAlchemy job store, falling back to memory: {e}"
             )
@@ -195,7 +195,7 @@ def init_scheduler() -> None:
                 trigger=trigger,
                 misfire_grace_time=misfire_grace_time,
             ))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # scheduler register boundary - skip job not crash startup
             logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
     # === CIRCULATION JOBS ===

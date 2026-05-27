@@ -7,6 +7,7 @@ from typing import Optional
 from difflib import SequenceMatcher
 
 from sqlalchemy import and_, or_, select, func, cast, String
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..api.v1.staff.patrons_schemas import CardStatusFilter
@@ -535,7 +536,7 @@ class StaffSearchService:
             )
             self.db.add(recent_search)
             await self.db.flush()
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     def _score_match(

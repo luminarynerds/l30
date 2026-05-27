@@ -524,7 +524,7 @@ async def approve_purchase_order(
                         subject=f"PO {po_number} Approved",
                         html_content=email_content,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  # background task — log and continue
                     logger.error(f"Failed to notify creator about PO approval: {e}")
 
             background_tasks.add_task(_send_email)
@@ -567,7 +567,7 @@ async def reject_purchase_order(
                         subject=f"PO {po_number} Rejected",
                         html_content=email_content,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  # background task — log and continue
                     logger.error(f"Failed to notify creator about PO rejection: {e}")
 
             background_tasks.add_task(_send_email)
@@ -771,7 +771,7 @@ async def email_purchase_order_to_vendor(
                     attachment_filename=f"PO_{po.po_number}.pdf",
                 )
                 logger.info(f"Emailed PO {po.po_number} to vendor {po.vendor.name}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # background task — log and continue
                 logger.error(f"Failed to email PO {po.po_number} to vendor: {e}")
 
         background_tasks.add_task(_send_vendor_email)

@@ -438,7 +438,7 @@ async def admin_create_entry(
         try:
             from ....services.time_entry_service import sync_shift_actuals
             await sync_shift_actuals(db, payload.staff_id, shift_d)
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
             logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
 
     return TimeEntryResponse(
@@ -486,7 +486,7 @@ async def admin_update_entry(
         try:
             from ....services.time_entry_service import sync_shift_actuals
             await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
             logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
 
     return TimeEntryResponse(
@@ -523,7 +523,7 @@ async def admin_delete_entry(
         try:
             from ....services.time_entry_service import sync_shift_actuals
             await sync_shift_actuals(db, staff_id, shift_d)
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already deleted
             logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
 
     return None

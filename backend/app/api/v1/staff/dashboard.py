@@ -417,14 +417,14 @@ async def get_enhanced_dashboard_stats(
     # Get comparison stats
     try:
         comparison = await get_comparison_stats(db=db, _=staff_user)
-    except Exception:
+    except Exception:  # noqa: BLE001  # dashboard widget — degrade gracefully if comparison unavailable
         comparison = None
 
     # Get trending items
     try:
         trending = await get_trending_items(db=db, _=staff_user)
         trending_list = [item.dict() for item in trending.items]
-    except Exception:
+    except Exception:  # noqa: BLE001  # dashboard widget — degrade gracefully if trending unavailable
         trending_list = []
 
     return EnhancedDashboardStats(

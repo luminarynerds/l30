@@ -186,7 +186,7 @@ async def create_fine(
             user_id=patron.id,
             db=db,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort fine notification — fine already assessed
         logger.warning(f"Failed to send fine assessment notification: {e}")
 
     return FineResponse(
@@ -414,7 +414,7 @@ async def waive_fine(
                     patron.id, db, staff_id=staff_user.id
                 )
                 await db.commit()
-            except Exception as wf_err:
+            except Exception as wf_err:  # noqa: BLE001  # best-effort fraud check — non-critical
                 logger.debug(
                     "Waiver frequency check failed (non-critical): %s", wf_err
                 )

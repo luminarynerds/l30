@@ -144,7 +144,7 @@ class FAQChatbotService:
 
             return {"results": results}
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- semantic search optional: fall back to empty results, pattern match still attempted
             logger.warning(f"Semantic search unavailable: {e}")
             return {"results": []}
 

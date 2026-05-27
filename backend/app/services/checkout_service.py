@@ -70,7 +70,7 @@ class CheckoutResult:
         if self._redis_client and self._lock_key and self._lock_token:
             try:
                 await _release_lock(self._redis_client, self._lock_key, self._lock_token)
-            except Exception:
+            except Exception:  # noqa: BLE001 - cleanup boundary — lock release failure must not mask checkout result
                 logger.warning(
                     "Failed to release checkout lock for key=%s", self._lock_key
                 )
@@ -92,7 +92,7 @@ async def send_pending_hold_notification(
             pickup_location=notification.pickup_location,
             expires_at=notification.expires_at,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash checkout flow
         logger.error("Failed to send hold notification: %s", e)
 
 # Configuration constants (From circulation_config -> time_config.circulation)
@@ -307,7 +307,7 @@ async def create_checkout(
         if redis_client is not None and lock_key is not None and lock_token is not None:
             try:
                 await _release_lock(redis_client, lock_key, lock_token)
-            except Exception:
+            except Exception:  # noqa: BLE001 - cleanup boundary — lock release failure must not mask original checkout error
                 logger.warning(
                     "Failed to release checkout lock for item_copy_id=%s",
                     item_copy_id,

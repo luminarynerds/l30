@@ -50,7 +50,7 @@ class DeliveryNotificationService(BaseNotificationService):
                         sent_at=datetime.now(timezone.utc)
                     )
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # notification dispatch boundary - must record failure not raise across channels
                 logger.error(f"Failed to send delivery notification: {e}")
                 results.append(
                     NotificationResult(

@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 
 from ...core.database import AsyncSessionLocal
@@ -163,7 +164,7 @@ async def send_notification_digests() -> None:
                 except Exception as e:
                     try:
                         await db.rollback()
-                    except Exception:
+                    except SQLAlchemyError:
                         pass
                     logger.error(
                         "Failed to send notification digest",

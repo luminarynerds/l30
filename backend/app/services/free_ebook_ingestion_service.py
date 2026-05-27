@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 from sqlalchemy import func, select, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem, CatalogingStatus, ItemStatus, ItemType
@@ -54,7 +55,7 @@ class FreeEbookIngestionService:
                 count = await method(limit=limit_per_source)
                 results[source] = {"ingested": count, "status": "ok"}
                 logger.info(f"Ingested {count} records from {source} into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-source boundary: one ingestion source failure must not block other sources
                 logger.error(f"Failed to ingest {source}: {e}")
                 results[source] = {"ingested": 0, "status": "error", "error": str(e)}
 
@@ -412,7 +413,7 @@ class FreeEbookIngestionService:
                     "ingested_to_catalog": ingested,
                     "pending": total - ingested,
                 }
-            except Exception:
+            except SQLAlchemyError:
                 summary[source] = {"total_cached": 0, "ingested_to_catalog": 0, "pending": 0}
 
         return summary

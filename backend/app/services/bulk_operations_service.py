@@ -60,7 +60,7 @@ async def bulk_block_patrons(
         try:
             patron.is_active = not blocked
             processed_ids.add(patron.id)
-        except Exception:
+        except Exception:  # noqa: BLE001 - per-iteration boundary — single patron failure must not crash bulk block
             failed_ids.append(patron.id)
 
     # Collect IDs that were not found in the database
@@ -111,7 +111,7 @@ async def bulk_waive_fines(
             fine.notes = (fine.notes or "") + f"\nBulk waived: {reason}"
             fines_waived += 1
             processed_patron_ids.add(fine.user_id)
-        except Exception:
+        except Exception:  # noqa: BLE001 - per-iteration boundary — single fine failure must not crash bulk waive
             if fine.user_id not in failed_ids:
                 failed_ids.append(fine.user_id)
 
@@ -159,7 +159,7 @@ async def bulk_send_notification(
             # Simulated email sending - in production, integrate with email service
             # await send_email(patron.email, subject, message)
             sent_count += 1
-        except Exception:
+        except Exception:  # noqa: BLE001 - per-iteration boundary — single notification failure must not crash bulk notify
             failed_ids.append(patron.id)
 
     # Find patron IDs that were not found

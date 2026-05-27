@@ -253,7 +253,7 @@ async def submit_application(  # noqa: role-check -- public library card applica
             first_name=application.first_name,
             check_token=application.check_token,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort email — application already saved
         logger.warning(
             "Failed to send card application received email",
             extra={"application_id": application.id, "error": str(exc)},
@@ -638,7 +638,7 @@ async def review_application(
                 first_name=application.first_name,
                 denial_reason=application.denial_reason,
             )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort email — review already committed
         logger.warning(
             "Failed to send card application review email",
             extra={

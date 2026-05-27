@@ -4,6 +4,8 @@
 import logging
 from typing import Optional
 
+from redis.exceptions import RedisError
+
 from ...core.cache import get_redis
 
 logger = logging.getLogger(__name__)
@@ -22,7 +24,7 @@ _REPORT_TYPE_PREFIXES = {
 async def invalidate_report_cache(report_type: Optional[str] = None) -> int:
     try:
         redis = await get_redis()
-    except Exception:
+    except RedisError:
         logger.debug("Redis unavailable; skipping report cache invalidation")
         return 0
 

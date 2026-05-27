@@ -69,7 +69,7 @@ async def record_hold_ready_in_app(
             action_url=routes.account_holds,
             action_label="View hold",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- in-app notification staging must not block hold-ready commit
         logger.error(
             "Failed to stage in-app hold-ready notification",
             extra={"hold_id": hold.id, "user_id": hold.user_id, "error": str(e)},

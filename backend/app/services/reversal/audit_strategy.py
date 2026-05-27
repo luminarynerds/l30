@@ -3,7 +3,7 @@
 
 import logging
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import select
@@ -952,7 +952,7 @@ class AuditReversalStrategy:
                     try:
                         setattr(source_user, field_name, value)
                         reverted_items[f"source_{field_name}"] = value
-                    except Exception as e:
+                    except (AttributeError, TypeError, ValueError) as e:
                         warnings.append(f"Could not restore source user field '{field_name}': {e}")
 
             if not source_user.is_active:
@@ -1045,7 +1045,7 @@ class AuditReversalStrategy:
             if prev_amount_paid is not None:
                 try:
                     fine.amount_paid = Decimal(str(prev_amount_paid))
-                except Exception as e:
+                except (InvalidOperation, ValueError, TypeError) as e:
                     logger.warning("Failed to restore previous amount_paid during reversal: %s", e)
             fine.paid_at = None
 

@@ -38,7 +38,7 @@ async def geocode_address(address: str) -> Optional[tuple[float, float]]:
             data = resp.json()
             if data:
                 return (float(data[0]["lat"]), float(data[0]["lon"]))
-    except Exception:
+    except (httpx.HTTPError, asyncio.TimeoutError, ValueError, KeyError, IndexError):
         logger.warning("Geocoding failed for address: %s", address, exc_info=True)
 
     return None

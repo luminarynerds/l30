@@ -157,7 +157,7 @@ class BaseStreamingClient(ABC):
                 error_data = None
                 try:
                     error_data = response.json()
-                except Exception:
+                except (ValueError, TypeError):
                     logger.debug("Could not parse error response body as JSON for status %s", response.status_code)
                 raise StreamingClientError(
                     f"API error: {response.status_code}",

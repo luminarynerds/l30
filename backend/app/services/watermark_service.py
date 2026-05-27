@@ -51,7 +51,7 @@ class WatermarkService:
         except ImportError:
             logger.warning("ebooklib not installed, skipping EPUB watermark")
             return file_bytes
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - ebooklib has no exported exception hierarchy; on parse/write failure return un-watermarked bytes so the borrow still completes
             logger.error("EPUB watermark failed: %s", e)
             return file_bytes
 
@@ -72,7 +72,7 @@ class WatermarkService:
         except ImportError:
             logger.warning("pikepdf not installed, skipping PDF watermark")
             return file_bytes
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - pikepdf raises PdfError plus assorted internal exceptions; on failure return un-watermarked bytes so the borrow still completes
             logger.error("PDF watermark failed: %s", e)
             return file_bytes
 
@@ -134,7 +134,7 @@ class WatermarkService:
                 val = meta[0] if isinstance(meta, tuple) else meta
                 if isinstance(val, str) and len(val) == 32:
                     return val
-        except Exception:
+        except Exception:  # noqa: BLE001 - forensic extraction boundary: any parse failure (malformed EPUB, missing metadata) returns None so trace_file can try the PDF path
             logger.debug("Failed to extract watermark from EPUB", exc_info=True)
         return None
 
@@ -146,7 +146,7 @@ class WatermarkService:
                 wm = meta.get("xmp:Identifier") or meta.get("dc:identifier")
                 if wm and len(str(wm)) == 32:
                     return str(wm)
-        except Exception:
+        except Exception:  # noqa: BLE001 - forensic extraction boundary: any parse failure (malformed PDF, missing metadata) returns None so trace_file falls through to no-match
             logger.debug("Failed to extract watermark from PDF", exc_info=True)
         return None
 

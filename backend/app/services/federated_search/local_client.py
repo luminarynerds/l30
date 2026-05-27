@@ -4,6 +4,7 @@
 import logging
 from typing import Any, List, Optional
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .base_client import (
@@ -62,7 +63,7 @@ class LocalCatalogClient(BaseSearchClient):
             results = [self._to_normalized(item) for item in items]
             self._log_response(len(results), 0.0)
             return results
-        except Exception as e:
+        except SQLAlchemyError as e:
             self.logger.error("Local catalog search failed: %s", e)
             return []
 
@@ -81,7 +82,7 @@ class LocalCatalogClient(BaseSearchClient):
                 limit=max_results,
             )
             return [self._to_normalized(item) for item in items]
-        except Exception as e:
+        except SQLAlchemyError as e:
             self.logger.error("Local catalog search failed: %s", e)
             return []
 

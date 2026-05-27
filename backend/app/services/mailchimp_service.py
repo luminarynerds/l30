@@ -63,7 +63,7 @@ class MailchimpService:
 
         except httpx.TimeoutException:
             return False, None, "Request timeout"
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- external API boundary: surface any Mailchimp failure to caller, never crash
             logger.error(f"Mailchimp API error: {e}")
             return False, None, str(e)
 

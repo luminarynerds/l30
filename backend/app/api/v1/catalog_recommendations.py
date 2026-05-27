@@ -158,7 +158,7 @@ async def get_recommendations(
                     ))
                     if len(algorithmic_items) >= remaining_slots:
                         break
-        except Exception:
+        except Exception:  # noqa: BLE001  # recommendation algorithm fallback — use fallback list
             algorithm_used = "fallback"
 
     # 4. Merge: pins first, then algorithmic.

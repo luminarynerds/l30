@@ -253,6 +253,7 @@ class S3StorageBackend(StorageBackend):
 
     async def move(self, source_key: str, dest_key: str) -> bool:
         import asyncio
+        from botocore.exceptions import BotoCoreError, ClientError
 
         loop = asyncio.get_event_loop()
         try:
@@ -269,7 +270,7 @@ class S3StorageBackend(StorageBackend):
             await self.delete(source_key)
             logger.info(f"Moved S3 object from {source_key} to {dest_key}")
             return True
-        except Exception as e:
+        except (ClientError, BotoCoreError) as e:
             logger.error(f"Failed to move S3 object: {e}")
             return False
 

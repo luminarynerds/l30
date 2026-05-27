@@ -498,7 +498,7 @@ async def live_meeting_feed(
                 # Send keepalive ping
                 try:
                     await websocket.send_json({"type": "ping"})
-                except Exception:
+                except Exception:  # noqa: BLE001  # WebSocket send may fail mid-pipe — break to close
                     break
     except WebSocketDisconnect:
         pass

@@ -391,7 +391,7 @@ class WorkflowEngine:
                 result["status"] = StepResultStatus.failed
                 result["message"] = f"Unknown step type: {step.step_type}"
 
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- workflow step boundary: any step failure marks step failed for retry/skip, never crash engine
             result["status"] = StepResultStatus.failed
             result["message"] = str(exc)
 

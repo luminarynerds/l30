@@ -1018,7 +1018,7 @@ async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> Non
             html_content=body_html,
             categories=["public-records-requester-confirmation"],
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort requester email — request already saved
         logger.warning("Failed to send requester confirmation email: %s", exc)
 
 
@@ -1051,7 +1051,7 @@ admin compliance dashboard</a>.</p>
             html_content=body_html,
             categories=["public-records-clerk-notification"],
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort clerk notification email
         logger.warning("Failed to send clerk notification email: %s", exc)
 
 

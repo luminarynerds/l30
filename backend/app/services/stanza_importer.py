@@ -149,5 +149,5 @@ def _extract_domain_name(url: str) -> str:
             if domain.startswith(prefix):
                 domain = domain[len(prefix):]
         return domain.split(".")[0].replace("-", " ").title()
-    except Exception:
+    except (ValueError, AttributeError):
         return url[:50]

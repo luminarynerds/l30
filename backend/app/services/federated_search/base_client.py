@@ -308,5 +308,5 @@ class BaseSearchClient(ABC):
         try:
             if self._connection is not None:
                 await self.disconnect()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # destructor cleanup must not raise
             self.logger.error(f"Error during cleanup: {e}")

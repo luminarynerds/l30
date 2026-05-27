@@ -6,6 +6,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,7 +43,7 @@ class OrganizationFeaturesService:
             if raw is None:
                 return None
             return json.loads(raw)
-        except Exception:
+        except (RedisError, json.JSONDecodeError):
             logger.warning("Redis cache miss for feature toggles", exc_info=True)
             return None
 
@@ -61,7 +62,7 @@ class OrganizationFeaturesService:
                 elif isinstance(val, datetime):
                     data[col.name] = val.isoformat()
             await redis.set(_CACHE_KEY, json.dumps(data), ex=int(_CACHE_TTL_SECONDS))
-        except Exception:
+        except (RedisError, TypeError):
             logger.warning("Failed to set Redis cache for feature toggles", exc_info=True)
 
     @staticmethod
@@ -71,7 +72,7 @@ class OrganizationFeaturesService:
             if redis is None:
                 return
             await redis.delete(_CACHE_KEY)
-        except Exception:
+        except RedisError:
             logger.warning("Failed to invalidate feature toggle cache", exc_info=True)
 
     # ------------------------------------------------------------------

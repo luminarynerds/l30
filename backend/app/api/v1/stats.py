@@ -166,7 +166,7 @@ async def get_community_pulse(db: AsyncSession = Depends(get_db)) -> dict:
             goal = active_program.reading_goal_value or 5000
             if total_books > 0:
                 reading_challenge_data = {"current": int(total_books), "goal": goal}
-    except Exception:
+    except Exception:  # noqa: BLE001  # reading program table may not exist — fall through to simulated
         pass  # Table may not exist yet; fall through to simulated
 
     if reading_challenge_data is None:

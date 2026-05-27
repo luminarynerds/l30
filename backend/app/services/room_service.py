@@ -4,7 +4,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +27,7 @@ async def _get_library_timezone(db: AsyncSession) -> ZoneInfo:
     tz_str = result.scalar_one_or_none()
     try:
         return ZoneInfo(tz_str) if tz_str else ZoneInfo("America/New_York")
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         return ZoneInfo("America/New_York")
 
 # Constants

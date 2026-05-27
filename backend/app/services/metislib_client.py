@@ -10,9 +10,11 @@ import httpx
 
 try:
     import redis.asyncio as aioredis
+    from redis.exceptions import RedisError
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
+    RedisError = Exception  # type: ignore[misc,assignment]
 
 from ..core.config import get_settings
 from ..utils.circuit_breaker import (
@@ -85,7 +87,7 @@ class MetisLibClient:
                 self._redis_client = await aioredis.from_url(
                     settings.redis_url, decode_responses=True
                 )
-            except Exception as e:
+            except (RedisError, OSError) as e:
                 logger.warning(f"Redis connection failed: {e}")
                 return None
         return self._redis_client
@@ -177,13 +179,13 @@ class MetisLibClient:
         if response.status_code == 400:
             try:
                 detail = response.json().get("detail", "Validation error")
-            except Exception:
+            except (json.JSONDecodeError, ValueError):
                 detail = "Validation error"
             raise MetisLibValidationError(str(detail), 400)
 
         try:
             return response.json()
-        except Exception as e:
+        except (json.JSONDecodeError, ValueError) as e:
             raise MetisLibError(f"Invalid JSON response: {e}") from e
 
     async def _cached_get(
@@ -196,7 +198,7 @@ class MetisLibClient:
                 cached = await redis.get(cache_key)
                 if cached:
                     return self._fix_cover_urls(json.loads(cached))
-            except Exception:
+            except (RedisError, json.JSONDecodeError, ValueError):
                 logger.debug("MetisLib Redis cache read failed", exc_info=True)
 
         try:
@@ -210,7 +212,7 @@ class MetisLibClient:
         if redis:
             try:
                 await redis.setex(cache_key, int(ttl), json.dumps(data, default=str))
-            except Exception:
+            except RedisError:
                 logger.debug("MetisLib Redis cache write failed", exc_info=True)
 
         return self._fix_cover_urls(data)
@@ -226,7 +228,7 @@ class MetisLibClient:
                     keys.append(key)
                 if keys:
                     await redis.delete(*keys)
-            except Exception:
+            except RedisError:
                 logger.debug("MetisLib Redis cache invalidation failed", exc_info=True)
 
     def _hash_params(self, **kwargs) -> str:
@@ -375,7 +377,7 @@ class MetisLibClient:
                 "bio": bio or "",
             })
             return data
-        except Exception:
+        except MetisLibError:
             # Author may already exist — try to login
             try:
                 data = await self._request("POST", "/author/login", json_body={
@@ -591,7 +593,7 @@ class MetisLibClient:
                 "breaker_state": self._breaker.state.value,
                 "breaker_failures": self._breaker.failure_count,
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - health probe must report any failure as a structured dict, not raise
             latency_ms = round((_time.perf_counter() - start) * 1000, 2)
             return {
                 "ok": False,

@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import logging
 from typing import Optional
 
 import httpx
 from sqlalchemy import and_, func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem, ItemType
@@ -75,7 +77,7 @@ class MangaCatalogingService:
                     if "covers" in data and data["covers"]:
                         cover_id = data["covers"][0]
                         return f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg"
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(f"Failed to fetch cover from Open Library for ISBN {isbn}: {e}")
 
         # Try Google Books as fallback
@@ -92,7 +94,7 @@ class MangaCatalogingService:
                         image_links = volume_info.get("imageLinks", {})
                         if "thumbnail" in image_links:
                             return image_links["thumbnail"]
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(f"Failed to fetch cover from Google Books for ISBN {isbn}: {e}")
 
         return None
@@ -143,7 +145,7 @@ class MangaCatalogingService:
                                 metadata["author"] = author_data.get("name")
 
                     return metadata
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(
                 f"Failed to fetch metadata from Open Library for ISBN {isbn}: {e}"
             )
@@ -184,7 +186,7 @@ class MangaCatalogingService:
                             metadata["cover_url"] = image_links["thumbnail"]
 
                         return metadata
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(
                 f"Failed to fetch metadata from Google Books for ISBN {isbn}: {e}"
             )
@@ -372,7 +374,7 @@ class MangaCatalogingService:
         try:
             from .catalog_bibframe_sync import CatalogBibframeSync
             await CatalogBibframeSync.create_from_catalog(db, catalog_item)
-        except Exception as exc:
+        except SQLAlchemyError as exc:
             import logging
             logging.getLogger(__name__).warning(
                 "BIBFRAME sync failed for manga catalog_item %s: %s",
@@ -534,7 +536,7 @@ class MangaCatalogingService:
                     db, request, cataloger_user_id=None
                 )
                 results.append(result)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-item boundary: bulk volume import must continue past individual failures
                 logger.error(f"Failed to create volume {vol_data}: {e}")
                 failed.append({"volume": vol_data, "error": str(e)})
 

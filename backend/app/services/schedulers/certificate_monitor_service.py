@@ -69,7 +69,7 @@ def _check_host_cert(hostname: str, port: int = 443, timeout: int = 10) -> dict:
                     result["status"] = "warning"
                 else:
                     result["status"] = "valid"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # cert probe - record any failure mode in result.error
         result["error"] = str(exc)
 
     return result
@@ -114,7 +114,7 @@ def _check_sip2_cert(cert_path: str) -> dict:
             result["status"] = "warning"
         else:
             result["status"] = "valid"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # cert probe - record any failure mode in result.error
         result["error"] = str(exc)
 
     return result
