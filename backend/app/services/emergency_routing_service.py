@@ -364,7 +364,7 @@ class EmergencyRoutingService:
             # In a real implementation, this would integrate with:
             # - SMS service (Twilio, Nexmo)
             # - Phone service (CallRail, etc.)
-            # - Email service (SendGrid, etc.)
+            # - Email service (Resend, etc.)
 
             notification.sent_successfully = True
             notification.sent_at = datetime.now(timezone.utc)
