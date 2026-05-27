@@ -30,8 +30,8 @@ from app.models.fine import Fine, FineStatus, FineType
 from app.models.user import User, UserRole, PatronStatus
 from app.models.acquisition import Fund, FundStatus
 from app.models.program import (
-    Program, ProgramType, ProgramStatus, ProgramAudience,
-    ProgramRegistration, RegistrationStatus,
+    Program, LibraryProgramType, ProgramStatus, ProgramAudience,
+    ProgramRegistration, ProgramRegistrationStatus,
 )
 from app.models.usage_statistics import (
     CirculationStatistics, CollectionStatistics, PatronStatistics,
@@ -985,7 +985,7 @@ class TestSummerReadingProgramCloseOut:
         program = Program(
             id=1,
             title="Summer Reading Challenge 2026",
-            program_type=ProgramType.READING_PROGRAM,
+            program_type=LibraryProgramType.READING_PROGRAM,
             audience=ProgramAudience.CHILDREN,
             status=ProgramStatus.IN_PROGRESS,
             program_date=date(2026, 8, 15),
@@ -1022,7 +1022,7 @@ class TestSummerReadingProgramCloseOut:
         """All audience segments of summer reading are tracked."""
         children_program = Program(
             id=1, title="Kids Summer Read 2026",
-            program_type=ProgramType.READING_PROGRAM,
+            program_type=LibraryProgramType.READING_PROGRAM,
             audience=ProgramAudience.CHILDREN,
             status=ProgramStatus.COMPLETED,
             program_date=date(2026, 8, 15), start_time=time(10, 0),
@@ -1030,7 +1030,7 @@ class TestSummerReadingProgramCloseOut:
 
         teen_program = Program(
             id=2, title="Teen Summer Read 2026",
-            program_type=ProgramType.READING_PROGRAM,
+            program_type=LibraryProgramType.READING_PROGRAM,
             audience=ProgramAudience.TEEN,
             status=ProgramStatus.COMPLETED,
             program_date=date(2026, 8, 15), start_time=time(14, 0),
@@ -1038,14 +1038,14 @@ class TestSummerReadingProgramCloseOut:
 
         adult_program = Program(
             id=3, title="Adult Summer Read 2026",
-            program_type=ProgramType.READING_PROGRAM,
+            program_type=LibraryProgramType.READING_PROGRAM,
             audience=ProgramAudience.ADULT,
             status=ProgramStatus.COMPLETED,
             program_date=date(2026, 8, 15), start_time=time(18, 0),
         )
 
         programs = [children_program, teen_program, adult_program]
-        reading_programs = [p for p in programs if p.program_type == ProgramType.READING_PROGRAM]
+        reading_programs = [p for p in programs if p.program_type == LibraryProgramType.READING_PROGRAM]
 
         assert len(reading_programs) == 3
         assert all(p.status == ProgramStatus.COMPLETED for p in reading_programs)
@@ -1058,10 +1058,10 @@ class TestSummerReadingProgramCloseOut:
     async def test_summer_reading_cancelled_program_excluded(self):
         """Cancelled programs are excluded from close-out totals."""
         programs = [
-            Program(id=1, title="Active Program", program_type=ProgramType.READING_PROGRAM,
+            Program(id=1, title="Active Program", program_type=LibraryProgramType.READING_PROGRAM,
                     audience=ProgramAudience.CHILDREN, status=ProgramStatus.COMPLETED,
                     program_date=date(2026, 8, 15), start_time=time(10, 0)),
-            Program(id=2, title="Cancelled Program", program_type=ProgramType.READING_PROGRAM,
+            Program(id=2, title="Cancelled Program", program_type=LibraryProgramType.READING_PROGRAM,
                     audience=ProgramAudience.CHILDREN, status=ProgramStatus.CANCELLED,
                     program_date=date(2026, 8, 15), start_time=time(10, 0)),
         ]

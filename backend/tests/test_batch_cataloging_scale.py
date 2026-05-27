@@ -11,7 +11,8 @@ from fastapi import HTTPException
 from pymarc import Field, MARCWriter, Record, Subfield
 from sqlalchemy import delete, func, select
 
-from app.api.v1.catalog import bulk_update_catalog_items, export_catalog_marc_batch
+from app.api.v1.catalog.crud import bulk_update_catalog_items
+from app.api.v1.catalog.search import export_catalog_marc_batch
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.import_job import DuplicateAction, ImportJobType, ImportJobStatus
 from app.models.user import User, UserRole

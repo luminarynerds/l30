@@ -209,20 +209,6 @@ class Settings(BaseSettings):
     # AI / Embedding Services
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
 
-    # Vetting Pipeline — External Services
-    copyleaks_api_key: str = Field(default="", alias="COPYLEAKS_API_KEY")
-    copyleaks_email: str = Field(default="", alias="COPYLEAKS_EMAIL")
-    copyleaks_base_url: str = Field(default="https://id.copyleaks.com", alias="COPYLEAKS_BASE_URL")
-    tineye_api_key: str = Field(default="", alias="TINEYE_API_KEY")
-    tineye_base_url: str = Field(default="https://api.tineye.com/rest", alias="TINEYE_BASE_URL")
-
-    # Vetting Pipeline — Thresholds
-    vetting_plagiarism_green: int = Field(default=15, alias="VETTING_PLAGIARISM_GREEN")
-    vetting_plagiarism_red: int = Field(default=50, alias="VETTING_PLAGIARISM_RED")
-    vetting_content_score_green: int = Field(default=70, alias="VETTING_CONTENT_SCORE_GREEN")
-    vetting_content_score_red: int = Field(default=40, alias="VETTING_CONTENT_SCORE_RED")
-    vetting_accessibility_green: int = Field(default=60, alias="VETTING_ACCESSIBILITY_GREEN")
-    vetting_dedup_threshold: float = Field(default=0.90, alias="VETTING_DEDUP_THRESHOLD")
 
     # OCLC Submission Queue
     oclc_enabled: bool = Field(default=False, alias="OCLC_ENABLED")
