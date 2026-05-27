@@ -14,6 +14,7 @@ Privacy constraints:
 """
 
 import asyncio
+import contextlib
 import logging
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -434,10 +435,9 @@ class _LiveMeetingBroadcaster:
         return q
 
     def unsubscribe(self, q: asyncio.Queue) -> None:
-        try:
+        # Idempotent: already-removed queues are fine.
+        with contextlib.suppress(ValueError):
             self._subscribers.remove(q)
-        except ValueError:
-            pass
         if not self._subscribers:
             self.cleanup(self.meeting_id)
 

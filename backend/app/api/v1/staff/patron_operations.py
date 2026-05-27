@@ -10,6 +10,7 @@ This module provides endpoints for:
 - Patron context card (for card scanning)
 - Patron statistics (dashboard)
 """
+import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -2002,10 +2003,8 @@ async def staff_create_patron(
     await db.commit()
     await db.refresh(patron)
 
-    try:
+    with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort cache invalidation
         await invalidate_patron_reports()
-    except Exception:  # noqa: BLE001  # best-effort cache invalidation
-        pass
 
     return StaffCreatePatronResponse(
         id=patron.id,
