@@ -166,7 +166,7 @@ async def create_fine(
     except Exception:
         await db.rollback()
         logger.exception("Failed to create fine")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Send fine assessment notification
     try:
@@ -427,7 +427,7 @@ async def waive_fine(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to waive fine due to database error",
-        )
+        ) from None
 
     return FineWaiverResponse(
         waiver_id=waiver.id,
@@ -636,7 +636,7 @@ async def _decide_waiver(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record waiver decision",
-        )
+        ) from None
 
     return FineWaiverResponse(
         waiver_id=waiver.id,
@@ -903,7 +903,7 @@ async def record_payment(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record payment due to database error"
-        )
+        ) from e
 
     return FineResponse(
         id=fine.id,

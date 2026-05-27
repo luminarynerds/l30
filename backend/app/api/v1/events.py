@@ -1031,7 +1031,7 @@ async def check_in_registered_patron(
             guest_email=registration.patron_email,
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     await db.commit()
     await db.refresh(check_in)
@@ -1091,7 +1091,7 @@ async def bulk_create_recurring_events(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Invalid recurrence_rule: {exc}",
-        )
+        ) from exc
 
     # 2. Build a TRANSIENT (non-persisted) Event purely to feed
     #    expand_event_instances. We do NOT add this to the session.
@@ -1178,7 +1178,7 @@ async def bulk_create_recurring_events(
     except Exception:
         await db.rollback()
         logger.exception("Failed to bulk-create recurring events")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Refresh to surface the assigned PKs.
     await db.refresh(parent)
@@ -1336,7 +1336,7 @@ async def create_event(
     except Exception:
         await db.rollback()
         logger.exception("Failed to create event")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
     return event
 
 
@@ -1578,7 +1578,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="You are already registered for this event",
-        )
+        ) from None
     await db.refresh(new_registration)
 
     # Calculate waitlist position if waitlisted
@@ -2347,7 +2347,7 @@ async def join_waitlist(  # noqa: role-check -- public waitlist join, Turnstile-
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Could not join waitlist",
-            )
+            ) from None
         position = await _compute_waitlist_position(db, event_id, retry_entry.id)
         return WaitlistJoinResponse(
             id=retry_entry.id,
@@ -2537,7 +2537,7 @@ async def claim_waitlist_spot(  # noqa: role-check (magic-link claim_token)
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="You already have an active registration for this event",
-        )
+        ) from None
     await db.refresh(registration)
     return RegistrationResponse(
         id=registration.id,

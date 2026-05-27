@@ -62,10 +62,10 @@ async def list_sessions(
     try:
         return await client.ama_list_sessions(status=status, page=page, limit=limit)
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA list error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching AMA sessions")
+        raise HTTPException(status_code=502, detail="Error fetching AMA sessions") from e
 
 
 @router.get("/sessions/{session_id}")
@@ -79,12 +79,12 @@ async def get_session_detail(
     try:
         return await client.ama_get_session_detail(session_id, patron_hash=patron_hash)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA detail error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching AMA session")
+        raise HTTPException(status_code=502, detail="Error fetching AMA session") from e
 
 
 # ============================================================================
@@ -107,14 +107,14 @@ async def submit_question(
             session_id, patron_hash, question_text, display_name=display_name,
         )
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA submit error: {e}")
-        raise HTTPException(status_code=502, detail="Error submitting question")
+        raise HTTPException(status_code=502, detail="Error submitting question") from e
 
 
 @router.post("/questions/{question_id}/upvote")
@@ -128,12 +128,12 @@ async def toggle_upvote(
     try:
         return await client.ama_toggle_upvote(question_id, patron_hash)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Question not found")
+        raise HTTPException(status_code=404, detail="Question not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA upvote error: {e}")
-        raise HTTPException(status_code=502, detail="Error toggling upvote")
+        raise HTTPException(status_code=502, detail="Error toggling upvote") from e
 
 
 @router.get("/sessions/{session_id}/my-questions")
@@ -147,12 +147,12 @@ async def get_my_questions(
     try:
         return await client.ama_get_my_questions(session_id, patron_hash)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA my-questions error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching your questions")
+        raise HTTPException(status_code=502, detail="Error fetching your questions") from e
 
 
 # ============================================================================
@@ -171,12 +171,12 @@ async def create_session(
     try:
         return await client.ama_create_session(body, staff_name=staff)
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA create error: {e}")
-        raise HTTPException(status_code=502, detail="Error creating AMA session")
+        raise HTTPException(status_code=502, detail="Error creating AMA session") from e
 
 
 @router.put("/sessions/{session_id}")
@@ -191,14 +191,14 @@ async def update_session(
     try:
         return await client.ama_update_session(session_id, body)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA update error: {e}")
-        raise HTTPException(status_code=502, detail="Error updating AMA session")
+        raise HTTPException(status_code=502, detail="Error updating AMA session") from e
 
 
 @router.put("/sessions/{session_id}/status")
@@ -214,14 +214,14 @@ async def transition_session_status(
     try:
         return await client.ama_transition_status(session_id, new_status)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA status transition error: {e}")
-        raise HTTPException(status_code=502, detail="Error transitioning session status")
+        raise HTTPException(status_code=502, detail="Error transitioning session status") from e
 
 
 @router.delete("/sessions/{session_id}", status_code=204)
@@ -236,14 +236,14 @@ async def delete_session(
         await client.ama_delete_session(session_id)
         return Response(status_code=204)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA delete error: {e}")
-        raise HTTPException(status_code=502, detail="Error deleting AMA session")
+        raise HTTPException(status_code=502, detail="Error deleting AMA session") from e
 
 
 @router.get("/sessions/{session_id}/moderate")
@@ -257,12 +257,12 @@ async def get_moderation_queue(
     try:
         return await client.ama_get_moderation_queue(session_id)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="AMA session not found")
+        raise HTTPException(status_code=404, detail="AMA session not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA moderation queue error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching moderation queue")
+        raise HTTPException(status_code=502, detail="Error fetching moderation queue") from e
 
 
 @router.post("/questions/{question_id}/moderate")
@@ -280,14 +280,14 @@ async def moderate_question(
     try:
         return await client.ama_moderate_question(question_id, action, staff, reason=reason)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Question not found")
+        raise HTTPException(status_code=404, detail="Question not found") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA moderate error: {e}")
-        raise HTTPException(status_code=502, detail="Error moderating question")
+        raise HTTPException(status_code=502, detail="Error moderating question") from e
 
 
 @router.post("/questions/{question_id}/feature")
@@ -301,9 +301,9 @@ async def toggle_featured(
     try:
         return await client.ama_toggle_feature(question_id)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Question not found")
+        raise HTTPException(status_code=404, detail="Question not found") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable")
+        raise HTTPException(status_code=503, detail="AMA service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib AMA feature toggle error: {e}")
-        raise HTTPException(status_code=502, detail="Error toggling featured status")
+        raise HTTPException(status_code=502, detail="Error toggling featured status") from e

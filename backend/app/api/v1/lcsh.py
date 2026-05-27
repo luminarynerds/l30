@@ -46,7 +46,7 @@ async def autocomplete_subjects(
         raise HTTPException(
             status_code=500,
             detail="Failed to retrieve subject headings",
-        )
+        ) from e
 
 
 @router.get("/validate")
@@ -83,7 +83,7 @@ async def validate_subject(
         raise HTTPException(
             status_code=500,
             detail="Failed to validate subject heading",
-        )
+        ) from e
 
 
 @router.get("/browse")
@@ -119,4 +119,4 @@ async def browse_subjects(
         raise HTTPException(
             status_code=500,
             detail="Failed to browse subject headings",
-        )
+        ) from e

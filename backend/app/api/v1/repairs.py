@@ -117,7 +117,7 @@ async def update_repair_status(
             returned_date=data.returned_date, actual_cost=data.actual_cost,
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     if not record:
         raise HTTPException(status_code=404, detail="Repair record not found")
     await db.commit()

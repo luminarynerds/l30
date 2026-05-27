@@ -1251,7 +1251,7 @@ async def clone_course(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Course clone failed; no changes persisted",
-        )
+        ) from None
 
     # Compute counts for the response - cheap, the clone is fresh.
     module_count = len(source.modules)
@@ -1410,7 +1410,7 @@ async def import_course(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc.orig),
-        )
+        ) from exc
     except HTTPException:
         await db.rollback()
         raise
@@ -1420,7 +1420,7 @@ async def import_course(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Course import failed; no changes persisted",
-        )
+        ) from None
 
     # 4) Re-fetch with selectinload across the whole tree so async
     #    serialization doesn't trip MissingGreenlet on relationship access.

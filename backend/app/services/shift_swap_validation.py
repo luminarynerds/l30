@@ -124,7 +124,7 @@ class ShiftSwapValidator:
                 end = time.fromisoformat(swap_shift_end_time)
                 ShiftSwapValidator.validate_time_range(start, end)
             except ValueError as e:
-                raise TimeValidationError(f"Invalid time format: {e}")
+                raise TimeValidationError(f"Invalid time format: {e}") from e
 
     @staticmethod
     def validate_message(message: Optional[str]) -> None:

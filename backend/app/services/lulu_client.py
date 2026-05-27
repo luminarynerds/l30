@@ -49,9 +49,9 @@ class LuluClient:
                 self._access_token = resp.json()["access_token"]
                 return self._access_token
             except httpx.ConnectError:
-                raise LuluUnavailable()
+                raise LuluUnavailable() from None
             except httpx.TimeoutException:
-                raise LuluTimeout()
+                raise LuluTimeout() from None
 
     async def _get_client(self) -> httpx.AsyncClient:
         if not self._access_token:
@@ -83,13 +83,13 @@ class LuluClient:
                 raise LuluError(f"Server error: {resp.status_code}", resp.status_code)
             return resp.json()
         except httpx.ConnectError:
-            raise LuluUnavailable()
+            raise LuluUnavailable() from None
         except httpx.TimeoutException:
-            raise LuluTimeout()
+            raise LuluTimeout() from None
         except LuluError:
             raise
         except Exception as e:
-            raise LuluError(f"Unexpected error: {e}")
+            raise LuluError(f"Unexpected error: {e}") from e
 
     async def create_print_job(self, line_items: list[dict], shipping_address: dict) -> dict:
         return await self._request("POST", "/print-jobs/", json={

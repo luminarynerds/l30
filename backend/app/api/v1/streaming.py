@@ -153,7 +153,7 @@ async def create_service_config(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create streaming service configuration",
-        )
+        ) from e
 
 
 @router.patch("/config/{config_id}", response_model=StreamingServiceConfigResponse)
@@ -202,7 +202,7 @@ async def update_service_config(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to update streaming service configuration",
-        )
+        ) from e
 
 
 # =============================================================================
@@ -275,7 +275,7 @@ async def create_budget(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create streaming budget",
-        )
+        ) from e
 
 
 # =============================================================================
@@ -347,7 +347,7 @@ async def set_default_limit(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to set default streaming limit",
-        )
+        ) from e
 
 
 @router.get("/limits/patron/{patron_id}", response_model=List[PatronStreamingLimitResponse])
@@ -467,7 +467,7 @@ async def unified_search(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Streaming service temporarily unavailable",
-        )
+        ) from e
     finally:
         await manager.close_clients()
 
@@ -505,7 +505,7 @@ async def search_streaming(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Streaming service temporarily unavailable",
-        )
+        ) from e
     finally:
         await manager.close_clients()
 
@@ -539,21 +539,21 @@ async def checkout_streaming_content(
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail="Streaming budget exceeded",
-        )
+        ) from e
     except CheckoutLimitExceededError as e:
         await db.rollback()
         logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Checkout limit exceeded",
-        )
+        ) from e
     except StreamingServiceError as e:
         await db.rollback()
         logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Streaming service temporarily unavailable",
-        )
+        ) from e
     finally:
         await manager.close_clients()
 
@@ -581,7 +581,7 @@ async def return_streaming_content(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Streaming service temporarily unavailable",
-        )
+        ) from e
     finally:
         await manager.close_clients()
 
@@ -669,7 +669,7 @@ async def get_streaming_availability(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Streaming availability not found",
-        )
+        ) from e
 
 
 @router.get("/availability/bulk", response_model=dict)
@@ -722,7 +722,7 @@ async def link_streaming_to_catalog(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Streaming service temporarily unavailable",
-        )
+        ) from e
 
 
 # =============================================================================
@@ -748,7 +748,7 @@ async def get_deep_link(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Streaming deep link not found",
-        )
+        ) from e
 
 
 # =============================================================================

@@ -62,7 +62,7 @@ async def create_pto_request(
         )
         return pto_request
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/balance", response_model=List[PTOBalanceResponse])
@@ -208,7 +208,7 @@ async def approve_pto_request(
 
         return approved_request
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/requests/{request_id}/deny", response_model=PTORequestResponse)
@@ -241,7 +241,7 @@ async def deny_pto_request(
         )
         return denied_request
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/upcoming", response_model=List[PTORequestResponse])
@@ -276,7 +276,7 @@ async def celebrate_vacation(
         celebration = await PTOService.create_vacation_celebration(db, request_id)
         return celebration
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/requests/{request_id}/delegation", response_model=PTODelegationResponse)

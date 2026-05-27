@@ -255,7 +255,7 @@ async def get_privacy_audit_logs(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid action: {action}",
-            )
+            ) from None
 
     # Get total count
     count_query = select(func.count(AuditLog.id)).where(
@@ -540,7 +540,7 @@ async def get_staff_activity_audit_logs(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid action: {action}",
-            )
+            ) from None
 
     count_query = select(func.count(AuditLog.id)).where(
         AuditLog.created_at >= start_dt,

@@ -205,7 +205,7 @@ async def execute_workflow(
             "execution": _serialize_execution(execution),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/{workflow_id}/executions")
@@ -309,7 +309,7 @@ async def instantiate_workflow_template(
             "workflow": _serialize_workflow(workflow),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ---------------------------------------------------------------------------

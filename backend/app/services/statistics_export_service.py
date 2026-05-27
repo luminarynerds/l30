@@ -774,7 +774,7 @@ class StatisticsExportService:
             import openpyxl
             from openpyxl.styles import Font, PatternFill
         except ImportError:
-            raise ImportError("openpyxl required for IMLS export")
+            raise ImportError("openpyxl required for IMLS export") from None
 
         file_path = self.reports_dir / f"imls_survey_{report_id}.xlsx"
 

@@ -229,7 +229,7 @@ async def enroll_in_certification(
         )
         return CertificationResponse.model_validate(certification)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/certifications/{certification_id}/complete-training", response_model=CertificationResponse)
@@ -381,7 +381,7 @@ async def create_reservation(
         return ReservationResponse.model_validate(reservation)
 
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/reservations/{reservation_id}", response_model=ReservationWithDetails)
@@ -434,7 +434,7 @@ async def cancel_reservation(
         logger.info(f"Reservation {reservation_id} cancelled by user {current_user.id}")
         return None
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -689,7 +689,7 @@ async def cancel_job(
         logger.info(f"Job {job.job_number} cancelled by user {current_user.id}")
         return None
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -717,7 +717,7 @@ async def calculate_cost(  # noqa: role-check -- public cost estimator, rate-lim
         )
         return CostEstimate(**result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================

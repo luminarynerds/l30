@@ -177,7 +177,7 @@ async def publish_document(
     except Exception:
         await db.rollback()
         logger.exception("Failed to publish document")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post("/{document_id}/archive", response_model=BoardDocumentResponse, status_code=status.HTTP_200_OK)
@@ -250,7 +250,7 @@ async def archive_document(
     except Exception:
         await db.rollback()
         logger.exception("Failed to archive document")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ Document Upload / Update / Delete ============

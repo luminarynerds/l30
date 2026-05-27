@@ -125,7 +125,7 @@ class EDITransport:
                 if transport:
                     transport.close()
                 latency_ms = (time.time() - start_time) * 1000
-                raise e
+                raise e from e
 
         success, message, latency_ms, auth_status = await asyncio.get_event_loop().run_in_executor(
             None, _connect
@@ -171,7 +171,7 @@ class EDITransport:
                 return True, "FTP connection successful", latency_ms, auth_status
             except Exception as e:
                 latency_ms = (time.time() - start_time) * 1000
-                raise e
+                raise e from e
 
         success, message, latency_ms, auth_status = await asyncio.get_event_loop().run_in_executor(
             None, _connect
@@ -256,7 +256,7 @@ class EDITransport:
                 )
             except Exception as e:
                 transport.close()
-                raise e
+                raise e from e
 
         return await asyncio.get_event_loop().run_in_executor(None, _upload)
 
@@ -392,7 +392,7 @@ class EDITransport:
                 )
             except Exception as e:
                 transport.close()
-                raise e
+                raise e from e
 
         return await asyncio.get_event_loop().run_in_executor(None, _download)
 
@@ -510,7 +510,7 @@ class EDITransport:
                 )
             except Exception as e:
                 transport.close()
-                raise e
+                raise e from e
 
         return await asyncio.get_event_loop().run_in_executor(None, _list)
 
@@ -632,7 +632,7 @@ class EDITransport:
                 )
             except Exception as e:
                 transport.close()
-                raise e
+                raise e from e
 
         return await asyncio.get_event_loop().run_in_executor(None, _delete)
 
@@ -730,7 +730,7 @@ class EDITransport:
                 )
             except Exception as e:
                 transport.close()
-                raise e
+                raise e from e
 
         return await asyncio.get_event_loop().run_in_executor(None, _move)
 

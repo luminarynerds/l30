@@ -98,7 +98,7 @@ async def _advance_single(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unknown processing step: {current_step}",
-        )
+        ) from None
 
     if idx >= len(STEP_ORDER) - 1:
         raise HTTPException(

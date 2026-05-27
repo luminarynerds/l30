@@ -190,7 +190,7 @@ async def get_timesheet_summary(
         sd = date.fromisoformat(start_date)
         ed = date.fromisoformat(end_date)
     except ValueError:
-        raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD")
+        raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD") from None
 
     if ed < sd:
         raise HTTPException(status_code=422, detail="end_date must be >= start_date")
@@ -255,7 +255,7 @@ async def get_timesheet_entries(
         try:
             target = date.fromisoformat(entry_date)
         except ValueError:
-            raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD")
+            raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD") from None
 
     try:
         result = await db.execute(
@@ -407,17 +407,17 @@ async def admin_create_entry(
     try:
         etype = TimeEntryType(payload.entry_type)
     except ValueError:
-        raise HTTPException(status_code=422, detail=f"Invalid entry_type: {payload.entry_type}")
+        raise HTTPException(status_code=422, detail=f"Invalid entry_type: {payload.entry_type}") from None
 
     try:
         recorded = _parse_iso_utc(payload.recorded_at)
     except ValueError:
-        raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601")
+        raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601") from None
 
     try:
         shift_d = date.fromisoformat(payload.shift_date)
     except ValueError:
-        raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD")
+        raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD") from None
 
     note = (payload.notes or "").strip()
     audit = f"manual entry by {admin_user.first_name} (admin id={admin_user.id})"
@@ -469,7 +469,7 @@ async def admin_update_entry(
         try:
             entry.recorded_at = _parse_iso_utc(payload.recorded_at)
         except ValueError:
-            raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601")
+            raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601") from None
 
     audit = f"edited by {admin_user.first_name} (admin id={admin_user.id})"
     if payload.notes is not None:

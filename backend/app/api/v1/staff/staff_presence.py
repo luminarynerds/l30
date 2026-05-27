@@ -87,7 +87,7 @@ async def update_my_status(
         new_status = PresenceStatus(payload.status)
     except ValueError:
         from fastapi import HTTPException
-        raise HTTPException(status_code=422, detail=f"Invalid status: {payload.status}")
+        raise HTTPException(status_code=422, detail=f"Invalid status: {payload.status}") from None
 
     now = datetime.now(timezone.utc)
 

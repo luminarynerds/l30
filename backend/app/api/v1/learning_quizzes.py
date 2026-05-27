@@ -180,7 +180,7 @@ async def submit_quiz(
     except Exception:
         await db.rollback()
         logger.exception("Failed to save quiz submission")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     return QuizResult(
         score=correct_count,
@@ -241,7 +241,7 @@ async def start_quiz_attempt(
     except Exception:
         await db.rollback()
         logger.exception("Failed to start quiz attempt")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     questions = []
     for q in lesson.quiz_questions:

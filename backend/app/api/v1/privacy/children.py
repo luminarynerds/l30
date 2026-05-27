@@ -98,7 +98,7 @@ async def register_child_account(
     try:
         validate_password(request.password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Generate consent token -- store hash, send plain token
     consent_token = secrets.token_urlsafe(32)

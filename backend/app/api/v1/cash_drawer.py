@@ -102,7 +102,7 @@ async def open_session(
             opener_name=_staff_name(current_user),
         )
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=409, detail=str(e)) from e
 
 
 @router.get("/{drawer_id}/current-session", response_model=CashDrawerSessionResponse)
@@ -143,7 +143,7 @@ async def close_session(
             summary=SessionSummary(**totals),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/sessions/{session_id}/approve", response_model=CashDrawerSessionResponse)
@@ -166,7 +166,7 @@ async def approve_session(
             **{c.name: getattr(session, c.name) for c in session.__table__.columns},
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # --- Transactions ---
@@ -195,7 +195,7 @@ async def create_transaction(
             staff_name=_staff_name(current_user),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/sessions/{session_id}/transactions", response_model=TransactionListResponse)
@@ -224,7 +224,7 @@ async def void_transaction(
         await db.commit()
         return txn
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # --- History ---

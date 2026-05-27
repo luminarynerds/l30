@@ -128,7 +128,7 @@ async def generate_board_report(
 
     except Exception:
         logger.exception("Error generating board report")
-        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR) from None
 
 
 @router.get("/{report_id}", response_model=BoardReportResponse)
@@ -423,7 +423,7 @@ async def get_monthly_report(
 
     except Exception:
         logger.exception("Error generating monthly report")
-        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR) from None
 
 
 # ============ Email Distribution Endpoints ============

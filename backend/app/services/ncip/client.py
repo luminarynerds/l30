@@ -109,13 +109,13 @@ class NCIPClient:
 
         except httpx.ConnectError as e:
             logger.error(f"NCIP connection error to {self.config.url}: {e}")
-            raise NCIPConnectionError(f"Failed to connect to NCIP server: {e}")
+            raise NCIPConnectionError(f"Failed to connect to NCIP server: {e}") from e
         except httpx.HTTPStatusError as e:
             logger.error(f"NCIP HTTP error: {e.response.status_code}")
-            raise NCIPConnectionError(f"NCIP server returned error: {e.response.status_code}")
+            raise NCIPConnectionError(f"NCIP server returned error: {e.response.status_code}") from e
         except Exception as e:
             logger.error(f"NCIP request failed: {e}")
-            raise NCIPClientError(f"NCIP request failed: {e}")
+            raise NCIPClientError(f"NCIP request failed: {e}") from e
 
     async def lookup_item(
         self,

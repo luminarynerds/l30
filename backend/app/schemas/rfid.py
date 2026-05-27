@@ -99,7 +99,7 @@ class RFIDTagCreate(StrictInputSchema, RFIDTagBase):
         try:
             int(v, 16)
         except ValueError:
-            raise ValueError("tag_id must be a valid hexadecimal string")
+            raise ValueError("tag_id must be a valid hexadecimal string") from None
         return v.upper()
 
 

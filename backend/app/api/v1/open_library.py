@@ -58,7 +58,7 @@ async def search_books(
                 languages=lang_list, page=page,
             )
     except OpenLibraryServiceError as e:
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e)) from e
     finally:
         await service.close()
 
@@ -94,7 +94,7 @@ async def record_download(
         return result
     except OpenLibraryServiceError as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     finally:
         await service.close()
 
@@ -113,7 +113,7 @@ async def add_favorite(
         return result
     except OpenLibraryServiceError as e:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     finally:
         await service.close()
 
@@ -164,7 +164,7 @@ async def trigger_sync(
         )
         return {"ok": True, "message": "Sync completed", "triggered_by": current_user.email, **result}
     except OpenLibraryServiceError as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)) from e
     finally:
         await service.close()
 

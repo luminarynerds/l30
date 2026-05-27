@@ -331,7 +331,7 @@ async def send_sms(
             "sms_send", to_phone, success=False,
             error="Twilio request timeout", error_type="timeout",
         )
-        raise SMSDeliveryError("Request timeout")
+        raise SMSDeliveryError("Request timeout") from None
     except httpx.RequestError as e:
         logger.error(
             "Twilio request error",
@@ -341,7 +341,7 @@ async def send_sms(
             "sms_send", to_phone, success=False,
             error=str(e), error_type="request_error",
         )
-        raise SMSDeliveryError(f"Request error: {e}")
+        raise SMSDeliveryError(f"Request error: {e}") from e
 
 
 async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) -> None:

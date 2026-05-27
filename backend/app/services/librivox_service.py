@@ -83,7 +83,7 @@ class LibriVoxService:
                 has_previous=page > 1,
             )
         except LibriVoxClientError as e:
-            raise LibriVoxServiceError(f"Search failed: {e.message}")
+            raise LibriVoxServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(
         self,
@@ -339,7 +339,7 @@ class LibriVoxService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise LibriVoxServiceError(f"Sync failed: {e}")
+            raise LibriVoxServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> LibriVoxStatsResponse:
         book_count = (await self.db.execute(select(func.count(LibriVoxAudiobook.id)))).scalar() or 0

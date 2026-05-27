@@ -62,9 +62,9 @@ async def get_authority_record(
     try:
         data = await client.get_authority(author_id)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Author not found in MetisLib")
+        raise HTTPException(status_code=404, detail="Author not found in MetisLib") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None
 
     return data
 
@@ -90,9 +90,9 @@ async def export_authority_xml(
             xml_bytes = await client.get_authority_xml(author_id)
             filename = f"authority_{author_id}.xml"
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Author not found in MetisLib")
+        raise HTTPException(status_code=404, detail="Author not found in MetisLib") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None
 
     return Response(
         content=xml_bytes,
@@ -124,11 +124,11 @@ async def submit_overlay_decision(
             author_id, body.change_id, body.decision, body.notes,
         )
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Author or heading change not found")
+        raise HTTPException(status_code=404, detail="Author or heading change not found") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None
 
     logger.info(
         "Authority overlay decision: author=%d change=%d decision=%s by=%s",
@@ -147,9 +147,9 @@ async def get_overlay_history(
     try:
         return await client.get_overlay_history(author_id)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Author not found in MetisLib")
+        raise HTTPException(status_code=404, detail="Author not found in MetisLib") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None
 
 
 @router.post("/authors/{author_id}/corrections")
@@ -171,11 +171,11 @@ async def submit_correction(
             body.current_value, body.suggested_value,
         )
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Author not found in MetisLib")
+        raise HTTPException(status_code=404, detail="Author not found in MetisLib") from None
     except MetisLibValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None
 
     logger.info(
         "Authority correction submitted: author=%d field=%s by=%s",
@@ -194,9 +194,9 @@ async def list_corrections(
     try:
         return await client.list_corrections(author_id)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Author not found in MetisLib")
+        raise HTTPException(status_code=404, detail="Author not found in MetisLib") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None
 
 
 @router.get("/authors/{author_id}/marc-bib/{ebook_id}")
@@ -210,6 +210,6 @@ async def get_marc_bib(
     try:
         return await client.get_marc_bib(ebook_id)
     except MetisLibNotFound:
-        raise HTTPException(status_code=404, detail="Ebook not found in MetisLib")
+        raise HTTPException(status_code=404, detail="Ebook not found in MetisLib") from None
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable")
+        raise HTTPException(status_code=503, detail="MetisLib is currently unavailable") from None

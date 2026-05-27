@@ -286,7 +286,7 @@ async def export_users_csv(
             if ids:
                 query = query.where(User.id.in_(ids))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid user_ids format")
+            raise HTTPException(status_code=400, detail="Invalid user_ids format") from None
 
     if role:
         query = query.where(User.role == role)

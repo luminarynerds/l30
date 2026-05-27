@@ -72,7 +72,7 @@ async def create_positivity_entry(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid entry type. Must be one of: {', '.join([t.value for t in PositivityEntryType])}",
-        )
+        ) from None
 
     entry = PositivityEntry(
         organization_id=getattr(staff_user, 'organization_id', None) or 1,

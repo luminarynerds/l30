@@ -89,7 +89,7 @@ class LocalStorageBackend(StorageBackend):
             async with aiofiles.open(full_path, "rb") as f:
                 return await f.read()
         except FileNotFoundError:
-            raise FileNotFoundError(f"File not found: {key}")
+            raise FileNotFoundError(f"File not found: {key}") from None
 
     async def delete(self, key: str) -> bool:
         full_path = self._get_full_path(key)
@@ -141,7 +141,7 @@ class S3StorageBackend(StorageBackend):
             raise ImportError(
                 "boto3 is required for S3 storage. "
                 "Install with: pip install boto3"
-            )
+            ) from None
 
         config = Config(
             region_name=region,

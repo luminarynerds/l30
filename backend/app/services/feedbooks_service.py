@@ -64,7 +64,7 @@ class FeedbooksService:
                 books=books, has_next=result.next_url is not None, has_previous=page > 1,
             )
         except FeedbooksClientError as e:
-            raise FeedbooksServiceError(f"Search failed: {e.message}")
+            raise FeedbooksServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> FeedbooksSearchResponse:
         stmt = select(FeedbooksBook)
@@ -295,7 +295,7 @@ class FeedbooksService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise FeedbooksServiceError(f"Sync failed: {e}")
+            raise FeedbooksServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> FeedbooksStatsResponse:
         book_count = (await self.db.execute(select(func.count(FeedbooksBook.id)))).scalar() or 0

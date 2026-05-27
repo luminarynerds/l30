@@ -106,9 +106,9 @@ class StandardEbooksClient:
                 )
             return response.text
         except httpx.TimeoutException as e:
-            raise StandardEbooksClientError(f"Request timeout: {e}")
+            raise StandardEbooksClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
-            raise StandardEbooksClientError(f"Request failed: {e}")
+            raise StandardEbooksClientError(f"Request failed: {e}") from e
 
     def _parse_atom_entry(self, entry: ET.Element) -> StandardEbookData:
         # Extract identifier from entry ID or link

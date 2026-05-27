@@ -102,9 +102,9 @@ class ManyBooksClient:
                 )
             return response.text
         except httpx.TimeoutException as e:
-            raise ManyBooksClientError(f"Request timeout: {e}")
+            raise ManyBooksClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
-            raise ManyBooksClientError(f"Request failed: {e}")
+            raise ManyBooksClientError(f"Request failed: {e}") from e
 
     def _parse_entry(self, entry: ET.Element) -> ManyBooksBookData:
         entry_id = entry.findtext(f"{{{ATOM_NS}}}id", "")

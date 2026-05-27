@@ -242,7 +242,7 @@ async def get_active_checkouts(
             raise HTTPException(
                 status_code=400,
                 detail=f"'{status}' is not a recognized status. Try one of: {valid}",
-            )
+            ) from None
         status_filter = Checkout.status == parsed_status
     else:
         status_filter = Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])

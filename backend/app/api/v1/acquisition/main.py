@@ -246,7 +246,7 @@ async def rollover_funds(
         logger.exception("Failed to rollover funds")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to rollover funds"
-        )
+        ) from None
 
 
 
