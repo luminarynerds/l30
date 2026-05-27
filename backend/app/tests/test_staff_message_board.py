@@ -121,7 +121,7 @@ class TestAPISchemas:
             self.PostUpdate = PostUpdate
             self.ReplyCreate = ReplyCreate
             self.ReplyUpdate = ReplyUpdate
-        except Exception:
+        except ImportError:
             pytest.skip("Full app dependencies not available")
 
     def test_post_create_schema_valid(self):
