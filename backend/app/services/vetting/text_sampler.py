@@ -61,7 +61,7 @@ async def extract_full_text(file_path: str, file_format: str) -> str:
         else:
             logger.warning("Text extraction not supported for format: %s", fmt)
             return ""
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # text extraction over user-supplied PDF/EPUB - empty result not crash
         logger.error("Full text extraction failed for %s: %s", file_path, e)
         return ""
 
@@ -77,7 +77,7 @@ async def _extract_pdf_full(file_path: str) -> str:
                     text = page.extract_text() or ""
                     parts.append(text)
             return "\n".join(parts)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110  # corrupted PDF - return empty sample not propagate
             return ""
     return await asyncio.to_thread(_sync, file_path)
 
@@ -97,6 +97,6 @@ async def _extract_epub_full(file_path: str) -> str:
                     text = soup.get_text(separator="\n", strip=True)
                     parts.append(text)
             return "\n".join(parts)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110  # corrupted EPUB - return empty sample not propagate
             return ""
     return await asyncio.to_thread(_sync, file_path)

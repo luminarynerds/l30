@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -47,7 +48,7 @@ class CoverArtService:
             try:
                 tineye_matches = await self._tineye_search(cover_path)
                 details["tineye_matches"] = tineye_matches
-            except Exception as e:
+            except (httpx.HTTPError, asyncio.TimeoutError) as e:
                 logger.error("TinEye search failed: %s", e)
                 details["tineye_error"] = str(e)
                 flags.append("TinEye search failed")
@@ -58,7 +59,7 @@ class CoverArtService:
         try:
             ai_assessment = await self._ollama_assess(cover_path)
             details["ai_assessment"] = ai_assessment
-        except (OllamaError, Exception) as e:
+        except Exception as e:  # noqa: BLE001  # AI cover assessment is best-effort; failure flagged not raised
             logger.error("Ollama cover assessment failed: %s", e)
             details["ollama_error"] = str(e)
             flags.append("AI cover assessment failed")

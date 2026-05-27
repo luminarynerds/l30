@@ -139,7 +139,7 @@ class AccessibilityService:
                 score=float(score),
                 details={"issues": issues, "issue_count": len(issues)},
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # track-runner boundary - must return TrackResult.ERROR not raise
             logger.error("Accessibility check failed for %s: %s", file_path, e)
             return TrackResult(
                 track="accessibility",

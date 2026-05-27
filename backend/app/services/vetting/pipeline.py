@@ -14,6 +14,9 @@ from .content_review import ContentReviewService
 from .accessibility import AccessibilityService
 from .traffic_light import compute_traffic_light
 from ...core.config import get_settings
+from redis.exceptions import RedisError
+from sqlalchemy.exc import SQLAlchemyError
+
 from ...services.ollama_service import OllamaError
 
 logger = logging.getLogger(__name__)
@@ -108,7 +111,7 @@ class VettingPipeline:
                         rate * 100,
                     )
                     return True
-        except Exception as e:
+        except (RedisError, ValueError, TypeError) as e:
             logger.warning("Failed to check AI failure rate: %s", e)
         return False
 
@@ -127,7 +130,7 @@ class VettingPipeline:
                     pipe.incr(REDIS_AI_FAILURES_KEY)
                     pipe.expire(REDIS_AI_FAILURES_KEY, REDIS_AI_TTL)
             await pipe.execute()
-        except Exception as e:
+        except RedisError as e:
             logger.warning("Failed to update AI failure counters: %s", e)
 
     async def _run_dedup(
@@ -146,7 +149,7 @@ class VettingPipeline:
                 exclude_ebook_id=ebook_id,
             )
             return flagged, similar_id, sim
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error("Dedup check failed for ebook %d: %s", ebook_id, e)
             return False, None, 0.0
 
