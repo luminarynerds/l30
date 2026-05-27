@@ -67,7 +67,7 @@ def _create_client(config: ServerConfig, db: Optional[AsyncSession] = None) -> O
         else:
             logger.warning("Unsupported protocol %s for %s", config.protocol, config.id)
             return None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # client factory boundary - skip misconfigured source not crash search
         logger.warning("Failed to create client for %s: %s", config.id, e)
         return None
 
@@ -157,7 +157,7 @@ class FederatedSearchService:
         for client_info in clients:
             try:
                 await client_info["client"].disconnect()
-            except Exception:
+            except Exception:  # noqa: BLE001, S110  # disconnect cleanup must not break response delivery
                 pass
 
         # Deduplicate
@@ -277,7 +277,7 @@ class FederatedSearchService:
                     "response_time_ms": round(elapsed, 1),
                 })
                 await client.disconnect()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # health probe records any external source failure as unhealthy
                 elapsed = (time.monotonic() - start) * 1000
                 health.append({
                     "source_id": config.id,
