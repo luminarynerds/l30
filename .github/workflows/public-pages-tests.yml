@@ -72,7 +72,7 @@ jobs:
           npm run test:e2e -- --project=chromium
 
       - name: Upload Playwright report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -80,7 +80,7 @@ jobs:
           retention-days: 30
 
       - name: Upload test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-results
@@ -122,7 +122,7 @@ jobs:
           cat linkinator-report.json | jq '.links | group_by(.state) | map({state: .[0].state, count: length})'
 
       - name: Upload linkinator report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: linkinator-report
@@ -159,7 +159,7 @@ jobs:
           npx @lhci/cli autorun --config=lighthouserc.js || true
 
       - name: Upload Lighthouse report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-report
