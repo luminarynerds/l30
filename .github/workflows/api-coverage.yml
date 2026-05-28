@@ -178,7 +178,7 @@ jobs:
           ls -t coverage_*.json | tail -n +31 | xargs -r rm
 
       - name: Commit coverage history
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore: update API coverage history"
           file_pattern: .coverage-history/*.json
