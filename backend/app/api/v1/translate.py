@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Translation endpoint for dynamic content."""
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
+from ...core.rate_limit import limiter
 from ...services.translation_service import translate_text, translate_batch, SUPPORTED_LANGUAGES
 
 router = APIRouter(prefix="/translate", tags=["translate"])
@@ -21,13 +22,14 @@ class TranslateResponse(BaseModel):
 
 
 @router.post("", response_model=TranslateResponse)
-async def translate(request: TranslateRequest):
+@limiter.limit("5/minute")
+async def translate(request: Request, payload: TranslateRequest):
     """Translate dynamic content to the target language using local LLM."""
-    if request.target_lang not in SUPPORTED_LANGUAGES:
-        return TranslateResponse(translations=request.texts, target_lang=request.target_lang)
+    if payload.target_lang not in SUPPORTED_LANGUAGES:
+        return TranslateResponse(translations=payload.texts, target_lang=payload.target_lang)
 
-    translated = await translate_batch(request.texts, request.target_lang)
-    return TranslateResponse(translations=translated, target_lang=request.target_lang)
+    translated = await translate_batch(payload.texts, payload.target_lang)
+    return TranslateResponse(translations=translated, target_lang=payload.target_lang)
 
 
 @router.get("/languages")
