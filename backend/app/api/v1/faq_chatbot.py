@@ -6,12 +6,13 @@ from datetime import datetime
 from typing import List, Optional
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.rate_limit import limiter
 from app.core.logging import get_logger
 from ...models.knowledge_base import (
     FAQChatbotConversation, FAQAnalytics, FAQPattern,
@@ -97,8 +98,10 @@ class SeasonalFAQResponse(BaseModel):
 
 
 @router.post("/chat", response_model=ChatbotResponseData, status_code=201)
+@limiter.limit("10/minute")
 async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
-    request: ChatbotQuestionRequest,
+    request: Request,
+    payload: ChatbotQuestionRequest,
     db: AsyncSession = Depends(get_db),
     user: Optional[User] = Depends(get_optional_user)
 ) -> ChatbotResponseData:
@@ -123,7 +126,7 @@ async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
     session_id = str(uuid4())
 
     # Try to find matching FAQ
-    match_result = await service.find_matching_faq(db, request.question)
+    match_result = await service.find_matching_faq(db, payload.question)
 
     if match_result:
         faq_entry, faq_pattern, confidence = match_result
@@ -139,19 +142,19 @@ async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
         db=db,
         user_id=user.id if user else None,
         session_id=session_id,
-        question=request.question,
+        question=payload.question,
         faq_entry=faq_entry,
         faq_pattern=faq_pattern,
         confidence_score=confidence,
-        device_type=request.device_type,
-        location=request.location
+        device_type=payload.device_type,
+        location=payload.location
     )
 
     await db.commit()
 
     return ChatbotResponseData(
         id=conversation.id,
-        question=request.question,
+        question=payload.question,
         answer=faq_entry.content if faq_entry else None,
         category=faq_entry.category if faq_entry else None,
         confidence_score=confidence,
