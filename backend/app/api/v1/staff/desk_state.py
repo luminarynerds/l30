@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Front desk state endpoint -- live operational stats for the desk."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, time, timezone
 
 from fastapi import APIRouter, Depends
@@ -15,7 +15,7 @@ from ....models.circulation import Hold
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff/desk", tags=["staff-desk"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class DeskStateResponse(BaseModel):

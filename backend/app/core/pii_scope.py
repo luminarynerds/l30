@@ -4,14 +4,14 @@
 from __future__ import annotations
 
 import copy
-import logging
+from app.core.logging import get_logger
 import re
 from enum import IntEnum, auto
 from typing import Any
 
 from ..models.user import UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

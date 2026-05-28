@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
@@ -16,7 +16,7 @@ from ..models.book_drop import (
     CheckInResultStatus
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SIP2MessageType(str, Enum):

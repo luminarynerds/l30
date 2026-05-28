@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - Payment plan CRUD and recording payments."""
 
-import logging
+from app.core.logging import get_logger
 import math
 from datetime import datetime, timezone
 
@@ -30,7 +30,7 @@ from ....schemas.fine import (
 from ..dependencies import require_staff
 from .helpers import calculate_next_payment_date
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 

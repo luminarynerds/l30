@@ -3,7 +3,7 @@
 """Consent Records and Data Sharing Disclosure Endpoints."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -33,7 +33,7 @@ from .schemas import (
 )
 from .helpers import create_audit_log
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

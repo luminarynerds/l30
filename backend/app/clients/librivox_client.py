@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 LIBRIVOX_BASE_URL = "https://librivox.org/api/feed"
 

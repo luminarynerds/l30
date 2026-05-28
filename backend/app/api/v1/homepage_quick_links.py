@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Homepage quick links API — public read, staff write."""
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select, update
@@ -19,7 +19,7 @@ from ...schemas.homepage_content import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/homepage/quick-links", tags=["homepage-quick-links"])
 

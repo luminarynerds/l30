@@ -20,7 +20,7 @@ existing :class:`CatalogItem`'s ``cover_url`` (or primary uploaded
 from __future__ import annotations
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import mimetypes
 import os
 from pathlib import Path
@@ -41,7 +41,7 @@ from ..auth import get_optional_user
 from ..dependencies import is_staff_or_admin
 from .helpers import _get_catalog_item_with_images
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

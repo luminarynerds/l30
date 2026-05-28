@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Gutendex API base URL
 GUTENDEX_BASE_URL = "https://gutendex.com"

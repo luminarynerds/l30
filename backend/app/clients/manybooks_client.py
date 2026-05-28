@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 MANYBOOKS_BASE_URL = "https://manybooks.net"
 MANYBOOKS_OPDS_URL = f"{MANYBOOKS_BASE_URL}/opds"

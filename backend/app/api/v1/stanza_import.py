@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """EZproxy stanza import endpoints."""
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import Optional
 
@@ -20,7 +20,7 @@ from ...services.stanza_importer import parse_stanza_file
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/databases/import", tags=["database-import"])
 
 

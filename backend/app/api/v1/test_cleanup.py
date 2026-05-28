@@ -6,7 +6,7 @@ Only available when TESTING_ENABLED=true env var is set.
 Deletes all records tagged with a specific test run_id prefix.
 """
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -21,7 +21,7 @@ from ...models.event_registration import EventRegistration
 from ...models.review import Review
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/test", tags=["testing"])
 

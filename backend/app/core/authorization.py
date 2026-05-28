@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from typing import Callable, Optional
@@ -19,7 +19,7 @@ from ..models.user import User, UserRole
 # Note: get_current_user is imported locally in functions that use it
 # to avoid circular imports (authorization is imported by api.v1.auth)
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _get_current_user():

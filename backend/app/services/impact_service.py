@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, timedelta
 from typing import Optional
 
@@ -25,7 +25,7 @@ from ..schemas.impact import (
     OutcomeIndicatorCreate,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Promotion above this rung records a board attestation. Below it,

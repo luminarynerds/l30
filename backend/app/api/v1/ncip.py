@@ -5,7 +5,7 @@
 Exposes the NCIP responder service over HTTP for interlibrary loan.
 """
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, Request, Response, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...services.ncip.service import NCIPService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ncip", tags=["ncip"])
 

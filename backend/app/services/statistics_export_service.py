@@ -3,7 +3,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -27,7 +27,7 @@ from ..schemas.usage_statistics import (
 )
 from .usage_statistics_service import UsageStatisticsService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class StatisticsExportService:

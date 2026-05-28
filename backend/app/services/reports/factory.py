@@ -4,7 +4,7 @@
 import asyncio
 import hashlib
 import json
-import logging
+from app.core.logging import get_logger
 import uuid
 from enum import Enum
 from typing import Any, Dict, Optional, Type
@@ -29,7 +29,7 @@ from .builders import (
     CommunityOutcomesReportBuilder,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

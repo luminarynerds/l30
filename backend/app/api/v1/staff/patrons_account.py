@@ -13,7 +13,7 @@ Related modules:
 - staff.py: Basic patron management
 - staff_fines.py: Fines management
 """
-import logging
+from app.core.logging import get_logger
 import re
 import secrets
 import string
@@ -47,7 +47,7 @@ from ..dependencies import require_staff, require_admin
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-account"])
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 from .patrons_account_helpers import check_staff_access_permission

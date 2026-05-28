@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from redis.exceptions import RedisError
 
 from ...core.cache import get_redis
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Report type -> Redis key prefix mapping.  Mirrors factory._cache_key().
 _REPORT_TYPE_PREFIXES = {

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Iterable
 
@@ -15,7 +15,7 @@ from ..core.email import send_email
 from ..models.blog import BlogPost, BlogPostStatus
 from ..models.blog_subscription import BlogEmailSubscription
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 _FREQUENCY_WINDOWS = {

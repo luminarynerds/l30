@@ -7,7 +7,7 @@ Handles marking items as lost, processing found items, writing off lost items,
 auto-converting overdue items, bulk operations, and related info endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from typing import List, Optional
 
@@ -36,7 +36,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff
 from .utils import convert_lost_record, handle_enum_validation, handle_service_error
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

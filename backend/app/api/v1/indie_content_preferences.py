@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie content warning preference endpoints."""
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -14,7 +14,7 @@ from ...models.indie_content_preference import IndieContentPreference
 from ...models.user import User
 from ..v1.auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/content-preferences", tags=["indie-content-preferences"])
 

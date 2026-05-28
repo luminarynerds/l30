@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import os
 from dataclasses import dataclass
 from enum import Enum
@@ -10,7 +10,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ScanResult(Enum):

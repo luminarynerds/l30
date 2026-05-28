@@ -13,7 +13,7 @@ Returns deduplicated, merged results with availability from all sources.
 from typing import Any
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -30,7 +30,7 @@ from ...services.unified_search_service import (
 )
 from .auth import get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/search", tags=["search"])
 
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from sqlalchemy import select
@@ -18,7 +18,7 @@ from app.services.notification_preferences_service import (
     NotificationPreferencesService,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Order matters: higher thresholds tested first so we pick the maximum
 # crossed in one pass.

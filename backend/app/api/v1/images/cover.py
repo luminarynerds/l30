@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import io
-import logging
+from app.core.logging import get_logger
 import os
 from pathlib import Path
 
@@ -43,7 +43,7 @@ from ..auth import get_optional_user
 from ..catalog import covers as covers_module
 from ..catalog.helpers import _get_catalog_item_with_images
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/images", tags=["images"])
 

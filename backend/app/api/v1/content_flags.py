@@ -10,7 +10,7 @@ Provides endpoints for:
 - Statistics and analytics
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -39,7 +39,7 @@ from .auth import get_current_user
 from .dependencies import require_staff
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/content-flags", tags=["content-flags"])
 

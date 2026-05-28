@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 
@@ -24,7 +24,7 @@ from ..models.partner_collaboration import (
 from ..models.user import User
 from ..models.outreach import OutreachPartner
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ============================================================================

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -12,7 +12,7 @@ from ...core.email import send_email
 from ...models.user import User
 from .base import BaseNotificationService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MakerspaceNotificationService(BaseNotificationService):

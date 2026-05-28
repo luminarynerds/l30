@@ -6,7 +6,7 @@ Patron Engagement API - Celebrations and Recognition Endpoints
 Handles checkout milestones, anniversary recognition, and event thank yous.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -19,7 +19,7 @@ from ...schemas.common import MessageResponse
 from .auth import get_current_user
 from .dependencies import is_staff_or_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/patron-engagement", tags=["patron-engagement"])
 

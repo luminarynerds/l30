@@ -13,7 +13,7 @@ Staff endpoints for:
 - Reports
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
@@ -59,7 +59,7 @@ from ...services.makerspace_service import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/makerspace", tags=["staff-makerspace"])
 

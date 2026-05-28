@@ -9,7 +9,7 @@ injected for crawlers and social media previews.
 Used by nginx: bot user-agents get proxied here instead of the static SPA.
 """
 import json
-import logging
+from app.core.logging import get_logger
 from pathlib import Path
 from typing import Optional
 
@@ -27,7 +27,7 @@ from ...models.blog import BlogPost, BlogPostStatus, BlogTag
 from ...models.event import Event
 from ...models.learning import Course, CourseLifecycleStage
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(tags=["seo"])
 

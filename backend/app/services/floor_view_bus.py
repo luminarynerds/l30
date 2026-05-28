@@ -6,7 +6,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -15,7 +15,7 @@ from fastapi import WebSocket
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 FLOOR_EVENT_CHANNEL = "l30:floor:events"
 

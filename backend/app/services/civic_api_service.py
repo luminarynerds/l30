@@ -3,7 +3,7 @@
 
 import asyncio
 import contextlib
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -14,7 +14,7 @@ from ..core.config import get_settings
 
 settings = get_settings()
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # In-memory caches
 _address_cache: dict[str, tuple[list, datetime]] = {}

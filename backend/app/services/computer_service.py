@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List
 from uuid import uuid4
@@ -21,7 +21,7 @@ from ..models.cipa_compliance import ComputerSessionStatus
 from ..models.user import User
 from . import operations_audit_service as ops_audit
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Constants

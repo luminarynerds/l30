@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -29,7 +29,7 @@ from ..schemas.home import (
 )
 
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 HOME_PAGE_CACHE_KEY = "home:page"
 HOME_PAGE_CACHE_TTL = 60  # seconds

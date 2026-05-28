@@ -14,7 +14,7 @@ Refactored to use POFacadeService for business logic encapsulation.
 Separates HTTP concerns from database operations and business rules.
 """
 import asyncio
-import logging
+from app.core.logging import get_logger
 from io import BytesIO
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
@@ -47,7 +47,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff, require_director
 from ..lifecycle import create_lifecycle_event
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-po"])
 

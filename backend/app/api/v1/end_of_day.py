@@ -13,7 +13,7 @@ Provides endpoints for:
 All endpoints require staff authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime
 from typing import Optional, List
 
@@ -34,7 +34,7 @@ from ...models.user import User, UserRole
 from ...services.end_of_day_service import EndOfDayService
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/end-of-day", tags=["end-of-day"])
 

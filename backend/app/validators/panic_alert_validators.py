@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
-import logging
+from app.core.logging import get_logger
 from typing import Optional, Any
 
 from fastapi import HTTPException, status
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Security constraints
 MAX_SITUATION_NOTES_LENGTH = 500

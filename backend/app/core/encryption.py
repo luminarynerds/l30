@@ -4,10 +4,10 @@
 import base64
 import hashlib
 import hmac
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Lazy import to avoid circular imports
 _fernet = None

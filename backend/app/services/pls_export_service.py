@@ -3,7 +3,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import date
 
 from sqlalchemy import func, select, and_
@@ -15,7 +15,7 @@ from app.models.user import User, UserRole
 from app.models.event import Event
 from app.core.branding import branding
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # PLS field definitions -- code, label, category
 PLS_FIELDS = [

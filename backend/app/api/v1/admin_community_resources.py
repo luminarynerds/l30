@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Admin endpoints for managing community resource links."""
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -20,7 +20,7 @@ from ...schemas.community_resource import (
 from ...services import community_resource_service as svc
 from .auth.helpers import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/community-resources", tags=["admin-community-resources"])
 

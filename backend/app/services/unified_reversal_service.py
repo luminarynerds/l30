@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
@@ -38,7 +38,7 @@ from .reversal.enhanced_strategy import EnhancedReversalStrategy
 from .reversal.fine_strategy import FineReversalStrategy
 from .reversal.patron_strategy import PatronRecoveryStrategy
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class UnifiedReversalService:

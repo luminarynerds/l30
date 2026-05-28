@@ -3,7 +3,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any
 
@@ -39,7 +39,7 @@ _OUTCOME_TO_STATUS = {
     ChallengeOutcome.REMOVED: ItemStatus.withdrawn,
 }
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BookChallengeService:

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -27,7 +27,7 @@ from ....schemas.user import MessageResponse, UserCreate, UserResponse
 from .helpers import generate_temp_card, get_current_user
 from ....services.reports.cache_invalidator import invalidate_patron_reports
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter()

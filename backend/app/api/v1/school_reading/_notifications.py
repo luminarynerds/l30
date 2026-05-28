@@ -35,7 +35,7 @@ Skip-noise (cancel within grace window):
 from __future__ import annotations
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -50,7 +50,7 @@ from ....models.notification import (
 from ....models.outreach import OutreachPartner
 from ....models.user import User, UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Grace window for cancel-noise suppression. If a teacher cancels a booking
 # within this window of having made it, we skip notifying librarians.

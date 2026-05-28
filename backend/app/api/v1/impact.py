@@ -11,7 +11,7 @@ Phase 4. The router intentionally does not expose them in Phase 1.
 """
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, status
@@ -31,7 +31,7 @@ from ...schemas.impact import (
 from ...services import impact_service
 from .dependencies import require_director, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 router = APIRouter(prefix="/impact", tags=["impact"])

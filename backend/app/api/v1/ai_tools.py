@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
 
-import logging
+from app.core.logging import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from datetime import datetime, timezone
 from typing import List, Optional
 

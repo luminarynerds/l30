@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict
@@ -15,7 +15,7 @@ from ....models.inventory import ItemCopy
 from ....models.user import User
 from ..base import ReportBuilder, ReportFilters, ReportResult
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CirculationReportBuilder(ReportBuilder):

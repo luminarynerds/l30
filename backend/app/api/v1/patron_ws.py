@@ -13,7 +13,7 @@ Supports the same action-based protocol as the RFID WebSocket:
   - ping / pong (keepalive)
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
@@ -25,7 +25,7 @@ from app.core.websocket import (
     redact_websocket_url,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(tags=["websocket"])
 

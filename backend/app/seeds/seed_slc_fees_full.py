@@ -1,11 +1,12 @@
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 

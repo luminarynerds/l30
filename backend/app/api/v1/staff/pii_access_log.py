@@ -28,7 +28,9 @@ from ....core.database import get_db
 from ....core.pii_audit import PIIAccessLog
 from ....models.audit_log import AuditAction, AuditLog
 from ....models.user import User, UserRole
+from app.core.logging import get_logger
 
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/pii-access-log", tags=["staff-pii-access-log"])
 
@@ -183,8 +185,7 @@ async def list_pii_access_log(
         await db.flush()
     except Exception:
         # Audit-write failure must never break the read.
-        import logging
-        logging.getLogger(__name__).exception(
+        logger.exception(
             "Failed to write AuditLog row for pii_access_log view"
         )
 

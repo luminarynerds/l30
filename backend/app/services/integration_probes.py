@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 import re
 from dataclasses import dataclass, asdict, field
@@ -16,7 +16,7 @@ import httpx
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 PROBE_TIMEOUT_S = 5
 DETAIL_MAX_CHARS = 200

@@ -14,6 +14,7 @@ from app.models.user import User
 from app.models.event import Event
 from app.models.circulation import Hold, Checkout
 from app.core.timezone_utils import utc_to_local
+from app.core.logging import get_logger
 
 
 class ClosureManagementService:
@@ -296,7 +297,7 @@ class ClosureManagementService:
         reschedule_programs: bool = True,
     ) -> None:
         import logging
-        logger = logging.getLogger(__name__)
+        logger = get_logger(__name__)
 
         from app.models.event_registration import (
             EventRegistration,

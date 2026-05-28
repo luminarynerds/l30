@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from sqlalchemy import String, and_, desc, func, literal_column, not_, or_, select, union_all
@@ -13,7 +13,7 @@ from ..models.catalog import CatalogingStatus, CatalogItem, ItemStatus, ItemType
 from ..models.subject import CatalogItemSubject, Subject
 from ..schemas.catalog import FacetValue, SearchFacets
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CatalogSearchService:

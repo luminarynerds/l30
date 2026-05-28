@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.print import PrintJob, PrintJobStatus, Printer, PrintReleaseStation
 from app.services import account_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def release_job(

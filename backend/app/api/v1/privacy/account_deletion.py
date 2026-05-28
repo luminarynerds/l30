@@ -5,7 +5,7 @@
 Also includes privacy settings and deletion verification transparency.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -43,7 +43,7 @@ from .helpers import (
 )
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

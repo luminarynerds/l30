@@ -7,7 +7,7 @@ Handles filing claims returned disputes, reviewing, searching,
 resolving, listing, patron history, and related info endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -32,7 +32,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff
 from .utils import convert_dispute, handle_enum_validation, handle_service_error
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

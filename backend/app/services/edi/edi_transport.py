@@ -5,7 +5,7 @@ import asyncio
 import contextlib
 import ftplib
 import io
-import logging
+from app.core.logging import get_logger
 import os
 import ssl
 import tempfile
@@ -18,7 +18,7 @@ import paramiko
 
 from app.models.edi import TransportProtocol, VendorEDIProfile
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @dataclass

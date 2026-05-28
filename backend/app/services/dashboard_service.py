@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from sqlalchemy import text, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,7 +30,7 @@ from app.core.dashboard_cache import (
     make_cache_key,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Cache TTL configurations (in seconds)
 TTL_METRICS_COMPLETE = 60  # 1 minute

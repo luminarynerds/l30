@@ -3,7 +3,7 @@
 """
 Notification API endpoints for patron notification preferences and live notifications.
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -18,7 +18,7 @@ from ...services.patron_notification_service import patron_notification_service
 from .auth import get_current_user
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # NOTE: GET/PUT /notifications/preferences are intentionally NOT defined here.
 # This router and api/v1/notification_preferences.py both mount on the

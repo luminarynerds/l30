@@ -3,7 +3,7 @@
 
 import io
 import csv as csv_mod
-import logging
+from app.core.logging import get_logger
 from pathlib import Path
 from datetime import datetime, timedelta
 from typing import Any, Optional
@@ -18,7 +18,7 @@ from app.models.migration_job import MigrationJob, MigrationJobStatus, Migration
 from app.models.user import User
 from app.services.import_service import ImportService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MigrationWizardService:

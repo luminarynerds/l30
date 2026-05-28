@@ -13,7 +13,7 @@ Endpoints:
   GET  /knowledge-pipeline/stats                - staff views pipeline statistics
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import Any, Optional
 
@@ -35,7 +35,7 @@ from ...models.patron_training_opt_out import PatronTrainingOptOut
 from ...models.training_example import TrainingExample
 from .dependencies import require_admin, require_patron, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/knowledge-pipeline", tags=["knowledge-pipeline"])
 

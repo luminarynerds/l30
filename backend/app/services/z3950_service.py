@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
-import logging
+from app.core.logging import get_logger
 import os
 import re
 import xml.etree.ElementTree as ET
@@ -14,7 +14,7 @@ import httpx
 import pymarc
 from pymarc import Record
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class Z3950Error(Exception):

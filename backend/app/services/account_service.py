@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from decimal import Decimal
 from typing import Callable, Optional, Tuple, List
@@ -18,7 +18,7 @@ from app.models.user import User
 from app.core.audit_log import audit_log_event
 from app.services import operations_audit_service as ops_audit
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Low balance notification callbacks
 _low_balance_callbacks: List[Callable] = []

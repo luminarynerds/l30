@@ -5,7 +5,7 @@ import base64
 import binascii
 import re
 import json
-import logging
+from app.core.logging import get_logger
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ from ..models.event import Event
 from ..services.organization_features_service import OrganizationFeaturesService
 from . import search_analytics_service as analytics
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Curated list of patron-facing pages for navigation search.
 # Each entry: (title, url, description, keywords, feature_flag)

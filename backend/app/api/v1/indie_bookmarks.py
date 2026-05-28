@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie ebook bookmarks -- save for later / reading list."""
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -14,7 +14,7 @@ from ...models.indie_bookmark import IndieBookmark
 from ...models.user import User
 from ..v1.auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/bookmarks", tags=["indie-bookmarks"])
 

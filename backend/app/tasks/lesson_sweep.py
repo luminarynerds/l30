@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 
 from ..core.database import AsyncSessionLocal
 from ..services.lesson_sweep_service import perform_sweep
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def sweep_empty_lessons_job() -> None:

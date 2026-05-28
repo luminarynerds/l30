@@ -10,7 +10,7 @@ Public endpoints for patrons to:
 - View their certifications
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -59,7 +59,7 @@ from ...services.makerspace_service import (
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import is_staff_or_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/makerspace", tags=["makerspace"])
 

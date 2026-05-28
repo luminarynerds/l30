@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from math import ceil
 from typing import Any, Dict, List, Optional, TypeVar
@@ -20,7 +20,7 @@ from ..schemas.common import (
     SuccessResponse,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 T = TypeVar('T')
 

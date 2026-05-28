@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import os
 from enum import Enum
 from typing import Optional
@@ -13,7 +13,7 @@ from io import BytesIO
 
 _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CardDeliveryMethod(str, Enum):

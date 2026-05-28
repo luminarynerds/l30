@@ -4,7 +4,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional, Tuple
 
 from sqlalchemy import and_, func, select, extract
@@ -28,7 +28,7 @@ from ..models.user import User, UserRole
 from ..services.unified_notification_service import UnifiedNotificationService, NotificationType
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @dataclass

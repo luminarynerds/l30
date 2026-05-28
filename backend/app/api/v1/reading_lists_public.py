@@ -9,7 +9,7 @@ and pagination functionality.
 
 from typing import List, Optional
 from enum import Enum
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, or_, select
@@ -23,7 +23,7 @@ from ...models.reading_list import ReadingList, ListItem
 from ...models.user import User
 from ...models.social_sharing import ShareStatistics, ShareableResourceType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/reading-lists", tags=["reading-lists-public"])
 

@@ -9,7 +9,7 @@ wildcard ``/catalog-items/{id}`` pattern, this router must be included
 *before* it in registry.py to avoid path shadowing.
 """
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
@@ -31,7 +31,7 @@ from ....services.librarian_agent_client import LibrarianAgentClient
 from ....services.signal_link_service import SignalLinkService
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["acquisition-rationale"])
 

@@ -11,7 +11,7 @@ Provides endpoints for:
 """
 import secrets
 import string
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -33,7 +33,7 @@ from ...schemas.ebook_access_card import (
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ebook-access-cards", tags=["ebook-access-cards"])
 admin_router = APIRouter(prefix="/admin/ebook-access-cards", tags=["admin-ebook-access-cards"])

@@ -12,7 +12,7 @@ Provides a single entry point to search across all free ebook sources:
 """
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from enum import Enum as PyEnum
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -24,7 +24,7 @@ from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/free-ebooks", tags=["free-ebooks"])
 

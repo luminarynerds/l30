@@ -3,7 +3,7 @@
 
 import hashlib
 import json
-import logging
+from app.core.logging import get_logger
 import time
 import numpy as np
 from datetime import datetime, timezone
@@ -19,7 +19,7 @@ from ..models.catalog import CatalogItem
 from ..models.gutenberg import GutenbergBook
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class DiscoveryService:

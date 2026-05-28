@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import timedelta
 from typing import Optional, Dict, Any, Tuple
 from decimal import Decimal
@@ -17,7 +17,7 @@ from app.core.datetime_utils import utc_now
 from app.core.error_codes import ErrorCode
 from app.core.exceptions import BusinessLogicError, ConflictError, ForbiddenError
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ResolutionActionHandler:

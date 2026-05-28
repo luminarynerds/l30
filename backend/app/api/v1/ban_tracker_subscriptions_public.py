@@ -14,7 +14,7 @@ Mounted at ``/ban-tracker`` so the URL ends up at
 """
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import HTMLResponse
@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.ban_tracker import BanTrackerSubscription
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(
     prefix="/ban-tracker",

@@ -11,7 +11,7 @@ Provides REST endpoints for:
 - Tracking registration sources
 - Collecting post-event feedback
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -47,7 +47,7 @@ from ...services.event_marketing_service import EventMarketingService
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/event-marketing", tags=["event-marketing"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # =============================================================================

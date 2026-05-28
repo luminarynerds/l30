@@ -13,7 +13,7 @@ Provides endpoints for:
 Requires admin authentication for all endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -39,7 +39,7 @@ from ...services.alert_notification_service import AlertNotificationService
 from .auth import get_current_user
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/admin/monitoring", tags=["admin-monitoring"])
 
 

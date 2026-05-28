@@ -11,7 +11,7 @@ Endpoints for:
 - Searching and filtering found items
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.file_validation import validate_file_type, validate_file_size
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from app.models.user import User, UserRole
 from app.schemas.found_items import (
     AutoMatchFoundItemRequest,

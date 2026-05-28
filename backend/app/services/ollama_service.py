@@ -4,7 +4,7 @@
 import asyncio
 import hashlib
 import json
-import logging
+from app.core.logging import get_logger
 import os
 import time
 from typing import Any, List, Optional
@@ -14,7 +14,7 @@ import httpx
 from ..core.cache import get_cached, set_cached
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _build_llm_cache_key(

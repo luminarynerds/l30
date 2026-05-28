@@ -5,7 +5,7 @@
 Provides access to 70,000+ free public domain ebooks from Project Gutenberg.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -33,7 +33,7 @@ from ...services.gutenberg_service import GutenbergService, GutenbergServiceErro
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_admin, require_staff, check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/gutenberg", tags=["gutenberg"])
 

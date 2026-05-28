@@ -3,7 +3,7 @@
 
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from ..core.cache import get_redis
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ..core.cache_strategies import CacheTTL
 

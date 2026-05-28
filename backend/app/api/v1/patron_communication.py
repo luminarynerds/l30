@@ -7,7 +7,7 @@ Staff-only endpoints for managing:
 - Patron notes (internal staff notes)
 - Patron messages (email/SMS communication history)
 """
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -35,7 +35,7 @@ from ...models.patron_communication import (
 from ...models.user import User, UserRole
 from .dependencies import require_staff, is_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/patrons", tags=["patron-communication"])
 

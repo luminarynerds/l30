@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import time
 from typing import Any, Optional
 
@@ -15,7 +15,7 @@ from ..core.cache import (
 from ..core.cache_strategies import CacheTTL
 from .autocomplete_service_optimized import OptimizedAutocompleteService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Cache configuration
 AUTOCOMPLETE_CACHE_TTL = CacheTTL.MEDIUM  # 5 minutes

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import functools
 import inspect
-import logging
+from app.core.logging import get_logger
 from typing import Any, Callable
 
 from fastapi import Request
@@ -20,7 +20,7 @@ from ..core.pii_scope import (
     get_max_visibility,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def pii_filtered(fn: Callable) -> Callable:

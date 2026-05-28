@@ -3,7 +3,7 @@
 """API endpoints for the L30 staff support agent."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -15,7 +15,7 @@ from ...core.database import get_db
 from .dependencies import get_current_user
 from ...models.user import User, UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/support-agent", tags=["support-agent"])
 
 _STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)

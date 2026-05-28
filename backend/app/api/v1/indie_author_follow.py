@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie author follow endpoints -- patron follows an indie author."""
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -14,7 +14,7 @@ from ...models.indie_author_follow import IndieAuthorFollow
 from ...models.user import User
 from ..v1.auth import get_current_user, get_optional_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/authors", tags=["indie-author-follow"])
 

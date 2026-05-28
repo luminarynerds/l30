@@ -25,6 +25,7 @@ from ....services.checkout_service import create_checkout, return_checkout, rene
 from ....services.fine_service import check_and_create_overdue_fine, get_user_fines_summary
 from ..auth import get_current_user
 from ..lifecycle import create_lifecycle_event
+from app.core.logging import get_logger
 
 router = APIRouter()
 
@@ -149,7 +150,7 @@ async def checkin_item(
         CheckoutStatus.claims_returned, CheckoutStatus.damaged,
     ]:
         import logging
-        logging.getLogger(__name__).info(
+        get_logger(__name__).info(
             "Previously %s item (checkout %d) returned via staff checkin",
             previous_status.value, checkout.id,
         )

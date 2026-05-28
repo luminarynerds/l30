@@ -10,7 +10,7 @@ Phase 4: Consortium-aware discovery — respects shared catalog settings
 and enables real-time availability checks and cross-system holds.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -23,7 +23,7 @@ from ...services.consortium_service import ConsortiumService
 from .auth import get_current_user
 
 router = APIRouter(prefix="/federated-search", tags=["federated-search"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @router.post("/search")

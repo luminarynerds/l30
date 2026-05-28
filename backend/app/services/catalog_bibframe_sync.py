@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..models.catalog import CatalogItem, ItemStatus, ItemType
+from app.core.logging import get_logger
 from ..models.bibframe import (
     BibframeWork, BibframeInstance, BibframeItem,
     BibframeContributor, BibframeSubject,
@@ -252,7 +253,7 @@ class CatalogBibframeSync:
         except Exception as e:
             # Log but don't fail the catalog operation if BIBFRAME sync fails
             import logging
-            logger = logging.getLogger(__name__)
+            logger = get_logger(__name__)
             logger.error(f"Failed to sync catalog item {catalog_item.id} to BIBFRAME: {e}", exc_info=True)
             return None
 
@@ -308,7 +309,7 @@ class CatalogBibframeSync:
 
         except Exception as e:
             import logging
-            logger = logging.getLogger(__name__)
+            logger = get_logger(__name__)
             logger.error(f"Failed to update catalog item {catalog_item.id} in BIBFRAME: {e}", exc_info=True)
             return None
 
@@ -326,7 +327,7 @@ class CatalogBibframeSync:
             # and log loudly so manual cleanup can happen.
             if not catalog_item.barcode:
                 import logging
-                logging.getLogger(__name__).warning(
+                get_logger(__name__).warning(
                     "Skipping BIBFRAME delete for catalog_item %s: no barcode "
                     "to disambiguate; manual cleanup required if a stale "
                     "BibframeItem remains.",
@@ -348,7 +349,7 @@ class CatalogBibframeSync:
 
         except Exception as e:
             import logging
-            logger = logging.getLogger(__name__)
+            logger = get_logger(__name__)
             logger.error(f"Failed to delete catalog item {catalog_item.id} from BIBFRAME: {e}", exc_info=True)
 
     @staticmethod

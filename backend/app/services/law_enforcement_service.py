@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import os
 import secrets
 from datetime import datetime, timezone
@@ -43,7 +43,7 @@ from ..schemas.law_enforcement_request import (
     WorkflowStatusUpdate,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LawEnforcementService:

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Holds pull list endpoint -- shelf-order sorted list for shelvers."""
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -17,7 +17,7 @@ from ....models.user import User
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff/holds", tags=["staff-holds"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 class PullListItem(BaseModel):
     id: int

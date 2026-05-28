@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime
 from typing import List, Optional
@@ -22,7 +22,7 @@ from app.core.datetime_utils import utc_now
 from app.core.errors import APIError as HTTPAPIError
 from app.core.exceptions import APIError, ConflictError
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _parse_op_timestamp(raw: str) -> Optional[datetime]:

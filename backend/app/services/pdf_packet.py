@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import date
 
 from reportlab.lib import colors
@@ -17,7 +17,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def generate_packet_cover_pdf(

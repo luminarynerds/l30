@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.carbon_metrics import CarbonMetric
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 CO2_GRAMS_PER_BYTE = Decimal("0.00000040014")
 

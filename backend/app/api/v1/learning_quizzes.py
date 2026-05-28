@@ -8,7 +8,7 @@ Provides endpoints for:
 - Quiz attempts
 - Quiz results
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from typing import List
@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError

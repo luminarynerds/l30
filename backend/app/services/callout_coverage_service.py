@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Dict, List, Optional, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import and_, func, select
-import logging
+from app.core.logging import get_logger
 
 from app.models.fair_scheduling import (
     CalloutCoverageRequest, CalloutStatus, CalloutUrgency,
@@ -19,7 +19,7 @@ from app.models.shift_swap import (
 )
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CalloutCoverageService:

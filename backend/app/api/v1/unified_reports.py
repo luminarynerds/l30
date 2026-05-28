@@ -14,7 +14,7 @@ unified multi-format export and async generation capabilities.
 
 import io
 import json
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -38,7 +38,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/unified-reports", tags=["unified-reports"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

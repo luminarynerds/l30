@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Patron validation endpoint for third-party app integrations."""
 import hashlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
@@ -16,7 +16,7 @@ from ...core.security import verify_password_async
 from ...models.api_key import APIKey
 from ...models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patron", tags=["patron-validation"])
 
 

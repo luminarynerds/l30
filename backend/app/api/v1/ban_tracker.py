@@ -4,7 +4,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timezone
 from email.utils import format_datetime
 from html import escape as html_escape
@@ -48,7 +48,7 @@ from ...services.pen_america_sync_service import PenAmericaSyncService
 from .auth import get_current_user
 from .dependencies import is_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ban-tracker", tags=["ban-tracker"])
 advocacy_router = APIRouter(prefix="/advocacy", tags=["advocacy"])

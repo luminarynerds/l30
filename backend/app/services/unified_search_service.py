@@ -3,7 +3,7 @@
 import asyncio
 import contextlib
 import hashlib
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
@@ -15,7 +15,7 @@ from .catalog_subjects import parse_subjects_field
 from app.core.datetime_utils import utc_now
 from app.models.catalog import ItemStatus
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 tracer = get_tracer(__name__)
 
 

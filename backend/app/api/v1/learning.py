@@ -8,7 +8,7 @@ Provides endpoints for:
 - Course CRUD (staff/admin)
 - User enrollment
 """
-import logging
+from app.core.logging import get_logger
 from io import BytesIO
 from typing import List, Literal, Optional
 
@@ -67,7 +67,7 @@ from ...services.course_lifecycle_service import (
 )
 from datetime import datetime, timedelta, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 

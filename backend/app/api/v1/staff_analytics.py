@@ -10,7 +10,7 @@ and collection usage analytics.
 All endpoints require STAFF+ role authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -25,7 +25,7 @@ from ...models.fine import Fine, FinePaymentHistory, FineStatus, PaymentMethod
 from ...models.user import PatronStatus, User, UserRole
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/analytics", tags=["staff-analytics"])
 
