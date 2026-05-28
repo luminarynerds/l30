@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Search and resolve signal references from candidate tables.
-
-Backs the "what signal informed this acquisition?" UI: given a catalog item,
-returns plausible records from reference_questions, patron_purchase_requests,
-and agent_conversations. Returns are privacy-safe summaries -- no raw PII.
-"""
 
 from dataclasses import dataclass
 from typing import Any, Optional
@@ -21,7 +15,6 @@ from app.models.usage_statistics import ReferenceQuestion
 
 @dataclass
 class SignalCandidate:
-    """A potential signal source for an acquisition rationale."""
 
     table_name: str
     record_id: int
@@ -30,7 +23,6 @@ class SignalCandidate:
 
 
 class SignalLinkService:
-    """Search and resolve signal candidate records from L30 source tables."""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -111,7 +103,6 @@ class SignalLinkService:
     async def resolve(
         self, table_name: str, record_id: int,
     ) -> Optional[dict[str, Any]]:
-        """Return a privacy-safe display dict for the referenced record."""
         if table_name == 'reference_questions':
             r = await self.session.get(ReferenceQuestion, record_id)
             if not r:

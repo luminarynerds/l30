@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Audit logging helper for indie admin actions."""
 import json
-import logging
+from app.core.logging import get_logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 async def log_indie_action(
     db: AsyncSession,
@@ -19,7 +19,6 @@ async def log_indie_action(
     previous_state: dict | None = None,
     new_state: dict | None = None,
 ):
-    """Log an indie admin action to audit_logs table."""
     try:
         await db.execute(text(
             "INSERT INTO audit_logs (admin_id, target_user_id, action, entity_type, entity_id, details, previous_state, new_state, created_at) "
@@ -34,5 +33,5 @@ async def log_indie_action(
             "previous_state": json.dumps(previous_state) if previous_state else None,
             "new_state": json.dumps(new_state) if new_state else None,
         })
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # audit log best-effort — main op already committed
         logger.error(f"Failed to log indie audit action: {e}")

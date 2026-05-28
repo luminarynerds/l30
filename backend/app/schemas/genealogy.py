@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Genealogy Pydantic Schemas.
-
-Schemas for genealogy API requests and responses.
-"""
 from datetime import datetime
 from typing import List, Optional
 
@@ -19,7 +14,6 @@ from ..models.genealogy import CourseLevel, ResearchTopics
 # ============ GENEALOGY INQUIRY SCHEMAS ============
 
 class GenealogyInquiryCreate(StrictInputSchema):
-    """Create a new genealogy research inquiry."""
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
@@ -31,13 +25,11 @@ class GenealogyInquiryCreate(StrictInputSchema):
 
 
 class GenealogyInquiryUpdate(StrictInputSchema):
-    """Update genealogy inquiry response."""
     status: Optional[str] = None
     response_from_genealogist: Optional[str] = None
 
 
 class GenealogyInquiryResponse(BaseModel):
-    """Genealogy inquiry response."""
     id: int
     first_name: str
     last_name: str
@@ -57,7 +49,6 @@ class GenealogyInquiryResponse(BaseModel):
 
 
 class GenealogyInquirySummary(BaseModel):
-    """Summary list view of genealogy inquiries."""
     id: int
     first_name: str
     last_name: str
@@ -72,7 +63,6 @@ class GenealogyInquirySummary(BaseModel):
 # ============ TRAINING COURSE SCHEMAS ============
 
 class CourseModule(BaseModel):
-    """Individual module within a course."""
     title: str
     duration: str  # "15 min", "30 min", etc.
     description: str
@@ -80,7 +70,6 @@ class CourseModule(BaseModel):
 
 
 class GenealogyTrainingCourseCreate(StrictInputSchema):
-    """Create a new genealogy training course."""
     title: str = Field(..., min_length=5, max_length=255)
     description: str = Field(..., min_length=20)
     difficulty_level: CourseLevel
@@ -96,7 +85,6 @@ class GenealogyTrainingCourseCreate(StrictInputSchema):
 
 
 class GenealogyTrainingCourseUpdate(StrictInputSchema):
-    """Update genealogy training course."""
     title: Optional[str] = None
     description: Optional[str] = None
     difficulty_level: Optional[CourseLevel] = None
@@ -109,7 +97,6 @@ class GenealogyTrainingCourseUpdate(StrictInputSchema):
 
 
 class GenealogyTrainingCourseResponse(BaseModel):
-    """Genealogy training course response."""
     id: int
     title: str
     description: str
@@ -130,7 +117,6 @@ class GenealogyTrainingCourseResponse(BaseModel):
 
 
 class GenealogyTrainingCoursePublic(BaseModel):
-    """Public course info (for patrons)."""
     id: int
     title: str
     description: str
@@ -146,12 +132,10 @@ class GenealogyTrainingCoursePublic(BaseModel):
 # ============ COURSE ENROLLMENT SCHEMAS ============
 
 class CourseEnrollmentCreate(StrictInputSchema):
-    """Enroll a user in a course."""
     course_id: int
 
 
 class CourseEnrollmentResponse(BaseModel):
-    """Course enrollment response."""
     id: int
     user_id: int
     course_id: int
@@ -167,7 +151,6 @@ class CourseEnrollmentResponse(BaseModel):
 # ============ COMMUNITY ARCHIVE SUBMISSION SCHEMAS ============
 
 class CommunityArchiveSubmissionCreate(StrictInputSchema):
-    """Create a new community archive submission."""
     submitter_name: str = Field(..., min_length=1, max_length=255)
     submitter_email: EmailStr
     submitter_phone: Optional[str] = Field(None, max_length=20)
@@ -191,13 +174,11 @@ class CommunityArchiveSubmissionCreate(StrictInputSchema):
 
 
 class CommunityArchiveSubmissionUpdate(StrictInputSchema):
-    """Update archive submission (staff only)."""
     status: Optional[str] = None
     review_notes: Optional[str] = None
 
 
 class CommunityArchiveSubmissionResponse(BaseModel):
-    """Community archive submission response."""
     id: int
     submitter_name: str
     submitter_email: str
@@ -216,7 +197,6 @@ class CommunityArchiveSubmissionResponse(BaseModel):
 
 
 class CommunityArchiveSubmissionPublic(BaseModel):
-    """Public view of approved archive submissions."""
     id: int
     submitter_name: str
     material_type: str
@@ -236,7 +216,6 @@ class CommunityArchiveSubmissionPublic(BaseModel):
 # ============ DASHBOARD/SUMMARY SCHEMAS ============
 
 class GenealogyDashboard(BaseModel):
-    """Summary dashboard for genealogy resources."""
     active_courses: int
     pending_inquiries: int
     published_submissions: int

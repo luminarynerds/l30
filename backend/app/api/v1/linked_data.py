@@ -107,7 +107,6 @@ router = APIRouter(prefix="/linked-data", tags=["Linked Data"])
 
 
 def get_preferred_format(accept: Optional[str] = None) -> str:
-    """Determine preferred response format from Accept header."""
     if not accept:
         return "json"
 
@@ -130,7 +129,6 @@ def create_linked_data_response(
     format: str,
     status_code: int = 200,
 ) -> Response:
-    """Create appropriate response based on format."""
     if format == "jsonld":
         return JSONResponse(
             content=data,
@@ -1441,7 +1439,7 @@ async def lookup_authority(
     try:
         authority_source = AuthoritySource(source.lower())
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unknown authority source: {source}") from None
 
     result = await db.execute(
         select(AuthorityLink)

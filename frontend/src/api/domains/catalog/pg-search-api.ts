@@ -98,10 +98,6 @@ export interface SearchHealthResponse {
 
 // ==================== API Functions ====================
 
-/**
- * Full-text search with faceted filtering.
- * Uses PostgreSQL tsvector/tsquery with GIN indexes.
- */
 export async function pgSearch(params: PgSearchParams): Promise<PgSearchResponse> {
   const urlParams = new URLSearchParams()
 
@@ -121,10 +117,6 @@ export async function pgSearch(params: PgSearchParams): Promise<PgSearchResponse
   return fetchApi<PgSearchResponse>(`/search/pg?${urlParams}`)
 }
 
-/**
- * Get search suggestions using trigram similarity.
- * For typeahead/autocomplete with typo tolerance.
- */
 export async function getSearchSuggestions(
   query: string,
   limit: number = 10
@@ -136,9 +128,6 @@ export async function getSearchSuggestions(
   return fetchApi<SuggestionsResponse>(`/search/pg/suggestions?${urlParams}`)
 }
 
-/**
- * Health check for PostgreSQL search subsystem.
- */
 export async function getSearchHealth(): Promise<SearchHealthResponse> {
   return fetchApi<SearchHealthResponse>('/search/pg/health')
 }

@@ -28,7 +28,6 @@ router = APIRouter(prefix="/admin/ai", tags=["admin-ai"])
 
 
 def _validate_ollama_url(url: str) -> None:
-    """Prevent SSRF by validating Ollama URL."""
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https"):
         raise HTTPException(status_code=400, detail="Invalid Ollama URL scheme")
@@ -197,7 +196,7 @@ async def get_ollama_status(
             base_url=base_url,
             error="Connection refused - Ollama may not be running",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # external Ollama probe — surface any error as status
         return OllamaStatus(connected=False, base_url=base_url, error=str(e))
 
 
@@ -270,7 +269,7 @@ async def test_generation(
         return TestGenerationResponse(
             success=False, error="Connection refused - Ollama may not be running"
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # external Ollama probe — surface any error as status
         return TestGenerationResponse(success=False, error=str(e))
 
 
@@ -310,7 +309,7 @@ async def pull_ollama_model(
                     detail=f"Failed to pull model: {response.text}",
                 )
     except httpx.ConnectError:
-        raise HTTPException(status_code=503, detail="Ollama server not reachable")
+        raise HTTPException(status_code=503, detail="Ollama server not reachable") from None
     except httpx.TimeoutException:
         return {
             "message": f"Model {model_name} pull initiated - this may take several minutes"

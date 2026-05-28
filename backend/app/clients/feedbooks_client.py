@@ -1,12 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Feedbooks OPDS catalog client.
 
-Feedbooks provides public domain ebooks through OPDS catalog feeds.
-Documentation: http://www.feedbooks.com/api/primer
-"""
-
-import logging
+import contextlib
+from app.core.logging import get_logger
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -14,7 +10,7 @@ from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 FEEDBOOKS_BASE_URL = "https://www.feedbooks.com"
 FEEDBOOKS_PUBLIC_DOMAIN = f"{FEEDBOOKS_BASE_URL}/books/top.atom"
@@ -74,14 +70,6 @@ class FeedbooksSearchResult:
 
 
 class FeedbooksClient:
-    """Async client for Feedbooks OPDS catalog.
-
-    Example usage:
-        async with FeedbooksClient() as client:
-            results = await client.get_popular()
-            for book in results.books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(self, timeout: float = 30.0):
         self.timeout = timeout
@@ -121,12 +109,11 @@ class FeedbooksClient:
                 )
             return response.text
         except httpx.TimeoutException as e:
-            raise FeedbooksClientError(f"Request timeout: {e}")
+            raise FeedbooksClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
-            raise FeedbooksClientError(f"Request failed: {e}")
+            raise FeedbooksClientError(f"Request failed: {e}") from e
 
     def _parse_entry(self, entry: ET.Element) -> FeedbooksBookData:
-        """Parse a single OPDS/Atom entry."""
         # ID
         entry_id = entry.findtext(f"{{{ATOM_NS}}}id", "")
         feedbooks_id = entry_id.rstrip("/").split("/")[-1] if entry_id else ""
@@ -161,10 +148,9 @@ class FeedbooksClient:
         published_str = entry.findtext(f"{{{ATOM_NS}}}published") or entry.findtext(f"{{{DC_NS}}}issued")
         published_at = None
         if published_str:
-            try:
+            # Unparseable feed dates fall back to None.
+            with contextlib.suppress(ValueError, TypeError):
                 published_at = datetime.fromisoformat(published_str.replace("Z", "+00:00"))
-            except (ValueError, TypeError):
-                pass
 
         # Links
         epub_url = None
@@ -212,14 +198,13 @@ class FeedbooksClient:
         )
 
     def _parse_feed(self, xml_text: str) -> FeedbooksSearchResult:
-        """Parse an OPDS feed into search results."""
         root = ET.fromstring(xml_text)
 
         books = []
         for entry in root.findall(f"{{{ATOM_NS}}}entry"):
             try:
                 books.append(self._parse_entry(entry))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                 logger.warning(f"Failed to parse Feedbooks entry: {e}")
 
         # Find next page link
@@ -236,7 +221,6 @@ class FeedbooksClient:
         return FeedbooksSearchResult(count=total, books=books, next_url=next_url)
 
     async def get_popular(self, *, page: int = 1) -> FeedbooksSearchResult:
-        """Get popular public domain books."""
         url = FEEDBOOKS_PUBLIC_DOMAIN
         params = {}
         if page > 1:
@@ -245,7 +229,6 @@ class FeedbooksClient:
         return self._parse_feed(xml_text)
 
     async def get_recent(self, *, page: int = 1) -> FeedbooksSearchResult:
-        """Get recently added public domain books."""
         params = {}
         if page > 1:
             params["page"] = page
@@ -253,7 +236,6 @@ class FeedbooksClient:
         return self._parse_feed(xml_text)
 
     async def search(self, query: str, *, page: int = 1) -> FeedbooksSearchResult:
-        """Search the public domain catalog."""
         params: dict[str, Any] = {"query": query}
         if page > 1:
             params["page"] = page
@@ -265,7 +247,6 @@ class FeedbooksClient:
         *,
         max_pages: int | None = None,
     ):
-        """Iterate through the catalog for syncing."""
         page = 1
         while True:
             if max_pages and page > max_pages:

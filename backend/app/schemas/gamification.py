@@ -54,7 +54,6 @@ class AchievementResponse(AchievementBase):
 
 
 class AchievementPublic(BaseModel):
-    """Achievement visible to users (hides is_secret flag logic)"""
 
     id: int
     slug: str
@@ -88,7 +87,6 @@ class UserAchievementResponse(BaseModel):
 
 
 class EarnedAchievement(BaseModel):
-    """When a user earns an achievement"""
 
     achievement: AchievementPublic
     earned_at: datetime
@@ -121,7 +119,6 @@ class UserStatsResponse(UserStatsBase):
 
 
 class UserStatsWithAchievements(UserStatsResponse):
-    """Stats with recent achievements"""
 
     recent_achievements: List[EarnedAchievement] = []
     achievement_count: int = 0
@@ -182,7 +179,6 @@ class LearningLabResponse(LearningLabBase):
 
 
 class LearningLabWithProgress(LearningLabResponse):
-    """Lab with user's completion status"""
 
     is_completed: bool = False
     completed_at: Optional[datetime] = None
@@ -210,7 +206,6 @@ class LabCompletionResponse(LabCompletionBase):
 
 # XP calculation helpers
 def calculate_level(total_xp: int) -> int:
-    """Calculate level from XP. Each level requires more XP than the last."""
     # Level 1: 0-99 XP
     # Level 2: 100-249 XP
     # Level 3: 250-449 XP
@@ -226,7 +221,6 @@ def calculate_level(total_xp: int) -> int:
 
 
 def xp_for_next_level(total_xp: int) -> tuple[int, int]:
-    """Returns (current_level_xp, xp_needed_for_next_level)"""
     level = 1
     xp_needed = 100
     remaining = total_xp

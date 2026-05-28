@@ -2,20 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Neurodivergent Accessibility Types
- *
- * Type definitions for neurodivergent-specific accessibility features.
- * Includes types for all 6 neurodivergent-first components.
- */
-
 // ============================================================================
 // Break Reminder Types
 // ============================================================================
 
-/**
- * Break reminder state
- */
 export interface BreakReminderState {
   isVisible: boolean;
   nextBreakTime: Date | null;
@@ -23,9 +13,6 @@ export interface BreakReminderState {
   sessionStart: Date;
 }
 
-/**
- * Break reminder callback parameters
- */
 export interface BreakReminderCallbacks {
   onBreakTaken?: () => void;
   onSnooze?: (snoozeMinutes: number) => void;
@@ -36,23 +23,14 @@ export interface BreakReminderCallbacks {
 // Reading Ruler Types
 // ============================================================================
 
-/**
- * Reading ruler position relative to cursor
- */
 export type ReadingRulerPosition = 'above' | 'center' | 'below';
 
-/**
- * Reading ruler state
- */
 export interface ReadingRulerState {
   isActive: boolean;
   cursorY: number;
   isMouseMoving: boolean;
 }
 
-/**
- * useReadingRuler hook return type
- */
 export interface UseReadingRulerReturn {
   isEnabled: boolean;
   toggle: () => void;
@@ -64,9 +42,6 @@ export interface UseReadingRulerReturn {
 // Blinders Overlay Types
 // ============================================================================
 
-/**
- * Blinders overlay state
- */
 export interface BlindersState {
   isActive: boolean;
   contentWidth: number;
@@ -74,9 +49,6 @@ export interface BlindersState {
   dimOpacity: number;
 }
 
-/**
- * useBlinders hook return type
- */
 export interface UseBlindersReturn {
   isEnabled: boolean;
   toggle: () => void;
@@ -88,9 +60,6 @@ export interface UseBlindersReturn {
 // Task Breakdown Form Types
 // ============================================================================
 
-/**
- * Form step configuration
- */
 export interface TaskFormStep {
   id: string;
   title: string;
@@ -100,9 +69,6 @@ export interface TaskFormStep {
   optional?: boolean;
 }
 
-/**
- * Task breakdown form state
- */
 export interface TaskBreakdownFormState {
   currentStep: number;
   completedSteps: Set<number>;
@@ -110,9 +76,6 @@ export interface TaskBreakdownFormState {
   isSubmitting: boolean;
 }
 
-/**
- * Task breakdown form validation result
- */
 export interface ValidationResult {
   isValid: boolean;
   error?: string;
@@ -123,9 +86,6 @@ export interface ValidationResult {
 // Decision Help Hint Types
 // ============================================================================
 
-/**
- * Hint type classification - each serves a specific purpose
- */
 export type HintType = 
   | 'info'           // General information
   | 'recommendation' // Recommended approach
@@ -133,14 +93,8 @@ export type HintType =
   | 'tip'            // Helpful tip
   | 'warning';       // Important warning
 
-/**
- * Hint display mode
- */
 export type HintDisplayMode = 'inline' | 'tooltip';
 
-/**
- * Decision help hint data
- */
 export interface DecisionHintData {
   hint: string;
   details?: string | React.ReactNode;
@@ -151,9 +105,6 @@ export interface DecisionHintData {
   isAdvanced: boolean;
 }
 
-/**
- * Field wrapper with hint data
- */
 export interface FieldHintData extends DecisionHintData {
   label: string;
   required: boolean;
@@ -165,9 +116,6 @@ export interface FieldHintData extends DecisionHintData {
 // Plain Language Transformer Types
 // ============================================================================
 
-/**
- * Plain language transformation options
- */
 export interface PlainLanguageOptions {
   expandAcronyms?: boolean;
   simplifyPhrases?: boolean;
@@ -176,9 +124,6 @@ export interface PlainLanguageOptions {
   targetReadingLevel?: number; // Grade level (default: 6)
 }
 
-/**
- * Plain language transformation result
- */
 export interface TransformationResult {
   original: string;
   transformed: string;
@@ -187,9 +132,6 @@ export interface TransformationResult {
   timestamp: Date;
 }
 
-/**
- * Reading level assessment
- */
 export interface ReadingLevelAssessment {
   gradeLevel: number; // Flesch-Kincaid grade level
   readingTime: number; // minutes
@@ -197,9 +139,6 @@ export interface ReadingLevelAssessment {
   suggestions: string[];
 }
 
-/**
- * Plain language dictionary entry
- */
 export interface DictionaryEntry {
   jargon: string;
   plainLanguage: string;
@@ -208,9 +147,6 @@ export interface DictionaryEntry {
   context?: string;
 }
 
-/**
- * usePlainLanguage hook return type
- */
 export interface UsePlainLanguageReturn {
   isEnabled: boolean;
   transform: (text: string, options?: PlainLanguageOptions) => string;
@@ -223,9 +159,6 @@ export interface UsePlainLanguageReturn {
 // Unified Neurodivergent State
 // ============================================================================
 
-/**
- * All neurodivergent features combined
- */
 export interface NeurodivergentState {
   breakReminder: BreakReminderState;
   readingRuler: ReadingRulerState;
@@ -236,9 +169,6 @@ export interface NeurodivergentState {
   };
 }
 
-/**
- * Neurodivergent UX context
- */
 export interface NeurodivergentUXContext extends NeurodivergentState {
   // Individual feature toggles
   toggleBreakReminder: () => void;
@@ -258,9 +188,6 @@ export interface NeurodivergentUXContext extends NeurodivergentState {
 // Profile/Preset Types
 // ============================================================================
 
-/**
- * Neurodivergent accessibility profile preset
- */
 export interface NeurodivergentPreset {
   id: string;
   name: string;
@@ -347,9 +274,6 @@ export const NEURODIVERGENT_PRESETS = {
 // Accessibility Event Types
 // ============================================================================
 
-/**
- * Accessibility feature event
- */
 export interface AccessibilityEvent {
   feature: 'breakReminder' | 'readingRuler' | 'blinders' | 'taskBreakdown' | 'decisionHint' | 'plainLanguage';
   action: 'enabled' | 'disabled' | 'toggled' | 'used';
@@ -358,9 +282,6 @@ export interface AccessibilityEvent {
   metadata?: Record<string, any>;
 }
 
-/**
- * Accessibility analytics
- */
 export interface AccessibilityAnalytics {
   featuresUsed: Set<string>;
   totalSessionTime: number;

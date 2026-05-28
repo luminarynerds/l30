@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for the home page endpoint and admin CRUD."""
 
 from datetime import datetime
 from typing import Any, List, Optional
@@ -61,11 +60,6 @@ class HeroPickUpdate(StrictInputSchema):
 
 
 class ShelfRead(BaseModel):
-    """One shelf as returned by the public page endpoint.
-
-    Empty shelves (zero resolved items) are omitted upstream — they never
-    appear in the page response.
-    """
 
     id: int
     slug: str
@@ -76,7 +70,6 @@ class ShelfRead(BaseModel):
 
 
 class ShelfAdminRead(BaseModel):
-    """Admin view of a shelf — includes config the public response hides."""
 
     model_config = ConfigDict(from_attributes=True)
 

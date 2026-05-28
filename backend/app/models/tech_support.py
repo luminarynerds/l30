@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Tech support content models — classes, resources, and help options."""
 
 from enum import Enum
 
@@ -36,7 +35,6 @@ class TechFacilityKind(str, Enum):
 
 
 class TechHelpResource(TimestampMixin, Base):
-    """A tech support learning resource (guide, video, worksheet, etc.)."""
     __tablename__ = "tech_help_resources"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -52,7 +50,6 @@ class TechHelpResource(TimestampMixin, Base):
 
 
 class TechClass(TimestampMixin, Base):
-    """An upcoming tech support class or workshop."""
     __tablename__ = "tech_classes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -68,7 +65,6 @@ class TechClass(TimestampMixin, Base):
 
 
 class TechHelpOption(TimestampMixin, Base):
-    """A way to get tech help (drop-in, appointment, hotline)."""
     __tablename__ = "tech_help_options"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -83,7 +79,6 @@ class TechHelpOption(TimestampMixin, Base):
 
 
 class TechQuickLink(TimestampMixin, Base):
-    """A quick access link grouped by section."""
     __tablename__ = "tech_quick_links"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -96,11 +91,6 @@ class TechQuickLink(TimestampMixin, Base):
 
 
 class TechFacility(TimestampMixin, Base):
-    """A facility fact — computer-lab stat or printer detail.
-
-    Replaces hardcoded JSX literals on the Tech Support page so prices and
-    counts can be edited without a frontend redeploy.
-    """
     __tablename__ = "tech_facilities"
 
     id = Column(Integer, primary_key=True, index=True)

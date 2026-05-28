@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Public technology assistance booking routes."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -31,7 +31,7 @@ from ...schemas.tech_booking import (
 from ...services import tech_booking_service
 from .auth import get_current_user, get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/tech-booking", tags=["tech-booking"])
 

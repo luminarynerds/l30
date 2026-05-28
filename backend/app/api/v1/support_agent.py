@@ -3,7 +3,7 @@
 """API endpoints for the L30 staff support agent."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -15,7 +15,7 @@ from ...core.database import get_db
 from .dependencies import get_current_user
 from ...models.user import User, UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/support-agent", tags=["support-agent"])
 
 _STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN)
@@ -123,7 +123,7 @@ async def confirm_ticket(
         await db.commit()
     except Exception as e:
         logger.error("Ticket submission failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail="Failed to submit ticket")
+        raise HTTPException(status_code=500, detail="Failed to submit ticket") from e
 
     return TicketResponse(
         public_id=public_id,
@@ -252,7 +252,7 @@ async def trigger_ingestion(
         await db.commit()
         return {"status": "complete", **stats}
     except FileNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     except Exception as e:
         logger.error("Ingestion failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail="Ingestion failed")
+        raise HTTPException(status_code=500, detail="Ingestion failed") from e

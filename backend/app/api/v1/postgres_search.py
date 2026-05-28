@@ -17,6 +17,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 from ...core.config import get_settings
 from ...core.database import get_db
@@ -29,7 +30,6 @@ router = APIRouter(prefix="/search", tags=["postgres-search"])
 
 
 class SearchResultItem(BaseModel):
-    """A single search result."""
     id: int | None = None
     title: str
     author: str | None = None
@@ -50,7 +50,6 @@ class SearchResultItem(BaseModel):
 
 
 class SearchFacetsResponse(BaseModel):
-    """Facet counts for filtering."""
     item_types: dict[str, int] = {}
     statuses: dict[str, int] = {}
     year_ranges: dict[str, int] = {}
@@ -58,7 +57,6 @@ class SearchFacetsResponse(BaseModel):
 
 
 class PgSearchResponse(BaseModel):
-    """Full search response."""
     query: str
     results: list[SearchResultItem]
     total_results: int
@@ -71,7 +69,6 @@ class PgSearchResponse(BaseModel):
 
 
 class SuggestionItem(BaseModel):
-    """A single search suggestion."""
     id: int | None = None
     title: str | None = None
     author: str | None = None
@@ -84,7 +81,6 @@ class SuggestionItem(BaseModel):
 
 
 class SuggestionsResponse(BaseModel):
-    """Search suggestions response."""
     query: str
     suggestions: list[SuggestionItem]
     search_time_ms: float
@@ -200,7 +196,7 @@ async def postgres_search_health(db: AsyncSession = Depends(get_db)):
             "SELECT extname FROM pg_extension WHERE extname = 'pg_trgm'"
         ))
         checks["pg_trgm"] = result.scalar() is not None
-    except Exception:
+    except SQLAlchemyError:
         checks["pg_trgm"] = False
 
     # Check tsvector columns exist
@@ -210,7 +206,7 @@ async def postgres_search_health(db: AsyncSession = Depends(get_db)):
             WHERE table_name = 'catalog_items' AND column_name = 'search_tsv'
         """))
         checks["tsvector_columns"] = result.scalar() is not None
-    except Exception:
+    except SQLAlchemyError:
         checks["tsvector_columns"] = False
 
     # Check GIN indexes
@@ -222,14 +218,14 @@ async def postgres_search_health(db: AsyncSession = Depends(get_db)):
         """))
         gin_count = result.scalar() or 0
         checks["gin_indexes"] = gin_count
-    except Exception:
+    except SQLAlchemyError:
         checks["gin_indexes"] = 0
 
     # Check catalog item count
     try:
         result = await db.execute(sql_text("SELECT count(*) FROM catalog_items"))
         checks["catalog_items_count"] = result.scalar() or 0
-    except Exception:
+    except SQLAlchemyError:
         checks["catalog_items_count"] = 0
 
     settings = get_settings()

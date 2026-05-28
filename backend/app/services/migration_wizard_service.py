@@ -1,14 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Library migration wizard service.
-
-Handles file upload, analysis, field mapping, dry-run, and execution for
-migrating data from other ILS systems (Sirsi, Koha, generic CSV).
-"""
 
 import io
 import csv as csv_mod
-import logging
+from app.core.logging import get_logger
 from pathlib import Path
 from datetime import datetime, timedelta
 from typing import Any, Optional
@@ -23,11 +18,10 @@ from app.models.migration_job import MigrationJob, MigrationJobStatus, Migration
 from app.models.user import User
 from app.services.import_service import ImportService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MigrationWizardService:
-    """Service for managing library data migrations."""
 
     TEMP_DIR = Path("/tmp/lsc_migrations")
 
@@ -40,18 +34,6 @@ class MigrationWizardService:
         source_system: str,
         user_id: int,
     ) -> MigrationJob:
-        """Upload file and create migration job.
-
-        Args:
-            db: Database session
-            content: File content
-            filename: Original filename
-            source_system: "sirsi" | "koha" | "csv"
-            user_id: ID of uploading user
-
-        Returns:
-            Created MigrationJob
-        """
         # Save file
         cls.TEMP_DIR.mkdir(parents=True, exist_ok=True)
         file_path = cls.TEMP_DIR / f"migration_{datetime.now().timestamp()}_{filename}"
@@ -77,15 +59,6 @@ class MigrationWizardService:
 
     @classmethod
     async def analyze(cls, db: AsyncSession, job: MigrationJob) -> MigrationJob:
-        """Analyze uploaded file to detect columns and data quality.
-
-        Args:
-            db: Database session
-            job: MigrationJob to analyze
-
-        Returns:
-            Updated MigrationJob with analysis_report
-        """
         try:
             content = Path(job.file_path).read_bytes()
 
@@ -116,7 +89,7 @@ class MigrationWizardService:
             }
             job.status = MigrationJobStatus.READY
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — job-level boundary: record failure status across parser/IO/DB errors, never raise to caller
             job.status = MigrationJobStatus.FAILED
             job.error_log = {"analyze_error": str(e)}
 
@@ -125,7 +98,6 @@ class MigrationWizardService:
 
     @classmethod
     async def get_job(cls, db: AsyncSession, job_id: int) -> Optional[MigrationJob]:
-        """Fetch migration job by ID."""
         result = await db.execute(select(MigrationJob).where(MigrationJob.id == job_id))
         return result.scalar_one_or_none()
 
@@ -137,7 +109,6 @@ class MigrationWizardService:
         field_mapping: dict[str, str],
         options: dict[str, Any],
     ) -> MigrationJob:
-        """Save field mapping and options, move to mapping state."""
         job.field_mapping = field_mapping
         job.options = options
         job.status = MigrationJobStatus.MAPPING
@@ -150,10 +121,6 @@ class MigrationWizardService:
         db: AsyncSession,
         job: MigrationJob,
     ) -> MigrationJob:
-        """Simulate import without writing to database.
-
-        Returns report of what would be created/updated/skipped.
-        """
         job.status = MigrationJobStatus.DRY_RUN
 
         try:
@@ -194,7 +161,7 @@ class MigrationWizardService:
                 "validation_errors": validation_errors,
             }
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — job-level boundary: record failure status across parser/IO/DB errors, never raise to caller
             job.status = MigrationJobStatus.FAILED
             job.error_log = {"dry_run_error": str(e)}
 
@@ -211,11 +178,6 @@ class MigrationWizardService:
 
     @classmethod
     def _detect_record_type(cls, mapped_fields: set[str]) -> str:
-        """Determine record type from the set of mapped target field names.
-
-        Returns one of: "patron", "catalog", "holding", "circulation".
-        Raises ValueError if the type cannot be determined.
-        """
         scores = {
             "circulation": len(mapped_fields & cls._CIRC_SIGNALS),
             "holding": len(mapped_fields & cls._HOLDING_SIGNALS),
@@ -231,11 +193,6 @@ class MigrationWizardService:
 
     @classmethod
     def _apply_field_mapping(cls, row: dict[str, str], field_mapping: dict[str, str]) -> dict[str, str]:
-        """Remap a parsed row's keys using the user's field_mapping.
-
-        field_mapping is {source_column: target_field}.
-        Unmapped source columns are dropped.
-        """
         mapped: dict[str, str] = {}
         for src_col, target_field in field_mapping.items():
             if target_field and src_col in row:
@@ -248,12 +205,6 @@ class MigrationWizardService:
         db: AsyncSession,
         job: MigrationJob,
     ) -> MigrationJob:
-        """Execute actual import with database writes.
-
-        Uses ImportService static methods to create real records.
-        Processes every row independently so one failure doesn't kill the batch.
-        Tracks created record IDs in job.options["_created_records"] for rollback.
-        """
         job.status = MigrationJobStatus.RUNNING
         job.started_at = datetime.utcnow()
 
@@ -318,7 +269,7 @@ class MigrationWizardService:
                     created += 1
                     job.processed_rows = i + 1
 
-                except Exception as row_err:
+                except Exception as row_err:  # noqa: BLE001 — per-iteration boundary: one bad row must not crash entire migration
                     failed += 1
                     job.failed_rows = failed
                     error_log[f"row_{i}"] = str(row_err)
@@ -346,7 +297,7 @@ class MigrationWizardService:
 
             await db.commit()
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — job-level boundary: record failure status across parser/IO/DB errors, rollback + persist
             await db.rollback()
             job.status = MigrationJobStatus.FAILED
             job.completed_at = datetime.utcnow()
@@ -369,12 +320,6 @@ class MigrationWizardService:
         db: AsyncSession,
         job: MigrationJob,
     ) -> MigrationJob:
-        """Undo completed migration by deleting all records created by execute().
-
-        Uses the _created_records list stored in job.options during execute().
-        Deletes in reverse order to respect FK constraints (circulations first,
-        then holdings, then catalog items, then patrons).
-        """
         if job.status != MigrationJobStatus.COMPLETED:
             raise ValueError("Can only rollback completed migrations")
 
@@ -419,7 +364,7 @@ class MigrationWizardService:
                 if obj is not None:
                     await db.delete(obj)
                 rolled_back += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — per-iteration boundary: one failed rollback must not block deleting remaining records
                 rollback_errors[f"{table_name}_{record_id}"] = str(e)
                 logger.warning(
                     "Rollback failed for %s id=%s: %s", table_name, record_id, e,
@@ -448,7 +393,6 @@ class MigrationWizardService:
 
     @staticmethod
     def _parse_sirsi_csv(content: bytes) -> tuple[list[dict[str, str]], list[str]]:
-        """Parse Sirsi/Symphony CSV export."""
         text = content.decode("utf-8", errors="replace")
         reader = csv_mod.DictReader(io.StringIO(text))
         rows = list(reader) if reader.fieldnames else []
@@ -457,13 +401,6 @@ class MigrationWizardService:
 
     @staticmethod
     def _parse_koha_csv(content: bytes) -> tuple[list[dict[str, str]], list[str]]:
-        """Parse Koha CSV export.
-
-        Handles two real-world Koha export quirks the generic parser misses:
-        * UTF-8 BOM at start of file (most Koha sqlreport exports include it).
-        * Semicolon delimiter in locales where Koha generated CSV via Perl
-          Text::CSV with the locale default.
-        """
         # Decode with utf-8-sig to strip a leading BOM if present.
         text = content.decode("utf-8-sig", errors="replace")
 
@@ -483,7 +420,6 @@ class MigrationWizardService:
 
     @staticmethod
     def _parse_generic_csv(content: bytes) -> tuple[list[dict[str, str]], list[str]]:
-        """Parse generic CSV with unknown structure."""
         text = content.decode("utf-8", errors="replace")
         reader = csv_mod.DictReader(io.StringIO(text))
         rows = list(reader) if reader.fieldnames else []
@@ -492,7 +428,6 @@ class MigrationWizardService:
 
     @staticmethod
     def _sirsi_field_mapping(columns: list[str]) -> dict[str, str]:
-        """Suggest L30 field mapping for Sirsi columns."""
         mapping = {}
         sirsi_to_lsc = {
             "PATRON_ID": "barcode",
@@ -517,7 +452,6 @@ class MigrationWizardService:
 
     @staticmethod
     def _koha_field_mapping(columns: list[str]) -> dict[str, str]:
-        """Suggest L30 field mapping for Koha columns."""
         mapping = {}
         koha_to_lsc = {
             "cardnumber": "barcode",

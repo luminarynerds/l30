@@ -1,20 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-L30 docs ingestion pipeline.
-
-Walks the docs directory, chunks each markdown file, embeds new/changed
-chunks, and upserts them into Postgres.
-
-Idempotent: re-running only re-embeds chunks whose content hash has changed.
-Chunks belonging to deleted files are removed.
-
-Adapted for SQLAlchemy async sessions (L30 backend pattern).
-"""
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 import os
 from pathlib import Path
 
@@ -24,13 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .chunker import Chunk, chunk_markdown
 from .embedder import embed
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 DOCS_DIR = Path(os.environ.get("L30_DOCS_DIR", "docs"))
 
 
 async def get_existing_hashes(db: AsyncSession) -> dict[tuple[str, int], str]:
-    """Map (source_path, chunk_index) -> content_hash for everything in the table."""
     result = await db.execute(
         text("SELECT source_path, chunk_index, content_hash FROM doc_chunks")
     )
@@ -88,7 +76,6 @@ def _str_or_none(v) -> str | None:
 async def delete_stale_chunks(
     db: AsyncSession, source_path: str, current_indices: set[int]
 ) -> int:
-    """Remove chunks for this source that no longer exist after re-chunking."""
     if not current_indices:
         result = await db.execute(
             text("DELETE FROM doc_chunks WHERE source_path = :sp"),
@@ -106,7 +93,6 @@ async def delete_stale_chunks(
 
 
 async def delete_removed_files(db: AsyncSession, seen_paths: set[str]) -> int:
-    """Remove chunks for source files that have been deleted from the docs tree."""
     result = await db.execute(
         text("SELECT DISTINCT source_path FROM doc_chunks")
     )
@@ -122,11 +108,6 @@ async def delete_removed_files(db: AsyncSession, seen_paths: set[str]) -> int:
 
 
 async def ingest(db: AsyncSession, docs_dir: Path | None = None) -> dict[str, int]:
-    """
-    Run the full ingestion pipeline.
-
-    Returns a dict with counts: new, changed, unchanged, pruned.
-    """
     docs_dir = docs_dir or DOCS_DIR
     if not docs_dir.exists():
         raise FileNotFoundError(f"Docs directory not found: {docs_dir}")

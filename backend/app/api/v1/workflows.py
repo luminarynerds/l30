@@ -205,7 +205,7 @@ async def execute_workflow(
             "execution": _serialize_execution(execution),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/{workflow_id}/executions")
@@ -285,7 +285,6 @@ async def cancel_workflow_execution(
 async def get_available_templates(
     current_user: User = Depends(require_staff),
 ):
-    """List all pre-built workflow templates."""
     templates = await list_available_templates()
     return {"templates": templates}
 
@@ -296,7 +295,6 @@ async def instantiate_workflow_template(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff),
 ):
-    """Create a new workflow from a pre-built template."""
     try:
         workflow = await instantiate_template(
             db=db,
@@ -311,7 +309,7 @@ async def instantiate_workflow_template(
             "workflow": _serialize_workflow(workflow),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ---------------------------------------------------------------------------

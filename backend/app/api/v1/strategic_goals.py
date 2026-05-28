@@ -87,7 +87,6 @@ class GoalResponse(GoalBase):
 
 
 class PaginatedGoalResponse(BaseModel):
-    """Paginated list of goals."""
     items: List[GoalResponse]
     total: int
     page: int

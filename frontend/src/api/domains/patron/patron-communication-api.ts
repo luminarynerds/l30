@@ -86,10 +86,6 @@ export interface MessageTemplate {
 
 // ==================== Note Functions ====================
 
-/**
- * Get all notes for a patron.
- * Staff only - notes are internal and not visible to patrons.
- */
 export async function getPatronNotes(
   token: string,
   patronId: number,
@@ -114,10 +110,6 @@ export async function getPatronNotes(
   }
 }
 
-/**
- * Create a new note for a patron.
- * Staff only - notes are internal and not visible to patrons.
- */
 export async function createPatronNote(
   token: string,
   patronId: number,
@@ -137,10 +129,6 @@ export async function createPatronNote(
   }
 }
 
-/**
- * Update an existing patron note.
- * Staff only - only the author or admin can edit notes.
- */
 export async function updatePatronNote(
   token: string,
   patronId: number,
@@ -161,10 +149,6 @@ export async function updatePatronNote(
   }
 }
 
-/**
- * Delete a patron note (soft delete).
- * Staff only - only the author or admin can delete notes.
- */
 export async function deletePatronNote(
   token: string,
   patronId: number,
@@ -186,10 +170,6 @@ export async function deletePatronNote(
 
 // ==================== Message Functions ====================
 
-/**
- * Get available message templates.
- * Staff only.
- */
 export async function getMessageTemplates(token: string): Promise<MessageTemplate[]> {
   try {
     return await fetchApi<MessageTemplate[]>('/staff/patrons/messages/templates', { token })
@@ -201,10 +181,6 @@ export async function getMessageTemplates(token: string): Promise<MessageTemplat
   }
 }
 
-/**
- * Get message history for a patron.
- * Staff only.
- */
 export async function getPatronMessages(
   token: string,
   patronId: number,
@@ -229,10 +205,6 @@ export async function getPatronMessages(
   }
 }
 
-/**
- * Send a message to a patron and record it in history.
- * Staff only.
- */
 export async function sendPatronMessage(
   token: string,
   patronId: number,
@@ -254,9 +226,6 @@ export async function sendPatronMessage(
 
 // ==================== Helper Functions ====================
 
-/**
- * Get display name for note category
- */
 export function getNoteCategoryLabel(category: NoteCategory): string {
   switch (category) {
     case 'general':
@@ -274,9 +243,6 @@ export function getNoteCategoryLabel(category: NoteCategory): string {
   }
 }
 
-/**
- * Get display name for message type
- */
 export function getMessageTypeLabel(type: MessageType): string {
   switch (type) {
     case 'overdue_notice':
@@ -296,9 +262,6 @@ export function getMessageTypeLabel(type: MessageType): string {
   }
 }
 
-/**
- * Get display name for message channel
- */
 export function getMessageChannelLabel(channel: MessageChannel): string {
   switch (channel) {
     case 'email':
@@ -310,9 +273,6 @@ export function getMessageChannelLabel(channel: MessageChannel): string {
   }
 }
 
-/**
- * Get color classes for note category badge
- */
 export function getNoteCategoryColor(category: NoteCategory): string {
   switch (category) {
     case 'general':
@@ -330,9 +290,6 @@ export function getNoteCategoryColor(category: NoteCategory): string {
   }
 }
 
-/**
- * Get color classes for message type badge
- */
 export function getMessageTypeColor(type: MessageType): string {
   switch (type) {
     case 'overdue_notice':
@@ -352,9 +309,6 @@ export function getMessageTypeColor(type: MessageType): string {
   }
 }
 
-/**
- * Get all available note categories
- */
 export function getNoteCategories(): { value: NoteCategory; label: string }[] {
   return [
     { value: 'general', label: 'General' },
@@ -365,9 +319,6 @@ export function getNoteCategories(): { value: NoteCategory; label: string }[] {
   ]
 }
 
-/**
- * Get all available message types
- */
 export function getMessageTypes(): { value: MessageType; label: string }[] {
   return [
     { value: 'custom', label: 'Custom Message' },
@@ -379,9 +330,6 @@ export function getMessageTypes(): { value: MessageType; label: string }[] {
   ]
 }
 
-/**
- * Get all available message channels
- */
 export function getMessageChannels(): { value: MessageChannel; label: string }[] {
   return [
     { value: 'email', label: 'Email' },

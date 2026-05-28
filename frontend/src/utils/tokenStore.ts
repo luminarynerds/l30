@@ -14,23 +14,14 @@
 
 let accessToken: string | null = null
 
-/**
- * Set the current access token (called by AuthContext)
- */
 export function setAccessToken(token: string | null): void {
   accessToken = token
 }
 
-/**
- * Get the current access token (used by API helpers)
- */
 export function getAccessToken(): string | null {
   return accessToken
 }
 
-/**
- * Clear the access token (called on logout)
- */
 export function clearAccessToken(): void {
   accessToken = null
 }

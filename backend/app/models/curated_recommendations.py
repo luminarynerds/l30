@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Curated Recommendations Model
-Staff-managed item-to-item recommendations (pins and hides)
-"""
 from sqlalchemy import Column, Integer, Boolean, Text, DateTime, ForeignKey, UniqueConstraint, Index
 from sqlalchemy.sql import func
 from app.core.database import Base

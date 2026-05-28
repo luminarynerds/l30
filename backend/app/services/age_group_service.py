@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Age group classification and limit lookups.
-
-Pure utility module — no DB calls. Classifies patrons by date of birth
-and resolves per-age-group circulation limits from organization features.
-"""
 
 from datetime import date
 from typing import Optional
@@ -20,11 +15,6 @@ _AGE_GROUPS = [
 
 
 def classify_age_group(date_of_birth: Optional[date]) -> Optional[str]:
-    """Classify a patron into an age group based on date of birth.
-
-    Returns "juvenile" (0-12), "teen" (13-17), "adult" (18-64),
-    "senior" (65+), or None if DOB is missing.
-    """
     if date_of_birth is None:
         return None
 
@@ -44,7 +34,6 @@ def classify_age_group(date_of_birth: Optional[date]) -> Optional[str]:
 
 
 def _get_group_config(user, features) -> Optional[dict]:
-    """Get the age-group limit config dict for a user, or None."""
     if features is None:
         return None
 
@@ -64,7 +53,6 @@ def _get_group_config(user, features) -> Optional[dict]:
 
 
 def get_age_group_checkout_limit(user, features) -> Optional[int]:
-    """Get max checkouts for this user's age group, or None to fall back."""
     config = _get_group_config(user, features)
     if config is None:
         return None
@@ -74,7 +62,6 @@ def get_age_group_checkout_limit(user, features) -> Optional[int]:
 
 
 def get_age_group_hold_limit(user, features) -> Optional[int]:
-    """Get max holds for this user's age group, or None to fall back."""
     config = _get_group_config(user, features)
     if config is None:
         return None
@@ -84,7 +71,6 @@ def get_age_group_hold_limit(user, features) -> Optional[int]:
 
 
 def get_age_group_checkout_duration(user, features) -> Optional[int]:
-    """Get checkout duration in days for this user's age group, or None to fall back."""
     config = _get_group_config(user, features)
     if config is None:
         return None

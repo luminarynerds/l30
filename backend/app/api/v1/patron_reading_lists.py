@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Patron-facing reading list endpoints."""
-import logging
+from app.core.logging import get_logger
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -23,7 +23,7 @@ from ...schemas.favorites import (
 )
 from ..v1.auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/reading-lists/me", tags=["patron-reading-lists"])
 
@@ -35,7 +35,6 @@ def _generate_token() -> str:
 
 
 async def _ensure_default_list(user_id: int, db: AsyncSession) -> None:
-    """Create default 'To Read' list if user has no lists."""
     count_stmt = select(func.count(ReadingList.id)).where(ReadingList.user_id == user_id)
     result = await db.execute(count_stmt)
     if result.scalar() == 0:
@@ -50,7 +49,6 @@ async def _ensure_default_list(user_id: int, db: AsyncSession) -> None:
 
 
 async def _get_own_list(list_id: int, user_id: int, db: AsyncSession) -> ReadingList:
-    """Fetch a list and verify ownership. Raises 404 if not found or not owned."""
     stmt = select(ReadingList).where(ReadingList.id == list_id)
     result = await db.execute(stmt)
     lst = result.scalar_one_or_none()

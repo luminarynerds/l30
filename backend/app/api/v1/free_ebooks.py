@@ -11,7 +11,8 @@ Provides a single entry point to search across all free ebook sources:
 - ManyBooks (50,000+ curated free ebooks)
 """
 
-import logging
+import contextlib
+from app.core.logging import get_logger
 from enum import Enum as PyEnum
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -23,13 +24,12 @@ from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/free-ebooks", tags=["free-ebooks"])
 
 
 class FreeEbookSource(str, PyEnum):
-    """Available free ebook sources."""
     GUTENBERG = "gutenberg"
     OPEN_LIBRARY = "open_library"
     STANDARD_EBOOKS = "standard_ebooks"
@@ -40,7 +40,6 @@ class FreeEbookSource(str, PyEnum):
 
 
 class UnifiedBookResult(BaseModel):
-    """A book result from any free ebook source."""
     source: str
     source_id: str  # Source-specific identifier
     title: str
@@ -53,7 +52,6 @@ class UnifiedBookResult(BaseModel):
 
 
 class UnifiedSearchResponse(BaseModel):
-    """Combined search results across all sources."""
     query: str | None
     total_results: int
     sources_searched: list[str]
@@ -62,20 +60,17 @@ class UnifiedSearchResponse(BaseModel):
 
 
 class FreeEbooksOverview(BaseModel):
-    """Overview of all free ebook sources."""
     sources: list[dict]
     total_cached_books: int
     total_cached_audiobooks: int
 
 
 class IngestionRequest(BaseModel):
-    """Request to ingest free ebook records into the general catalog."""
     sources: str = "all"  # Comma-separated source names or "all"
     limit_per_source: int | None = None  # Max records to ingest per source
 
 
 class IngestionResponse(BaseModel):
-    """Response from catalog ingestion."""
     ok: bool
     message: str
     results: dict
@@ -100,10 +95,9 @@ async def unified_search(
         active_sources = []
         for s in sources.split(","):
             s = s.strip()
-            try:
+            # Silently drop unknown source identifiers from the query string.
+            with contextlib.suppress(ValueError):
                 active_sources.append(FreeEbookSource(s))
-            except ValueError:
-                pass
 
     results: list[UnifiedBookResult] = []
     sources_searched: list[str] = []
@@ -115,7 +109,7 @@ async def unified_search(
             source_results = await _search_source(source, q, page, db)
             results.extend(source_results)
             sources_searched.append(source.value)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-source search — record failure and continue
             logger.warning(f"Failed to search {source.value}: {e}")
             sources_failed.append(source.value)
 
@@ -134,7 +128,6 @@ async def _search_source(
     page: int,
     db: AsyncSession,
 ) -> list[UnifiedBookResult]:
-    """Search a single source and return unified results."""
     results: list[UnifiedBookResult] = []
 
     if source == FreeEbookSource.GUTENBERG:
@@ -280,7 +273,7 @@ async def get_overview(
         try:
             result = await db.execute(select(func.count(model.id)))
             counts[name] = result.scalar() or 0
-        except Exception:
+        except Exception:  # noqa: BLE001  # per-model count — fall back to 0
             counts[name] = 0
 
     sources = [
@@ -402,7 +395,7 @@ async def ingest_to_catalog(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Ebook ingestion failed",
-        )
+        ) from e
 
 
 @router.get("/ingestion-status")

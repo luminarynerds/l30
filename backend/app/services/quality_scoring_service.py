@@ -1,27 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Quality scoring for training examples.
 
-Composite score (0-100) with five weighted components:
-  - Patron satisfaction (30%)
-  - Staff correction bonus (25%)
-  - Consistency / no conflicts (20%)
-  - Freshness / not expired (15%)
-  - Completeness / word count (10%)
-"""
-
-import logging
+from app.core.logging import get_logger
 import os
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from sqlalchemy import select, func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.knowledge_base import KnowledgeEntry, FAQChatbotConversation
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Configurable weights (via env or defaults)
 W_SATISFACTION = float(os.getenv("TRAINING_W_SATISFACTION", "0.30"))
@@ -42,10 +34,8 @@ class QualityScore:
 
 
 class QualityScoringService:
-    """Scores training examples for quality and assigns buckets."""
 
     async def score_entry(self, db: AsyncSession, entry: KnowledgeEntry) -> QualityScore:
-        """Compute composite quality score for a knowledge entry."""
         satisfaction = await self._score_satisfaction(db, entry)
         staff_correction = self._score_staff_correction(entry)
         consistency = await self._score_consistency(db, entry)
@@ -84,7 +74,6 @@ class QualityScoringService:
         return "rejected"
 
     async def _score_satisfaction(self, db: AsyncSession, entry: KnowledgeEntry) -> int:
-        """Patron satisfaction ratio from chatbot conversations linked to this entry."""
         if entry.source_type != "patron_interaction":
             return 75  # Default for non-interaction entries
 
@@ -108,12 +97,11 @@ class QualityScoringService:
             if total == 0:
                 return 50
             return int((positive / total) * 100)
-        except Exception:
+        except SQLAlchemyError:
             return 50
 
     @staticmethod
     def _score_staff_correction(entry: KnowledgeEntry) -> int:
-        """Staff correction bonus."""
         meta = entry.entry_metadata or {}
         if meta.get("staff_corrected"):
             return 100  # Staff-corrected version is highest quality
@@ -131,7 +119,6 @@ class QualityScoringService:
         return 50
 
     async def _score_consistency(self, db: AsyncSession, entry: KnowledgeEntry) -> int:
-        """Check for conflict flags. No conflicts = 100, flagged = 0."""
         meta = entry.entry_metadata or {}
         if meta.get("conflict_flagged"):
             return 0
@@ -142,7 +129,6 @@ class QualityScoringService:
 
     @staticmethod
     def _score_freshness(entry: KnowledgeEntry) -> int:
-        """Score based on expiry status."""
         if entry.expires_at is None:
             return 100  # No expiry = always fresh
         now = datetime.now(timezone.utc)
@@ -155,7 +141,6 @@ class QualityScoringService:
 
     @staticmethod
     def _score_completeness(entry: KnowledgeEntry) -> int:
-        """Word count check on Q and A content."""
         content = entry.content or ""
         title = entry.title or ""
 

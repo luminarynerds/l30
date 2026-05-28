@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Community resource links -- admin-managed external resource directory."""
 
 from sqlalchemy import Boolean, Column, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -10,7 +9,6 @@ from .mixins import TimestampMixin
 
 
 class CommunityResourceLink(Base, TimestampMixin):
-    """A community resource link that can appear on multiple public pages."""
 
     __tablename__ = "community_resource_links"
 

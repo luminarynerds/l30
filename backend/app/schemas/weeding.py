@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for smart weeding recommendations.
-"""
 
 from datetime import date, datetime
 
@@ -111,7 +108,6 @@ class WeedingWithdrawRequest(StrictInputSchema):
 
 
 class WeedingAnalysisRequest(StrictInputSchema):
-    """Request to run the smart weeding analysis engine"""
     location_filter: str | None = None
     crew_category: str | None = None
     min_crew_score: float = Field(default=50.0, ge=0, le=100)
@@ -120,7 +116,6 @@ class WeedingAnalysisRequest(StrictInputSchema):
 
 
 class SectionPressureResponse(BaseModel):
-    """Space pressure analysis for a section"""
     location: str
     total_items: int
     capacity_estimate: int
@@ -136,7 +131,6 @@ class SectionPressureListResponse(BaseModel):
 
 
 class DuplicateGroupResponse(BaseModel):
-    """A group of duplicate items"""
     catalog_item_id: int
     title: str
     author: str | None
@@ -153,7 +147,6 @@ class DuplicateDetectionResponse(BaseModel):
 
 
 class OutdatedContentResponse(BaseModel):
-    """Items flagged as having outdated content"""
     item_copy_id: int
     catalog_item_id: int
     title: str
@@ -172,7 +165,6 @@ class OutdatedContentListResponse(BaseModel):
 
 
 class SupersededEditionResponse(BaseModel):
-    """Items that have been superseded by newer editions"""
     older_item_id: int
     older_title: str
     older_edition: str | None
@@ -189,7 +181,6 @@ class SupersededEditionListResponse(BaseModel):
 
 
 class WeedingSummaryResponse(BaseModel):
-    """Dashboard summary of weeding recommendations"""
     total_candidates: int
     by_status: dict[str, int]  # status -> count
     by_reason: dict[str, int]  # reason -> count

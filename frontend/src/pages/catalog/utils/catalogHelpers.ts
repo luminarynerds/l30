@@ -2,14 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Shared catalog display helpers
- *
- * Centralizes status colors, labels, format metadata, and item-type
- * color mappings so every card variant (grid, list, compact) stays
- * consistent without circular imports.
- */
-
 // ---------------------------------------------------------------------------
 // Status helpers
 // ---------------------------------------------------------------------------
@@ -89,22 +81,10 @@ export const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
-/**
- * Build the backend cover-proxy URL for a catalog item.
- *
- * Patron browsing should never leak `Referer: l30.org/catalog?q=...` to
- * third-party CDNs (Unsplash, placehold.co, Open Library, etc.) -- library
- * patron-record confidentiality is statutory in most jurisdictions. The
- * backend route resolves the upstream URL from the cataloged item, caches
- * the bytes locally, and serves them under our own origin.
- *
- * See `backend/app/api/v1/catalog/covers.py` for the server-side route.
- */
 export function coverProxyUrl(itemId: number): string {
   return `/api/v1/catalog/covers/${itemId}`
 }
 
-/** Build a descriptive alt text for a catalog item cover image. */
 export function buildCoverAlt(title: string, author?: string | null, itemType?: string | null): string {
   const formatLabel = itemType ? FORMAT_LABELS[itemType] || itemType : null
   const parts = [title]
@@ -141,10 +121,6 @@ export const DOT_COLORS = {
 // Routing helpers
 // ---------------------------------------------------------------------------
 
-/**
- * Build the correct link path for a catalog item based on its source.
- * Indie items route to /indie/book/{slug}-{id}, others to /catalog/{id}.
- */
 export function catalogItemLink(id: number, title: string, source?: string): string {
   if (source === 'indie') {
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')

@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Staff Panic Alert System.
-
-Discreet panic alert system for staff safety.
-"""
 
 from datetime import datetime
 from typing import Any, Literal, Optional
@@ -21,7 +16,6 @@ from ..models.panic_alert import PanicAlertSource, PanicAlertStatus
 
 
 class PanicAlertCreate(StrictInputSchema):
-    """Schema for triggering a panic alert"""
 
     activation_source: PanicAlertSource = Field(
         default=PanicAlertSource.KEYBOARD_SHORTCUT, description="How the alert was activated"
@@ -31,14 +25,12 @@ class PanicAlertCreate(StrictInputSchema):
 
 
 class PanicAlertUpdate(StrictInputSchema):
-    """Schema for updating a panic alert status"""
 
     status: PanicAlertStatus
     resolution_notes: Optional[str] = Field(None, max_length=500)
 
 
 class PanicAlertResponse(BaseModel):
-    """Response schema for panic alert"""
 
     id: int
     triggered_by_user_id: int
@@ -65,12 +57,10 @@ class PanicAlertResponse(BaseModel):
 
 
 class PanicAlertDetailedResponse(PanicAlertResponse):
-    """Detailed panic alert response with responder info."""
     responders: list[Any] = []
 
 
 class PanicAlertListResponse(BaseModel):
-    """Response schema for listing panic alerts"""
 
     id: int
     triggered_by_user_id: int
@@ -84,7 +74,6 @@ class PanicAlertListResponse(BaseModel):
 
 
 class PanicAlertNotificationPreferencesCreate(StrictInputSchema):
-    """Schema for creating/updating panic alert notification preferences"""
 
     receive_panic_alerts: bool = True
     notify_via_email: bool = False
@@ -103,7 +92,6 @@ class PanicAlertNotificationPreferencesCreate(StrictInputSchema):
 
 
 class PanicAlertNotificationPreferencesResponse(BaseModel):
-    """Response schema for panic alert notification preferences"""
 
     id: int
     user_id: int
@@ -125,7 +113,6 @@ class PanicAlertNotificationPreferencesResponse(BaseModel):
 
 
 class PanicAlertHistoryResponse(BaseModel):
-    """Response schema for panic alert history entry"""
 
     id: int
     panic_alert_id: int
@@ -142,7 +129,6 @@ class PanicAlertHistoryResponse(BaseModel):
 
 
 class PanicAlertTimelineResponse(BaseModel):
-    """Response schema for panic alert timeline (all history entries)"""
 
     alert_id: int
     entries: list[PanicAlertHistoryResponse]
@@ -152,7 +138,6 @@ class PanicAlertTimelineResponse(BaseModel):
 
 
 class PanicAlertStatsResponse(BaseModel):
-    """Response schema for panic alert statistics"""
 
     total_alerts: int
     active_alerts: int
@@ -170,13 +155,11 @@ class PanicAlertStatsResponse(BaseModel):
 
 
 class BulkAcknowledgeRequest(StrictInputSchema):
-    """Request schema for bulk acknowledge"""
 
     alert_ids: list[int] = Field(..., min_length=1, max_length=100, description="List of alert IDs to acknowledge")
 
 
 class BulkAcknowledgeResponse(BaseModel):
-    """Response schema for bulk acknowledge"""
 
     acknowledged_count: int
     failed_ids: list[int]

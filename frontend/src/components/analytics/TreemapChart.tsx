@@ -23,7 +23,6 @@ interface LayoutRect {
   pct: number
 }
 
-/** Simple slice-and-dice treemap layout using percentage coordinates */
 function layoutTreemap(
   items: { label: string; value: number; color: string }[],
   total: number,

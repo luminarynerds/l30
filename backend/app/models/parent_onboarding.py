@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Parent Onboarding Models
-
-Comprehensive system for serving new families in crisis, providing:
-- Welcome to Parenthood onboarding sessions (in-person intake)
-- Postpartum care coordinator assignments and check-ins
-- Emergency childcare session management
-- Parent connection groups for building community
-- Social service enrollment facilitation
-- Resource guide content management (hybrid CMS/i18n)
-- Home visit scheduling and tracking
-"""
 from enum import Enum
 
 from sqlalchemy import (
@@ -33,7 +21,6 @@ from .mixins import TimestampMixin
 # ============================================================================
 
 class ParentOnboardingStatus(str, Enum):
-    """Status of a parent onboarding session."""
     scheduled = "scheduled"
     in_progress = "in_progress"
     completed = "completed"
@@ -42,7 +29,6 @@ class ParentOnboardingStatus(str, Enum):
 
 
 class CareAssignmentStatus(str, Enum):
-    """Status of a care coordinator assignment."""
     active = "active"
     paused = "paused"
     completed = "completed"
@@ -50,21 +36,18 @@ class CareAssignmentStatus(str, Enum):
 
 
 class CheckInFrequency(str, Enum):
-    """How often the coordinator checks in."""
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
 
 
 class RiskLevel(str, Enum):
-    """Family risk level for prioritization."""
     low = "low"
     medium = "medium"
     high = "high"
 
 
 class CareCheckInType(str, Enum):
-    """Type of care coordinator check-in."""
     phone = "phone"
     in_person = "in_person"
     video = "video"
@@ -72,7 +55,6 @@ class CareCheckInType(str, Enum):
 
 
 class ChildcareSessionStatus(str, Enum):
-    """Status of a childcare session block."""
     available = "available"
     full = "full"
     in_progress = "in_progress"
@@ -81,7 +63,6 @@ class ChildcareSessionStatus(str, Enum):
 
 
 class ChildcareRegistrationStatus(str, Enum):
-    """Status of a childcare registration."""
     registered = "registered"
     checked_in = "checked_in"
     checked_out = "checked_out"
@@ -90,7 +71,6 @@ class ChildcareRegistrationStatus(str, Enum):
 
 
 class ConnectionGroupType(str, Enum):
-    """Type of parent connection group."""
     first_time_parents = "first_time_parents"
     teen_parents = "teen_parents"
     single_parents = "single_parents"
@@ -102,12 +82,6 @@ class ConnectionGroupType(str, Enum):
 
 
 class GroupMemberStatus(str, Enum):
-    """Status of a connection group member.
-
-    `pending_approval` and `denied` cover the confidentiality + approval-gated
-    waitlist flow added in cg_confidential_001. Column stays VARCHAR(50);
-    no DB enum migration required.
-    """
     active = "active"
     inactive = "inactive"
     waitlisted = "waitlisted"
@@ -116,14 +90,12 @@ class GroupMemberStatus(str, Enum):
 
 
 class MeetingFrequency(str, Enum):
-    """How often a connection group meets."""
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
 
 
 class EnrollmentFacilitationStatus(str, Enum):
-    """Status pipeline for social service enrollment facilitation."""
     identified = "identified"
     contacted = "contacted"
     application_started = "application_started"
@@ -134,7 +106,6 @@ class EnrollmentFacilitationStatus(str, Enum):
 
 
 class HomeVisitPurpose(str, Enum):
-    """Purpose of a home visit."""
     intake = "intake"
     resource_delivery = "resource_delivery"
     check_in = "check_in"
@@ -143,7 +114,6 @@ class HomeVisitPurpose(str, Enum):
 
 
 class HomeVisitStatus(str, Enum):
-    """Status of a home visit."""
     scheduled = "scheduled"
     confirmed = "confirmed"
     completed = "completed"
@@ -156,7 +126,6 @@ class HomeVisitStatus(str, Enum):
 # ============================================================================
 
 class ParentOnboardingSession(Base, TimestampMixin):
-    """30-minute in-person intake session between a librarian and a new family."""
     __tablename__ = "parent_onboarding_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -196,7 +165,6 @@ class ParentOnboardingSession(Base, TimestampMixin):
 # ============================================================================
 
 class CareCoordinatorAssignment(Base, TimestampMixin):
-    """Links a family to a care coordinator for ongoing check-ins."""
     __tablename__ = "care_coordinator_assignments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -238,7 +206,6 @@ class CareCoordinatorAssignment(Base, TimestampMixin):
 
 
 class CareCoordinatorCheckIn(Base, TimestampMixin):
-    """Individual check-in record between coordinator and family."""
     __tablename__ = "care_coordinator_check_ins"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -269,7 +236,6 @@ class CareCoordinatorCheckIn(Base, TimestampMixin):
 # ============================================================================
 
 class ParentResourceGuideSection(Base, TimestampMixin):
-    """CMS-managed section of the parent resource guide."""
     __tablename__ = "parent_resource_guide_sections"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -287,7 +253,6 @@ class ParentResourceGuideSection(Base, TimestampMixin):
 
 
 class ParentResourceGuideItem(Base, TimestampMixin):
-    """Individual resource within a guide section."""
     __tablename__ = "parent_resource_guide_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -332,14 +297,12 @@ class ParentResourceGuideItem(Base, TimestampMixin):
 
 
 class ResourceGuideFlagStatus(str, Enum):
-    """Lifecycle of a flag filed against a resource item."""
     open = "open"
     resolved = "resolved"
     dismissed = "dismissed"
 
 
 class ResourceGuideFlagReason(str, Enum):
-    """Why the flagger thinks the resource is out of date."""
     disconnected_phone = "disconnected_phone"
     wrong_address = "wrong_address"
     eligibility_changed = "eligibility_changed"
@@ -348,14 +311,6 @@ class ResourceGuideFlagReason(str, Enum):
 
 
 class ResourceGuideFlagResolution(str, Enum):
-    """How a flag was resolved when status -> resolved/dismissed.
-
-    `verified_current` -- staff re-verified, no edit needed.
-    `retired`          -- item soft-deleted (set is_active=false on the row).
-    `edited`           -- staff updated the item details.
-    `duplicate`        -- this flag duplicates a prior one on the same item.
-    `invalid`          -- flag was wrong (e.g. dialed wrong number).
-    """
     verified_current = "verified_current"
     retired = "retired"
     edited = "edited"
@@ -364,10 +319,6 @@ class ResourceGuideFlagResolution(str, Enum):
 
 
 class ParentResourceGuideFlag(Base, TimestampMixin):
-    """A flag filed by a staff member (or, later, patron) reporting that a
-    resource guide item is out of date. Drives the staff triage queue and a
-    notification to the last verifier / editor.
-    """
     __tablename__ = "parent_resource_guide_flags"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -401,7 +352,6 @@ class ParentResourceGuideFlag(Base, TimestampMixin):
 # ============================================================================
 
 class ChildcareSession(Base, TimestampMixin):
-    """A block of time when emergency childcare is available at the library."""
     __tablename__ = "childcare_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -433,7 +383,6 @@ class ChildcareSession(Base, TimestampMixin):
 
 
 class ChildcareRegistration(Base, TimestampMixin):
-    """A parent reserving a childcare slot."""
     __tablename__ = "childcare_registrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -502,7 +451,6 @@ class ChildcareRegistration(Base, TimestampMixin):
 # ============================================================================
 
 class ParentConnectionGroup(Base, TimestampMixin):
-    """Recurring group for building friendships among isolated/new parents."""
     __tablename__ = "parent_connection_groups"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -577,7 +525,6 @@ class ParentConnectionGroup(Base, TimestampMixin):
 
 
 class ParentConnectionGroupMember(Base, TimestampMixin):
-    """Membership in a parent connection group."""
     __tablename__ = "parent_connection_group_members"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -636,19 +583,6 @@ class ParentConnectionGroupMember(Base, TimestampMixin):
 
 
 class ParentConnectionGroupMeeting(Base, TimestampMixin):
-    """A single meeting instance within a connection group.
-
-    The parent ``ParentConnectionGroup`` row carries only the recurring
-    metadata (frequency, day-of-week, time). Concrete dated instances live
-    here so admins can cancel / reschedule individual meetings without
-    touching the recurring schedule. Instances are generated *lazily* by
-    ``ConnectionGroupService.list_meetings`` — the first read for a group
-    materializes the next 8 upcoming dates and stores them. We deliberately
-    chose lazy generation over a recurring-events background job to match
-    L30's "no scheduled background work unless necessary" preference, and
-    because cancel/reschedule audit columns only make sense on persisted
-    rows, not on the-fly virtual occurrences.
-    """
     __tablename__ = "parent_connection_group_meetings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -720,7 +654,6 @@ class ParentConnectionGroupMeeting(Base, TimestampMixin):
 # ============================================================================
 
 class ServiceEnrollmentFacilitation(Base, TimestampMixin):
-    """Tracks library-facilitated enrollment in social services."""
     __tablename__ = "service_enrollment_facilitations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -756,7 +689,6 @@ class ServiceEnrollmentFacilitation(Base, TimestampMixin):
 # ============================================================================
 
 class ParentHomeVisit(Base, TimestampMixin):
-    """Home visit scheduling and tracking for individual families."""
     __tablename__ = "parent_home_visits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -856,14 +788,6 @@ class ParentHomeVisit(Base, TimestampMixin):
 
 
 class HomeVisitStatusHistory(Base):
-    """Audit trail of status transitions for a ``ParentHomeVisit``.
-
-    One row per transition (scheduled -> confirmed, confirmed -> completed,
-    etc.). Records who changed it, when, why, and any side-data (the
-    outcomes snapshot on completion, the new visit id on reschedule, the
-    cancel reason on cancellation). Patron-facing surfaces never read
-    from this table; it's a staff/audit-only construct.
-    """
 
     __tablename__ = "home_visit_status_history"
 
@@ -919,7 +843,6 @@ class HomeVisitStatusHistory(Base):
 
 
 class FollowupStatus(str, Enum):
-    """Lifecycle of a session follow-up task."""
     open = "open"
     in_progress = "in_progress"
     completed = "completed"
@@ -927,14 +850,12 @@ class FollowupStatus(str, Enum):
 
 
 class FollowupPriority(str, Enum):
-    """Coordinator's stated importance of a follow-up."""
     low = "low"
     normal = "normal"
     high = "high"
 
 
 class ReferralStatus(str, Enum):
-    """Lifecycle of a partner-agency referral made during a session."""
     made = "made"
     scheduled = "scheduled"
     completed = "completed"
@@ -943,14 +864,6 @@ class ReferralStatus(str, Enum):
 
 
 class PartnerAgency(Base, TimestampMixin):
-    """Canonical lookup of partner agencies (WIC, SNAP, shelters, etc.).
-
-    Seeded empty initially; admin UI for managing rows is out of scope for
-    this PR (see spec Out-of-Scope). The free-text fallback on referrals
-    means coordinators can still capture an agency name even when no row
-    exists yet -- and a future admin PR can "promote" common free-text
-    names into real rows.
-    """
     __tablename__ = "partner_agencies"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -967,12 +880,6 @@ class PartnerAgency(Base, TimestampMixin):
 
 
 class ParentOnboardingFollowup(Base, TimestampMixin):
-    """A first-class follow-up task spawned from a parent-onboarding session.
-
-    Replaces the legacy single `follow_up_date` column with a tracked record
-    that has an assignee, status, due date, and a completion note. A nightly
-    reminder pass emails the assignee about due-tomorrow + overdue items.
-    """
     __tablename__ = "parent_onboarding_followups"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1018,14 +925,6 @@ class ParentOnboardingFollowup(Base, TimestampMixin):
 
 
 class ParentOnboardingReferral(Base, TimestampMixin):
-    """A referral made during a parent-onboarding session.
-
-    Either `partner_agency_id` points to a canonical partner-agency row, or
-    `agency_name_freetext` carries the agency name when no row exists. The
-    CHECK constraint enforces at least one is populated; the migration adds
-    the constraint at the SQL layer because SQLAlchemy CheckConstraint
-    semantics differ subtly across dialects (postgres + sqlite tests).
-    """
     __tablename__ = "parent_onboarding_referrals"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1069,24 +968,6 @@ class ParentOnboardingReferral(Base, TimestampMixin):
 
 
 class HomeVisitGeocodeCache(Base):
-    """Cached lat/lng for an address string.
-
-    Keyed by sha256(normalized address) so case + whitespace + punctuation
-    variants of the same address share a single cache entry. We never want
-    to re-geocode "123 Main St" and "123 main st." as two distinct lookups
-    against a public Nominatim instance.
-
-    ``provider``:
-      - ``'nominatim'`` -- geocoded against the public Nominatim API; eligible
-        for lazy refresh after 90 days.
-      - ``'manual'``    -- staff entered coords directly via the
-        "drop pin manually" UI on an un-geocoded stop. Never auto-expires
-        because the staff override is, by definition, more accurate than
-        what Nominatim would return.
-
-    Address text is stored too, only for staff-debug ("which address did
-    we mean by this hash?"). Lookups are never on raw text -- always hash.
-    """
 
     __tablename__ = "home_visit_geocode_cache"
 
@@ -1106,19 +987,6 @@ class HomeVisitGeocodeCache(Base):
 
 
 class HomeVisitAccessNotes(Base):
-    """Per-patron residence accessibility notes (steps, dog, language, parking).
-
-    Keyed on ``patron_id``, not ``visit_id``: the notes describe the
-    *home*, not the visit. Three visits to the same family in a month
-    should share one set of access notes; updating "added a fence the
-    dog can clear" should be visible on the next visit without
-    re-entering it.
-
-    PII surface: ``primary_language``, ``dog_*``, and the free-form
-    ``other_notes`` describe a private residence and household. Route
-    handlers MUST write ``pii_access_log`` rows on reads and restrict
-    access to staff with a current or upcoming visit to the patron.
-    """
 
     __tablename__ = "home_visit_access_notes"
 
@@ -1175,7 +1043,6 @@ class HomeVisitAccessNotes(Base):
 
 
 class SessionHandoutDeliveryMethod(str, Enum):
-    """How a handout was given to the family during a session."""
     printed = "printed"
     emailed = "emailed"
     linked = "linked"
@@ -1183,17 +1050,6 @@ class SessionHandoutDeliveryMethod(str, Enum):
 
 
 class ResourceHandout(Base, TimestampMixin):
-    """A localized, downloadable handout in the library's catalog.
-
-    Identity: ``(slug, language)`` uniquely identifies a localized variant
-    of one logical document -- the same ``slug`` across two ``language``
-    values is "the Spanish version" and "the English version" of the same
-    flyer. Equity reports group by ``language`` + ``category``.
-
-    Files live under the static handouts directory; ``file_path`` is
-    relative to that root so swapping the static host doesn't require a
-    schema migration.
-    """
     __tablename__ = "resource_handouts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -1222,20 +1078,6 @@ class ResourceHandout(Base, TimestampMixin):
 
 
 class ParentOnboardingSessionHandout(Base, TimestampMixin):
-    """A handout (or URL-only community resource) given to a family at a
-    session.
-
-    Either ``resource_handout_id`` points at a catalog row (PDF), or
-    ``community_resource_link_id`` points at a URL-only sibling. The CHECK
-    constraint at the SQL layer enforces exactly one side is populated; the
-    schema-level ``model_validator`` is the request-time defense.
-
-    ``given_in_language`` is captured separately from the resource's own
-    ``language`` so that the equity-reporting query can answer "what
-    language did the *patron* receive this in?" -- which can drift from
-    the handout's intrinsic language when staff translate verbally
-    (delivery_method = "given_orally").
-    """
     __tablename__ = "parent_onboarding_session_handouts"
 
     id = Column(Integer, primary_key=True, index=True)

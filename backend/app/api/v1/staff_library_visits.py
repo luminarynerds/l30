@@ -10,7 +10,7 @@ a GET /library-visits/requests/{school_id} route which would otherwise
 shadow our literal GET /library-visits/requests (see feedback_l30_fastapi_router_shadowing).
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, Request
@@ -26,16 +26,13 @@ from ...models.user import User
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
 
 router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships-staff"])
 
 
 def _serialize_visit(row: LibraryVisitRequest) -> dict:
-    """Mirror of school_reading_partnerships._serialize_visit. Kept here so
-    this module is self-contained and won't break if PR #501's file is
-    renamed or refactored."""
     return {
         "id": row.id,
         "school_id": row.school_id,

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job handlers for hold management.
-
-This module provides scheduled tasks for:
-- Hourly hold expiration for unclaimed holds
-- Hold ready notifications to patrons
-- Hold expiration reminder notifications
-"""
 
 import html
 from datetime import datetime, timedelta, timezone
@@ -31,19 +24,6 @@ logger = get_logger(__name__)
 
 
 async def expire_old_holds() -> None:
-    """Expire holds that have passed their expiry date.
-
-    This job runs hourly and:
-    1. Finds all holds (ready or pending) that have an expires_at timestamp and are past expiry
-       OR have NULL expires_at but notified_at + hold_expiry_days has passed (legacy data)
-    2. Updates their status to 'expired'
-    3. Notifies patrons that their holds have expired
-    4. Advances the hold queue by promoting the next pending hold to ready
-    5. Updates item availability if no more holds remain
-
-    Handles concurrency safely using FOR UPDATE SKIP LOCKED pattern to prevent
-    duplicate processing when multiple scheduler instances run concurrently.
-    """
     logger.info("Starting hold expiration check")
     holds_expired = 0
     notifications_sent = 0
@@ -202,19 +182,6 @@ async def _send_hold_expired_notification(
     item: CatalogItem,
     db: Optional[AsyncSession] = None
 ) -> bool:
-    """Send notification that a hold has expired.
-
-    Sends email notification and optionally SMS if user has SMS enabled
-    and a database session is provided.
-
-    Args:
-        user: User whose hold expired
-        item: The item the hold was for
-        db: Optional database session for SMS notification
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     from .sms_service import SMSService
 
     subject = f"Your hold has expired: {item.title}"
@@ -299,7 +266,7 @@ async def _send_hold_expired_notification(
                         "item_id": item.id,
                     },
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- channel failure must not block other channels: SMS failure won't fail email
             # SMS failure should not affect email notification success
             logger.warning(
                 "Failed to queue SMS for hold expired notification",
@@ -318,19 +285,6 @@ async def _send_hold_ready_notification(
     item: CatalogItem,
     db: Optional[AsyncSession] = None
 ) -> bool:
-    """Send notification that a hold is ready for pickup.
-
-    Sends email notification and optionally SMS if user has SMS enabled
-    and a database session is provided.
-
-    Args:
-        user: User whose hold is ready
-        item: The item that is ready for pickup
-        db: Optional database session for SMS notification
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     from .sms_service import SMSService
 
     subject = f"Your hold is ready: {item.title}"
@@ -407,7 +361,7 @@ async def _send_hold_ready_notification(
                         "item_id": item.id,
                     },
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- channel failure must not block other channels: SMS failure won't fail email
             # SMS failure should not affect email notification success
             logger.warning(
                 "Failed to queue SMS for hold ready notification",
@@ -422,17 +376,6 @@ async def _send_hold_ready_notification(
 
 
 async def send_hold_expiration_reminders() -> None:
-    """Send reminder notifications for holds expiring in 2 days.
-
-    This job runs daily at 8 AM and:
-    1. Finds all holds with status='ready' that expire within 2 days
-    2. Skips holds that have already received a reminder (reminder_sent_at set)
-    3. Sends email notification with hold details and pickup location
-    4. Updates reminder_sent_at to prevent duplicate reminders
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-    """
     logger.info("Starting hold expiration reminder job")
     reminders_sent = 0
     holds_checked = 0
@@ -540,16 +483,6 @@ async def send_hold_expiration_reminders() -> None:
 async def _send_hold_expiration_reminder_notification(
     user: User, item: CatalogItem, expires_at: datetime
 ) -> bool:
-    """Send reminder notification that a hold is expiring soon.
-
-    Args:
-        user: User whose hold is expiring
-        item: The item the hold is for
-        expires_at: When the hold expires
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = "Reminder: Your hold expires soon"
 
     # Format expiration date nicely
@@ -608,16 +541,6 @@ async def _send_hold_expiration_reminder_notification(
 
 
 async def auto_requeue_expired_ready_holds() -> None:
-    """Automatically re-queue holds that expired without pickup.
-
-    This job runs hourly and:
-    1. Finds ready holds past their expiration that are NOT patron-on-way
-    2. Re-queues them to end of line (records no-show)
-    3. Promotes the next patron
-    4. Sends notifications
-
-    Holds where patron_on_way=True are given extra grace time before re-queuing.
-    """
     from .smart_hold_shelf_service import (
         requeue_hold_after_no_show,
         ON_WAY_STALE_HOURS,
@@ -681,11 +604,6 @@ async def auto_requeue_expired_ready_holds() -> None:
 
 
 async def send_daily_expiring_holds_report() -> None:
-    """Generate and email a daily report of holds expiring today.
-
-    This job runs daily at 7 AM and sends staff a list of holds
-    expiring today so they can plan shelf clearing.
-    """
     from .smart_hold_shelf_service import get_expiring_holds_sorted
 
     logger.info("Generating daily expiring holds report")

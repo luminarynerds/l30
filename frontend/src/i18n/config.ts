@@ -10,9 +10,6 @@
 // Languages that use right-to-left (RTL) text direction
 export const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur']
 
-/**
- * Check if a language uses RTL text direction
- */
 export function isRTLLanguage(lang: string): boolean {
   return RTL_LANGUAGES.includes(lang)
 }

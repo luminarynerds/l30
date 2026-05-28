@@ -5,12 +5,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
-/**
- * RouteAnnouncer component for screen reader users.
- * Announces page navigation changes to assistive technologies using an ARIA live region.
- * This ensures that when users navigate via keyboard or screen reader, they are
- * informed of the new page content.
- */
 export default function RouteAnnouncer(): React.ReactElement {
   const location = useLocation()
   const [announcement, setAnnouncement] = useState('')

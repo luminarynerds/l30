@@ -48,7 +48,6 @@ router = APIRouter(prefix="/staff", tags=["staff-medical-emergencies"])
 # ============================================================================
 
 class MedicalContextRequest(BaseModel):
-    """Medical context for emergency alert"""
     symptoms: Optional[List[str]] = None
     consciousness_level: Optional[str] = None  # alert, responsive, unresponsive
     breathing: Optional[str] = None  # normal, distressed, absent
@@ -58,7 +57,6 @@ class MedicalContextRequest(BaseModel):
 
 
 class TriggerMedicalEmergencyRequest(BaseModel):
-    """Request to trigger a medical emergency alert"""
     emergency_type: EmergencyAlertType = Field(..., description="Type of medical emergency")
     location: str = Field(..., description="Physical location (e.g., 'Main Branch - Reading Room 3A')")
     branch_id: Optional[int] = Field(None, description="Branch ID where emergency occurred")
@@ -68,19 +66,16 @@ class TriggerMedicalEmergencyRequest(BaseModel):
 
 
 class CallEmergencyServicesRequest(BaseModel):
-    """Request to call 911 for emergency"""
     alert_id: int = Field(..., description="ID of the emergency alert")
     eta_minutes: Optional[int] = Field(None, description="ETA provided by 911 dispatch")
 
 
 class ResolveEmergencyRequest(BaseModel):
-    """Request to resolve/close emergency alert"""
     status: EmergencyAlertStatus = Field(..., description="New status for emergency")
     notes: Optional[str] = None
 
 
 class StaffMedicalInfo(BaseModel):
-    """Staff member with medical training info"""
     id: int
     name: str
     email: Optional[str] = None
@@ -91,7 +86,6 @@ class StaffMedicalInfo(BaseModel):
 
 
 class PatronMedicalAlertInfo(BaseModel):
-    """Patron medical info accessible during emergency"""
     allergies: Optional[str] = None
     medical_conditions: Optional[str] = None
     medications: Optional[str] = None
@@ -107,7 +101,6 @@ class PatronMedicalAlertInfo(BaseModel):
 
 
 class AEDLocationInfo(BaseModel):
-    """AED location information"""
     id: int
     location_description: str
     room_number: Optional[str] = None
@@ -121,7 +114,6 @@ class AEDLocationInfo(BaseModel):
 
 
 class FirstAidKitInfo(BaseModel):
-    """First aid kit location information"""
     id: int
     location_description: str
     room_number: Optional[str] = None
@@ -134,7 +126,6 @@ class FirstAidKitInfo(BaseModel):
 
 
 class EmergencyAlertResponse(BaseModel):
-    """Medical emergency alert response"""
     id: int
     emergency_type: EmergencyAlertType
     severity: EmergencyAlertSeverity
@@ -151,7 +142,6 @@ class EmergencyAlertResponse(BaseModel):
 
 
 class MedicalEmergencyResponsePackage(BaseModel):
-    """Complete emergency response information package"""
     alert: EmergencyAlertResponse
     nearest_aeds: List[AEDLocationInfo]
     nearest_first_aid_kits: List[FirstAidKitInfo]
@@ -160,7 +150,6 @@ class MedicalEmergencyResponsePackage(BaseModel):
 
 
 class ActiveEmergenciesResponse(BaseModel):
-    """List of active emergencies"""
     emergencies: List[EmergencyAlertResponse]
     total_active: int
     life_threatening_count: int

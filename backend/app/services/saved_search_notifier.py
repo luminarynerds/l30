@@ -1,30 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nightly new-arrival notifier for patron saved searches.
-
-For every saved search with ``notify_on_new = True`` this service:
-
-1. Re-runs the saved search restricted to catalog items the patron has
-   never been notified about (``catalog_items.id > last_notified_item_id``).
-2. Skips if there are no new matches OR the search was already notified
-   in the last 24h (throttle).
-3. Skips silently when the org-wide ``saved_searches_enabled`` feature
-   flag is off (defense-in-depth -- the patron-facing UI is already
-   hidden when the flag is off, but a stale row could still exist).
-4. Delivers via the same channels used by ``reference_chat`` staff
-   replies (PR #544): a ``PatronNotification`` row for in-app, plus an
-   email via the shared :func:`app.core.email.send_email` helper. Both
-   channels are idempotent on ``source_event_id``.
-5. Advances ``last_notified_item_id`` to the max id of the delivered
-   batch and stamps ``last_run_at``.
-
-Delivery failures on one row never block the rest: each saved search
-is processed in its own try/except so a single bad address can't take
-out the nightly run.
-"""
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -46,7 +24,7 @@ from .catalog_search_service import catalog_search_service
 from .organization_features_service import OrganizationFeaturesService
 from .notifications.templates import render_saved_search_alert_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # How long to wait between alerts for the same saved search. A patron
@@ -63,7 +41,6 @@ MAX_PREVIEW_ITEMS = 10
 
 @dataclass
 class NotifyResult:
-    """Aggregate outcome of one notifier run."""
 
     rows_processed: int = 0
     rows_notified: int = 0
@@ -98,14 +75,6 @@ async def _new_matches_for_search(
     db: AsyncSession,
     saved: SavedSearch,
 ) -> List[CatalogItem]:
-    """Run the saved search restricted to items added since the high-water mark.
-
-    Reuses :meth:`CatalogSearchService.advanced_search` so the notifier
-    sees exactly the same set the patron sees from the ``/run`` endpoint.
-    The id-based ``min_item_id`` filter is applied post-query: the
-    nightly batch is small and adding a parameter to the public search
-    API would balloon this PR's surface area.
-    """
     filters = saved.filters_json or {}
 
     items = await catalog_search_service.advanced_search(
@@ -141,10 +110,6 @@ async def _record_in_app(
     patron: User,
     matches: List[CatalogItem],
 ) -> bool:
-    """Create the in-app PatronNotification row. Idempotent on source_event_id.
-
-    Returns True if a new row was actually inserted.
-    """
     source_event_id = f"saved_search:{saved.id}:{matches[0].id}"
     existing = await db.execute(
         select(PatronNotification.id).where(
@@ -189,11 +154,6 @@ async def _deliver_email(
     patron: User,
     matches: List[CatalogItem],
 ) -> bool:
-    """Send the new-arrivals email. Returns True on success.
-
-    The shared :func:`send_email` helper returns False on transport
-    failure; we log and swallow so the notifier keeps going.
-    """
     if not (patron.email and patron.email.strip()):
         return False
 
@@ -229,12 +189,6 @@ async def _deliver_email(
 
 
 async def notify_saved_searches(db: AsyncSession) -> NotifyResult:
-    """Walk every opted-in saved search and deliver alerts for new matches.
-
-    Idempotent and self-healing: re-running the job within the same day
-    delivers nothing extra (24h throttle + id high-water mark + unique
-    constraint on the in-app notification source_event_id).
-    """
     result = NotifyResult()
 
     enabled = await OrganizationFeaturesService.is_feature_enabled(

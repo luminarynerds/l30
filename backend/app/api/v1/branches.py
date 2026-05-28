@@ -96,22 +96,18 @@ router = APIRouter(prefix="/branches", tags=["branches"])
 # =============================================================================
 
 async def get_branch_service(db: AsyncSession = Depends(get_db)) -> BranchService:
-    """Get branch service instance."""
     return BranchService(db)
 
 
 async def get_transit_service(db: AsyncSession = Depends(get_db)) -> TransitService:
-    """Get transit service instance."""
     return TransitService(db)
 
 
 async def get_reporting_service(db: AsyncSession = Depends(get_db)) -> BranchReportingService:
-    """Get reporting service instance."""
     return BranchReportingService(db)
 
 
 async def get_closure_management_service(db: AsyncSession = Depends(get_db)) -> ClosureManagementService:
-    """Get closure management service instance."""
     return ClosureManagementService(db)
 
 
@@ -564,7 +560,7 @@ async def approve_transit_request(
     try:
         return await service.approve_transit_request(request_id, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/transit/requests/{request_id}/pickup", response_model=TransitRequestResponse)
@@ -577,7 +573,7 @@ async def mark_item_picked_up(
     try:
         return await service.mark_item_picked_up(request_id, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/transit/requests/{request_id}/receive", response_model=TransitRequestResponse)
@@ -590,7 +586,7 @@ async def receive_transit_item(
     try:
         return await service.receive_transit_item(request_id, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/transit/requests/{request_id}/cancel", response_model=TransitRequestResponse)
@@ -604,7 +600,7 @@ async def cancel_transit_request(
     try:
         return await service.cancel_transit_request(request_id, current_user.id, reason)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -677,7 +673,7 @@ async def add_item_to_shipment(
             shipment_id, transit_request_id, current_user.id
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/transit/shipments/{shipment_id}/ship", response_model=TransitShipmentResponse)
@@ -691,7 +687,7 @@ async def ship_shipment(
     try:
         return await service.ship_shipment(shipment_id, current_user.id, tracking_number)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/transit/shipments/{shipment_id}/receive", response_model=TransitShipmentResponse)
@@ -704,7 +700,7 @@ async def receive_shipment(
     try:
         return await service.receive_shipment(shipment_id, current_user.id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -881,7 +877,7 @@ async def get_closure_status(
     try:
         return await service.get_closure_status(closure_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.get("/{branch_id}/closures/{closure_id}/completion", response_model=ClosureCompletionStatus)
@@ -894,7 +890,7 @@ async def get_closure_completion(
     try:
         return await service.get_closure_completion_status(closure_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.get("/{branch_id}/closures/{closure_id}/affected-patrons", response_model=list[PatronWithHolds])
@@ -907,7 +903,7 @@ async def get_patrons_with_holds(
     try:
         return await service.get_patrons_with_holds(closure_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.get("/{branch_id}/closures/{closure_id}/affected-events", response_model=list[AffectedEvent])
@@ -920,7 +916,7 @@ async def get_affected_events(
     try:
         return await service.get_affected_events(closure_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.get("/{branch_id}/closures/{closure_id}/staff-notifications", response_model=list[StaffMember])
@@ -933,7 +929,7 @@ async def get_staff_notification_list(
     try:
         return await service.get_staff_notification_list(closure_id)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.patch("/{branch_id}/closures/{closure_id}/external-services", response_model=BranchClosureResponse)

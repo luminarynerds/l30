@@ -13,7 +13,7 @@ Provides endpoints for:
 - Unified acquisition dashboard
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from collections import defaultdict
@@ -39,7 +39,7 @@ from ....models.user import User
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-intelligence"])
 
@@ -235,7 +235,6 @@ class DashboardResponse(BaseModel):
 
 
 async def _fetch_open_library_data(isbn: str | None, title: str | None, author: str | None, client: httpx.AsyncClient | None = None) -> dict | None:
-    """Fetch book data from Open Library API."""
     if not isbn and not title:
         return None
 
@@ -317,7 +316,6 @@ async def _fetch_open_library_data(isbn: str | None, title: str | None, author: 
 
 
 async def _fetch_google_books_price(isbn: str | None, title: str | None, author: str | None, client: httpx.AsyncClient | None = None) -> float | None:
-    """Fetch estimated price from Google Books API."""
     if not isbn and not title:
         return None
 
@@ -372,16 +370,6 @@ def _calculate_priority_score(
     source: str | None,
     purchase_request_id: int | None,
 ) -> tuple[int, str]:
-    """Calculate priority score and label for a selection item.
-
-    Algorithm:
-    - Start at 50 (medium)
-    - +20 if high hold demand (>= 3 holds per copy)
-    - +15 if no copies owned
-    - +10 if patron-requested (source == manual with purchase_request_id)
-    - -10 if already in catalog with good supply
-    - Map to: >= 70 = HIGH, 40-69 = MEDIUM, < 40 = LOW
-    """
     score = 50
 
     holds_per_copy = active_holds / max(copies_owned, 1)
@@ -411,7 +399,6 @@ def _calculate_priority_score(
 
 
 def _generate_po_number() -> str:
-    """Generate a unique PO number using UUID."""
     import uuid
     return f"PO-{datetime.now(timezone.utc).strftime('%Y%m')}-{uuid.uuid4().hex[:6].upper()}"
 
@@ -755,7 +742,6 @@ async def _compute_vendor_performance(
     vendor: Vendor,
     db: AsyncSession,
 ) -> VendorPerformanceResponse:
-    """Compute performance metrics for a single vendor."""
     # Get all POs for this vendor
     po_result = await db.execute(
         select(PurchaseOrder)
@@ -882,7 +868,7 @@ async def vendor_comparison(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="vendor_ids must be a comma-separated list of integers",
-        )
+        ) from None
 
     if not id_list:
         raise HTTPException(
@@ -1355,7 +1341,7 @@ async def acquisition_dashboard(
         )
         high_demand_rows = high_demand_result.all()
         release_summary.high_demand_count = len(high_demand_rows)
-    except Exception:
+    except Exception:  # noqa: BLE001  # release tracker models optional — degrade gracefully
         logger.debug("Release tracker models not available for dashboard")
 
     # ---- Bottlenecks ----

@@ -12,6 +12,7 @@ Provides endpoints for the 7-component parent onboarding system:
 6. Social service enrollment facilitation
 7. Home visit scheduling and tracking
 """
+import contextlib
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -306,20 +307,6 @@ def _build_item_response(
     stale_after_months: int,
     lang: Optional[str] = None,
 ) -> ResourceGuideItemResponse:
-    """Compose an ItemResponse with the computed verification-trail fields.
-
-    Computes `stale` and `open_flag_count` from already-loaded relationships
-    so the route does NOT trigger lazy loads inside Pydantic serialization
-    (feedback_l30_async_property_landmine). Callers must guarantee
-    `item.verified_by` and `item.flags` are eager-loaded.
-
-    When `lang` is provided (ISO 639-1, lowercase), the top-level `title`
-    and `description` are replaced by the matching entry in
-    `item.translations[lang]` if present. Falsy / missing translation
-    fields fall back to the source-language columns so a partial
-    translation never blanks the card. The full `translations` map is
-    always returned so the staff edit UI can render every language.
-    """
     verified_by_name: Optional[str] = None
     if item.verified_by is not None:
         # Prefer full_name; fall back to email local-part; ultimately the id
@@ -388,8 +375,6 @@ def _build_section_response(
 
 
 def _build_flag_response(flag: ParentResourceGuideFlag) -> ResourceGuideFlagResponse:
-    """Compose a flag row for the staff queue. Caller must eager-load
-    `item`, `flagged_by`, `resolved_by` relationships."""
     flagged_by_name: Optional[str] = None
     if flag.flagged_by is not None:
         full = getattr(flag.flagged_by, "full_name", None)
@@ -799,8 +784,8 @@ async def update_childcare_session(
         # as ValueError; map to the appropriate HTTP status.
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=422, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=422, detail=msg) from e
 
     return ChildcareSessionResponse(
         **{k: v for k, v in session.__dict__.items() if not k.startswith("_") and k != "registrations"},
@@ -825,7 +810,7 @@ async def register_for_childcare(
         )
         return ChildcareRegistrationResponse.model_validate(registration)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.patch("/childcare/registrations/{registration_id}", response_model=ChildcareRegistrationResponse)
@@ -989,7 +974,7 @@ async def checkout_childcare_registration(
                 "message": exc.detail,
                 "has_authorized_list": exc.has_authorized_list,
             },
-        )
+        ) from exc
 
     if matched is not None:
         # Audit columns from the matched entry (authoritative).
@@ -1161,7 +1146,6 @@ _CONFIDENTIAL_STRIPPED_KEYS = {
 def _serialize_group(
     g: ParentConnectionGroup, *, is_staff_caller: bool
 ) -> dict:
-    """Build the JSON-safe dict for one group, honoring confidentiality."""
     member_count = len([m for m in (g.members or []) if m.status == "active"])
     is_confidential = bool(getattr(g, "confidential", False))
     description = g.description
@@ -1197,7 +1181,6 @@ def _serialize_group(
 async def _caller_can_approve(
     db: AsyncSession, user: User, group: ParentConnectionGroup
 ) -> bool:
-    """True if user is admin/director/super_admin OR the group's facilitator."""
     role = getattr(user, "role", None)
     if role in {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}:
         return True
@@ -1379,8 +1362,8 @@ async def staff_enroll_connection_group(
     except ValueError as e:
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=400, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=400, detail=msg) from e
 
 
 @router.get(
@@ -1425,7 +1408,6 @@ async def list_connection_group_members(
 
 
 async def _send_resend(*, to_email: str, subject: str, html: str, tag: str) -> bool:
-    """Send via the shared email module. Returns True on success/dev no-op."""
     from ...core.email import send_email
     try:
         return await send_email(
@@ -1434,7 +1416,7 @@ async def _send_resend(*, to_email: str, subject: str, html: str, tag: str) -> b
             html_content=html,
             categories=[tag],
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # send_email helper — return False on any failure
         return False
 
 
@@ -1444,11 +1426,6 @@ async def _notify_request_received_and_pending(
     group: ParentConnectionGroup,
     patron_id: int,
 ) -> bool:
-    """Fire the patron-receipt + facilitator-pending notifications.
-
-    Returns True if any email was suppressed by the daily cap, so the caller
-    can surface email_partial=True (per feedback_l30_email_safeguard_cap_masks_failure).
-    """
     patron_q = await db.execute(select(User).where(User.id == patron_id))
     patron = patron_q.scalar_one_or_none()
     partial = False
@@ -1546,8 +1523,8 @@ async def request_to_join_confidential_group(
     except ValueError as e:
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=400, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=400, detail=msg) from e
 
     group = await ConnectionGroupService.get_group(db, group_id)
     email_partial = await _notify_request_received_and_pending(
@@ -1589,7 +1566,7 @@ async def get_approval_queue(
     try:
         result = await ConnectionGroupService.list_approval_queue(db, group_id)
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
     # Spec property #7: decision audit visible to library_admin only, not
     # general facilitators. Hide the log for non-admin facilitator callers.
     if current_user.role not in _ADMIN_ROLES:
@@ -1630,8 +1607,8 @@ async def decide_request(
     except ValueError as e:
         msg = str(e)
         if "not found" in msg.lower():
-            raise HTTPException(status_code=404, detail=msg)
-        raise HTTPException(status_code=400, detail=msg)
+            raise HTTPException(status_code=404, detail=msg) from e
+        raise HTTPException(status_code=400, detail=msg) from e
 
     if payload.get("already_decided"):
         # 409 with the current state body, per spec.
@@ -1689,7 +1666,7 @@ async def remove_connection_group_member(
             reason=reason,
         )
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1737,21 +1714,6 @@ async def _dispatch_meeting_emails(
     new_meeting: Optional[ParentConnectionGroupMeeting] = None,
     patron_message: Optional[str] = None,
 ) -> tuple[int, bool, bool]:
-    """Send the appropriate notification email to every active member.
-
-    Returns (dispatched_count, email_dispatched, email_partial).
-
-    Behavior:
-      * Always logs "EMAIL_SEND <tag> user=X group=Y meeting=Z" BEFORE
-        invoking the safeguard-aware send (per
-        feedback_l30_email_safeguard_cap_masks_failure — the daily cap can
-        drop sends and still return truthy elsewhere; logging beforehand
-        is the only reliable post-hoc audit).
-      * Catches per-recipient exceptions so one bad email address doesn't
-        500 the route. The Sentry breadcrumb is the daily-debug surface.
-      * Persists dispatched_count + email_dispatched_at on the meeting row
-        so a later admin read shows what actually shipped.
-    """
     # Local import keeps the import graph clean — email.py imports config
     # which imports settings, and we don't want that on module load for a
     # rarely-hit code path.
@@ -2228,7 +2190,6 @@ async def list_my_home_visits(
 async def require_home_visit_safety_enabled(
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    """Block safety routes when the org-wide flag is off."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(
         db, "home_visit_safety_enabled"
     )
@@ -2460,7 +2421,6 @@ async def check_home_visit_conflicts(
 async def require_home_visit_day_plan_enabled(
     db: AsyncSession = Depends(get_db),
 ) -> None:
-    """Block day-plan routes when the org-wide flag is off."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(
         db, "home_visit_day_plan_enabled"
     )
@@ -2497,21 +2457,17 @@ async def get_home_visit_day_plan(
     # address + access notes. One row per patron, action='read'.
     for stop in plan.stops:
         if stop.access_notes is not None:
-            try:
-                await pii_access_log_service.log_access(
-                    db,
-                    user_id=current_user.id,
-                    patron_id=stop.patron_id,
-                    subject_type="home_visit_access_notes",
-                    action="read",
-                    user_role=current_user.role,
-                    reason="day_plan_view",
-                )
-            except ValueError:
-                # log_access only raises on an unknown action; we control
-                # the input above, so this is unreachable. Defensive
-                # except so an audit failure can never break the page.
-                pass
+            # log_access only raises ValueError on unknown action; we
+            # control the action above, so this call cannot raise.
+            await pii_access_log_service.log_access(
+                db,
+                user_id=current_user.id,
+                patron_id=stop.patron_id,
+                subject_type="home_visit_access_notes",
+                action="read",
+                user_role=current_user.role,
+                reason="day_plan_view",
+            )
     return plan
 
 
@@ -2632,19 +2588,17 @@ async def get_home_visit_access_notes(
             )
 
     row = await day_plan_service.get_or_create_access_notes(db, patron_id)
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=patron_id,
-            subject_type="home_visit_access_notes",
-            subject_id=row.id,
-            action="read",
-            user_role=current_user.role,
-            reason="staff_view",
-        )
-    except ValueError:
-        pass
+    # log_access only raises ValueError on unknown action; action is hard-coded.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=patron_id,
+        subject_type="home_visit_access_notes",
+        subject_id=row.id,
+        action="read",
+        user_role=current_user.role,
+        reason="staff_view",
+    )
     return HomeVisitAccessNotesRead.model_validate(row)
 
 
@@ -2754,7 +2708,6 @@ async def complete_home_visit(
 
 
 def _map_transition_error(exc: InvalidHomeVisitTransitionError) -> HTTPException:
-    """Convert the service-layer exception into a 409 with a friendly body."""
     return HTTPException(
         status_code=status.HTTP_409_CONFLICT,
         detail={
@@ -2968,12 +2921,6 @@ from ...services.parent_onboarding_service import (  # noqa: E402
 def _compose_followup_response(
     followup: ParentOnboardingFollowup,
 ) -> FollowupResponse:
-    """Build the response body, including the assignee's display name.
-
-    The assignee relationship is eager-loaded in the service layer so
-    accessing `followup.assignee.first_name` here is safe (no MissingGreenlet
-    landmine even on Postgres async sessions).
-    """
     assignee_name: Optional[str] = None
     if followup.assignee is not None:
         first = followup.assignee.first_name or ""
@@ -3002,7 +2949,6 @@ def _compose_followup_response(
 def _compose_referral_response(
     referral: ParentOnboardingReferral,
 ) -> ReferralResponse:
-    """Build the response body, surfacing the partner agency name when set."""
     agency_name: Optional[str] = None
     if referral.partner_agency is not None:
         agency_name = referral.partner_agency.name
@@ -3328,11 +3274,6 @@ def _compose_handout_response(
 def _compose_session_handout_response(
     assignment: ParentOnboardingSessionHandout,
 ) -> SessionHandoutResponse:
-    """Surface a join row with display title + given-by name composed.
-
-    The relationships are eager-loaded by the service layer; this composer
-    only reads attributes that are guaranteed to be in-session.
-    """
     display_title: Optional[str] = None
     if assignment.resource_handout is not None:
         display_title = assignment.resource_handout.title
@@ -3425,7 +3366,9 @@ async def list_session_handouts(
     # The session belongs to a patron, and the handout list reveals what
     # services were referenced for that family. Action ``read`` per the
     # ALLOWED_ACTIONS contract in pii_access_log_service.
-    try:
+    # PII log failure must not 500 the read; the middleware-batched
+    # flow already captures the access at a coarser grain.
+    with contextlib.suppress(Exception):  # noqa: BLE001 - any log failure is non-fatal to the read
         await pii_access_log_service.log_access(
             db,
             user_id=current_user.id,
@@ -3435,10 +3378,6 @@ async def list_session_handouts(
             action="read",
             user_role=current_user.role,
         )
-    except Exception:  # noqa: BLE001
-        # PII log failure must not 500 the read; the middleware-batched
-        # flow already captures the access at a coarser grain.
-        pass
 
     return SessionHandoutListResponse(
         handouts=[_compose_session_handout_response(r) for r in rows],
@@ -3648,7 +3587,7 @@ async def get_weekly_summary_report(
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="coordinator_id must be an integer or 'me'",
-                )
+                ) from None
             coord_row = (
                 await db.execute(select(User).where(User.id == coord_int))
             ).scalar_one_or_none()
@@ -3742,22 +3681,18 @@ async def reveal_session_family_snapshot(
         db, session=session, reveal=True
     )
 
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=session.patron_id,
-            subject_type="parent_onboarding.family_snapshot.reveal",
-            subject_id=session.id,
-            action="reveal",
-            user_role=current_user.role,
-            reason="staff_reveal",
-        )
-    except ValueError:
-        # ``log_access`` only raises on unknown ``action``; we control
-        # the input. Defensive except so an audit failure can never
-        # break the staff-facing surface.
-        pass
+    # ``log_access`` only raises ValueError on unknown ``action``; the
+    # action below is hard-coded so the call cannot raise.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=session.patron_id,
+        subject_type="parent_onboarding.family_snapshot.reveal",
+        subject_id=session.id,
+        action="reveal",
+        user_role=current_user.role,
+        reason="staff_reveal",
+    )
 
     await db.commit()
     return payload
@@ -3790,19 +3725,17 @@ async def get_session_family_snapshot(
         db, session=session, reveal=False
     )
 
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=session.patron_id,
-            subject_type="parent_onboarding.family_snapshot",
-            subject_id=session.id,
-            action="read",
-            user_role=current_user.role,
-            reason="staff_view",
-        )
-    except ValueError:
-        pass
+    # log_access only raises ValueError on unknown action; action is hard-coded.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=session.patron_id,
+        subject_type="parent_onboarding.family_snapshot",
+        subject_id=session.id,
+        action="read",
+        user_role=current_user.role,
+        reason="staff_view",
+    )
 
     await db.commit()
     return payload
@@ -3860,20 +3793,18 @@ async def record_patron_family_snapshot_consent(
 
     # The consent decision itself is a small piece of PII (we now know
     # what the patron answered). Log under a distinct subject_type so
-    # the audit viewer can filter consent changes.
-    try:
-        await pii_access_log_service.log_access(
-            db,
-            user_id=current_user.id,
-            patron_id=patron_id,
-            subject_type="patron_consent.family_snapshot",
-            subject_id=row.id,
-            action="read",
-            user_role=current_user.role,
-            reason="record_consent",
-        )
-    except ValueError:
-        pass
+    # the audit viewer can filter consent changes. log_access only
+    # raises ValueError on unknown action; action is hard-coded.
+    await pii_access_log_service.log_access(
+        db,
+        user_id=current_user.id,
+        patron_id=patron_id,
+        subject_type="patron_consent.family_snapshot",
+        subject_id=row.id,
+        action="read",
+        user_role=current_user.role,
+        reason="record_consent",
+    )
 
     await db.commit()
     return PatronConsentRead.model_validate(row)

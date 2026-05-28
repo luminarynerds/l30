@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Genealogy Research Platform Service Layer.
-
-Business logic for:
-- Research project management and collaboration
-- Person/family tree operations
-- Document management with OCR processing
-- Record linking engine (automatic similarity matching)
-- Research guidance AI (suggest next steps)
-- Timeline aggregation
-- External database integration
-"""
 import json
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -46,7 +34,6 @@ from ..models.user import User
 
 
 class GenealogyResearchService:
-    """Service for genealogy research platform operations."""
 
     # ========================================================================
     # PROJECT MANAGEMENT
@@ -62,7 +49,6 @@ class GenealogyResearchService:
         allow_join_requests: bool = True,
         default_license: str = "CC-BY-4.0",
     ) -> GenealogyResearchProject:
-        """Create a new research project and add owner as collaborator."""
         project = GenealogyResearchProject(
             name=name,
             description=description,
@@ -91,7 +77,6 @@ class GenealogyResearchService:
     async def get_project(
         db: AsyncSession, project_id: int
     ) -> Optional[GenealogyResearchProject]:
-        """Get a project by ID."""
         result = await db.execute(
             select(GenealogyResearchProject).where(
                 GenealogyResearchProject.id == project_id
@@ -103,7 +88,6 @@ class GenealogyResearchService:
     async def list_user_projects(
         db: AsyncSession, user_id: int, skip: int = 0, limit: int = 50
     ) -> List[GenealogyResearchProject]:
-        """List projects a user owns or collaborates on."""
         result = await db.execute(
             select(GenealogyResearchProject)
             .join(
@@ -127,7 +111,6 @@ class GenealogyResearchService:
         user_id: int,
         required_role: Optional[ProjectRole] = None,
     ) -> Optional[ProjectCollaborator]:
-        """Check if user has access to a project and meets role requirements."""
         query = select(ProjectCollaborator).where(
             and_(
                 ProjectCollaborator.project_id == project_id,
@@ -163,7 +146,6 @@ class GenealogyResearchService:
         role: ProjectRole,
         invited_by: int,
     ) -> ProjectCollaborator:
-        """Invite a user to collaborate on a project."""
         collaborator = ProjectCollaborator(
             project_id=project_id,
             user_id=user_id,
@@ -181,7 +163,6 @@ class GenealogyResearchService:
     async def get_project_collaborators(
         db: AsyncSession, project_id: int
     ) -> List[ProjectCollaborator]:
-        """Get all collaborators for a project."""
         result = await db.execute(
             select(ProjectCollaborator)
             .where(
@@ -205,7 +186,6 @@ class GenealogyResearchService:
         created_by: int,
         **person_data: Any,
     ) -> GenealogyPerson:
-        """Create a new person record and update project stats."""
         person = GenealogyPerson(
             project_id=project_id, created_by=created_by, **person_data
         )
@@ -226,7 +206,6 @@ class GenealogyResearchService:
     async def get_person(
         db: AsyncSession, person_id: int
     ) -> Optional[GenealogyPerson]:
-        """Get a person by ID."""
         result = await db.execute(
             select(GenealogyPerson).where(GenealogyPerson.id == person_id)
         )
@@ -240,7 +219,6 @@ class GenealogyResearchService:
         skip: int = 0,
         limit: int = 100,
     ) -> List[GenealogyPerson]:
-        """List persons in a project with optional search."""
         query = select(GenealogyPerson).where(
             GenealogyPerson.project_id == project_id
         )
@@ -267,7 +245,6 @@ class GenealogyResearchService:
     async def update_person(
         db: AsyncSession, person_id: int, **update_data: Any
     ) -> Optional[GenealogyPerson]:
-        """Update a person record."""
         result = await db.execute(
             select(GenealogyPerson).where(GenealogyPerson.id == person_id)
         )
@@ -294,7 +271,6 @@ class GenealogyResearchService:
         created_by: int,
         **rel_data: Any,
     ) -> FamilyRelationship:
-        """Create a family relationship."""
         relationship = FamilyRelationship(
             project_id=project_id, created_by=created_by, **rel_data
         )
@@ -307,7 +283,6 @@ class GenealogyResearchService:
     async def get_person_relationships(
         db: AsyncSession, person_id: int
     ) -> List[FamilyRelationship]:
-        """Get all relationships for a person."""
         result = await db.execute(
             select(FamilyRelationship).where(
                 or_(
@@ -322,10 +297,6 @@ class GenealogyResearchService:
     async def build_family_tree(
         db: AsyncSession, project_id: int, root_person_id: Optional[int] = None
     ) -> Dict[str, Any]:
-        """
-        Build a family tree structure for visualization.
-        Returns nodes and edges for the tree.
-        """
         # Get all persons in the project
         persons_result = await db.execute(
             select(GenealogyPerson).where(
@@ -391,7 +362,6 @@ class GenealogyResearchService:
     def _calculate_generations(
         nodes: Dict[int, Dict], root_id: Optional[int]
     ) -> int:
-        """Calculate the number of generations in the tree."""
         if not nodes or not root_id or root_id not in nodes:
             return 0
 
@@ -433,7 +403,6 @@ class GenealogyResearchService:
         uploaded_by: int,
         **doc_data: Any,
     ) -> GenealogyDocument:
-        """Create a new document record."""
         document = GenealogyDocument(
             project_id=project_id, uploaded_by=uploaded_by, **doc_data
         )
@@ -458,7 +427,6 @@ class GenealogyResearchService:
         skip: int = 0,
         limit: int = 50,
     ) -> List[GenealogyDocument]:
-        """List documents in a project."""
         query = select(GenealogyDocument).where(
             GenealogyDocument.project_id == project_id
         )
@@ -488,7 +456,6 @@ class GenealogyResearchService:
         ocr_confidence: float,
         ocr_language: str = "en",
     ) -> Optional[GenealogyDocument]:
-        """Update document with OCR results."""
         result = await db.execute(
             select(GenealogyDocument).where(GenealogyDocument.id == document_id)
         )
@@ -517,7 +484,6 @@ class GenealogyResearchService:
         excerpt: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> PersonDocumentLink:
-        """Link a person to a document."""
         link = PersonDocumentLink(
             person_id=person_id,
             document_id=document_id,
@@ -543,7 +509,6 @@ class GenealogyResearchService:
         created_by: int,
         **event_data: Any,
     ) -> TimelineEvent:
-        """Create a timeline event."""
         event = TimelineEvent(
             project_id=project_id, created_by=created_by, **event_data
         )
@@ -556,7 +521,6 @@ class GenealogyResearchService:
     async def get_person_timeline(
         db: AsyncSession, person_id: int
     ) -> List[TimelineEvent]:
-        """Get all timeline events for a person, ordered by date."""
         result = await db.execute(
             select(TimelineEvent)
             .where(TimelineEvent.person_id == person_id)
@@ -568,7 +532,6 @@ class GenealogyResearchService:
     async def get_family_timeline(
         db: AsyncSession, project_id: int, person_ids: List[int]
     ) -> List[TimelineEvent]:
-        """Get merged timeline for multiple family members."""
         result = await db.execute(
             select(TimelineEvent)
             .where(
@@ -592,7 +555,6 @@ class GenealogyResearchService:
         author_id: int,
         **note_data: Any,
     ) -> ResearchNote:
-        """Create a research note."""
         note = ResearchNote(
             project_id=project_id, author_id=author_id, **note_data
         )
@@ -611,7 +573,6 @@ class GenealogyResearchService:
         skip: int = 0,
         limit: int = 50,
     ) -> List[ResearchNote]:
-        """List research notes in a project."""
         query = select(ResearchNote).where(ResearchNote.project_id == project_id)
 
         if note_type:
@@ -638,12 +599,6 @@ class GenealogyResearchService:
     async def find_potential_record_links(
         db: AsyncSession, project_id: int, threshold: float = 0.6
     ) -> List[RecordLink]:
-        """
-        Analyze documents and persons in a project to find potential
-        record links based on name similarity, dates, and locations.
-
-        Uses fuzzy string matching (rapidfuzz) to score potential matches.
-        """
         # Get all persons
         persons_result = await db.execute(
             select(GenealogyPerson).where(
@@ -736,7 +691,6 @@ class GenealogyResearchService:
     def _calculate_person_document_similarity(
         person: GenealogyPerson, document: GenealogyDocument
     ) -> Tuple[float, List[str], Dict[str, float]]:
-        """Calculate similarity between a person and a document's OCR text."""
         reasons = []
         fields = {}
         scores = []
@@ -784,7 +738,6 @@ class GenealogyResearchService:
     def _calculate_person_similarity(
         p1: GenealogyPerson, p2: GenealogyPerson
     ) -> Tuple[float, List[str], Dict[str, float]]:
-        """Calculate similarity between two person records (duplicate detection)."""
         reasons = []
         fields = {}
         scores = []
@@ -834,7 +787,6 @@ class GenealogyResearchService:
     async def get_pending_record_links(
         db: AsyncSession, project_id: int, skip: int = 0, limit: int = 50
     ) -> List[RecordLink]:
-        """Get suggested record links pending review."""
         result = await db.execute(
             select(RecordLink)
             .where(
@@ -857,7 +809,6 @@ class GenealogyResearchService:
         reviewed_by: int,
         notes: Optional[str] = None,
     ) -> Optional[RecordLink]:
-        """Review a record link suggestion."""
         result = await db.execute(
             select(RecordLink).where(RecordLink.id == link_id)
         )
@@ -905,11 +856,6 @@ class GenealogyResearchService:
     async def generate_research_suggestions(
         db: AsyncSession, project_id: int
     ) -> List[ResearchGuidanceSuggestion]:
-        """
-        Analyze a project's data and generate research suggestions.
-        Identifies gaps, suggests next records to search, and
-        recommends databases to check.
-        """
         # Get all persons
         persons_result = await db.execute(
             select(GenealogyPerson).where(
@@ -1044,7 +990,6 @@ class GenealogyResearchService:
         skip: int = 0,
         limit: int = 20,
     ) -> List[ResearchGuidanceSuggestion]:
-        """Get active research guidance suggestions."""
         query = select(ResearchGuidanceSuggestion).where(
             and_(
                 ResearchGuidanceSuggestion.project_id == project_id,
@@ -1077,7 +1022,6 @@ class GenealogyResearchService:
         created_by: int,
         **profile_data: Any,
     ) -> DNAProfile:
-        """Create a DNA profile for a person."""
         profile = DNAProfile(
             project_id=project_id, created_by=created_by, **profile_data
         )
@@ -1090,7 +1034,6 @@ class GenealogyResearchService:
     async def create_dna_match(
         db: AsyncSession, **match_data: Any
     ) -> DNAMatch:
-        """Record a DNA match between two profiles."""
         match = DNAMatch(**match_data)
         db.add(match)
         await db.commit()
@@ -1101,7 +1044,6 @@ class GenealogyResearchService:
     async def get_dna_matches(
         db: AsyncSession, profile_id: int
     ) -> List[DNAMatch]:
-        """Get all DNA matches for a profile."""
         result = await db.execute(
             select(DNAMatch)
             .where(
@@ -1125,7 +1067,6 @@ class GenealogyResearchService:
         created_by: int,
         **ref_data: Any,
     ) -> ExternalRecordReference:
-        """Create a reference to an external database record."""
         ref = ExternalRecordReference(
             project_id=project_id, created_by=created_by, **ref_data
         )
@@ -1138,7 +1079,6 @@ class GenealogyResearchService:
     async def get_person_external_references(
         db: AsyncSession, person_id: int
     ) -> List[ExternalRecordReference]:
-        """Get external references for a person."""
         result = await db.execute(
             select(ExternalRecordReference).where(
                 ExternalRecordReference.person_id == person_id
@@ -1160,7 +1100,6 @@ class GenealogyResearchService:
         search_notes: bool = True,
         limit: int = 50,
     ) -> List[Dict[str, Any]]:
-        """Search across persons, documents, and notes in a project."""
         results = []
         search_pattern = f"%{query}%"
 
@@ -1258,7 +1197,6 @@ class GenealogyResearchService:
     async def get_project_dashboard(
         db: AsyncSession, project_id: int
     ) -> Dict[str, Any]:
-        """Get dashboard data for a research project."""
         # Recent persons
         persons_result = await db.execute(
             select(GenealogyPerson)

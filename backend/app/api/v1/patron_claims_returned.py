@@ -9,7 +9,7 @@ Allows patrons to:
 - View claims returned policies
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime
 from decimal import Decimal
 from typing import List, Optional
@@ -30,7 +30,7 @@ from ...models.user import User
 from ...services.claims_returned_service import ClaimsReturnedService
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/patron/claims-returned", tags=["patron-claims-returned"])
 
@@ -40,7 +40,6 @@ router = APIRouter(prefix="/patron/claims-returned", tags=["patron-claims-return
 # ============================================================================
 
 class PatronFileClaimRequest(BaseModel):
-    """Request for a patron to file a claims returned dispute."""
     checkout_id: int = Field(..., description="ID of the checkout to dispute")
     statement: str = Field(
         ...,
@@ -53,7 +52,6 @@ class PatronFileClaimRequest(BaseModel):
 
 
 class PatronClaimResponse(BaseModel):
-    """Response for a patron's claims returned dispute."""
     id: int
     checkout_id: int
     item_title: str
@@ -70,13 +68,11 @@ class PatronClaimResponse(BaseModel):
 
 
 class PatronClaimsListResponse(BaseModel):
-    """Response for listing patron's claims."""
     claims: List[PatronClaimResponse]
     total: int
 
 
 class ClaimsReturnedPolicyResponse(BaseModel):
-    """Response with claims returned policy information."""
     max_claims_per_year: int
     review_period_days: int
     claims_this_year: int
@@ -399,7 +395,6 @@ async def get_eligible_checkouts(
 
 
 def _get_status_display(status: ClaimDisputeStatus) -> str:
-    """Get human-readable status text."""
     display_map = {
         ClaimDisputeStatus.PENDING: "Pending Review",
         ClaimDisputeStatus.UNDER_REVIEW: "Under Review",

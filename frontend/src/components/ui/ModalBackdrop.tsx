@@ -28,11 +28,6 @@ interface ModalBackdropProps {
   role?: 'dialog' | 'alertdialog'
 }
 
-/**
- * Lightweight accessible backdrop for inline modals.
- * Provides: FocusTrap, role="dialog", aria-modal, Escape key, focus restoration, body scroll lock.
- * Drop-in replacement for bare `<div className="fixed inset-0 ...">`.
- */
 export function ModalBackdrop({
   children,
   onClose,

@@ -6,9 +6,13 @@
   "privacy_email": "privacy@mylibrary.org",
   "indie_email": "indie@mylibrary.org",
   "giving_email": "giving@mylibrary.org",
-  "phone": "",
-  "address_line1": "",
+  "phone": "(555) 123-4567",
+  "address_line1": "100 Main Street",
   "address_line2": "",
+  "city": "Anytown",
+  "state": "OH",
+  "zip_code": "44101",
+  "country": "USA",
   "primary_color": "#E89B44",
   "accent_color": "#8B5E5E"
 }

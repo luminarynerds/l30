@@ -51,7 +51,6 @@ interface ChatSession {
   sessionId?: string;
 }
 
-/** Small helper: toggleable bio text with "Read more / Show less" */
 function ExpandableBio({ text, name }: { text: string; name: string }) {
   const [expanded, setExpanded] = useState(false);
   return (

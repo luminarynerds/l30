@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Kids & Teen Services dashboard endpoint."""
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
 
@@ -16,7 +16,7 @@ from ....models.user import User
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff/kids", tags=["staff-kids-dashboard"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 KIDS_AUDIENCES = ("children", "teen", "family", "all_ages")
 ACTIVE_STATUSES = ("planned", "scheduled")
@@ -212,4 +212,4 @@ async def record_program_walkin(
     except SQLAlchemyError:
         await db.rollback()
         logger.exception("Failed to record walk-in for program %s", program_id)
-        raise HTTPException(status_code=500, detail="Failed to record walk-in")
+        raise HTTPException(status_code=500, detail="Failed to record walk-in") from None

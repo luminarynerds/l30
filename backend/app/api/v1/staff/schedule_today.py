@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Today's schedule endpoint -- programs and events relevant to the front desk."""
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List
 
@@ -16,7 +16,7 @@ from ....models.program import Program
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff/schedule", tags=["staff-schedule"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ScheduleItem(BaseModel):

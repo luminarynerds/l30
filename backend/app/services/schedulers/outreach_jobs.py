@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Outreach program operations."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -41,19 +40,11 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 async def process_outreach_overdue_checkouts() -> None:
-    """Process overdue bulk checkouts and send notifications.
-
-    This job runs daily at 8 AM and:
-    1. Finds bulk checkouts past their due date
-    2. Updates their status to 'overdue'
-    3. Sends notification emails to requestors
-    """
     logger.info("Starting outreach overdue checkout processing")
 
     try:
@@ -72,11 +63,6 @@ async def process_outreach_overdue_checkouts() -> None:
 
 
 async def send_outreach_visit_reminders() -> None:
-    """Send reminder emails for upcoming outreach visits.
-
-    This job runs daily at 9 AM and sends reminders for
-    visits scheduled for the next day.
-    """
     logger.info("Starting outreach visit reminder job")
 
     try:
@@ -95,11 +81,6 @@ async def send_outreach_visit_reminders() -> None:
 
 
 async def send_outreach_deposit_warnings() -> None:
-    """Send warning emails for deposits nearing expiry.
-
-    This job runs daily at 10 AM and warns about deposits
-    expiring in 7 days.
-    """
     logger.info("Starting outreach deposit warning job")
 
     try:
@@ -118,12 +99,6 @@ async def send_outreach_deposit_warnings() -> None:
 
 
 async def aggregate_outreach_statistics() -> None:
-    """Aggregate monthly outreach statistics.
-
-    This job runs on the 1st of each month at 5 AM and:
-    1. Generates statistics for the previous month
-    2. Syncs outreach data to ProgramStatistics for IMLS reporting
-    """
     logger.info("Starting outreach monthly statistics aggregation")
 
     try:

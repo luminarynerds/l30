@@ -8,10 +8,10 @@ moved routes is byte-for-byte identical; unused imports in this slice are
 intentional and may be pruned in a follow-up.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -168,7 +168,6 @@ async def get_family_challenge(
 
 
 def _serialize_challenge_for_school(c: FamilyReadingChallenge, participant_count: int, school_id: int) -> dict:
-    """Shape a FamilyReadingChallenge to the frontend ReadingChallenge interface."""
     goal_type = (c.goal_type or "").lower()
     goal_minutes = c.goal_value if goal_type == "minutes" else 0
     goal_books = c.goal_value if goal_type == "books" else 0
@@ -814,7 +813,7 @@ async def complete_training_module(
         )
         m_row = m_result.scalar_one_or_none()
         module_partner_id = getattr(m_row, "partner_id", None) if m_row else None
-    except Exception:
+    except Exception:  # noqa: BLE001  # module lookup fallback — use request body partnerId
         module_partner_id = body.partnerId
     await _notify_librarian_of_teacher_action(
         db,
@@ -1451,8 +1450,6 @@ async def unregister_from_consultation(
 
 
 def _serialize_visit(row: LibraryVisitRequest) -> dict:
-    """Build the response dict for a visit row, including school_name and a
-    legacy `requestDate` field the frontend reads when listing requests."""
     return {
         "id": row.id,
         "school_id": row.school_id,
@@ -1732,8 +1729,6 @@ async def list_scheduled_library_visits(
 
 
 def _serialize_reading_list_request(row: ReadingListRequest) -> dict:
-    """Build the response dict for a reading-list request row, including the
-    parent reading-list title which the page's request table renders."""
     return {
         "id": row.id,
         "school_id": row.school_id,

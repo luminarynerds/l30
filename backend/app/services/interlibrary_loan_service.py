@@ -1,22 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Interlibrary Loan (ILL) service.
 
-Handles:
-- ILL request creation, updates, and lifecycle
-- Partner library management
-- Auto-search of partner catalogs
-- One-click request submission
-- Tracking updates to patrons
-- Due date reminder scheduling
-- Return shipping label generation
-- Cost tracking and reporting
-- Fill rate analytics
-- Reciprocal lending dashboard
-"""
-
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -43,7 +28,7 @@ from app.models.interlibrary_loan import (
 from app.models.multi_branch import Branch
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Human-readable status labels
@@ -86,7 +71,6 @@ VALID_TRANSITIONS = {
 
 
 class InterlibraryLoanService:
-    """Core service for all ILL operations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -96,7 +80,6 @@ class InterlibraryLoanService:
     # =========================================================================
 
     async def create_partner_library(self, **kwargs) -> PartnerLibrary:
-        """Create a new partner library."""
         partner = PartnerLibrary(**kwargs)
         try:
             self.db.add(partner)
@@ -104,13 +87,12 @@ class InterlibraryLoanService:
             await self.db.refresh(partner)
         except IntegrityError:
             await self.db.rollback()
-            raise HTTPException(status_code=409, detail="Partner library with this code already exists")
+            raise HTTPException(status_code=409, detail="Partner library with this code already exists") from None
         return partner
 
     async def update_partner_library(
         self, partner_id: int, updates: dict[str, Any]
     ) -> PartnerLibrary | None:
-        """Update a partner library."""
         result = await self.db.execute(
             select(PartnerLibrary).where(PartnerLibrary.id == partner_id)
         )
@@ -137,7 +119,6 @@ class InterlibraryLoanService:
         skip: int = 0,
         limit: int = 50,
     ) -> list[PartnerLibrary]:
-        """List partner libraries with optional filters."""
         query = select(PartnerLibrary)
         if status:
             query = query.where(PartnerLibrary.status == status)
@@ -165,7 +146,6 @@ class InterlibraryLoanService:
         staff_id: int | None = None,
         **kwargs,
     ) -> ILLRequest:
-        """Create a new ILL request (patron one-click or staff-initiated)."""
         ill_request = ILLRequest(
             patron_id=patron_id,
             staff_id=staff_id,
@@ -213,7 +193,6 @@ class InterlibraryLoanService:
         skip: int = 0,
         limit: int = 50,
     ) -> list[ILLRequest]:
-        """List ILL requests with filters."""
         query = select(ILLRequest).options(joinedload(ILLRequest.partner_library))
 
         if patron_id is not None:
@@ -245,7 +224,6 @@ class InterlibraryLoanService:
         updates: dict[str, Any],
         tracking_message: str | None = None,
     ) -> ILLRequest | None:
-        """Update an ILL request and optionally add tracking."""
         ill_request = await self.get_request(request_id)
         if not ill_request:
             return None
@@ -288,7 +266,6 @@ class InterlibraryLoanService:
     async def cancel_request(
         self, request_id: int, cancelled_by_id: int, reason: str = "Cancelled by user"
     ) -> ILLRequest | None:
-        """Cancel an ILL request."""
         cancellable = {
             ILLRequestStatus.pending,
             ILLRequestStatus.searching,
@@ -307,7 +284,6 @@ class InterlibraryLoanService:
         return ill_request
 
     async def renew_request(self, request_id: int, staff_id: int) -> ILLRequest | None:
-        """Renew an active ILL checkout (extend due date)."""
         ill_request = await self.get_request(request_id)
         if not ill_request:
             return None
@@ -341,12 +317,6 @@ class InterlibraryLoanService:
     async def search_partner_catalogs(
         self, title: str, author: str | None = None, isbn: str | None = None
     ) -> list[dict[str, Any]]:
-        """Search active partner library catalogs for a title.
-
-        Uses federated search to query external sources (Library of Congress,
-        OCLC WorldCat, etc.) and matches results against active partner libraries.
-        Falls back to simulated availability if federated search is unavailable.
-        """
         result = await self.db.execute(
             select(PartnerLibrary).where(
                 PartnerLibrary.status == PartnerLibraryStatus.active
@@ -373,7 +343,7 @@ class InterlibraryLoanService:
                 "Federated search for ILL: title=%s found=%d results from %d sources",
                 title, fed_response.total_results, fed_response.sources_succeeded,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- federated search optional: fall back to local partners on any failure
             logger.warning("Federated search unavailable for ILL, using fallback: %s", e)
 
         # Build partner results — enrich with federated search data if available
@@ -410,7 +380,6 @@ class InterlibraryLoanService:
         request_id: int,
         staff_id: int,
     ) -> ILLRequest | None:
-        """Auto-search partners and submit to the best match."""
         ill_request = await self.get_request(request_id)
         if not ill_request:
             return None
@@ -475,7 +444,6 @@ class InterlibraryLoanService:
     # =========================================================================
 
     async def get_patron_tracking(self, request_id: int) -> list[ILLTrackingUpdate]:
-        """Get patron-visible tracking updates for a request."""
         result = await self.db.execute(
             select(ILLTrackingUpdate)
             .where(
@@ -507,7 +475,6 @@ class InterlibraryLoanService:
     async def get_upcoming_due_requests(
         self, days_ahead: int = 7
     ) -> list[ILLRequest]:
-        """Get ILL requests with due dates within `days_ahead` days."""
         target_date = date.today() + timedelta(days=days_ahead)
         result = await self.db.execute(
             select(ILLRequest)
@@ -525,7 +492,6 @@ class InterlibraryLoanService:
         return list(result.unique().scalars().all())
 
     async def get_overdue_requests(self) -> list[ILLRequest]:
-        """Get ILL requests past due date."""
         result = await self.db.execute(
             select(ILLRequest)
             .options(joinedload(ILLRequest.partner_library))
@@ -547,11 +513,6 @@ class InterlibraryLoanService:
     async def generate_return_shipping_label(
         self, request_id: int
     ) -> dict[str, Any] | None:
-        """Generate return shipping label data for an ILL item.
-
-        In production this would integrate with a shipping API (USPS, UPS, etc).
-        Returns a dict with label information.
-        """
         ill_request = await self.get_request(request_id)
         if not ill_request or not ill_request.partner_library:
             return None
@@ -590,7 +551,6 @@ class InterlibraryLoanService:
         description: str | None = None,
         created_by_id: int | None = None,
     ) -> ILLCostRecord:
-        """Add a cost line item to an ILL request."""
         cost = ILLCostRecord(
             ill_request_id=request_id,
             category=category,
@@ -628,7 +588,6 @@ class InterlibraryLoanService:
     async def get_cost_summary(
         self, period_start: date, period_end: date
     ) -> dict[str, Any]:
-        """Generate cost summary for a reporting period."""
         # Borrowing costs
         borrow_result = await self.db.execute(
             select(func.coalesce(func.sum(ILLCostRecord.amount), 0)).where(
@@ -698,7 +657,6 @@ class InterlibraryLoanService:
     async def get_fill_rate_report(
         self, period_start: date, period_end: date
     ) -> dict[str, Any]:
-        """Calculate fill rate statistics for ILL requests."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -773,7 +731,6 @@ class InterlibraryLoanService:
     async def get_reciprocal_lending_dashboard(
         self, period_start: date, period_end: date
     ) -> dict[str, Any]:
-        """Build reciprocal lending dashboard with per-partner stats."""
         start_dt = datetime.combine(period_start, datetime.min.time())
         end_dt = datetime.combine(period_end, datetime.max.time())
 
@@ -938,7 +895,6 @@ class InterlibraryLoanService:
         new_status: ILLRequestStatus,
         now: datetime,
     ) -> None:
-        """Set timestamp fields based on status transitions."""
         if new_status == ILLRequestStatus.in_transit:
             ill_request.shipped_at = now
         elif new_status == ILLRequestStatus.received:

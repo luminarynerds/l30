@@ -341,7 +341,7 @@ async def download_certificate_pdf(
         qr_img.save(qr_buf, format="PNG")
         qr_buf.seek(0)
         qr_flowable = RLImage(ImageReader(qr_buf), width=1.1 * inch, height=1.1 * inch)
-    except Exception:
+    except Exception:  # noqa: BLE001  # QR is optional; printed verify URL is fallback
         # QR is optional; the printed verify URL is sufficient fallback.
         qr_flowable = None
 

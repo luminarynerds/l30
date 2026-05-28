@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - List, create, waive, and pay fine endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -30,8 +30,6 @@ from ....models.fine_waiver import FineWaiver, FineWaiverStatus
 
 
 def _enum_value(v):
-    """SQLite roundtrips enum columns as raw strings; PostgreSQL gives enum
-    instances. Tolerate both for response serialization."""
     return v.value if hasattr(v, "value") else str(v)
 from ....models.user import User
 from ....schemas.fine import (
@@ -56,7 +54,7 @@ from .helpers import (
     generate_receipt_number,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 
@@ -168,7 +166,7 @@ async def create_fine(
     except Exception:
         await db.rollback()
         logger.exception("Failed to create fine")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Send fine assessment notification
     try:
@@ -188,7 +186,7 @@ async def create_fine(
             user_id=patron.id,
             db=db,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort fine notification — fine already assessed
         logger.warning(f"Failed to send fine assessment notification: {e}")
 
     return FineResponse(
@@ -230,10 +228,6 @@ def _is_admin_or_above(user: User) -> bool:
 async def _apply_waiver_to_fine(
     *, db: AsyncSession, fine: Fine, amount: Decimal, actor: User, reason: str
 ) -> None:
-    """Mutate fine in-place: bump amount_paid by waived amount and set status.
-
-    Caller must have FOR UPDATE-locked `fine`.
-    """
     fine.amount_paid = (fine.amount_paid or Decimal("0.00")) + amount
     fine.waived_at = datetime.now(timezone.utc)
     fine.waived_by_id = actor.id
@@ -420,7 +414,7 @@ async def waive_fine(
                     patron.id, db, staff_id=staff_user.id
                 )
                 await db.commit()
-            except Exception as wf_err:
+            except Exception as wf_err:  # noqa: BLE001  # best-effort fraud check — non-critical
                 logger.debug(
                     "Waiver frequency check failed (non-critical): %s", wf_err
                 )
@@ -433,7 +427,7 @@ async def waive_fine(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to waive fine due to database error",
-        )
+        ) from None
 
     return FineWaiverResponse(
         waiver_id=waiver.id,
@@ -527,7 +521,6 @@ async def _decide_waiver(
     approve: bool,
     notes: str | None,
 ) -> FineWaiverResponse:
-    """Shared approve/reject path. Approver must already be admin+."""
     result = await db.execute(
         select(FineWaiver).where(FineWaiver.id == waiver_id).with_for_update()
     )
@@ -643,7 +636,7 @@ async def _decide_waiver(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record waiver decision",
-        )
+        ) from None
 
     return FineWaiverResponse(
         waiver_id=waiver.id,
@@ -910,7 +903,7 @@ async def record_payment(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record payment due to database error"
-        )
+        ) from e
 
     return FineResponse(
         id=fine.id,
@@ -937,7 +930,6 @@ async def record_payment(
 
 
 def _build_fine_explanation(fine, item: dict, balance) -> str:
-    """Build a human-readable explanation of how a fine was incurred."""
     title = item.get("title", "Unknown item")
     item_type = item.get("item_type", "item")
 

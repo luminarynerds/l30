@@ -6,8 +6,8 @@ from ....core.error_codes import ErrorCode
 from ....core.exceptions import ResourceNotFoundError
 
 
+# TODO(destyle): consolidate with backend/app/core/response_utils.py:paginated_response when frontend can migrate from {key,total,limit,offset} to {data,pagination:{page,per_page,total,...}} shape
 def paginated_response(*, key: str, items: list[Any], total: int, limit: int, offset: int, mapper: Callable[[Any], Any] | None = None) -> dict[str, Any]:
-    """Build a consistent paginated response payload for legal endpoints."""
     converter = mapper or (lambda item: item)
     return {
         key: [converter(item) for item in items],
@@ -18,7 +18,6 @@ def paginated_response(*, key: str, items: list[Any], total: int, limit: int, of
 
 
 def require_resource(resource: Any, *, message: str) -> Any:
-    """Return a resource or raise a standardized not-found API error."""
     if resource is None:
         raise ResourceNotFoundError(
             code=ErrorCode.RESOURCE_NOT_FOUND,

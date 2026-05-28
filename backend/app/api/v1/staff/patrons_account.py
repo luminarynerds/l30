@@ -13,7 +13,7 @@ Related modules:
 - staff.py: Basic patron management
 - staff_fines.py: Fines management
 """
-import logging
+from app.core.logging import get_logger
 import re
 import secrets
 import string
@@ -47,7 +47,7 @@ from ..dependencies import require_staff, require_admin
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-account"])
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 from .patrons_account_helpers import check_staff_access_permission
@@ -154,7 +154,7 @@ async def reset_patron_password(
                 subject=subject,
                 html_content=html_content,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort password reset email
             logger.error(f"Failed to send password reset email: {e}")
 
     if reset_request.generate_temp_code:
@@ -1251,7 +1251,7 @@ async def mark_patron_deceased(
                 subject=subject,
                 html_content=html_content,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort estate notification email
             logger.error(f"Failed to send estate notification: {e}")
 
     await db.commit()

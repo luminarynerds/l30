@@ -51,11 +51,6 @@ function writeState(state: SavedState): void {
   }
 }
 
-/**
- * Persist + restore catalog page-chrome state (scroll, drawer, viewMode)
- * across back-navigation. Scoped per-route via sessionStorage; URL-synced
- * filter state is untouched.
- */
 export function useCatalogPageStateRestore({
   resultsReady,
   isDrawerOpen,

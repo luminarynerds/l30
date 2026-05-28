@@ -125,7 +125,6 @@ class ImportPlanData(BaseModel):
 
 
 class StaffGoalView(BaseModel):
-    """Goals view for staff members."""
     id: int
     title: str
     description: Optional[str]

@@ -1,17 +1,12 @@
-"""Fix all public schema sequences to match their table's MAX(id).
-
-Seeds insert rows with explicit IDs but don't update the autoincrement sequence,
-causing 'duplicate key violates unique constraint' on the next INSERT.
-
-Run after any seed: docker compose exec backend python -m app.seeds.fix_sequences
-"""
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from app.core.database import AsyncSessionLocal
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 
@@ -42,7 +37,7 @@ async def fix_sequences():
                 ), {"seq": seq_name})
                 new_val = r.scalar()
                 fixed += 1
-            except Exception:
+            except SQLAlchemyError:
                 skipped += 1
 
         await db.commit()

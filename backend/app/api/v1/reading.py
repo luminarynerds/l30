@@ -35,7 +35,6 @@ from .dependencies import check_staff_access
 
 
 async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require gamification feature to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "gamification_enabled")
     if not enabled:
         raise HTTPException(
@@ -137,7 +136,6 @@ READING_BADGES = [
 
 
 async def ensure_badges_exist(db: AsyncSession):
-    """Ensure all reading badges exist in database."""
     slug_list = [badge["slug"] for badge in READING_BADGES]
     result = await db.execute(
         select(Achievement.slug).where(Achievement.slug.in_(slug_list))
@@ -152,7 +150,6 @@ async def ensure_badges_exist(db: AsyncSession):
 
 
 async def get_or_create_stats(db: AsyncSession, user_id: int) -> ReadingStats:
-    """Get or create reading stats for user."""
     result = await db.execute(
         select(ReadingStats).where(ReadingStats.user_id == user_id)
     )
@@ -166,7 +163,6 @@ async def get_or_create_stats(db: AsyncSession, user_id: int) -> ReadingStats:
 
 
 async def update_streak(db: AsyncSession, user_id: int) -> ReadingStats:
-    """Update reading streak on submission."""
     stats = await get_or_create_stats(db, user_id)
     today = date.today()
 
@@ -192,7 +188,6 @@ async def update_streak(db: AsyncSession, user_id: int) -> ReadingStats:
 async def check_and_award_badges(
     db: AsyncSession, user_id: int, stats: ReadingStats, user: User
 ) -> List[dict]:
-    """Check if user qualifies for new badges and award them."""
     earned = []
 
     # Get user's existing achievements
@@ -212,7 +207,6 @@ async def check_and_award_badges(
         return badge and badge.id not in existing_ids
 
     async def award(slug: str):
-        """Award badge with race condition protection using savepoint."""
         badge = badges.get(slug)
         if badge:
             try:

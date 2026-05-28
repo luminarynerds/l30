@@ -11,7 +11,7 @@ Provides endpoints for viewing:
 All endpoints require admin authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
@@ -24,21 +24,13 @@ from ...core.config import get_settings
 from ...schemas.common import EndpointStatsResponse, SingleEndpointStatsResponse
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 def _extract_routes_from_app(app_instance: Any) -> Dict[str, str]:
-    """Extract all registered routes from FastAPI app.
-
-    Args:
-        app_instance: The FastAPI application instance
-
-    Returns:
-        Dict of {path: method} for all registered routes
-    """
     routes = {}
 
     # Iterate through all routes registered in the app
@@ -60,17 +52,6 @@ def _extract_routes_from_app(app_instance: Any) -> Dict[str, str]:
 async def _verify_admin_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Verify that the current user has admin access.
-
-    Args:
-        current_user: The authenticated user
-
-    Returns:
-        The authenticated user if admin
-
-    Raises:
-        HTTPException: If user lacks admin privileges
-    """
     # Use the authorization module's role checking
     from ...models.user import UserRole
 
@@ -384,7 +365,7 @@ async def admin_audit_logs(
                 for r in rows
             ],
         }
-    except Exception:
+    except Exception:  # noqa: BLE001  # audit table may not exist or have different schema
         # Table may not exist or have different schema
         return {"total": 0, "items": [], "note": "Audit log table not available"}
 
@@ -439,7 +420,6 @@ async def _get_configuration_section(
     section: str,
     db: AsyncSession,
 ) -> Dict[str, Any]:
-    """Read a named section from OrganizationFeatures.configuration JSONB."""
     from ...services.organization_features_service import OrganizationFeaturesService
 
     features = await OrganizationFeaturesService.get_or_create_features(db)

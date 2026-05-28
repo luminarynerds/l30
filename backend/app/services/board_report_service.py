@@ -1,20 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Board Report Generation Service for L30 Library.
-
-Provides automated generation of comprehensive board reports including:
-- Circulation statistics and trends
-- Financial metrics and comparisons
-- Patron engagement and demographics
-- Collection and inventory status
-- Key performance indicators with period comparisons
-- Narrative context prompts for board discussion
-- Multi-format export (PowerPoint, PDF)
-"""
 
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
@@ -32,11 +21,10 @@ from .financial_reports_service import FinancialReportsService
 from . import umami_client
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BoardReportService:
-    """Service for generating comprehensive board reports."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -49,25 +37,6 @@ class BoardReportService:
         template_id: Optional[int] = None,
         comparison_enabled: bool = True,
     ) -> Dict[str, Any]:
-        """
-        Generate comprehensive board report for specified period.
-
-        Aggregates:
-        - Circulation statistics
-        - Financial metrics
-        - Patron engagement
-        - Collection status
-        - Trends and comparisons
-
-        Args:
-            start_date: Report period start
-            end_date: Report period end
-            template_id: Optional template configuration ID
-            comparison_enabled: Include comparison to previous period
-
-        Returns:
-            Dictionary with complete report data
-        """
         logger.info(f"Generating board report: {start_date.date()} to {end_date.date()}")
 
         try:
@@ -128,7 +97,6 @@ class BoardReportService:
     async def _get_circulation_metrics(
         self, start_date: datetime, end_date: datetime
     ) -> Dict[str, Any]:
-        """Get circulation statistics for period."""
         query = select(
             func.count(Checkout.id).label("total_checkouts"),
             func.sum(
@@ -165,7 +133,6 @@ class BoardReportService:
     async def _get_financial_metrics(
         self, start_date: datetime, end_date: datetime
     ) -> Dict[str, Any]:
-        """Get financial metrics for period."""
         # Revenue summary
         revenue_summary = await self.financial_service.get_revenue_summary(
             start_date, end_date, use_cache=False
@@ -208,7 +175,6 @@ class BoardReportService:
     async def _get_patron_metrics(
         self, start_date: datetime, end_date: datetime
     ) -> Dict[str, Any]:
-        """Get patron engagement metrics."""
         # New patrons
         new_patrons_query = select(func.count(User.id)).where(
             and_(
@@ -252,7 +218,6 @@ class BoardReportService:
     async def _get_collection_metrics(
         self, start_date: datetime, end_date: datetime
     ) -> Dict[str, Any]:
-        """Get collection status metrics."""
         # Total collection
         total_items_query = select(func.count(ItemCopy.id))
         result = await self.db.execute(total_items_query)
@@ -291,7 +256,6 @@ class BoardReportService:
     async def _get_holds_metrics(
         self, start_date: datetime, end_date: datetime
     ) -> Dict[str, Any]:
-        """Get hold statistics."""
         # New holds
         new_holds_query = select(func.count(Hold.id)).where(
             and_(
@@ -322,7 +286,6 @@ class BoardReportService:
     async def _get_website_metrics(
         self, start_date: datetime, end_date: datetime
     ) -> Optional[Dict[str, Any]]:
-        """Pull Umami stats for the report period; degrade to None on any failure."""
         settings = get_settings()
         if not settings.umami_website_id or not settings.umami_url:
             return None
@@ -372,12 +335,11 @@ class BoardReportService:
                     for r in (countries or [])
                 ][:10],
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- analytics fetch is optional: report continues without website metrics
             logger.warning(f"Website metrics unavailable: {e}")
             return None
 
     def _calculate_trends(self, report: Dict[str, Any]) -> Dict[str, Any]:
-        """Calculate trends by comparing current to previous period."""
         trends = {}
 
         if "comparison" not in report:
@@ -419,7 +381,6 @@ class BoardReportService:
         recipient_emails: Optional[List[str]] = None,
         created_by_id: Optional[int] = None,
     ) -> BoardReport:
-        """Save generated report to database for archival."""
         report = BoardReport(
             title=f"Board Report {report_data['period']['start_date']} to {report_data['period']['end_date']}",
             description="Auto-generated monthly board report",
@@ -442,7 +403,6 @@ class BoardReportService:
     async def get_narrative_prompts(
         self, report_data: Dict[str, Any]
     ) -> Dict[str, List[str]]:
-        """Generate context prompts for board discussion."""
         prompts = {
             "circulation": [],
             "financial": [],
@@ -515,13 +475,11 @@ class BoardReportService:
         return prompts
 
     async def get_template_by_id(self, template_id: int) -> Optional[BoardReportTemplate]:
-        """Retrieve report template."""
         query = select(BoardReportTemplate).where(BoardReportTemplate.id == template_id)
         result = await self.db.execute(query)
         return result.scalars().first()
 
     async def list_templates(self, active_only: bool = True) -> List[BoardReportTemplate]:
-        """List available report templates."""
         query = select(BoardReportTemplate)
         if active_only:
             query = query.where(BoardReportTemplate.is_active == True)
@@ -531,7 +489,6 @@ class BoardReportService:
         return result.scalars().all()
 
     async def get_schedule_next_run(self, schedule_id: int) -> Optional[datetime]:
-        """Calculate next run time for schedule."""
         query = select(BoardReportSchedule).where(BoardReportSchedule.id == schedule_id)
         result = await self.db.execute(query)
         schedule = result.scalars().first()

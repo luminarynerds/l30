@@ -1,27 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Read Replica Database Routing for L30 Library System.
-
-Routes analytics, reporting, and heavy read queries to PostgreSQL read replicas
-while keeping write operations on the primary database. This prevents
-report generation from impacting operational checkout/hold/fine workflows.
-
-Architecture:
-    Primary (read-write): Checkouts, holds, fines, patron updates
-    Replica (read-only):  Reports, analytics, statistics, catalog search
-
-Usage:
-    from app.core.read_replica import get_replica_db, get_primary_db
-
-    # In a report endpoint:
-    async def generate_overdue_report(db: AsyncSession = Depends(get_replica_db)):
-        ...
-
-    # In a checkout endpoint (default behavior):
-    async def checkout_item(db: AsyncSession = Depends(get_db)):
-        ...
-"""
 
 import logging
 from typing import AsyncGenerator, Optional
@@ -50,18 +28,11 @@ _ReplicaSessionLocal: Optional[async_sessionmaker] = None
 
 
 def _get_replica_url() -> str:
-    """
-    Get the read replica database URL.
-
-    Checks for REPLICA_DATABASE_URL env var. Falls back to primary DATABASE_URL
-    if no replica is configured (single-server / development mode).
-    """
     import os
     return os.getenv("REPLICA_DATABASE_URL", settings.database_url)
 
 
 def _init_replica_engine():
-    """Initialize the read replica engine with optimized read-only settings."""
     global _replica_engine, _ReplicaSessionLocal, _replica_url
     import os
 
@@ -128,19 +99,6 @@ def _init_replica_engine():
 # ---------------------------------------------------------------------------
 
 async def get_replica_db() -> AsyncGenerator[AsyncSession, None]:
-    """
-    FastAPI dependency that provides a read replica database session.
-
-    Use this for:
-    - Report generation (annual, financial, usage statistics)
-    - Analytics queries (circulation stats, patron stats)
-    - Catalog search/browse (read-heavy, latency-tolerant)
-    - Dashboard aggregations
-    - Data export operations
-
-    The session is read-only when a true replica is configured.
-    Falls back to primary in development/single-server mode.
-    """
     if _ReplicaSessionLocal is None:
         _init_replica_engine()
 
@@ -165,12 +123,6 @@ async def get_replica_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def get_primary_db() -> AsyncGenerator[AsyncSession, None]:
-    """
-    FastAPI dependency that explicitly provides a primary database session.
-
-    Use this when you need to ensure writes go to primary, even in contexts
-    where replica might be the default.
-    """
     from .database import AsyncSessionLocal
 
     async with AsyncSessionLocal() as session:
@@ -189,21 +141,6 @@ async def get_primary_db() -> AsyncGenerator[AsyncSession, None]:
 # ---------------------------------------------------------------------------
 
 class QueryRouter:
-    """
-    Routes queries to primary or replica based on operation type.
-
-    This can be used as a session-level router when you need to make
-    both read and write operations in the same service method.
-
-    Usage:
-        router = QueryRouter(primary_db, replica_db)
-
-        # Reads go to replica
-        items = await router.read(select(CatalogItem).where(...))
-
-        # Writes go to primary
-        await router.write(primary_db, new_checkout)
-    """
 
     def __init__(
         self,
@@ -214,23 +151,18 @@ class QueryRouter:
         self.replica = replica or primary
 
     async def execute_read(self, statement):
-        """Execute a read query on the replica."""
         return await self.replica.execute(statement)
 
     async def execute_write(self, statement):
-        """Execute a write query on the primary."""
         return await self.primary.execute(statement)
 
     async def add(self, instance):
-        """Add a new instance via the primary."""
         self.primary.add(instance)
 
     async def flush(self):
-        """Flush changes on the primary."""
         await self.primary.flush()
 
     async def commit(self):
-        """Commit changes on the primary."""
         await self.primary.commit()
 
 
@@ -274,12 +206,6 @@ ROUTE_DB_MAPPING = {
 # ---------------------------------------------------------------------------
 
 async def check_replica_lag() -> dict:
-    """
-    Check replication lag between primary and replica.
-
-    Returns lag information useful for monitoring and alerting.
-    In production, replication lag > 5s may cause stale reads in reports.
-    """
     if _replica_engine is None:
         _init_replica_engine()
 
@@ -316,7 +242,7 @@ async def check_replica_lag() -> dict:
                 "lag_seconds": round(lag, 2),
                 "message": f"Replication lag: {lag:.2f}s",
             }
-    except Exception as e:
+    except sa_exc.SQLAlchemyError as e:
         logger.warning("Failed to check replica lag: %s", e)
         return {
             "status": "error",
@@ -326,7 +252,6 @@ async def check_replica_lag() -> dict:
 
 
 async def dispose_replica_engine():
-    """Dispose of the replica connection pool. Call on application shutdown."""
     if _replica_engine is not None:
         from .database import engine as primary_engine
         # Only dispose if it's a separate engine

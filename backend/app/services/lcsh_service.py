@@ -1,15 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library of Congress Subject Headings (LCSH) Service
-
-Provides autocomplete and validation for controlled subject headings.
-Uses a curated subset of common LC subject headings.
-"""
-import logging
+from app.core.logging import get_logger
 from typing import List
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Common Library of Congress Subject Headings
 # This is a subset - in production, you would load from a database or file
@@ -176,26 +170,14 @@ COMMON_LCSH = [
 
 
 class LCSHService:
-    """Service for LCSH subject heading autocomplete and validation"""
 
     def __init__(self):
-        """Initialize LCSH service with subject headings"""
         # In production, this would load from a database table
         # For now, use the in-memory list
         self.subjects = sorted(COMMON_LCSH)
         self.subjects_lower = [s.lower() for s in self.subjects]
 
     def autocomplete(self, query: str, limit: int = 10) -> List[str]:
-        """
-        Get autocomplete suggestions for subject headings.
-
-        Args:
-            query: Search query
-            limit: Maximum number of results
-
-        Returns:
-            List of matching subject headings
-        """
         if not query or not query.strip():
             return []
 
@@ -220,15 +202,6 @@ class LCSHService:
         return matches
 
     def validate(self, subject: str) -> bool:
-        """
-        Validate if a subject heading is in LCSH.
-
-        Args:
-            subject: Subject heading to validate
-
-        Returns:
-            True if valid LCSH heading, False otherwise
-        """
         if not subject:
             return False
 
@@ -236,16 +209,6 @@ class LCSHService:
         return subject_lower in self.subjects_lower
 
     def get_similar(self, subject: str, limit: int = 5) -> List[str]:
-        """
-        Get similar subject headings (basic implementation).
-
-        Args:
-            subject: Subject heading to find similar headings for
-            limit: Maximum number of results
-
-        Returns:
-            List of similar subject headings
-        """
         if not subject:
             return []
 
@@ -270,18 +233,6 @@ class LCSHService:
         return matches
 
     def get_all_starting_with(self, prefix: str, limit: int = 50) -> List[str]:
-        """
-        Get all subject headings starting with a prefix.
-
-        Useful for browsing by topic.
-
-        Args:
-            prefix: Prefix to search for
-            limit: Maximum number of results
-
-        Returns:
-            List of matching subject headings
-        """
         if not prefix:
             return []
 

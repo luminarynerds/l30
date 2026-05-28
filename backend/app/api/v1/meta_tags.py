@@ -4,7 +4,7 @@
 API endpoints for meta tags: admin CRUD and social sharing generation.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -18,11 +18,11 @@ from ...core.rate_limit import limiter
 from ...models.page_meta_tag import PageMetaTag
 from ...models.user import User
 from ...schemas.meta_tags import MetaTagsResponse, MetaTagsNotFoundResponse
-from ...services.meta_tags_service import MetaTagsService
+from ...services import meta_tags_service
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/meta-tags", tags=["meta-tags"])
 
@@ -85,7 +85,7 @@ async def list_or_generate_meta_tags(
     # Social sharing generation mode
     if resource_type and resource_id:
         try:
-            meta_tags = await MetaTagsService.generate_meta_tags(
+            meta_tags = await meta_tags_service.generate_meta_tags(
                 resource_type=resource_type.lower(),
                 resource_id=resource_id,
                 db=db,
@@ -93,10 +93,10 @@ async def list_or_generate_meta_tags(
             )
             return meta_tags.model_dump()
         except ValueError as e:
-            raise HTTPException(status_code=422, detail=str(e))
+            raise HTTPException(status_code=422, detail=str(e)) from e
         except Exception:
             logger.error(f"Error generating meta tags for {resource_type}:{resource_id}", exc_info=True)
-            return MetaTagsService._get_default_meta_tags(
+            return meta_tags_service._get_default_meta_tags(
                 resource_type.lower(), resource_id, str(request.base_url).rstrip("/")
             ).model_dump()
 
@@ -197,7 +197,7 @@ async def get_meta_tags_preview(
 ) -> dict:
     """Get a preview of meta tags as HTML elements."""
     try:
-        meta_tags = await MetaTagsService.generate_meta_tags(
+        meta_tags = await meta_tags_service.generate_meta_tags(
             resource_type=resource_type.lower(),
             resource_id=resource_id,
             db=db,
@@ -258,4 +258,4 @@ async def get_meta_tags_preview(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate meta tags preview",
-        )
+        ) from None

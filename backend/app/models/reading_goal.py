@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reading goal model — personal yearly reading targets."""
 
 from sqlalchemy import Column, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -11,7 +10,6 @@ from .mixins import TimestampMixin
 
 
 class ReadingGoal(Base, TimestampMixin):
-    """Tracks a patron's yearly reading goal (e.g. read 24 books in 2026)."""
 
     __tablename__ = "reading_goals"
 

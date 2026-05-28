@@ -79,20 +79,6 @@ function StatCard({
   )
 }
 
-/**
- * Segmented filter for the Up Next rail's Overdue bucket.
- *
- * Originally a per-panel toggle on a standalone "Overdue Check-ins" panel;
- * since PR #1218 collapsed the three panels into a single Up Next rail, this
- * toggle now filters `buckets.overdue` (rail-overdue: assignments whose
- * `next_check_in_due` is before today). Items the server flagged as
- * `overdue_assignments` but whose date lands in This Week are NOT filtered
- * (they appear in the This Week bucket regardless of risk level).
- *
- * `aria-pressed` carries the selection state (toggle filters, not a radio
- * group, per spec). Selected state is signalled by checkmark icon AND visual
- * weight so the active pill is distinguishable without color (WCAG 1.4.1).
- */
 function OverdueFilterToggle({
   value,
   totalCount,
@@ -143,18 +129,6 @@ function OverdueFilterToggle({
   )
 }
 
-/**
- * Weekly Summary Export menu.
- *
- * Button + dropdown that triggers a server-side anonymized rollup
- * download. Keyboard: Enter/Space opens the menu, Arrow Up/Down move
- * between items, Esc closes. Clicking outside closes. The button itself
- * is `aria-haspopup="menu"` and the menu items are `role="menuitem"`
- * buttons so screen readers announce the menu structure.
- *
- * PDF item is currently disabled with a tooltip; the backend returns
- * 422 for format=pdf until weasyprint lands in the image.
- */
 function WeeklyExportMenu({
   t,
 }: {

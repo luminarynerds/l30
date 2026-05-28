@@ -1,24 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Operations Audit Service - Records operational events for long-term forensic analysis.
 
-This service is the single entry point for writing to the operations_audit_log and
-policy_change_log tables. It's designed to be called from service and API layers
-without disrupting the main transaction on failure.
-
-Usage patterns:
-    # In a checkout service:
-    await ops_audit.log_checkout(db, patron=user, item=item, checkout=checkout, staff=staff_user)
-
-    # In a fine waiver endpoint:
-    await ops_audit.log_fine_waived(db, fine=fine, staff=staff_user, patron=patron, reason="...")
-
-    # In a policy change:
-    await ops_audit.log_policy_change(db, staff=admin, policy_type="role_settings", ...)
-"""
-
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -34,11 +17,10 @@ from ..models.operations_audit_log import (
 )
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _user_identifier(user: Optional[User]) -> Optional[str]:
-    """Create a denormalized identifier string for a user that survives deletions."""
     if user is None:
         return None
     parts = []
@@ -52,7 +34,6 @@ def _user_identifier(user: Optional[User]) -> Optional[str]:
 
 
 def _item_identifier(item: Any) -> Optional[str]:
-    """Create a denormalized identifier string for a catalog item."""
     if item is None:
         return None
     parts = []
@@ -68,25 +49,20 @@ def _item_identifier(item: Any) -> Optional[str]:
 
 
 def _new_correlation_id() -> str:
-    """Generate a new correlation ID for linking related operations."""
     return str(uuid.uuid4())
 
 
 async def _safe_add(db: AsyncSession, record: Any) -> bool:
-    """Add and flush a record, logging but not raising on failure.
-
-    Returns True on success, False on failure.
-    """
     try:
         db.add(record)
         await db.flush()
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001 -- audit logging must not fail caller's transaction: swallow and report
         logger.exception("Failed to write operations audit log entry")
         # Expunge the failed record to avoid polluting the session
         try:
             db.expunge(record)
-        except Exception:
+        except Exception:  # noqa: BLE001 -- best-effort session cleanup after audit log failure
             logger.debug("Failed to expunge audit record from session", exc_info=True)
         return False
 
@@ -105,7 +81,6 @@ async def log_checkout_created(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a new checkout."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.CHECKOUT_CREATED.value,
@@ -139,7 +114,6 @@ async def log_checkout_returned(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a checkout return."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.CHECKOUT_RETURNED.value,
@@ -172,7 +146,6 @@ async def log_checkout_renewed(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a checkout renewal."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.CHECKOUT_RENEWED.value,
@@ -201,7 +174,6 @@ async def log_hold_placed(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a new hold placement."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.HOLD_PLACED.value,
@@ -231,7 +203,6 @@ async def log_hold_cancelled(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a hold cancellation."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.HOLD_CANCELLED.value,
@@ -261,7 +232,6 @@ async def log_hold_overridden(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a staff override of another patron's hold during checkout."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.HOLD_OVERRIDDEN.value,
@@ -301,7 +271,6 @@ async def log_fine_assessed(
     staff: Optional[User] = None,
     correlation_id: Optional[str] = None,
 ) -> bool:
-    """Log a fine being assessed."""
     amount_cents = int(fine.amount * 100) if hasattr(fine, "amount") else None
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.FINE.value,
@@ -332,7 +301,6 @@ async def log_fine_waived(
     reason: str = "",
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a fine being waived - critical for answering 'who waived $50K?'"""
     amount_cents = int(fine.amount * 100) if hasattr(fine, "amount") else None
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.FINE.value,
@@ -370,7 +338,6 @@ async def log_fine_paid(
     receipt_number: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a fine payment (full or partial)."""
     op_type = OperationType.FINE_PARTIAL_PAYMENT if is_partial else OperationType.FINE_PAID
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.FINE.value,
@@ -403,7 +370,6 @@ async def log_patron_created(
     staff: Optional[User] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log patron account creation."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.PATRON.value,
         operation_type=OperationType.PATRON_CREATED.value,
@@ -431,7 +397,6 @@ async def log_patron_status_change(
     reason: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log patron status changes (suspend, block, deactivate, etc.)."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.PATRON.value,
         operation_type=operation_type.value,
@@ -455,7 +420,6 @@ async def log_patron_updated(
     reason: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log patron profile updates with before/after values."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.PATRON.value,
         operation_type=OperationType.PATRON_UPDATED.value,
@@ -485,7 +449,6 @@ async def log_item_status_changed(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log catalog item status changes (available, withdrawn, missing, etc.)."""
     op_type = OperationType.ITEM_STATUS_CHANGED
     if new_status == "withdrawn":
         op_type = OperationType.ITEM_WITHDRAWN
@@ -516,7 +479,6 @@ async def log_item_created(
     staff: Optional[User] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log new catalog item creation."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CATALOG.value,
         operation_type=OperationType.ITEM_CREATED.value,
@@ -549,7 +511,6 @@ async def log_account_deposit(
     processed_by_id: Optional[int] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a patron account deposit."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.ACCOUNT.value,
         operation_type=OperationType.ACCOUNT_DEPOSIT.value,
@@ -580,7 +541,6 @@ async def log_account_charge(
     reference_id: Optional[int] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a patron account charge."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.ACCOUNT.value,
         operation_type=OperationType.ACCOUNT_CHARGE.value,
@@ -611,7 +571,6 @@ async def log_account_refund(
     processed_by_id: Optional[int] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a patron account refund."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.ACCOUNT.value,
         operation_type=OperationType.ACCOUNT_REFUND.value,
@@ -647,12 +606,6 @@ async def log_equipment_deposit_deducted(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a deduction taken from an equipment deposit (financial event).
-
-    Recorded under the ACCOUNT category because the deduction reduces the
-    patron's refundable balance. ``reason`` is denormalized so the entry
-    survives even if the checkout is later mutated.
-    """
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.ACCOUNT.value,
         operation_type=OperationType.ACCOUNT_CHARGE.value,
@@ -691,7 +644,6 @@ async def log_equipment_deposit_refunded(
     correlation_id: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a successful equipment-deposit refund (financial event)."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.ACCOUNT.value,
         operation_type=OperationType.ACCOUNT_REFUND.value,
@@ -727,7 +679,6 @@ async def log_equipment_reported_lost(
     staff: Optional[User] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log staff declaring equipment lost, optionally with a replacement fee."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.CHECKOUT_MARKED_LOST.value,
@@ -760,7 +711,6 @@ async def log_equipment_reported_damaged(
     staff: Optional[User] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log staff declaring equipment damaged, optionally with a damage fee."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.CIRCULATION.value,
         operation_type=OperationType.ITEM_MARKED_DAMAGED.value,
@@ -799,7 +749,6 @@ async def log_ebook_review_decision(
     notes: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log an indie ebook approval or decline decision."""
     op_type = (
         OperationType.EBOOK_APPROVED if decision == "approve"
         else OperationType.EBOOK_DECLINED
@@ -837,10 +786,6 @@ async def log_policy_change(
     reason: Optional[str] = None,
     ip_address: Optional[str] = None,
 ) -> bool:
-    """Log a policy or configuration change.
-
-    This answers: "When did we change the checkout limit policy?"
-    """
     record = PolicyChangeLog(
         policy_type=policy_type,
         policy_name=policy_name,
@@ -883,14 +828,6 @@ async def log_computer_session_ended(
     reset_trigger_emitted: bool,
     correlation_id: Optional[str] = None,
 ) -> bool:
-    """Log the end of a public-computer session.
-
-    ``reset_trigger_emitted`` is the honesty signal: today the platform
-    does NOT actually wipe the workstation when a session ends, so this
-    flag should be ``False`` until a real deprovisioning integration is
-    wired in. Auditors querying this log can use the flag to distinguish
-    "session ended on paper" from "session ended and machine was reset".
-    """
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.SYSTEM.value,
         operation_type=OperationType.COMPUTER_SESSION_ENDED.value,
@@ -919,7 +856,6 @@ async def log_computer_session_reopened(
     seconds_since_end: int,
     correlation_id: Optional[str] = None,
 ) -> bool:
-    """Log staff reopening (undoing) a force-ended computer session."""
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.SYSTEM.value,
         operation_type=OperationType.COMPUTER_SESSION_REOPENED.value,
@@ -950,11 +886,6 @@ async def log_system_operation(
     correlation_id: Optional[str] = None,
     staff: Optional[User] = None,
 ) -> bool:
-    """Log system-level operations (data retention runs, bulk ops, etc.).
-
-    ``staff`` populates ``staff_id`` / ``staff_identifier`` when a user
-    triggered the system action (e.g. manually-generated report).
-    """
     return await _safe_add(db, OperationsAuditLog(
         category=OperationCategory.SYSTEM.value,
         operation_type=operation_type.value,

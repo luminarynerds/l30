@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Beta Invite System - Invite codes with tracking for beta launch."""
 
 from enum import Enum
 from sqlalchemy import (
@@ -22,7 +21,6 @@ class InviteStatus(str, Enum):
 
 
 class BetaInvite(Base):
-    """Beta invite codes for controlled user onboarding."""
 
     __tablename__ = "beta_invites"
 
@@ -53,7 +51,6 @@ class BetaInvite(Base):
 
 
 class BetaInviteRedemption(Base):
-    """Tracks each individual redemption of a beta invite code."""
 
     __tablename__ = "beta_invite_redemptions"
 

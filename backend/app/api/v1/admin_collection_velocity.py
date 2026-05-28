@@ -17,7 +17,7 @@ title / author / ISBN display.
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -28,7 +28,7 @@ from ...core.database import get_db
 from ...models.user import User
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(
     prefix="/admin/reports", tags=["admin-collection-velocity"]

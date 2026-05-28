@@ -87,9 +87,6 @@ export interface StaffAuditLogFilters {
 
 // ==================== API Functions ====================
 
-/**
- * Get privacy change audit logs with optional filtering
- */
 export async function getPrivacyAuditLogs(
   token: string,
   filters?: AuditLogFilters
@@ -117,9 +114,6 @@ export async function getPrivacyAuditLogs(
   }
 }
 
-/**
- * Get staff activity audit logs with optional filtering
- */
 export async function getStaffAuditLogs(
   token: string,
   filters?: StaffAuditLogFilters
@@ -147,9 +141,6 @@ export async function getStaffAuditLogs(
   }
 }
 
-/**
- * Get privacy changes for a specific user
- */
 export async function getUserPrivacyChanges(
   token: string,
   userId: number,
@@ -178,9 +169,6 @@ export async function getUserPrivacyChanges(
   }
 }
 
-/**
- * Get privacy changes by resource type
- */
 export async function getPrivacyChangesByType(
   token: string,
   resourceType: string,
@@ -209,9 +197,6 @@ export async function getPrivacyChangesByType(
   }
 }
 
-/**
- * Check if an audit log action can be reverted
- */
 export async function checkCanRevert(
   token: string,
   auditLogId: number
@@ -229,9 +214,6 @@ export async function checkCanRevert(
   }
 }
 
-/**
- * Revert an audit log action (undo the privacy change)
- */
 export async function revertAuditAction(
   token: string,
   auditLogId: number
@@ -251,9 +233,6 @@ export async function revertAuditAction(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get human-readable label for audit action
- */
 export function getActionLabel(action: string): string {
   const labels: Record<string, string> = {
     PRIVACY_CHANGE_READING_LIST: 'Reading List Privacy Change',
@@ -264,9 +243,6 @@ export function getActionLabel(action: string): string {
   return labels[action] || action.replace(/_/g, ' ').toLowerCase()
 }
 
-/**
- * Get human-readable label for staff audit actions
- */
 export function getStaffActionLabel(action: string): string {
   const labels: Record<string, string> = {
     CREATE_USER: 'Created user',
@@ -303,9 +279,6 @@ export function getStaffActionLabel(action: string): string {
   return labels[action] || action.replace(/_/g, ' ').toLowerCase()
 }
 
-/**
- * Get human-readable label for resource type
- */
 export function getResourceTypeLabel(resourceType: string | null): string {
   if (!resourceType) return 'Unknown'
   const labels: Record<string, string> = {
@@ -316,9 +289,6 @@ export function getResourceTypeLabel(resourceType: string | null): string {
   return labels[resourceType] || resourceType.replace(/_/g, ' ')
 }
 
-/**
- * Get human-readable label for privacy level
- */
 export function getPrivacyLabel(privacy: string | null): string {
   if (!privacy) return 'Unknown'
   const labels: Record<string, string> = {

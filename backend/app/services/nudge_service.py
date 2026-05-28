@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nudge Service - Evaluates nudge eligibility for a patron at read time."""
 from datetime import datetime, timezone
 from typing import Any
 
@@ -126,7 +125,6 @@ async def record_nudge_event(
 
 
 def _evaluate_conditions(conditions: list[dict], page_context: str) -> bool:
-    """Evaluate trigger conditions. For v1, only page_context is evaluated at read time."""
     for condition in conditions:
         ctype = condition.get("type")
         if ctype == "page_context":

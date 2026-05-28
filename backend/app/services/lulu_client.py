@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Lulu Direct API client for print-on-demand."""
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
@@ -12,7 +11,7 @@ from .lulu_errors import (
     LuluAuthError, LuluValidationError, LuluNotFound
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 LULU_API_BASE = "https://api.lulu.com"
 LULU_SANDBOX_BASE = "https://api.sandbox.lulu.com"
@@ -21,7 +20,6 @@ LULU_SANDBOX_AUTH_URL = "https://api.sandbox.lulu.com/auth/realms/glasstree/prot
 
 
 class LuluClient:
-    """Async client for Lulu Direct Print API."""
 
     def __init__(self):
         settings = get_settings()
@@ -51,9 +49,9 @@ class LuluClient:
                 self._access_token = resp.json()["access_token"]
                 return self._access_token
             except httpx.ConnectError:
-                raise LuluUnavailable()
+                raise LuluUnavailable() from None
             except httpx.TimeoutException:
-                raise LuluTimeout()
+                raise LuluTimeout() from None
 
     async def _get_client(self) -> httpx.AsyncClient:
         if not self._access_token:
@@ -85,13 +83,13 @@ class LuluClient:
                 raise LuluError(f"Server error: {resp.status_code}", resp.status_code)
             return resp.json()
         except httpx.ConnectError:
-            raise LuluUnavailable()
+            raise LuluUnavailable() from None
         except httpx.TimeoutException:
-            raise LuluTimeout()
+            raise LuluTimeout() from None
         except LuluError:
             raise
         except Exception as e:
-            raise LuluError(f"Unexpected error: {e}")
+            raise LuluError(f"Unexpected error: {e}") from e
 
     async def create_print_job(self, line_items: list[dict], shipping_address: dict) -> dict:
         return await self._request("POST", "/print-jobs/", json={

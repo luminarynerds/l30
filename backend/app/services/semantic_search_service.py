@@ -1,20 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Semantic Search Service for AI-Powered Search
-
-Provides:
-- Text embedding generation using OpenAI-compatible embedding API
-- Vector similarity search using pgvector with HNSW indexes
-- Hybrid search combining semantic and keyword approaches (reciprocal rank fusion)
-- Cross-collection discovery: local catalog + Gutenberg
-- Result caching for performance
-- Batch embedding generation with progress tracking
-"""
 
 import hashlib
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 import json
 from datetime import datetime, timedelta, timezone
@@ -22,6 +11,7 @@ from typing import Optional, Any
 
 import httpx
 from sqlalchemy import select, func, and_, text, literal_column
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.embeddings import (
@@ -34,16 +24,10 @@ from ..models.library_document import LibraryDocument, LibraryDocumentChunk
 from ..core.config import get_settings
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SemanticSearchService:
-    """
-    Service for semantic search using pgvector embeddings.
-
-    Uses OpenAI-compatible embeddings API and pgvector's HNSW index
-    for efficient approximate nearest neighbor search with cosine distance.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -59,18 +43,12 @@ class SemanticSearchService:
     # =========================================================================
 
     def _build_headers(self) -> dict[str, str]:
-        """Build request headers, including auth only when an API key is set."""
         headers = {"Content-Type": "application/json"}
         if self.settings.openai_api_key:
             headers["Authorization"] = f"Bearer {self.settings.openai_api_key}"
         return headers
 
     async def generate_embedding(self, text: str) -> Optional[list[float]]:
-        """Generate embedding for text using an OpenAI-compatible API.
-
-        Works with OpenAI, Ollama, or any compatible endpoint.
-        Truncates input to ~8000 tokens worth of text.
-        """
         try:
             text = text[:32000].strip()
             if not text:
@@ -89,19 +67,13 @@ class SemanticSearchService:
                 data = response.json()
                 return data["data"][0]["embedding"]
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - external embedding API boundary: catches httpx errors, JSON parse failures, and KeyError on malformed response shape; returns None so caller can skip this text
             logger.error(f"Failed to generate embedding: {e}")
             return None
 
     async def generate_embeddings_batch_api(
         self, texts: list[str]
     ) -> list[Optional[list[float]]]:
-        """Generate embeddings for multiple texts in a single API call.
-
-        The embedding API supports batch input, reducing round trips.
-        Max ~2048 inputs per batch for text-embedding-3-small.
-        Ollama also supports batch input via the OpenAI-compatible endpoint.
-        """
         try:
             cleaned = [t[:32000].strip() for t in texts]
             async with httpx.AsyncClient(timeout=60.0) as client:
@@ -121,7 +93,7 @@ class SemanticSearchService:
                     result[item["index"]] = item["embedding"]
                 return result
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - external embedding API boundary: catches httpx errors, JSON parse failures, and KeyError on malformed batch response; returns [None]*n so caller can skip failures item-by-item
             logger.error(f"Batch embedding generation failed: {e}")
             return [None] * len(texts)
 
@@ -138,13 +110,6 @@ class SemanticSearchService:
         source_collections: Optional[list[str]] = None,
         min_similarity: float = 0.3,
     ) -> dict[str, Any]:
-        """
-        Perform semantic search using pgvector cosine distance.
-
-        Uses HNSW index for fast approximate nearest neighbor search.
-        Cosine distance in pgvector: 1 - cosine_similarity, so lower = more similar.
-        We convert to similarity score: 1 - cosine_distance.
-        """
         start_time = time.time()
 
         # Check cache
@@ -242,11 +207,6 @@ class SemanticSearchService:
         keyword_weight: float = 0.4,
         source_collections: Optional[list[str]] = None,
     ) -> dict[str, Any]:
-        """
-        Hybrid search combining semantic and keyword approaches.
-
-        Uses reciprocal rank fusion (RRF) to merge results.
-        """
         start_time = time.time()
 
         # Run both searches in parallel
@@ -291,11 +251,6 @@ class SemanticSearchService:
         source: str = "local",
         limit: int = 10,
     ) -> dict[str, Any]:
-        """
-        Find items similar to a given catalog item using pgvector.
-
-        Retrieves the item's embedding and finds nearest neighbors.
-        """
         start_time = time.time()
 
         # Get item
@@ -374,11 +329,6 @@ class SemanticSearchService:
         limit: int = 50,
         offset: int = 0,
     ) -> dict[str, Any]:
-        """
-        Search across local and Gutenberg collections.
-
-        Returns results grouped by source with unified relevance scoring.
-        """
         return await self.search_semantic(
             query=query,
             limit=limit,
@@ -396,7 +346,6 @@ class SemanticSearchService:
         batch_size: int = 100,
         skip_existing: bool = True,
     ) -> dict[str, Any]:
-        """Generate embeddings for a batch of entities using batch API calls."""
         logger.info(f"Starting batch embedding generation for {entity_type}")
 
         metadata = await self._get_or_create_metadata(entity_type)
@@ -484,7 +433,7 @@ class SemanticSearchService:
 
                         embedded_count += 1
 
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - per-iteration boundary: one item's storage failure must not crash the batch (counted in failed_count for reporting)
                         logger.error(f"Failed to store embedding for item {item['id']}: {e}")
                         failed_count += 1
 
@@ -535,7 +484,6 @@ class SemanticSearchService:
         description: Optional[str] = None,
         subjects: Optional[str] = None,
     ) -> str:
-        """Build combined text for embedding from metadata fields."""
         parts = [title]
         if author:
             parts.append(f"by {author}")
@@ -555,7 +503,6 @@ class SemanticSearchService:
         text_content: str,
         source_collection: str = "local",
     ) -> Optional[list[float]]:
-        """Get existing embedding or create new one."""
         text_hash = hashlib.sha256(text_content.encode()).hexdigest()
 
         stmt = select(TextEmbedding).where(
@@ -601,7 +548,6 @@ class SemanticSearchService:
     async def _enrich_search_results(
         self, rows: list
     ) -> list[dict[str, Any]]:
-        """Enrich embedding search results with catalog/gutenberg item details."""
         results = []
 
         for row in rows:
@@ -702,7 +648,6 @@ class SemanticSearchService:
         limit: int,
         offset: int,
     ) -> dict[str, Any]:
-        """Keyword search fallback using ILIKE."""
         start_time = time.time()
 
         from .unified_search_service import UnifiedSearchService
@@ -740,11 +685,6 @@ class SemanticSearchService:
         keyword_weight: float = 0.4,
         k: int = 60,
     ) -> list[dict]:
-        """Merge results using reciprocal rank fusion (RRF).
-
-        RRF score = sum(1 / (k + rank)) across all result lists.
-        k=60 is the standard constant that prevents top ranks from dominating.
-        """
         seen = {}
 
         for i, result in enumerate(semantic_results):
@@ -773,7 +713,6 @@ class SemanticSearchService:
     async def _get_cached_search(
         self, query: str, search_type: str
     ) -> Optional[dict[str, Any]]:
-        """Retrieve cached search results."""
         query_hash = hashlib.sha256(query.encode()).hexdigest()
         stmt = select(SemanticSearchCache).where(
             and_(
@@ -793,7 +732,6 @@ class SemanticSearchService:
     async def _cache_search(
         self, query: str, results: dict[str, Any], search_type: str
     ) -> None:
-        """Cache search results with TTL."""
         query_hash = hashlib.sha256(query.encode()).hexdigest()
         cache = SemanticSearchCache(
             query_hash=query_hash,
@@ -807,11 +745,10 @@ class SemanticSearchService:
         self.db.add(cache)
         try:
             await self.db.commit()
-        except Exception:
+        except SQLAlchemyError:
             await self.db.rollback()
 
     async def _get_or_create_metadata(self, entity_type: str) -> EmbeddingMetadata:
-        """Get or create embedding metadata for entity type."""
         stmt = select(EmbeddingMetadata).where(
             EmbeddingMetadata.entity_type == entity_type
         )
@@ -846,7 +783,6 @@ class SemanticSearchService:
     async def _get_items_to_embed(
         self, entity_type: str, skip_existing: bool
     ) -> list[dict[str, Any]]:
-        """Get items that need embeddings generated."""
         if "catalog_item" in entity_type:
             stmt = select(CatalogItem)
             if skip_existing:
@@ -903,7 +839,6 @@ class SemanticSearchService:
                         authors_str = ", ".join(a.get("name", "") for a in authors_list)
                     except (json.JSONDecodeError, TypeError) as e:
                         logger.warning("Failed to parse Gutenberg authors JSON in semantic search: %s", e)
-                        pass
                 items.append({
                     "id": book.id,
                     "title": book.title,
@@ -965,5 +900,4 @@ class SemanticSearchService:
 
 
 def get_semantic_search_service(db: AsyncSession) -> SemanticSearchService:
-    """Get semantic search service instance."""
     return SemanticSearchService(db)

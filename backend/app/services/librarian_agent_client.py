@@ -1,24 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""HTTP client for the librarian-agent KB service.
 
-All methods are best-effort: failures (network error, non-2xx, misconfig)
-return ``None`` / ``[]`` and never raise. Callers in the save path must
-NOT depend on the result — librarian-kb may be down, mis-configured, or
-disabled in this environment.
-
-Endpoint contract (server-side implemented in Task 14):
-    POST {base_url}/v1/akus/emit  — mirror an acquisition rationale as an AKU
-    POST {base_url}/v1/search     — semantic search across emitted AKUs
-
-Auth: ``X-API-Key: {api_key}`` header when ``api_key`` is non-empty;
-header is omitted in dev mode (no key configured).
-
-When ``base_url`` is empty (default), all calls short-circuit and return
-``None`` / ``[]`` without attempting any I/O.
-"""
-
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
@@ -27,11 +10,10 @@ from app.core.config import Settings
 from app.models.acquisition_rationale import AcquisitionRationale
 from app.models.catalog import CatalogItem
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LibrarianAgentClient:
-    """HTTP client for librarian-agent KB. Best-effort; never raises."""
 
     def __init__(self, settings: Settings):
         self.base_url = (settings.librarian_agent_base_url or "").rstrip("/")
@@ -51,13 +33,6 @@ class LibrarianAgentClient:
 
     @staticmethod
     def _compose_body(rationale: AcquisitionRationale) -> str:
-        """Build narrative body for the AKU.
-
-        Preference order:
-          1. ``public_summary`` (staff-written, patron-visible prose)
-          2. Composed fallback from primary_use_case_slug + signal_type +
-             signal_note + policy_clause.
-        """
         summary = (rationale.public_summary or "").strip()
         if summary:
             return summary
@@ -84,7 +59,6 @@ class LibrarianAgentClient:
 
     @staticmethod
     def _tags(rationale: AcquisitionRationale) -> list[str]:
-        """Build tag list for the AKU. Lowercases + drops blanks."""
         raw = ["rationale", rationale.primary_use_case_slug]
         return [t.lower() for t in raw if isinstance(t, str) and t.strip()]
 
@@ -124,11 +98,6 @@ class LibrarianAgentClient:
         catalog_item: CatalogItem,
         rationale: AcquisitionRationale,
     ) -> Optional[str]:
-        """Best-effort push of a rationale to librarian-kb as an AKU.
-
-        Returns the AKU id on success, ``None`` on any failure
-        (misconfig, network error, non-2xx response, bad payload).
-        """
         if not self.base_url:
             return None  # not configured — silent skip
 
@@ -137,7 +106,7 @@ class LibrarianAgentClient:
             payload = self._build_emit_payload(
                 catalog_item=catalog_item, rationale=rationale,
             )
-        except Exception as e:  # defensive — payload build should never raise
+        except (AttributeError, TypeError, ValueError) as e:  # defensive — payload build should never raise
             logger.warning(
                 "librarian-agent emit payload build failed for rationale %s: %s",
                 getattr(rationale, "id", "?"), e,
@@ -153,7 +122,7 @@ class LibrarianAgentClient:
                 rationale.id, e,
             )
             return None
-        except Exception as e:  # belt and suspenders
+        except Exception as e:  # noqa: BLE001 - belt-and-suspenders boundary: save path must not propagate KB failures
             logger.warning(
                 "librarian-agent emit unexpected error for rationale %s: %s",
                 rationale.id, e,
@@ -169,7 +138,7 @@ class LibrarianAgentClient:
 
         try:
             return resp.json().get("aku_id")
-        except Exception as e:
+        except (ValueError, AttributeError) as e:
             logger.warning(
                 "librarian-agent emit bad JSON for rationale %s: %s",
                 rationale.id, e,
@@ -182,10 +151,6 @@ class LibrarianAgentClient:
         query: str,
         limit: int = 5,
     ) -> list[dict]:
-        """Best-effort semantic search across emitted rationale AKUs.
-
-        Returns the ``hits`` list from the server, or ``[]`` on any failure.
-        """
         if not self.base_url:
             return []
 
@@ -202,7 +167,7 @@ class LibrarianAgentClient:
         except httpx.HTTPError as e:
             logger.warning("librarian-agent search network error: %s", e)
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - belt-and-suspenders boundary: search results must degrade gracefully
             logger.warning("librarian-agent search unexpected error: %s", e)
             return []
 
@@ -216,6 +181,6 @@ class LibrarianAgentClient:
         try:
             hits = resp.json().get("hits", [])
             return hits if isinstance(hits, list) else []
-        except Exception as e:
+        except (ValueError, AttributeError) as e:
             logger.warning("librarian-agent search bad JSON: %s", e)
             return []

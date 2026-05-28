@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Structured Logging for Panic Alert System
-
-Provides comprehensive structured logging for all panic alert operations including:
-- Alert creation and lifecycle events
-- Email send attempts and failures
-- Status transitions (active -> acknowledged -> resolved)
-- API errors and performance issues
-"""
 
 import json
 import logging
@@ -23,7 +14,6 @@ logger = get_logger(__name__)
 
 
 class PanicAlertLogEvent(str, Enum):
-    """Enumeration of panic alert log event types"""
 
     ALERT_CREATED = "alert_created"
     ALERT_ACKNOWLEDGED = "alert_acknowledged"
@@ -43,12 +33,6 @@ class PanicAlertLogEvent(str, Enum):
 
 
 class PanicAlertLogger:
-    """
-    Structured logger for panic alert system operations.
-
-    Provides methods for logging all panic alert events with consistent
-    structured context for easy parsing, filtering, and analysis.
-    """
 
     @staticmethod
     def log_alert_created(
@@ -60,18 +44,6 @@ class PanicAlertLogger:
         has_notes: bool = False,
         metadata: Optional[dict] = None,
     ) -> None:
-        """
-        Log when a panic alert is created.
-
-        Args:
-            alert_id: The ID of the created alert
-            user_id: ID of user who triggered the alert
-            branch_id: Branch where alert was triggered (if known)
-            activation_source: How alert was triggered (keyboard, button, etc)
-            location: Human-readable location string
-            has_notes: Whether situation notes were provided
-            metadata: Additional metadata about the alert
-        """
         logger.warning(
             f"Panic alert created: PA-{alert_id:06d}",
             extra={
@@ -94,14 +66,6 @@ class PanicAlertLogger:
         acknowledged_by_user_id: int,
         response_time_seconds: Optional[float] = None,
     ) -> None:
-        """
-        Log when a panic alert is acknowledged by a responder.
-
-        Args:
-            alert_id: The ID of the alert
-            acknowledged_by_user_id: ID of user who acknowledged
-            response_time_seconds: Time from creation to acknowledgment
-        """
         logger.info(
             f"Panic alert acknowledged: PA-{alert_id:06d}",
             extra={
@@ -121,15 +85,6 @@ class PanicAlertLogger:
         has_notes: bool = False,
         false_alert: bool = False,
     ) -> None:
-        """
-        Log when a panic alert is resolved.
-
-        Args:
-            alert_id: The ID of the alert
-            resolution_time_seconds: Time from creation to resolution
-            has_notes: Whether resolution notes were provided
-            false_alert: Whether this was marked as a false alert
-        """
         logger.info(
             f"Panic alert resolved: PA-{alert_id:06d}",
             extra={
@@ -150,15 +105,6 @@ class PanicAlertLogger:
         to_status: str,
         user_id: Optional[int] = None,
     ) -> None:
-        """
-        Log status transitions for an alert.
-
-        Args:
-            alert_id: The ID of the alert
-            from_status: Previous status
-            to_status: New status
-            user_id: User who initiated the transition
-        """
         logger.info(
             f"Alert status transition: PA-{alert_id:06d} {from_status} -> {to_status}",
             extra={
@@ -179,15 +125,6 @@ class PanicAlertLogger:
         recipient_user_id: int,
         notification_type: str = "panic_alert",
     ) -> None:
-        """
-        Log when an email send attempt is initiated.
-
-        Args:
-            alert_id: The ID of the alert
-            recipient_email: Email address of recipient
-            recipient_user_id: User ID of recipient
-            notification_type: Type of notification being sent
-        """
         logger.info(
             f"Email send attempt for alert PA-{alert_id:06d}",
             extra={
@@ -208,15 +145,6 @@ class PanicAlertLogger:
         recipient_user_id: int,
         send_duration_seconds: Optional[float] = None,
     ) -> None:
-        """
-        Log successful email delivery.
-
-        Args:
-            alert_id: The ID of the alert
-            recipient_email: Email address of recipient
-            recipient_user_id: User ID of recipient
-            send_duration_seconds: Time taken to send email
-        """
         logger.info(
             f"Email sent successfully for alert PA-{alert_id:06d}",
             extra={
@@ -239,17 +167,6 @@ class PanicAlertLogger:
         error_type: str = "unknown",
         retry_count: int = 0,
     ) -> None:
-        """
-        Log failed email delivery.
-
-        Args:
-            alert_id: The ID of the alert
-            recipient_email: Email address of recipient
-            recipient_user_id: User ID of recipient
-            error_message: Error message from email service
-            error_type: Type/category of error
-            retry_count: Number of retry attempts made
-        """
         logger.error(
             f"Email send failed for alert PA-{alert_id:06d}: {error_message}",
             extra={
@@ -272,15 +189,6 @@ class PanicAlertLogger:
         notification_channels: list[str],
         location: str = "Unknown",
     ) -> None:
-        """
-        Log when notifications are broadcast for an alert.
-
-        Args:
-            alert_id: The ID of the alert
-            recipient_count: Number of recipients notified
-            notification_channels: List of channels used (email, sms, in_app)
-            location: Location where alert was triggered
-        """
         logger.warning(
             f"Panic alert notifications sent: PA-{alert_id:06d} to {recipient_count} recipients",
             extra={
@@ -303,17 +211,6 @@ class PanicAlertLogger:
         status_code: int = 500,
         traceback: Optional[str] = None,
     ) -> None:
-        """
-        Log API errors in panic alert endpoints.
-
-        Args:
-            endpoint: API endpoint where error occurred
-            error_message: Error message
-            user_id: User ID if available
-            alert_id: Alert ID if available
-            status_code: HTTP status code
-            traceback: Stack trace if available
-        """
         logger.error(
             f"Panic alert API error at {endpoint}: {error_message}",
             extra={
@@ -336,15 +233,6 @@ class PanicAlertLogger:
         alert_id: Optional[int] = None,
         user_id: Optional[int] = None,
     ) -> None:
-        """
-        Log database errors related to panic alerts.
-
-        Args:
-            operation: Database operation being performed
-            error_message: Error message
-            alert_id: Alert ID if available
-            user_id: User ID if available
-        """
         logger.error(
             f"Database error during {operation}: {error_message}",
             extra={
@@ -365,15 +253,6 @@ class PanicAlertLogger:
         user_id: Optional[int] = None,
         input_data: Optional[dict] = None,
     ) -> None:
-        """
-        Log validation errors for panic alert data.
-
-        Args:
-            field: Field that failed validation
-            error_message: Validation error message
-            user_id: User ID if available
-            input_data: Sanitized input data (PII removed)
-        """
         logger.warning(
             f"Validation error for field '{field}': {error_message}",
             extra={
@@ -394,15 +273,6 @@ def log_with_context(
     event_type: PanicAlertLogEvent,
     context: dict[str, Any],
 ) -> None:
-    """
-    Generic logging function with structured context.
-
-    Args:
-        level: Log level (info, warning, error, etc.)
-        message: Log message
-        event_type: Type of event being logged
-        context: Structured context data
-    """
     log_func = getattr(logger, level.lower(), logger.info)
     context["event_type"] = event_type.value
     context["timestamp"] = datetime.now(timezone.utc).isoformat()

@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Startup Catch-Up Mechanism for Daily Scheduled Jobs.
-
-On scheduler startup, this module checks if any daily scheduled jobs missed their
-last run and triggers them immediately if they're overdue (haven't run in 26+ hours).
-
-This addresses the problem of jobs getting skipped during downtime or outages.
-"""
 
 from datetime import datetime, timedelta, timezone
 
@@ -34,14 +27,6 @@ CATCHUP_GRACE_HOURS = 26  # Alert if not run in 26 hours (24h + 2h buffer)
 
 
 async def check_and_catchup_daily_jobs() -> dict:
-    """
-    Check if any daily jobs missed their last run and trigger them immediately.
-
-    Returns a dict with:
-    - triggered_jobs: list of job IDs that were triggered
-    - skipped_jobs: list of job IDs that already ran recently
-    - job_details: dict with details on each job's last run time
-    """
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(hours=CATCHUP_GRACE_HOURS)
 
@@ -127,11 +112,6 @@ async def check_and_catchup_daily_jobs() -> dict:
 
 
 async def trigger_daily_job(scheduler, job_id: str) -> bool:
-    """
-    Trigger a daily job by ID immediately.
-
-    Returns True if triggered successfully, False otherwise.
-    """
     if scheduler is None:
         logger.error(
             f"Cannot trigger daily job '{job_id}': scheduler not available"

@@ -16,7 +16,6 @@ async def check_staff_access_permission(
     require_consent: bool = True,
     request: Request | None = None,
 ) -> dict:
-    """Check whether staff can access patron history based on consent settings."""
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     if staff_user.role in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.DIRECTOR]:

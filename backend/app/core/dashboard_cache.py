@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Dashboard-specific caching helpers built on top of app.core.cache."""
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, Callable, List, Optional
 
 from .cache import get_cached, set_cached, invalidate_cache, make_cache_key  # noqa: F401
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 DASHBOARD_PREFIX = "dashboard"
 
@@ -17,7 +16,6 @@ async def get_cached_or_compute(
     ttl: int,
     compute_fn: Callable[[], Any],
 ) -> Any:
-    """Return cached value for *key*, or call *compute_fn* to generate and cache it."""
     cached = await get_cached(key)
     if cached is not None:
         return cached
@@ -31,7 +29,6 @@ async def get_cached_or_compute(
 
 
 async def invalidate_dashboard_cache(patterns: List[str]) -> int:
-    """Invalidate dashboard cache keys matching the given glob patterns."""
     total = 0
     for pattern in patterns:
         full_pattern = f"{DASHBOARD_PREFIX}:{pattern}" if not pattern.startswith(DASHBOARD_PREFIX) else pattern
@@ -40,7 +37,6 @@ async def invalidate_dashboard_cache(patterns: List[str]) -> int:
 
 
 def _to_serializable(obj: Any) -> Any:
-    """Convert Pydantic models (and lists/dicts of them) into plain dicts."""
     if hasattr(obj, "model_dump"):
         return obj.model_dump(mode="json")
     if hasattr(obj, "dict"):  # Pydantic v1 fallback

@@ -7,16 +7,6 @@ import { useOnlineStatus } from '@/hooks/useServiceWorker'
 import { useOfflineCheckout } from '@/hooks/useOfflineCheckout'
 import { useAuth } from '@/contexts/AuthContext'
 
-/**
- * Compact chip surfaced on the Front Desk dashboard.
- *
- * - Online + no queue: renders nothing (calmer than a status dot).
- * - Offline: status-warning chip with queued action count.
- *
- * The global OfflineBanner still shows in the staff layout for full sync
- * controls; this chip is for the at-a-glance trust signal where desk staff
- * are actually doing checkouts.
- */
 export default function FrontDeskOfflineChip() {
   const isOnline = useOnlineStatus()
   const { user } = useAuth()

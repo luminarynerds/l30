@@ -20,17 +20,6 @@ interface UseAutoSaveReturn {
   forceSave: () => Promise<void>
 }
 
-/**
- * Hook to automatically save form data after a delay
- * Reduces anxiety about losing work for neurodivergent users
- *
- * @example
- * const { status, lastSaved } = useAutoSave({
- *   data: formData,
- *   onSave: async (data) => await api.save(data),
- *   delay: 2000
- * })
- */
 export function useAutoSave<T>({
   data,
   onSave,

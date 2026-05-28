@@ -1,23 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Search analytics: query logging, trending queries, did-you-mean, CTR signals.
-
-Backs the trending/suggest endpoints and feeds CTR-boosted ranking back into
-SiteSearchService. Failures here are non-fatal — search must never break
-because the analytics path errored.
-"""
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.search_analytics import SearchClickLog, SearchQueryLog
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def normalize_query(query: str) -> str:
@@ -31,7 +26,6 @@ async def log_query(
     result_count: int,
     user_id: int | None,
 ) -> None:
-    """Insert one row into search_query_log. Swallows errors."""
     try:
         normalized = normalize_query(query)
         if not normalized:
@@ -45,7 +39,7 @@ async def log_query(
             )
         )
         await db.flush()
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("Failed to log search query", exc_info=True)
 
 
@@ -72,7 +66,7 @@ async def log_click(
             )
         )
         await db.flush()
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("Failed to log search click", exc_info=True)
 
 
@@ -82,10 +76,6 @@ async def trending_queries(
     limit: int = 10,
     days: int = 7,
 ) -> list[dict]:
-    """Return most-frequent normalized queries with non-zero results.
-
-    Uses a single GROUP BY scan; caller can cache.
-    """
     since = datetime.now(timezone.utc) - timedelta(days=days)
     try:
         stmt = text(
@@ -104,18 +94,12 @@ async def trending_queries(
         )
         rows = (await db.execute(stmt, {"since": since, "limit": limit})).all()
         return [{"query": r.q, "count": int(r.n), "avg_results": int(r.avg_results or 0)} for r in rows]
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("trending_queries failed", exc_info=True)
         return []
 
 
 async def did_you_mean(db: AsyncSession, query: str, *, threshold: float = 0.4) -> str | None:
-    """Find a past popular query that's trigram-similar to this one.
-
-    Only fires when the input itself looks low-quality (no results were found
-    or the caller suspects a typo). Postgres-only via pg_trgm; returns None on
-    SQLite or on error.
-    """
     normalized = normalize_query(query)
     if not normalized or len(normalized) < 3:
         return None
@@ -136,7 +120,7 @@ async def did_you_mean(db: AsyncSession, query: str, *, threshold: float = 0.4) 
         )
         row = (await db.execute(stmt, {"q": normalized, "threshold": threshold})).first()
         return row.q if row else None
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("did_you_mean failed (likely non-postgres or pg_trgm missing)", exc_info=True)
         return None
 
@@ -147,12 +131,6 @@ async def ctr_boosts_for_query(
     *,
     limit: int = 100,
 ) -> dict[str, float]:
-    """Return per-result-id boost factors based on historical click counts
-    for this normalized query.
-
-    Boost is log(1 + clicks) * 0.1, capped at +0.5. Bounded so it can break
-    ties but not override strong relevance signals.
-    """
     normalized = normalize_query(query)
     if not normalized:
         return {}
@@ -168,7 +146,7 @@ async def ctr_boosts_for_query(
             """
         )
         rows = (await db.execute(stmt, {"q": normalized, "limit": limit})).all()
-    except Exception:
+    except SQLAlchemyError:
         logger.debug("ctr_boosts_for_query failed", exc_info=True)
         return {}
 

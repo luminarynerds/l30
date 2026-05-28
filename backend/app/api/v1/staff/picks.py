@@ -26,12 +26,6 @@ router = APIRouter(prefix="/staff/picks", tags=["staff-picks"])
 
 
 def _status_value(raw: object) -> Optional[str]:
-    """Return the enum's ``.value`` if present, else the raw string, else None.
-
-    Defensive because ORM `status` may be the enum, the value, or NULL on
-    unmigrated rows. We need a plain string for the JSON contract so callers
-    don't have to know it was a Python enum.
-    """
     if raw is None:
         return None
     value = getattr(raw, "value", raw)

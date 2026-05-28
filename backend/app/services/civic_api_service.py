@@ -1,18 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Representative lookup using US Census geocoder + congress-legislators dataset.
 
-Replaces the deprecated Google Civic Information API representatives endpoint.
-Uses free, no-key-required sources:
-  1. US Census Bureau geocoder  -> state FIPS + congressional district from address
-  2. Nominatim (OpenStreetMap)  -> fallback geocoder for zip-only / partial addresses
-  3. unitedstates/congress-legislators YAML -> actual rep contact info
-
-State legislators are looked up via the Census Bureau's state legislative
-district data when available.
-"""
-
-import logging
+import asyncio
+import contextlib
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -23,7 +14,7 @@ from ..core.config import get_settings
 
 settings = get_settings()
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # In-memory caches
 _address_cache: dict[str, tuple[list, datetime]] = {}
@@ -58,16 +49,9 @@ _FIPS_TO_STATE: dict[str, str] = {
 
 
 class CivicApiService:
-    """Look up elected representatives by street address."""
 
     @staticmethod
     async def lookup_reps(address: str) -> tuple[list[dict], bool]:
-        """
-        Look up elected representatives for the given address.
-
-        Returns (results, not_configured).  not_configured is always False
-        since this implementation requires no API keys.
-        """
         cache_key = address.strip().lower()
         cached = _address_cache.get(cache_key)
         if cached is not None:
@@ -157,13 +141,6 @@ class CivicApiService:
 
     @staticmethod
     async def _census_geocode(address: str) -> dict | None:
-        """
-        Geocode an address to state + congressional district.
-
-        Tries the Census Bureau address geocoder first.  If that returns no
-        matches (e.g. zip-only input), falls back to Nominatim (OpenStreetMap)
-        to get coordinates, then uses the Census coordinate geocoder.
-        """
         # Try address geocoder first
         geos = await CivicApiService._census_address_geocode(address)
 
@@ -179,7 +156,6 @@ class CivicApiService:
 
     @staticmethod
     async def _census_address_geocode(address: str) -> dict | None:
-        """Try Census Bureau address geocoder. Returns geographies dict or None."""
         params = {
             "address": address,
             "benchmark": "Public_AR_Current",
@@ -191,7 +167,7 @@ class CivicApiService:
                 response = await client.get(_CENSUS_GEOCODER_URL, params=params)
                 response.raise_for_status()
                 data = response.json()
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError) as exc:
             logger.error("Census address geocoder error: %s", exc)
             return None
 
@@ -203,11 +179,6 @@ class CivicApiService:
 
     @staticmethod
     async def _nominatim_fallback(address: str) -> dict | None:
-        """
-        Use Nominatim to geocode, then Census coordinate geocoder for districts.
-
-        Handles zip codes, city+state, and other partial addresses.
-        """
         # Determine if input looks like a zip code
         stripped = address.strip()
         is_zip = bool(re.match(r"^\d{5}(-\d{4})?$", stripped))
@@ -229,7 +200,7 @@ class CivicApiService:
                 )
                 response.raise_for_status()
                 results = response.json()
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError) as exc:
             logger.error("Nominatim error: %s", exc)
             return None
 
@@ -257,7 +228,7 @@ class CivicApiService:
                 )
                 response.raise_for_status()
                 data = response.json()
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError) as exc:
             logger.error("Census coordinate geocoder error: %s", exc)
             return None
 
@@ -265,7 +236,6 @@ class CivicApiService:
 
     @staticmethod
     def _parse_geographies(geos: dict) -> dict | None:
-        """Extract state, district, and legislative info from Census geographies."""
         # Extract state FIPS
         state_fips = None
         for geo_values in geos.values():
@@ -289,10 +259,8 @@ class CivicApiService:
                 for gv in geo_values:
                     cd = gv.get("CD", gv.get("CONGRESSIONAL DISTRICT", ""))
                     if cd and cd not in ("ZZ", "98"):
-                        try:
+                        with contextlib.suppress(ValueError, TypeError):
                             district = int(cd)
-                        except (ValueError, TypeError):
-                            pass
                         break
                     # Fallback: parse district number from NAME field
                     if district is None:
@@ -326,7 +294,6 @@ class CivicApiService:
 
     @staticmethod
     async def _get_legislators() -> list[dict]:
-        """Fetch and cache the current congress-legislators dataset."""
         cached = _legislators_cache.get("all")
         if cached is not None:
             data, cached_at = cached
@@ -338,7 +305,7 @@ class CivicApiService:
                 response = await client.get(_LEGISLATORS_URL)
                 response.raise_for_status()
                 data = yaml.safe_load(response.text)
-        except Exception as exc:
+        except (httpx.HTTPError, asyncio.TimeoutError, yaml.YAMLError) as exc:
             logger.error("Failed to fetch legislators data: %s", exc)
             # Return stale cache if available
             if cached is not None:
@@ -351,7 +318,6 @@ class CivicApiService:
 
     @staticmethod
     def _legislator_to_rep(leg: dict, level: str) -> dict:
-        """Convert a congress-legislators entry to our rep dict format."""
         name_info = leg.get("name", {})
         term = leg["terms"][-1]
         bio = leg.get("bio", {})

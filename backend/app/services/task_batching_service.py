@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Task Batching Service
-
-Business logic for analyzing workload and generating intelligent
-task batching suggestions.
-"""
 from datetime import datetime, timedelta
 from typing import List, Optional
 
@@ -23,7 +17,6 @@ from app.core.datetime_utils import utc_now, ensure_utc
 
 
 class TaskBatchingService:
-    """Service for managing task batching suggestions and sessions"""
 
     @staticmethod
     async def get_active_suggestions(
@@ -31,7 +24,6 @@ class TaskBatchingService:
         organization_id: int,
         batch_type: Optional[TaskBatchType] = None,
     ) -> List[TaskBatchSuggestion]:
-        """Get active batch suggestions for an organization"""
         query = select(TaskBatchSuggestion).where(
             and_(
                 TaskBatchSuggestion.organization_id == organization_id,
@@ -59,14 +51,6 @@ class TaskBatchingService:
         organization_id: int,
         staff_id: Optional[int] = None,
     ) -> List[TaskBatchSuggestion]:
-        """
-        Analyze current workload and generate intelligent batch suggestions
-
-        This is a simplified implementation. In production, this would:
-        - Query holds, card applications, overdue items, etc.
-        - Calculate volumes and estimate time savings
-        - Generate contextual suggestions with confidence scores
-        """
         suggestions = []
 
         # Example suggestion generation (simplified)
@@ -234,7 +218,6 @@ class TaskBatchingService:
         organization_id: int,
         limit: int = 3,
     ) -> dict:
-        """Return today's most important list and any priority conflicts."""
         suggestions = await TaskBatchingService.get_active_suggestions(
             db=db,
             organization_id=organization_id,
@@ -273,7 +256,6 @@ class TaskBatchingService:
         suggestion_id: int,
         staff_id: int,
     ) -> TaskBatchSuggestion:
-        """Mark a suggestion as accepted by a staff member"""
         result = await db.execute(
             select(TaskBatchSuggestion).where(TaskBatchSuggestion.id == suggestion_id)
         )
@@ -296,7 +278,6 @@ class TaskBatchingService:
         suggestion_id: int,
         reason: Optional[str] = None,
     ) -> TaskBatchSuggestion:
-        """Dismiss a suggestion with optional reason"""
         result = await db.execute(
             select(TaskBatchSuggestion).where(TaskBatchSuggestion.id == suggestion_id)
         )
@@ -320,7 +301,6 @@ class TaskBatchingService:
         suggestion_id: int,
         staff_id: int,
     ) -> BatchProcessingSession:
-        """Create a new batch processing session"""
         # Get the suggestion
         result = await db.execute(
             select(TaskBatchSuggestion).where(TaskBatchSuggestion.id == suggestion_id)
@@ -357,7 +337,6 @@ class TaskBatchingService:
         staff_notes: Optional[str] = None,
         interruptions_count: int = 0,
     ) -> BatchProcessingSession:
-        """Complete a batch processing session with metrics"""
         result = await db.execute(
             select(BatchProcessingSession).where(BatchProcessingSession.id == session_id)
         )
@@ -411,7 +390,6 @@ class TaskBatchingService:
         db: AsyncSession,
         session_id: int,
     ) -> Optional[BatchProcessingSession]:
-        """Get a batch processing session by ID"""
         result = await db.execute(
             select(BatchProcessingSession).where(BatchProcessingSession.id == session_id)
         )
@@ -423,7 +401,6 @@ class TaskBatchingService:
         staff_id: int,
         limit: int = 10,
     ) -> List[BatchProcessingSession]:
-        """Get recent batch sessions for a staff member"""
         query = (
             select(BatchProcessingSession)
             .where(BatchProcessingSession.staff_id == staff_id)

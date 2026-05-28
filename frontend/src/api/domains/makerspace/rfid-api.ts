@@ -396,9 +396,6 @@ export interface RFIDDashboardStats {
 
 // ==================== Reader Management Functions ====================
 
-/**
- * Create a new RFID reader
- */
 export async function createReader(
   token: string,
   data: RFIDReaderCreate
@@ -417,9 +414,6 @@ export async function createReader(
   }
 }
 
-/**
- * Update an RFID reader
- */
 export async function updateReader(
   token: string,
   readerId: number,
@@ -439,9 +433,6 @@ export async function updateReader(
   }
 }
 
-/**
- * Send heartbeat for an RFID reader
- */
 export async function readerHeartbeat(
   token: string,
   readerId: number,
@@ -461,9 +452,6 @@ export async function readerHeartbeat(
   }
 }
 
-/**
- * Delete (deactivate) an RFID reader
- */
 export async function deleteReader(
   token: string,
   readerId: number
@@ -484,9 +472,6 @@ export async function deleteReader(
 
 // ==================== Tag Management Functions ====================
 
-/**
- * Program a new RFID tag for a library item
- */
 export async function programTag(
   token: string,
   data: RFIDTagProgramRequest
@@ -505,9 +490,6 @@ export async function programTag(
   }
 }
 
-/**
- * Update an RFID tag
- */
 export async function updateTag(
   token: string,
   tagId: string,
@@ -527,9 +509,6 @@ export async function updateTag(
   }
 }
 
-/**
- * Set security bit on an RFID tag
- */
 export async function setTagSecurity(
   token: string,
   tagId: string,
@@ -553,9 +532,6 @@ export async function setTagSecurity(
 
 // ==================== Session Management Functions ====================
 
-/**
- * Start a new RFID session
- */
 export async function startSession(
   token: string,
   data: RFIDSessionCreate
@@ -574,9 +550,6 @@ export async function startSession(
   }
 }
 
-/**
- * End an active RFID session
- */
 export async function endSession(
   token: string,
   sessionId: number
@@ -594,9 +567,6 @@ export async function endSession(
   }
 }
 
-/**
- * Record a scan in a session
- */
 export async function recordScan(
   token: string,
   sessionId: number,
@@ -618,9 +588,6 @@ export async function recordScan(
 
 // ==================== Batch Circulation Functions ====================
 
-/**
- * Process batch checkout for multiple items via RFID
- */
 export async function batchCheckout(
   token: string,
   data: BatchCheckoutRequest
@@ -639,9 +606,6 @@ export async function batchCheckout(
   }
 }
 
-/**
- * Process batch checkin for multiple items via RFID
- */
 export async function batchCheckin(
   token: string,
   data: BatchCheckinRequest
@@ -662,9 +626,6 @@ export async function batchCheckin(
 
 // ==================== Security Alert Functions ====================
 
-/**
- * Create a security alert
- */
 export async function createSecurityAlert(
   token: string,
   data: SecurityAlertCreate
@@ -683,9 +644,6 @@ export async function createSecurityAlert(
   }
 }
 
-/**
- * Resolve a security alert
- */
 export async function resolveSecurityAlert(
   token: string,
   alertId: number,
@@ -707,9 +665,6 @@ export async function resolveSecurityAlert(
 
 // ==================== Inventory Functions ====================
 
-/**
- * Start an inventory scanning session
- */
 export async function startInventorySession(
   token: string,
   data: InventoryScanRequest
@@ -728,9 +683,6 @@ export async function startInventorySession(
   }
 }
 
-/**
- * Process a scan during inventory mode
- */
 export async function processInventoryScan(
   token: string,
   sessionId: number,
@@ -750,9 +702,6 @@ export async function processInventoryScan(
   }
 }
 
-/**
- * Start a shelf reading session
- */
 export async function startShelfRead(
   token: string,
   data: ShelfReadRequest
@@ -771,9 +720,6 @@ export async function startShelfRead(
   }
 }
 
-/**
- * Report missing items based on inventory data
- */
 export async function reportMissingItems(
   token: string,
   data: MissingItemsRequest
@@ -794,9 +740,6 @@ export async function reportMissingItems(
 
 // ==================== WebSocket Session Functions ====================
 
-/**
- * Close a WebSocket session (admin only)
- */
 export async function closeWebSocketSession(
   token: string,
   sessionId: string
@@ -817,9 +760,6 @@ export async function closeWebSocketSession(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get human-readable label for reader type
- */
 export function getReaderTypeLabel(readerType: RFIDReaderType): string {
   const labels: Record<RFIDReaderType, string> = {
     [RFIDReaderType.CIRCULATION_DESK]: 'Circulation Desk',
@@ -831,9 +771,6 @@ export function getReaderTypeLabel(readerType: RFIDReaderType): string {
   return labels[readerType] || readerType
 }
 
-/**
- * Get human-readable label for reader status
- */
 export function getReaderStatusLabel(status: RFIDReaderStatus): string {
   const labels: Record<RFIDReaderStatus, string> = {
     [RFIDReaderStatus.ONLINE]: 'Online',
@@ -844,9 +781,6 @@ export function getReaderStatusLabel(status: RFIDReaderStatus): string {
   return labels[status] || status
 }
 
-/**
- * Get status color for reader
- */
 export function getReaderStatusColor(status: RFIDReaderStatus): string {
   const colors: Record<RFIDReaderStatus, string> = {
     [RFIDReaderStatus.ONLINE]: 'green',
@@ -857,9 +791,6 @@ export function getReaderStatusColor(status: RFIDReaderStatus): string {
   return colors[status] || 'gray'
 }
 
-/**
- * Get human-readable label for session type
- */
 export function getSessionTypeLabel(sessionType: RFIDSessionType): string {
   const labels: Record<RFIDSessionType, string> = {
     [RFIDSessionType.BATCH_CHECKOUT]: 'Batch Checkout',
@@ -871,9 +802,6 @@ export function getSessionTypeLabel(sessionType: RFIDSessionType): string {
   return labels[sessionType] || sessionType
 }
 
-/**
- * Get human-readable label for security alert type
- */
 export function getSecurityAlertTypeLabel(alertType: SecurityAlertType): string {
   const labels: Record<SecurityAlertType, string> = {
     [SecurityAlertType.UNAUTHORIZED_EXIT]: 'Unauthorized Exit',
@@ -884,9 +812,6 @@ export function getSecurityAlertTypeLabel(alertType: SecurityAlertType): string 
   return labels[alertType] || alertType
 }
 
-/**
- * Get severity color for security alert
- */
 export function getSecurityAlertColor(alertType: SecurityAlertType): string {
   const colors: Record<SecurityAlertType, string> = {
     [SecurityAlertType.UNAUTHORIZED_EXIT]: 'red',
@@ -897,9 +822,6 @@ export function getSecurityAlertColor(alertType: SecurityAlertType): string {
   return colors[alertType] || 'gray'
 }
 
-/**
- * Get human-readable label for protocol
- */
 export function getProtocolLabel(protocol: RFIDProtocol): string {
   const labels: Record<RFIDProtocol, string> = {
     [RFIDProtocol.SIP2]: 'SIP2',

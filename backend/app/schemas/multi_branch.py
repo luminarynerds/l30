@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for multi-branch and consortium architecture.
-"""
 
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -40,7 +37,6 @@ from app.models.multi_branch import (
 # =============================================================================
 
 class LibrarySystemBase(BaseModel):
-    """Base schema for library system."""
     code: str = Field(..., min_length=1, max_length=20)
     name: str = Field(..., min_length=1, max_length=255)
     legal_name: str | None = None
@@ -67,18 +63,16 @@ class LibrarySystemBase(BaseModel):
             return v
         try:
             ZoneInfo(v)
-        except (KeyError, Exception):
-            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.")
+        except (KeyError, ValueError, TypeError):
+            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.") from None
         return v
 
 
 class LibrarySystemCreate(StrictInputSchema, LibrarySystemBase):
-    """Schema for creating a library system."""
     pass
 
 
 class LibrarySystemUpdate(StrictInputSchema):
-    """Schema for updating a library system."""
     name: str | None = None
     legal_name: str | None = None
     website: str | None = None
@@ -105,13 +99,12 @@ class LibrarySystemUpdate(StrictInputSchema):
             return v
         try:
             ZoneInfo(v)
-        except (KeyError, Exception):
-            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.")
+        except (KeyError, ValueError, TypeError):
+            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.") from None
         return v
 
 
 class LibrarySystemResponse(LibrarySystemBase):
-    """Schema for library system response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -121,7 +114,6 @@ class LibrarySystemResponse(LibrarySystemBase):
 
 
 class SystemSettingsBase(BaseModel):
-    """Base schema for system settings."""
     default_loan_period_days: int | None = 21
     default_renewal_limit: int | None = 2
     default_hold_limit: int | None = 10
@@ -155,12 +147,10 @@ class SystemSettingsBase(BaseModel):
 
 
 class SystemSettingsUpdate(StrictInputSchema, SystemSettingsBase):
-    """Schema for updating system settings."""
     pass
 
 
 class SystemSettingsResponse(SystemSettingsBase):
-    """Schema for system settings response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -173,7 +163,6 @@ class SystemSettingsResponse(SystemSettingsBase):
 # =============================================================================
 
 class RegionBase(BaseModel):
-    """Base schema for region."""
     code: str = Field(..., min_length=1, max_length=20)
     name: str = Field(..., min_length=1, max_length=255)
     description: str | None = None
@@ -181,12 +170,10 @@ class RegionBase(BaseModel):
 
 
 class RegionCreate(StrictInputSchema, RegionBase):
-    """Schema for creating a region."""
     library_system_id: int
 
 
 class RegionUpdate(StrictInputSchema):
-    """Schema for updating a region."""
     name: str | None = None
     description: str | None = None
     manager_user_id: int | None = None
@@ -194,7 +181,6 @@ class RegionUpdate(StrictInputSchema):
 
 
 class RegionResponse(RegionBase):
-    """Schema for region response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -209,7 +195,6 @@ class RegionResponse(RegionBase):
 # =============================================================================
 
 class BranchBase(BaseModel):
-    """Base schema for branch."""
     code: str = Field(..., min_length=1, max_length=20)
     name: str = Field(..., min_length=1, max_length=255)
     short_name: str | None = None
@@ -240,7 +225,6 @@ class BranchBase(BaseModel):
 
 
 class BranchCreate(StrictInputSchema, BranchBase):
-    """Schema for creating a branch."""
     library_system_id: int
     region_id: int | None = None
     branch_manager_id: int | None = None
@@ -248,7 +232,6 @@ class BranchCreate(StrictInputSchema, BranchBase):
 
 
 class BranchUpdate(StrictInputSchema):
-    """Schema for updating a branch."""
     name: str | None = None
     short_name: str | None = None
     branch_type: BranchType | None = None
@@ -283,7 +266,6 @@ class BranchUpdate(StrictInputSchema):
 
 
 class BranchResponse(BranchBase):
-    """Schema for branch response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -298,7 +280,6 @@ class BranchResponse(BranchBase):
 
 
 class BranchDetailResponse(BranchResponse):
-    """Schema for detailed branch response with hours."""
     hours: list["BranchHoursResponse"] = []
     closures: list["BranchClosureResponse"] = []
     settings: "BranchSettingsResponse | None" = None
@@ -309,7 +290,6 @@ class BranchDetailResponse(BranchResponse):
 # =============================================================================
 
 class BranchHoursBase(BaseModel):
-    """Base schema for branch hours."""
     day_of_week: DayOfWeek
     is_closed: bool = False
     open_time: time | None = None
@@ -322,12 +302,10 @@ class BranchHoursBase(BaseModel):
 
 
 class BranchHoursCreate(StrictInputSchema, BranchHoursBase):
-    """Schema for creating branch hours."""
     branch_id: int
 
 
 class BranchHoursUpdate(StrictInputSchema):
-    """Schema for updating branch hours."""
     is_closed: bool | None = None
     open_time: time | None = None
     close_time: time | None = None
@@ -339,7 +317,6 @@ class BranchHoursUpdate(StrictInputSchema):
 
 
 class BranchHoursResponse(BranchHoursBase):
-    """Schema for branch hours response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -353,7 +330,6 @@ class BranchHoursResponse(BranchHoursBase):
 # =============================================================================
 
 class BranchClosureBase(BaseModel):
-    """Base schema for branch closure."""
     start_date: date
     end_date: date
     start_time: time | None = None
@@ -365,12 +341,10 @@ class BranchClosureBase(BaseModel):
 
 
 class BranchClosureCreate(StrictInputSchema, BranchClosureBase):
-    """Schema for creating a branch closure."""
     branch_id: int
 
 
 class BranchClosureResponse(BranchClosureBase):
-    """Schema for branch closure response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -408,7 +382,6 @@ class BranchClosureResponse(BranchClosureBase):
 
 
 class CloseTodayRequest(StrictInputSchema):
-    """Request to close a branch immediately for today."""
     reason: str = Field(..., min_length=1, max_length=255, description="Brief reason for closure")
     closure_documentation: str | None = Field(None, description="Detailed documentation")
     send_notifications: bool = True
@@ -420,7 +393,6 @@ class CloseTodayRequest(StrictInputSchema):
 
 
 class ClosureStatusResponse(BaseModel):
-    """Comprehensive status of a closure."""
     model_config = ConfigDict(from_attributes=True)
 
     closure: BranchClosureResponse
@@ -430,7 +402,6 @@ class ClosureStatusResponse(BaseModel):
 
 
 class ClosureCompletionStatus(BaseModel):
-    """Summary of closure completion status."""
     patrons_notified: bool
     staff_notified: bool
     partners_notified: bool
@@ -443,7 +414,6 @@ class ClosureCompletionStatus(BaseModel):
 
 
 class UpdateExternalServicesRequest(StrictInputSchema):
-    """Request to update external services."""
     website: bool = False
     phone_message: bool = False
     social_media: bool = False
@@ -452,17 +422,14 @@ class UpdateExternalServicesRequest(StrictInputSchema):
 
 
 class NotifyPartnersRequest(StrictInputSchema):
-    """Request to notify partner organizations."""
     partner_list: list[str] | None = None
 
 
 class ScheduleReopeningRequest(StrictInputSchema):
-    """Request to schedule reopening announcement."""
     reopening_announcement: str = Field(..., min_length=1, description="Reopening message")
 
 
 class PatronWithHolds(BaseModel):
-    """Patron with holds ready during closure."""
     patron_id: int
     patron_name: str
     patron_email: str | None = None
@@ -471,7 +438,6 @@ class PatronWithHolds(BaseModel):
 
 
 class AffectedEvent(BaseModel):
-    """Event affected by closure."""
     event_id: int
     title: str
     start_time: str | None = None
@@ -482,7 +448,6 @@ class AffectedEvent(BaseModel):
 
 
 class StaffMember(BaseModel):
-    """Staff member to be notified."""
     staff_id: int
     name: str
     email: str | None = None
@@ -494,7 +459,6 @@ class StaffMember(BaseModel):
 # =============================================================================
 
 class BranchSettingsBase(BaseModel):
-    """Base schema for branch settings."""
     loan_period_days: int | None = None
     renewal_limit: int | None = None
     hold_limit: int | None = None
@@ -514,12 +478,10 @@ class BranchSettingsBase(BaseModel):
 
 
 class BranchSettingsUpdate(StrictInputSchema, BranchSettingsBase):
-    """Schema for updating branch settings."""
     pass
 
 
 class BranchSettingsResponse(BranchSettingsBase):
-    """Schema for branch settings response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -532,14 +494,12 @@ class BranchSettingsResponse(BranchSettingsBase):
 # =============================================================================
 
 class TransitRequestBase(BaseModel):
-    """Base schema for transit request."""
     reason: TransitReason
     priority: TransitPriority = TransitPriority.NORMAL
     notes: str | None = None
 
 
 class TransitRequestCreate(StrictInputSchema, TransitRequestBase):
-    """Schema for creating a transit request."""
     item_copy_id: int
     from_branch_id: int
     to_branch_id: int
@@ -547,7 +507,6 @@ class TransitRequestCreate(StrictInputSchema, TransitRequestBase):
 
 
 class TransitRequestResponse(TransitRequestBase):
-    """Schema for transit request response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -572,7 +531,6 @@ class TransitRequestResponse(TransitRequestBase):
 
 
 class TransitRequestDetailResponse(TransitRequestResponse):
-    """Detailed transit request with related info."""
     from_branch: BranchResponse | None = None
     to_branch: BranchResponse | None = None
 
@@ -582,7 +540,6 @@ class TransitRequestDetailResponse(TransitRequestResponse):
 # =============================================================================
 
 class TransitShipmentBase(BaseModel):
-    """Base schema for transit shipment."""
     container_count: int = 1
     carrier: str | None = None
     tracking_number: str | None = None
@@ -590,13 +547,11 @@ class TransitShipmentBase(BaseModel):
 
 
 class TransitShipmentCreate(StrictInputSchema, TransitShipmentBase):
-    """Schema for creating a transit shipment."""
     from_branch_id: int
     to_branch_id: int
 
 
 class TransitShipmentResponse(TransitShipmentBase):
-    """Schema for transit shipment response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -613,14 +568,12 @@ class TransitShipmentResponse(TransitShipmentBase):
 
 
 class TransitShipmentDetailResponse(TransitShipmentResponse):
-    """Detailed shipment with items."""
     from_branch: BranchResponse | None = None
     to_branch: BranchResponse | None = None
     items: list["TransitShipmentItemResponse"] = []
 
 
 class TransitShipmentItemResponse(BaseModel):
-    """Schema for shipment item response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -638,7 +591,6 @@ class TransitShipmentItemResponse(BaseModel):
 # =============================================================================
 
 class ConsortiumBase(BaseModel):
-    """Base schema for consortium."""
     code: str = Field(..., min_length=1, max_length=20)
     name: str = Field(..., min_length=1, max_length=255)
     legal_name: str | None = None
@@ -656,12 +608,10 @@ class ConsortiumBase(BaseModel):
 
 
 class ConsortiumCreate(StrictInputSchema, ConsortiumBase):
-    """Schema for creating a consortium."""
     pass
 
 
 class ConsortiumUpdate(StrictInputSchema):
-    """Schema for updating a consortium."""
     name: str | None = None
     legal_name: str | None = None
     website: str | None = None
@@ -679,7 +629,6 @@ class ConsortiumUpdate(StrictInputSchema):
 
 
 class ConsortiumResponse(ConsortiumBase):
-    """Schema for consortium response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -689,7 +638,6 @@ class ConsortiumResponse(ConsortiumBase):
 
 
 class ConsortiumDetailResponse(ConsortiumResponse):
-    """Detailed consortium with members."""
     members: list["ConsortiumMemberResponse"] = []
     settings: "ConsortiumSettingsResponse | None" = None
 
@@ -699,7 +647,6 @@ class ConsortiumDetailResponse(ConsortiumResponse):
 # =============================================================================
 
 class ConsortiumMemberBase(BaseModel):
-    """Base schema for consortium member."""
     member_type: ConsortiumMemberType = ConsortiumMemberType.FULL
     voting_member: bool = True
     vote_weight: int = 1
@@ -707,7 +654,6 @@ class ConsortiumMemberBase(BaseModel):
 
 
 class ConsortiumMemberCreate(StrictInputSchema, ConsortiumMemberBase):
-    """Schema for creating a consortium member."""
     consortium_id: int
     library_system_id: int
     joined_date: date | None = None
@@ -715,7 +661,6 @@ class ConsortiumMemberCreate(StrictInputSchema, ConsortiumMemberBase):
 
 
 class ConsortiumMemberUpdate(StrictInputSchema):
-    """Schema for updating a consortium member."""
     member_type: ConsortiumMemberType | None = None
     status: ConsortiumMemberStatus | None = None
     voting_member: bool | None = None
@@ -727,7 +672,6 @@ class ConsortiumMemberUpdate(StrictInputSchema):
 
 
 class ConsortiumMemberResponse(ConsortiumMemberBase):
-    """Schema for consortium member response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -743,7 +687,6 @@ class ConsortiumMemberResponse(ConsortiumMemberBase):
 
 
 class ConsortiumMemberDetailResponse(ConsortiumMemberResponse):
-    """Detailed member with system info."""
     library_system: LibrarySystemResponse | None = None
     reciprocal_settings: "ReciprocalBorrowingSettingsResponse | None" = None
     white_label: "ConsortiumWhiteLabelResponse | None" = None
@@ -754,7 +697,6 @@ class ConsortiumMemberDetailResponse(ConsortiumMemberResponse):
 # =============================================================================
 
 class ConsortiumSettingsBase(BaseModel):
-    """Base schema for consortium settings."""
     enable_shared_catalog: bool | None = True
     catalog_search_all_members: bool | None = True
     enable_reciprocal_borrowing: bool | None = True
@@ -776,12 +718,10 @@ class ConsortiumSettingsBase(BaseModel):
 
 
 class ConsortiumSettingsUpdate(StrictInputSchema, ConsortiumSettingsBase):
-    """Schema for updating consortium settings."""
     pass
 
 
 class ConsortiumSettingsResponse(ConsortiumSettingsBase):
-    """Schema for consortium settings response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -794,7 +734,6 @@ class ConsortiumSettingsResponse(ConsortiumSettingsBase):
 # =============================================================================
 
 class ReciprocalBorrowingSettingsBase(BaseModel):
-    """Base schema for reciprocal borrowing settings."""
     allow_incoming_borrowers: bool | None = True
     incoming_checkout_limit: int | None = 5
     incoming_hold_limit: int | None = 3
@@ -806,12 +745,10 @@ class ReciprocalBorrowingSettingsBase(BaseModel):
 
 
 class ReciprocalBorrowingSettingsUpdate(StrictInputSchema, ReciprocalBorrowingSettingsBase):
-    """Schema for updating reciprocal borrowing settings."""
     pass
 
 
 class ReciprocalBorrowingSettingsResponse(ReciprocalBorrowingSettingsBase):
-    """Schema for reciprocal borrowing settings response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -824,7 +761,6 @@ class ReciprocalBorrowingSettingsResponse(ReciprocalBorrowingSettingsBase):
 # =============================================================================
 
 class ConsortiumBillingBase(BaseModel):
-    """Base schema for consortium billing."""
     item_type: BillingItemType
     quantity: int = 1
     unit_amount: Decimal
@@ -833,7 +769,6 @@ class ConsortiumBillingBase(BaseModel):
 
 
 class ConsortiumBillingCreate(StrictInputSchema, ConsortiumBillingBase):
-    """Schema for creating a billing record."""
     consortium_id: int
     billing_member_id: int
     billed_member_id: int
@@ -842,7 +777,6 @@ class ConsortiumBillingCreate(StrictInputSchema, ConsortiumBillingBase):
 
 
 class ConsortiumBillingResponse(ConsortiumBillingBase):
-    """Schema for billing response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -869,7 +803,6 @@ class ConsortiumBillingResponse(ConsortiumBillingBase):
 # =============================================================================
 
 class ConsortiumWhiteLabelBase(BaseModel):
-    """Base schema for white label configuration."""
     logo_url: str | None = None
     logo_small_url: str | None = None
     banner_url: str | None = None
@@ -896,12 +829,10 @@ class ConsortiumWhiteLabelBase(BaseModel):
 
 
 class ConsortiumWhiteLabelUpdate(StrictInputSchema, ConsortiumWhiteLabelBase):
-    """Schema for updating white label configuration."""
     pass
 
 
 class ConsortiumWhiteLabelResponse(ConsortiumWhiteLabelBase):
-    """Schema for white label response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -914,12 +845,10 @@ class ConsortiumWhiteLabelResponse(ConsortiumWhiteLabelBase):
 # =============================================================================
 
 class ConsortiumPatronLinkBase(BaseModel):
-    """Base schema for patron link."""
     linked_card_number: str | None = None
 
 
 class ConsortiumPatronLinkCreate(StrictInputSchema, ConsortiumPatronLinkBase):
-    """Schema for creating a patron link."""
     home_user_id: int
     home_member_id: int
     linked_member_id: int
@@ -927,7 +856,6 @@ class ConsortiumPatronLinkCreate(StrictInputSchema, ConsortiumPatronLinkBase):
 
 
 class ConsortiumPatronLinkResponse(ConsortiumPatronLinkBase):
-    """Schema for patron link response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -950,7 +878,6 @@ class ConsortiumPatronLinkResponse(ConsortiumPatronLinkBase):
 # =============================================================================
 
 class BranchStatisticsResponse(BaseModel):
-    """Schema for branch statistics response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -981,21 +908,18 @@ class BranchStatisticsResponse(BaseModel):
 # =============================================================================
 
 class BranchItemCopyBase(BaseModel):
-    """Base schema for branch item copy."""
     is_floating: bool = False
     float_scope: FloatingCollectionType = FloatingCollectionType.NO_FLOAT
     shelving_location: str | None = None
 
 
 class BranchItemCopyCreate(StrictInputSchema, BranchItemCopyBase):
-    """Schema for creating branch item copy."""
     item_copy_id: int
     home_branch_id: int | None = None
     current_branch_id: int
 
 
 class BranchItemCopyResponse(BranchItemCopyBase):
-    """Schema for branch item copy response."""
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -1013,7 +937,6 @@ class BranchItemCopyResponse(BranchItemCopyBase):
 # =============================================================================
 
 class SystemStatisticsResponse(BaseModel):
-    """Schema for system-level statistics."""
     library_system_id: int
     period: dict[str, str]
     branch_count: int
@@ -1025,7 +948,6 @@ class SystemStatisticsResponse(BaseModel):
 
 
 class BranchComparisonResponse(BaseModel):
-    """Schema for branch comparison."""
     branch_id: int
     branch_code: str
     branch_name: str
@@ -1042,7 +964,6 @@ class BranchComparisonResponse(BaseModel):
 
 
 class TransitStatisticsResponse(BaseModel):
-    """Schema for transit statistics."""
     total_requests: int
     by_status: dict[str, int]
     by_reason: dict[str, int]
@@ -1051,7 +972,6 @@ class TransitStatisticsResponse(BaseModel):
 
 
 class MemberBalanceResponse(BaseModel):
-    """Schema for member balance."""
     owed_to_member: Decimal
     member_owes: Decimal
     net_balance: Decimal

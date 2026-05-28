@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for binding/repair workflow."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from decimal import Decimal
 
@@ -14,7 +13,7 @@ from app.models.catalog import CatalogItem, ItemStatus
 from app.models.acquisition import Vendor
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class RepairService:

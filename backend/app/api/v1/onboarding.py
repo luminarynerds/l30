@@ -51,11 +51,13 @@ from ...schemas.onboarding import (
 from ...services.onboarding_service import (
     StaffOnboardingService, PreArrivalChecklistService,
     OrientationScheduleService, TrainingModuleService, PolicyService,
-    SystemAccessService, CheckInMeetingService, OnboardingFeedbackService,
-    ProbationService
+    SystemAccessService, CheckInMeetingService,
+    ProbationService,
+    create_feedback as create_onboarding_feedback,
 )
 from .auth import get_current_user
-from .dependencies import require_authenticated, require_staff, require_role
+from .dependencies import require_authenticated, require_staff
+from app.core.authorization import require_role
 from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/onboarding", tags=["onboarding"])
@@ -92,7 +94,7 @@ async def create_onboarding(
         )
         return onboarding
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/me", response_model=StaffOnboardingProgressResponse)
@@ -258,7 +260,7 @@ async def create_checklist_item(
         )
         return item
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/pre-arrival-checklist/{item_id}", response_model=PreArrivalChecklistItemResponse)
@@ -281,7 +283,7 @@ async def update_checklist_item(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return item
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -309,7 +311,7 @@ async def create_orientation_item(
         )
         return schedule
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/orientation/{item_id}", response_model=OrientationScheduleResponse)
@@ -331,7 +333,7 @@ async def update_orientation_item(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return item
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -360,7 +362,7 @@ async def create_training_module(
         )
         return module
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/{onboarding_id}/training-assignments", status_code=status.HTTP_201_CREATED, response_model=TrainingModuleAssignmentResponse)
@@ -380,7 +382,7 @@ async def assign_training_module(
         )
         return assignment
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/training-assignments/{assignment_id}", response_model=TrainingModuleAssignmentResponse)
@@ -403,7 +405,7 @@ async def update_training_assignment(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return assignment
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -430,7 +432,7 @@ async def create_policy(
         )
         return policy
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/policies", response_model=List[PolicyResponse])
@@ -469,7 +471,7 @@ async def acknowledge_policy(
         )
         return acknowledgment
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -494,7 +496,7 @@ async def create_system_access(
         )
         return system
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/systems", response_model=List[SystemAccessResponse])
@@ -528,7 +530,7 @@ async def request_system_access(
         )
         return provisioning
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/system-access/{provisioning_id}", response_model=SystemAccessProvisioningResponse)
@@ -549,7 +551,7 @@ async def update_system_access(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return provisioning
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -575,7 +577,7 @@ async def schedule_check_in_meeting(
         )
         return meeting
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.patch("/{onboarding_id}/check-in-meetings/{meeting_id}", response_model=CheckInMeetingResponse)
@@ -599,7 +601,7 @@ async def complete_check_in_meeting(
         await StaffOnboardingService.update_progress(db, onboarding_id)
         return meeting
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -696,7 +698,7 @@ async def create_feedback(
 ):
     """Create onboarding feedback."""
     try:
-        feedback = await OnboardingFeedbackService.create_feedback(
+        feedback = await create_onboarding_feedback(
             db=db,
             onboarding_id=onboarding_id,
             feedback_type=request.feedback_type,
@@ -707,7 +709,7 @@ async def create_feedback(
         )
         return feedback
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -717,13 +719,11 @@ async def create_feedback(
 from pydantic import BaseModel
 
 class CheckInPeriodOption(BaseModel):
-    """Check-in period option for form population."""
     key: str
     label: str
     days_offset: int | None = None
 
 class FeedbackTypeOption(BaseModel):
-    """Feedback type option for form population."""
     key: str
     label: str
 
@@ -765,13 +765,11 @@ async def get_feedback_types(
 
 
 class ChecklistCategoryOption(BaseModel):
-    """Checklist category option for form population."""
     key: str
     label: str
 
 
 class FollowUpPeriodOption(BaseModel):
-    """Follow-up period option for check-in meeting scheduling."""
     key: str
     label: str
     days_offset: int

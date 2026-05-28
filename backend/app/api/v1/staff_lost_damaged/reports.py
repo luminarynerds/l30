@@ -7,7 +7,7 @@ Handles financial summaries, charges by type, inventory summaries,
 category/location breakdowns, monthly trends, and patron risk reports.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import List, Optional
 
@@ -30,7 +30,7 @@ from ....services.lost_damaged_reports_service import LostDamagedReportsService
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

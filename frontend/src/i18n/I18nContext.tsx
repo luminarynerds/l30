@@ -158,10 +158,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * Hook to use translations in components
- * @returns Translation context with language, setLanguage, and t function
- */
 export function useTranslation() {
   const context = useContext(I18nContext)
   if (!context) {
@@ -170,9 +166,6 @@ export function useTranslation() {
   return context
 }
 
-/**
- * Hook to get current language only (for components that don't need translation)
- */
 export function useLanguage() {
   const context = useContext(I18nContext)
   if (!context) {

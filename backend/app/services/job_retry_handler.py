@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Job retry and failure handling for scheduled jobs."""
 
 from ..core.config import get_settings
 from ..core.logging import get_logger
@@ -16,13 +15,6 @@ logger = get_logger(__name__)
 
 
 async def process_failed_job_retries() -> None:
-    """Process items in the dead letter queue that are due for retry.
-
-    This job runs every 10 minutes and:
-    1. Finds failed job records that are ready for retry
-    2. Attempts to retry them with exponential backoff
-    3. Marks them as resolved or abandoned based on outcome
-    """
     async with JobExecutionContext(
         job_id="failed_job_retries",
         job_name="Failed Job Retry Processing",
@@ -42,11 +34,6 @@ async def process_failed_job_retries() -> None:
 
 
 async def cleanup_job_logs() -> None:
-    """Clean up old job execution logs and resolved failure records.
-
-    This job runs daily at 4 AM and removes logs older than the
-    configured retention period.
-    """
     async with JobExecutionContext(
         job_id="job_log_cleanup",
         job_name="Job Log Cleanup",

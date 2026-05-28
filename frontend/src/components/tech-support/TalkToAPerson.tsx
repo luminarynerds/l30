@@ -6,16 +6,6 @@ import { Link } from 'react-router-dom'
 import { Clock, MapPin, Phone, HelpCircle, Calendar } from 'lucide-react'
 import type { TechHelpOption } from '@/api/tech-support-api'
 
-/**
- * Always-visible "talk to a person" block.
- *
- * Source: existing `getTechHelpOptions()` API. The hotline option is
- * identified by the presence of a `phone` field (a stable signal).
- * Drop-in vs Appointments are discriminated by `option.icon` — the
- * data already carries a stable lucide-react icon name, so we key
- * routing and the icon glyph off of that rather than the display
- * title (which is i18n-volatile).
- */
 interface TalkToAPersonProps {
   options: TechHelpOption[]
 }

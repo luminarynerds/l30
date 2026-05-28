@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Attendance Tracking API.
-
-Covers: session management, check-ins (QR, card scan, walk-in, head count),
-survey delivery, trends/analytics, and ROI calculation.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -31,7 +25,6 @@ SESSION_STATUSES = ["open", "closed", "finalized"]
 
 
 class AttendanceSessionCreate(StrictInputSchema):
-    """Create a new attendance tracking session."""
     event_id: Optional[int] = Field(None, description="Link to an event")
     program_id: Optional[int] = Field(None, description="Link to a program")
     session_name: str = Field(..., min_length=1, max_length=255)
@@ -45,7 +38,6 @@ class AttendanceSessionCreate(StrictInputSchema):
 
 
 class AttendanceSessionUpdate(StrictInputSchema):
-    """Update an attendance session."""
     session_name: Optional[str] = Field(None, min_length=1, max_length=255)
     head_count_mode: Optional[bool] = None
     head_count_total: Optional[int] = Field(None, ge=0)
@@ -58,7 +50,6 @@ class AttendanceSessionUpdate(StrictInputSchema):
 
 
 class AttendanceSessionResponse(BaseModel):
-    """Response for an attendance session."""
     id: int
     event_id: Optional[int] = None
     program_id: Optional[int] = None
@@ -94,7 +85,6 @@ class AttendanceSessionResponse(BaseModel):
 
 
 class AttendanceSessionSummary(BaseModel):
-    """Summary view of a session for list endpoints."""
     id: int
     session_name: str
     session_date: date
@@ -119,7 +109,6 @@ class AttendanceSessionSummary(BaseModel):
 
 
 class QRCodeCheckIn(StrictInputSchema):
-    """Check-in via QR code scan (self-service)."""
     qr_token: str = Field(..., description="QR code token from the session")
     patron_id: Optional[int] = Field(None, description="Patron ID if logged in")
     guest_name: Optional[str] = Field(None, max_length=255)
@@ -135,14 +124,12 @@ class QRCodeCheckIn(StrictInputSchema):
 
 
 class LibraryCardCheckIn(StrictInputSchema):
-    """Check-in via library card scan."""
     session_id: int
     library_card_number: str = Field(..., min_length=1, max_length=50)
     age_range: Optional[str] = Field(default=None, description="Override age range if known")
 
 
 class WalkInCheckIn(StrictInputSchema):
-    """Quick-add a walk-in attendee."""
     session_id: int
     guest_name: Optional[str] = Field(None, max_length=255, description="Optional name")
     guest_email: Optional[str] = Field(None, max_length=255, description="Optional email for survey")
@@ -159,7 +146,6 @@ class WalkInCheckIn(StrictInputSchema):
 
 
 class HeadCountUpdate(StrictInputSchema):
-    """Update head count for large events."""
     session_id: int
     total: int = Field(..., ge=0, description="Total head count")
     by_age: Optional[dict] = Field(
@@ -169,7 +155,6 @@ class HeadCountUpdate(StrictInputSchema):
 
 
 class CheckInResponse(BaseModel):
-    """Response for a check-in operation."""
     id: int
     session_id: int
     patron_id: Optional[int] = None
@@ -200,14 +185,12 @@ class CheckInResponse(BaseModel):
 
 
 class SurveySendRequest(StrictInputSchema):
-    """Request to send post-event survey."""
     session_id: int
     survey_link: Optional[str] = Field(None, max_length=500, description="Override survey link")
     send_to_all: bool = Field(default=True, description="Send to all attendees with email")
 
 
 class SurveySendResponse(BaseModel):
-    """Response after sending surveys."""
     session_id: int
     total_eligible: int
     total_sent: int
@@ -221,7 +204,6 @@ class SurveySendResponse(BaseModel):
 
 
 class AttendanceTrendFilter(StrictInputSchema):
-    """Filters for attendance trend queries."""
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     program_type: Optional[str] = None
@@ -231,7 +213,6 @@ class AttendanceTrendFilter(StrictInputSchema):
 
 
 class AttendanceTrendResponse(BaseModel):
-    """A single trend data point."""
     period_start: date
     period_end: date
     period_type: str
@@ -253,7 +234,6 @@ class AttendanceTrendResponse(BaseModel):
 
 
 class ROIReport(BaseModel):
-    """ROI calculation report for a program type or date range."""
     period_label: str
     total_events: int
     total_attendance: int
@@ -265,7 +245,6 @@ class ROIReport(BaseModel):
 
 
 class AttendanceDashboard(BaseModel):
-    """Dashboard overview of attendance metrics."""
     today_sessions: int
     today_total_attendance: int
     week_total_attendance: int

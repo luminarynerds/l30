@@ -5,14 +5,6 @@
 import { Lock } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
-/**
- * Promoted summary of the three headline trust metrics from
- * MetricsSection. Sourced from the same translation keys so the
- * numbers stay in lockstep with the detailed metrics section below.
- *
- * The "0 patron queries logged" stat gets a lock glyph to reinforce
- * the privacy story above the fold.
- */
 export default function TrustStatsRibbon(): React.ReactElement {
   const { t } = useTranslation()
 

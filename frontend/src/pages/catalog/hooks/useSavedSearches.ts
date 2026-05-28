@@ -59,13 +59,6 @@ const LIST_KEY = ['saved-searches'] as const
 // Hook
 // ---------------------------------------------------------------------------
 
-/**
- * Patron's saved catalog searches: list + CRUD mutations.
- *
- * The feature flag (`saved_searches_enabled`) gates the backend to 404;
- * callers should gate UI on the OrganizationFeaturesContext flag rather than
- * relying on the 404 here. When `enabled=false`, no fetch fires.
- */
 export function useSavedSearches(options: { enabled?: boolean } = {}) {
   const queryClient = useQueryClient()
   const enabled = options.enabled !== false
@@ -117,10 +110,6 @@ export function useSavedSearches(options: { enabled?: boolean } = {}) {
   }
 }
 
-/**
- * Fetch a single saved search by id (used by the URL-hydrate flow).
- * Direct fetch instead of a hook so the call site can `await` it in an effect.
- */
 export async function fetchSavedSearch(id: string): Promise<SavedSearch> {
   return apiClient<SavedSearch>(`${BASE}/${id}`)
 }

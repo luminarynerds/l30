@@ -28,10 +28,6 @@ interface SchemaOrgHeadProps {
   id?: number
 }
 
-/**
- * Component that injects Schema.org JSON-LD into the document head
- * for enhanced SEO and rich search results
- */
 export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
   const [markup, setMarkup] = useState<SchemaOrgMarkup | null>(null)
 
@@ -101,9 +97,6 @@ export default function SchemaOrgHead({ type, id }: SchemaOrgHeadProps): null {
   return null
 }
 
-/**
- * Hook for manually managing Schema.org markup
- */
 export function useSchemaOrg(markup: SchemaOrgMarkup | null, id: string): void {
   useEffect(() => {
     if (!markup) return
@@ -129,9 +122,6 @@ export function useSchemaOrg(markup: SchemaOrgMarkup | null, id: string): void {
   }, [markup, id])
 }
 
-/**
- * Utility to create a basic Book Schema.org markup
- */
 export function createBookSchema(options: {
   name: string
   author?: string | string[]
@@ -187,9 +177,6 @@ export function createBookSchema(options: {
   return schema
 }
 
-/**
- * Utility to create a Library Organization Schema.org markup
- */
 export function createLibrarySchema(options: {
   name: string
   url?: string

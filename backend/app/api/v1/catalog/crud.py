@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select, text
@@ -35,7 +35,7 @@ from .helpers import (
 from ....services.catalog_bibframe_sync import CatalogBibframeSync
 from ....services.lexile import parse_lexile
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _apply_lexile(payload: dict) -> dict:
@@ -47,14 +47,13 @@ def _apply_lexile(payload: dict) -> dict:
             raise HTTPException(
                 status_code=422,
                 detail=[{"loc": ["body", "lexile_measure"], "msg": str(e), "type": "value_error"}],
-            )
+            ) from e
         payload["lexile_measure"] = canonical
         payload["lexile_number"] = numeric
     return payload
 
 
 async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, author: str | None, item_type: str):
-    """Background task: fetch cover for newly created catalog item."""
     from ....services.cover_service import get_cover_url, get_music_cover_url, get_movie_cover_url
     try:
         cover_url = None
@@ -78,7 +77,6 @@ async def _fetch_cover_background(item_id: int, isbn: str | None, title: str, au
 
 
 async def _sync_to_bibframe_background(item_id: int):
-    """Background task: sync catalog item to BIBFRAME linked data."""
     try:
         async with AsyncSessionLocal() as db:
             item = await get_or_404(db, CatalogItem, item_id, "Item not found")
@@ -90,7 +88,6 @@ async def _sync_to_bibframe_background(item_id: int):
 
 
 async def _update_bibframe_background(item_id: int):
-    """Background task: update BIBFRAME linked data for catalog item."""
     try:
         async with AsyncSessionLocal() as db:
             item = await get_or_404(db, CatalogItem, item_id, "Item not found")
@@ -192,7 +189,7 @@ async def bulk_update_catalog_items(
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid status: {bulk_request.updates['status']}"
-            )
+            ) from None
 
     success_count = 0
     failure_count = 0
@@ -222,7 +219,7 @@ async def bulk_update_catalog_items(
 
             success_count += 1
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-item bulk update — record failure and continue
             failure_count += 1
             errors.append({"id": item_id, "error": str(e)})
             logger.error(f"Error updating item {item_id}: {e}")
@@ -265,7 +262,7 @@ async def create_catalog_item(
         await db.rollback()
         raise_for_barcode_conflict(exc)
         logger.exception("Failed to create catalog item")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from exc
 
     # Sync to BIBFRAME linked data in background
     background_tasks.add_task(_sync_to_bibframe_background, item.id)
@@ -356,7 +353,7 @@ async def delete_catalog_item(
     # Delete from BIBFRAME
     try:
         await CatalogBibframeSync.delete_from_catalog(db, item)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # BIBFRAME sync best-effort — don't block catalog delete
         logger.error(f"Failed to delete BIBFRAME item for catalog {item_id}: {e}")
         # Don't fail the catalog deletion if BIBFRAME sync fails
 

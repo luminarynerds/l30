@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Usage Statistics Models for IMLS/PLA Reporting
-
-Comprehensive models for tracking library usage statistics including:
-- Circulation statistics (checkouts, renewals, holds)
-- Collection statistics (items owned, added, withdrawn)
-- Patron statistics (registrations, active users)
-- Program statistics (events, attendance)
-- Computer usage (sessions, hours)
-- Reference questions (count, type, method)
-- Visit statistics (door counts)
-- Peer comparison data
-- Statistical reports
-"""
 
 import enum
 from datetime import date, datetime
@@ -31,7 +17,6 @@ from app.core.database import Base
 
 
 class PeriodType(str, enum.Enum):
-    """Time period types for statistics aggregation."""
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -40,7 +25,6 @@ class PeriodType(str, enum.Enum):
 
 
 class QuestionType(str, enum.Enum):
-    """Reference question types (based on READ scale)."""
     DIRECTIONAL = "directional"  # Simple directions/location
     READY_REFERENCE = "ready_reference"  # Quick factual answers
     RESEARCH = "research"  # In-depth research assistance
@@ -49,7 +33,6 @@ class QuestionType(str, enum.Enum):
 
 
 class ContactMethod(str, enum.Enum):
-    """Method of contact for reference questions."""
     IN_PERSON = "in_person"
     PHONE = "phone"
     EMAIL = "email"
@@ -60,14 +43,12 @@ class ContactMethod(str, enum.Enum):
 
 
 class CountSource(str, enum.Enum):
-    """Source of visit/door counts."""
     DOOR_COUNTER = "door_counter"  # Automated door counter
     MANUAL = "manual"  # Staff manual count
     ESTIMATED = "estimated"  # Estimated based on sampling
 
 
 class ReportType(str, enum.Enum):
-    """Types of statistical reports."""
     IMLS_SURVEY = "imls_survey"  # Annual IMLS Public Libraries Survey
     PLA_BENCHMARK = "pla_benchmark"  # PLA benchmarking
     STATE_REPORT = "state_report"  # State library report
@@ -77,7 +58,6 @@ class ReportType(str, enum.Enum):
 
 
 class ReportStatus(str, enum.Enum):
-    """Status of report generation."""
     PENDING = "pending"
     GENERATING = "generating"
     COMPLETED = "completed"
@@ -85,12 +65,6 @@ class ReportStatus(str, enum.Enum):
 
 
 class CirculationStatistics(Base):
-    """
-    Aggregated circulation statistics for IMLS/PLA reporting.
-
-    Stores circulation data by period (daily, weekly, monthly, yearly)
-    with breakdowns by item type and branch location.
-    """
     __tablename__ = "circulation_statistics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -140,12 +114,6 @@ class CirculationStatistics(Base):
 
 
 class CollectionStatistics(Base):
-    """
-    Collection statistics snapshot for holdings tracking.
-
-    Stores point-in-time collection data with breakdowns
-    by format, collection, and subject.
-    """
     __tablename__ = "collection_statistics"
 
     id = Column(Integer, primary_key=True)
@@ -201,12 +169,6 @@ class CollectionStatistics(Base):
 
 
 class PatronStatistics(Base):
-    """
-    Patron statistics for registration and activity tracking.
-
-    Stores patron counts, demographics, and engagement metrics
-    for IMLS/PLA reporting.
-    """
     __tablename__ = "patron_statistics"
 
     id = Column(Integer, primary_key=True)
@@ -255,12 +217,6 @@ class PatronStatistics(Base):
 
 
 class ProgramStatistics(Base):
-    """
-    Program and event statistics for IMLS/PLA reporting.
-
-    Tracks programs offered, attendance, and breakdowns
-    by category and age group.
-    """
     __tablename__ = "program_statistics"
 
     id = Column(Integer, primary_key=True)
@@ -319,12 +275,6 @@ class ProgramStatistics(Base):
 
 
 class ComputerUsageStatistics(Base):
-    """
-    Computer/technology usage statistics.
-
-    Tracks public computer sessions, hours, and WiFi usage
-    for IMLS/PLA reporting.
-    """
     __tablename__ = "computer_usage_statistics"
 
     id = Column(Integer, primary_key=True)
@@ -373,12 +323,6 @@ class ComputerUsageStatistics(Base):
 
 
 class ReferenceQuestion(Base):
-    """
-    Individual reference question tracking.
-
-    Allows staff to log reference questions with type, method,
-    and optional duration for IMLS/PLA reporting.
-    """
     __tablename__ = "reference_questions"
 
     id = Column(Integer, primary_key=True)
@@ -429,12 +373,6 @@ class ReferenceQuestion(Base):
 
 
 class ReferenceStatistics(Base):
-    """
-    Aggregated reference statistics for reporting.
-
-    Stores aggregated reference question data by period
-    with breakdowns by type and method.
-    """
     __tablename__ = "reference_statistics"
 
     id = Column(Integer, primary_key=True)
@@ -475,12 +413,6 @@ class ReferenceStatistics(Base):
 
 
 class VisitCount(Base):
-    """
-    Daily visit/door count tracking.
-
-    Stores daily door counts with hourly breakdowns
-    and adjustment factors.
-    """
     __tablename__ = "visit_counts"
 
     id = Column(Integer, primary_key=True)
@@ -523,12 +455,6 @@ class VisitCount(Base):
 
 
 class VisitStatistics(Base):
-    """
-    Aggregated visit statistics for reporting.
-
-    Stores visit data by period with peak time analysis
-    and per capita calculations.
-    """
     __tablename__ = "visit_statistics"
 
     id = Column(Integer, primary_key=True)
@@ -570,12 +496,6 @@ class VisitStatistics(Base):
 
 
 class PeerComparisonLibrary(Base):
-    """
-    Peer library for comparison purposes.
-
-    Stores information about peer libraries for benchmarking
-    and statistical comparison.
-    """
     __tablename__ = "peer_comparison_libraries"
 
     id = Column(Integer, primary_key=True)
@@ -609,12 +529,6 @@ class PeerComparisonLibrary(Base):
 
 
 class PeerComparisonData(Base):
-    """
-    Annual statistics for peer library comparison.
-
-    Stores yearly IMLS/PLA data for peer libraries
-    to enable benchmarking.
-    """
     __tablename__ = "peer_comparison_data"
 
     id = Column(Integer, primary_key=True)
@@ -675,12 +589,6 @@ class PeerComparisonData(Base):
 
 
 class StatisticalReport(Base):
-    """
-    Generated statistical report tracking.
-
-    Tracks report generation requests, status, and
-    file storage for downloaded reports.
-    """
     __tablename__ = "statistical_reports"
 
     id = Column(Integer, primary_key=True)
@@ -738,12 +646,6 @@ class StatisticalReport(Base):
 
 
 class UsageStatisticsSettings(Base):
-    """
-    Configuration settings for usage statistics collection.
-
-    Stores settings for auto-generation, fiscal year,
-    population data, and sampling.
-    """
     __tablename__ = "usage_statistics_settings"
 
     id = Column(Integer, primary_key=True)

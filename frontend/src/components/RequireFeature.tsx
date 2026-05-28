@@ -12,10 +12,6 @@ interface RequireFeatureProps {
   redirectTo?: string
 }
 
-/**
- * Component that conditionally renders children based on organization feature flags.
- * Redirects to 404 if the feature is disabled.
- */
 export default function RequireFeature({
   children,
   feature,

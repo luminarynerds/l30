@@ -10,14 +10,12 @@ from pydantic import BaseModel, Field
 
 
 class PasswordResetRequest(BaseModel):
-    """Request to trigger password reset for patron."""
 
     send_email: bool = True
     generate_temp_code: bool = False
 
 
 class PasswordResetResponse(BaseModel):
-    """Response from password reset action."""
 
     message: str
     email_sent: bool = False
@@ -26,7 +24,6 @@ class PasswordResetResponse(BaseModel):
 
 
 class DuplicatePatron(BaseModel):
-    """A potential duplicate patron record."""
 
     id: int
     email: str
@@ -44,7 +41,6 @@ class DuplicatePatron(BaseModel):
 
 
 class DuplicateSearchResponse(BaseModel):
-    """Response containing potential duplicates."""
 
     patron_id: int
     duplicates: list[DuplicatePatron]
@@ -52,7 +48,6 @@ class DuplicateSearchResponse(BaseModel):
 
 
 class MergeRequest(BaseModel):
-    """Request to merge two patron records."""
 
     primary_patron_id: int = Field(..., description="The patron ID to keep")
     secondary_patron_id: int = Field(..., description="The patron ID to merge and delete")
@@ -65,7 +60,6 @@ class MergeRequest(BaseModel):
 
 
 class MergePreview(BaseModel):
-    """Preview of what will be merged."""
 
     primary_patron: dict
     secondary_patron: dict
@@ -78,7 +72,6 @@ class MergePreview(BaseModel):
 
 
 class MergeResponse(BaseModel):
-    """Response from merge operation."""
 
     message: str
     merged_patron_id: int
@@ -93,7 +86,6 @@ class MergeResponse(BaseModel):
 
 
 class LibraryCardData(BaseModel):
-    """Data for printing a library card."""
 
     patron_id: int
     patron_name: str
@@ -108,7 +100,6 @@ class LibraryCardData(BaseModel):
 
 
 class CardPrintedRequest(BaseModel):
-    """Request to log a card print event."""
 
     card_type: str = "standard"
     is_replacement: bool = False
@@ -116,7 +107,6 @@ class CardPrintedRequest(BaseModel):
 
 
 class CardPrintHistory(BaseModel):
-    """History entry for card prints."""
 
     id: int
     printed_at: datetime
@@ -128,7 +118,6 @@ class CardPrintHistory(BaseModel):
 
 
 class CardPrintedResponse(BaseModel):
-    """Response from logging card print."""
 
     message: str
     print_count: int
@@ -136,7 +125,6 @@ class CardPrintedResponse(BaseModel):
 
 
 class AccountSettingsUpdate(BaseModel):
-    """Request to update patron account settings."""
 
     notification_email: Optional[bool] = None
     notification_sms: Optional[bool] = None
@@ -148,7 +136,6 @@ class AccountSettingsUpdate(BaseModel):
 
 
 class AccountSettingsResponse(BaseModel):
-    """Response with current account settings."""
 
     patron_id: int
     notification_email: bool = True
@@ -163,7 +150,6 @@ class AccountSettingsResponse(BaseModel):
 
 
 class PatronMergeAuditLogResponse(BaseModel):
-    """Audit log entry for merged records."""
 
     id: int
     merged_at: datetime
@@ -183,7 +169,6 @@ class PatronMergeAuditLogResponse(BaseModel):
 
 
 class MergeHistoryResponse(BaseModel):
-    """Response containing merge history for a patron."""
 
     patron_id: int
     as_primary: list[PatronMergeAuditLogResponse] = []
@@ -192,7 +177,6 @@ class MergeHistoryResponse(BaseModel):
 
 
 class StaffAccessConsentResponse(BaseModel):
-    """Response indicating staff access permission status."""
 
     patron_id: int
     patron_name: str
@@ -204,7 +188,6 @@ class StaffAccessConsentResponse(BaseModel):
 
 
 class MarkDeceasedRequest(BaseModel):
-    """Request to mark a patron as deceased."""
 
     date_of_death: Optional[datetime] = Field(None, description="Date of death if known")
     estate_contact_name: Optional[str] = Field(None, max_length=200, description="Name of estate contact")
@@ -214,7 +197,6 @@ class MarkDeceasedRequest(BaseModel):
 
 
 class DeceasedPatronResponse(BaseModel):
-    """Response after marking patron as deceased."""
 
     message: str
     patron_id: int
@@ -230,7 +212,6 @@ class DeceasedPatronResponse(BaseModel):
 
 
 class EstateOutstandingItemsResponse(BaseModel):
-    """Response with outstanding items/fines for estate follow-up."""
 
     patron_id: int
     patron_name: str

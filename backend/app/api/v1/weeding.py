@@ -59,7 +59,6 @@ router = APIRouter(prefix="/weeding", tags=["weeding"])
 
 
 def _candidate_to_response(candidate: WeedingCandidate) -> dict:
-    """Convert a WeedingCandidate ORM object to response dict with item details."""
     item_copy = candidate.item_copy
     catalog_item = item_copy.catalog_item if item_copy else None
 

@@ -1,18 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Board Report Generator for PowerPoint and PDF exports.
-
-Generates professional presentation materials from board report data.
-Supports:
-- PowerPoint presentations (PPTX)
-- PDF documents (using ReportLab)
-- Customizable templates and branding
-- Charts and data visualization
-"""
 
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -27,11 +18,10 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BoardReportGenerator:
-    """Generate PowerPoint and PDF board reports."""
 
     # Default color scheme
     DEFAULT_COLORS = {
@@ -42,7 +32,6 @@ class BoardReportGenerator:
     }
 
     def __init__(self, template_config: Optional[Dict[str, Any]] = None):
-        """Initialize generator with optional template configuration."""
         self.template_config = template_config or {}
         self.colors = self.template_config.get("colors", self.DEFAULT_COLORS)
 
@@ -53,18 +42,6 @@ class BoardReportGenerator:
         organization: str = "Library System",
         logo_path: Optional[str] = None,
     ) -> bytes:
-        """
-        Generate PowerPoint presentation from report data.
-
-        Args:
-            report_data: Aggregated report statistics
-            title: Report title
-            organization: Organization name for header
-            logo_path: Optional path to organization logo
-
-        Returns:
-            PowerPoint file as bytes
-        """
         prs = Presentation()
         prs.slide_width = Inches(10)
         prs.slide_height = Inches(7.5)
@@ -118,17 +95,6 @@ class BoardReportGenerator:
         title: str = "Board Report",
         organization: str = "Library System",
     ) -> bytes:
-        """
-        Generate PDF document from report data.
-
-        Args:
-            report_data: Aggregated report statistics
-            title: Report title
-            organization: Organization name
-
-        Returns:
-            PDF file as bytes
-        """
         output = io.BytesIO()
 
         try:
@@ -231,7 +197,6 @@ class BoardReportGenerator:
     def _add_title_slide(
         self, prs: Presentation, title: str, organization: str, report_data: Dict[str, Any]
     ) -> None:
-        """Add title slide."""
         slide = prs.slides.add_slide(prs.slide_layouts[6])
         background = slide.background
         fill = background.fill
@@ -273,7 +238,6 @@ class BoardReportGenerator:
     def _add_summary_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add executive summary slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Executive Summary")
 
@@ -298,7 +262,6 @@ class BoardReportGenerator:
     def _add_circulation_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add circulation metrics slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Circulation Metrics")
 
@@ -326,7 +289,6 @@ class BoardReportGenerator:
     def _add_financial_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add financial metrics slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Financial Metrics")
 
@@ -370,7 +332,6 @@ class BoardReportGenerator:
     def _add_patron_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add patron engagement slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Patron Engagement")
 
@@ -394,7 +355,6 @@ class BoardReportGenerator:
     def _add_collection_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add collection status slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Collection Status")
 
@@ -420,7 +380,6 @@ class BoardReportGenerator:
     def _add_website_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add website traffic slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Website Traffic")
 
@@ -461,7 +420,6 @@ class BoardReportGenerator:
     def _add_trends_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add trends comparison slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Period Comparison")
 
@@ -509,7 +467,6 @@ class BoardReportGenerator:
     def _add_takeaways_slide(
         self, prs: Presentation, blank_layout, report_data: Dict[str, Any]
     ) -> None:
-        """Add key takeaways and discussion prompts slide."""
         slide = prs.slides.add_slide(blank_layout)
         self._add_slide_title(slide, "Discussion Points")
 
@@ -538,7 +495,6 @@ class BoardReportGenerator:
                 y_pos += 0.1
 
     def _add_slide_title(self, slide, title: str) -> None:
-        """Add title to a slide."""
         title_box = slide.shapes.add_textbox(Inches(0.5), Inches(0.4), Inches(9), Inches(0.6))
         title_frame = title_box.text_frame
         p = title_frame.paragraphs[0]
@@ -550,7 +506,6 @@ class BoardReportGenerator:
     def _add_metric_box(
         self, slide, label: str, value: str, x: float, y: float, width: float, height: float
     ) -> None:
-        """Add a metric display box."""
         shape = slide.shapes.add_shape(1, x, y, width, height)  # 1 = rectangle
         shape.fill.solid()
         shape.fill.fore_color.rgb = RGBColor(*self.colors["light_bg"])
@@ -578,7 +533,6 @@ class BoardReportGenerator:
         p.alignment = PP_ALIGN.CENTER
 
     def _format_summary_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
-        """Format summary data as table."""
         return [
             ["Metric", "Value"],
             ["Total Checkouts", str(report_data["circulation"]["total_checkouts"])],
@@ -588,7 +542,6 @@ class BoardReportGenerator:
         ]
 
     def _format_circulation_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
-        """Format circulation data as table."""
         circ = report_data["circulation"]
         return [
             ["Metric", "Count"],
@@ -599,7 +552,6 @@ class BoardReportGenerator:
         ]
 
     def _format_financial_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
-        """Format financial data as table."""
         fin = report_data["financial"]
         return [
             ["Metric", "Amount/Count"],
@@ -609,7 +561,6 @@ class BoardReportGenerator:
         ]
 
     def _format_patron_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
-        """Format patron data as table."""
         patrons = report_data["patrons"]
         return [
             ["Metric", "Count"],
@@ -619,7 +570,6 @@ class BoardReportGenerator:
         ]
 
     def _format_collection_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
-        """Format collection data as table."""
         coll = report_data["collection"]
         return [
             ["Metric", "Count"],
@@ -630,7 +580,6 @@ class BoardReportGenerator:
         ]
 
     def _format_website_table(self, report_data: Dict[str, Any]) -> List[List[str]]:
-        """Format website traffic data as table."""
         site = report_data.get("website") or {}
         return [
             ["Metric", "Count"],
@@ -641,7 +590,6 @@ class BoardReportGenerator:
         ]
 
     def _create_table(self, data: List[List[str]]) -> Table:
-        """Create a styled ReportLab table."""
         table = Table(data, colWidths=[3 * inch, 2.25 * inch])
         table.setStyle(
             TableStyle(

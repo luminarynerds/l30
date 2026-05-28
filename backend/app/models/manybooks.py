@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""ManyBooks integration models.
-
-ManyBooks (manybooks.net) curates free ebooks from multiple sources including
-Project Gutenberg, with additional community ratings, reviews, and curated
-reading lists. Over 50,000 free ebooks.
-"""
 
 from sqlalchemy import (
     Boolean,
@@ -26,7 +20,6 @@ from ..core.database import Base
 
 
 class ManyBooksBook(Base):
-    """Cached book from ManyBooks catalog."""
     __tablename__ = "manybooks_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -89,7 +82,6 @@ class ManyBooksBook(Base):
 
 
 class ManyBooksDownload(Base):
-    """Track patron downloads of ManyBooks books."""
     __tablename__ = "manybooks_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -110,7 +102,6 @@ class ManyBooksDownload(Base):
 
 
 class ManyBooksFavorite(Base):
-    """Track patron favorites of ManyBooks books."""
     __tablename__ = "manybooks_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -130,7 +121,6 @@ class ManyBooksFavorite(Base):
 
 
 class ManyBooksSyncStatus(Base):
-    """Track catalog sync status with ManyBooks."""
     __tablename__ = "manybooks_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

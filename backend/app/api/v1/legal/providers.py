@@ -34,7 +34,6 @@ STAFF_ROLES = (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DI
 
 
 def _require_staff(user: User) -> None:
-    """Raise 403 unless the user holds a staff-level role."""
     if user.role not in STAFF_ROLES:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -135,7 +134,6 @@ async def create_provider(
 # ============================================================================
 
 def _provider_to_summary(provider) -> dict:
-    """Convert provider model to summary response dict."""
     return {
         "id": provider.id,
         "name": provider.name,
@@ -152,7 +150,6 @@ def _provider_to_summary(provider) -> dict:
 
 
 def _provider_to_response(provider) -> dict:
-    """Convert provider model to full response dict."""
     return {
         "id": provider.id,
         "name": provider.name,
@@ -265,7 +262,6 @@ FPG_2026_BASE = {1: 15670, 2: 21130, 3: 26590, 4: 32050, 5: 37510, 6: 42970, 7: 
 
 
 def _threshold_to_response(t: LegalEligibilityThreshold) -> dict:
-    """Convert eligibility threshold to API response dict."""
     return {
         "id": t.id,
         "provider_id": t.provider_id,

@@ -1,19 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""ImportService class: orchestrates the staged bulk-import pipeline.
-
-Pipeline stages:
-  1. Upload   -> store file, create ImportJob
-  2. Validate -> parse every row, check types/required fields/uniqueness
-  3. Preview  -> return first N rows with validation status
-  4. Dry Run  -> simulate import, report creates/updates/skips
-  5. Import   -> create records in batches, track progress
-  6. Rollback -> undo all changes from a given job
-"""
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 import os
 import re
 import uuid
@@ -47,12 +37,11 @@ from .constants import (
 )
 from .helpers import _detect_file_format, _parse_date, _similarity
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 
 class ImportService:
-    """Orchestrates the staged bulk-import pipeline."""
 
     # ── Stage 1: Upload ───────────────────────────────────────────────────
 
@@ -66,7 +55,6 @@ class ImportService:
         error_threshold: float,
         created_by_id: int,
     ) -> ImportJob:
-        """Store the uploaded file and create an ImportJob record."""
         file_format = _detect_file_format(filename)
 
         # Persist file to local uploads directory
@@ -102,7 +90,6 @@ class ImportService:
 
     @staticmethod
     async def validate(db: AsyncSession, job: ImportJob) -> ImportJob:
-        """Parse every row, run type/uniqueness/format checks, store results."""
         job.status = ImportJobStatus.VALIDATING
         await db.flush()
 
@@ -202,7 +189,6 @@ class ImportService:
     async def preview(
         db: AsyncSession, job: ImportJob, limit: int = 20
     ) -> list[ImportRecord]:
-        """Return the first N validated rows for preview."""
         result = await db.execute(
             select(ImportRecord)
             .where(ImportRecord.import_job_id == job.id)
@@ -217,7 +203,6 @@ class ImportService:
     async def set_column_mapping(
         db: AsyncSession, job: ImportJob, mapping: dict[str, str]
     ) -> ImportJob:
-        """Set or update the column mapping, then re-validate."""
         job.column_mapping = mapping
         # Remove old import records for re-validation
         await db.execute(
@@ -230,7 +215,6 @@ class ImportService:
 
     @staticmethod
     async def dry_run(db: AsyncSession, job: ImportJob) -> dict[str, Any]:
-        """Simulate the import: count creates, updates, skips, detect dupes."""
         job.status = ImportJobStatus.DRY_RUN
         await db.flush()
 
@@ -304,7 +288,6 @@ class ImportService:
         job: ImportJob,
         batch_size: int = 100,
     ) -> ImportJob:
-        """Run the real import in batches, creating/updating records."""
         job.status = ImportJobStatus.IMPORTING
         job.started_at = datetime.now(timezone.utc)
         job.processed_rows = 0
@@ -389,7 +372,7 @@ class ImportService:
             increment("import_records_total", {"format": fmt, "status": "updated"}, job.updated_rows)
             increment("import_records_total", {"format": fmt, "status": "skipped"}, job.skipped_rows)
             increment("import_records_total", {"format": fmt, "status": "error"}, job.error_rows)
-        except Exception:
+        except Exception:  # noqa: BLE001  # metrics emission must not break import completion
             logger.warning("Failed to emit import metrics", exc_info=True)
 
         logger.info(
@@ -413,7 +396,6 @@ class ImportService:
         rolled_back_by_id: Optional[int] = None,
         reason: Optional[str] = None,
     ) -> tuple[ImportJob, int]:
-        """Delete all records created by this import job."""
         rolled_back_count = 0
 
         result = await db.execute(
@@ -474,7 +456,6 @@ class ImportService:
         offset: int = 0,
         job_type: Optional[ImportJobType] = None,
     ) -> tuple[list[ImportJob], int]:
-        """List import jobs with optional filtering."""
         query = select(ImportJob).order_by(ImportJob.id.desc())
         count_query = select(func.count(ImportJob.id))
 
@@ -502,7 +483,6 @@ class ImportService:
 
     @staticmethod
     async def _read_rows(job: ImportJob) -> list[dict[str, str]]:
-        """Read rows from the source file based on its format."""
         if job.file_format == ImportFileFormat.CSV:
             return ImportService._read_csv(job.source_file_path)
         elif job.file_format in (ImportFileFormat.MARC21, ImportFileFormat.MARCXML):
@@ -513,7 +493,6 @@ class ImportService:
 
     @staticmethod
     def _read_csv(path: str) -> list[dict[str, str]]:
-        """Read a CSV file, returning list of dicts keyed by header."""
         rows: list[dict[str, str]] = []
         with open(path, "r", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
@@ -529,7 +508,6 @@ class ImportService:
 
     @staticmethod
     def _read_marc(path: str, fmt: ImportFileFormat) -> list[dict[str, str]]:
-        """Read MARC21 binary or MARCXML into flat dicts."""
         rows: list[dict[str, str]] = []
         try:
             import pymarc
@@ -560,7 +538,6 @@ class ImportService:
 
     @staticmethod
     def _marc_to_dict(record) -> dict[str, str]:
-        """Convert a pymarc Record to a flat dict for catalog import."""
         data: dict[str, str] = {}
 
         # 245 - Title
@@ -648,7 +625,6 @@ class ImportService:
 
     @staticmethod
     def _read_json(path: str) -> list[dict[str, str]]:
-        """Read a JSON file (expects a list of objects)."""
         import json
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -831,7 +807,6 @@ class ImportService:
     async def _check_duplicate(
         db: AsyncSession, job_type: ImportJobType, data: dict
     ) -> tuple[Optional[int], Optional[float]]:
-        """Check for existing duplicates. Returns (existing_id, score) or (None, None)."""
 
         if job_type == ImportJobType.PATRONS:
             email = data.get("email", "").strip()
@@ -921,10 +896,10 @@ class ImportService:
                 )
                 patron_id = patron_result.scalar_one_or_none()
                 if patron_id:
-                    from decimal import Decimal
+                    from decimal import Decimal, InvalidOperation
                     try:
                         amt = Decimal(amount)
-                    except Exception:
+                    except (InvalidOperation, ValueError, TypeError):
                         amt = None
                     if amt is not None:
                         fine_result = await db.execute(
@@ -969,7 +944,6 @@ class ImportService:
     async def _import_record(
         db: AsyncSession, job: ImportJob, rec: ImportRecord
     ) -> str:
-        """Create or update a single record. Returns 'created', 'updated', or 'skipped'."""
         data = rec.source_data or {}
 
         # Check for duplicates
@@ -1014,7 +988,6 @@ class ImportService:
     async def _create_record(
         db: AsyncSession, job_type: ImportJobType, data: dict
     ) -> tuple[int, str]:
-        """Create a new database record from imported data."""
         if job_type == ImportJobType.PATRONS:
             return await ImportService._create_patron(db, data)
         elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
@@ -1031,15 +1004,6 @@ class ImportService:
 
     @staticmethod
     async def _create_patron(db: AsyncSession, data: dict) -> tuple[int, str, str]:
-        """Create a patron user from a row of import data.
-
-        Returns (user_id, "users", plaintext_reset_token). The plaintext token
-        is returned (and not stored anywhere except the hashed copy on User)
-        so the caller can email it as a "set your password" link. Mirrors the
-        forgot-password flow at app/api/v1/auth/password.py:78-83; we also set
-        email_verified=True because forgot-password requires it (password.py:75)
-        and import implies the operator is vouching for the addresses.
-        """
         from app.core.security import (
             create_reset_token,
             generate_library_card,
@@ -1214,7 +1178,6 @@ class ImportService:
 
     @staticmethod
     async def _create_circulation(db: AsyncSession, data: dict) -> tuple[int, str]:
-        """Create a historical checkout record from imported data."""
         # Resolve patron by barcode
         patron_barcode = data.get("patron_barcode", "").strip()
         patron_result = await db.execute(
@@ -1294,7 +1257,6 @@ class ImportService:
     async def _resolve_catalog_reference(
         db: AsyncSession, catalog_ref: str
     ) -> Optional[int]:
-        """Resolve a catalog reference (ISBN or numeric ID) to a catalog_item.id."""
         catalog_ref = catalog_ref.strip()
         if not catalog_ref:
             return None
@@ -1323,8 +1285,7 @@ class ImportService:
 
     @staticmethod
     async def _create_fine(db: AsyncSession, data: dict) -> tuple[int, str]:
-        """Create a fine record from imported data."""
-        from decimal import Decimal
+        from decimal import Decimal, InvalidOperation
 
         # Resolve patron by barcode
         patron_barcode = data.get("patron_barcode", "").strip()
@@ -1338,8 +1299,8 @@ class ImportService:
         # Parse amount
         try:
             amount = Decimal(data.get("amount", "0").strip())
-        except Exception:
-            raise ValueError(f"Invalid amount: '{data.get('amount')}'")
+        except (InvalidOperation, ValueError, TypeError):
+            raise ValueError(f"Invalid amount: '{data.get('amount')}'") from None
 
         # Resolve fine type from reason
         reason = data.get("reason", "other").strip()
@@ -1405,7 +1366,6 @@ class ImportService:
 
     @staticmethod
     async def _create_hold(db: AsyncSession, data: dict) -> tuple[int, str]:
-        """Create a hold record from imported data."""
         from app.models.multi_branch import Branch
 
         # Resolve patron by barcode
@@ -1476,7 +1436,6 @@ class ImportService:
     async def _merge_record(
         db: AsyncSession, job_type: ImportJobType, existing_id: int, data: dict
     ) -> None:
-        """Merge imported data into an existing record (non-empty fields only)."""
         if job_type == ImportJobType.PATRONS:
             updates = {}
             if data.get("phone", "").strip():

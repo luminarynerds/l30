@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Request/response logging middleware for tracking API calls with HTTP 405 error monitoring."""
 
 import json
 import logging
@@ -19,11 +18,6 @@ logger = logging.getLogger("app")
 
 # HTTP 405 Method Not Allowed error tracking - thread-safe circular buffer
 class HTTP405Tracker:
-    """Track HTTP 405 errors for monitoring and alerting.
-
-    Features memory-bounded statistics tracking with LRU eviction to prevent
-    unbounded memory growth from the endpoint_errors and client_errors dictionaries.
-    """
 
     MAX_EVENTS = 10000  # Keep last 10k 405 events for analysis
     MAX_STATS_ENTRIES = 5000  # Maximum entries in endpoint_errors and client_errors dicts
@@ -41,11 +35,6 @@ class HTTP405Tracker:
         self._client_access_times = {}
 
     def _cleanup_endpoint_stats(self) -> None:
-        """Remove least-recently-used endpoint entries when limit exceeded.
-
-        This prevents unbounded memory growth in the endpoint_errors dictionary
-        by evicting the oldest entries based on last access time (LRU policy).
-        """
         if len(self.endpoint_errors) <= self.MAX_STATS_ENTRIES:
             return
 
@@ -63,11 +52,6 @@ class HTTP405Tracker:
             self._endpoint_access_times.pop(endpoint_key, None)
 
     def _cleanup_client_stats(self) -> None:
-        """Remove least-recently-used client entries when limit exceeded.
-
-        This prevents unbounded memory growth in the client_errors dictionary
-        by evicting the oldest entries based on last access time (LRU policy).
-        """
         if len(self.client_errors) <= self.MAX_STATS_ENTRIES:
             return
 
@@ -93,7 +77,6 @@ class HTTP405Tracker:
         user_id: Optional[int] = None,
         query_params: Optional[dict] = None,
     ) -> None:
-        """Record a 405 Method Not Allowed error."""
         import time
         timestamp = datetime.now(timezone.utc)
         endpoint_key = f"{method} {path}"
@@ -128,20 +111,14 @@ class HTTP405Tracker:
                 self._cleanup_client_stats()
 
     def get_errors_last_24h(self) -> list:
-        """Get all 405 errors from last 24 hours."""
         cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
         return [e for e in self.events if e["timestamp"] >= cutoff]
 
     def get_errors_last_hour(self) -> list:
-        """Get all 405 errors from last hour."""
         cutoff = datetime.now(timezone.utc) - timedelta(hours=1)
         return [e for e in self.events if e["timestamp"] >= cutoff]
 
     def get_top_endpoints(self, limit: int = 10) -> list:
-        """Get top endpoints returning 405 errors.
-
-        Updates access times for LRU tracking when endpoints are accessed.
-        """
         import time
         current_time = time.time()
 
@@ -161,10 +138,6 @@ class HTTP405Tracker:
         ]
 
     def get_top_clients(self, limit: int = 10) -> list:
-        """Get clients making most 405 requests.
-
-        Updates access times for LRU tracking when clients are accessed.
-        """
         import time
         current_time = time.time()
 
@@ -184,7 +157,6 @@ class HTTP405Tracker:
         ]
 
     def get_error_trend(self, hours: int = 24, bucket_minutes: int = 60) -> dict:
-        """Get 405 error trend over time."""
         now = datetime.now(timezone.utc)
         cutoff = now - timedelta(hours=hours)
 
@@ -211,7 +183,6 @@ class HTTP405Tracker:
         return buckets
 
     def should_alert(self) -> tuple[bool, int, int]:
-        """Check if alert threshold exceeded in last hour."""
         errors_last_hour = self.get_errors_last_hour()
         count = len(errors_last_hour)
         should_alert = count >= self.ALERT_THRESHOLD
@@ -221,7 +192,6 @@ class HTTP405Tracker:
 _405_tracker = HTTP405Tracker()
 
 def get_405_tracker() -> HTTP405Tracker:
-    """Get the global 405 error tracker instance."""
     return _405_tracker
 
 # Fields that should never be logged - covers common variations
@@ -278,10 +248,8 @@ SENSITIVE_QUERY_PARAMS = {
 
 
 class RequestLoggingMiddleware(BaseHTTPMiddleware):
-    """Log all HTTP requests and responses with performance metrics."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Process request and log with timing information."""
         # Skip logging for health checks
         if request.url.path in ["/health", "/api/v1/health"]:
             return await call_next(request)
@@ -451,9 +419,8 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
             # #21: Track oversized responses
             if content_length > 1_000_000:  # > 1MB
                 increment("http_oversized_response_total", {"path": path[:100]})
-        except Exception:
+        except Exception:  # noqa: BLE001  # observability metric emit must not break request
             logger.debug("Failed to emit HTTP metrics for %s", path)
-            pass
 
         # Log response
         logger.info(
@@ -476,7 +443,6 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
 
 def _categorize_path(path: str) -> str:
-    """Categorize a URL path into a business domain for error tracking (#22)."""
     path = path.lower()
     if "/auth/" in path or "/login" in path or "/register" in path:
         return "auth"
@@ -496,11 +462,6 @@ def _categorize_path(path: str) -> str:
 
 
 def mask_sensitive_data(data: Any) -> Any:
-    """Mask sensitive fields in request/response data.
-
-    Recursively processes dicts and lists to redact sensitive values
-    based on field names defined in SENSITIVE_FIELDS.
-    """
     if isinstance(data, dict):
         masked = {}
         for key, value in data.items():
@@ -518,11 +479,6 @@ def mask_sensitive_data(data: Any) -> Any:
 
 
 def mask_query_params(params: dict[str, Any]) -> dict[str, Any]:
-    """Mask sensitive query parameters.
-
-    Query params often contain tokens, verification codes, etc.
-    that should not be logged.
-    """
     masked = {}
     for key, value in params.items():
         key_lower = key.lower().replace("-", "_").replace(" ", "_")

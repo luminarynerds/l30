@@ -32,29 +32,6 @@ interface SearchFiltersProps {
 
 // ==================== Component ====================
 
-/**
- * SearchFilters Component
- *
- * Provides advanced filtering options for federated searches:
- * - Publication year range
- * - Item types
- * - Languages
- * - Availability status
- * - Minimum rating
- * - Subjects and authors
- *
- * Accessibility:
- * - Semantic fieldset/legend structure
- * - Proper form labels
- * - Keyboard navigable
- * - Live region updates
- *
- * @example
- * <SearchFilters
- *   sources={['local-catalog', 'open-library']}
- *   onFiltersChange={(filters) => applyFilters(filters)}
- * />
- */
 export function SearchFilters({
   filters = {},
   onFiltersChange,
@@ -337,11 +314,6 @@ interface FilterSectionProps {
   children: React.ReactNode
 }
 
-/**
- * Collapsible filter section
- *
- * @internal
- */
 function FilterSection({ title, expanded, onToggle, children }: FilterSectionProps): React.ReactElement {
   return (
     <details open={expanded} className="group">

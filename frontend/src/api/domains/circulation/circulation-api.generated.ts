@@ -28,22 +28,16 @@ const BASE = '/api/v1' as const
 // Types — derived from the OpenAPI spec (single source of truth)
 // ---------------------------------------------------------------------------
 
-/** Checkout record (spec: CheckoutResponse) */
 export type Checkout = components['schemas']['CheckoutResponse']
 
-/** Hold record (spec: HoldResponse) */
 export type Hold = components['schemas']['HoldResponse']
 
-/** Fine record (spec: FineResponse) */
 export type Fine = components['schemas']['FineResponse']
 
-/** Fines summary (spec: FineSummary) */
 export type FinesSummary = components['schemas']['FineSummary']
 
-/** Job response (spec: JobResponse) */
 export type JobResponse = components['schemas']['JobResponse']
 
-/** Pagination metadata returned by paginated endpoints */
 export interface PaginationInfo {
   page: number
   per_page: number
@@ -53,7 +47,6 @@ export interface PaginationInfo {
   has_previous: boolean
 }
 
-/** Paginated response wrapper */
 export interface PaginatedResponse<T> {
   data: T[]
   pagination: PaginationInfo
@@ -63,15 +56,8 @@ export interface PaginatedResponse<T> {
 // Error helpers
 // ---------------------------------------------------------------------------
 
-/** Shape expected by unwrap -- openapi-fetch returns a superset of this. */
 type ApiResult<T> = { data?: T | undefined; error?: unknown | undefined; response: Response }
 
-/**
- * Unwrap an openapi-fetch result — throw if an error occurred.
- * openapi-fetch returns { data, error, response } where error is the parsed
- * error body and response is the raw Response. When the spec doesn't define
- * error responses, error is typed as `never`, so we check response.ok instead.
- */
 function unwrap<T>(
   result: ApiResult<T>,
   fallbackMessage: string,

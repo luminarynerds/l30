@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Feedbooks integration models.
-
-Feedbooks (feedbooks.com) provides access to public domain ebooks through
-OPDS catalog feeds. Their public domain collection includes thousands of
-carefully curated classic texts.
-"""
 
 from sqlalchemy import (
     Boolean,
@@ -25,7 +19,6 @@ from ..core.database import Base
 
 
 class FeedbooksBook(Base):
-    """Cached book from Feedbooks public domain catalog."""
     __tablename__ = "feedbooks_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -86,7 +79,6 @@ class FeedbooksBook(Base):
 
 
 class FeedbooksDownload(Base):
-    """Track patron downloads of Feedbooks books."""
     __tablename__ = "feedbooks_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -107,7 +99,6 @@ class FeedbooksDownload(Base):
 
 
 class FeedbooksFavorite(Base):
-    """Track patron favorites of Feedbooks books."""
     __tablename__ = "feedbooks_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -127,7 +118,6 @@ class FeedbooksFavorite(Base):
 
 
 class FeedbooksSyncStatus(Base):
-    """Track catalog sync status with Feedbooks."""
     __tablename__ = "feedbooks_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -11,7 +11,7 @@ Provides endpoints for:
 """
 import secrets
 import string
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -33,7 +33,7 @@ from ...schemas.ebook_access_card import (
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ebook-access-cards", tags=["ebook-access-cards"])
 admin_router = APIRouter(prefix="/admin/ebook-access-cards", tags=["admin-ebook-access-cards"])
@@ -74,14 +74,12 @@ DEFAULT_TIERS = {
 
 
 def _generate_card_number() -> str:
-    """Generate a unique ebook access card number."""
     chars = string.ascii_uppercase + string.digits
     random_part = "".join(secrets.choice(chars) for _ in range(8))
     return f"EAC-{random_part}"
 
 
 async def _get_tier_config(tier: EbookCardTier, db: AsyncSession) -> dict:
-    """Get tier configuration from DB, falling back to defaults."""
     result = await db.execute(
         select(EbookCardTierConfig).where(EbookCardTierConfig.tier == tier)
     )
@@ -143,7 +141,7 @@ async def purchase_ebook_card(
         raise HTTPException(
             status_code=400,
             detail=f"Invalid tier. Choose from: {', '.join(t.value for t in EbookCardTier)}",
-        )
+        ) from None
 
     # Check for existing active card
     existing = await db.execute(
@@ -343,7 +341,6 @@ async def get_card_stats(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get aggregate stats for the ebook access card program."""
     # Total counts by status
     status_counts = {}
     for s in EbookCardStatus:
@@ -414,19 +411,18 @@ async def list_all_cards(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all ebook access cards with optional filters."""
     query = select(EbookAccessCard).order_by(EbookAccessCard.created_at.desc())
 
     if status_filter:
         try:
             query = query.where(EbookAccessCard.status == EbookCardStatus(status_filter))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid status filter.")
+            raise HTTPException(status_code=400, detail="Invalid status filter.") from None
     if tier_filter:
         try:
             query = query.where(EbookAccessCard.tier == EbookCardTier(tier_filter))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid tier filter.")
+            raise HTTPException(status_code=400, detail="Invalid tier filter.") from None
 
     query = query.offset(offset).limit(limit)
     result = await db.execute(query)

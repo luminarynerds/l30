@@ -149,9 +149,6 @@ export interface CreateTestTagsResponse {
 
 // ==================== Reader Functions ====================
 
-/**
- * Create a simulated RFID reader for testing
- */
 export async function createSimulatedReader(
   token: string,
   data: CreateReaderRequest = {}
@@ -172,9 +169,6 @@ export async function createSimulatedReader(
 
 // ==================== Scan Simulation Functions ====================
 
-/**
- * Simulate a single RFID tag being read
- */
 export async function simulateTagRead(
   token: string,
   data: SimulateTagReadRequest
@@ -193,9 +187,6 @@ export async function simulateTagRead(
   }
 }
 
-/**
- * Simulate multiple RFID tags being read (batch scan)
- */
 export async function simulateBatchRead(
   token: string,
   data: SimulateBatchReadRequest
@@ -216,9 +207,6 @@ export async function simulateBatchRead(
 
 // ==================== Security Alert Functions ====================
 
-/**
- * Simulate a security gate alert
- */
 export async function simulateSecurityAlert(
   token: string,
   data: SimulateSecurityAlertRequest
@@ -239,9 +227,6 @@ export async function simulateSecurityAlert(
 
 // ==================== Reader Status Functions ====================
 
-/**
- * Simulate a reader status change (online/offline/error)
- */
 export async function simulateReaderStatus(
   token: string,
   data: SimulateReaderStatusRequest
@@ -262,9 +247,6 @@ export async function simulateReaderStatus(
 
 // ==================== Auto-Scan Functions ====================
 
-/**
- * Start continuous automatic scanning simulation
- */
 export async function startAutoScan(
   token: string,
   data: AutoScanRequest
@@ -283,9 +265,6 @@ export async function startAutoScan(
   }
 }
 
-/**
- * Stop automatic scanning for a specific session
- */
 export async function stopAutoScan(
   token: string,
   sessionId: number
@@ -303,9 +282,6 @@ export async function stopAutoScan(
   }
 }
 
-/**
- * Stop all automatic scanning tasks
- */
 export async function stopAllAutoScans(
   token: string
 ): Promise<{ message: string }> {
@@ -322,9 +298,6 @@ export async function stopAllAutoScans(
   }
 }
 
-/**
- * Get status of all auto-scan tasks
- */
 export async function getAutoScanStatus(
   token: string
 ): Promise<AutoScanStatus> {
@@ -342,9 +315,6 @@ export async function getAutoScanStatus(
 
 // ==================== Test Tag Functions ====================
 
-/**
- * Create test RFID tags linked to existing items
- */
 export async function createTestTags(
   token: string,
   data: CreateTestTagsRequest
@@ -642,9 +612,6 @@ export interface InventoryScanResult {
 
 // ==================== Main RFID API Functions ====================
 
-/**
- * Register a new RFID reader
- */
 export async function registerReader(
   data: RFIDReaderCreateRequest
 ): Promise<RFIDReaderResponse> {
@@ -663,9 +630,6 @@ export async function registerReader(
   }
 }
 
-/**
- * Send reader heartbeat and status update
- */
 export async function readerHeartbeat(
   readerId: number,
   data: RFIDReaderStatusUpdateRequest
@@ -685,9 +649,6 @@ export async function readerHeartbeat(
   }
 }
 
-/**
- * Program a new RFID tag for a library item
- */
 export async function programTag(
   data: RFIDTagProgramRequest
 ): Promise<RFIDTagProgramResponse> {
@@ -706,9 +667,6 @@ export async function programTag(
   }
 }
 
-/**
- * Set the security bit on an RFID tag
- */
 export async function setTagSecurity(
   tagId: string,
   securityBit: boolean
@@ -727,9 +685,6 @@ export async function setTagSecurity(
   }
 }
 
-/**
- * Create a new RFID session
- */
 export async function createSession(
   data: RFIDSessionCreateRequest
 ): Promise<RFIDSessionResponse> {
@@ -748,9 +703,6 @@ export async function createSession(
   }
 }
 
-/**
- * End an active RFID session
- */
 export async function endSession(
   sessionId: number
 ): Promise<RFIDSessionResponse> {
@@ -768,9 +720,6 @@ export async function endSession(
   }
 }
 
-/**
- * Record a tag scan in a session
- */
 export async function scanTag(
   sessionId: number,
   data: RFIDScanCreateRequest
@@ -790,9 +739,6 @@ export async function scanTag(
   }
 }
 
-/**
- * Process batch checkout for multiple items via RFID
- */
 export async function batchCheckout(
   data: BatchCheckoutRequest
 ): Promise<BatchCheckoutResponse> {
@@ -811,9 +757,6 @@ export async function batchCheckout(
   }
 }
 
-/**
- * Process batch checkin for multiple items via RFID
- */
 export async function batchCheckin(
   data: BatchCheckinRequest
 ): Promise<BatchCheckinResponse> {
@@ -832,9 +775,6 @@ export async function batchCheckin(
   }
 }
 
-/**
- * Create a security alert (typically from gate sensor)
- */
 export async function createSecurityAlert(
   data: SecurityAlertCreateRequest
 ): Promise<SecurityAlertResponse> {
@@ -853,9 +793,6 @@ export async function createSecurityAlert(
   }
 }
 
-/**
- * Resolve a security alert
- */
 export async function resolveSecurityAlert(
   alertId: number,
   data: SecurityAlertResolveRequest
@@ -875,9 +812,6 @@ export async function resolveSecurityAlert(
   }
 }
 
-/**
- * Start an inventory scanning session
- */
 export async function startInventorySession(
   data: InventoryScanRequest
 ): Promise<RFIDSessionResponse> {
@@ -896,9 +830,6 @@ export async function startInventorySession(
   }
 }
 
-/**
- * Process a scan during inventory mode
- */
 export async function scanInventory(
   sessionId: number,
   data: RFIDScanCreateRequest
@@ -918,9 +849,6 @@ export async function scanInventory(
   }
 }
 
-/**
- * Start a shelf reading session
- */
 export async function startShelfRead(
   data: ShelfReadRequest
 ): Promise<RFIDSessionResponse> {
@@ -939,9 +867,6 @@ export async function startShelfRead(
   }
 }
 
-/**
- * Find missing items based on inventory data
- */
 export async function reportMissingItems(
   data: MissingItemsRequest
 ): Promise<MissingItemResponse[]> {
@@ -962,9 +887,6 @@ export async function reportMissingItems(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get human-readable label for reader type
- */
 export function getReaderTypeLabel(type: RFIDReaderType): string {
   const labels: Record<RFIDReaderType, string> = {
     circulation_desk: 'Circulation Desk',
@@ -977,9 +899,6 @@ export function getReaderTypeLabel(type: RFIDReaderType): string {
   return labels[type] || type
 }
 
-/**
- * Get status color class
- */
 export function getStatusColorClass(status: RFIDReaderStatus): string {
   const colors: Record<RFIDReaderStatus, string> = {
     online: 'bg-status-success-100 text-status-success-700',

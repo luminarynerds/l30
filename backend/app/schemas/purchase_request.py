@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for patron purchase request module.
-"""
 
 from datetime import datetime
 
@@ -17,7 +14,6 @@ from ..models.purchase_request import PurchaseRequestStatus, RequestMaterialType
 
 
 class PurchaseRequestCreate(StrictInputSchema):
-    """Schema for patrons submitting a new purchase request."""
     title: str = Field(..., max_length=500, description="Title of the requested material")
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=20)
@@ -28,7 +24,6 @@ class PurchaseRequestCreate(StrictInputSchema):
 
 
 class PurchaseRequestResponse(BaseModel):
-    """Response schema for a purchase request (patron view)."""
     id: int
     title: str
     author: str | None
@@ -47,7 +42,6 @@ class PurchaseRequestResponse(BaseModel):
 
 
 class PurchaseRequestListResponse(BaseModel):
-    """Paginated response for patron's requests."""
     items: list[PurchaseRequestResponse]
     total: int
     page: int
@@ -58,7 +52,6 @@ class PurchaseRequestListResponse(BaseModel):
 
 
 class PurchaseRequestStaffResponse(BaseModel):
-    """Response schema with full staff details."""
     id: int
     title: str
     author: str | None
@@ -102,7 +95,6 @@ class PurchaseRequestStaffResponse(BaseModel):
 
 
 class PurchaseRequestStaffListResponse(BaseModel):
-    """Paginated staff view of requests."""
     items: list[PurchaseRequestStaffResponse]
     total: int
     page: int
@@ -110,18 +102,15 @@ class PurchaseRequestStaffListResponse(BaseModel):
 
 
 class ApproveRequestBody(StrictInputSchema):
-    """Body for approving a purchase request."""
     staff_notes: str | None = Field(None, max_length=1000)
 
 
 class DeclineRequestBody(StrictInputSchema):
-    """Body for declining a purchase request."""
     decline_reason: str = Field(..., min_length=1, max_length=1000, description="Reason shown to patron")
     staff_notes: str | None = Field(None, max_length=1000)
 
 
 class BulkActionRequest(StrictInputSchema):
-    """Schema for bulk approve/decline operations."""
     request_ids: list[int] = Field(..., min_length=1, description="IDs of requests to process")
 
 
@@ -135,14 +124,12 @@ class BulkDeclineRequest(BulkActionRequest, StrictInputSchema):
 
 
 class BulkActionResult(BaseModel):
-    """Result of a single item in a bulk operation."""
     request_id: int
     success: bool
     error: str | None = None
 
 
 class BulkActionResponse(BaseModel):
-    """Response for bulk operations."""
     total_requested: int
     succeeded: int
     failed: int
@@ -150,12 +137,10 @@ class BulkActionResponse(BaseModel):
 
 
 class LinkToOrderRequest(StrictInputSchema):
-    """Link an approved request to a purchase order."""
     purchase_order_id: int
 
 
 class FulfillmentStatsResponse(BaseModel):
-    """Statistics on purchase request fulfillment."""
     total_requests: int
     pending_count: int
     under_review_count: int
@@ -199,7 +184,6 @@ class DeclineReasonTemplateResponse(BaseModel):
 
 
 class DuplicateCheckResult(BaseModel):
-    """Result of checking if the library already owns a similar item."""
     has_duplicate: bool
     catalog_item_id: int | None = None
     catalog_title: str | None = None

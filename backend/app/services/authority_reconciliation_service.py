@@ -1,20 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Batch Authority Reconciliation Service
-
-Matches unlinked BibframeContributor and BibframeSubject records against
-Library of Congress authority files (LCNAF for names, LCSH for subjects).
-
-Records imported before BIBFRAME activation, or with incomplete MARC
-authority fields, may lack AuthorityLinks.  This service fills that gap
-by querying the LC suggest2 API and creating links for high-confidence
-(exact-match) results.
-
-Rate limit: max 1 request/second to id.loc.gov per their guidelines.
-"""
 import asyncio
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 import httpx
@@ -29,7 +16,7 @@ from ..models.bibframe import (
     BibframeSubject,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 LC_NAMES_SUGGEST = "https://id.loc.gov/authorities/names/suggest2"
 LC_SUBJECTS_SUGGEST = "https://id.loc.gov/authorities/subjects/suggest2"
@@ -41,12 +28,11 @@ async def _query_lc_suggest(
     url: str,
     query: str,
 ) -> list[dict[str, str]]:
-    """Query an LC suggest2 endpoint, return list of {label, uri}."""
     try:
         resp = await client.get(url, params={"q": query})
         resp.raise_for_status()
         data = resp.json()
-    except Exception:
+    except (httpx.HTTPError, asyncio.TimeoutError, ValueError):
         logger.debug("LC suggest2 request failed for %r", query)
         return []
 
@@ -62,12 +48,10 @@ async def _query_lc_suggest(
 
 
 def _normalize(name: str) -> str:
-    """Lowercase, strip trailing punctuation/whitespace for comparison."""
     return name.lower().strip().rstrip(".,;:")
 
 
 def _extract_authority_id(uri: str) -> str:
-    """Extract the authority ID from an id.loc.gov URI."""
     return uri.rstrip("/").split("/")[-1]
 
 
@@ -75,7 +59,6 @@ async def reconcile_unlinked_contributors(
     db: AsyncSession,
     batch_size: int = 50,
 ) -> dict[str, Any]:
-    """Find contributors with no AuthorityLink and attempt LCNAF matching."""
 
     subq = (
         select(AuthorityLink.contributor_id)
@@ -141,7 +124,6 @@ async def reconcile_unlinked_subjects(
     db: AsyncSession,
     batch_size: int = 50,
 ) -> dict[str, Any]:
-    """Find subjects with no AuthorityLink and attempt LCSH matching."""
 
     subq = (
         select(AuthorityLink.subject_id)
@@ -205,7 +187,6 @@ async def reconcile_unlinked_subjects(
 
 
 async def get_reconciliation_stats(db: AsyncSession) -> dict[str, Any]:
-    """Return counts of linked vs unlinked contributors and subjects."""
 
     total_contributors = await db.scalar(
         select(func.count()).select_from(BibframeContributor)

@@ -13,7 +13,7 @@ Provides endpoints for:
 Requires admin authentication for all endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -39,7 +39,7 @@ from ...services.alert_notification_service import AlertNotificationService
 from .auth import get_current_user
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/admin/monitoring", tags=["admin-monitoring"])
 
 
@@ -48,7 +48,6 @@ router = APIRouter(prefix="/admin/monitoring", tags=["admin-monitoring"])
 # ============================================================================
 
 class AlertResponse(BaseModel):
-    """Alert response model."""
     id: int
     severity: str
     description: str
@@ -60,7 +59,6 @@ class AlertResponse(BaseModel):
 
 
 class PrivacyAlertResponse(AlertResponse):
-    """Privacy alert details."""
     user_id: int
     alert_type: str
     change_count: int
@@ -69,7 +67,6 @@ class PrivacyAlertResponse(AlertResponse):
 
 
 class PrivacyAlertsResponse(BaseModel):
-    """Response for privacy alerts endpoint."""
     total_alerts: int
     critical_alerts: int
     high_alerts: int
@@ -79,7 +76,6 @@ class PrivacyAlertsResponse(BaseModel):
 
 
 class ModerationAlertResponse(AlertResponse):
-    """Moderation alert details."""
     alert_type: str
     pending_count: int
     overdue_count: int
@@ -88,14 +84,12 @@ class ModerationAlertResponse(AlertResponse):
 
 
 class ModerationQueueItem(BaseModel):
-    """Item in moderation queue."""
     type: str          # Type of item (event, book, etc.)
     count: int         # Number of items
     oldest_age_hours: int
 
 
 class ModerationQueueStatus(BaseModel):
-    """Moderation queue status details."""
     pending: int
     approved: int
     rejected: int
@@ -106,7 +100,6 @@ class ModerationQueueStatus(BaseModel):
 
 
 class SystemHealthMetric(BaseModel):
-    """Individual system health metric."""
     name: str
     value: float
     unit: str
@@ -115,7 +108,6 @@ class SystemHealthMetric(BaseModel):
 
 
 class SystemHealthSnapshot(BaseModel):
-    """System health metrics."""
     status: str  # healthy, degraded, unhealthy
     status_reason: str
     share_events_last_hour: int
@@ -138,13 +130,11 @@ class SystemHealthSnapshot(BaseModel):
 
 
 class SystemHealthResponse(BaseModel):
-    """System health response."""
     current: Optional[SystemHealthSnapshot] = None
     trend_24h: List[SystemHealthSnapshot] = []
 
 
 class MemoryEndpointMetric(BaseModel):
-    """Memory profiling metric for a single endpoint."""
     endpoint: str
     method: str
     count: int
@@ -164,7 +154,6 @@ class MemoryEndpointMetric(BaseModel):
 
 
 class MemoryProfileResponse(BaseModel):
-    """Response for memory profiling endpoint."""
     total_tracked: int
     top_endpoints: List[MemoryEndpointMetric]
     focus_endpoints: List[MemoryEndpointMetric]
@@ -175,7 +164,6 @@ class MemoryProfileResponse(BaseModel):
 # ============================================================================
 
 class ErrorEndpointMetric(BaseModel):
-    """Metrics for an endpoint returning 405 errors."""
     endpoint: str
     method: str
     path: str
@@ -186,7 +174,6 @@ class ErrorEndpointMetric(BaseModel):
 
 
 class ProblematicClientMetric(BaseModel):
-    """Metrics for a client making 405 requests."""
     client_ip: str
     error_count: int
     unique_endpoints_tried: int
@@ -197,13 +184,11 @@ class ProblematicClientMetric(BaseModel):
 
 
 class ErrorTrendEntry(BaseModel):
-    """Single entry in error trend."""
     timestamp: str
     count: int
 
 
 class HTTP405AlertStatus(BaseModel):
-    """HTTP 405 alert status."""
     status: str  # "ok", "warning", "firing"
     severity: str  # "low", "medium", "high", "critical"
     errors_last_hour: int
@@ -213,7 +198,6 @@ class HTTP405AlertStatus(BaseModel):
 
 
 class HTTP405Summary(BaseModel):
-    """Summary of HTTP 405 errors."""
     total_errors_24h: int
     total_errors_1h: int
     error_rate_per_hour: float
@@ -223,7 +207,6 @@ class HTTP405Summary(BaseModel):
 
 
 class HTTP405Metrics(BaseModel):
-    """Complete HTTP 405 metrics response."""
     summary: HTTP405Summary
     alert_status: HTTP405AlertStatus
     top_endpoints: List[ErrorEndpointMetric]
@@ -231,7 +214,6 @@ class HTTP405Metrics(BaseModel):
 
 
 class HTTP405DebugContext(BaseModel):
-    """Debugging context for a specific 405 endpoint."""
     endpoint: str
     error_count: int
     first_occurrence: Optional[str] = None
@@ -245,7 +227,6 @@ class HTTP405DebugContext(BaseModel):
 
 
 class HTTP405HealthCheck(BaseModel):
-    """Health status of 405 monitoring system."""
     system_status: str
     events_tracked: int
     max_capacity: int
@@ -257,12 +238,10 @@ class HTTP405HealthCheck(BaseModel):
 
 
 class AlertAcknowledgmentRequest(BaseModel):
-    """Request to acknowledge an alert."""
     notes: Optional[str] = None
 
 
 class AlertThresholdUpdate(BaseModel):
-    """Update alert threshold."""
     warning_level: int = Field(..., ge=0)
     critical_level: int = Field(..., ge=0)
     enabled: bool = True
@@ -275,7 +254,6 @@ class AlertThresholdUpdate(BaseModel):
 async def _verify_admin_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Verify that the current user has admin access."""
     if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
         logger.warning(
             "Unauthorized admin access attempt",
@@ -750,7 +728,7 @@ async def check_privacy_alerts(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Alert check failed"
-        )
+        ) from e
 
 
 @router.post(
@@ -787,7 +765,7 @@ async def check_moderation_alerts(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Alert check failed"
-        )
+        ) from e
 
 
 @router.post(
@@ -817,7 +795,7 @@ async def send_daily_digest(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Digest send failed"
-        )
+        ) from e
 
 
 # ============================================================================

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Service
-
-Handles business logic for:
-- Creating and managing shift swap listings
-- Processing claims and approvals
-- Automated shift matching algorithm
-- Reliability scoring (karma system)
-- Prevention of gaming (swaps followed by call-outs)
-"""
 
 import json
 from datetime import datetime, date, timedelta, time
@@ -31,7 +21,6 @@ from app.models import (
 
 
 class ShiftSwapService:
-    """Service for shift swap operations"""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -54,7 +43,6 @@ class ShiftSwapService:
         description: Optional[str] = None,
         expires_at: datetime = None,
     ) -> ShiftSwapListing:
-        """Create a new shift swap listing"""
 
         # Default expiration: 30 days from now, or if shift is sooner, 2 days before shift
         if expires_at is None:
@@ -93,7 +81,6 @@ class ShiftSwapService:
         return listing
 
     async def get_listing(self, listing_id: int) -> Optional[ShiftSwapListing]:
-        """Get a specific listing"""
         query = select(ShiftSwapListing).where(
             ShiftSwapListing.id == listing_id
         )
@@ -113,7 +100,6 @@ class ShiftSwapService:
         offset: int = 0,
         eager_load_relations: bool = False,
     ) -> Tuple[List[ShiftSwapListing], int]:
-        """Get listings with optional filters"""
 
         query = select(ShiftSwapListing)
         if eager_load_relations:
@@ -158,7 +144,6 @@ class ShiftSwapService:
         return listings, total
 
     async def get_claim_counts(self, listing_ids: List[int]) -> dict:
-        """Return {listing_id: claim_count} for the given listing IDs in one query."""
         if not listing_ids:
             return {}
         result = await self.session.execute(
@@ -169,7 +154,6 @@ class ShiftSwapService:
         return {lid: count for lid, count in result.all()}
 
     async def get_listings_claimed_by(self, claimer_id: int, listing_ids: List[int]) -> set:
-        """Return the subset of listing_ids that the given user has claimed."""
         if not listing_ids:
             return set()
         result = await self.session.execute(
@@ -183,7 +167,6 @@ class ShiftSwapService:
         return {lid for (lid,) in result.all()}
 
     async def withdraw_listing(self, listing_id: int, user_id: int) -> ShiftSwapListing:
-        """Withdraw a listing (only by owner). Cancels any pending claims and notifies their claimers."""
         listing = await self.get_listing(listing_id)
         if not listing:
             raise ValueError("Listing not found")
@@ -240,7 +223,6 @@ class ShiftSwapService:
         swap_shift_end_time: Optional[str] = None,
         message: Optional[str] = None,
     ) -> ShiftSwapClaim:
-        """Claim a shift swap listing"""
 
         # Check listing exists and is still available
         listing = await self.get_listing(listing_id)
@@ -302,13 +284,11 @@ class ShiftSwapService:
         return claim
 
     async def get_claim(self, claim_id: int) -> Optional[ShiftSwapClaim]:
-        """Get a specific claim"""
         query = select(ShiftSwapClaim).where(ShiftSwapClaim.id == claim_id)
         result = await self.session.execute(query)
         return result.scalar_one_or_none()
 
     async def get_claims_for_listing(self, listing_id: int) -> List[ShiftSwapClaim]:
-        """Get all claims for a listing"""
         query = select(ShiftSwapClaim).where(
             ShiftSwapClaim.listing_id == listing_id
         )
@@ -321,7 +301,6 @@ class ShiftSwapService:
         approver_id: int,
         approval_notes: Optional[str] = None,
     ) -> ShiftSwapClaim:
-        """Approve a shift swap claim (must be listing owner or admin)"""
 
         claim = await self.get_claim(claim_id)
         if not claim:
@@ -387,7 +366,6 @@ class ShiftSwapService:
         rejector_id: int,
         rejection_reason: str,
     ) -> ShiftSwapClaim:
-        """Reject a shift swap claim"""
 
         claim = await self.get_claim(claim_id)
         if not claim:
@@ -427,7 +405,6 @@ class ShiftSwapService:
     # ========================================================================
 
     async def find_matches(self) -> List[ShiftSwapMatch]:
-        """Find compatible swaps between listings using matching algorithm"""
 
         # Get all open listings
         result = await self.session.execute(
@@ -481,7 +458,6 @@ class ShiftSwapService:
         return matches
 
     async def notify_matches(self, matches: List[ShiftSwapMatch] = None) -> List[ShiftSwapMatch]:
-        """Send notifications for pending matches"""
 
         if matches is None:
             # Get all pending notifications with eager-loaded listings
@@ -552,15 +528,6 @@ class ShiftSwapService:
         giver_listing: ShiftSwapListing,
         taker_listing: ShiftSwapListing,
     ) -> float:
-        """
-        Calculate compatibility score between two listings (0-100).
-
-        Factors:
-        - Same branch (40 points)
-        - Same shift type (30 points)
-        - Close shift dates (15 points)
-        - Both users have good reliability (15 points)
-        """
 
         score = 0.0
 
@@ -595,7 +562,6 @@ class ShiftSwapService:
         return min(score, 100.0)
 
     async def _get_user_reliability_score(self, user_id: int) -> float:
-        """Get user's reliability score"""
         result = await self.session.execute(
             select(SwapperReliabilityScore).where(
                 SwapperReliabilityScore.user_id == user_id
@@ -609,7 +575,6 @@ class ShiftSwapService:
     # ========================================================================
 
     async def get_or_create_reliability_score(self, user_id: int) -> SwapperReliabilityScore:
-        """Get or create a reliability score record for a user"""
         result = await self.session.execute(
             select(SwapperReliabilityScore).where(
                 SwapperReliabilityScore.user_id == user_id
@@ -625,7 +590,6 @@ class ShiftSwapService:
         return score
 
     async def mark_swap_completed(self, claim_id: int) -> SwapperReliabilityScore:
-        """Mark a swap as completed and update reliability scores"""
 
         claim = await self.get_claim(claim_id)
         if not claim:
@@ -658,7 +622,6 @@ class ShiftSwapService:
         return giver_score
 
     async def mark_swap_cancelled(self, claim_id: int) -> SwapperReliabilityScore:
-        """Mark a claim as cancelled (penalize the claimer)"""
 
         claim = await self.get_claim(claim_id)
         if not claim:
@@ -693,10 +656,6 @@ class ShiftSwapService:
         user_id: int,
         check_out_shift_date: date,
     ) -> Optional[str]:
-        """
-        Detect if user swapped a shift and then called out.
-        Returns warning message if gaming detected.
-        """
 
         # Check if user completed a swap for this date in the past 7 days
         cutoff_date = check_out_shift_date - timedelta(days=7)
@@ -744,7 +703,6 @@ class ShiftSwapService:
         return None
 
     def _recalculate_reliability_score(self, score: SwapperReliabilityScore) -> None:
-        """Recalculate reliability score based on recent activity"""
 
         if score.total_swap_claims == 0:
             score.completion_rate = 100.0
@@ -780,7 +738,6 @@ class ShiftSwapService:
     # ========================================================================
 
     async def get_or_create_preference_profile(self, user_id: int) -> StaffPreferenceProfile:
-        """Get or create a staff preference profile"""
         result = await self.session.execute(
             select(StaffPreferenceProfile).where(
                 StaffPreferenceProfile.user_id == user_id
@@ -800,7 +757,6 @@ class ShiftSwapService:
         user_id: int,
         **kwargs
     ) -> StaffPreferenceProfile:
-        """Update a staff preference profile"""
         profile = await self.get_or_create_preference_profile(user_id)
 
         for key, value in kwargs.items():
@@ -817,7 +773,6 @@ class ShiftSwapService:
     # ========================================================================
 
     async def get_user_matches(self, user_id: int) -> List[ShiftSwapMatch]:
-        """Get all matches involving the user's listings"""
         # Get user's listing IDs
         listing_result = await self.session.execute(
             select(ShiftSwapListing.id).where(
@@ -847,7 +802,6 @@ class ShiftSwapService:
         return list(result.scalars().all())
 
     async def accept_match(self, match_id: int, user_id: int) -> ShiftSwapMatch:
-        """Accept a shift swap match"""
         result = await self.session.execute(
             select(ShiftSwapMatch)
             .where(ShiftSwapMatch.id == match_id)
@@ -892,7 +846,6 @@ class ShiftSwapService:
         return match
 
     async def reject_match(self, match_id: int, user_id: int) -> ShiftSwapMatch:
-        """Reject a shift swap match"""
         result = await self.session.execute(
             select(ShiftSwapMatch)
             .where(ShiftSwapMatch.id == match_id)
@@ -938,7 +891,6 @@ class ShiftSwapService:
     async def mark_notification_read(
         self, notification_id: int, user_id: int
     ) -> ShiftSwapNotification:
-        """Mark a notification as read"""
         result = await self.session.execute(
             select(ShiftSwapNotification).where(
                 and_(
@@ -970,7 +922,6 @@ class ShiftSwapService:
         listing_id: Optional[int] = None,
         claim_id: Optional[int] = None,
     ) -> ShiftSwapNotification:
-        """Create a shift swap notification"""
 
         notification = ShiftSwapNotification(
             user_id=user_id,
@@ -994,7 +945,6 @@ class ShiftSwapService:
         shift_date: Optional[date],
         description: str,
     ) -> ShiftSwapAudit:
-        """Create an audit log entry"""
 
         audit = ShiftSwapAudit(
             user_id=user_id,
@@ -1014,7 +964,6 @@ class ShiftSwapService:
         limit: int = 20,
         offset: int = 0,
     ) -> Tuple[List[ShiftSwapNotification], int]:
-        """Get notifications for a user"""
 
         # Count total
         count_query = select(func.count()).select_from(ShiftSwapNotification)

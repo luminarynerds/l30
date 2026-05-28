@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Blog email digest subscription model.
-
-Stores opt-in subscribers (anonymous or authenticated) to receive periodic
-digests of new blog posts. Uses a simple String column for `frequency` to
-avoid the alembic PG enum bulk_insert / SQLite mismatch gotcha.
-"""
 
 from sqlalchemy import (
     Column,

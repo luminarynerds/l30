@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for the parent onboarding system.
-"""
 from datetime import date, datetime
 from typing import Optional
 
@@ -26,7 +23,6 @@ from ..models.parent_onboarding import (
 # ============================================================================
 
 class ParentOnboardingSessionCreate(StrictInputSchema):
-    """Schema for scheduling a parent onboarding session."""
     patron_id: int
     staff_id: Optional[int] = None
     branch_id: int
@@ -36,7 +32,6 @@ class ParentOnboardingSessionCreate(StrictInputSchema):
 
 
 class ParentOnboardingSessionUpdate(StrictInputSchema):
-    """Schema for updating a session."""
     staff_id: Optional[int] = None
     scheduled_at: Optional[datetime] = None
     status: Optional[ParentOnboardingStatus] = None
@@ -49,7 +44,6 @@ class ParentOnboardingSessionUpdate(StrictInputSchema):
 
 
 class ParentOnboardingSessionComplete(BaseModel):
-    """Schema for completing a session with outcomes."""
     family_situation_notes: Optional[str] = Field(None, max_length=5000)
     needs_identified: list[dict] = []
     services_referred: list[dict] = []
@@ -57,7 +51,6 @@ class ParentOnboardingSessionComplete(BaseModel):
 
 
 class ParentOnboardingSessionResponse(BaseModel):
-    """Response schema for a parent onboarding session."""
     id: int
     patron_id: int
     staff_id: Optional[int] = None
@@ -78,7 +71,6 @@ class ParentOnboardingSessionResponse(BaseModel):
 
 
 class ParentOnboardingSessionListResponse(BaseModel):
-    """Paginated list of sessions."""
     sessions: list[ParentOnboardingSessionResponse]
     total: int
     limit: int
@@ -90,7 +82,6 @@ class ParentOnboardingSessionListResponse(BaseModel):
 # ============================================================================
 
 class CareCoordinatorAssignmentCreate(StrictInputSchema):
-    """Schema for assigning a care coordinator."""
     patron_id: int
     coordinator_id: int
     parent_session_id: Optional[int] = None
@@ -101,7 +92,6 @@ class CareCoordinatorAssignmentCreate(StrictInputSchema):
 
 
 class CareCoordinatorAssignmentUpdate(StrictInputSchema):
-    """Schema for updating an assignment."""
     coordinator_id: Optional[int] = None
     status: Optional[CareAssignmentStatus] = None
     check_in_frequency: Optional[CheckInFrequency] = None
@@ -111,7 +101,6 @@ class CareCoordinatorAssignmentUpdate(StrictInputSchema):
 
 
 class CareCoordinatorAssignmentResponse(BaseModel):
-    """Response schema for a care coordinator assignment."""
     id: int
     patron_id: int
     coordinator_id: Optional[int] = None
@@ -129,7 +118,6 @@ class CareCoordinatorAssignmentResponse(BaseModel):
 
 
 class CareCoordinatorAssignmentListResponse(BaseModel):
-    """Paginated list of assignments."""
     assignments: list[CareCoordinatorAssignmentResponse]
     total: int
     limit: int
@@ -137,7 +125,6 @@ class CareCoordinatorAssignmentListResponse(BaseModel):
 
 
 class CareCheckInCreate(StrictInputSchema):
-    """Schema for logging a check-in."""
     check_in_type: CareCheckInType
     scheduled_date: date
     completed_date: Optional[date] = None
@@ -149,7 +136,6 @@ class CareCheckInCreate(StrictInputSchema):
 
 
 class CareCheckInResponse(BaseModel):
-    """Response schema for a check-in."""
     id: int
     assignment_id: int
     check_in_type: CareCheckInType
@@ -166,7 +152,6 @@ class CareCheckInResponse(BaseModel):
 
 
 class CareCheckInListResponse(BaseModel):
-    """Paginated list of check-ins."""
     check_ins: list[CareCheckInResponse]
     total: int
     limit: int
@@ -178,7 +163,6 @@ class CareCheckInListResponse(BaseModel):
 # ============================================================================
 
 class ResourceGuideSectionCreate(StrictInputSchema):
-    """Schema for creating a resource guide section."""
     title_key: str = Field(..., max_length=100)
     icon: Optional[str] = Field(None, max_length=50)
     display_order: int = 0
@@ -186,7 +170,6 @@ class ResourceGuideSectionCreate(StrictInputSchema):
 
 
 class ResourceGuideSectionUpdate(StrictInputSchema):
-    """Schema for updating a section."""
     title_key: Optional[str] = Field(None, max_length=100)
     icon: Optional[str] = Field(None, max_length=50)
     display_order: Optional[int] = None
@@ -195,14 +178,6 @@ class ResourceGuideSectionUpdate(StrictInputSchema):
 
 
 class ResourceGuideItemTranslation(BaseModel):
-    """Per-language override for an item's user-facing copy.
-
-    Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
-
-    `eligibility` is intentionally absent: the source-of-truth schema has
-    no `eligibility` column today, so there is nothing to translate. If a
-    future spec adds the column, add it here in lockstep.
-    """
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = Field(None, max_length=2000)
 
@@ -214,7 +189,6 @@ class ResourceGuideItemTranslation(BaseModel):
 
 
 class ResourceGuideItemCreate(StrictInputSchema):
-    """Schema for adding an item to a section."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = Field(None, max_length=2000)
     contact_info: Optional[str] = Field(None, max_length=300)
@@ -227,13 +201,6 @@ class ResourceGuideItemCreate(StrictInputSchema):
 
 
 class ResourceGuideItemUpdate(StrictInputSchema):
-    """Schema for updating a guide item.
-
-    `translations` is diff-merged in the route handler, not replaced
-    wholesale. To remove a single language, callers send
-    `{"translations": {"es": null}}`. Pass `None` (omitted entirely) to
-    leave translations untouched.
-    """
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = Field(None, max_length=2000)
     contact_info: Optional[str] = Field(None, max_length=300)
@@ -248,19 +215,6 @@ class ResourceGuideItemUpdate(StrictInputSchema):
 
 
 class ResourceGuideItemResponse(BaseModel):
-    """Response schema for a guide item.
-
-    Verification trail fields (spec
-    docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md):
-    `stale` and `open_flag_count` are computed at response time, not stored.
-
-    Multilingual (spec
-    docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md):
-    When the route is called with `?lang=es`, the top-level `title` and
-    `description` are substituted with the Spanish translation if
-    present. The full `translations` map is always returned so the staff
-    edit UI can render every language without a second fetch.
-    """
     id: int
     section_id: int
     title: str
@@ -281,7 +235,6 @@ class ResourceGuideItemResponse(BaseModel):
 
 
 class ResourceGuideSectionResponse(BaseModel):
-    """Response schema for a section with items."""
     id: int
     title_key: str
     icon: Optional[str] = None
@@ -299,31 +252,17 @@ class ResourceGuideSectionResponse(BaseModel):
 # ----------------------------------------------------------------------------
 
 class ResourceGuideFlagCreate(StrictInputSchema):
-    """Body for POST /resource-guide/items/{id}/flags.
-
-    `reason_code` is validated against the ResourceGuideFlagReason enum.
-    422 on any value not in the enum -- L30 enum values are lowercase
-    strings (feedback_l30_enum_case).
-    """
     reason_code: ResourceGuideFlagReason
     comment: Optional[str] = Field(None, max_length=500)
 
 
 class ResourceGuideFlagUpdate(StrictInputSchema):
-    """Body for PATCH /resource-guide/flags/{id}.
-
-    Staff triage action; the verb-route /items/{id}/verify is the
-    convenience path. This endpoint exists for the queue UI to triage
-    without forcing a verify-or-edit.
-    """
     status: ResourceGuideFlagStatus
     resolution: Optional[ResourceGuideFlagResolution] = None
     resolution_notes: Optional[str] = Field(None, max_length=2000)
 
 
 class ResourceGuideFlagItemSnapshot(BaseModel):
-    """Subset of item fields embedded in a flag list response so the queue
-    page can show item context without a second round-trip per row."""
     id: int
     section_id: int
     title: str
@@ -335,7 +274,6 @@ class ResourceGuideFlagItemSnapshot(BaseModel):
 
 
 class ResourceGuideFlagResponse(BaseModel):
-    """Response for a single flag row."""
     id: int
     item_id: int
     flagged_by_id: Optional[int] = None
@@ -361,7 +299,6 @@ class ResourceGuideFlagResponse(BaseModel):
 # ============================================================================
 
 class ChildcareSessionCreate(StrictInputSchema):
-    """Schema for creating a childcare session."""
     branch_id: int
     room_id: Optional[int] = None
     staff_id: Optional[int] = None
@@ -374,7 +311,6 @@ class ChildcareSessionCreate(StrictInputSchema):
 
 
 class ChildcareSessionUpdate(StrictInputSchema):
-    """Schema for updating a childcare session."""
     room_id: Optional[int] = None
     staff_id: Optional[int] = None
     start_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
@@ -384,7 +320,6 @@ class ChildcareSessionUpdate(StrictInputSchema):
 
 
 class ChildcareSessionResponse(BaseModel):
-    """Response schema for a childcare session."""
     id: int
     branch_id: int
     room_id: Optional[int] = None
@@ -403,7 +338,6 @@ class ChildcareSessionResponse(BaseModel):
 
 
 class ChildcareSessionListResponse(BaseModel):
-    """Paginated list of childcare sessions."""
     sessions: list[ChildcareSessionResponse]
     total: int
     limit: int
@@ -411,7 +345,6 @@ class ChildcareSessionListResponse(BaseModel):
 
 
 class AuthorizedPickupEntry(StrictInputSchema):
-    """One adult the parent has authorized to pick the child up."""
     name: str = Field(..., min_length=1, max_length=200)
     phone: str = Field(..., min_length=7, max_length=50)
     relationship: str = Field(..., min_length=1, max_length=100)
@@ -419,7 +352,6 @@ class AuthorizedPickupEntry(StrictInputSchema):
 
 
 class ChildcareRegistrationCreate(StrictInputSchema):
-    """Schema for registering a child for childcare."""
     child_name: str = Field(..., min_length=1, max_length=200)
     child_age_months: int = Field(..., ge=0, le=60)
     special_needs_notes: Optional[str] = Field(None, max_length=2000)
@@ -429,16 +361,6 @@ class ChildcareRegistrationCreate(StrictInputSchema):
 
 
 class ChildcareRegistrationUpdate(StrictInputSchema):
-    """Schema for updating a childcare registration.
-
-    ``authorized_pickup`` is the full replacement list — clients send the
-    desired state, not a delta. Parents own their own list (router enforces
-    ownership); staff may set it on any registration.
-
-    ``no_show_reason`` is only meaningful when ``status == no_show``; the
-    router stamps the audit triad (flagged_by_staff_id + flagged_at) from
-    ``current_user`` and ``now()`` -- callers cannot forge those values.
-    """
     status: Optional[ChildcareRegistrationStatus] = None
     special_needs_notes: Optional[str] = Field(None, max_length=2000)
     authorized_pickup: Optional[list[AuthorizedPickupEntry]] = Field(None, max_length=10)
@@ -446,26 +368,12 @@ class ChildcareRegistrationUpdate(StrictInputSchema):
 
 
 class ChildcareCheckoutRequest(StrictInputSchema):
-    """Staff-side checkout: who is picking up + optional override reason.
-
-    Behavior (when pickup_authorization_enabled is ON):
-      * If registration has authorized_pickup entries and (name, phone)
-        matches one (case-insensitive name, exact phone): checkout succeeds,
-        audit columns populated from the matched entry.
-      * Match fails AND staff_override_reason provided: checkout succeeds,
-        audit columns populated from request body + override reason.
-      * Match fails AND no override reason: 422.
-      * Legacy registration (empty list) requires staff_override_reason
-        regardless of provided name/phone -- there is nothing to match
-        against, so the staff override is the only safe path forward.
-    """
     picked_up_by_name: str = Field(..., min_length=1, max_length=200)
     picked_up_by_phone: str = Field(..., min_length=7, max_length=50)
     staff_override_reason: Optional[str] = Field(None, min_length=3, max_length=500)
 
 
 class ChildcareRegistrationResponse(BaseModel):
-    """Response schema for a childcare registration."""
     id: int
     session_id: int
     patron_id: int
@@ -494,7 +402,6 @@ class ChildcareRegistrationResponse(BaseModel):
 
 
 class ChildcareRosterEntry(BaseModel):
-    """One row on the staff roster: the registration + parent display info."""
     registration: ChildcareRegistrationResponse
     parent_name: str
     parent_email: Optional[str] = None
@@ -509,7 +416,6 @@ class ChildcareRosterEntry(BaseModel):
 
 
 class ChildcareRosterCounts(BaseModel):
-    """Status-count summary attached to a roster response."""
     registered: int = 0
     checked_in: int = 0
     checked_out: int = 0
@@ -518,7 +424,6 @@ class ChildcareRosterCounts(BaseModel):
 
 
 class ChildcareRosterResponse(BaseModel):
-    """Staff roster for a single childcare session."""
     session_id: int
     entries: list[ChildcareRosterEntry]
     # ``counts`` is optional in this schema (older clients pre-checkin-roster
@@ -537,12 +442,6 @@ _CONFIDENTIAL_DEFAULT_TYPES = {
 
 
 class ParentConnectionGroupCreate(StrictInputSchema):
-    """Schema for creating a connection group.
-
-    Per spec Open Q1: groups of type `teen_parents` or `postpartum_support`
-    default to confidential=True at create time. Admin can override by
-    explicitly passing confidential=False.
-    """
     name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
     facilitator_id: Optional[int] = None
@@ -571,7 +470,6 @@ class ParentConnectionGroupCreate(StrictInputSchema):
 
 
 class ParentConnectionGroupUpdate(StrictInputSchema):
-    """Schema for updating a connection group."""
     name: Optional[str] = Field(None, max_length=200)
     description: Optional[str] = Field(None, max_length=2000)
     facilitator_id: Optional[int] = None
@@ -592,13 +490,6 @@ class ParentConnectionGroupUpdate(StrictInputSchema):
 
 
 class ParentConnectionGroupResponse(BaseModel):
-    """Response schema for a connection group.
-
-    NOTE: list / detail / members endpoints return a hand-built dict (NOT
-    this model) for confidential groups when the caller is not staff, so
-    they can OMIT keys (not null them). This model documents the staff
-    shape and is the OpenAPI source of truth.
-    """
     id: int
     name: str
     description: Optional[str] = None
@@ -642,12 +533,6 @@ _CANCEL_REASONS = ("facilitator_sick", "venue_unavailable", "weather", "low_rsvp
 
 
 class ArchiveGroupRequest(StrictInputSchema):
-    """Body for POST /connection-groups/{id}/archive.
-
-    notify_members defaults to False: archiving is the "this cohort is done"
-    path and most cohorts don't need an email blast. Admin opts in per spec
-    UX, and the optional patron_message is what they write into the email.
-    """
     archive_reason: str = Field(..., max_length=40)
     archive_notes: Optional[str] = Field(None, max_length=2000)
     notify_members: bool = False
@@ -664,7 +549,6 @@ class ArchiveGroupRequest(StrictInputSchema):
 
 
 class ArchiveGroupResponse(BaseModel):
-    """Response for archive + unarchive endpoints."""
     id: int
     is_active: bool
     archived_at: Optional[datetime] = None
@@ -679,12 +563,6 @@ class ArchiveGroupResponse(BaseModel):
 
 
 class CapacityConflictDetail(BaseModel):
-    """422 body when PATCH lowers max_members below the current active count.
-
-    Carries the affected member ids so the admin can act before retrying
-    (no UI scrape needed). The `excess` count is the number that must be
-    removed to bring active <= new max.
-    """
     error: str = "capacity_below_active_members"
     requested_max_members: int
     current_active_count: int
@@ -693,7 +571,6 @@ class CapacityConflictDetail(BaseModel):
 
 
 class GroupMeetingResponse(BaseModel):
-    """A single meeting instance row."""
     id: int
     group_id: int
     meeting_date: date
@@ -713,13 +590,11 @@ class GroupMeetingResponse(BaseModel):
 
 
 class GroupMeetingsListResponse(BaseModel):
-    """Response for GET /connection-groups/{id}/meetings."""
     meetings: list[GroupMeetingResponse]
     total: int
 
 
 class CancelMeetingRequest(StrictInputSchema):
-    """Body for POST /connection-groups/{id}/meetings/{meeting_id}/cancel."""
     reason: str = Field(..., max_length=40)
     notes: Optional[str] = Field(None, max_length=2000)
     patron_message: Optional[str] = Field(None, max_length=500)
@@ -735,11 +610,6 @@ class CancelMeetingRequest(StrictInputSchema):
 
 
 class RescheduleMeetingRequest(StrictInputSchema):
-    """Body for POST /connection-groups/{id}/meetings/{meeting_id}/reschedule.
-
-    new_location is optional — if absent we reuse the group's default location
-    (mirrors the same behavior as lazy materialization).
-    """
     new_date: date
     new_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
     new_location: Optional[str] = Field(None, max_length=300)
@@ -748,7 +618,6 @@ class RescheduleMeetingRequest(StrictInputSchema):
 
 
 class MeetingDispatchResponse(BaseModel):
-    """Shared response shape for cancel + reschedule endpoints."""
     meeting: GroupMeetingResponse
     # On reschedule the new row is created; the old row is the historical one.
     new_meeting: Optional[GroupMeetingResponse] = None
@@ -758,14 +627,12 @@ class MeetingDispatchResponse(BaseModel):
 
 
 class ConfidentialJoinRequest(StrictInputSchema):
-    """Request body for POST /connection-groups/{id}/request."""
     patron_id: int = Field(..., gt=0)
     request_message: Optional[str] = Field(None, max_length=500)
     consent_to_share_contact: bool = False
 
 
 class ConfidentialJoinRequestResponse(BaseModel):
-    """Response for POST /connection-groups/{id}/request."""
     id: int
     group_id: int
     patron_id: int
@@ -777,7 +644,6 @@ class ConfidentialJoinRequestResponse(BaseModel):
 
 
 class ApprovalQueueEntry(BaseModel):
-    """One row in the approval queue."""
     id: int
     group_id: int
     group_name: str
@@ -792,7 +658,6 @@ class ApprovalQueueEntry(BaseModel):
 
 
 class ApprovalDecisionLogEntry(BaseModel):
-    """Audit-trail row for a decided request."""
     id: int
     patron_name: Optional[str] = None
     decision: GroupMemberStatus
@@ -802,13 +667,11 @@ class ApprovalDecisionLogEntry(BaseModel):
 
 
 class ApprovalQueueResponse(BaseModel):
-    """Response for GET /connection-groups/{id}/approval-queue."""
     pending: list[ApprovalQueueEntry]
     approval_decision_log: list[ApprovalDecisionLogEntry]
 
 
 class DecideRequestPayload(StrictInputSchema):
-    """Body for POST .../approval-queue/{member_id}/decide."""
     decision: str = Field(..., description="approve|deny")
     decision_note: Optional[str] = Field(None, max_length=1000)
     patron_message: Optional[str] = Field(None, max_length=1000)
@@ -822,7 +685,6 @@ class DecideRequestPayload(StrictInputSchema):
 
 
 class DecideRequestResponse(BaseModel):
-    """Response after decide."""
     id: int
     group_id: int
     patron_id: int
@@ -833,7 +695,6 @@ class DecideRequestResponse(BaseModel):
 
 
 class ParentConnectionGroupListResponse(BaseModel):
-    """Paginated list of connection groups."""
     groups: list[ParentConnectionGroupResponse]
     total: int
     limit: int
@@ -841,13 +702,6 @@ class ParentConnectionGroupListResponse(BaseModel):
 
 
 class GroupMemberResponse(BaseModel):
-    """Response schema for a group member.
-
-    Audit fields (enrolled_by_id, capacity_override, etc.) are NOT exposed
-    here; the list endpoint returns this lean shape. Use EnrollMemberResponse
-    for the enroll endpoint (richer shape with patron_name + audit fields)
-    or GroupMemberDetailResponse for the members drawer.
-    """
     id: int
     group_id: int
     patron_id: int
@@ -861,7 +715,6 @@ class GroupMemberResponse(BaseModel):
 
 
 class StaffEnrollRequest(StrictInputSchema):
-    """Staff-mediated enrollment request payload."""
     patron_id: int = Field(..., gt=0)
     consent_note: Optional[str] = Field(default=None, max_length=500)
     override_capacity: bool = False
@@ -878,12 +731,6 @@ class StaffEnrollRequest(StrictInputSchema):
 
 
 class EnrollMemberResponse(BaseModel):
-    """Response for POST /connection-groups/{id}/enroll.
-
-    Computed fields (patron_name, enrolled_by_name) are populated by the
-    service layer after selectinload-ing patron + enrolled_by, NOT via ORM
-    @property — avoids the async-property MissingGreenlet landmine.
-    """
     id: int
     group_id: int
     patron_id: int
@@ -900,7 +747,6 @@ class EnrollMemberResponse(BaseModel):
 
 
 class GroupMemberDetailResponse(BaseModel):
-    """Detail row for the GroupMembersDrawer."""
     id: int
     group_id: int
     patron_id: int
@@ -918,7 +764,6 @@ class GroupMemberDetailResponse(BaseModel):
 
 
 class GroupMembersListResponse(BaseModel):
-    """Response for GET /connection-groups/{id}/members."""
     members: list[GroupMemberDetailResponse]
     active_count: int
     waitlisted_count: int
@@ -929,7 +774,6 @@ class GroupMembersListResponse(BaseModel):
 # ============================================================================
 
 class ServiceEnrollmentCreate(StrictInputSchema):
-    """Schema for starting service enrollment facilitation."""
     patron_id: int
     partner_id: Optional[int] = None
     staff_id: Optional[int] = None
@@ -939,7 +783,6 @@ class ServiceEnrollmentCreate(StrictInputSchema):
 
 
 class ServiceEnrollmentUpdate(StrictInputSchema):
-    """Schema for updating enrollment status."""
     status: Optional[EnrollmentFacilitationStatus] = None
     partner_id: Optional[int] = None
     application_date: Optional[date] = None
@@ -951,7 +794,6 @@ class ServiceEnrollmentUpdate(StrictInputSchema):
 
 
 class ServiceEnrollmentResponse(BaseModel):
-    """Response schema for service enrollment facilitation."""
     id: int
     patron_id: int
     partner_id: Optional[int] = None
@@ -971,7 +813,6 @@ class ServiceEnrollmentResponse(BaseModel):
 
 
 class ServiceEnrollmentListResponse(BaseModel):
-    """Paginated list of service enrollments."""
     enrollments: list[ServiceEnrollmentResponse]
     total: int
     limit: int
@@ -983,7 +824,6 @@ class ServiceEnrollmentListResponse(BaseModel):
 # ============================================================================
 
 class ParentHomeVisitCreate(StrictInputSchema):
-    """Schema for scheduling a home visit."""
     patron_id: int
     visitor_id: Optional[int] = None
     parent_session_id: Optional[int] = None
@@ -995,7 +835,6 @@ class ParentHomeVisitCreate(StrictInputSchema):
 
 
 class ParentHomeVisitUpdate(StrictInputSchema):
-    """Schema for updating a home visit."""
     visitor_id: Optional[int] = None
     status: Optional[HomeVisitStatus] = None
     scheduled_date: Optional[date] = None
@@ -1010,10 +849,6 @@ class ParentHomeVisitUpdate(StrictInputSchema):
 
 
 class ParentHomeVisitComplete(BaseModel):
-    """Legacy completion schema kept for the older
-    ``POST /home-visits/{id}/complete`` route. New code should prefer
-    ``HomeVisitCompleteRequest`` which captures outcomes properly.
-    """
     visit_notes: Optional[str] = Field(None, max_length=5000)
     items_brought: list[dict] = []
     services_discussed: list[dict] = []
@@ -1026,20 +861,10 @@ class ParentHomeVisitComplete(BaseModel):
 # ----------------------------------------------------------------------------
 
 class HomeVisitConfirmRequest(StrictInputSchema):
-    """One-click confirm. No body fields beyond an optional reason
-    string for the audit history row.
-    """
     reason: Optional[str] = Field(None, max_length=500)
 
 
 class HomeVisitCompleteRequest(StrictInputSchema):
-    """Mark a visit complete with outcomes captured for the audit trail.
-
-    Resources delivered is a list of free-form strings (matching the
-    frontend checklist plus any "Other" entries). Empty list is fine
-    -- the field is required so analytics callers can rely on a
-    deterministic shape.
-    """
     outcomes: str = Field(..., min_length=1, max_length=2000)
     resources_delivered: list[str] = Field(default_factory=list)
     follow_up_needed: bool = False
@@ -1049,20 +874,11 @@ class HomeVisitCompleteRequest(StrictInputSchema):
 
 
 class HomeVisitCancelRequest(StrictInputSchema):
-    """Cancel a visit with a required reason (free text or selected from
-    the frontend dropdown). The ``notify_acknowledged`` flag captures
-    that staff has notified or will notify the family; the value is
-    stored in audit history metadata.
-    """
     cancelled_reason: str = Field(..., min_length=1, max_length=1000)
     notify_acknowledged: bool = False
 
 
 class HomeVisitRescheduleRequest(StrictInputSchema):
-    """Reschedule a visit: the original is marked rescheduled and a new
-    visit row is created with the given date/time. Reason is required
-    so the audit trail can answer "why was this moved?".
-    """
     new_scheduled_date: date
     new_scheduled_time: Optional[str] = Field(
         None, pattern=r"^\d{2}:\d{2}$"
@@ -1072,7 +888,6 @@ class HomeVisitRescheduleRequest(StrictInputSchema):
 
 
 class HomeVisitConflictItem(BaseModel):
-    """One conflicting visit on the same visitor."""
     id: int
     scheduled_date: date
     scheduled_time: Optional[str] = None
@@ -1085,13 +900,11 @@ class HomeVisitConflictItem(BaseModel):
 
 
 class HomeVisitConflictResponse(BaseModel):
-    """Response for the conflict-check endpoint."""
     has_conflict: bool
     conflicting_visits: list[HomeVisitConflictItem] = []
 
 
 class HomeVisitStatusHistoryItem(BaseModel):
-    """One audit-history row in the timeline response."""
     id: int
     visit_id: int
     from_status: Optional[HomeVisitStatus] = None
@@ -1107,22 +920,16 @@ class HomeVisitStatusHistoryItem(BaseModel):
 
 
 class HomeVisitStatusHistoryResponse(BaseModel):
-    """Paginated history response (50/page is more than enough)."""
     history: list[HomeVisitStatusHistoryItem]
     total: int
 
 
 class HomeVisitRescheduleResponse(BaseModel):
-    """Reschedule returns both the original (now ``rescheduled``) and the
-    new replacement visit so the frontend can update its cache without a
-    full refetch.
-    """
     visit: "ParentHomeVisitResponse"
     replacement_visit: "ParentHomeVisitResponse"
 
 
 class ParentHomeVisitResponse(BaseModel):
-    """Response schema for a home visit."""
     id: int
     patron_id: int
     visitor_id: Optional[int] = None
@@ -1157,7 +964,6 @@ class ParentHomeVisitResponse(BaseModel):
 
 
 class ParentHomeVisitListResponse(BaseModel):
-    """Paginated list of home visits."""
     visits: list[ParentHomeVisitResponse]
     total: int
     limit: int
@@ -1165,18 +971,10 @@ class ParentHomeVisitListResponse(BaseModel):
 
 
 class HomeVisitSafetyCheckinRequest(StrictInputSchema):
-    """Body for POST /home-visits/{id}/safety-checkin.
-
-    `visit_duration_minutes` is required (no column on ParentHomeVisit -- the
-    expected duration is supplied at check-in time so this PR doesn't expand
-    the data model beyond the safety fields). Grace period is a module
-    constant; callers cannot extend it past the configured ceiling.
-    """
     visit_duration_minutes: int = Field(..., ge=5, le=480)
 
 
 class HomeVisitSafetyResponse(BaseModel):
-    """Response for the two safety-action endpoints."""
     visit_id: int
     safety_checkin_at: Optional[datetime] = None
     safety_checkout_at: Optional[datetime] = None
@@ -1186,7 +984,6 @@ class HomeVisitSafetyResponse(BaseModel):
 
 
 class OverdueHomeVisitSummary(BaseModel):
-    """One row in the staff overdue-visits report."""
     visit_id: int
     visitor_id: Optional[int] = None
     visitor_name: Optional[str] = None
@@ -1201,7 +998,6 @@ class OverdueHomeVisitSummary(BaseModel):
 
 
 class OverdueHomeVisitListResponse(BaseModel):
-    """Staff overdue list payload."""
     visits: list[OverdueHomeVisitSummary]
     total: int
 
@@ -1238,7 +1034,6 @@ class ParentHomeVisitSummary(BaseModel):
 
 
 class ParentOnboardingDashboard(BaseModel):
-    """Staff dashboard summary."""
     active_families: int
     upcoming_sessions: int
     overdue_check_ins: int
@@ -1307,12 +1102,6 @@ class PartnerAgencyListResponse(BaseModel):
 # ----- Follow-ups -----------------------------------------------------------
 
 class FollowupCreate(StrictInputSchema):
-    """Schema for creating a follow-up task on a session.
-
-    `session_id` is taken from the URL, not the body, so it is not declared
-    here; including it would let a malicious payload retarget the followup
-    to a different session.
-    """
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
     assignee_id: Optional[int] = None
@@ -1321,7 +1110,6 @@ class FollowupCreate(StrictInputSchema):
 
 
 class FollowupUpdate(StrictInputSchema):
-    """Schema for partial-update of a follow-up. Cannot change session_id."""
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
     assignee_id: Optional[int] = None
@@ -1333,7 +1121,6 @@ class FollowupUpdate(StrictInputSchema):
 
 
 class FollowupComplete(StrictInputSchema):
-    """Schema for the dedicated /complete endpoint -- adds a completion note."""
     completion_note: Optional[str] = None
 
 
@@ -1366,13 +1153,6 @@ class FollowupListResponse(BaseModel):
 # ----- Referrals ------------------------------------------------------------
 
 class ReferralCreate(StrictInputSchema):
-    """Schema for creating a referral on a session.
-
-    Caller supplies EITHER `partner_agency_id` (canonical row) OR
-    `agency_name_freetext` (no row yet). The model_validator below enforces
-    that at least one is present; the DB-level CHECK constraint is a
-    belt-and-suspenders defense.
-    """
     partner_agency_id: Optional[int] = None
     agency_name_freetext: Optional[str] = Field(None, max_length=255)
     purpose: str = Field(..., min_length=1, max_length=255)
@@ -1441,13 +1221,6 @@ class ReferralListResponse(BaseModel):
 
 
 class HomeVisitAccessNotesRead(BaseModel):
-    """Per-patron residence accessibility notes (read shape).
-
-    All boolean fields default to false in the DB; nullable text fields
-    return None when the staff hasn't filled them in. The response shape
-    is denormalized -- the patron_id stays in the URL, not the body, so
-    the consuming UI doesn't have to thread it through.
-    """
     has_steps: bool = False
     has_elevator: bool = False
     multi_floor: bool = False
@@ -1466,16 +1239,6 @@ class HomeVisitAccessNotesRead(BaseModel):
 
 
 class HomeVisitAccessNotesUpsert(StrictInputSchema):
-    """PUT body for /home-visit-access-notes/{patron_id}.
-
-    All fields optional so partial updates are explicit. Server-side, a
-    missing field is left unchanged; existing rows are upserted on
-    (patron_id) and a new row is created with defaults if none exists.
-
-    ``primary_language`` accepts ISO 639-1 codes optionally with region
-    (e.g. ``es-MX``), max 20 chars; format validation is intentionally
-    loose -- not all languages staff might enter are in 639-1.
-    """
     has_steps: Optional[bool] = None
     has_elevator: Optional[bool] = None
     multi_floor: Optional[bool] = None
@@ -1489,12 +1252,6 @@ class HomeVisitAccessNotesUpsert(StrictInputSchema):
 
 
 class DayPlanLeg(BaseModel):
-    """Routing leg between two consecutive day-plan stops.
-
-    ``provider`` is either 'osrm' (real routing) or 'haversine' (great-circle
-    distance + speed estimate fallback when OSRM is unreachable). The UI
-    surfaces the provider so staff know whether the ETA is real or a guess.
-    """
     drive_minutes: int
     walk_minutes: int
     distance_km: float
@@ -1502,7 +1259,6 @@ class DayPlanLeg(BaseModel):
 
 
 class DayPlanStop(BaseModel):
-    """One stop on a staff visitor's day plan."""
     visit_id: int
     sort_index: int
     scheduled_time: Optional[str] = None
@@ -1519,7 +1275,6 @@ class DayPlanStop(BaseModel):
 
 
 class DayPlanResponse(BaseModel):
-    """Day-plan response. The frontend consumes the entire shape per page load."""
     date: date
     visitor_id: int
     stops: list[DayPlanStop]
@@ -1529,22 +1284,10 @@ class DayPlanResponse(BaseModel):
 
 
 class DayPlanSortPatch(StrictInputSchema):
-    """PATCH body for /home-visits/{id}/day-plan-sort.
-
-    ``sort_index`` = None resets the stop to auto-order by scheduled_time.
-    A positive integer places the stop at that 1-based position. The server
-    re-normalizes neighbouring indexes so the manual ordering is dense.
-    """
     sort_index: Optional[int] = Field(None, ge=1, le=100)
 
 
 class GeocodeManualOverride(StrictInputSchema):
-    """POST body for manual-pin entry on un-geocoded visits.
-
-    Used by the "Drop pin manually" UI on the Today view. Lat/lng are
-    written to both the visit row AND the geocode cache (provider='manual')
-    so future visits to the same address benefit from the human input.
-    """
     lat: float = Field(..., ge=-90, le=90)
     lng: float = Field(..., ge=-180, le=180)
 
@@ -1556,14 +1299,6 @@ class GeocodeManualOverride(StrictInputSchema):
 
 
 class ResourceHandoutResponse(BaseModel):
-    """Read shape for a single catalog row.
-
-    Note the path-vs-url naming: the DB stores ``file_path`` /
-    ``preview_thumbnail_path`` (relative to the static handouts root); the
-    API surfaces them as ``file_url`` / ``preview_thumbnail_url`` for the
-    frontend, which is rendering a real URL. The compose helper in the
-    route handler joins them with the static prefix.
-    """
     id: int
     slug: str
     title: str
@@ -1587,17 +1322,6 @@ class ResourceHandoutListResponse(BaseModel):
 
 
 class SessionHandoutCreate(StrictInputSchema):
-    """Schema for assigning a handout (or community-resource link) to a
-    session.
-
-    Caller supplies EITHER ``resource_handout_id`` (catalog PDF) OR
-    ``community_resource_link_id`` (URL-only). The ``model_validator``
-    below enforces exactly-one-set; the DB-level CHECK is the
-    belt-and-suspenders defense.
-
-    ``given_in_language`` is required (BCP-47): equity reports group by
-    this column, so we never want it to drift to NULL.
-    """
     resource_handout_id: Optional[int] = None
     community_resource_link_id: Optional[int] = None
     given_at: Optional[datetime] = None

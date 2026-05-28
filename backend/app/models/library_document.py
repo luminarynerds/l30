@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library Document Models for Newsletter & Report Ingestion
-
-Supports uploading library newsletters, annual reports, board summaries,
-flyers, and other marketing/communications content. Documents are split
-into chunks for semantic search via the embedding pipeline.
-"""
 
 from enum import Enum
 
@@ -27,7 +20,6 @@ from ..core.database import Base
 
 
 class LibraryDocumentType(str, Enum):
-    """Types of library documents that can be ingested."""
     NEWSLETTER = "newsletter"
     ANNUAL_REPORT = "annual_report"
     BOARD_REPORT = "board_report"
@@ -39,13 +31,6 @@ class LibraryDocumentType(str, Enum):
 
 
 class LibraryDocument(Base):
-    """
-    A library document (newsletter, report, etc.) uploaded for semantic search.
-
-    The raw text is extracted from PDFs or pasted directly, then split into
-    chunks stored in LibraryDocumentChunk. Each chunk gets its own embedding
-    so search can return specific sections.
-    """
     __tablename__ = "library_documents"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -107,13 +92,6 @@ class LibraryDocument(Base):
 
 
 class LibraryDocumentChunk(Base):
-    """
-    A chunk of text from a library document, sized for embedding.
-
-    Each chunk is ~500 words with ~50-word overlap to preserve context
-    at boundaries. The chunk's entity_id is used in the TextEmbedding table
-    for semantic search.
-    """
     __tablename__ = "library_document_chunks"
 
     id = Column(Integer, primary_key=True, index=True)

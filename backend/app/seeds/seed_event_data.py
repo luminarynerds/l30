@@ -1,18 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive event seed data for Bébé Memorial Library.
-
-Covers:
-- Event timing: past, today, this week, this month, future
-- Event types: in-person, virtual, hybrid, multi-day, recurring, one-time
-- Event categories: children's, teen, adult, all-ages, author visits, book clubs, STEM, crafts, movies, community
-- Event statuses: published, draft, cancelled, full, waitlist
-- Event data: registrations, reviews, attendance info
-"""
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from datetime import datetime, date, timedelta, time as datetime_time
 
 from sqlalchemy import text
@@ -21,11 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import AsyncSessionLocal
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def seed_events_and_related_data(session: AsyncSession) -> bool:
-    """Seed comprehensive event data with registrations, reviews, and attendance."""
 
     try:
         # Idempotency: skip if events already exist
@@ -67,7 +57,6 @@ async def seed_events_and_related_data(session: AsyncSession) -> bool:
 
 
 async def _seed_events(session: AsyncSession) -> None:
-    """Create events with comprehensive coverage of types, timing, and statuses."""
 
     today = date.today()
 
@@ -527,7 +516,6 @@ async def _seed_events(session: AsyncSession) -> None:
 
 
 async def _seed_event_registrations(session: AsyncSession) -> None:
-    """Create event registrations with various statuses."""
 
     # Get all published events (first 10 for registrations)
     result = await session.execute(text("""
@@ -574,7 +562,6 @@ async def _seed_event_registrations(session: AsyncSession) -> None:
 
 
 async def _seed_event_reviews(session: AsyncSession) -> None:
-    """Create event reviews with various ratings and moderation statuses."""
 
     # Get past events (events that have already occurred)
     result = await session.execute(text("""

@@ -30,14 +30,12 @@ class ItemType(str, Enum):
 
 
 class SensitivityLevel(str, Enum):
-    """Sensitivity level for items - determines privacy handling in receipts/notices"""
     PUBLIC = "public"  # Normal - full details in all receipts
     SENSITIVE = "sensitive"  # Medical, legal, adult content - omit from printed receipts
     CONFIDENTIAL = "confidential"  # Extremely sensitive - patron ID only on slips
 
 
 class MediaFormat(str, Enum):
-    """Physical format for audio/video media"""
     dvd = "dvd"
     bluray = "bluray"
     cd = "cd"
@@ -50,7 +48,6 @@ class MediaFormat(str, Enum):
 
 
 class ContentRating(str, Enum):
-    """Content rating for movies, games, music"""
     # MPAA film ratings
     g = "g"
     pg = "pg"
@@ -94,7 +91,6 @@ class ItemStatus(str, Enum):
 
 
 class CatalogingStatus(str, Enum):
-    """Status of the cataloging process for an item"""
 
     UNCATALOGED = "uncataloged"
     IN_PROGRESS = "in_progress"
@@ -102,11 +98,6 @@ class CatalogingStatus(str, Enum):
 
 
 class BookBinding(str, Enum):
-    """Physical binding format for print books.
-
-    Used by CatalogItem.binding and circulation_policy.binding.
-    Only meaningful when item_type == 'book'; NULL for everything else.
-    """
     hardback = "hardback"
     paperback = "paperback"
     mass_market = "mass_market"
@@ -358,7 +349,6 @@ class CatalogItem(Base, TimestampMixin):
 
 
 class CatalogImage(Base):
-    """Images uploaded for a catalog item (cover photos, back covers, etc.)."""
 
     __tablename__ = "catalog_images"
 

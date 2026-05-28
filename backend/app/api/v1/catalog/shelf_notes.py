@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Shelf notes endpoints -- patron-contributed annotations on catalog items."""
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
@@ -18,7 +18,7 @@ from ....models.user import User
 from ....schemas.shelf_note import ShelfNoteCreate, ShelfNoteResponse
 from ..dependencies import get_current_user, is_staff_or_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

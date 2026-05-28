@@ -3,7 +3,7 @@
 """API endpoints for organization-wide feature management."""
 
 import copy
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -61,12 +61,11 @@ PRESETS: dict[str, dict[str, bool]] = {
     },
 }
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/organization-features", tags=["organization-features"])
 
 
 def _ensure_admin(current_user: User) -> None:
-    """Ensure user has admin role."""
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -75,13 +74,6 @@ def _ensure_admin(current_user: User) -> None:
 
 
 def _serialize_features(features: OrganizationFeatures) -> OrganizationFeaturesResponse:
-    """Serialize an OrganizationFeatures row, redacting the SendGrid marketing key.
-
-    Replaces `configuration.email_marketing.sendgrid_api_key` (raw value, never
-    safe to leak) with `sendgrid_api_key_present` (bool) and
-    `sendgrid_api_key_source` ('env' | 'db' | 'none'). The frontend uses
-    `_source` to render the input as read-only when env is the truth.
-    """
     response = OrganizationFeaturesResponse.model_validate(features)
     config = response.configuration
     if not isinstance(config, dict):
@@ -135,10 +127,13 @@ async def update_organization_features(
     try:
         update_data = payload.dict(exclude_unset=True)
 
-        # Reject attempts to set the marketing SendGrid key in the DB when the
-        # server already has one from env -- env is the source of truth and we
-        # don't want admins thinking they're rotating a key that actually
-        # comes from elsewhere.
+        # Reject attempts to set the marketing email-provider key in the
+        # DB when the server already has one from env -- env is the source of
+        # truth and we don't want admins thinking they're rotating a key that
+        # actually comes from elsewhere.
+        # NOTE: the DB field name is "sendgrid_api_key" for historical
+        # reasons (Resend replaced SendGrid); renaming requires a coordinated
+        # frontend + DB migration.
         config_update = update_data.get("configuration")
         if isinstance(config_update, dict):
             email_marketing = config_update.get("email_marketing")
@@ -151,8 +146,8 @@ async def update_organization_features(
                         raise HTTPException(
                             status_code=status.HTTP_400_BAD_REQUEST,
                             detail=(
-                                "SendGrid is already configured via an environment "
-                                "variable. Contact your system administrator to change it."
+                                "Email provider is already configured via an "
+                                "environment variable. Contact your system administrator to change it."
                             ),
                         )
 
@@ -172,7 +167,7 @@ async def update_organization_features(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Organization features table not initialized. "
                 "Please run database migrations before attempting updates.",
-            )
+            ) from e
         else:
             raise
 

@@ -8,10 +8,10 @@ moved routes is byte-for-byte identical; unused imports in this slice are
 intentional and may be pruned in a follow-up.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -334,7 +334,6 @@ async def list_school_badges(
 
 
 class TeacherDashboardData(BaseModel):
-    """Teacher dashboard data model."""
     school_id: int
     school_name: str
     active_reading_programs: List[dict]

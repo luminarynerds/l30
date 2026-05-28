@@ -1,32 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PII Field Visibility Engine.
-
-Provides role-based PII (Personally Identifiable Information) scoping so that
-report outputs only include patron fields appropriate for the requesting user's
-role. This prevents accidental exposure of sensitive patron data -- for example,
-a volunteer exporting an overdue report that includes full addresses and phone
-numbers.
-
-Sensitivity levels (ascending):
-    PUBLIC      -- safe for any authenticated user (name, last-4 of card)
-    INTERNAL    -- staff-level (masked email, full card number, checkout summary)
-    SENSITIVE   -- librarian-level (full email, phone, date of birth, full history)
-    RESTRICTED  -- admin-only (full address, SSN, linked accounts, law-enforcement flags)
-"""
 
 from __future__ import annotations
 
 import copy
-import logging
+from app.core.logging import get_logger
 import re
 from enum import IntEnum, auto
 from typing import Any
 
 from ..models.user import UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -34,7 +19,6 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 class PIISensitivity(IntEnum):
-    """PII sensitivity levels, ordered from least to most sensitive."""
     PUBLIC = 1
     INTERNAL = 2
     SENSITIVE = 3
@@ -68,7 +52,6 @@ ROLE_VISIBILITY: dict[UserRole, PIISensitivity] = {
 
 
 def get_max_visibility(role: UserRole) -> PIISensitivity:
-    """Return the maximum PII sensitivity level visible to *role*."""
     return ROLE_VISIBILITY.get(role, PIISensitivity.PUBLIC)
 
 
@@ -121,7 +104,6 @@ FIELD_SENSITIVITY: dict[str, PIISensitivity] = {
 
 
 def get_field_sensitivity(field_name: str) -> PIISensitivity | None:
-    """Return the sensitivity level for *field_name*, or ``None`` if unknown."""
     return FIELD_SENSITIVITY.get(field_name)
 
 
@@ -130,13 +112,6 @@ def get_field_sensitivity(field_name: str) -> PIISensitivity | None:
 # ---------------------------------------------------------------------------
 
 def mask_email(value: str | None) -> str | None:
-    """Mask an email address, preserving the first character and domain.
-
-    Examples:
-        "jane@example.com"  -> "j***@example.com"
-        "ab@x.org"          -> "a***@x.org"
-        None                -> None
-    """
     if not value:
         return value
     try:
@@ -149,13 +124,6 @@ def mask_email(value: str | None) -> str | None:
 
 
 def mask_phone(value: str | None) -> str | None:
-    """Mask a phone number, preserving only the last 4 digits.
-
-    Examples:
-        "555-867-5309"  -> "***-***-5309"
-        "(555) 867-5309" -> "***-***-5309"
-        None             -> None
-    """
     if not value:
         return value
     digits = re.sub(r"\D", "", value)
@@ -165,13 +133,6 @@ def mask_phone(value: str | None) -> str | None:
 
 
 def mask_card_number(value: str | None) -> str | None:
-    """Mask a library card number, preserving only the last 4 characters.
-
-    Examples:
-        "LIB-2024-00042" -> "***00042"  (last 4 of the alphanumeric part)
-        "1234567890"      -> "***7890"
-        None              -> None
-    """
     if not value:
         return value
     if len(value) <= 4:
@@ -180,11 +141,6 @@ def mask_card_number(value: str | None) -> str | None:
 
 
 def mask_field(value: Any, field_type: str) -> Any:
-    """Apply the appropriate mask for *field_type*.
-
-    Supported field_types: ``"email"``, ``"phone"``, ``"card_number"``.
-    Returns the original value unchanged for unknown field types.
-    """
     maskers = {
         "email": mask_email,
         "phone": mask_phone,
@@ -220,18 +176,6 @@ def filter_patron_data(
     patron_dict: dict[str, Any],
     user_role: UserRole,
 ) -> dict[str, Any]:
-    """Return a copy of *patron_dict* with fields above *user_role*'s
-    visibility level either redacted or masked.
-
-    * Fields at or below the role's max visibility are left unchanged.
-    * Fields above the role's max visibility:
-      - If the field is maskable, a masked version is included.
-      - Otherwise the field value is replaced with ``"[REDACTED]"``.
-    * A synthetic ``library_card_last4`` field is injected when the full
-      card number is not visible (for PUBLIC-level users).
-
-    The original dict is **not** mutated.
-    """
     max_vis = get_max_visibility(user_role)
     filtered: dict[str, Any] = {}
     fields_redacted: list[str] = []
@@ -286,15 +230,6 @@ def filter_report_response(
     data: Any,
     user_role: UserRole,
 ) -> tuple[Any, list[str]]:
-    """Recursively filter PII from a report response structure.
-
-    Supports:
-    * ``dict`` with an ``"items"`` list of patron-data dicts
-    * Plain ``list`` of patron-data dicts
-    * Single patron-data ``dict``
-
-    Returns ``(filtered_data, redacted_field_names)``.
-    """
     all_redacted: list[str] = []
 
     if isinstance(data, dict):

@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-State-Specific Compliance Configuration Models.
-
-Supports:
-- Patron confidentiality laws (varies by state)
-- Data retention periods (state-specific overrides)
-- Law enforcement response requirements
-- State library reporting requirements
-- ID verification requirements
-
-Each state has unique library regulations. This model allows
-per-state configuration of compliance requirements.
-"""
 
 from enum import Enum
 from typing import Optional
@@ -27,29 +14,12 @@ from ..core.branding import branding
 
 
 class ConfidentialityStrength(str, Enum):
-    """
-    Classification of state confidentiality law strength.
-
-    STRICT: Court order required for any disclosure, patron must be notified
-    STANDARD: Court order required, notification at library discretion
-    LIMITED: Subpoena sufficient, limited notification requirements
-    """
     STRICT = "strict"
     STANDARD = "standard"
     LIMITED = "limited"
 
 
 class StateComplianceConfig(Base):
-    """
-    State-specific compliance configuration.
-
-    Each state (and DC) can have unique requirements for:
-    - Patron confidentiality
-    - Data retention periods
-    - Law enforcement response procedures
-    - Library card issuance
-    - Statistical reporting
-    """
     __tablename__ = "state_compliance_configs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -182,12 +152,6 @@ class StateComplianceConfig(Base):
 
 
 class StateConfidentialityException(Base):
-    """
-    Exceptions to state confidentiality laws.
-
-    Some states have specific exceptions (e.g., certain types of records,
-    specific agencies, emergency situations). Track these separately.
-    """
     __tablename__ = "state_confidentiality_exceptions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -211,12 +175,6 @@ class StateConfidentialityException(Base):
 
 
 class StateReportTemplate(Base):
-    """
-    State library reporting templates.
-
-    Stores the field mappings and requirements for state library
-    commission annual reports.
-    """
     __tablename__ = "state_report_templates"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -320,18 +278,6 @@ DEFAULT_STATE_CONFIGS = [
 
 
 class LocalComplianceConfig(Base):
-    """
-    County/Municipal-level compliance configuration.
-
-    Some jurisdictions (cities, counties, special library districts) have
-    additional requirements beyond state law. This model allows for
-    local-level overrides and additions.
-
-    Examples:
-    - NYC has specific library card requirements
-    - Los Angeles County has additional accessibility mandates
-    - Cook County (Chicago) has specific data retention rules
-    """
     __tablename__ = "local_compliance_configs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -404,7 +350,6 @@ class LocalComplianceConfig(Base):
 
 
 class RegulationMonitoringSource(str, Enum):
-    """Sources for regulation monitoring."""
     STATE_LIBRARY = "state_library"
     STATE_LEGISLATURE = "state_legislature"
     FEDERAL = "federal"
@@ -415,7 +360,6 @@ class RegulationMonitoringSource(str, Enum):
 
 
 class RegulationChangeStatus(str, Enum):
-    """Status of a regulation change."""
     PROPOSED = "proposed"
     PENDING = "pending"
     ENACTED = "enacted"
@@ -425,12 +369,6 @@ class RegulationChangeStatus(str, Enum):
 
 
 class RegulationMonitor(Base):
-    """
-    Tracks changes to library regulations at federal, state, and local levels.
-
-    This model enables automated monitoring of regulation changes that
-    may affect library compliance requirements.
-    """
     __tablename__ = "regulation_monitors"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -492,12 +430,6 @@ class RegulationMonitor(Base):
 
 
 class RegulationAlert(Base):
-    """
-    Alerts generated from regulation monitoring.
-
-    When a regulation change is detected that requires attention,
-    an alert is created and can be assigned to staff.
-    """
     __tablename__ = "regulation_alerts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -527,7 +459,6 @@ class RegulationAlert(Base):
 
 
 class VPATConformanceLevel(str, Enum):
-    """VPAT conformance levels per WCAG."""
     SUPPORTS = "supports"
     PARTIALLY_SUPPORTS = "partially_supports"
     DOES_NOT_SUPPORT = "does_not_support"
@@ -536,12 +467,6 @@ class VPATConformanceLevel(str, Enum):
 
 
 class VPATReport(Base):
-    """
-    Voluntary Product Accessibility Template (VPAT) Report.
-
-    VPATs document accessibility conformance for procurement purposes.
-    This model stores VPAT reports and their evaluations.
-    """
     __tablename__ = "vpat_reports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -591,11 +516,6 @@ class VPATReport(Base):
 
 
 class VPATCriterion(Base):
-    """
-    Individual VPAT criterion evaluation.
-
-    Each row represents the evaluation of one WCAG/Section 508 criterion.
-    """
     __tablename__ = "vpat_criteria"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -621,7 +541,6 @@ class VPATCriterion(Base):
 
 
 class ComplianceDashboardWidget(str, Enum):
-    """Types of widgets for compliance dashboard."""
     UPCOMING_DEADLINES = "upcoming_deadlines"
     REGULATION_ALERTS = "regulation_alerts"
     COMPLIANCE_SCORE = "compliance_score"
@@ -634,11 +553,6 @@ class ComplianceDashboardWidget(str, Enum):
 
 
 class ComplianceDashboardConfig(Base):
-    """
-    User-specific compliance dashboard configuration.
-
-    Allows users to customize their compliance dashboard view.
-    """
     __tablename__ = "compliance_dashboard_configs"
 
     id = Column(Integer, primary_key=True, index=True)

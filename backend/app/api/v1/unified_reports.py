@@ -14,7 +14,7 @@ unified multi-format export and async generation capabilities.
 
 import io
 import json
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -38,7 +38,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/unified-reports", tags=["unified-reports"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -92,7 +92,7 @@ async def _get_factory(db: AsyncSession) -> ReportFactory:
     redis = None
     try:
         redis = await get_redis()
-    except Exception:
+    except Exception:  # noqa: BLE001  # Redis optional — report caching disabled if unavailable
         logger.debug("Redis not available; report caching disabled")
     return ReportFactory(db, redis)
 
@@ -145,7 +145,7 @@ async def generate_report(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format. Use ISO format (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS).",
-        )
+        ) from None
 
     filters = ReportFilters(
         start_date=start,
@@ -171,7 +171,7 @@ async def generate_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to generate {report_type.value} report",
-        )
+        ) from e
     duration_ms = int((time.monotonic() - t0) * 1000)
 
     record_count = _extract_record_count(result_bytes, format)
@@ -240,7 +240,7 @@ async def generate_report_async(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format.",
-        )
+        ) from None
 
     filters = ReportFilters(
         start_date=start,
@@ -408,7 +408,7 @@ async def get_report_audit_log(
         try:
             dt = _parse_date(start_date)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid start_date")
+            raise HTTPException(status_code=400, detail="Invalid start_date") from None
         base = base.where(ReportGenerationLog.generated_at >= dt)
         count_base = count_base.where(ReportGenerationLog.generated_at >= dt)
 
@@ -416,7 +416,7 @@ async def get_report_audit_log(
         try:
             dt = _parse_date(end_date)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid end_date")
+            raise HTTPException(status_code=400, detail="Invalid end_date") from None
         base = base.where(ReportGenerationLog.generated_at <= dt)
         count_base = count_base.where(ReportGenerationLog.generated_at <= dt)
 
@@ -452,7 +452,6 @@ async def get_report_audit_log(
 # ---------------------------------------------------------------------------
 
 def _parse_date(value: str) -> datetime:
-    """Parse an ISO date string into a timezone-aware datetime."""
     dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
@@ -460,7 +459,6 @@ def _parse_date(value: str) -> datetime:
 
 
 def _extract_record_count(data: bytes, fmt: OutputFormat) -> Optional[int]:
-    """Best-effort extraction of record count from report output."""
     if fmt != OutputFormat.JSON:
         return None
     try:
@@ -473,7 +471,7 @@ def _extract_record_count(data: bytes, fmt: OutputFormat) -> Optional[int]:
                     return len(parsed[key])
             if "total" in parsed and isinstance(parsed["total"], int):
                 return parsed["total"]
-    except Exception:
+    except Exception:  # noqa: BLE001  # count helper — return None on any parse failure
         pass
     return None
 
@@ -489,11 +487,6 @@ async def _audit_report_generated(
     record_count: Optional[int] = None,
     cache_hit: bool = False,
 ) -> None:
-    """Record report generation to both the operations audit log and the
-    dedicated report_generation_log table.
-
-    Failures here never propagate -- audit logging must not break report delivery.
-    """
     # Write to dedicated report generation log
     try:
         log_entry = ReportGenerationLog(

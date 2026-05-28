@@ -9,7 +9,7 @@ and pagination functionality.
 
 from typing import List, Optional
 from enum import Enum
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, func, or_, select
@@ -23,14 +23,13 @@ from ...models.reading_list import ReadingList, ListItem
 from ...models.user import User
 from ...models.social_sharing import ShareStatistics, ShareableResourceType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/reading-lists", tags=["reading-lists-public"])
 
 
 # Sort options for public reading lists
 class SortBy(str, Enum):
-    """Sort options for public reading lists."""
     newest = "newest"
     most_popular = "most_popular"
     alphabetical = "alphabetical"
@@ -38,7 +37,6 @@ class SortBy(str, Enum):
 
 
 class PublicReadingListPreview:
-    """Preview of a public reading list for discovery browsing."""
 
     def __init__(
         self,
@@ -241,7 +239,7 @@ async def browse_public_reading_lists(
 
     except Exception:
         logger.exception("Failed to fetch public reading lists")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/public/search/creators")
@@ -287,7 +285,7 @@ async def search_creators(
 
     except Exception:
         logger.exception("Failed to search creators")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/public/{list_id}/preview")
@@ -378,7 +376,7 @@ async def get_public_list_preview(
         raise
     except Exception:
         logger.exception("Failed to fetch public reading list preview")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/public/stats/trending")
@@ -440,11 +438,10 @@ async def get_trending_lists(
 
     except Exception:
         logger.exception("Failed to fetch trending lists")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 async def _get_creator_public_list_count(db: AsyncSession, user_id: int) -> int:
-    """Helper function to get count of public reading lists for a creator."""
     result = await db.execute(
         select(func.count(ReadingList.id)).where(
             and_(

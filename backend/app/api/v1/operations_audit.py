@@ -16,7 +16,7 @@ Key queries supported:
 All endpoints require ADMIN or SUPER_ADMIN role.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import List, Optional
@@ -38,7 +38,7 @@ from ...models.user import User
 from .auth import get_current_user
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/operations-audit", tags=["operations-audit"])
 
@@ -106,7 +106,6 @@ class PolicyChangeResponse(BaseModel):
 
 
 class FineWaiverSummary(BaseModel):
-    """Summary of fine waivers by staff member - answers 'who waived how much?'"""
     staff_id: Optional[int] = None
     staff_identifier: Optional[str] = None
     total_waived_cents: int
@@ -123,7 +122,6 @@ class FineWaiverSummaryResponse(BaseModel):
 
 
 class CirculationDailySummary(BaseModel):
-    """Daily circulation stats - answers 'why did circulation drop?'"""
     date: str
     checkouts: int
     returns: int

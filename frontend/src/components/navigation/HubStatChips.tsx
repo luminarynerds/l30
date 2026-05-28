@@ -32,15 +32,6 @@ const URGENT_CLASSES =
 const NEUTRAL_CLASSES =
   "bg-lsc-cream dark:bg-lsc-dark/40 text-lsc-dark dark:text-lsc-cream border-lsc-dark/15 dark:border-lsc-cream/15";
 
-/**
- * Inline live stat chips rendered in the header area of a NavigationHub.
- * Lightweight, always-on counterpart to <HubStatusStrip>; the strip is a
- * discrete block, this is a tighter chip row designed to live next to the
- * page title.
- *
- * Silent on loading / empty / error / unauthorized -- never load-bearing.
- * Role-gated: only staff/admin/super_admin/director fetch + render.
- */
 export default function HubStatChips({ hubSlug, className }: HubStatChipsProps) {
   const { user } = useAuth();
   const [stats, setStats] = useState<HubStat[] | null>(null);

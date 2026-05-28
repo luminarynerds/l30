@@ -77,22 +77,12 @@ _router_cache = {}
 
 # Lazy import helper - loads modules only when needed
 def _lazy_import(module_path: str):
-    """Import a module and cache it."""
     if module_path not in _router_cache:
         _router_cache[module_path] = importlib.import_module(module_path)
     return _router_cache[module_path]
 
 
 def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
-    """Register all API routers.
-
-    This is the single source of truth for router registration. Both main.py
-    and test fixtures should call this function.
-
-    Args:
-        app: The FastAPI application instance.
-        debug: When True, includes debug-only routers (e.g. demo sandbox).
-    """
 
     # =====================================================================
     # Core routers (never toggled off)
@@ -1123,9 +1113,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
 
     # Financial
     material_cost = _lazy_import('app.api.v1.material_cost')
-    admin_material_costs = _lazy_import('app.api.v1.admin_material_costs')
     app.include_router(material_cost.router, prefix="/api/v1", dependencies=_fin_deps)
-    app.include_router(admin_material_costs.router, prefix="/api/v1", dependencies=_fin_deps)
 
     # Compliance
     law_enforcement = _lazy_import('app.api.v1.law_enforcement')

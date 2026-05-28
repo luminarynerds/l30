@@ -110,9 +110,6 @@ export function getContentTypeLabel(type: string): string {
 
 // ==================== API Functions ====================
 
-/**
- * Check AI service availability
- */
 export async function checkAIStatus(authToken: string): Promise<AIStatusResponse> {
   try {
     return await fetchApi<AIStatusResponse>('/marketing-hub/ai-status', {
@@ -123,9 +120,6 @@ export async function checkAIStatus(authToken: string): Promise<AIStatusResponse
   }
 }
 
-/**
- * Generate marketing content using AI
- */
 export async function generateContent(
   authToken: string,
   data: GenerateContentRequest,
@@ -145,9 +139,6 @@ export async function generateContent(
   }
 }
 
-/**
- * Save generated content
- */
 export async function saveContent(
   authToken: string,
   data: SaveContentRequest,
@@ -166,9 +157,6 @@ export async function saveContent(
   }
 }
 
-/**
- * List saved content history
- */
 export async function getSavedContent(
   authToken: string,
   options?: {
@@ -193,9 +181,6 @@ export async function getSavedContent(
   }
 }
 
-/**
- * Delete saved content
- */
 export async function deleteSavedContent(
   authToken: string,
   contentId: number,
@@ -214,9 +199,6 @@ export async function deleteSavedContent(
   }
 }
 
-/**
- * Toggle favorite status
- */
 export async function toggleFavorite(
   authToken: string,
   contentId: number,
@@ -237,9 +219,6 @@ export async function toggleFavorite(
   }
 }
 
-/**
- * List reading programs for context picker
- */
 export async function getPrograms(
   authToken: string,
   activeOnly: boolean = true,
@@ -254,9 +233,6 @@ export async function getPrograms(
   }
 }
 
-/**
- * List events for context picker
- */
 export async function getEvents(
   authToken: string,
   upcomingOnly: boolean = true,

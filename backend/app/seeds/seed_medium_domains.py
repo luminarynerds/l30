@@ -1,12 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for medium-complexity domains — strategic planning, staff scheduling, outreach, etc."""
 
+import contextlib
 import random
 from datetime import datetime, timedelta, timezone, date, time
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
@@ -24,7 +25,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_medium_domains(session: AsyncSession) -> bool:
-    """Seed medium-complexity domains. Idempotent."""
 
     users_r = await session.execute(text("SELECT id, role FROM users"))
     users = users_r.fetchall()
@@ -630,12 +630,12 @@ async def seed_medium_domains(session: AsyncSession) -> bool:
         "ill_partner_libraries", "equipment", "patron_activities",
     ]
     for table in seq_tables:
-        try:
+        # Best-effort sequence fix; tables that don't exist or lack an
+        # id sequence are silently skipped during seeding.
+        with contextlib.suppress(SQLAlchemyError):
             await session.execute(text(
                 f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
             ))
-        except Exception:
-            pass
 
     await session.commit()
     print("  Medium domains seeding complete!")

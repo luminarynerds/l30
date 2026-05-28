@@ -1,21 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circuit Breaker Pattern Implementation
-
-Prevents cascading failures by:
-1. Detecting when a service is failing
-2. Stopping requests to prevent cascading failures
-3. Attempting recovery after a timeout
-
-States:
-- CLOSED: Normal operation, requests pass through
-- OPEN: Service is down, requests fail immediately
-- HALF_OPEN: Testing if service has recovered
-"""
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -23,52 +10,20 @@ from typing import Any, Callable, Generic, Optional, TypeVar
 
 T = TypeVar("T")
 
-_cb_logger = logging.getLogger(__name__)
+_cb_logger = get_logger(__name__)
 
 
 class CircuitBreakerState(str, Enum):
-    """States of the circuit breaker."""
     CLOSED = "closed"          # Normal operation
     OPEN = "open"              # Service is down
     HALF_OPEN = "half_open"   # Testing recovery
 
 
 class CircuitBreakerException(Exception):
-    """Raised when circuit breaker is open."""
     pass
 
 
 class CircuitBreaker(Generic[T]):
-    """
-    Circuit Breaker for external API calls.
-
-    Prevents cascading failures by monitoring call success/failure rates
-    and stopping requests when failure threshold is exceeded.
-
-    Configuration:
-    - failure_threshold: Number of failures before opening
-    - recovery_timeout: Time to wait before half-open attempt
-    - success_threshold: Successes needed in half-open to close
-    - max_timeout: Maximum time to keep circuit open
-
-    Example:
-        ```python
-        breaker = CircuitBreaker(
-            name="stripe_api",
-            failure_threshold=5,
-            recovery_timeout=60,
-        )
-
-        @breaker.call
-        async def charge_card(amount):
-            return await stripe_client.charge(amount)
-
-        try:
-            result = await charge_card(100)
-        except CircuitBreakerException:
-            logger.error("Stripe API is down")
-        ```
-    """
 
     def __init__(
         self,
@@ -91,7 +46,6 @@ class CircuitBreaker(Generic[T]):
         self.opened_at: Optional[datetime] = None
 
     def _should_attempt_reset(self) -> bool:
-        """Check if enough time has passed to attempt recovery."""
         if self.state != CircuitBreakerState.OPEN:
             return False
 
@@ -107,22 +61,19 @@ class CircuitBreaker(Generic[T]):
         return (datetime.now(timezone.utc) - self.last_failure_time).total_seconds() > timeout
 
     def _emit_state_change(self, from_state: str, to_state: str, reason: str = "") -> None:
-        """Emit a metric and log on circuit breaker state transition."""
         try:
             from ..core.metrics import increment
             increment("circuit_breaker_state_change_total", {
                 "breaker": self.name, "from": from_state, "to": to_state,
             })
-        except Exception:
+        except Exception:  # noqa: BLE001  # observability metric emit must not break the breaker
             _cb_logger.debug("Failed to emit circuit breaker state change metric for %s", self.name)
-            pass  # Metrics must never break the breaker
         _cb_logger.warning(
             f"Circuit breaker '{self.name}' state change: {from_state} -> {to_state}",
             extra={"breaker": self.name, "from_state": from_state, "to_state": to_state, "reason": reason},
         )
 
     def _on_success(self) -> None:
-        """Called when a call succeeds."""
         self.failure_count = 0
 
         if self.state == CircuitBreakerState.HALF_OPEN:
@@ -134,7 +85,6 @@ class CircuitBreaker(Generic[T]):
                 self._emit_state_change(prev, "closed", "service recovered")
 
     def _on_failure(self) -> None:
-        """Called when a call fails."""
         self.failure_count += 1
         self.last_failure_time = datetime.now(timezone.utc)
 
@@ -152,13 +102,6 @@ class CircuitBreaker(Generic[T]):
             self._emit_state_change(prev, "open", f"{self.failure_count} consecutive failures")
 
     async def call(self, func: Callable[..., Any], *args, **kwargs) -> Any:
-        """
-        Execute function with circuit breaker protection.
-
-        Raises:
-            CircuitBreakerException: If circuit is open
-            Any exception raised by func: If call fails
-        """
         # Check if we should attempt recovery
         if self._should_attempt_reset():
             prev = self.state.value
@@ -182,7 +125,6 @@ class CircuitBreaker(Generic[T]):
             raise
 
     def get_state(self) -> dict:
-        """Get current circuit breaker state for monitoring."""
         return {
             "name": self.name,
             "state": self.state.value,
@@ -193,7 +135,6 @@ class CircuitBreaker(Generic[T]):
         }
 
     def reset(self) -> None:
-        """Manually reset the circuit breaker."""
         self.state = CircuitBreakerState.CLOSED
         self.failure_count = 0
         self.success_count = 0
@@ -202,7 +143,6 @@ class CircuitBreaker(Generic[T]):
 
 
 class CircuitBreakerManager:
-    """Manages multiple circuit breakers for different services."""
 
     def __init__(self):
         self.breakers: dict[str, CircuitBreaker] = {}
@@ -213,7 +153,6 @@ class CircuitBreakerManager:
         failure_threshold: int = 5,
         recovery_timeout: int = 60,
     ) -> CircuitBreaker:
-        """Get or create a circuit breaker for a service."""
         if name not in self.breakers:
             self.breakers[name] = CircuitBreaker(
                 name=name,
@@ -223,7 +162,6 @@ class CircuitBreakerManager:
         return self.breakers[name]
 
     def get_all_states(self) -> dict:
-        """Get state of all circuit breakers."""
         return {name: breaker.get_state() for name, breaker in self.breakers.items()}
 
 

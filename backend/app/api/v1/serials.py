@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Serials management API endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -23,7 +23,7 @@ from ...services.serial_service import SerialService
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/serials", tags=["serials"])
 
@@ -278,4 +278,4 @@ async def generate_renewal_po(
             "message": f"Draft PO {po.po_number} created for renewal",
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e

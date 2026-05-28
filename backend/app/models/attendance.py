@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Attendance Tracking Models for Library Events and Programs.
-
-Replaces paper sign-in sheets with digital attendance tracking:
-- QR code sign-in at events
-- Library card scanning for registered patrons
-- Quick-add walk-ins
-- Head count mode for large events
-- Age range estimation
-- Repeat attendee recognition
-- Post-event survey link delivery
-- Attendance trends and ROI analytics
-"""
 
 import enum
 import uuid
@@ -30,7 +17,6 @@ from app.models.mixins import TimestampMixin
 
 
 class CheckInMethod(str, enum.Enum):
-    """How the attendee checked in."""
     QR_CODE = "qr_code"
     LIBRARY_CARD = "library_card"
     WALK_IN = "walk_in"
@@ -39,7 +25,6 @@ class CheckInMethod(str, enum.Enum):
 
 
 class AgeRange(str, enum.Enum):
-    """Estimated age range for attendees."""
     CHILD_0_5 = "0-5"
     CHILD_6_12 = "6-12"
     TEEN_13_17 = "13-17"
@@ -51,14 +36,12 @@ class AgeRange(str, enum.Enum):
 
 
 class AttendanceSessionStatus(str, enum.Enum):
-    """Status of an attendance tracking session."""
     OPEN = "open"
     CLOSED = "closed"
     FINALIZED = "finalized"
 
 
 class SurveyStatus(str, enum.Enum):
-    """Status of post-event survey delivery."""
     PENDING = "pending"
     SENT = "sent"
     COMPLETED = "completed"
@@ -67,12 +50,6 @@ class SurveyStatus(str, enum.Enum):
 
 
 class AttendanceSession(Base, TimestampMixin):
-    """
-    Attendance tracking session for an event or program.
-
-    Each event/program gets one session that tracks all check-ins,
-    head counts, and generates QR codes for self-service sign-in.
-    """
     __tablename__ = "attendance_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -160,12 +137,6 @@ class AttendanceSession(Base, TimestampMixin):
 
 
 class AttendanceCheckIn(Base, TimestampMixin):
-    """
-    Individual check-in record for an attendance session.
-
-    Supports multiple check-in methods: QR code scan, library card scan,
-    walk-in manual entry, or pre-registration conversion.
-    """
     __tablename__ = "attendance_check_ins"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -258,11 +229,6 @@ class AttendanceCheckIn(Base, TimestampMixin):
 
 
 class AttendanceTrend(Base, TimestampMixin):
-    """
-    Pre-computed attendance trends for analytics and reporting.
-
-    Aggregated periodically (daily/weekly/monthly) for dashboard display.
-    """
     __tablename__ = "attendance_trends"
 
     id = Column(Integer, primary_key=True, index=True)

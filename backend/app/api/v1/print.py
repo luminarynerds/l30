@@ -15,7 +15,7 @@ import aiofiles
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import logging
+from app.core.logging import get_logger
 
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError
@@ -24,7 +24,7 @@ from ...core.file_validation import validate_file_type, validate_file_size, extr
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from ...models.print import (
     PrintJob, Printer, PrintQuota, PrintRefund, PrinterAlert,
     PrintJobStatus, ColorMode, PrintReleaseStation, ScanToEmail
@@ -52,7 +52,6 @@ router = APIRouter(prefix="/print", tags=["print"])
 # ============================================================================
 
 class PrintJobSubmitRequest(BaseModel):
-    """Request to submit a print job"""
     job_name: str
     pages: int
     copies: int = 1
@@ -64,7 +63,6 @@ class PrintJobSubmitRequest(BaseModel):
 
 
 class PrintJobResponse(BaseModel):
-    """Print job response"""
     id: int
     job_name: str
     job_uid: str
@@ -83,7 +81,6 @@ class PrintJobResponse(BaseModel):
 
 
 class PrintPaymentRequest(BaseModel):
-    """Request to process payment"""
     job_id: int
     payment_method: str  # 'card', 'cash', 'account_balance'
     payment_reference: Optional[str] = None
@@ -91,14 +88,12 @@ class PrintPaymentRequest(BaseModel):
 
 
 class PrintReleaseRequest(BaseModel):
-    """Request to release a print job"""
     job_id: int
     release_station_id: int
     card_number_last_4: Optional[str] = None
 
 
 class PrintRefundRequest(BaseModel):
-    """Request to refund a print job"""
     job_id: int
     reason: str
     refund_method: str = "account_credit"  # 'card', 'cash', 'account_credit'
@@ -106,7 +101,6 @@ class PrintRefundRequest(BaseModel):
 
 
 class PrintQuotaResponse(BaseModel):
-    """Print quota response"""
     user_id: int
     monthly_pages_limit: int
     monthly_dollar_limit: float
@@ -120,7 +114,6 @@ class PrintQuotaResponse(BaseModel):
 
 
 class PrinterResponse(BaseModel):
-    """Printer response"""
     id: int
     name: str
     location: str
@@ -135,7 +128,6 @@ class PrinterResponse(BaseModel):
 
 
 class PrinterAlertResponse(BaseModel):
-    """Printer alert response"""
     id: int
     printer_id: int
     printer_name: str
@@ -181,10 +173,10 @@ async def submit_print_job(
 
         return PrintJobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception:
         logger.exception("Error submitting print job")
-        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR) from None
 
 
 @router.get("/jobs/{job_id}", response_model=PrintJobResponse)
@@ -282,7 +274,7 @@ async def release_print_job(
             "released_at": job.released_at.isoformat(),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/release-station/{station_id}")
@@ -324,7 +316,7 @@ async def release_station_heartbeat(  # noqa: role-check -- public release-stati
         station = await service.heartbeat_release_station(station_id)
         return {"success": True, "is_online": station.is_online}
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 # ============================================================================
@@ -365,7 +357,7 @@ async def process_print_payment(
             "payment_method": job.payment_method,
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -436,7 +428,7 @@ async def request_print_refund(
             "refund_amount": float(refund.refund_amount),
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -479,7 +471,7 @@ async def register_printer(
 
         return PrinterResponse.model_validate(printer)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/printers/{printer_id}/stats")
@@ -495,7 +487,7 @@ async def get_printer_statistics(
         stats = await service.get_printer_statistics(printer_id)
         return stats
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 # ============================================================================
@@ -535,7 +527,7 @@ async def resolve_printer_alert(
             "alert_id": alert.id,
         }
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 # ============================================================================
@@ -627,10 +619,10 @@ async def create_print_job(
     except HTTPException:
         raise
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception:
         logger.exception("Error creating print job")
-        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR) from None
 
 
 @router.get("/jobs", response_model=PrintJobListResponse)
@@ -686,7 +678,7 @@ async def cancel_print_job(
             "job_id": job.id,
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.patch("/jobs/{job_id}", response_model=NewPrintJobResponse)
@@ -789,7 +781,7 @@ async def release_job_to_printer(
         raise
     except Exception:
         logger.exception("Error releasing print job")
-        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR)
+        raise InternalServerError(code=ErrorCode.INTERNAL_ERROR) from None
 
 
 @router.post("/cost-estimate", response_model=PrintCostEstimate)

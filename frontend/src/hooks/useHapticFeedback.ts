@@ -5,9 +5,6 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useCallback } from 'react'
 
-/**
- * Haptic feedback intensity levels
- */
 export type HapticIntensity = 'light' | 'medium' | 'heavy'
 
 /**
@@ -19,24 +16,6 @@ const HAPTIC_PATTERNS: Record<HapticIntensity, number | number[]> = {
   heavy: [30, 10, 30], // Important action (double pulse)
 }
 
-/**
- * Hook for adding haptic feedback to touch interactions
- *
- * Provides vibration feedback on mobile devices that support the Vibration API.
- * Automatically checks for API support and user preferences.
- *
- * @example
- * ```tsx
- * const haptic = useHapticFeedback()
- *
- * <button onClick={() => {
- *   haptic.light()  // Quick tap feedback
- *   // ... handle click
- * }}>
- *   Tap me
- * </button>
- * ```
- */
 export function useHapticFeedback() {
   const vibrate = useCallback((pattern: number | number[]) => {
     // Check if vibration API is available

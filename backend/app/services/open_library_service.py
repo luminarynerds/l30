@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for Open Library integration."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from sqlalchemy import delete, func, select
@@ -34,7 +33,7 @@ from ..schemas.open_library import (
 )
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class OpenLibraryServiceError(Exception):
@@ -42,7 +41,6 @@ class OpenLibraryServiceError(Exception):
 
 
 class OpenLibraryService:
-    """Service for managing Open Library integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -69,7 +67,6 @@ class OpenLibraryService:
         page: int = 1,
         page_size: int = 20,
     ) -> OpenLibrarySearchResponse:
-        """Search Open Library API directly."""
         client = await self._get_client()
         offset = (page - 1) * page_size
 
@@ -113,7 +110,7 @@ class OpenLibraryService:
             )
         except OpenLibraryClientError as e:
             logger.error(f"Open Library API search failed: {e}")
-            raise OpenLibraryServiceError(f"Search failed: {e.message}")
+            raise OpenLibraryServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(
         self,
@@ -123,7 +120,6 @@ class OpenLibraryService:
         page: int = 1,
         page_size: int = 20,
     ) -> OpenLibrarySearchResponse:
-        """Search local cached books."""
         stmt = select(OpenLibraryBook)
 
         if query:
@@ -410,7 +406,7 @@ class OpenLibraryService:
                 ingested = await ingestion._ingest_open_library()
                 await self.db.commit()
                 logger.info(f"Auto-ingested {ingested} Open Library books into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- auto-ingestion non-fatal: sync success not blocked by catalog ingest failure
                 logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
 
             return {"success": True, "books_synced": synced_count, "catalog_ingested": ingested}
@@ -420,7 +416,7 @@ class OpenLibraryService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise OpenLibraryServiceError(f"Sync failed: {e}")
+            raise OpenLibraryServiceError(f"Sync failed: {e}") from e
 
     async def get_sync_status(self) -> OpenLibrarySyncStatusResponse | None:
         result = await self.db.execute(select(OpenLibrarySyncStatus).limit(1))

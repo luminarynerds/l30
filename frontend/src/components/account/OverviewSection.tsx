@@ -53,16 +53,10 @@ interface OverviewSectionProps {
   holdLimit?: number
 }
 
-/**
- * Checks if a checkout is overdue
- */
 function isOverdue(dueDate: string): boolean {
   return new Date(dueDate) < new Date()
 }
 
-/**
- * Gets days until due (negative if overdue)
- */
 function getDaysUntilDue(dueDate: string): number {
   const due = new Date(dueDate)
   const now = new Date()

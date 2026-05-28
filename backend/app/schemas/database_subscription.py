@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for database subscription management.
-
-Provides request/response models for:
-- Database subscriptions
-- Proxy configurations
-- Database vendors
-- Usage statistics
-"""
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, List, Optional
@@ -62,7 +53,6 @@ class DatabaseCategory(str):
 # ============ PROXY CONFIGURATION ============
 
 class ProxyConfigurationBase(BaseModel):
-    """Base schema for proxy configuration."""
     name: str = Field(..., min_length=1, max_length=100)
     proxy_type: str = Field(default="ezproxy")
 
@@ -93,12 +83,10 @@ class ProxyConfigurationBase(BaseModel):
 
 
 class ProxyConfigurationCreate(StrictInputSchema, ProxyConfigurationBase):
-    """Schema for creating a proxy configuration."""
     pass
 
 
 class ProxyConfigurationUpdate(StrictInputSchema):
-    """Schema for updating a proxy configuration."""
     name: Optional[str] = None
     proxy_type: Optional[str] = None
     ezproxy_base_url: Optional[str] = None
@@ -118,7 +106,6 @@ class ProxyConfigurationUpdate(StrictInputSchema):
 
 
 class ProxyConfigurationResponse(ProxyConfigurationBase):
-    """Schema for proxy configuration response."""
     id: int
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
@@ -130,7 +117,6 @@ class ProxyConfigurationResponse(ProxyConfigurationBase):
 # ============ DATABASE VENDOR ============
 
 class DatabaseVendorBase(BaseModel):
-    """Base schema for database vendor."""
     name: str = Field(..., min_length=1, max_length=200)
     short_name: Optional[str] = Field(None, max_length=50)
 
@@ -154,12 +140,10 @@ class DatabaseVendorBase(BaseModel):
 
 
 class DatabaseVendorCreate(StrictInputSchema, DatabaseVendorBase):
-    """Schema for creating a database vendor."""
     pass
 
 
 class DatabaseVendorUpdate(StrictInputSchema):
-    """Schema for updating a database vendor."""
     name: Optional[str] = None
     short_name: Optional[str] = None
     website: Optional[str] = None
@@ -176,7 +160,6 @@ class DatabaseVendorUpdate(StrictInputSchema):
 
 
 class DatabaseVendorResponse(DatabaseVendorBase):
-    """Schema for database vendor response."""
     id: int
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
@@ -185,7 +168,6 @@ class DatabaseVendorResponse(DatabaseVendorBase):
 
 
 class DatabaseVendorBrief(BaseModel):
-    """Brief vendor info for subscription responses."""
     id: int
     name: str
     short_name: Optional[str] = None
@@ -197,7 +179,6 @@ class DatabaseVendorBrief(BaseModel):
 # ============ SUSHI CREDENTIAL ============
 
 class SUSHICredentialBase(BaseModel):
-    """Base schema for a vendor SUSHI harvest credential."""
     vendor_id: int = Field(..., gt=0)
     label: str = Field(..., min_length=1, max_length=150)
     base_url: str = Field(..., min_length=1, max_length=1000)
@@ -217,12 +198,10 @@ class SUSHICredentialBase(BaseModel):
 
 
 class SUSHICredentialCreate(StrictInputSchema, SUSHICredentialBase):
-    """Create payload. api_key is write-only and stored encrypted."""
     api_key: Optional[str] = Field(None, max_length=1000)
 
 
 class SUSHICredentialUpdate(StrictInputSchema):
-    """Partial update. Provide api_key only when rotating it."""
     label: Optional[str] = Field(None, min_length=1, max_length=150)
     base_url: Optional[str] = Field(None, min_length=1, max_length=1000)
     customer_id: Optional[str] = Field(None, min_length=1, max_length=200)
@@ -244,7 +223,6 @@ class SUSHICredentialUpdate(StrictInputSchema):
 
 
 class SUSHICredentialResponse(BaseModel):
-    """Response schema. api_key is never returned; presence is exposed via has_api_key."""
     id: int
     vendor_id: int
     label: str
@@ -267,7 +245,6 @@ class SUSHICredentialResponse(BaseModel):
 # ============ DATABASE SUBSCRIPTION ============
 
 class DatabaseSubscriptionBase(BaseModel):
-    """Base schema for database subscription."""
     name: str = Field(..., min_length=1, max_length=300)
     short_name: Optional[str] = Field(None, max_length=100)
     description: Optional[str] = None
@@ -334,7 +311,6 @@ class DatabaseSubscriptionBase(BaseModel):
     @field_validator('subscription_end')
     @classmethod
     def end_after_start(cls, v: date, info) -> date:
-        """Validate that end date is after start date."""
         if 'subscription_start' in info.data and v < info.data['subscription_start']:
             raise ValueError('subscription_end must be after subscription_start')
         return v
@@ -348,13 +324,11 @@ class DatabaseSubscriptionBase(BaseModel):
 
 
 class DatabaseSubscriptionCreate(StrictInputSchema, DatabaseSubscriptionBase):
-    """Schema for creating a database subscription."""
     vendor_id: Optional[int] = None
     proxy_config_id: Optional[int] = None
 
 
 class DatabaseSubscriptionUpdate(StrictInputSchema):
-    """Schema for updating a database subscription."""
     name: Optional[str] = None
     short_name: Optional[str] = None
     description: Optional[str] = None
@@ -407,7 +381,6 @@ class DatabaseSubscriptionUpdate(StrictInputSchema):
 
 
 class DatabaseSubscriptionResponse(DatabaseSubscriptionBase):
-    """Schema for database subscription response."""
     id: int
     vendor_id: Optional[int] = None
     proxy_config_id: Optional[int] = None
@@ -427,16 +400,10 @@ class DatabaseSubscriptionResponse(DatabaseSubscriptionBase):
 
 
 class DatabaseSubscriptionWithVendor(DatabaseSubscriptionResponse):
-    """Subscription response with vendor details."""
     vendor: Optional[DatabaseVendorBrief] = None
 
 
 class DatabaseSubscriptionPublic(BaseModel):
-    """
-    Public-facing subscription info for patron A-Z list.
-
-    Excludes internal/cost information.
-    """
     id: int
     name: str
     short_name: Optional[str] = None
@@ -465,7 +432,6 @@ class DatabaseSubscriptionPublic(BaseModel):
 
 
 class DatabaseAZListResponse(BaseModel):
-    """Response for patron-facing A-Z database list."""
     databases: List[DatabaseSubscriptionPublic]
     total: int
     categories: List[str]
@@ -474,7 +440,6 @@ class DatabaseAZListResponse(BaseModel):
 # ============ USAGE STATISTICS ============
 
 class DatabaseUsageStatsBase(BaseModel):
-    """Base schema for database usage statistics."""
     stat_year: int = Field(..., ge=2000, le=2100)
     stat_month: int = Field(..., ge=1, le=12)
 
@@ -504,16 +469,10 @@ class DatabaseUsageStatsBase(BaseModel):
 
 
 class DatabaseUsageStatsCreate(StrictInputSchema, DatabaseUsageStatsBase):
-    """Schema for creating usage statistics."""
     subscription_id: int
 
 
 class DatabaseUsageStatsUpdate(StrictInputSchema):
-    """Partial update for an existing usage stats row.
-
-    All fields optional. Period (stat_year/stat_month) is fixed once a row
-    exists; to change the period, delete and recreate.
-    """
     total_item_requests: Optional[int] = Field(None, ge=0)
     unique_item_requests: Optional[int] = Field(None, ge=0)
     total_item_investigations: Optional[int] = Field(None, ge=0)
@@ -530,7 +489,6 @@ class DatabaseUsageStatsUpdate(StrictInputSchema):
 
 
 class DatabaseUsageStatsResponse(DatabaseUsageStatsBase):
-    """Schema for usage statistics response."""
     id: int
     subscription_id: int
     imported_at: datetime
@@ -540,7 +498,6 @@ class DatabaseUsageStatsResponse(DatabaseUsageStatsBase):
 
 
 class UsageReportRow(BaseModel):
-    """One row in the JSON preview of a usage report (one per subscription)."""
     subscription_id: int
     database: str
     publisher: Optional[str] = None
@@ -558,7 +515,6 @@ class UsageReportRow(BaseModel):
 
 
 class UsageReportPreview(BaseModel):
-    """JSON preview of a DR_D1 report. The TSV download has the same data."""
     year: int
     institution_name: str
     rows: list[UsageReportRow]
@@ -566,7 +522,6 @@ class UsageReportPreview(BaseModel):
 
 
 class DatabaseUsageSummary(BaseModel):
-    """Summary of database usage for dashboard."""
     subscription_id: int
     subscription_name: str
     total_uses: int
@@ -579,7 +534,6 @@ class DatabaseUsageSummary(BaseModel):
 # ============ ACCESS LOGGING ============
 
 class DatabaseAccessLogCreate(StrictInputSchema):
-    """Schema for logging database access."""
     subscription_id: int
     patron_type: Optional[str] = None
     is_onsite: bool = False
@@ -588,7 +542,6 @@ class DatabaseAccessLogCreate(StrictInputSchema):
 
 
 class DatabaseAccessLogResponse(BaseModel):
-    """Schema for access log response."""
     id: int
     subscription_id: int
     accessed_at: datetime
@@ -603,7 +556,6 @@ class DatabaseAccessLogResponse(BaseModel):
 # ============ RENEWAL NOTIFICATIONS ============
 
 class RenewalNotificationResponse(BaseModel):
-    """Schema for renewal notification history."""
     id: int
     subscription_id: int
     sent_at: datetime
@@ -620,7 +572,6 @@ class RenewalNotificationResponse(BaseModel):
 # ============ DASHBOARD / REPORTS ============
 
 class SubscriptionExpirationAlert(BaseModel):
-    """Alert for expiring subscriptions."""
     id: int
     name: str
     vendor_name: Optional[str] = None
@@ -632,7 +583,6 @@ class SubscriptionExpirationAlert(BaseModel):
 
 
 class SubscriptionDashboard(BaseModel):
-    """Dashboard summary for subscription management."""
     total_active: int
     total_expired: int
     total_expiring_soon: int
@@ -643,12 +593,10 @@ class SubscriptionDashboard(BaseModel):
 
 
 class ProxyUrlRequest(StrictInputSchema):
-    """Request to generate a proxy URL."""
     database_id: int
 
 
 class ProxyUrlResponse(BaseModel):
-    """Response with generated proxy URL."""
     database_id: int
     database_name: str
     original_url: str

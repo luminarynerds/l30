@@ -9,7 +9,6 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class ChildRegistrationRequest(BaseModel):
-    """Request to register a child account (requires parental consent)."""
     email: EmailStr
     password: str
     first_name: str = Field(..., min_length=1, max_length=100)
@@ -19,19 +18,16 @@ class ChildRegistrationRequest(BaseModel):
 
 
 class ParentalConsentRequest(BaseModel):
-    """Request from parent to grant consent for child account."""
     token: str
     consent_given: bool = True
 
 
 class ParentalConsentResponse(BaseModel):
-    """Response after a parent grants or denies consent."""
     message: str
     consent_given: bool
 
 
 class ConsentTokenInfoResponse(BaseModel):
-    """Public preview of a parental consent request, looked up by token."""
     child_first_name: str
     child_last_initial: str
     parent_email: str
@@ -40,7 +36,6 @@ class ConsentTokenInfoResponse(BaseModel):
 
 
 class PrivacyChangeHistory(BaseModel):
-    """Record of a privacy setting change."""
     id: int
     resource_type: str
     resource_id: int
@@ -50,7 +45,6 @@ class PrivacyChangeHistory(BaseModel):
 
 
 class DataExportResponse(BaseModel):
-    """Comprehensive data export for GDPR Article 20."""
     profile: dict
     checkouts: list
     holds: list
@@ -66,13 +60,11 @@ class DataExportResponse(BaseModel):
 
 
 class AccountDeletionRequest(BaseModel):
-    """Request to delete account (GDPR Article 17)."""
     confirmation: str = Field(..., description="Must be 'DELETE' to confirm")
     password: str = Field(..., description="Current password for verification")
 
 
 class DeletionRequestResponse(BaseModel):
-    """Response when deletion is requested."""
     message: str
     deletion_scheduled_for: str
     can_cancel_until: str
@@ -80,7 +72,6 @@ class DeletionRequestResponse(BaseModel):
 
 
 class DeletionEligibilityResponse(BaseModel):
-    """Response for checking deletion eligibility."""
     eligible: bool
     has_unpaid_fines: bool
     unpaid_fine_amount: Optional[float] = None
@@ -94,14 +85,12 @@ class DeletionEligibilityResponse(BaseModel):
 
 
 class StaffDeletionRequest(BaseModel):
-    """Request for staff to initiate patron deletion."""
     patron_id: int
     reason: Optional[str] = Field(None, max_length=500)
     identity_verified: bool = Field(..., description="Staff confirms identity was verified in person")
 
 
 class ChildAccountInfo(BaseModel):
-    """Info about a child account linked to parent."""
     id: int
     first_name: str
     last_name: str
@@ -111,7 +100,6 @@ class ChildAccountInfo(BaseModel):
 
 
 class ConsentRecordResponse(BaseModel):
-    """A single consent record showing when/how consent was given."""
     id: int
     consent_type: str
     status: str
@@ -123,13 +111,11 @@ class ConsentRecordResponse(BaseModel):
 
 
 class ConsentRecordsListResponse(BaseModel):
-    """All consent records for a patron."""
     records: list[ConsentRecordResponse]
     total: int
 
 
 class DataSharingRecordResponse(BaseModel):
-    """A single data sharing event."""
     id: int
     recipient_name: str
     recipient_type: Optional[str] = None
@@ -143,20 +129,17 @@ class DataSharingRecordResponse(BaseModel):
 
 
 class DataSharingListResponse(BaseModel):
-    """All data sharing records for a patron."""
     records: list[DataSharingRecordResponse]
     total: int
 
 
 class DataCorrectionRequest(BaseModel):
-    """Request to correct personal data."""
     field_name: str = Field(..., max_length=100, description="The field to correct (e.g., 'first_name', 'email', 'address')")
     new_value: str = Field(..., description="The corrected value")
     reason: str = Field(..., min_length=1, max_length=1000, description="Why this correction is needed")
 
 
 class DataCorrectionResponse(BaseModel):
-    """Response for a data correction request."""
     id: int
     field_name: str
     old_value: Optional[str] = None
@@ -167,13 +150,11 @@ class DataCorrectionResponse(BaseModel):
 
 
 class DataCorrectionListResponse(BaseModel):
-    """All correction requests for a patron."""
     records: list[DataCorrectionResponse]
     total: int
 
 
 class DeletionVerificationResponse(BaseModel):
-    """Verification of what happens during data deletion."""
     hard_deleted: list[str]
     anonymized: list[str]
     retained_in_backups: str
@@ -185,7 +166,6 @@ class DeletionVerificationResponse(BaseModel):
 
 
 class EnhancedDataExportResponse(BaseModel):
-    """Comprehensive data export including consent, sharing, and correction records."""
     profile: dict
     checkouts: list
     holds: list
@@ -205,7 +185,6 @@ class EnhancedDataExportResponse(BaseModel):
 
 
 class PatronPrivacySettingsResponse(BaseModel):
-    """Response with patron's privacy settings."""
     discreet_receipts: bool
     allow_staff_access_to_history: bool
     track_reading_history: bool
@@ -214,7 +193,6 @@ class PatronPrivacySettingsResponse(BaseModel):
 
 
 class PatronPrivacySettingsUpdate(BaseModel):
-    """Request to update patron privacy settings."""
     discreet_receipts: Optional[bool] = None
     allow_staff_access_to_history: Optional[bool] = None
     track_reading_history: Optional[bool] = None
@@ -226,7 +204,6 @@ class PatronPrivacySettingsUpdate(BaseModel):
 
 
 class HoldHistoryItem(BaseModel):
-    """A single historical hold record."""
     id: int
     item_title: str
     status: str
@@ -235,13 +212,11 @@ class HoldHistoryItem(BaseModel):
 
 
 class HoldHistoryResponse(BaseModel):
-    """Paginated list of historical holds."""
     items: list[HoldHistoryItem]
     total: int
 
 
 class AIConversationListItem(BaseModel):
-    """Truncated AI conversation for list view."""
     id: int
     session_id: str
     user_message: Optional[str] = None
@@ -250,13 +225,11 @@ class AIConversationListItem(BaseModel):
 
 
 class AIConversationListResponse(BaseModel):
-    """Paginated list of AI conversations."""
     items: list[AIConversationListItem]
     total: int
 
 
 class AIConversationDetail(BaseModel):
-    """Full detail for a single AI conversation."""
     id: int
     session_id: str
     user_message: Optional[str] = None
@@ -269,5 +242,4 @@ class AIConversationDetail(BaseModel):
 
 
 class NotificationHistoryClearResponse(BaseModel):
-    """Response after clearing notification history."""
     deleted_count: int

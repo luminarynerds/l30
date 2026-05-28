@@ -6,14 +6,6 @@ import * as Sentry from '@/lib/sentry-lazy'
 import { useState } from 'react'
 import { AdminShell } from '@/components/shells'
 
-/**
- * Demand-collection page for the (currently dormant) per-lesson alternate-format
- * authoring UI. The LessonVariant schema exists on the backend, but no first-class
- * editor surface has been built. This page collects coordinator interest so the
- * future pedagogy spec (Multiple Means of Representation, UDL) can prioritize.
- *
- * Intentionally NOT a "coming soon" promise -- no ship dates, no quarter commits.
- */
 export default function AlternateFormatsRequestPage() {
   const [lesson, setLesson] = useState('')
   const [email, setEmail] = useState('')

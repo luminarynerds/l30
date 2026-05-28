@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response, StreamingResponse
@@ -29,7 +29,7 @@ from ....schemas.catalog import (
 from ....services.catalog_marc_service import catalog_marc_service
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -172,7 +172,7 @@ async def export_catalog_marc_batch(
             )
     except Exception:
         logger.exception("Failed to export batch MARC")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 @router.post("/advanced-search", response_model=CatalogAdvancedSearchResponse)
@@ -300,7 +300,7 @@ async def advanced_catalog_search(  # noqa: role-check -- public catalog advance
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid item_type: {filters['item_type']}",
-            )
+            ) from None
 
     if filters.get("status"):
         try:
@@ -311,7 +311,7 @@ async def advanced_catalog_search(  # noqa: role-check -- public catalog advance
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid status: {filters['status']}",
-            )
+            ) from None
 
     if filters.get("publication_year_min"):
         year_min = int(filters["publication_year_min"])
@@ -409,7 +409,7 @@ async def simple_advanced_search(  # noqa: role-check -- public catalog simple a
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid item_type: {item_type_str}",
-            )
+            ) from None
 
     item_status = None
     if status_str:
@@ -419,7 +419,7 @@ async def simple_advanced_search(  # noqa: role-check -- public catalog simple a
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid status: {status_str}",
-            )
+            ) from None
 
     # Perform search using the service
     items, total = await catalog_search_service.advanced_search_with_count(
@@ -514,4 +514,4 @@ async def export_item_marc(
             )
     except Exception:
         logger.exception(f"Failed to export MARC for item {item_id}")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None

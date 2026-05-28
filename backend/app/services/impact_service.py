@@ -1,17 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for the impact measurement layer (Phase 1).
-
-Encapsulates CRUD plus the governance state transitions (approve,
-review, promote, retire) for ``OutcomeIndicator`` and
-``TheoryOfChangeClaim``. Each state-changing call writes an audit row
-through the existing ``AuditLog`` infrastructure.
-
-Phase 1 scope: no ingestion, no peer sets, no equity bindings.
-"""
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, timedelta
 from typing import Optional
 
@@ -34,7 +25,7 @@ from ..schemas.impact import (
     OutcomeIndicatorCreate,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Promotion above this rung records a board attestation. Below it,
@@ -60,12 +51,6 @@ def _audit(
     resource_id: int,
     extra: Optional[dict] = None,
 ) -> None:
-    """Append an audit row for a resource-scoped governance action.
-
-    ``target_user_id`` is left null — these actions target a resource,
-    not a user — and the resource identity is recorded in ``details``
-    alongside any caller-supplied context.
-    """
     payload: dict = {"resource_type": resource_type, "resource_id": resource_id}
     if extra:
         payload.update(extra)
@@ -89,10 +74,6 @@ async def create_indicator(
     actor: User,
     payload: OutcomeIndicatorCreate,
 ) -> OutcomeIndicator:
-    """Create a draft outcome indicator.
-
-    Raises 409 on slug collision (unique constraint).
-    """
     indicator = OutcomeIndicator(
         slug=payload.slug,
         name=payload.name,
@@ -134,13 +115,6 @@ async def approve_indicator(
     indicator_id: int,
     payload: OutcomeIndicatorApprove,
 ) -> OutcomeIndicator:
-    """Approve a draft indicator.
-
-    When ``requires_board_approval`` is true on the indicator,
-    ``board_decision_link_id`` is required in the payload (422 otherwise).
-    Idempotent: re-approving a previously approved indicator is a no-op
-    but still writes an audit row recording the repeated action.
-    """
     indicator = await _get_indicator_or_404(db, indicator_id)
 
     if indicator.requires_board_approval and payload.board_decision_link_id is None:
@@ -235,11 +209,6 @@ async def create_claim(
     actor: User,
     payload: ClaimCreate,
 ) -> TheoryOfChangeClaim:
-    """Draft a theory-of-change claim.
-
-    The Pydantic schema enforces program-XOR-initiative; the CHECK
-    constraint on the table is a second line of defence.
-    """
     # Verify the referenced indicator exists; surface a clean 422 rather
     # than relying on the FK error path.
     await _get_indicator_or_404(db, payload.outcome_indicator_id)
@@ -333,7 +302,6 @@ async def review_claim(
     claim_id: int,
     payload: ClaimReview,
 ) -> TheoryOfChangeClaim:
-    """Record a review event on a claim and advance ``next_review_due``."""
     claim = await _get_claim_or_404(db, claim_id)
     claim.reviewed_at = utc_now()
     claim.reviewed_by_user_id = actor.id
@@ -360,11 +328,6 @@ async def promote_claim(
     claim_id: int,
     payload: ClaimPromote,
 ) -> TheoryOfChangeClaim:
-    """Promote a claim up (or move down) the evidence ladder.
-
-    Promoting to ``quasi_experimental`` or ``experimental`` requires a
-    ``board_decision_link_id`` (board-attested rungs).
-    """
     claim = await _get_claim_or_404(db, claim_id)
     new_level = payload.evidence_strength.value
 

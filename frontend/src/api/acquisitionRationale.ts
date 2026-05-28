@@ -27,7 +27,6 @@ interface MissingRationaleResponse {
   count: number
 }
 
-/** Returns the rationale for a catalog item, or null if none recorded. */
 export async function getRationale(
   catalogItemId: number,
 ): Promise<AcquisitionRationale | null> {
@@ -98,13 +97,6 @@ interface SimilarRationalesResponse {
   query: string
 }
 
-/**
- * Semantic search across previously-emitted acquisition rationales.
- *
- * Backend is best-effort: returns `{hits: [], query}` when librarian-agent is
- * unreachable or unconfigured. Callers should still wrap in try/catch for
- * the rare case of a real 500 (e.g. router misconfig).
- */
 export async function findSimilarRationales(
   query: string,
   limit = 5,

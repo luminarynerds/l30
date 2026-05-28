@@ -8,7 +8,7 @@ Provides endpoints for staff to:
 - View and adjust patron reading minutes (for Read-for-Fines program)
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -24,7 +24,7 @@ from ...models.reading import ReadingLog, ReadingLogStatus
 from ...models.user import User, UserRole
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-profile-edit"])
 
 
@@ -34,7 +34,6 @@ router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-profile-edit"])
 
 
 class StaffPatronProfileEditRequest(BaseModel):
-    """Fields a staff member can update on a patron's profile."""
     first_name: str | None = Field(None, min_length=1, max_length=100)
     last_name: str | None = Field(None, min_length=1, max_length=100)
     email: EmailStr | None = None
@@ -63,13 +62,11 @@ class ReadingMinutesStatusResponse(BaseModel):
 
 
 class StaffAddReadingMinutesRequest(BaseModel):
-    """Staff adds reading minutes owed to a patron (e.g., from an overdue fine conversion)."""
     minutes: int = Field(..., ge=1, le=500, description="Reading minutes to add (1-500)")
     reason: str = Field(..., min_length=1, max_length=500, description="Reason for adding minutes")
 
 
 class StaffLogReadingMinutesRequest(BaseModel):
-    """Staff logs reading minutes on behalf of a patron (e.g., observed reading in library)."""
     minutes: int = Field(..., ge=1, le=120, description="Minutes to log (1-120)")
     note: str | None = Field(None, max_length=200, description="Optional note about the reading session")
 

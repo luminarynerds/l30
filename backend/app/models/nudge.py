@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nudge Models - Contextual nudge definitions and per-patron delivery state."""
 from sqlalchemy import (
     Boolean, Column, DateTime, Integer, SmallInteger, String, Text,
     ForeignKey, JSON, UniqueConstraint, Index,

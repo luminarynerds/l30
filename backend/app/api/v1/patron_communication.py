@@ -7,7 +7,7 @@ Staff-only endpoints for managing:
 - Patron notes (internal staff notes)
 - Patron messages (email/SMS communication history)
 """
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -35,7 +35,7 @@ from ...models.patron_communication import (
 from ...models.user import User, UserRole
 from .dependencies import require_staff, is_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/patrons", tags=["patron-communication"])
 
@@ -46,7 +46,6 @@ router = APIRouter(prefix="/staff/patrons", tags=["patron-communication"])
 
 
 class PatronNoteCreate(BaseModel):
-    """Schema for creating a new patron note"""
 
     content: str = Field(..., min_length=1, max_length=10000)
     category: NoteCategory = NoteCategory.GENERAL
@@ -57,7 +56,6 @@ class PatronNoteCreate(BaseModel):
 
 
 class PatronNoteUpdate(BaseModel):
-    """Schema for updating a patron note"""
 
     content: Optional[str] = Field(None, min_length=1, max_length=10000)
     category: Optional[NoteCategory] = None
@@ -68,7 +66,6 @@ class PatronNoteUpdate(BaseModel):
 
 
 class PatronNoteResponse(BaseModel):
-    """Response schema for a patron note"""
 
     id: int
     patron_id: int
@@ -87,7 +84,6 @@ class PatronNoteResponse(BaseModel):
 
 
 class NoteAuditResponse(BaseModel):
-    """Response schema for a note audit entry"""
 
     id: int
     note_id: int
@@ -108,7 +104,6 @@ class NoteAuditResponse(BaseModel):
 
 
 class NoteTemplateResponse(BaseModel):
-    """Response schema for a note template"""
 
     id: int
     title: str
@@ -125,7 +120,6 @@ class NoteTemplateResponse(BaseModel):
 
 
 class NoteTemplateCreate(BaseModel):
-    """Schema for creating a note template"""
 
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -135,7 +129,6 @@ class NoteTemplateCreate(BaseModel):
 
 
 class PatronPreferenceResponse(BaseModel):
-    """Response schema for patron preferences"""
 
     id: int
     patron_id: int
@@ -154,7 +147,6 @@ class PatronPreferenceResponse(BaseModel):
 
 
 class PatronPreferenceUpdate(BaseModel):
-    """Schema for updating patron preferences"""
 
     prefers_large_print: Optional[bool] = None
     prefers_audio_format: Optional[bool] = None
@@ -166,14 +158,12 @@ class PatronPreferenceUpdate(BaseModel):
 
 
 class PatronNoteListResponse(BaseModel):
-    """Response schema for list of patron notes"""
 
     notes: List[PatronNoteResponse]
     total: int
 
 
 class PatronMessageCreate(BaseModel):
-    """Schema for creating/sending a patron message"""
 
     message_type: MessageType = MessageType.CUSTOM
     channel: MessageChannel = MessageChannel.EMAIL
@@ -182,7 +172,6 @@ class PatronMessageCreate(BaseModel):
 
 
 class PatronMessageResponse(BaseModel):
-    """Response schema for a patron message"""
 
     id: int
     patron_id: int
@@ -203,14 +192,12 @@ class PatronMessageResponse(BaseModel):
 
 
 class PatronMessageListResponse(BaseModel):
-    """Response schema for list of patron messages"""
 
     messages: List[PatronMessageResponse]
     total: int
 
 
 class MessageTemplateResponse(BaseModel):
-    """Response schema for a message template"""
 
     id: str
     name: str
@@ -980,7 +967,7 @@ async def send_patron_message(
             else:
                 message.delivery_error = "Email delivery failed"
                 logger.warning(f"Failed to send email to patron {patron_id}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # email send — record delivery_error and continue
             message.delivery_error = str(e)[:500]
             logger.error(f"Email send error for patron {patron_id}: {e}")
     elif message_in.channel == MessageChannel.SMS and patron.phone:

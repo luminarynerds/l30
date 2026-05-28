@@ -9,7 +9,7 @@ with unified filtering, searching, and bulk operations.
 Performance target: <1s load for 1000+ items with pagination.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Body, status
@@ -29,7 +29,7 @@ from ....services.item_issues_unified_service import ItemIssuesUnifiedService
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -119,7 +119,7 @@ async def list_unified_item_issues(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Error retrieving item issues: {str(e)}"
-        )
+        ) from e
 
 
 @router.patch("/item-issues/{issue_id}/status")
@@ -170,7 +170,7 @@ async def update_item_issue_status(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error updating status: {str(e)}"
-        )
+        ) from e
 
 
 @router.post("/item-issues/bulk-update-status", response_model=BulkUpdateStatusResponse)
@@ -196,7 +196,7 @@ async def bulk_update_issue_statuses(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error in bulk update: {str(e)}"
-        )
+        ) from e
 
 
 @router.post("/item-issues/{issue_id}/contact-patron")
@@ -262,7 +262,7 @@ async def contact_patron_about_issue(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error: {str(e)}"
-        )
+        ) from e
 
 
 @router.get("/item-issues/stats/summary")
@@ -311,4 +311,4 @@ async def get_item_issues_summary(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error: {str(e)}"
-        )
+        ) from e

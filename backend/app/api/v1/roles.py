@@ -58,7 +58,6 @@ class RoleCreateUpdate(BaseModel):
 
 
 def get_role_description(role: UserRole) -> str:
-    """Get a human-readable description for a role."""
     descriptions = {
         UserRole.SUPER_ADMIN: "Full system access with all permissions",
         UserRole.ADMIN: "Administrative access for managing library operations",
@@ -72,7 +71,6 @@ def get_role_description(role: UserRole) -> str:
 
 
 async def get_role_permissions(db: AsyncSession, role: UserRole) -> List[str]:
-    """Get all permission codes for a role."""
     result = await db.execute(
         select(Permission.code)
         .join(RolePermission, RolePermission.permission_id == Permission.id)
@@ -82,7 +80,6 @@ async def get_role_permissions(db: AsyncSession, role: UserRole) -> List[str]:
 
 
 async def get_all_role_permissions(db: AsyncSession) -> dict[UserRole, List[str]]:
-    """Get all permissions for all roles in a single query (fixes N+1)."""
     result = await db.execute(
         select(RolePermission.role, Permission.code)
         .join(Permission, RolePermission.permission_id == Permission.id)
@@ -135,7 +132,7 @@ async def get_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found") from None
 
     permissions = await get_role_permissions(db, role)
     return RoleResponse(
@@ -183,7 +180,7 @@ async def update_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found") from None
 
     permissions = await get_role_permissions(db, role)
     return RoleResponse(
@@ -209,7 +206,7 @@ async def delete_role(
     try:
         UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found") from None
 
     raise HTTPException(
         status_code=status.HTTP_400_BAD_REQUEST,
@@ -236,7 +233,7 @@ async def add_permission_to_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found") from None
 
     # Validate permission
     await get_or_404(db, Permission, permission_id, "Permission not found")
@@ -282,7 +279,7 @@ async def remove_permission_from_role(
     try:
         role = UserRole(role_id)
     except ValueError:
-        raise HTTPException(status_code=404, detail="Role not found")
+        raise HTTPException(status_code=404, detail="Role not found") from None
 
     # Find and delete the mapping
     result = await db.execute(

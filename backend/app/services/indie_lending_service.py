@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie ebook lending service -- borrow, return, waitlist, metadata hydration."""
 import asyncio
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime, timezone, timedelta
 from typing import Optional
@@ -15,14 +14,13 @@ from ..models.indie_ebook_borrow import (
     IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 MAX_CONCURRENT_BORROWS = 5
 DEFAULT_BORROW_DAYS = 21
 
 
 class IndieLendingService:
-    """Manages indie ebook borrow lifecycle."""
 
     async def borrow_ebook(
         self,
@@ -30,7 +28,6 @@ class IndieLendingService:
         user_id: int,
         db: AsyncSession,
     ) -> IndieEbookBorrow:
-        """Borrow an indie ebook. Returns the new borrow record."""
         # Verify ebook exists
         ebook = await db.get(IndieEbook, ebook_id)
         if not ebook:
@@ -77,7 +74,7 @@ class IndieLendingService:
                 metislib_borrow_id = result.get("borrow_id")
                 if metislib_borrow_id:
                     borrow.metislib_borrow_id = metislib_borrow_id
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib failure must not block local borrow
                 logger.warning("Failed to notify MetisLib of indie borrow: %s", e)
 
         await db.commit()
@@ -92,7 +89,6 @@ class IndieLendingService:
         *,
         review_text: Optional[str] = None,
     ) -> IndieEbookBorrow:
-        """Return a borrowed ebook with optional rating and review."""
         if borrow.status != BorrowStatus.active:
             raise ValueError("This borrow is not active")
 
@@ -112,7 +108,7 @@ class IndieLendingService:
                 from ..utils.patron_hash import generate_patron_hash
                 client = get_metislib_client()
                 await client.return_indie(borrow.metislib_borrow_id, generate_patron_hash(borrow.user_id))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib failure must not block local return
                 logger.warning("Failed to notify MetisLib of indie return: %s", e)
 
         await db.commit()
@@ -120,7 +116,6 @@ class IndieLendingService:
         return borrow
 
     async def get_ebook_reviews(self, ebook_id: int, db: AsyncSession) -> list[dict]:
-        """Get public reviews for an ebook (aggregated from borrows with ratings)."""
         result = await db.execute(
             select(IndieEbookBorrow)
             .options(selectinload(IndieEbookBorrow.user))
@@ -154,7 +149,6 @@ class IndieLendingService:
         review_text: Optional[str],
         db: AsyncSession,
     ) -> IndieEbookBorrow:
-        """Submit or update a review on a returned borrow."""
         if borrow.status not in (BorrowStatus.returned, BorrowStatus.expired):
             raise ValueError("You can only review books you have returned")
 
@@ -169,7 +163,6 @@ class IndieLendingService:
         return borrow
 
     async def get_active_borrows(self, user_id: int, db: AsyncSession) -> list[dict]:
-        """Get active borrows with MetisLib metadata hydrated."""
         result = await db.execute(
             select(IndieEbookBorrow)
             .options(selectinload(IndieEbookBorrow.ebook))
@@ -195,7 +188,7 @@ class IndieLendingService:
                 for mid, res in zip(tasks.keys(), results):
                     if isinstance(res, dict):
                         metadata_map[mid] = res
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib metadata failure must not block borrow listing
                 logger.warning("Failed to fetch MetisLib metadata for borrows: %s", e)
 
         # Build response
@@ -218,7 +211,6 @@ class IndieLendingService:
         return items
 
     async def join_waitlist(self, ebook_id: int, user_id: int, db: AsyncSession) -> IndieEbookWaitlist:
-        """Add user to waitlist for an ebook."""
         # Check not already on waitlist
         existing = await db.execute(
             select(IndieEbookWaitlist).where(
@@ -247,7 +239,6 @@ class IndieLendingService:
         return entry
 
     async def expire_overdue_borrows(self, db: AsyncSession) -> int:
-        """Mark overdue borrows as expired. Call from cron."""
         result = await db.execute(
             select(IndieEbookBorrow).where(
                 IndieEbookBorrow.status == BorrowStatus.active,

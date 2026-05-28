@@ -188,11 +188,6 @@ function buildPresetConfig(preset: AlertSoundPreset): PresetConfig {
   }
 }
 
-/**
- * Generates an alarm tone using the Web Audio API.
- * The tone style is chosen by `preset`; defaults to a gentler chime so
- * users aren't blasted with a harsh siren.
- */
 export function useAlertAudio(options: UseAlertAudioOptions = {}) {
   const { preset = DEFAULT_ALERT_SOUND } = options
   const audioCtxRef = useRef<AudioContext | null>(null)

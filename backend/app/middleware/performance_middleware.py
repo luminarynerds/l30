@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Middleware for tracking API endpoint performance metrics.
-
-Records request/response times, error rates, and generates performance alerts.
-"""
 
 import logging
 import time
@@ -29,14 +24,8 @@ SKIP_MONITORING_PATHS = {
 
 
 class PerformanceMiddleware(BaseHTTPMiddleware):
-    """
-    Track API endpoint performance metrics.
-
-    Records latency, error rates, and throughput for all endpoints.
-    """
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
-        """Process request and track performance metrics."""
         # Skip monitoring for certain paths
         if request.url.path in SKIP_MONITORING_PATHS:
             return await call_next(request)

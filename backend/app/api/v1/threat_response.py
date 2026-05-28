@@ -45,7 +45,6 @@ router = APIRouter(prefix="/threat-response", tags=["threat-response"])
 
 
 class InitiateThreatAlertRequest(BaseModel):
-    """Request to initiate an active threat alert."""
     threat_type: ThreatType
     threat_level: ThreatLevel
     branch_id: int
@@ -55,7 +54,6 @@ class InitiateThreatAlertRequest(BaseModel):
 
 
 class ThreatAlertResponse(BaseModel):
-    """Response with threat alert details."""
     id: int
     threat_type: str
     threat_level: str
@@ -79,14 +77,12 @@ class ThreatAlertResponse(BaseModel):
 
 
 class StaffCheckInRequest(BaseModel):
-    """Request for staff check-in during threat."""
     is_safe: bool
     location: Optional[str] = None
     notes: Optional[str] = None
 
 
 class StaffCheckInResponse(BaseModel):
-    """Response with check-in details."""
     id: int
     threat_alert_id: int
     user_id: int
@@ -100,13 +96,11 @@ class StaffCheckInResponse(BaseModel):
 
 
 class EvacuationInitiateRequest(BaseModel):
-    """Request to initiate evacuation."""
     evacuation_route_id: int
     rally_point_id: int
 
 
 class EvacuationRouteResponse(BaseModel):
-    """Response with evacuation route details."""
     id: int
     route_name: str
     description: Optional[str]
@@ -122,7 +116,6 @@ class EvacuationRouteResponse(BaseModel):
 
 
 class RallyPointResponse(BaseModel):
-    """Response with rally point details."""
     id: int
     name: str
     description: Optional[str]
@@ -139,7 +132,6 @@ class RallyPointResponse(BaseModel):
 
 
 class ReunifyChildRequest(BaseModel):
-    """Request to reunify child with guardian."""
     child_patron_id: int
     parent_patron_id: Optional[int] = None
     parent_contact_name: str
@@ -149,12 +141,10 @@ class ReunifyChildRequest(BaseModel):
 
 
 class IssuAllClearRequest(BaseModel):
-    """Request to issue all-clear announcement."""
     pass
 
 
 class ThreatStatusResponse(BaseModel):
-    """Response with current threat status."""
     alert_id: int
     threat_type: str
     threat_level: str

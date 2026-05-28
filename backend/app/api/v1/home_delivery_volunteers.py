@@ -62,7 +62,7 @@ async def register_as_volunteer(
 
         return _build_volunteer_response(volunteer, current_user)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/my-profile", response_model=Optional[DeliveryVolunteerResponse])
@@ -299,7 +299,7 @@ async def update_volunteer_status(
                 approved_by_id=staff_user.id
             )
         except ValueError as e:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     else:
         # Direct status update
         volunteer.status = data.status
@@ -536,7 +536,7 @@ async def log_volunteer_hours(
             volunteer_name=volunteer.user.full_name if volunteer and volunteer.user else None
         )
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/hours/{log_id}/verify", response_model=VolunteerHourLogResponse)
@@ -648,7 +648,6 @@ def _build_volunteer_response(
     user: Optional[User] = None,
     assigned_patrons_count: int = 0
 ) -> DeliveryVolunteerResponse:
-    """Build volunteer response with user data."""
     user = user or volunteer.user
 
     return DeliveryVolunteerResponse(

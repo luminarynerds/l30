@@ -9,7 +9,7 @@ wildcard ``/catalog-items/{id}`` pattern, this router must be included
 *before* it in registry.py to avoid path shadowing.
 """
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
@@ -31,7 +31,7 @@ from ....services.librarian_agent_client import LibrarianAgentClient
 from ....services.signal_link_service import SignalLinkService
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["acquisition-rationale"])
 
@@ -41,18 +41,6 @@ async def _emit_rationale_to_kb(
     catalog_item_id: int,
     rat: AcquisitionRationale,
 ) -> None:
-    """Best-effort: emit a saved rationale to librarian-agent as an AKU.
-
-    Called AFTER db.commit() so the user's save is durable regardless of KB
-    availability. Catches all exceptions to ensure save-path responses are not
-    affected by KB outages (network error, HTTPException from settings access,
-    db.get failure, etc.).
-
-    Re-fetches CatalogItem fresh rather than accepting it as a param so the
-    emit payload reflects the latest title even if the item was renamed in a
-    concurrent transaction between the route handler's earlier fetch and this
-    call. The extra DB round-trip is negligible compared to the network call.
-    """
     try:
         catalog_item = await db.get(CatalogItem, catalog_item_id)
         if catalog_item is None:
@@ -60,7 +48,7 @@ async def _emit_rationale_to_kb(
             return
         client = LibrarianAgentClient(get_settings())
         await client.emit_rationale_aku(catalog_item=catalog_item, rationale=rat)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # librarian-agent emit best-effort — rationale already saved
         logger.warning(
             "librarian-agent emit failed for rationale %s: %s",
             getattr(rat, "id", "?"), e,

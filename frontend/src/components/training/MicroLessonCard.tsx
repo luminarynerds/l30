@@ -156,9 +156,6 @@ export function MicroLessonCard({ lesson, onStart, variant = 'full' }: MicroLess
   );
 }
 
-/**
- * MicroLessonList - Container for displaying multiple micro-lessons
- */
 interface MicroLessonListProps {
   lessons: MicroLesson[];
   title?: string;

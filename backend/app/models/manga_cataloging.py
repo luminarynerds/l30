@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Manga Cataloging Models
-
-Efficient cataloging system for manga series with:
-- Templates for common manga formats and fields
-- Quick volume addition with auto-population
-- Copy-and-increment for volume records
-- ISBN-based cover image fetching
-- Batch volume creation
-"""
 
 from datetime import datetime
 from typing import Optional
@@ -34,7 +24,6 @@ from .mixins import TimestampMixin
 
 
 class MangaCatalogingTemplate(Base, TimestampMixin):
-    """Template for manga series with common defaults"""
 
     __tablename__ = "manga_cataloging_templates"
 
@@ -88,7 +77,6 @@ class MangaCatalogingTemplate(Base, TimestampMixin):
 
 
 class MangaVolumeRecord(Base):
-    """Track volume-specific information for manga series"""
 
     __tablename__ = "manga_volume_records"
 

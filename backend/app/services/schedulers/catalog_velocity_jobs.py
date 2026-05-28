@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Nightly refresh of the catalog_circulation_velocity_mv materialized view.
-
-The MV is defined in alembic ``catalog_velocity_mv_001`` and powers the
-``/admin/reports/collection-velocity`` weed / buy-more / cold-spend
-report. We refresh it once per night, *after* the data-retention sweep
-(03:00 UTC) so any rows expired in the previous step are reflected.
-
-REFRESH MATERIALIZED VIEW CONCURRENTLY requires the unique index on
-``catalog_item_id`` (also created by the migration). Concurrency is
-important here: a non-concurrent refresh takes an ACCESS EXCLUSIVE
-lock that blocks any staff who happens to be reading the report at
-the refresh moment.
-"""
 
 from __future__ import annotations
 
@@ -27,17 +14,6 @@ logger = get_logger(__name__)
 
 
 async def refresh_catalog_velocity_mv() -> None:
-    """Refresh catalog_circulation_velocity_mv concurrently + log row count.
-
-    Wrapped in ``JobExecutionContext`` so failures surface in the
-    job-failure dashboard (same pattern as other nightly jobs in this
-    package). Each invocation opens its own ``AsyncSessionLocal`` --
-    refreshing a materialized view inside another transaction is a
-    common foot-gun (Postgres errors with ``REFRESH MATERIALIZED VIEW
-    CONCURRENTLY cannot run inside a transaction block`` only when
-    used with ``CONCURRENTLY`` in some drivers; sqlalchemy's autobegin
-    is the part to watch).
-    """
     async with JobExecutionContext(
         job_id="refresh_catalog_velocity_mv",
         job_name="Refresh catalog_circulation_velocity_mv",

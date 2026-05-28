@@ -7,7 +7,7 @@ Handles marking items as lost, processing found items, writing off lost items,
 auto-converting overdue items, bulk operations, and related info endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from typing import List, Optional
 
@@ -36,7 +36,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff
 from .utils import convert_lost_record, handle_enum_validation, handle_service_error
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -46,20 +46,17 @@ router = APIRouter()
 # ============================================================================
 
 class BulkWriteOffRequest(BaseModel):
-    """Request to bulk write off lost items."""
     lost_record_ids: List[int] = Field(..., min_length=1, max_length=100)
     notes: Optional[str] = Field(None, description="Notes for all write-offs")
 
 
 class BulkWriteOffResponse(BaseModel):
-    """Response from bulk write-off operation."""
     success_count: int
     failure_count: int
     results: List[dict]
 
 
 class BulkMarkLostRequest(BaseModel):
-    """Request to bulk mark checkouts as lost."""
     checkout_ids: List[int] = Field(..., min_length=1, max_length=100)
     lost_type: str = Field("lost_by_patron", description="Type of loss")
     notes: Optional[str] = Field(None, description="Notes for all lost items")
@@ -68,7 +65,6 @@ class BulkMarkLostRequest(BaseModel):
 
 
 class BulkMarkLostResponse(BaseModel):
-    """Response from bulk mark lost operation."""
     success_count: int
     failure_count: int
     total_charges: Decimal
@@ -77,7 +73,6 @@ class BulkMarkLostResponse(BaseModel):
 
 
 class LostItemClassification(BaseModel):
-    """Lost item classification option for form population."""
     value: str
     label: str
     description: str
@@ -324,7 +319,7 @@ async def bulk_write_off_lost_items(
                     "success": False,
                     "message": result.message
                 })
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-record batch — record failure and continue
             failure_count += 1
             results.append({
                 "record_id": record_id,
@@ -390,7 +385,7 @@ async def bulk_mark_items_lost(
                         "success": False,
                         "message": f"[DRY RUN] Would fail: {msg}"
                     })
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # per-checkout dry-run — record failure and continue
                 failure_count += 1
                 results.append({
                     "checkout_id": checkout_id,
@@ -433,7 +428,7 @@ async def bulk_mark_items_lost(
                         "success": False,
                         "message": result.message
                     })
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # per-checkout batch — record failure and continue
                 failure_count += 1
                 results.append({
                     "checkout_id": checkout_id,

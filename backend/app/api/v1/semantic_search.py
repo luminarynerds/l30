@@ -14,12 +14,12 @@ Provides AI-powered semantic search using pgvector embeddings:
 - Embedding management (batch generation, progress, stats)
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, BackgroundTasks
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -50,20 +50,17 @@ router = APIRouter(prefix="/search", tags=["semantic-search"])
 
 
 class EmbeddingGenerationRequest(BaseModel):
-    """Request to generate embeddings."""
     entity_types: list[str]
     batch_size: int = 100
     skip_existing: bool = True
 
 
 class GemScoreRecalcRequest(BaseModel):
-    """Request to recalculate hidden gem scores."""
     source_collection: Optional[str] = None
     batch_size: int = 500
 
 
 class AuthorEmbeddingRebuildRequest(BaseModel):
-    """Request to rebuild author embeddings."""
     batch_size: int = 100
 
 
@@ -578,9 +575,8 @@ async def embedding_health(db: AsyncSession = Depends(get_db)):
         stmt = select(func.count(TextEmbedding.id)).where(TextEmbedding.is_generated == True)
         embedding_count = (await db.execute(stmt)).scalar() or 0
         table_exists = True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # embeddings probe — report not-ready if model unavailable
         logger.warning("Failed to query embedding count for semantic search status: %s", e)
-        pass
 
     ready = table_exists and embedding_count > 100
 

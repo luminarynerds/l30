@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -47,7 +47,7 @@ from .helpers import (
     set_refresh_token_cookie,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter()
@@ -98,7 +98,7 @@ async def login(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Please enter your email address or library card number to sign in.",
-        )
+        ) from None
 
     # Query user by email (treating username as email for backwards compatibility)
     result = await db.execute(select(User).where(User.email == login_identifier))
@@ -360,7 +360,7 @@ async def login(
                     ip_address=ip,
                     timestamp=datetime.now(timezone.utc).strftime("%B %d, %Y at %I:%M %p UTC"),
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # best-effort security alert email — login must not fail
                 logger.warning(f"Failed to send new login alert: {e}")
 
     # Audit log successful login
@@ -640,7 +640,7 @@ async def request_magic_link(
 
             try:
                 await send_magic_link_email(user.email, token, user.first_name)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # best-effort magic link email — log and continue
                 logger.warning(f"Failed to send magic link email for user_id={user.id}: {e}")
     else:
         log_security_event(

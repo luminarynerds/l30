@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
-import logging
+from app.core.logging import get_logger
 from io import BytesIO
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
@@ -28,7 +28,7 @@ from ....schemas.catalog import (
 from ....services.storage_service import get_storage
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -122,7 +122,7 @@ async def populate_covers_batch(
                 if cover_url:
                     return {"id": item.id, "title": item.title, "status": "updated", "cover_url": cover_url}
                 return {"id": item.id, "title": item.title, "status": "no_cover_found"}
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # external cover fetch per item — record failure
                 logger.error("Failed to fetch cover for item %s: %s", item.id, e)
                 return {"id": item.id, "title": item.title, "status": "error", "error": str(e)}
 
@@ -429,7 +429,7 @@ async def delete_catalog_image(
     storage = get_storage()
     try:
         await storage.delete_file(image.image_key)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # storage delete best-effort — DB row still removed
         logger.warning(f"Failed to delete image file {image.image_key}: {e}")
 
     await db.delete(image)

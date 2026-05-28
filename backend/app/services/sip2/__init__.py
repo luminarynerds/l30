@@ -11,11 +11,6 @@ imported independently for testing without requiring full application dependenci
 
 
 def __getattr__(name: str):
-    """Lazy import for server and service modules to avoid circular dependencies.
-
-    This implementation defers imports until they're actually requested, allowing
-    the application to fully initialize before expensive dependencies are loaded.
-    """
     try:
         if name in ("SIP2Server", "get_sip2_server", "init_sip2_server", "shutdown_sip2_server"):
             from .server import (

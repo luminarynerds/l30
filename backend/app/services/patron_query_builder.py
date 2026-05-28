@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Query Builder
-
-Extracts the common patron filtering, sorting, and search query logic from
-staff/main.py into reusable helper functions.
-
-Handles:
-- Text search (name, email, library card)
-- Active status filter
-- Membership date range filter
-- Fines balance range filter
-- Checkout count threshold filter
-- Overdue items filter
-- Multi-field sorting with direction
-"""
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
@@ -28,16 +13,6 @@ from ..models.user import User, UserRole
 
 
 class PatronQueryBuilder:
-    """
-    Builds SQLAlchemy queries for patron listing with advanced filters.
-
-    Usage:
-        builder = PatronQueryBuilder()
-        builder.search("john")
-        builder.filter_active(True)
-        builder.sort_by("name", "asc")
-        query, count_query = builder.build()
-    """
 
     def __init__(self):
         self._base_filter = User.role == UserRole.PATRON
@@ -50,7 +25,6 @@ class PatronQueryBuilder:
         self._checkout_subquery = None
 
     def search(self, search_term: str | None) -> "PatronQueryBuilder":
-        """Apply text search filter on name, email, or library card."""
         if search_term:
             safe_term = search_term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             self._filters.append(
@@ -64,7 +38,6 @@ class PatronQueryBuilder:
         return self
 
     def filter_active(self, is_active: bool | None) -> "PatronQueryBuilder":
-        """Filter by active status."""
         if is_active is not None:
             self._filters.append(User.is_active == is_active)
         return self
@@ -74,7 +47,6 @@ class PatronQueryBuilder:
         from_date: date | None = None,
         to_date: date | None = None,
     ) -> "PatronQueryBuilder":
-        """Filter by membership date range."""
         if from_date:
             self._filters.append(
                 User.created_at >= datetime.combine(from_date, datetime.min.time())
@@ -86,7 +58,6 @@ class PatronQueryBuilder:
         return self
 
     def _ensure_fines_subquery(self):
-        """Lazily create and return the fines balance subquery."""
         if self._fines_subquery is None:
             self._fines_subquery = (
                 select(
@@ -107,7 +78,6 @@ class PatronQueryBuilder:
         fines_min: float | None = None,
         fines_max: float | None = None,
     ) -> "PatronQueryBuilder":
-        """Filter by fines balance range."""
         if fines_min is None and fines_max is None:
             return self
 
@@ -122,7 +92,6 @@ class PatronQueryBuilder:
         return self
 
     def _ensure_checkout_subquery(self):
-        """Lazily create and return the checkout count subquery."""
         if self._checkout_subquery is None:
             self._checkout_subquery = (
                 select(
@@ -138,7 +107,6 @@ class PatronQueryBuilder:
         self,
         checkout_count_min: int | None = None,
     ) -> "PatronQueryBuilder":
-        """Filter by minimum total checkout count."""
         if checkout_count_min is None:
             return self
 
@@ -150,7 +118,6 @@ class PatronQueryBuilder:
         return self
 
     def filter_overdue(self, overdue_filter: str | None) -> "PatronQueryBuilder":
-        """Filter by overdue items status. Accepts 'all', 'has_overdue', 'no_overdue'."""
         if not overdue_filter or overdue_filter == "all":
             return self
 
@@ -181,9 +148,6 @@ class PatronQueryBuilder:
         sort_field: str = "name",
         direction: str = "asc",
     ) -> "PatronQueryBuilder":
-        """
-        Apply sorting. Supported fields: name, member_date, fines_balance, checkout_count.
-        """
         if sort_field == "name":
             if direction == "asc":
                 self._order_clauses = [User.last_name.asc(), User.first_name.asc()]
@@ -216,12 +180,6 @@ class PatronQueryBuilder:
         return self
 
     def build(self):
-        """
-        Build and return (query, count_query) tuple.
-
-        The query selects User objects with all joins/filters/sorting applied.
-        The count_query returns the total matching count.
-        """
         query = select(User).where(self._base_filter)
         count_query = select(func.count(User.id)).where(self._base_filter)
 

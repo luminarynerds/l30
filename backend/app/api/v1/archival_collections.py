@@ -8,7 +8,7 @@ XML export.
 """
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Response, status
@@ -30,7 +30,7 @@ from ...services import archival_collection_service as svc
 from .dependencies import require_staff
 
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/archival-collections", tags=["archival-collections"])
 
 

@@ -1,32 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Content Flagging Service for AI-powered review analysis.
 
-Analyzes review text for:
-- Spam/advertising (URLs, promotional language)
-- Hate speech/slurs
-- Excessive caps/punctuation
-- Suspicious patterns (random characters)
-- Off-topic content
-- Duplicate/similar reviews from same user
-
-Returns confidence scores (0-100) for each category.
-"""
-
-import logging
+from app.core.logging import get_logger
 import re
 from dataclasses import dataclass
 from typing import Optional, Dict, Any
 from datetime import datetime, timedelta
 
 from sqlalchemy import and_, select, func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.content_flag import ContentFlag, FlagType, FlagStatus, FlagAnalysisResult
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Define regex patterns for detection
@@ -60,7 +48,6 @@ OFFENSIVE_KEYWORDS = [
 
 @dataclass
 class FlagAnalysis:
-    """Result of content analysis."""
     flag_type: FlagType
     confidence_score: int  # 0-100
     details: Dict[str, Any]
@@ -69,7 +56,6 @@ class FlagAnalysis:
 
 @dataclass
 class ContentAnalysisResult:
-    """Complete analysis result for a review."""
     flags: list[FlagAnalysis]
     overall_score: int  # Max confidence across all categories
     should_flag: bool  # True if any flag > 70
@@ -77,11 +63,9 @@ class ContentAnalysisResult:
 
 
 class ContentFlaggingService:
-    """Service for analyzing and flagging review content."""
 
     @staticmethod
     def detect_spam(text: str) -> FlagAnalysis:
-        """Detect spam and advertising content."""
         details = {
             "patterns_detected": [],
             "matches": [],
@@ -119,7 +103,6 @@ class ContentFlaggingService:
 
     @staticmethod
     def detect_hate_speech(text: str) -> FlagAnalysis:
-        """Detect hate speech and offensive language."""
         details = {
             "offensive_terms": [],
             "severity": "low",
@@ -160,7 +143,6 @@ class ContentFlaggingService:
 
     @staticmethod
     def detect_excessive_caps(text: str) -> FlagAnalysis:
-        """Detect excessive capitalization and punctuation."""
         details = {
             "caps_percentage": 0,
             "exclamation_count": 0,
@@ -221,7 +203,6 @@ class ContentFlaggingService:
 
     @staticmethod
     def detect_suspicious_patterns(text: str) -> FlagAnalysis:
-        """Detect suspicious patterns like random characters or keyboard smash."""
         details = {
             "patterns_detected": [],
             "suspicious_sequences": []
@@ -257,7 +238,6 @@ class ContentFlaggingService:
 
     @staticmethod
     def detect_off_topic(text: str, context: Optional[str] = None) -> FlagAnalysis:
-        """Detect off-topic content."""
         details = {
             "off_topic_indicators": [],
             "text_characteristics": {}
@@ -310,7 +290,6 @@ class ContentFlaggingService:
         review_type: str = "event_review",
         similarity_threshold: float = 0.85
     ) -> FlagAnalysis:
-        """Detect duplicate or very similar reviews from same user."""
         details = {
             "similar_reviews": [],
             "similarity_score": 0,
@@ -344,7 +323,7 @@ class ContentFlaggingService:
             # Exact duplicate check would be based on reviewing similar text
             # In production, use Levenshtein distance or semantic similarity
 
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.warning(f"Failed to check for duplicates: {e}")
 
         confidence_score = min(100, score)
@@ -366,20 +345,6 @@ class ContentFlaggingService:
         review_type: str = "event_review",
         context: Optional[str] = None
     ) -> ContentAnalysisResult:
-        """
-        Perform comprehensive content analysis on review text.
-
-        Args:
-            db: Database session
-            text: Review text to analyze
-            user_email: Email of reviewer (for duplicate detection)
-            review_id: ID of the review (for duplicate detection)
-            review_type: Type of review (event_review, indie_review, etc.)
-            context: Additional context (e.g., book title for indie reviews)
-
-        Returns:
-            ContentAnalysisResult with all flag analyses
-        """
         try:
             # Validate input
             if not text or len(text.strip()) < 2:
@@ -432,7 +397,7 @@ class ContentFlaggingService:
                 analysis_details=analysis_details
             )
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — must return ContentAnalysisResult on any failure
             logger.error(f"Error analyzing review content: {e}")
             return ContentAnalysisResult(
                 flags=[],
@@ -448,7 +413,6 @@ class ContentFlaggingService:
         review_type: str,
         analysis_result: ContentAnalysisResult
     ) -> Optional[ContentFlag]:
-        """Save analysis result to database."""
         try:
             if not analysis_result.flags:
                 return None
@@ -491,7 +455,7 @@ class ContentFlaggingService:
 
             return content_flag
 
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Failed to save content flags: {e}")
             await db.rollback()
             return None
@@ -504,7 +468,6 @@ class ContentFlaggingService:
         review_type: Optional[str] = None,
         min_score: int = 70
     ) -> tuple[list[ContentFlag], int]:
-        """Get pending flags for staff review."""
         query = select(ContentFlag).where(
             and_(
                 ContentFlag.status == FlagStatus.PENDING,
@@ -545,7 +508,6 @@ class ContentFlaggingService:
         resolution_notes: Optional[str] = None,
         staff_feedback: Optional[str] = None
     ) -> Optional[ContentFlag]:
-        """Resolve a flag with staff feedback."""
         try:
             result = await db.execute(
                 select(ContentFlag).where(ContentFlag.id == flag_id)
@@ -571,7 +533,7 @@ class ContentFlaggingService:
 
             return flag
 
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Failed to resolve flag: {e}")
             await db.rollback()
             return None
@@ -581,7 +543,6 @@ class ContentFlaggingService:
         db: AsyncSession,
         days: int = 30
     ) -> float:
-        """Calculate false positive rate for recent flags."""
         cutoff_date = utc_now() - timedelta(days=days)
 
         # Get total resolved flags

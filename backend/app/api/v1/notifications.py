@@ -3,7 +3,7 @@
 """
 Notification API endpoints for patron notification preferences and live notifications.
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -18,7 +18,7 @@ from ...services.patron_notification_service import patron_notification_service
 from .auth import get_current_user
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # NOTE: GET/PUT /notifications/preferences are intentionally NOT defined here.
 # This router and api/v1/notification_preferences.py both mount on the
@@ -35,7 +35,6 @@ logger = logging.getLogger(__name__)
 
 
 def _serialize_notification(notification) -> dict:
-    """Serialize a PatronNotification for API response."""
     category = str(notification.category) if notification.category else None
     # Strip enum prefix if str(enum) returns "EnumName.VALUE"
     if category and "." in category:
@@ -60,12 +59,6 @@ def _serialize_notification(notification) -> dict:
 
 
 def _serialize_panic_alert(notification: Notification) -> dict:
-    """Serialize a panic_alert Notification (from `notifications` table) into the same
-    shape as PatronNotification so the frontend bell can render it.
-
-    Panic alert ids are namespaced with a 'pa-' prefix to avoid collisions
-    with PatronNotification ids in the feed.
-    """
     ctx = notification.context_data or {}
     return {
         "id": f"pa-{notification.id}",
@@ -93,7 +86,6 @@ async def _fetch_panic_alert_notifications(
     limit: int = 100,
     offset: int = 0,
 ) -> list[Notification]:
-    """Fetch panic-alert in-app notifications for the user."""
     conditions = [
         Notification.user_id == user_id,
         Notification.notification_type == NotificationType.PANIC_ALERT,
@@ -116,7 +108,6 @@ async def _count_panic_alerts(
     db: AsyncSession,
     unread_only: bool = False,
 ) -> int:
-    """Count panic-alert notifications for the user."""
     conditions = [
         Notification.user_id == user_id,
         Notification.notification_type == NotificationType.PANIC_ALERT,
@@ -130,7 +121,6 @@ async def _count_panic_alerts(
 
 
 def _parse_panic_alert_id(notification_id: str) -> Optional[int]:
-    """Return the underlying Notification.id for a 'pa-<n>' identifier, else None."""
     if not isinstance(notification_id, str) or not notification_id.startswith("pa-"):
         return None
     try:
@@ -279,7 +269,7 @@ async def mark_notification_as_read(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid notification id",
-        )
+        ) from None
 
     notification = await patron_notification_service.mark_as_read(
         notification_id=numeric_id,
@@ -357,7 +347,7 @@ async def dismiss_notification(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid notification id",
-        )
+        ) from None
 
     notification = await patron_notification_service.dismiss_notification(
         notification_id=numeric_id,
@@ -379,7 +369,6 @@ async def dismiss_notification(
 from pydantic import BaseModel
 
 class NotificationTemplate(BaseModel):
-    """Notification template for form population."""
     id: str
     name: str
     subject: str

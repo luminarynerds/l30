@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff API to manage which events grant credit toward which reading programs."""
 
-import logging
+from app.core.logging import get_logger
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -22,7 +22,7 @@ from ...schemas.reading import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(
     prefix="/reading-programs/events",
@@ -95,7 +95,7 @@ async def create_event_credit(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="This event already grants credit for that program.",
-        )
+        ) from None
     await db.refresh(credit)
     return EventReadingProgramCreditResponse.model_validate(credit)
 

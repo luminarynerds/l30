@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library of Congress BIBFRAME Import Service
-
-This service enables importing bibliographic data from the Library of Congress
-BIBFRAME resources at id.loc.gov. It supports:
-
-- Searching LC BIBFRAME data by title, author, subject, ISBN, LCCN
-- Fetching individual Work and Instance records
-- Converting LC BIBFRAME JSON-LD to local BIBFRAME entities
-- Linking to LC authority files (LCNAF, LCSH)
-
-API Documentation:
-- LC Linked Data Service: https://id.loc.gov/techcenter/
-- BIBFRAME at LC: https://www.loc.gov/bibframe/
-
-Note: This service uses the public LC API which has rate limits.
-Production use should implement caching and rate limiting.
-"""
 
 import asyncio
 import json
@@ -52,12 +34,6 @@ from ..core.branding import branding
 
 
 class LocBibframeService:
-    """
-    Service for importing BIBFRAME data from the Library of Congress.
-
-    Uses the LC Linked Data Service API to search and retrieve
-    bibliographic records in BIBFRAME format.
-    """
 
     # LC API endpoints
     LC_BASE_URL = "https://id.loc.gov"
@@ -98,13 +74,6 @@ class LocBibframeService:
     }
 
     def __init__(self, timeout: int = 30, max_concurrent_requests: int = 5):
-        """
-        Initialize the LC BIBFRAME service.
-
-        Args:
-            timeout: HTTP request timeout in seconds
-            max_concurrent_requests: Maximum concurrent HTTP requests for parallel fetching
-        """
         self.timeout = timeout
         self._client: Optional[httpx.AsyncClient] = None
         # Semaphore to limit concurrent HTTP requests
@@ -112,7 +81,6 @@ class LocBibframeService:
         self._semaphore = asyncio.Semaphore(max_concurrent_requests)
 
     async def _get_client(self) -> httpx.AsyncClient:
-        """Get or create the HTTP client."""
         if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(
                 timeout=self.timeout,
@@ -122,7 +90,6 @@ class LocBibframeService:
         return self._client
 
     async def close(self):
-        """Close the HTTP client."""
         if self._client and not self._client.is_closed:
             await self._client.aclose()
 
@@ -136,17 +103,6 @@ class LocBibframeService:
         search_type: str = "keyword",
         max_results: int = 10,
     ) -> dict[str, Any]:
-        """
-        Search Library of Congress for bibliographic records.
-
-        Args:
-            query: Search query
-            search_type: Type of search (keyword, title, author, subject, isbn, lccn)
-            max_results: Maximum number of results to return
-
-        Returns:
-            Dictionary with search results
-        """
         client = await self._get_client()
 
         # Build search query based on type
@@ -191,7 +147,7 @@ class LocBibframeService:
                 "query": query,
                 "error": f"HTTP error: {e.response.status_code}",
             }
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, ValueError) as e:
             return {
                 "results": [],
                 "total_results": 0,
@@ -208,20 +164,6 @@ class LocBibframeService:
         lccn: Optional[str] = None,
         max_results: int = 10,
     ) -> dict[str, Any]:
-        """
-        Search LC for Works with specific criteria.
-
-        Args:
-            title: Title search term
-            author: Author name
-            subject: Subject heading
-            isbn: ISBN
-            lccn: Library of Congress Control Number
-            max_results: Maximum results to return
-
-        Returns:
-            Search results dictionary
-        """
         # Build compound query
         query_parts = []
 
@@ -243,7 +185,6 @@ class LocBibframeService:
         return await self.search(query, "keyword", max_results)
 
     def _parse_search_results(self, data: dict, query: str) -> dict[str, Any]:
-        """Parse LC search response into structured results."""
         results = []
         total = 0
 
@@ -278,16 +219,9 @@ class LocBibframeService:
         }
 
     def _extract_title_from_result(self, item: dict) -> str:
-        """
-        Extract title from search result.
-
-        Uses centralized title extraction utility to ensure consistent
-        handling across all BIBFRAME services.
-        """
         return safe_extract_title(item)
 
     def _extract_contributors_from_result(self, item: dict) -> list[str]:
-        """Extract contributor names from search result."""
         contributors = []
 
         contrib_data = item.get("contribution", item.get("bf:contribution", []))
@@ -307,7 +241,6 @@ class LocBibframeService:
         return contributors
 
     def _extract_publication_from_result(self, item: dict) -> Optional[str]:
-        """Extract publication info from search result."""
         prov = item.get("provisionActivity", item.get("bf:provisionActivity", {}))
         if isinstance(prov, list) and prov:
             prov = prov[0]
@@ -336,7 +269,6 @@ class LocBibframeService:
         return None
 
     def _extract_identifiers_from_result(self, item: dict) -> dict[str, str]:
-        """Extract identifiers from search result."""
         identifiers = {}
 
         id_data = item.get("identifiedBy", item.get("bf:identifiedBy", []))
@@ -362,15 +294,6 @@ class LocBibframeService:
     # =========================================================================
 
     async def fetch_work(self, uri: str) -> Optional[dict[str, Any]]:
-        """
-        Fetch a BIBFRAME Work from Library of Congress.
-
-        Args:
-            uri: URI of the Work (e.g., https://id.loc.gov/resources/works/1234)
-
-        Returns:
-            Work data as JSON-LD dictionary, or None if not found
-        """
         client = await self._get_client()
 
         # Ensure we're requesting JSON-LD
@@ -381,32 +304,14 @@ class LocBibframeService:
             response = await client.get(uri)
             response.raise_for_status()
             return response.json()
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, ValueError) as e:
             print(f"Error fetching work {uri}: {e}")
             return None
 
     async def fetch_instance(self, uri: str) -> Optional[dict[str, Any]]:
-        """
-        Fetch a BIBFRAME Instance from Library of Congress.
-
-        Args:
-            uri: URI of the Instance
-
-        Returns:
-            Instance data as JSON-LD dictionary, or None if not found
-        """
         return await self.fetch_work(uri)  # Same fetch mechanism
 
     async def fetch_authority(self, uri: str) -> Optional[dict[str, Any]]:
-        """
-        Fetch an authority record (name, subject) from Library of Congress.
-
-        Args:
-            uri: URI of the authority (e.g., https://id.loc.gov/authorities/names/n12345)
-
-        Returns:
-            Authority data as JSON-LD dictionary, or None if not found
-        """
         client = await self._get_client()
 
         if not uri.endswith(".jsonld"):
@@ -416,7 +321,7 @@ class LocBibframeService:
             response = await client.get(uri)
             response.raise_for_status()
             return response.json()
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, json.JSONDecodeError, ValueError) as e:
             print(f"Error fetching authority {uri}: {e}")
             return None
 
@@ -425,18 +330,6 @@ class LocBibframeService:
     # =========================================================================
 
     async def _fetch_with_semaphore(self, uri: str) -> Optional[dict[str, Any]]:
-        """
-        Fetch a resource with semaphore-controlled concurrency.
-
-        Uses the semaphore to limit concurrent HTTP requests to the LC API,
-        preventing rate limiting and connection issues.
-
-        Args:
-            uri: URI of the resource to fetch
-
-        Returns:
-            JSON-LD data or None if fetch fails
-        """
         async with self._semaphore:
             return await self.fetch_work(uri)  # Reuses existing fetch logic
 
@@ -445,19 +338,6 @@ class LocBibframeService:
         instance_uris: list[str],
         max_instances: int = 5,
     ) -> list[BibframeInstance]:
-        """
-        Fetch multiple instances in parallel with rate limiting.
-
-        Performance improvement: Fetching 5 instances in parallel typically
-        takes 1-2 seconds instead of 5-10 seconds sequential.
-
-        Args:
-            instance_uris: List of Instance URIs to fetch
-            max_instances: Maximum instances to fetch (default 5)
-
-        Returns:
-            List of parsed BibframeInstance objects
-        """
         instances = []
 
         # Limit to max_instances
@@ -494,17 +374,6 @@ class LocBibframeService:
         create_instances: bool = True,
         link_authorities: bool = True,
     ) -> dict[str, Any]:
-        """
-        Import a BIBFRAME Work from Library of Congress.
-
-        Args:
-            uri: URI of the Work to import
-            create_instances: Also import linked Instances
-            link_authorities: Create authority links
-
-        Returns:
-            Dictionary containing imported entities and any warnings
-        """
         warnings = []
 
         # Fetch the work data
@@ -568,16 +437,6 @@ class LocBibframeService:
         isbn: str,
         create_instances: bool = True,
     ) -> dict[str, Any]:
-        """
-        Import a BIBFRAME record by ISBN.
-
-        Args:
-            isbn: ISBN to search for
-            create_instances: Import linked Instances
-
-        Returns:
-            Import result dictionary
-        """
         # Search for the ISBN
         results = await self.search(isbn, "isbn", max_results=1)
 
@@ -600,16 +459,6 @@ class LocBibframeService:
         lccn: str,
         create_instances: bool = True,
     ) -> dict[str, Any]:
-        """
-        Import a BIBFRAME record by LCCN.
-
-        Args:
-            lccn: Library of Congress Control Number
-            create_instances: Import linked Instances
-
-        Returns:
-            Import result dictionary
-        """
         results = await self.search(lccn, "lccn", max_results=1)
 
         if not results["results"]:
@@ -634,7 +483,6 @@ class LocBibframeService:
         data: dict,
         uri: str,
     ) -> tuple[BibframeWork, list[BibframeContributor], list[BibframeSubject], list[AuthorityLink]]:
-        """Parse LC BIBFRAME JSON-LD into Work entity."""
         # Handle @graph structure
         if "@graph" in data:
             # Find the main work resource
@@ -703,7 +551,6 @@ class LocBibframeService:
         data: dict,
         uri: str,
     ) -> tuple[Optional[BibframeInstance], list[AuthorityLink]]:
-        """Parse LC BIBFRAME JSON-LD into Instance entity."""
         # Handle @graph structure
         if "@graph" in data:
             inst_data = None
@@ -765,25 +612,12 @@ class LocBibframeService:
         return instance, links
 
     def _extract_title(self, data: dict) -> str:
-        """
-        Extract main title from JSON-LD data.
-
-        Uses centralized title extraction utility to ensure consistent
-        handling across all BIBFRAME services.
-        """
         return safe_extract_title(data)
 
     def _extract_subtitle(self, data: dict) -> Optional[str]:
-        """
-        Extract subtitle from JSON-LD data.
-
-        Uses centralized subtitle extraction utility to ensure consistent
-        handling across all BIBFRAME services.
-        """
         return extract_subtitle(data)
 
     def _map_work_type(self, lc_type: Any) -> WorkType:
-        """Map LC work type to our WorkType enum."""
         if isinstance(lc_type, list):
             lc_type = lc_type[0] if lc_type else ""
 
@@ -796,7 +630,6 @@ class LocBibframeService:
         return WorkType.text
 
     def _extract_language(self, data: dict) -> str:
-        """Extract language code from JSON-LD data."""
         lang_data = data.get("bf:language", data.get("language", []))
         if isinstance(lang_data, list) and lang_data:
             lang_data = lang_data[0]
@@ -810,7 +643,6 @@ class LocBibframeService:
         return "eng"
 
     def _extract_summary(self, data: dict) -> Optional[str]:
-        """Extract summary from JSON-LD data."""
         summary_data = data.get("bf:summary", data.get("summary", []))
         if isinstance(summary_data, list) and summary_data:
             summary_data = summary_data[0]
@@ -823,7 +655,6 @@ class LocBibframeService:
         return None
 
     def _extract_classification(self, data: dict) -> tuple[Optional[str], Optional[str]]:
-        """Extract Dewey and LC classification from JSON-LD data."""
         dewey = None
         lc_class = None
 
@@ -846,7 +677,6 @@ class LocBibframeService:
     def _extract_contributions(
         self, data: dict
     ) -> tuple[list[BibframeContributor], list[AuthorityLink]]:
-        """Extract contributors from JSON-LD data."""
         contributors = []
         links = []
 
@@ -886,7 +716,6 @@ class LocBibframeService:
     def _extract_subjects(
         self, data: dict
     ) -> tuple[list[BibframeSubject], list[AuthorityLink]]:
-        """Extract subjects from JSON-LD data."""
         subjects = []
         links = []
 
@@ -935,7 +764,6 @@ class LocBibframeService:
         return subjects, links
 
     def _extract_instance_uris(self, data: dict) -> list[str]:
-        """Extract Instance URIs from Work data."""
         uris = []
 
         instances = data.get("bf:hasInstance", data.get("hasInstance", []))
@@ -953,12 +781,6 @@ class LocBibframeService:
         return uris
 
     def _extract_isbn(self, data: dict) -> tuple[Optional[str], Optional[str]]:
-        """
-        Extract ISBN-10 and ISBN-13 from Instance data.
-
-        Uses centralized identifier normalization to ensure consistent
-        ISBN handling and checksum validation across services.
-        """
         id_data = data.get("bf:identifiedBy", data.get("identifiedBy", []))
         if isinstance(id_data, dict):
             id_data = [id_data]
@@ -976,12 +798,6 @@ class LocBibframeService:
         return None, None
 
     def _extract_lccn(self, data: dict) -> Optional[str]:
-        """
-        Extract LCCN from Instance data.
-
-        Uses centralized identifier normalization for consistent whitespace
-        handling across services.
-        """
         id_data = data.get("bf:identifiedBy", data.get("identifiedBy", []))
         if isinstance(id_data, dict):
             id_data = [id_data]
@@ -997,7 +813,6 @@ class LocBibframeService:
         return None
 
     def _extract_publication(self, data: dict) -> tuple[Optional[str], Optional[str], Optional[int]]:
-        """Extract publication info from Instance data."""
         publisher = None
         place = None
         year = None
@@ -1030,7 +845,6 @@ class LocBibframeService:
         return publisher, place, year
 
     def _extract_extent(self, data: dict) -> tuple[Optional[str], Optional[str], Optional[int]]:
-        """Extract physical extent from Instance data."""
         extent = None
         dimensions = None
         page_count = None
@@ -1054,11 +868,6 @@ class LocBibframeService:
         return extent, dimensions, page_count
 
     def _generate_sort_title(self, title: str) -> str:
-        """
-        Generate sort title by removing leading articles.
-
-        Uses centralized title normalization utility.
-        """
         return normalize_title_for_sorting(title)
 
 

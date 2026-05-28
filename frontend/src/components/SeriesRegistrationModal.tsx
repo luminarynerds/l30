@@ -36,7 +36,6 @@ interface SeriesRegistrationModalProps {
   onClose: () => void
 }
 
-/** Maps an outcome status to a label key + badge classes for the success list. */
 function outcomeBadge(
   status: SeriesRegistrationOutcome['status'],
   t: (key: string, fallback: string) => string,

@@ -25,14 +25,8 @@ import { useAccessibility } from '../hooks/useAccessibility';
 import { clsx } from '../../../utils/helpers';
 import { t } from '@/i18n'
 
-/**
- * Hint type classification
- */
 export type HintType = 'info' | 'recommendation' | 'popular' | 'tip' | 'warning';
 
-/**
- * Props for DecisionHelpHint component
- */
 export interface DecisionHelpHintProps {
   /** Hint text (required) */
   hint: string;
@@ -62,9 +56,6 @@ export interface DecisionHelpHintProps {
   className?: string;
 }
 
-/**
- * Get icon based on hint type
- */
 function getHintIcon(type: HintType): ReactNode {
   switch (type) {
     case 'recommendation':
@@ -81,9 +72,6 @@ function getHintIcon(type: HintType): ReactNode {
   }
 }
 
-/**
- * Get color classes based on hint type
- */
 function getHintColors(type: HintType): string {
   switch (type) {
     case 'recommendation':
@@ -100,22 +88,6 @@ function getHintColors(type: HintType): string {
   }
 }
 
-/**
- * Decision Help Hint Component
- *
- * Provides contextual assistance for form fields, helping users make
- * informed decisions without feeling overwhelmed.
- *
- * @example
- * ```tsx
- * <DecisionHelpHint
- *   hint="Most users prefer email notifications"
- *   type="popular"
- *   popularityPercent={78}
- *   details="Email notifications are sent once daily and can be easily managed."
- * />
- * ```
- */
 export function DecisionHelpHint({
   hint,
   details,
@@ -283,20 +255,6 @@ export function DecisionHelpHint({
   );
 }
 
-/**
- * Field wrapper with integrated decision help
- *
- * @example
- * ```tsx
- * <FieldWithHint
- *   label="Email Notifications"
- *   hint="Most users prefer daily digest emails"
- *   type="popular"
- * >
- *   <input type="checkbox" />
- * </FieldWithHint>
- * ```
- */
 export interface FieldWithHintProps {
   /** Field label */
   label: string;

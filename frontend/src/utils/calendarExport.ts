@@ -9,23 +9,14 @@
 
 import type { Event } from '@/api/api'
 
-/**
- * Formats a date for iCal format in UTC (YYYYMMDDTHHMMSSZ)
- */
 function formatICalDate(date: Date): string {
   return date.toISOString().replace(/-|:|\.\d{3}/g, '')
 }
 
-/**
- * Formats a date for Google Calendar URL (YYYYMMDDTHHMMSSZ)
- */
 function formatGoogleDate(date: Date): string {
   return date.toISOString().replace(/-|:|\.\d{3}/g, '')
 }
 
-/**
- * Escapes special characters for iCal format
- */
 function escapeICalText(text: string): string {
   return text
     .replace(/\\/g, '\\\\')
@@ -44,9 +35,6 @@ export interface ICalEventOptions {
   alarms?: boolean
 }
 
-/**
- * RFC 5545 VALARM blocks for a 1-day and a 1-hour DISPLAY reminder.
- */
 function buildReminderAlarms(): string[] {
   return [
     'BEGIN:VALARM',
@@ -62,9 +50,6 @@ function buildReminderAlarms(): string[] {
   ]
 }
 
-/**
- * Generates an iCal (.ics) file content for a single event
- */
 export function generateICalEvent(event: Event, options: ICalEventOptions = {}): string {
   const startDate = new Date(event.start_time)
   const endDate = event.end_time
@@ -109,9 +94,6 @@ export function generateICalEvent(event: Event, options: ICalEventOptions = {}):
   return lines.join('\r\n')
 }
 
-/**
- * Generates iCal content for multiple events
- */
 export function generateICalFeed(events: Event[], title = 'Library Events'): string {
   const now = new Date().toISOString().replace(/-|:|\.\d{3}/g, '')
 
@@ -156,10 +138,6 @@ export function generateICalFeed(events: Event[], title = 'Library Events'): str
   ].join('\r\n')
 }
 
-/**
- * Downloads an iCal file for a single event. Pass `{ alarms: true }` to
- * include 1-day / 1-hour reminder VALARMs (the "Remind me" action).
- */
 export function downloadICalEvent(event: Event, options: ICalEventOptions = {}): void {
   const icalContent = generateICalEvent(event, options)
   const blob = new Blob([icalContent], { type: 'text/calendar;charset=utf-8' })
@@ -174,9 +152,6 @@ export function downloadICalEvent(event: Event, options: ICalEventOptions = {}):
   URL.revokeObjectURL(url)
 }
 
-/**
- * Downloads an iCal file for multiple events
- */
 export function downloadICalFeed(events: Event[], filename = 'library-events.ics'): void {
   const icalContent = generateICalFeed(events)
   const blob = new Blob([icalContent], { type: 'text/calendar;charset=utf-8' })
@@ -191,9 +166,6 @@ export function downloadICalFeed(events: Event[], filename = 'library-events.ics
   URL.revokeObjectURL(url)
 }
 
-/**
- * Generates a Google Calendar URL for an event
- */
 export function generateGoogleCalendarUrl(event: Event): string {
   const startDate = new Date(event.start_time)
   const endDate = event.end_time
@@ -217,9 +189,6 @@ export function generateGoogleCalendarUrl(event: Event): string {
   return `https://www.google.com/calendar/render?${params.toString()}`
 }
 
-/**
- * Generates an Outlook Web calendar URL for an event
- */
 export function generateOutlookCalendarUrl(event: Event): string {
   const startDate = new Date(event.start_time)
   const endDate = event.end_time
@@ -245,9 +214,6 @@ export function generateOutlookCalendarUrl(event: Event): string {
   return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`
 }
 
-/**
- * Opens a calendar service with the event details
- */
 export function openCalendarService(event: Event, service: 'google' | 'outlook' | 'ical'): void {
   switch (service) {
     case 'google':

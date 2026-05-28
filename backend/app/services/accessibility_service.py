@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""EPUB/PDF accessibility validation service using Ace by DAISY."""
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 import os
 import tempfile
 from datetime import datetime, timezone
@@ -11,7 +10,7 @@ from typing import Optional
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Score deductions by severity
 SEVERITY_DEDUCTIONS = {
@@ -22,10 +21,8 @@ SEVERITY_DEDUCTIONS = {
 
 
 class AccessibilityService:
-    """Runs Ace by DAISY for EPUB and lightweight checks for PDF."""
 
     async def check_epub(self, file_path: str) -> dict:
-        """Run Ace by DAISY on an EPUB file and return structured report."""
         settings = get_settings()
         ace_cmd = settings.ace_binary_path or "npx"
         ace_timeout = settings.ace_timeout_seconds or 120
@@ -61,12 +58,11 @@ class AccessibilityService:
             except FileNotFoundError:
                 logger.error("Ace binary not found at: %s", ace_cmd)
                 return {"score": None, "error": "Ace not installed", "violations": []}
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — Ace tool failure must return result dict
                 logger.error("Ace check failed: %s", e)
                 return {"score": None, "error": str(e), "violations": []}
 
     def _parse_ace_report(self, report: dict) -> dict:
-        """Parse Ace JSON report into structured result with score."""
         violations = []
         score = 100.0
 
@@ -108,7 +104,6 @@ class AccessibilityService:
         }
 
     async def check_pdf(self, file_path: str) -> dict:
-        """Lightweight PDF accessibility check."""
         try:
             import pikepdf
 
@@ -135,7 +130,7 @@ class AccessibilityService:
                 page = pdf.pages[0]
                 if not page.get("/Contents"):
                     text_extractable = False
-            except Exception:
+            except (IndexError, KeyError, AttributeError):
                 text_extractable = False
 
             score = 100.0
@@ -167,7 +162,7 @@ class AccessibilityService:
             }
         except ImportError:
             return {"score": None, "error": "pikepdf not installed", "violations": []}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - service-entrypoint boundary — PDF parse failure must return result dict
             return {"score": None, "error": str(e), "violations": []}
 
 

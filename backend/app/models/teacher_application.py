@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Teacher Application Model
-
-Self-serve teacher signup with librarian approval. Mirrors the
-card-application pattern: a PATRON user submits, a librarian approves and
-flips users.role to TEACHER + sets users.school_id.
-"""
 from enum import Enum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text
@@ -18,14 +11,12 @@ from ..core.database import Base
 
 
 class TeacherApplicationStatus(str, Enum):
-    """Status of a teacher self-serve application."""
     pending = "pending"
     approved = "approved"
     denied = "denied"
 
 
 class TeacherApplication(Base):
-    """Patron-submitted application to become a TEACHER, gated on librarian review."""
 
     __tablename__ = "teacher_applications"
 

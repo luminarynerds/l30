@@ -9,7 +9,7 @@ Complements admin/audit endpoints with a more general-purpose structure.
 All endpoints require ADMIN or SUPER_ADMIN role.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -25,7 +25,7 @@ from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/audit", tags=["audit"])
 
@@ -36,7 +36,6 @@ router = APIRouter(prefix="/audit", tags=["audit"])
 
 
 class AdminAuditLogResponse(BaseModel):
-    """Response model for admin-visible audit log entries."""
 
     id: int
     admin_id: Optional[int] = None
@@ -54,7 +53,6 @@ class AdminAuditLogResponse(BaseModel):
 
 
 class AdminAuditLogsResponse(BaseModel):
-    """Paginated response for admin audit logs."""
 
     total: int
     page: int
@@ -71,17 +69,6 @@ class AdminAuditLogsResponse(BaseModel):
 async def verify_admin_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Verify that the current user has admin access for audit logs.
-
-    Args:
-        current_user: The authenticated user
-
-    Returns:
-        The authenticated user if admin
-
-    Raises:
-        HTTPException: If user lacks admin privileges
-    """
     if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
         logger.warning(
             "Unauthorized admin audit access attempt",
@@ -166,7 +153,7 @@ async def get_admin_audit_logs(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid action: {action}. Must be a valid AuditAction enum value.",
-            )
+            ) from None
 
     # Apply admin_id filter
     if admin_id is not None:
@@ -203,7 +190,6 @@ async def get_admin_audit_logs(
 
     # Extract resource_type and resource_id from details JSON
     def _extract_details(audit_log: AuditLog) -> tuple:
-        """Extract resource info from audit log details."""
         details = audit_log.details or {}
         return (
             details.get("resource_type"),

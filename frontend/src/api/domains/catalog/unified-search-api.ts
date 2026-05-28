@@ -21,14 +21,8 @@ export const EMPTY_FACETS: SearchFacets = {
 
 // ==================== Unified Search Types ====================
 
-/**
- * Content sources available for unified search
- */
 export type ContentSource = 'local' | 'palace' | 'indie'
 
-/**
- * Content formats available for filtering
- */
 export type ContentFormat =
   | 'book'
   | 'ebook'
@@ -45,9 +39,6 @@ export type ContentFormat =
   | 'video_streaming'
   | 'music'
 
-/**
- * Information about a related source for a search result
- */
 export interface RelatedSourceInfo {
   source: string
   source_id: string
@@ -56,9 +47,6 @@ export interface RelatedSourceInfo {
   formats_available: string[]
 }
 
-/**
- * A single unified search result
- */
 export interface UnifiedSearchResult {
   id: string
   source: string
@@ -85,9 +73,6 @@ export interface UnifiedSearchResult {
   related_sources: RelatedSourceInfo[]
 }
 
-/**
- * Response from unified search endpoint
- */
 export interface UnifiedSearchResponse {
   query: string
   total_results: number
@@ -109,9 +94,6 @@ export interface UnifiedSearchResponse {
   query_was_all_stopwords?: boolean
 }
 
-/**
- * A quick search suggestion item
- */
 export interface QuickSearchSuggestion {
   id: string
   title: string
@@ -122,17 +104,11 @@ export interface QuickSearchSuggestion {
   cover_url: string | null
 }
 
-/**
- * Response from quick search (autocomplete) endpoint
- */
 export interface QuickSearchResponse {
   query: string
   suggestions: QuickSearchSuggestion[]
 }
 
-/**
- * Information about a search source
- */
 export interface SearchSourceInfo {
   id: string
   name: string
@@ -140,25 +116,16 @@ export interface SearchSourceInfo {
   enabled: boolean
 }
 
-/**
- * Information about a content format
- */
 export interface SearchFormatInfo {
   id: string
   name: string
 }
 
-/**
- * Response from available sources endpoint
- */
 export interface AvailableSourcesResponse {
   sources: SearchSourceInfo[]
   formats: SearchFormatInfo[]
 }
 
-/**
- * Item details with availability summary
- */
 export interface UnifiedItemDetailsResponse {
   item: UnifiedSearchResult
   availability_summary: {
@@ -167,9 +134,6 @@ export interface UnifiedItemDetailsResponse {
   }
 }
 
-/**
- * Parameters for unified search
- */
 export interface UnifiedSearchParams {
   query: string
   sources?: ContentSource[]
@@ -210,9 +174,6 @@ export interface UnifiedSearchParams {
   series_facets?: string[]
 }
 
-/**
- * Parameters for quick search
- */
 export interface QuickSearchParams {
   query: string
   limit?: number
@@ -220,18 +181,6 @@ export interface QuickSearchParams {
 
 // ==================== Unified Search Functions ====================
 
-/**
- * Search across all library content sources.
- *
- * This endpoint provides unified search across:
- * - Local catalog: Physical books, DVDs, CDs, etc.
- * - Palace Project: Digital ebooks and audiobooks (open-source)
- * - Indie: Staff-vetted indie author ebooks
- *
- * Results are automatically deduplicated by ISBN, so a title available
- * in both physical and digital formats appears as one result with
- * availability information for all sources.
- */
 export async function unifiedSearch(
   params: UnifiedSearchParams
 ): Promise<UnifiedSearchResponse> {
@@ -402,18 +351,6 @@ export async function unifiedSearch(
 }
 
 
-/**
- * Fetch ONLY the facets payload from /catalog/search.
- *
- * Why: /search/unified does not emit facets. The sidebar facet groups
- * (subjects, item_type, status, etc.) depend on a separate /catalog/search
- * call with include_facets=true. We run this in parallel with unifiedSearch
- * (Promise.all) so the user does not wait twice. per_page=1 keeps the
- * payload tiny — we discard items and only read .facets.
- *
- * Failure of this fetch must NEVER fail the main search — callers should
- * wrap with `.catch(() => EMPTY_FACETS)`.
- */
 export async function fetchCatalogFacets(
   params: UnifiedSearchParams
 ): Promise<SearchFacets> {
@@ -476,12 +413,6 @@ export async function fetchCatalogFacets(
 }
 
 
-/**
- * Get list of available search sources and their status.
- *
- * Returns information about which content sources are configured
- * and available for searching, along with supported formats.
- */
 export async function getAvailableSources(): Promise<AvailableSourcesResponse> {
   try {
     return await fetchApi<AvailableSourcesResponse>('/search/unified/sources')
@@ -494,12 +425,6 @@ export async function getAvailableSources(): Promise<AvailableSourcesResponse> {
   }
 }
 
-/**
- * Quick search for autocomplete suggestions.
- *
- * Returns a lightweight list of title/author suggestions
- * for use in search-as-you-type interfaces.
- */
 export async function quickSearch(
   params: QuickSearchParams
 ): Promise<QuickSearchResponse> {
@@ -530,12 +455,6 @@ export async function quickSearch(
   }
 }
 
-/**
- * Get detailed information about a specific item.
- *
- * Retrieves full details including availability across all sources
- * for items that may have the same ISBN.
- */
 export async function getUnifiedItemDetails(
   source: ContentSource,
   sourceId: string
@@ -557,9 +476,6 @@ export async function getUnifiedItemDetails(
 
 // ==================== Helper Functions ====================
 
-/**
- * Get a human-readable label for a content source
- */
 export function getSourceLabel(source: ContentSource | string): string {
   const labels: Record<string, string> = {
     local: 'Physical Catalog',
@@ -569,9 +485,6 @@ export function getSourceLabel(source: ContentSource | string): string {
   return labels[source] || source
 }
 
-/**
- * Get a human-readable label for a content format
- */
 export function getFormatLabel(format: ContentFormat | string): string {
   const labels: Record<string, string> = {
     book: 'Physical Book',
@@ -592,9 +505,6 @@ export function getFormatLabel(format: ContentFormat | string): string {
   return labels[format] || format
 }
 
-/**
- * Get availability badge info for a search result
- */
 export function getSearchResultAvailability(result: UnifiedSearchResult): {
   text: string
   variant: 'success' | 'warning' | 'error'
@@ -625,16 +535,10 @@ export function getSearchResultAvailability(result: UnifiedSearchResult): {
   return { text: 'Unavailable', variant: 'error' }
 }
 
-/**
- * Check if a result has related sources (available in multiple formats/sources)
- */
 export function hasMultipleSources(result: UnifiedSearchResult): boolean {
   return result.related_sources.length > 0
 }
 
-/**
- * Get all sources where an item is available
- */
 export function getAvailableSourcesToList(result: UnifiedSearchResult): string[] {
   const sources: string[] = []
 

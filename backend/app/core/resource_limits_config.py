@@ -1,28 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Resource Limits Configuration Module
-
-This module consolidates all hardcoded resource limits, thresholds, and capacity
-constraints used across the application. It provides a single source of truth for:
-- Database connection pooling
-- Password security requirements
-- SMS/messaging constraints
-- Cache and memory management
-- Service WebSocket and queue limits
-- Security thresholds
-- Docker resource allocations
-
-All values are configurable via environment variables for flexible deployment
-across different environments (development, staging, production).
-
-Benefits:
-- Single point of maintenance for all resource limits
-- Easy configuration per deployment environment
-- Centralized validation logic
-- Prevents inconsistencies and hardcoding throughout codebase
-- Facilitates capacity planning and performance tuning
-"""
 
 import os
 from dataclasses import dataclass, field
@@ -31,16 +8,6 @@ from typing import Dict, Optional, Tuple
 
 @dataclass
 class DatabaseLimits:
-    """
-    Database connection pool configuration.
-
-    These limits control how many connections are maintained to the database
-    and how long they persist. Proper configuration prevents connection exhaustion
-    and improves application performance.
-
-    NOTE: The authoritative pool configuration lives in config.py (Settings class).
-    These defaults should match config.py to avoid confusion.
-    """
 
     # Size of the connection pool to maintain (steady-state connections)
     # Higher values: better concurrency handling, more memory usage
@@ -62,7 +29,6 @@ class DatabaseLimits:
 
     @classmethod
     def from_env(cls) -> "DatabaseLimits":
-        """Load database limits from environment variables."""
         return cls(
             pool_size=int(os.getenv("DB_POOL_SIZE", "10")),
             max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "15")),
@@ -73,12 +39,6 @@ class DatabaseLimits:
 
 @dataclass
 class PasswordLimits:
-    """
-    Password security requirements.
-
-    These constraints enforce password strength policies and prevent
-    password reuse attacks through history tracking.
-    """
 
     # Minimum password length required for user accounts
     # NIST SP 800-63B recommends minimum 8 characters for user-chosen passwords
@@ -91,7 +51,6 @@ class PasswordLimits:
 
     @classmethod
     def from_env(cls) -> "PasswordLimits":
-        """Load password limits from environment variables."""
         return cls(
             min_length=int(os.getenv("PASSWORD_MIN_LENGTH", "8")),
             history_count=int(os.getenv("PASSWORD_HISTORY_COUNT", "5")),
@@ -100,12 +59,6 @@ class PasswordLimits:
 
 @dataclass
 class SMSConfiguration:
-    """
-    SMS messaging cost and constraints.
-
-    SMS service providers typically charge per segment. A segment is a portion
-    of a message with character limit depending on encoding (GSM or Unicode).
-    """
 
     # Cost per SMS segment in cents (US currency)
     # Used for billing calculations and cost estimation
@@ -123,7 +76,6 @@ class SMSConfiguration:
 
     @classmethod
     def from_env(cls) -> "SMSConfiguration":
-        """Load SMS configuration from environment variables."""
         return cls(
             cost_per_segment_cents=float(os.getenv("SMS_COST_PER_SEGMENT_CENTS", "1.0")),
             max_segments_per_message=int(os.getenv("SMS_MAX_SEGMENTS_PER_MESSAGE", "3")),
@@ -133,16 +85,6 @@ class SMSConfiguration:
 
 @dataclass
 class MessageSizes:
-    """
-    SMS message size limits based on GSM and Unicode encoding.
-
-    SMS uses different character limits depending on encoding:
-    - GSM 7-bit: Standard characters (a-z, digits, some symbols)
-    - Unicode: Extended characters, emojis, international scripts
-
-    Concatenated messages (multi-part) have slightly lower limits due to
-    the need for UDH (User Data Header) metadata.
-    """
 
     # Characters per SMS segment in GSM 7-bit encoding
     # GSM standard allows 160 characters per segment
@@ -162,7 +104,6 @@ class MessageSizes:
 
     @classmethod
     def from_env(cls) -> "MessageSizes":
-        """Load message size limits from environment variables."""
         return cls(
             gsm_chars_per_segment=int(os.getenv("GSM_CHARS_PER_SEGMENT", "160")),
             gsm_chars_per_concat_segment=int(os.getenv("GSM_CHARS_PER_CONCAT_SEGMENT", "153")),
@@ -173,12 +114,6 @@ class MessageSizes:
 
 @dataclass
 class CacheSettings:
-    """
-    In-memory cache and distributed lock configuration.
-
-    Cache is critical for performance. Memory thresholds trigger warnings
-    and circuit breaking to prevent cache invalidation and application crashes.
-    """
 
     # Memory usage threshold that triggers warning logs
     # Value is a fraction (0.0-1.0) representing percentage of available memory
@@ -211,7 +146,6 @@ class CacheSettings:
 
     @classmethod
     def from_env(cls) -> "CacheSettings":
-        """Load cache settings from environment variables."""
         return cls(
             memory_warning_threshold=float(os.getenv("MEMORY_WARNING_THRESHOLD", "0.85")),
             memory_critical_threshold=float(os.getenv("MEMORY_CRITICAL_THRESHOLD", "0.95")),
@@ -224,12 +158,6 @@ class CacheSettings:
 
 @dataclass
 class ServiceWebSocketQueue:
-    """
-    WebSocket and message queue limits for service communication.
-
-    Controls resource consumption for real-time communications like RFID
-    scanning events and live updates.
-    """
 
     # Maximum messages queued per client connection
     # Prevents memory exhaustion from clients that don't consume messages
@@ -266,7 +194,6 @@ class ServiceWebSocketQueue:
 
     @classmethod
     def from_env(cls) -> "ServiceWebSocketQueue":
-        """Load WebSocket and queue settings from environment variables."""
         return cls(
             max_queue_size_per_client=int(os.getenv("RFID_MAX_QUEUE_SIZE_PER_CLIENT", "100")),
             message_ttl_seconds=int(os.getenv("RFID_MESSAGE_TTL_SECONDS", "300")),
@@ -281,12 +208,6 @@ class ServiceWebSocketQueue:
 
 @dataclass
 class SecurityThresholds:
-    """
-    User authentication and security enforcement thresholds.
-
-    Protects accounts from brute force attacks through rate limiting
-    and account lockout mechanisms.
-    """
 
     # Maximum failed login attempts before account lockout
     # Standard practice: 3-5 attempts
@@ -304,7 +225,6 @@ class SecurityThresholds:
 
     @classmethod
     def from_env(cls) -> "SecurityThresholds":
-        """Load security thresholds from environment variables."""
         return cls(
             max_login_attempts=int(os.getenv("MAX_LOGIN_ATTEMPTS", "5")),
             lockout_duration_minutes=int(os.getenv("LOCKOUT_DURATION_MINUTES", "15")),
@@ -314,12 +234,6 @@ class SecurityThresholds:
 
 @dataclass
 class RangeResponseLimits:
-    """
-    HTTP Range request handling for file downloads.
-
-    Controls how file ranges are served to prevent excessive resource
-    consumption from malformed or malicious range requests.
-    """
 
     # Default chunk size for streaming responses (bytes)
     # 65536 = 64KB, a good balance for most network conditions
@@ -334,7 +248,6 @@ class RangeResponseLimits:
 
     @classmethod
     def from_env(cls) -> "RangeResponseLimits":
-        """Load range response limits from environment variables."""
         return cls(
             default_chunk_size=int(os.getenv("DEFAULT_CHUNK_SIZE", "65536")),
             max_ranges=int(os.getenv("MAX_RANGES", "10")),
@@ -343,12 +256,6 @@ class RangeResponseLimits:
 
 @dataclass
 class AgeRestrictions:
-    """
-    Age-based regulatory thresholds.
-
-    COPPA (Children's Online Privacy Protection Act) requires special
-    privacy handling for users under 13 in the United States.
-    """
 
     # Age threshold for COPPA compliance (years)
     # Users below this age require parental consent for data collection
@@ -357,7 +264,6 @@ class AgeRestrictions:
 
     @classmethod
     def from_env(cls) -> "AgeRestrictions":
-        """Load age restrictions from environment variables."""
         return cls(
             coppa_age_threshold=int(os.getenv("COPPA_AGE_THRESHOLD", "13")),
         )
@@ -365,12 +271,6 @@ class AgeRestrictions:
 
 @dataclass
 class BusinessLogic:
-    """
-    Application-specific business rules and thresholds.
-
-    These limits implement domain-specific business logic for features
-    like assessments, quizzes, and progress tracking.
-    """
 
     # Minimum percentage score required to pass a quiz (0-100)
     # 70% is standard for educational assessments
@@ -378,7 +278,6 @@ class BusinessLogic:
 
     @classmethod
     def from_env(cls) -> "BusinessLogic":
-        """Load business logic settings from environment variables."""
         return cls(
             quiz_passing_threshold=int(os.getenv("QUIZ_PASSING_THRESHOLD", "70")),
         )
@@ -386,17 +285,6 @@ class BusinessLogic:
 
 @dataclass
 class DockerResourceLimits:
-    """
-    Container resource limits and reservations from docker-compose.
-
-    These values define CPU and memory constraints for Docker containers.
-    They ensure fair resource allocation and prevent one service from
-    starving others.
-
-    Format:
-    - CPUs: decimal (e.g., '2', '0.5')
-    - Memory: string with unit (e.g., '2G', '512M')
-    """
 
     # Database container limits
     db_cpus_limit: str = field(default="2")
@@ -428,7 +316,6 @@ class DockerResourceLimits:
 
     @classmethod
     def from_env(cls) -> "DockerResourceLimits":
-        """Load Docker resource limits from environment variables."""
         return cls(
             db_cpus_limit=os.getenv("DB_CPUS_LIMIT", "2"),
             db_cpus_reserved=os.getenv("DB_CPUS_RESERVED", "1"),
@@ -451,21 +338,6 @@ class DockerResourceLimits:
 
 
 class ResourceLimitsConfig:
-    """
-    Master configuration class consolidating all resource limits and thresholds.
-
-    This class provides a single point of access for all resource constraints
-    used throughout the application. It enforces validation rules and provides
-    helper methods for common operations.
-
-    Usage:
-        config = ResourceLimitsConfig()
-        db_pool_size = config.database.pool_size
-        password_min_len = config.passwords.min_length
-
-        # Validate all settings
-        config.validate()
-    """
 
     def __init__(
         self,
@@ -481,7 +353,6 @@ class ResourceLimitsConfig:
         business_logic: Optional[BusinessLogic] = None,
         docker: Optional[DockerResourceLimits] = None,
     ):
-        """Initialize configuration with provided or default values."""
         self.database = database or DatabaseLimits()
         self.passwords = passwords or PasswordLimits()
         self.sms = sms or SMSConfiguration()
@@ -496,15 +367,6 @@ class ResourceLimitsConfig:
 
     @classmethod
     def from_env(cls) -> "ResourceLimitsConfig":
-        """
-        Load entire configuration from environment variables.
-
-        Each category class has its own from_env() method which loads
-        values from environment variables with appropriate defaults.
-
-        Returns:
-            ResourceLimitsConfig: Fully configured instance with env values.
-        """
         return cls(
             database=DatabaseLimits.from_env(),
             passwords=PasswordLimits.from_env(),
@@ -520,17 +382,6 @@ class ResourceLimitsConfig:
         )
 
     def validate(self) -> Tuple[bool, str]:
-        """
-        Validate all resource limit configurations for consistency.
-
-        Ensures that interdependent limits make logical sense and don't
-        contradict each other (e.g., max_overflow >= pool_size).
-
-        Returns:
-            Tuple[bool, str]: (is_valid, error_message)
-                is_valid=True if all validations pass
-                error_message contains details if validation fails
-        """
         # Validate database pool configuration
         if self.database.max_overflow < self.database.pool_size:
             return (
@@ -665,27 +516,9 @@ class ResourceLimitsConfig:
         return True, "All validations passed"
 
     def _validate_memory_thresholds(self) -> bool:
-        """
-        Validate that memory thresholds are in correct order.
-
-        Critical threshold must be strictly greater than warning threshold
-        to ensure proper escalation of memory warnings.
-
-        Returns:
-            bool: True if thresholds are valid, False otherwise.
-        """
         return self.cache.memory_critical_threshold > self.cache.memory_warning_threshold
 
     def get_all_limits(self) -> Dict[str, Dict[str, any]]:
-        """
-        Return all resource limits as a nested dictionary.
-
-        Useful for logging, debugging, or API responses that need to show
-        all current limits in a structured format.
-
-        Returns:
-            Dict: Nested dictionary with all configuration values.
-        """
         return {
             "database": {
                 "pool_size": self.database.pool_size,
@@ -763,12 +596,6 @@ class ResourceLimitsConfig:
         }
 
     def format_chunk_size(self) -> str:
-        """
-        Return formatted string representation of default chunk size.
-
-        Returns:
-            str: Human-readable size like "64KB" or "1MB".
-        """
         size = self.range_response.default_chunk_size
         if size >= 1024 * 1024:
             return f"{size / (1024 * 1024):.0f}MB"
@@ -777,69 +604,34 @@ class ResourceLimitsConfig:
         return f"{size}B"
 
     def format_memory_threshold_warning(self) -> str:
-        """
-        Return formatted string for memory warning threshold.
-
-        Returns:
-            str: Percentage representation like "85%".
-        """
         return f"{self.cache.memory_warning_threshold * 100:.0f}%"
 
     def format_memory_threshold_critical(self) -> str:
-        """
-        Return formatted string for memory critical threshold.
-
-        Returns:
-            str: Percentage representation like "95%".
-        """
         return f"{self.cache.memory_critical_threshold * 100:.0f}%"
 
     def get_database_limits(self) -> DatabaseLimits:
-        """Get database connection pool limits."""
         return self.database
 
     def get_security_limits(self) -> SecurityThresholds:
-        """Get security thresholds."""
         return self.security
 
     def get_sms_limits(self) -> SMSConfiguration:
-        """Get SMS messaging limits."""
         return self.sms
 
     def get_cache_settings(self) -> CacheSettings:
-        """Get cache configuration settings."""
         return self.cache
 
     def get_message_segment_limit(self, is_unicode: bool = False) -> int:
-        """
-        Get character limit for single SMS segment.
-
-        Args:
-            is_unicode (bool): If True, return Unicode limit; otherwise GSM limit.
-
-        Returns:
-            int: Maximum characters per segment.
-        """
         if is_unicode:
             return self.message_sizes.unicode_chars_per_segment
         return self.message_sizes.gsm_chars_per_segment
 
     def get_message_concat_limit(self, is_unicode: bool = False) -> int:
-        """
-        Get character limit for concatenated SMS segment.
-
-        Args:
-            is_unicode (bool): If True, return Unicode limit; otherwise GSM limit.
-
-        Returns:
-            int: Maximum characters per concatenated segment.
-        """
         if is_unicode:
             return self.message_sizes.unicode_chars_per_concat_segment
         return self.message_sizes.gsm_chars_per_concat_segment
 
     def __repr__(self) -> str:
-        """Return string representation of configuration."""
         return (
             f"ResourceLimitsConfig(database={self.database}, "
             f"passwords={self.passwords}, sms={self.sms}, "
@@ -855,21 +647,6 @@ _config_instance: Optional[ResourceLimitsConfig] = None
 
 
 def get_resource_limits_config() -> ResourceLimitsConfig:
-    """
-    Get the global resource limits configuration instance.
-
-    Implements lazy initialization and singleton pattern for convenient
-    access throughout the application.
-
-    Returns:
-        ResourceLimitsConfig: Global configuration instance.
-
-    Usage:
-        from backend.app.core.resource_limits_config import get_resource_limits_config
-
-        config = get_resource_limits_config()
-        pool_size = config.database.pool_size
-    """
     global _config_instance
     if _config_instance is None:
         _config_instance = ResourceLimitsConfig.from_env()
@@ -880,12 +657,5 @@ def get_resource_limits_config() -> ResourceLimitsConfig:
 
 
 def reset_resource_limits_config() -> None:
-    """
-    Reset the global resource limits configuration instance.
-
-    Useful for testing or runtime reconfiguration. After calling this,
-    the next call to get_resource_limits_config() will reload from
-    environment variables.
-    """
     global _config_instance
     _config_instance = None

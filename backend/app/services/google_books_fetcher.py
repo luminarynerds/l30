@@ -1,24 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Google Books API Fetcher Service.
-Fetches author and book data from Google Books API.
-"""
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import date
 from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ..models.release_tracker import AgeRating
 from ..schemas.release_tracker import AuthorSearchResult, ExternalBookResult
 
 
 class GoogleBooksFetcher:
-    """Service for fetching data from Google Books API"""
 
     BASE_URL = "https://www.googleapis.com/books/v1/volumes"
     TIMEOUT = 10.0
@@ -35,27 +30,11 @@ class GoogleBooksFetcher:
     TEEN_KEYWORDS = ["young adult", "teen", "ya fiction", "teenage"]
 
     def __init__(self, api_key: str | None = None):
-        """
-        Initialize fetcher.
-
-        Args:
-            api_key: Optional Google Books API key for higher rate limits
-        """
         self.api_key = api_key
 
     async def search_authors(
         self, query: str, max_results: int = 10
     ) -> list[AuthorSearchResult]:
-        """
-        Search for authors by name.
-
-        Args:
-            query: Author name to search
-            max_results: Maximum results to return
-
-        Returns:
-            List of matching authors
-        """
         params = {
             "q": f"inauthor:{query}",
             "maxResults": min(max_results, 40),
@@ -77,7 +56,7 @@ class GoogleBooksFetcher:
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive boundary: httpx narrows above cover network errors; this catches unexpected (e.g. JSON parse, KeyError) and returns empty list to keep caller working
             logger.error(f"Unexpected error searching Google Books authors: {e}")
             return []
 
@@ -106,17 +85,6 @@ class GoogleBooksFetcher:
         max_results: int = 40,
         order_by: str = "newest",
     ) -> list[ExternalBookResult]:
-        """
-        Fetch all books by an author.
-
-        Args:
-            author_name: Author name to search
-            max_results: Maximum books to return
-            order_by: Sort order (newest, relevance)
-
-        Returns:
-            List of books by this author
-        """
         params = {
             "q": f'inauthor:"{author_name}"',
             "maxResults": min(max_results, 40),
@@ -139,7 +107,7 @@ class GoogleBooksFetcher:
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive boundary: httpx narrows above cover network errors; this catches unexpected (e.g. JSON parse, KeyError) and returns empty list to keep caller working
             logger.error(f"Unexpected error fetching author books: {e}")
             return []
 
@@ -149,7 +117,7 @@ class GoogleBooksFetcher:
                 book = self._parse_volume(item)
                 if book:
                     books.append(book)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary: one bad volume payload must not crash the parse loop
                 logger.warning("Failed to parse Google Books volume: %s", e)
                 continue
 
@@ -160,16 +128,6 @@ class GoogleBooksFetcher:
         author_name: str,
         from_date: date | None = None,
     ) -> list[ExternalBookResult]:
-        """
-        Fetch upcoming/recent releases by author.
-
-        Args:
-            author_name: Author name
-            from_date: Only include books published after this date
-
-        Returns:
-            List of upcoming/recent books
-        """
         books = await self.fetch_author_books(author_name, order_by="newest")
 
         if from_date:
@@ -182,16 +140,6 @@ class GoogleBooksFetcher:
         query: str,
         max_results: int = 20,
     ) -> list[ExternalBookResult]:
-        """
-        General book search.
-
-        Args:
-            query: Search query
-            max_results: Maximum results
-
-        Returns:
-            List of matching books
-        """
         params = {
             "q": query,
             "maxResults": min(max_results, 40),
@@ -213,7 +161,7 @@ class GoogleBooksFetcher:
         except httpx.RequestError as e:
             logger.warning(f"Google Books API request error: {e}")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - defensive boundary: httpx narrows above cover network errors; this catches unexpected (e.g. JSON parse, KeyError) and returns empty list to keep caller working
             logger.error(f"Unexpected error searching books: {e}")
             return []
 
@@ -223,22 +171,13 @@ class GoogleBooksFetcher:
                 book = self._parse_volume(item)
                 if book:
                     books.append(book)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary: one bad volume payload must not crash the parse loop
                 logger.warning("Failed to parse Google Books volume: %s", e)
                 continue
 
         return books
 
     def _parse_volume(self, item: dict[str, Any]) -> ExternalBookResult | None:
-        """
-        Parse a Google Books volume into ExternalBookResult.
-
-        Args:
-            item: Raw API response item
-
-        Returns:
-            Parsed book result or None if invalid
-        """
         volume_info = item.get("volumeInfo", {})
         sale_info = item.get("saleInfo", {})
 
@@ -291,15 +230,6 @@ class GoogleBooksFetcher:
         )
 
     def _parse_release_date(self, date_str: str) -> tuple[date | None, bool]:
-        """
-        Parse publication date from various formats.
-
-        Args:
-            date_str: Date string ("2026", "2026-05", "2026-05-12")
-
-        Returns:
-            Tuple of (parsed_date, is_exact)
-        """
         if not date_str:
             return None, False
 
@@ -327,15 +257,6 @@ class GoogleBooksFetcher:
         return None, False
 
     def _parse_isbns(self, identifiers: list[dict]) -> tuple[str | None, str | None]:
-        """
-        Extract ISBN-13 and ISBN-10 from industry identifiers.
-
-        Args:
-            identifiers: List of identifier dicts
-
-        Returns:
-            Tuple of (isbn_13, isbn_10)
-        """
         isbn_13 = None
         isbn_10 = None
 
@@ -351,21 +272,6 @@ class GoogleBooksFetcher:
         return isbn_13, isbn_10
 
     def _determine_age_rating(self, volume_info: dict) -> str:
-        """
-        Determine age rating based on categories and maturity rating.
-
-        Logic:
-        - maturityRating == "MATURE" → adult
-        - categories contain children keywords → child
-        - categories contain teen keywords → teen
-        - default → adult
-
-        Args:
-            volume_info: Volume info dict from API
-
-        Returns:
-            Age rating string
-        """
         # Check maturity rating first
         if volume_info.get("maturityRating") == "MATURE":
             return AgeRating.ADULT.value

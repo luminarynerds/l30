@@ -115,9 +115,6 @@ export interface CommitteeDocument {
 
 // ==================== Committee Functions ====================
 
-/**
- * Get list of board committees (public endpoint for active committees)
- */
 export async function getCommittees(
   includeInactive = false,
   committeeType?: string
@@ -136,9 +133,6 @@ export async function getCommittees(
   }
 }
 
-/**
- * Get a specific committee by ID
- */
 export async function getCommittee(committeeId: number): Promise<Committee> {
   try {
     return await fetchApi<Committee>(`/board/committees/${committeeId}`)
@@ -150,9 +144,6 @@ export async function getCommittee(committeeId: number): Promise<Committee> {
   }
 }
 
-/**
- * Get members of a committee
- */
 export async function getCommitteeMembers(
   committeeId: number,
   includeInactive = false
@@ -169,9 +160,6 @@ export async function getCommitteeMembers(
   }
 }
 
-/**
- * Create a new committee (admin only)
- */
 export async function createCommittee(
   token: string,
   data: CommitteeCreate
@@ -190,9 +178,6 @@ export async function createCommittee(
   }
 }
 
-/**
- * Update a committee (admin only)
- */
 export async function updateCommittee(
   token: string,
   committeeId: number,
@@ -212,9 +197,6 @@ export async function updateCommittee(
   }
 }
 
-/**
- * Dissolve a committee (admin only)
- */
 export async function dissolveCommittee(
   token: string,
   committeeId: number,
@@ -236,9 +218,6 @@ export async function dissolveCommittee(
   }
 }
 
-/**
- * Delete a committee (super admin only)
- */
 export async function deleteCommittee(
   token: string,
   committeeId: number
@@ -259,9 +238,6 @@ export async function deleteCommittee(
 
 // ==================== Committee Member Functions ====================
 
-/**
- * Add a member to a committee (admin only)
- */
 export async function addCommitteeMember(
   token: string,
   committeeId: number,
@@ -284,9 +260,6 @@ export async function addCommitteeMember(
   }
 }
 
-/**
- * Update a committee member (admin only)
- */
 export async function updateCommitteeMember(
   token: string,
   committeeId: number,
@@ -310,9 +283,6 @@ export async function updateCommitteeMember(
   }
 }
 
-/**
- * Remove a member from a committee (admin only)
- */
 export async function removeCommitteeMember(
   token: string,
   committeeId: number,
@@ -338,9 +308,6 @@ export async function removeCommitteeMember(
 
 // ==================== Committee Meetings & Documents ====================
 
-/**
- * Get meetings for a specific committee
- */
 export async function getCommitteeMeetings(
   committeeId: number,
   upcomingOnly = false,
@@ -358,9 +325,6 @@ export async function getCommitteeMeetings(
   }
 }
 
-/**
- * Get documents for a specific committee
- */
 export async function getCommitteeDocuments(
   committeeId: number,
   documentType?: string,

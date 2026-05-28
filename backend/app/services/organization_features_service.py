@@ -1,17 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for managing organization-wide feature toggles.
-
-Uses Redis caching with short TTL for real-time toggle responsiveness.
-When a toggle is updated, the cache is invalidated immediately so the
-change takes effect within seconds across all running instances.
-"""
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +17,7 @@ from ..models.organization_features import OrganizationFeatures
 from ..models.operations_audit_log import PolicyChangeLog
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Redis key for the cached feature snapshot
 _CACHE_KEY = "org_features:snapshot"
@@ -33,7 +28,6 @@ _CACHE_TTL_SECONDS = CacheTTL.SHORT  # 1 minute
 
 
 class OrganizationFeaturesService:
-    """Service for organization features management with Redis-backed caching."""
 
     # ------------------------------------------------------------------
     # Cache helpers
@@ -41,7 +35,6 @@ class OrganizationFeaturesService:
 
     @staticmethod
     async def _get_cached_snapshot() -> Optional[Dict[str, Any]]:
-        """Return the cached feature dict, or None on miss / Redis down."""
         try:
             redis = await get_redis()
             if redis is None:
@@ -50,13 +43,12 @@ class OrganizationFeaturesService:
             if raw is None:
                 return None
             return json.loads(raw)
-        except Exception:
+        except (RedisError, json.JSONDecodeError):
             logger.warning("Redis cache miss for feature toggles", exc_info=True)
             return None
 
     @staticmethod
     async def _set_cached_snapshot(features: OrganizationFeatures) -> None:
-        """Write the current feature state into Redis."""
         try:
             redis = await get_redis()
             if redis is None:
@@ -70,18 +62,17 @@ class OrganizationFeaturesService:
                 elif isinstance(val, datetime):
                     data[col.name] = val.isoformat()
             await redis.set(_CACHE_KEY, json.dumps(data), ex=int(_CACHE_TTL_SECONDS))
-        except Exception:
+        except (RedisError, TypeError):
             logger.warning("Failed to set Redis cache for feature toggles", exc_info=True)
 
     @staticmethod
     async def invalidate_cache() -> None:
-        """Immediately remove the cached snapshot so next read hits the DB."""
         try:
             redis = await get_redis()
             if redis is None:
                 return
             await redis.delete(_CACHE_KEY)
-        except Exception:
+        except RedisError:
             logger.warning("Failed to invalidate feature toggle cache", exc_info=True)
 
     # ------------------------------------------------------------------
@@ -90,10 +81,6 @@ class OrganizationFeaturesService:
 
     @staticmethod
     def _create_default_features_instance() -> OrganizationFeatures:
-        """
-        Create a default OrganizationFeatures instance without persisting to DB.
-        Used when the table doesn't exist.
-        """
         return OrganizationFeatures(
             id=0,
             gamification_enabled=True,
@@ -182,13 +169,6 @@ class OrganizationFeaturesService:
 
     @staticmethod
     async def get_or_create_features(db: AsyncSession) -> OrganizationFeatures:
-        """
-        Get the singleton organization features record.
-        Creates with defaults if it doesn't exist.
-
-        Gracefully handles the case where the organization_features table
-        doesn't exist by returning default feature values.
-        """
         try:
             result = await db.execute(select(OrganizationFeatures))
             features = result.scalar_one_or_none()
@@ -218,13 +198,6 @@ class OrganizationFeaturesService:
     async def update_features(
         db: AsyncSession, update_data: Dict[str, Any], updated_by: User
     ) -> OrganizationFeatures:
-        """
-        Update organization features and immediately invalidate the cache
-        so changes propagate in real time.
-
-        Writes a PolicyChangeLog entry with before/after snapshots so
-        every toggle change is auditable.
-        """
         try:
             features = await OrganizationFeaturesService.get_or_create_features(db)
 
@@ -287,11 +260,6 @@ class OrganizationFeaturesService:
 
     @staticmethod
     async def is_feature_enabled(db: AsyncSession, feature_name: str) -> bool:
-        """
-        Check if a specific feature is enabled.
-
-        Checks Redis first for sub-millisecond response, falls back to DB.
-        """
         # Fast path: check Redis cache
         snapshot = await OrganizationFeaturesService._get_cached_snapshot()
         if snapshot is not None:

@@ -1,18 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-New Arrival Alerts Service
-
-Handles:
-- Detecting new catalog items
-- Matching items to subscriber alerts
-- Sending new arrival notification emails
-- Batch processing of alerts
-"""
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from sqlalchemy import select, and_, or_
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -34,7 +26,6 @@ logger = get_logger(__name__)
 
 
 class NewArrivalsService:
-    """Service for managing and sending new arrival alerts."""
 
     # Frequency to days mapping
     FREQUENCY_DAYS = {
@@ -49,17 +40,6 @@ class NewArrivalsService:
         alert: NewArrivalAlert,
         since_date: datetime,
     ) -> list[dict]:
-        """
-        Get new catalog items matching an alert's criteria.
-
-        This would typically query the catalog based on:
-        - Category/Dewey classification
-        - Search query
-        - Author name
-        - Series name
-
-        Returns list of items with: id, title, author, cover_url, catalog_url
-        """
         # Import catalog model (adjust based on actual model structure)
         try:
             from ..models.catalog import CatalogRecord
@@ -132,7 +112,7 @@ class NewArrivalsService:
                     "cover_url": record.cover_image_url if hasattr(record, 'cover_image_url') else None,
                     "catalog_url": routes.url(settings.frontend_url, routes.catalog_item, id=record.id),
                 })
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Error querying catalog for alerts: {e}")
 
         return items
@@ -142,11 +122,6 @@ class NewArrivalsService:
         db: AsyncSession,
         alert: NewArrivalAlert,
     ) -> bool:
-        """
-        Process a single new arrival alert.
-
-        Returns True if alert was sent successfully.
-        """
         # Check if it's time to send based on frequency
         if alert.last_alert_sent:
             days_since = (datetime.now(timezone.utc) - alert.last_alert_sent).days
@@ -252,7 +227,6 @@ class NewArrivalsService:
         category_name: str,
         items_count: int,
     ) -> bool:
-        """Send SMS notification for new arrivals."""
         # Check if user has SMS enabled
         prefs_result = await db.execute(
             select(NotificationPreferences).where(
@@ -278,17 +252,11 @@ class NewArrivalsService:
                 db=db,
             )
             return True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - notification boundary — SMS failure must not crash alert flow
             logger.error(f"Failed to send SMS alert: {e}")
             return False
 
     async def process_all_alerts(self, db: AsyncSession) -> dict:
-        """
-        Process all active new arrival alerts.
-
-        This should be called by a scheduled job (e.g., daily cron).
-        Returns statistics about processing.
-        """
         stats = {
             "total_alerts": 0,
             "alerts_sent": 0,
@@ -310,7 +278,7 @@ class NewArrivalsService:
                     stats["alerts_sent"] += 1
                 else:
                     stats["alerts_skipped"] += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-iteration boundary — single alert failure must not crash batch
                 logger.error(f"Error processing alert {alert.id}: {e}")
                 stats["alerts_failed"] += 1
 
@@ -328,11 +296,6 @@ class NewArrivalsService:
         limit: int = 10,
         days_back: int = 30,
     ) -> list[dict]:
-        """
-        Get recent items for a specific category.
-
-        Useful for displaying "new in this category" on the website.
-        """
         alert = NewArrivalAlert(
             category_id=category_id,
             user_id=0,  # Placeholder for query

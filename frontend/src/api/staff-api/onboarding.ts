@@ -20,9 +20,6 @@ export interface FeedbackType {
 
 // ==================== Onboarding Service Functions ====================
 
-/**
- * Fetch all available check-in meeting periods for form population
- */
 export async function getCheckInPeriods(token: string): Promise<CheckInPeriod[]> {
   try {
     return await fetchApi<CheckInPeriod[]>('/onboarding/config/periods', {
@@ -34,9 +31,6 @@ export async function getCheckInPeriods(token: string): Promise<CheckInPeriod[]>
   }
 }
 
-/**
- * Fetch all available feedback types for form population
- */
 export async function getFeedbackTypes(token: string): Promise<FeedbackType[]> {
   try {
     return await fetchApi<FeedbackType[]>('/onboarding/config/feedback-types', {

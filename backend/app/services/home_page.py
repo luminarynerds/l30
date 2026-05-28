@@ -1,21 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Resolve the L30 home page from DB rows.
-
-Everything that renders on `/` comes from rows — no fallback content, no
-hard-coded shelves. If the DB is empty, the endpoint returns an empty payload
-and the frontend renders an admin-editable empty state.
-
-Caching: composite payload cached under Redis key `home:page` with a 60s TTL.
-Any admin write to home tables must call :func:`bust_home_page_cache`.
-"""
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -37,7 +29,7 @@ from ..schemas.home import (
 )
 
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 HOME_PAGE_CACHE_KEY = "home:page"
 HOME_PAGE_CACHE_TTL = 60  # seconds
@@ -51,26 +43,26 @@ HOME_PAGE_CACHE_TTL = 60  # seconds
 async def _cache_get() -> Optional[HomePageRead]:
     try:
         redis = await get_redis()
-    except Exception:  # pragma: no cover - degrades gracefully
+    except Exception:  # noqa: BLE001 — fail-open: home page must render even if Redis bootstrap raises
         return None
     if redis is None:
         return None
     try:
         raw = await redis.get(HOME_PAGE_CACHE_KEY)
-    except Exception:  # pragma: no cover
+    except RedisError:
         return None
     if not raw:
         return None
     try:
         return HomePageRead.model_validate_json(raw)
-    except Exception:
+    except (ValueError, TypeError):
         return None
 
 
 async def _cache_set(payload: HomePageRead) -> None:
     try:
         redis = await get_redis()
-    except Exception:  # pragma: no cover
+    except Exception:  # noqa: BLE001 — fail-open: cache write must never break home page response
         return
     if redis is None:
         return
@@ -80,21 +72,20 @@ async def _cache_set(payload: HomePageRead) -> None:
             payload.model_dump_json(),
             ex=HOME_PAGE_CACHE_TTL,
         )
-    except Exception:  # pragma: no cover
+    except RedisError:
         logger.debug("home page cache set failed", exc_info=True)
 
 
 async def bust_home_page_cache() -> None:
-    """Delete the cached page payload. Call after every admin write."""
     try:
         redis = await get_redis()
-    except Exception:  # pragma: no cover
+    except Exception:  # noqa: BLE001 — fail-open: cache bust is best-effort, must not raise to callers
         return
     if redis is None:
         return
     try:
         await redis.delete(HOME_PAGE_CACHE_KEY)
-    except Exception:  # pragma: no cover
+    except RedisError:
         logger.debug("home page cache delete failed", exc_info=True)
 
 
@@ -104,15 +95,6 @@ async def bust_home_page_cache() -> None:
 
 
 def _is_public_item(item: CatalogItem) -> bool:
-    """Whether a catalog item is safe to surface on the anon-visible home page.
-
-    Mirrors the visibility rules enforced by the public catalog detail endpoint
-    and the cover proxy (``api/v1/catalog/covers.py``): only ``cataloged``
-    items with ``public`` sensitivity. Uncataloged and in_progress records,
-    and anything more sensitive than ``public``, are staff-only and must not
-    appear on the home page (otherwise the cover proxy returns 404 for anon
-    visitors while the title still renders -- broken jacket covers).
-    """
     return (
         item.cataloging_status == CatalogingStatus.CATALOGED
         and item.sensitivity_level == SensitivityLevel.PUBLIC
@@ -120,7 +102,6 @@ def _is_public_item(item: CatalogItem) -> bool:
 
 
 def _apply_public_filter(stmt):
-    """Add the anon-visibility WHERE clauses to a CatalogItem select."""
     return stmt.where(
         CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
         CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC,
@@ -170,11 +151,6 @@ async def _resolve_hero(db: AsyncSession) -> Optional[HeroPickRead]:
 async def _resolve_shelf_items(
     db: AsyncSession, shelf: HomeShelf
 ) -> List[CatalogItem]:
-    """Dispatch to the right query for `shelf.query_kind`.
-
-    Returns a list of CatalogItem rows. Empty result means the shelf will be
-    dropped from the page payload upstream.
-    """
     params = shelf.query_params or {}
     limit = max(1, min(shelf.max_items or 6, 24))
     # Restrict every shelf to anon-visible items (cataloged + public).
@@ -248,7 +224,6 @@ async def _resolve_config(db: AsyncSession) -> Optional[HomePageConfigRead]:
 async def resolve_home_page(
     db: AsyncSession, *, use_cache: bool = True
 ) -> HomePageRead:
-    """Build the home page payload from DB rows (with optional Redis cache)."""
 
     if use_cache:
         cached = await _cache_get()

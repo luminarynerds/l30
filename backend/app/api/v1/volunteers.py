@@ -74,7 +74,7 @@ async def apply_as_volunteer(
             "message": "Application started. Complete and submit when ready."
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/apply/submit/{application_id}")
@@ -105,14 +105,13 @@ async def submit_application_for_review(
             "message": "Application submitted for review"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 async def _get_current_volunteer(
     current_user: User,
     db: AsyncSession,
 ) -> Optional[Volunteer]:
-    """Resolve current user -> Volunteer (or None if no profile)."""
     volunteer = await VolunteerProfileService.get_volunteer_by_user(
         db=db,
         user_id=current_user.id,
@@ -490,7 +489,7 @@ async def review_application(
                 "message": f"Application status updated to {status}"
             }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -528,7 +527,7 @@ async def initiate_background_check(
             "message": "Background check initiated"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{volunteer_id}/background-check")
@@ -583,7 +582,7 @@ async def assign_training(
             "message": "Training assigned"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/{volunteer_id}/training/{training_id}/complete", dependencies=[Depends(require_staff)])
@@ -610,7 +609,7 @@ async def mark_training_complete(
             "message": "Training marked complete"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{volunteer_id}/training")
@@ -671,7 +670,7 @@ async def set_availability(
             "message": "Availability preferences updated"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -699,7 +698,7 @@ async def create_shift(
             "message": "Shift created"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/shifts")
@@ -775,7 +774,7 @@ async def signup_for_shift(
             "message": "Successfully signed up for shift"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/signups/{signup_id}/confirm", dependencies=[Depends(require_staff)])
@@ -796,7 +795,7 @@ async def confirm_shift_signup(
             "message": "Shift signup confirmed"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -830,7 +829,7 @@ async def log_volunteer_hours(
             "message": "Hours logged successfully"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/hour-logs/{log_id}/verify", dependencies=[Depends(require_staff)])
@@ -855,7 +854,7 @@ async def verify_hours(
             "message": "Hours verified successfully"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{volunteer_id}/hours")
@@ -923,7 +922,7 @@ async def add_volunteer_skill(
             "message": "Skill added"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{volunteer_id}/skill-matches")
@@ -1002,7 +1001,7 @@ async def record_recognition(
             "message": "Recognition recorded"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1038,7 +1037,7 @@ async def send_volunteer_communication(
             "message": "Communication sent"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1072,7 +1071,7 @@ async def generate_reference_letter(
             "message": "Reference letter generated"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{volunteer_id}/reference-letters")
@@ -1135,7 +1134,7 @@ async def record_appreciation(
             "message": "Appreciation recorded"
         }
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{volunteer_id}/appreciation")
@@ -1169,14 +1168,12 @@ async def get_volunteer_appreciation(
 # ============================================================================
 
 class VolunteerRoleOption(BaseModel):
-    """Volunteer role configuration option."""
     key: str
     label: str
     description: str
 
 
 class SkillLevelOption(BaseModel):
-    """Skill proficiency level option."""
     key: str
     label: str
     description: str

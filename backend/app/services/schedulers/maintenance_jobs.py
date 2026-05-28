@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for System maintenance and cleanup."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -41,19 +40,11 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 async def process_failed_job_retries() -> None:
-    """Process items in the dead letter queue that are due for retry.
-
-    This job runs every 10 minutes and:
-    1. Finds failed job records that are ready for retry
-    2. Attempts to retry them with exponential backoff
-    3. Marks them as resolved or abandoned based on outcome
-    """
     async with JobExecutionContext(
         job_id="failed_job_retries",
         job_name="Failed Job Retry Processing",
@@ -73,11 +64,6 @@ async def process_failed_job_retries() -> None:
 
 
 async def cleanup_job_logs() -> None:
-    """Clean up old job execution logs and resolved failure records.
-
-    This job runs daily at 4 AM and removes logs older than the
-    configured retention period.
-    """
     async with JobExecutionContext(
         job_id="job_log_cleanup",
         job_name="Job Log Cleanup",
@@ -97,20 +83,6 @@ async def cleanup_job_logs() -> None:
 
 
 async def refresh_caches() -> None:
-    """Refresh all critical caches periodically.
-
-    This job runs at a configurable interval (default: every 30 minutes) to ensure
-    caches stay warm and contain fresh data. This prevents cache staleness and
-    maintains optimal performance for frequently accessed data.
-
-    Caches refreshed:
-    - Popular catalog items
-    - System settings
-    - Recommendation service data
-    - Database connection pool health
-
-    The job is non-blocking and failures are logged but don't affect other operations.
-    """
     logger.info("Starting scheduled cache refresh")
     try:
         from .cache_warming_service import refresh_caches as do_refresh
@@ -121,7 +93,7 @@ async def refresh_caches() -> None:
             f"Cache refresh completed: {success_count}/{len(status.results)} caches refreshed "
             f"in {status.total_duration_ms:.2f}ms"
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # per-iteration scheduler job - must not crash scheduler loop
         # Cache refresh failures should not crash the scheduler
         logger.warning(f"Cache refresh failed (non-fatal): {e}")
 

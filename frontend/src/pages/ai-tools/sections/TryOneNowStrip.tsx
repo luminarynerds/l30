@@ -17,15 +17,6 @@ interface TryOneCard {
   cta: string
 }
 
-/**
- * Prominent launch card for the patron-ready, from-home AI tool
- * (What Should I Read Next?). The other tools remain in the
- * detailed AllToolsSection grid below.
- *
- * Target is the closest live route today:
- *   - /catalog — mood/recommend browse (read-next style flow)
- * When a dedicated /ai/read-next route ships, update the `to` prop.
- */
 export default function TryOneNowStrip(): React.ReactElement {
   const { t } = useTranslation()
 

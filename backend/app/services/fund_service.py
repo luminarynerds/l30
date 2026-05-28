@@ -1,13 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for fund management and fiscal year operations.
-
-Handles:
-- Fund lifecycle (creation, closure, rollover)
-- Budget validation and enforcement
-- Fiscal year transitions
-"""
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from typing import Optional
 
@@ -17,34 +10,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.acquisition import Fund, FundStatus, PurchaseOrder, PurchaseOrderStatus
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class FundService:
-    """Service for fund operations."""
 
     def __init__(self, db: AsyncSession):
-        """Initialize the fund service.
-
-        Args:
-            db: Database session for operations
-        """
         self.db = db
 
     async def can_close_fund(self, fund: Fund) -> tuple[bool, Optional[str]]:
-        """Check if a fund can be closed without data integrity issues.
-
-        A fund cannot be closed if it has:
-        - Pending purchase orders
-        - Purchase orders awaiting approval
-
-        Args:
-            fund: Fund to check for closure eligibility
-
-        Returns:
-            Tuple of (can_close: bool, reason: Optional[str])
-            - If can_close is False, reason explains why
-        """
         if fund.status == FundStatus.CLOSED:
             return False, "Fund is already closed"
 
@@ -75,15 +49,6 @@ class FundService:
     async def validate_fiscal_year_match(
         self, po: PurchaseOrder, fund: Fund
     ) -> tuple[bool, Optional[str]]:
-        """Validate that PO and fund fiscal years match.
-
-        Args:
-            po: Purchase order to validate
-            fund: Fund to validate against
-
-        Returns:
-            Tuple of (matches: bool, reason: Optional[str])
-        """
         po_year = po.order_date.year if po.order_date else None
         if po_year is None:
             return False, "Purchase order has no order date"
@@ -99,14 +64,6 @@ class FundService:
     async def validate_fund_not_closed(
         self, fund: Fund
     ) -> tuple[bool, Optional[str]]:
-        """Validate that a fund is not closed.
-
-        Args:
-            fund: Fund to validate
-
-        Returns:
-            Tuple of (is_active: bool, reason: Optional[str])
-        """
         if fund.status == FundStatus.CLOSED:
             return False, f"Fund {fund.code} is closed and cannot accept new orders"
 
@@ -115,15 +72,6 @@ class FundService:
     async def validate_available_budget(
         self, fund: Fund, amount: Decimal
     ) -> tuple[bool, Optional[str]]:
-        """Validate that sufficient budget is available for an encumbrance.
-
-        Args:
-            fund: Fund to check budget for
-            amount: Amount to encumber
-
-        Returns:
-            Tuple of (sufficient: bool, reason: Optional[str])
-        """
         available = fund.available_amount
         if amount > available:
             return (
@@ -136,20 +84,6 @@ class FundService:
     async def prepare_fund_rollover(
         self, current_fund: Fund, next_fiscal_year: int
     ) -> tuple[Optional[Fund], Optional[str]]:
-        """Prepare a fund for rollover to the next fiscal year.
-
-        This validates that the fund can be rolled over and calculates the
-        carry-forward amount, but does NOT modify the database.
-
-        Args:
-            current_fund: Current year's fund
-            next_fiscal_year: Target fiscal year for rollover
-
-        Returns:
-            Tuple of (new_fund_data: Optional[dict], error: Optional[str])
-            - If successful, returns dict with calculated values for new fund
-            - If unsuccessful, returns None with error message
-        """
         # Check if fund can be closed
         can_close, close_reason = await self.can_close_fund(current_fund)
         if not can_close:

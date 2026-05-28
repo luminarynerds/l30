@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for inventory module.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -136,7 +133,6 @@ class AuditScanResponse(BaseModel):
 
 
 class ItemCopyListResponse(BaseModel):
-    """Paginated response for item copies list."""
     items: list[ItemCopyResponse]
     total: int
     page: int
@@ -144,7 +140,6 @@ class ItemCopyListResponse(BaseModel):
 
 
 class AuditListResponse(BaseModel):
-    """Paginated response for inventory audits list."""
     items: list[AuditResponse]
     total: int
     page: int

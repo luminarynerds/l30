@@ -1,20 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for partner collaboration features.
 
-Provides business logic for:
-- Shared event calendar management
-- Resource sharing requests
-- Co-sponsored program tracking
-- Meeting notes management
-- MOU/Agreement tracking
-- Grant opportunities
-- Impact reporting
-- Partner recognition
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 
@@ -37,7 +24,7 @@ from ..models.partner_collaboration import (
 from ..models.user import User
 from ..models.outreach import OutreachPartner
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ============================================================================
@@ -45,7 +32,6 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 
 class SharedEventService:
-    """Service for managing shared events on partnership calendar."""
 
     @staticmethod
     async def create_event(
@@ -57,7 +43,6 @@ class SharedEventService:
         created_by_id: int,
         **kwargs
     ) -> SharedEvent:
-        """Create a new shared event."""
         event = SharedEvent(
             title=title,
             event_type=SharedEventType(event_type),
@@ -79,7 +64,6 @@ class SharedEventService:
         start_date: Optional[str] = None,
         end_date: Optional[str] = None
     ) -> List[SharedEvent]:
-        """Get events for a partner."""
         query = select(SharedEvent).where(
             SharedEvent.organizing_partner_id == partner_id
         )
@@ -104,7 +88,6 @@ class SharedEventService:
         event_id: int,
         **kwargs
     ) -> SharedEvent:
-        """Update a shared event."""
         result = await db.execute(select(SharedEvent).where(SharedEvent.id == event_id))
         event = result.scalar_one_or_none()
 
@@ -126,7 +109,6 @@ class SharedEventService:
 # ============================================================================
 
 class ResourceSharingService:
-    """Service for managing resource sharing requests."""
 
     @staticmethod
     async def create_request(
@@ -139,7 +121,6 @@ class ResourceSharingService:
         requester_user_id: Optional[int] = None,
         **kwargs
     ) -> ResourceSharingRequest:
-        """Create a new resource sharing request."""
         request = ResourceSharingRequest(
             title=title,
             description=description,
@@ -161,7 +142,6 @@ class ResourceSharingService:
         status: Optional[str] = None,
         role: str = "requester"  # requester or provider
     ) -> List[ResourceSharingRequest]:
-        """Get resource requests for a partner."""
         if role == "requester":
             query = select(ResourceSharingRequest).where(
                 ResourceSharingRequest.requesting_partner_id == partner_id
@@ -186,7 +166,6 @@ class ResourceSharingService:
         approved_by_id: int,
         approval_notes: Optional[str] = None
     ) -> ResourceSharingRequest:
-        """Approve a resource sharing request."""
         result = await db.execute(
             select(ResourceSharingRequest).where(ResourceSharingRequest.id == request_id)
         )
@@ -211,7 +190,6 @@ class ResourceSharingService:
         request_id: int,
         **kwargs
     ) -> ResourceSharingRequest:
-        """Update a resource sharing request."""
         result = await db.execute(
             select(ResourceSharingRequest).where(ResourceSharingRequest.id == request_id)
         )
@@ -234,7 +212,6 @@ class ResourceSharingService:
 # ============================================================================
 
 class CoSponsoredProgramService:
-    """Service for managing co-sponsored programs."""
 
     @staticmethod
     async def create_program(
@@ -245,7 +222,6 @@ class CoSponsoredProgramService:
         created_by_id: int,
         **kwargs
     ) -> CoSponsoredProgram:
-        """Create a new co-sponsored program."""
         program = CoSponsoredProgram(
             name=name,
             lead_partner_id=lead_partner_id,
@@ -264,7 +240,6 @@ class CoSponsoredProgramService:
         partner_id: int,
         status: Optional[str] = None
     ) -> List[CoSponsoredProgram]:
-        """Get programs for a partner (lead or co-sponsor)."""
         query = select(CoSponsoredProgram).where(
             (CoSponsoredProgram.lead_partner_id == partner_id)
         )
@@ -288,7 +263,6 @@ class CoSponsoredProgramService:
         session_date: str,
         **kwargs
     ) -> ProgramSession:
-        """Add a session to a program."""
         session = ProgramSession(
             program_id=program_id,
             title=title,
@@ -306,7 +280,6 @@ class CoSponsoredProgramService:
 # ============================================================================
 
 class ContactDirectoryService:
-    """Service for managing partner contact directory."""
 
     @staticmethod
     async def add_contact(
@@ -316,7 +289,6 @@ class ContactDirectoryService:
         last_name: str,
         **kwargs
     ) -> PartnerContactDirectory:
-        """Add a new contact to partner directory."""
         contact = PartnerContactDirectory(
             partner_id=partner_id,
             first_name=first_name,
@@ -334,7 +306,6 @@ class ContactDirectoryService:
         partner_id: int,
         is_primary: Optional[bool] = None
     ) -> List[PartnerContactDirectory]:
-        """Get contacts for a partner."""
         query = select(PartnerContactDirectory).where(
             PartnerContactDirectory.partner_id == partner_id
         )
@@ -353,7 +324,6 @@ class ContactDirectoryService:
         contact_id: int,
         **kwargs
     ) -> PartnerContactDirectory:
-        """Update a contact."""
         result = await db.execute(
             select(PartnerContactDirectory).where(PartnerContactDirectory.id == contact_id)
         )
@@ -377,7 +347,6 @@ class ContactDirectoryService:
 # ============================================================================
 
 class PartnershipMeetingService:
-    """Service for managing partnership meetings."""
 
     @staticmethod
     async def create_meeting(
@@ -390,7 +359,6 @@ class PartnershipMeetingService:
         recorded_by_id: int,
         **kwargs
     ) -> PartnershipMeeting:
-        """Create a meeting record."""
         meeting = PartnershipMeeting(
             partner_id=partner_id,
             meeting_type=MeetingType(meeting_type),
@@ -412,7 +380,6 @@ class PartnershipMeetingService:
         meeting_type: Optional[str] = None,
         limit: int = 50
     ) -> List[PartnershipMeeting]:
-        """Get meetings for a partner."""
         query = select(PartnershipMeeting).where(
             PartnershipMeeting.partner_id == partner_id
         )
@@ -432,7 +399,6 @@ class PartnershipMeetingService:
 # ============================================================================
 
 class PartnershipAgreementService:
-    """Service for managing MOUs and agreements."""
 
     @staticmethod
     async def create_agreement(
@@ -444,7 +410,6 @@ class PartnershipAgreementService:
         created_by_id: int,
         **kwargs
     ) -> PartnershipAgreement:
-        """Create a new agreement."""
         agreement = PartnershipAgreement(
             partner_id=partner_id,
             agreement_type=agreement_type,
@@ -463,7 +428,6 @@ class PartnershipAgreementService:
         db: AsyncSession,
         partner_id: int
     ) -> List[PartnershipAgreement]:
-        """Get active agreements for a partner."""
         result = await db.execute(
             select(PartnershipAgreement)
             .where(
@@ -480,7 +444,6 @@ class PartnershipAgreementService:
         agreement_id: int,
         approved_by_id: int
     ) -> PartnershipAgreement:
-        """Sign/approve an agreement."""
         result = await db.execute(
             select(PartnershipAgreement).where(PartnershipAgreement.id == agreement_id)
         )
@@ -503,7 +466,6 @@ class PartnershipAgreementService:
 # ============================================================================
 
 class JointGrantService:
-    """Service for managing joint grant opportunities."""
 
     @staticmethod
     async def create_grant_opportunity(
@@ -513,7 +475,6 @@ class JointGrantService:
         created_by_id: int,
         **kwargs
     ) -> JointGrantOpportunity:
-        """Create a new grant opportunity."""
         grant = JointGrantOpportunity(
             title=title,
             funding_source=funding_source,
@@ -530,7 +491,6 @@ class JointGrantService:
         db: AsyncSession,
         exclude_statuses: Optional[List[str]] = None
     ) -> List[JointGrantOpportunity]:
-        """Get active grant opportunities."""
         query = select(JointGrantOpportunity)
 
         if exclude_statuses:
@@ -548,7 +508,6 @@ class JointGrantService:
 # ============================================================================
 
 class ImpactReportingService:
-    """Service for creating partner impact reports."""
 
     @staticmethod
     async def create_report(
@@ -559,7 +518,6 @@ class ImpactReportingService:
         created_by_id: int,
         **kwargs
     ) -> PartnerImpactReport:
-        """Create a new impact report."""
         report = PartnerImpactReport(
             partner_id=partner_id,
             reporting_period_start=datetime.fromisoformat(reporting_period_start).date(),
@@ -581,7 +539,6 @@ class ImpactReportingService:
         actual_value: float,
         **kwargs
     ) -> ImpactMetric:
-        """Add a metric to a report."""
         metric = ImpactMetric(
             report_id=report_id,
             metric_type=ImpactMetricType(metric_type),
@@ -600,7 +557,6 @@ class ImpactReportingService:
         partner_id: int,
         limit: int = 10
     ) -> List[PartnerImpactReport]:
-        """Get impact reports for a partner."""
         result = await db.execute(
             select(PartnerImpactReport)
             .where(PartnerImpactReport.partner_id == partner_id)
@@ -616,7 +572,6 @@ class ImpactReportingService:
 # ============================================================================
 
 class PartnerRecognitionService:
-    """Service for partner recognition and appreciation."""
 
     @staticmethod
     async def create_recognition(
@@ -629,7 +584,6 @@ class PartnerRecognitionService:
         created_by_id: int,
         **kwargs
     ) -> PartnerRecognition:
-        """Create a recognition record."""
         recognition = PartnerRecognition(
             partner_id=partner_id,
             recognition_type=RecognitionType(recognition_type),
@@ -655,7 +609,6 @@ class PartnerRecognitionService:
         contact_id: Optional[int] = None,
         **kwargs
     ) -> ThankYouMessage:
-        """Send a thank you message to a partner."""
         message = ThankYouMessage(
             partner_id=partner_id,
             subject=subject,
@@ -676,7 +629,6 @@ class PartnerRecognitionService:
         partner_id: int,
         limit: int = 20
     ) -> List[PartnerRecognition]:
-        """Get recognition records for a partner."""
         result = await db.execute(
             select(PartnerRecognition)
             .where(PartnerRecognition.partner_id == partner_id)
@@ -691,7 +643,6 @@ class PartnerRecognitionService:
         partner_id: int,
         limit: int = 50
     ) -> List[ThankYouMessage]:
-        """Get thank you messages sent to a partner."""
         result = await db.execute(
             select(ThankYouMessage)
             .where(ThankYouMessage.partner_id == partner_id)

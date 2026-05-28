@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Hold placement, cancellation, listing, aging report, and renewal endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -46,7 +46,7 @@ from ..dependencies import is_staff_or_admin, require_staff
 from ..lifecycle import create_lifecycle_event
 from .helpers import check_hold_limit, get_user_hold_expiry, validate_pickup_location
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

@@ -9,7 +9,7 @@ Contains:
 """
 
 import functools
-import logging
+from app.core.logging import get_logger
 from typing import Callable
 
 from fastapi import HTTPException, status
@@ -21,41 +21,20 @@ from ....schemas.lost_damaged import (
     ClaimsReturnedDisputeResponse,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def handle_enum_validation(enum_class, value: str, field_name: str):
-    """Validate and convert a string value to an enum member.
-
-    Args:
-        enum_class: The enum class to convert to.
-        value: The string value to convert.
-        field_name: Name of the field, used in error messages.
-
-    Returns:
-        The enum member corresponding to the value.
-
-    Raises:
-        HTTPException: If the value is not a valid enum member.
-    """
     try:
         return enum_class(value)
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid {field_name}: {value}",
-        )
+        ) from None
 
 
 def handle_service_error(result):
-    """Check a service result and raise HTTPException if not successful.
-
-    Args:
-        result: A service result object with a `success` attribute and `message` attribute.
-
-    Raises:
-        HTTPException: If result.success is False.
-    """
     if not result.success:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -64,7 +43,6 @@ def handle_service_error(result):
 
 
 def convert_lost_record(record) -> LostItemRecordResponse:
-    """Convert LostItemRecord to response schema."""
     patron_name = None
     if record.patron:
         patron_name = f"{record.patron.first_name} {record.patron.last_name}"
@@ -108,7 +86,6 @@ def convert_lost_record(record) -> LostItemRecordResponse:
 
 
 def convert_damaged_record(record) -> DamagedItemRecordResponse:
-    """Convert DamagedItemRecord to response schema."""
     patron_name = None
     if record.patron:
         patron_name = f"{record.patron.first_name} {record.patron.last_name}"
@@ -150,7 +127,6 @@ def convert_damaged_record(record) -> DamagedItemRecordResponse:
 
 
 def convert_mending_entry(entry) -> MendingQueueEntryResponse:
-    """Convert MendingQueue entry to response schema."""
     item_title = None
     if entry.damaged_item_record and entry.damaged_item_record.catalog_item:
         item_title = entry.damaged_item_record.catalog_item.title
@@ -184,7 +160,6 @@ def convert_mending_entry(entry) -> MendingQueueEntryResponse:
 
 
 def convert_dispute(dispute) -> ClaimsReturnedDisputeResponse:
-    """Convert ClaimsReturnedDispute to response schema."""
     patron_name = None
     if dispute.patron:
         patron_name = f"{dispute.patron.first_name} {dispute.patron.last_name}"

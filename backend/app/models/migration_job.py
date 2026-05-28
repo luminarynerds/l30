@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Migration job models for library data migration wizard.
-
-Supports migrating from Sirsi/Symphony, Koha, and generic CSV sources.
-Tracks migration status through analysis, mapping, dry-run, and execution phases.
-"""
 
 import enum
 from datetime import datetime
@@ -22,14 +16,12 @@ from app.models.mixins import TimestampMixin
 
 
 class MigrationSourceSystem(str, enum.Enum):
-    """Source ILS systems that can be migrated from."""
     SIRSI = "sirsi"
     KOHA = "koha"
     GENERIC_CSV = "csv"
 
 
 class MigrationJobStatus(str, enum.Enum):
-    """Pipeline status for a migration job."""
     PENDING = "pending"
     ANALYZING = "analyzing"
     READY = "ready"
@@ -42,7 +34,6 @@ class MigrationJobStatus(str, enum.Enum):
 
 
 class MigrationJob(Base, TimestampMixin):
-    """Tracks a library migration job through the wizard pipeline."""
 
     __tablename__ = "migration_jobs"
 

@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Emergency Operations Models
-
-Comprehensive system for managing library operations during and after crisis situations:
-- Offline mode for system outages and data loss prevention
-- Paper backup procedures and form management
-- Data synchronization when system comes back online
-- Emergency contact cascade for rapid communication
-- Building closure communication protocols
-- Service continuity priorities matrix
-- Collection recovery and damage assessment
-- Insurance documentation and claim support
-- Post-disaster assessment tools
-- Community resource hub activation
-"""
 from enum import Enum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float, JSON
@@ -27,7 +12,6 @@ from ..core.database import Base
 # ============ OFFLINE MODE & DATA SYNC ============
 
 class OfflineModeStatus(str, Enum):
-    """Offline mode activation status"""
     ONLINE = "online"  # Normal operations
     DEGRADED = "degraded"  # Partial service degradation
     OFFLINE = "offline"  # Full system offline
@@ -35,7 +19,6 @@ class OfflineModeStatus(str, Enum):
 
 
 class OfflineMode(Base):
-    """Offline mode configuration and status"""
     __tablename__ = "offline_modes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -80,7 +63,6 @@ class OfflineMode(Base):
 
 
 class PaperBackupForm(Base):
-    """Paper backup form templates and submissions"""
     __tablename__ = "paper_backup_forms"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -110,7 +92,6 @@ class PaperBackupForm(Base):
 
 
 class PaperBackupSubmission(Base):
-    """Submitted paper forms during offline mode"""
     __tablename__ = "paper_backup_submissions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -157,7 +138,6 @@ class PaperBackupSubmission(Base):
 
 
 class DataSyncQueue(Base):
-    """Queue for data synchronization when system comes back online"""
     __tablename__ = "data_sync_queue"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -193,7 +173,6 @@ class DataSyncQueue(Base):
 # ============ EMERGENCY CONTACT CASCADE ============
 
 class EmergencyContactCascade(Base):
-    """Emergency contact notification cascade"""
     __tablename__ = "emergency_contact_cascades"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -222,7 +201,6 @@ class EmergencyContactCascade(Base):
 
 
 class OperationContactCascade(Base):
-    """Individual emergency contacts in cascade"""
     __tablename__ = "operation_contact_cascades"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -270,7 +248,6 @@ class OperationContactCascade(Base):
 
 
 class CascadeExecutionLog(Base):
-    """Log of cascade executions"""
     __tablename__ = "cascade_execution_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -300,7 +277,6 @@ class CascadeExecutionLog(Base):
 
 
 class CascadeContactNotification(Base):
-    """Individual contact notifications"""
     __tablename__ = "cascade_contact_notifications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -333,7 +309,6 @@ class CascadeContactNotification(Base):
 # ============ BUILDING CLOSURE COMMUNICATION ============
 
 class BuildingClosureReason(str, Enum):
-    """Reasons for building closure"""
     WEATHER = "weather"
     POWER_OUTAGE = "power_outage"
     SYSTEM_FAILURE = "system_failure"
@@ -346,7 +321,6 @@ class BuildingClosureReason(str, Enum):
 
 
 class BuildingClosure(Base):
-    """Building closure information and communication"""
     __tablename__ = "building_closures"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -408,7 +382,6 @@ class BuildingClosure(Base):
 # ============ SERVICE CONTINUITY PRIORITIES ============
 
 class ServicePriority(str, Enum):
-    """Service continuity priority levels"""
     CRITICAL = "critical"
     HIGH = "high"
     MEDIUM = "medium"
@@ -416,7 +389,6 @@ class ServicePriority(str, Enum):
 
 
 class ServiceContinuityPriority(Base):
-    """Service continuity priority matrix"""
     __tablename__ = "service_continuity_priorities"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -462,7 +434,6 @@ class ServiceContinuityPriority(Base):
 # ============ COLLECTION RECOVERY ============
 
 class DamageAssessmentStatus(str, Enum):
-    """Collection damage assessment status"""
     NOT_ASSESSED = "not_assessed"
     ASSESSED = "assessed"
     SALVAGEABLE = "salvageable"
@@ -472,7 +443,6 @@ class DamageAssessmentStatus(str, Enum):
 
 
 class CollectionRecoveryProject(Base):
-    """Collection recovery and damage assessment project"""
     __tablename__ = "collection_recovery_projects"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -522,7 +492,6 @@ class CollectionRecoveryProject(Base):
 
 
 class DamagedItem(Base):
-    """Individual damaged items in recovery project"""
     __tablename__ = "damaged_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -579,7 +548,6 @@ class DamagedItem(Base):
 # ============ INSURANCE DOCUMENTATION ============
 
 class InsuranceDocumentation(Base):
-    """Insurance claim documentation and support"""
     __tablename__ = "insurance_documentations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -641,7 +609,6 @@ class InsuranceDocumentation(Base):
 # ============ POST-DISASTER ASSESSMENT ============
 
 class DisasterAssessmentPhase(str, Enum):
-    """Phases of post-disaster assessment"""
     INITIAL = "initial"  # First hours assessment
     DETAILED = "detailed"  # 24-48 hours comprehensive assessment
     RECOVERY_PLANNING = "recovery_planning"  # Planning phase
@@ -649,7 +616,6 @@ class DisasterAssessmentPhase(str, Enum):
 
 
 class PostDisasterAssessment(Base):
-    """Comprehensive post-disaster assessment"""
     __tablename__ = "post_disaster_assessments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -727,7 +693,6 @@ class PostDisasterAssessment(Base):
 # ============ COMMUNITY RESOURCE HUB ============
 
 class CommunityResourceHub(Base):
-    """Community resource hub activation during emergencies"""
     __tablename__ = "community_resource_hubs"
 
     id = Column(Integer, primary_key=True, index=True)

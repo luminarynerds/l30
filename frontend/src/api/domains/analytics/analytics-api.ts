@@ -626,9 +626,6 @@ export interface CollectionUsageData {
 
 // ==================== Staff Analytics Dashboard API Functions ====================
 
-/**
- * Get circulation trend data for the specified date range
- */
 export async function getAnalyticsCirculationTrends(
   token: string,
   startDate: string,
@@ -645,9 +642,6 @@ export async function getAnalyticsCirculationTrends(
   return response
 }
 
-/**
- * Get popular items data
- */
 export async function getAnalyticsPopularItems(
   token: string,
   startDate: string,
@@ -664,9 +658,6 @@ export async function getAnalyticsPopularItems(
   return response
 }
 
-/**
- * Get fines summary data
- */
 export async function getAnalyticsFinesSummary(
   token: string,
   startDate: string,
@@ -683,17 +674,11 @@ export async function getAnalyticsFinesSummary(
   return response
 }
 
-/**
- * Get fine aging data
- */
 export async function getAnalyticsFineAging(token: string): Promise<FineAgingData> {
   const response = await fetchApi<FineAgingData>('/analytics/fines/aging', { token })
   return response
 }
 
-/**
- * Get payment methods breakdown
- */
 export async function getAnalyticsPaymentMethods(
   token: string,
   startDate: string,
@@ -710,9 +695,6 @@ export async function getAnalyticsPaymentMethods(
   return response
 }
 
-/**
- * Get waived fines data
- */
 export async function getAnalyticsWaivedFines(
   token: string,
   startDate: string,
@@ -729,9 +711,6 @@ export async function getAnalyticsWaivedFines(
   return response
 }
 
-/**
- * Get patron statistics
- */
 export async function getAnalyticsPatronStats(
   token: string,
   startDate: string,
@@ -748,9 +727,6 @@ export async function getAnalyticsPatronStats(
   return response
 }
 
-/**
- * Get collection usage data
- */
 export async function getAnalyticsCollectionUsage(
   token: string,
   startDate: string,

@@ -112,9 +112,6 @@ export interface TransactionStats {
 
 // ==================== Terminal Management Functions ====================
 
-/**
- * List all SIP2 terminals with pagination
- */
 export async function listTerminals(
   token: string,
   options?: {
@@ -141,9 +138,6 @@ export async function listTerminals(
   }
 }
 
-/**
- * Create a new SIP2 terminal
- */
 export async function createTerminal(
   token: string,
   data: TerminalCreate
@@ -162,9 +156,6 @@ export async function createTerminal(
   }
 }
 
-/**
- * Get a specific SIP2 terminal by ID
- */
 export async function getTerminal(
   token: string,
   terminalId: string
@@ -181,9 +172,6 @@ export async function getTerminal(
   }
 }
 
-/**
- * Update a SIP2 terminal
- */
 export async function updateTerminal(
   token: string,
   terminalId: string,
@@ -203,9 +191,6 @@ export async function updateTerminal(
   }
 }
 
-/**
- * Delete a SIP2 terminal
- */
 export async function deleteTerminal(
   token: string,
   terminalId: string
@@ -226,9 +211,6 @@ export async function deleteTerminal(
 
 // ==================== Transaction Log Functions ====================
 
-/**
- * List SIP2 transactions with filtering
- */
 export async function listTransactions(
   token: string,
   options?: {
@@ -265,9 +247,6 @@ export async function listTransactions(
   }
 }
 
-/**
- * Get a specific SIP2 transaction
- */
 export async function getTransaction(
   token: string,
   transactionId: number
@@ -292,9 +271,6 @@ export async function getTransaction(
 
 // ==================== Statistics Functions ====================
 
-/**
- * Get SIP2 terminal statistics
- */
 export async function getTerminalStats(token: string): Promise<TerminalStats> {
   try {
     return await fetchApi<TerminalStats>('/sip2/stats/terminals', { token })
@@ -306,9 +282,6 @@ export async function getTerminalStats(token: string): Promise<TerminalStats> {
   }
 }
 
-/**
- * Get SIP2 transaction statistics
- */
 export async function getTransactionStats(
   token: string,
   options?: {
@@ -333,9 +306,6 @@ export async function getTransactionStats(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get human-readable label for SIP2 command
- */
 export function getCommandLabel(command: string): string {
   const labels: Record<string, string> = {
     CHECKOUT_RESPONSE: 'Checkout',
@@ -364,9 +334,6 @@ export const SIP2_COMMANDS = [
   { value: 'FEE_PAID_RESPONSE', label: 'Fee Payment' },
 ]
 
-/**
- * Format terminal status for display
- */
 export function getTerminalStatusInfo(terminal: SIP2Terminal): {
   status: 'online' | 'offline' | 'inactive'
   label: string

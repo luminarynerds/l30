@@ -334,9 +334,6 @@ export interface DamageCheckRequirement {
 
 // ==================== Book Drop Management ====================
 
-/**
- * Create a new book drop location
- */
 export async function createBookDrop(
   token: string,
   data: BookDropCreate
@@ -355,9 +352,6 @@ export async function createBookDrop(
   }
 }
 
-/**
- * List all book drop locations
- */
 export async function listBookDrops(
   token: string,
   options?: {
@@ -384,9 +378,6 @@ export async function listBookDrops(
   }
 }
 
-/**
- * Get a specific book drop by ID
- */
 export async function getBookDrop(
   token: string,
   bookDropId: number
@@ -401,9 +392,6 @@ export async function getBookDrop(
   }
 }
 
-/**
- * Update book drop configuration
- */
 export async function updateBookDrop(
   token: string,
   bookDropId: number,
@@ -423,9 +411,6 @@ export async function updateBookDrop(
   }
 }
 
-/**
- * Delete a book drop location
- */
 export async function deleteBookDrop(
   token: string,
   bookDropId: number
@@ -446,9 +431,6 @@ export async function deleteBookDrop(
 
 // ==================== Check-in Sessions ====================
 
-/**
- * Start a new batch check-in session
- */
 export async function startCheckInSession(
   token: string,
   data: CheckInSessionCreate
@@ -467,9 +449,6 @@ export async function startCheckInSession(
   }
 }
 
-/**
- * List recent check-in sessions
- */
 export async function listSessions(
   token: string,
   options?: {
@@ -494,9 +473,6 @@ export async function listSessions(
   }
 }
 
-/**
- * List currently active check-in sessions
- */
 export async function listActiveSessions(
   token: string,
   branch_location?: string
@@ -512,9 +488,6 @@ export async function listActiveSessions(
   }
 }
 
-/**
- * Get check-in session details
- */
 export async function getSession(
   token: string,
   sessionId: number
@@ -529,9 +502,6 @@ export async function getSession(
   }
 }
 
-/**
- * Get detailed session summary with breakdowns
- */
 export async function getSessionSummary(
   token: string,
   sessionId: number
@@ -546,9 +516,6 @@ export async function getSessionSummary(
   }
 }
 
-/**
- * End a check-in session
- */
 export async function endSession(
   token: string,
   sessionId: number
@@ -568,9 +535,6 @@ export async function endSession(
 
 // ==================== Check-in Operations ====================
 
-/**
- * Check in a single item within a session
- */
 export async function checkInItem(
   token: string,
   sessionId: number,
@@ -590,9 +554,6 @@ export async function checkInItem(
   }
 }
 
-/**
- * Check in multiple items in batch
- */
 export async function checkInBatch(
   token: string,
   sessionId: number,
@@ -612,9 +573,6 @@ export async function checkInBatch(
   }
 }
 
-/**
- * Process items from a specific book drop
- */
 export async function processBookDrop(
   token: string,
   data: BookDropCheckInRequest
@@ -633,9 +591,6 @@ export async function processBookDrop(
   }
 }
 
-/**
- * Get check-in results for a session
- */
 export async function getSessionResults(
   token: string,
   sessionId: number,
@@ -665,9 +620,6 @@ export async function getSessionResults(
 
 // ==================== Fast Processing ====================
 
-/**
- * Fast continuous scanning endpoint for high-volume processing
- */
 export async function fastProcessingScan(
   token: string,
   sessionId: number,
@@ -694,9 +646,6 @@ export async function fastProcessingScan(
   }
 }
 
-/**
- * Get running count by destination for a session
- */
 export async function getDestinationSummary(token: string, sessionId: number): Promise<DestinationSummaryResponse> {
   try {
     return await fetchApi<DestinationSummaryResponse>(`/book-drop/sessions/${sessionId}/destination-summary`, {
@@ -710,9 +659,6 @@ export async function getDestinationSummary(token: string, sessionId: number): P
   }
 }
 
-/**
- * Resolve claims returned exception inline
- */
 export async function resolveClaimsReturned(
   token: string,
   resultId: number,
@@ -735,9 +681,6 @@ export async function resolveClaimsReturned(
   }
 }
 
-/**
- * Get damage check requirement for a result
- */
 export async function getDamageCheckRequirement(token: string, resultId: number): Promise<DamageCheckRequirement> {
   try {
     return await fetchApi<DamageCheckRequirement>(`/book-drop/check-in-results/${resultId}/damage-check-required`, {
@@ -753,9 +696,6 @@ export async function getDamageCheckRequirement(token: string, resultId: number)
 
 // ==================== Exceptions ====================
 
-/**
- * List check-in exceptions requiring attention
- */
 export async function listExceptions(
   token: string,
   options?: {
@@ -784,9 +724,6 @@ export async function listExceptions(
   }
 }
 
-/**
- * Resolve a check-in exception
- */
 export async function resolveException(
   token: string,
   exceptionId: number,
@@ -808,9 +745,6 @@ export async function resolveException(
 
 // ==================== Statistics ====================
 
-/**
- * Get check-in statistics for a date range
- */
 export async function getStatistics(
   token: string,
   startDate: string,
@@ -836,9 +770,6 @@ export async function getStatistics(
   }
 }
 
-/**
- * Get summary statistics for a date range
- */
 export async function getStatisticsSummary(
   token: string,
   startDate: string,
@@ -864,9 +795,6 @@ export async function getStatisticsSummary(
 
 // ==================== SIP2 Devices ====================
 
-/**
- * Create a new SIP2 device configuration
- */
 export async function createSIP2Device(
   token: string,
   data: SIP2DeviceCreate
@@ -885,9 +813,6 @@ export async function createSIP2Device(
   }
 }
 
-/**
- * List all SIP2 devices
- */
 export async function listSIP2Devices(token: string): Promise<SIP2Device[]> {
   try {
     return await fetchApi<SIP2Device[]>('/book-drop/sip2-devices', { token })
@@ -899,9 +824,6 @@ export async function listSIP2Devices(token: string): Promise<SIP2Device[]> {
   }
 }
 
-/**
- * Get SIP2 device details
- */
 export async function getSIP2Device(
   token: string,
   deviceId: number
@@ -916,9 +838,6 @@ export async function getSIP2Device(
   }
 }
 
-/**
- * Update SIP2 device configuration
- */
 export async function updateSIP2Device(
   token: string,
   deviceId: number,
@@ -938,9 +857,6 @@ export async function updateSIP2Device(
   }
 }
 
-/**
- * Test connection to a SIP2 device
- */
 export async function testSIP2Device(
   token: string,
   deviceId: number
@@ -967,9 +883,6 @@ export async function testSIP2Device(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get human-readable label for check-in result status
- */
 export function getResultStatusLabel(status: CheckInResultStatus): string {
   const labels: Record<CheckInResultStatus, string> = {
     success: 'Success',
@@ -981,9 +894,6 @@ export function getResultStatusLabel(status: CheckInResultStatus): string {
   return labels[status] || status
 }
 
-/**
- * Get status color for check-in result
- */
 export function getResultStatusColor(status: CheckInResultStatus): string {
   const colors: Record<CheckInResultStatus, string> = {
     success: 'green',
@@ -995,9 +905,6 @@ export function getResultStatusColor(status: CheckInResultStatus): string {
   return colors[status] || 'gray'
 }
 
-/**
- * Get human-readable label for exception type
- */
 export function getExceptionTypeLabel(type: ExceptionType): string {
   const labels: Record<ExceptionType, string> = {
     item_not_found: 'Item Not Found',
@@ -1011,9 +918,6 @@ export function getExceptionTypeLabel(type: ExceptionType): string {
   return labels[type] || type
 }
 
-/**
- * Get human-readable label for book drop status
- */
 export function getBookDropStatusLabel(status: BookDropStatus): string {
   const labels: Record<BookDropStatus, string> = {
     active: 'Active',
@@ -1023,9 +927,6 @@ export function getBookDropStatusLabel(status: BookDropStatus): string {
   return labels[status] || status
 }
 
-/**
- * Get human-readable label for backdate mode
- */
 export function getBackdateModeLabel(mode: BackdateMode): string {
   const labels: Record<BackdateMode, string> = {
     none: 'No Backdating',
@@ -1036,9 +937,6 @@ export function getBackdateModeLabel(mode: BackdateMode): string {
   return labels[mode] || mode
 }
 
-/**
- * Format currency amount
- */
 export function formatCurrency(amount: string | number): string {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount
   return new Intl.NumberFormat('en-US', {

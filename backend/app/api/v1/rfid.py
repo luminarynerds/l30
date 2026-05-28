@@ -527,7 +527,6 @@ async def batch_checkout(
 
 
 def _create_batch_progress_callback(operation: str):
-    """Create a callback function for batch progress updates."""
     async def callback(session_id: int, total: int, processed: int,
                        successful: int, failed: int, current_item: dict | None):
         event = create_batch_progress_event(
@@ -882,37 +881,6 @@ async def rfid_websocket(
     subscriptions: Optional[str] = Query(None),
     session_id: Optional[str] = Query(None, alias="sessionId"),
 ):
-    """
-    WebSocket endpoint for real-time RFID updates with reconnection support.
-
-    Connect with optional subscription channels:
-    - session:{session_id} - Updates for a specific session
-    - reader:{reader_id} - Updates from a specific reader
-    - security - All security alerts
-    - all - All events (default)
-
-    Query parameters:
-    - subscriptions: Comma-separated list of channels (e.g., "session:1,security")
-    - sessionId: Session ID from previous connection for reconnection support
-
-    Example: /api/v1/rfid/ws?subscriptions=session:1,security
-    Reconnect: /api/v1/rfid/ws?sessionId=abc123&subscriptions=session:1,security
-
-    Messages sent to clients:
-    - session_init: Sent on connect with session ID and queued message count
-    - queue_delivered: Sent after delivering queued messages on reconnect
-    - scan: Tag was scanned
-    - security_alert: Security gate triggered
-    - session_status: Session started/ended/updated
-    - reader_status: Reader came online/offline
-    - batch_progress: Progress during batch checkout/checkin
-
-    Features:
-    - Messages are queued for up to 5 minutes during disconnection
-    - Maximum 100 messages queued per client
-    - Session preserved for 10 minutes after disconnect
-    - Oldest messages dropped when queue is full (graceful degradation)
-    """
     # Parse subscriptions
     sub_list = None
     if subscriptions:
@@ -972,7 +940,7 @@ async def rfid_websocket(
 
     except WebSocketDisconnect:
         await rfid_ws_manager.disconnect(websocket)
-    except Exception:
+    except Exception:  # noqa: BLE001  # WebSocket cleanup on any error path
         await rfid_ws_manager.disconnect(websocket)
 
 

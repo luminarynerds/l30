@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Schemas for patron delivery request functionality.
-"""
 from datetime import datetime
 from typing import Optional
 
@@ -14,7 +11,6 @@ from ..models.home_delivery import DeliveryFrequency, DeliveryRequestStatus
 
 
 class DeliveryRequestCreate(StrictInputSchema):
-    """Schema for creating a new delivery request."""
     item_id: int
     frequency: DeliveryFrequency = DeliveryFrequency.on_demand
     delivery_address: Optional[str] = None
@@ -24,7 +20,6 @@ class DeliveryRequestCreate(StrictInputSchema):
 
 
 class DeliveryRequestUpdate(StrictInputSchema):
-    """Schema for updating a delivery request."""
     frequency: Optional[DeliveryFrequency] = None
     delivery_address: Optional[str] = None
     delivery_notes: Optional[str] = Field(None, max_length=500)
@@ -33,17 +28,14 @@ class DeliveryRequestUpdate(StrictInputSchema):
 
 
 class DeliveryRequestApprove(StrictInputSchema):
-    """Schema for approving a delivery request."""
     notes: Optional[str] = Field(None, max_length=500)
 
 
 class DeliveryRequestDecline(StrictInputSchema):
-    """Schema for declining a delivery request."""
     reason: str = Field(..., max_length=500)
 
 
 class DeliveryRequestResponse(BaseModel):
-    """Schema for delivery request response."""
     id: int
     user_id: int
     item_id: int
@@ -73,7 +65,6 @@ class DeliveryRequestResponse(BaseModel):
 
 
 class DeliveryRequestListResponse(BaseModel):
-    """Schema for listing delivery requests (staff view)."""
     id: int
     user_id: int
     patron_name: Optional[str] = None
@@ -91,7 +82,6 @@ class DeliveryRequestListResponse(BaseModel):
 
 
 class DeliveryRequestHistoryResponse(BaseModel):
-    """Schema for delivery history of a request."""
     id: int
     user_id: int
     item_id: int

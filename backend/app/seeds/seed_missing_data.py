@@ -1,30 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed data for tables that are empty but have patron/staff-facing pages.
-
-Populates (in dependency order):
-- Printers (~6)
-- Vendors (~6)
-- Volunteers (~8) -- fixes orphaned volunteer_schedules/hour_logs
-- Teen volunteers (~5) + advisory board members (~3)
-- Makerspace resources (~8) + workshops (~6)
-- Comic series (~5) + issues (~15)
-- Storytime themes (~8), books (~12), songs (~8), rhymes (~8), sessions (~6)
-- Streaming service configs (~1 Palace)
-- Database subscriptions (~6)
-- ILL requests (~10)
-- Transit requests (~8) + shipments (~4)
-- Serial subscriptions (~4) + issues (~12)
-- Newsletter subscriptions (~15)
-- Marketing campaigns (~4)
-- Board reports (~3) + meeting briefs (~4)
-- Repair records (~6)
-- Tech classes (~6)
-- Tech help options (~3)
-- Tech quick links (~14)
-- Tech help resources (~10)
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -53,7 +28,6 @@ def _ts(days_ago: int = 0, hour: int = 10) -> str:
 
 
 async def seed_missing_data(session: AsyncSession) -> bool:
-    """Seed all missing patron/staff-facing data. Idempotent."""
 
     # --- Grab reusable IDs ---
     users_r = await session.execute(text("SELECT id, role FROM users"))

@@ -1,14 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Federated Search Service — orchestrates parallel searches across multiple sources.
-
-Fan-out to configured sources (local catalog, Z39.50, SRU), collects results with
-per-source timeouts, deduplicates, and returns merged results.
-"""
 
 import asyncio
-import logging
+import contextlib
+from app.core.logging import get_logger
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -28,12 +23,11 @@ from .local_client import LocalCatalogClient
 from .sru_client import SRUClient, SRUQueryBuilder
 from .z3950_client import Z3950Client
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @dataclass
 class SourceStatus:
-    """Status of a single source query."""
     source_id: str
     source_name: str
     status: str = "pending"  # pending | searching | completed | error | timeout
@@ -44,7 +38,6 @@ class SourceStatus:
 
 @dataclass
 class FederatedSearchResponse:
-    """Complete federated search response."""
     results: List[Dict[str, Any]] = field(default_factory=list)
     total_results: int = 0
     sources_queried: int = 0
@@ -67,7 +60,6 @@ class FederatedSearchResponse:
 
 
 def _create_client(config: ServerConfig, db: Optional[AsyncSession] = None) -> Optional[BaseSearchClient]:
-    """Create a search client for a given server config."""
     try:
         if config.protocol == ProtocolType.Z3950:
             return Z3950Client(config)
@@ -76,13 +68,12 @@ def _create_client(config: ServerConfig, db: Optional[AsyncSession] = None) -> O
         else:
             logger.warning("Unsupported protocol %s for %s", config.protocol, config.id)
             return None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # client factory boundary - skip misconfigured source not crash search
         logger.warning("Failed to create client for %s: %s", config.id, e)
         return None
 
 
 class FederatedSearchService:
-    """Orchestrates parallel searches across multiple library sources."""
 
     def __init__(
         self,
@@ -107,12 +98,6 @@ class FederatedSearchService:
         author: Optional[str] = None,
         max_results_per_source: int = 10,
     ) -> FederatedSearchResponse:
-        """
-        Execute federated search across all configured sources.
-
-        Returns results from local catalog first, then external sources,
-        with deduplication applied across all results.
-        """
         start = time.monotonic()
         all_results: List[NormalizedSearchResult] = []
         statuses: List[SourceStatus] = []
@@ -169,12 +154,10 @@ class FederatedSearchService:
 
             statuses.append(source_status)
 
-        # Disconnect all clients
+        # Disconnect all clients; cleanup must not break response delivery.
         for client_info in clients:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001 - disconnect cleanup must not break response delivery
                 await client_info["client"].disconnect()
-            except Exception:
-                pass
 
         # Deduplicate
         original_count = len(all_results)
@@ -204,7 +187,6 @@ class FederatedSearchService:
         )
 
     async def _build_clients(self) -> List[Dict[str, Any]]:
-        """Build list of search clients based on configuration."""
         clients = []
 
         # Always include local catalog first
@@ -242,7 +224,6 @@ class FederatedSearchService:
         author: Optional[str] = None,
         max_results: int = 10,
     ) -> List[NormalizedSearchResult]:
-        """Search a single source with timeout."""
         try:
             await client.connect()
 
@@ -277,7 +258,6 @@ class FederatedSearchService:
             raise ClientError(f"Search failed: {e}") from e
 
     async def get_source_health(self) -> List[Dict[str, Any]]:
-        """Check health/connectivity of all configured sources."""
         clients = await self._build_clients()
         health = []
 
@@ -296,7 +276,7 @@ class FederatedSearchService:
                     "response_time_ms": round(elapsed, 1),
                 })
                 await client.disconnect()
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # health probe records any external source failure as unhealthy
                 elapsed = (time.monotonic() - start) * 1000
                 health.append({
                     "source_id": config.id,

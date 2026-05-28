@@ -158,15 +158,6 @@ export async function deleteSessionHandout(
 // Print packet (501 until the cross-spec generator ships)
 // ============================================================================
 
-/**
- * Request the server-side print packet PDF.
- *
- * Until the dependent Resources print-handout-mode spec ships its PDF
- * generator, the backend returns HTTP 501 with `{ detail, dependent_spec }`.
- * This client coerces that into `{ unavailable: true, dependent_spec }` so
- * the FE can render the "Print not available yet" state without parsing
- * status codes.
- */
 export async function requestPrintPacket(
   sessionId: number,
 ): Promise<PrintPacketResponse> {

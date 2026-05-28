@@ -16,10 +16,6 @@ import {
 
 const PREVIEW_MS = 2500
 
-/**
- * Lets staff choose which alarm tone plays when a panic alert fires.
- * Includes a preview button so they can hear each option before saving.
- */
 export function PanicAlertSoundSettings() {
   const { preferences, preferencesLoading, updatePreferences } = usePanicAlert()
   const [draft, setDraft] = useState<AlertSoundPreset>(DEFAULT_ALERT_SOUND)

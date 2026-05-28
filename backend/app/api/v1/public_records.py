@@ -11,7 +11,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, Response
@@ -31,7 +31,7 @@ from ...models.user import User, UserRole
 from ...services.public_records_service import PublicRecordsService
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/public-records", tags=["public-records"])
 
@@ -42,7 +42,6 @@ router = APIRouter(prefix="/public-records", tags=["public-records"])
 
 
 class PublicRecordsRequestCreate(BaseModel):
-    """Schema for creating a new public records request."""
     request_type: PublicRecordsRequestType
     jurisdiction: JurisdictionType
     requester_name: str = Field(..., min_length=1, max_length=200)
@@ -60,7 +59,6 @@ class PublicRecordsRequestCreate(BaseModel):
 
 
 class PublicRecordsRequestUpdate(BaseModel):
-    """Schema for updating a public records request."""
     requester_name: Optional[str] = Field(None, max_length=200)
     requester_email: Optional[str] = Field(None, max_length=255)
     requester_phone: Optional[str] = Field(None, max_length=50)
@@ -74,24 +72,20 @@ class PublicRecordsRequestUpdate(BaseModel):
 
 
 class StatusUpdate(BaseModel):
-    """Schema for updating status."""
     status: PublicRecordsRequestStatus
     notes: Optional[str] = None
 
 
 class AssignmentUpdate(BaseModel):
-    """Schema for assigning a request."""
     assign_to_id: int
 
 
 class ExtensionRequest(BaseModel):
-    """Schema for requesting an extension."""
     additional_days: int = Field(..., ge=1, le=60)
     reason: str = Field(..., min_length=10)
 
 
 class FeeEstimate(BaseModel):
-    """Schema for fee estimation."""
     pages: int = Field(..., ge=0)
     search_hours: float = Field(..., ge=0)
     review_hours: float = Field(..., ge=0)
@@ -101,17 +95,14 @@ class FeeEstimate(BaseModel):
 
 
 class FeeWaiver(BaseModel):
-    """Schema for waiving fees."""
     reason: str = Field(..., min_length=10)
 
 
 class FeePayment(BaseModel):
-    """Schema for recording fee payment."""
     amount: Decimal = Field(..., ge=0)
 
 
 class RedactionCreate(BaseModel):
-    """Schema for adding a redaction."""
     document_name: str = Field(..., min_length=1, max_length=255)
     exemption_type: ExemptionType
     page_number: Optional[int] = None
@@ -121,7 +112,6 @@ class RedactionCreate(BaseModel):
 
 
 class ResponseRecord(BaseModel):
-    """Schema for recording a response."""
     response_method: str = Field(..., max_length=100)
     records_provided_count: int = Field(0, ge=0)
     records_withheld_count: int = Field(0, ge=0)
@@ -131,29 +121,24 @@ class ResponseRecord(BaseModel):
 
 
 class DenialRecord(BaseModel):
-    """Schema for denying a request."""
     denial_reason: str = Field(..., min_length=10)
     exemptions_cited: list[str] = Field(..., min_items=1)
 
 
 class AppealRecord(BaseModel):
-    """Schema for recording an appeal."""
     notes: Optional[str] = None
 
 
 class AppealDecision(BaseModel):
-    """Schema for recording appeal decision."""
     decision: str = Field(..., pattern="^(upheld|overturned|partial)$")
     notes: Optional[str] = None
 
 
 class NoteAdd(BaseModel):
-    """Schema for adding a note."""
     note: str = Field(..., min_length=1)
 
 
 class PublicRecordsRequestResponse(BaseModel):
-    """Response schema for a public records request."""
     id: int
     tracking_number: str
     request_type: str
@@ -186,7 +171,6 @@ class PublicRecordsRequestResponse(BaseModel):
 
 
 class PublicRecordsRequestPublicSubmit(BaseModel):
-    """Schema for unauthenticated patron-facing submission."""
 
     requester_name: str = Field(..., min_length=1, max_length=200)
     requester_email: str = Field(..., min_length=3, max_length=255)
@@ -206,7 +190,6 @@ class PublicRecordsRequestPublicSubmit(BaseModel):
 
 
 class PublicRecordsRequestPublicLogEntry(BaseModel):
-    """Schema for the public disclosure log — PII redacted."""
 
     tracking_number: str
     request_type: str
@@ -234,7 +217,6 @@ class PublicRecordsRequestPublicLogEntry(BaseModel):
 
 
 class PublicRecordsRequestSubmissionAck(BaseModel):
-    """Acknowledgement returned to the patron after successful submission."""
     tracking_number: str
     response_deadline: date
     status: str
@@ -1007,7 +989,6 @@ async def add_note(
 
 
 async def _enforce_public_submit_rate_limit(client_ip: str) -> None:
-    """5 submissions per 24h per client IP. Raises HTTPException(429) if exceeded."""
     from ...core.rate_limit import limiter
     from slowapi.util import get_remote_address
 
@@ -1015,11 +996,9 @@ async def _enforce_public_submit_rate_limit(client_ip: str) -> None:
     # RATE_LIMIT_ENABLED=true. This function is a no-op when rate limiting
     # is disabled (test environment). The @limiter.limit decorator on the
     # endpoint handles enforcement in production.
-    pass
 
 
 async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> None:
-    """Send confirmation email to the requester with tracking number."""
     from ...core.email import send_email
     if not prr.requester_email:
         return
@@ -1039,12 +1018,11 @@ async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> Non
             html_content=body_html,
             categories=["public-records-requester-confirmation"],
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort requester email — request already saved
         logger.warning("Failed to send requester confirmation email: %s", exc)
 
 
 async def _send_clerk_notification_email(prr: "PublicRecordsRequest") -> None:
-    """Notify the clerk a new request was submitted via the public form."""
     from ...core.email import send_email
     settings = get_settings()
     clerk_addr = getattr(settings, "public_records_clerk_email", None)
@@ -1073,7 +1051,7 @@ admin compliance dashboard</a>.</p>
             html_content=body_html,
             categories=["public-records-clerk-notification"],
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort clerk notification email
         logger.warning("Failed to send clerk notification email: %s", exc)
 
 

@@ -1,14 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Report Builder.
-
-Consolidates logic from reports.py daily/overdue endpoints and
-board_report_service circulation metrics into a single builder.
-"""
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict
@@ -21,15 +15,10 @@ from ....models.inventory import ItemCopy
 from ....models.user import User
 from ..base import ReportBuilder, ReportFilters, ReportResult
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CirculationReportBuilder(ReportBuilder):
-    """Generates circulation statistics reports.
-
-    Covers daily checkout/return counts, overdue tracking, hold metrics,
-    popular items, and trend comparisons.
-    """
 
     report_name = "circulation"
 

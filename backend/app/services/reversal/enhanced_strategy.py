@@ -1,17 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Enhanced Reversal Strategy
 
-Handles enhanced reversal operations:
-- Hold placement undo (within 30 minutes)
-- Renewal undo (within 1 day)
-- Fine payment undo (within 7 days)
-- Patron suspension reversal
-- Soft delete recovery
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -30,16 +20,10 @@ from .base import (
     UNDO_FINE_PAYMENT_WINDOW_DAYS,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class EnhancedReversalStrategy:
-    """
-    Strategy for enhanced reversal operations.
-
-    Handles hold undo, renewal undo, fine payment undo, patron suspension
-    reversal, and soft delete recovery with time window enforcement.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -50,7 +34,6 @@ class EnhancedReversalStrategy:
         performer: User,
         reason: str = "User requested cancellation",
     ) -> ReversalResult:
-        """Undo a hold placement within 30 minutes."""
         result = await self.db.execute(
             select(Hold)
             .where(Hold.id == hold_id)
@@ -114,7 +97,6 @@ class EnhancedReversalStrategy:
         performer: User,
         reason: str = "Patron requested undo",
     ) -> ReversalResult:
-        """Undo a renewal, reducing renewal count and extending due date."""
         result = await self.db.execute(
             select(Checkout)
             .where(Checkout.id == checkout_id)
@@ -190,7 +172,6 @@ class EnhancedReversalStrategy:
         performer: User,
         reason: str = "Payment reversal requested",
     ) -> ReversalResult:
-        """Reverse a fine payment within 7 days."""
         result = await self.db.execute(
             select(Fine)
             .where(Fine.id == fine_id)
@@ -260,7 +241,6 @@ class EnhancedReversalStrategy:
         performer: User,
         reason: str = "Suspension reversed",
     ) -> ReversalResult:
-        """Reverse a patron suspension/block."""
         result = await self.db.execute(
             select(User)
             .where(User.id == user_id)
@@ -315,7 +295,6 @@ class EnhancedReversalStrategy:
         performer: User,
         reason: str = "Recovery requested",
     ) -> ReversalResult:
-        """Recover a soft-deleted entity."""
         result = await self.db.execute(
             select(VersionHistory)
             .where(

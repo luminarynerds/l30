@@ -1,17 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Law Enforcement Request Service.
 
-Handles business logic for law enforcement data requests including:
-- Request creation and management
-- Workflow processing
-- Audit logging (immutable)
-- Patron data export for compliance
-- Transparency reporting
-"""
-
-import logging
+from app.core.logging import get_logger
 import os
 import secrets
 from datetime import datetime, timezone
@@ -53,11 +43,10 @@ from ..schemas.law_enforcement_request import (
     WorkflowStatusUpdate,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LawEnforcementService:
-    """Service for managing law enforcement requests."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -73,7 +62,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> LawEnforcementRequest:
-        """Create a new law enforcement request with checklist items."""
         # Generate unique tracking number
         tracking_number = await self._generate_tracking_number()
 
@@ -152,7 +140,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementRequest]:
-        """Get a law enforcement request by ID and log the view."""
         result = await self.db.execute(
             select(LawEnforcementRequest)
             .options(
@@ -179,7 +166,6 @@ class LawEnforcementService:
     async def get_request_by_tracking(
         self, tracking_number: str
     ) -> Optional[LawEnforcementRequest]:
-        """Get a law enforcement request by tracking number."""
         result = await self.db.execute(
             select(LawEnforcementRequest)
             .options(
@@ -198,7 +184,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementRequest]:
-        """Update a law enforcement request."""
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
                 LawEnforcementRequest.id == request_id
@@ -244,7 +229,6 @@ class LawEnforcementService:
         year: Optional[int] = None,
         patron_id: Optional[int] = None,
     ) -> tuple[list[LawEnforcementRequest], int]:
-        """List law enforcement requests with filters."""
         query = select(LawEnforcementRequest)
         count_query = select(func.count(LawEnforcementRequest.id))
 
@@ -298,7 +282,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementRequest]:
-        """Update the legal review status of a request."""
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
                 LawEnforcementRequest.id == request_id
@@ -367,7 +350,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementRequest]:
-        """Update the workflow status of a request."""
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
                 LawEnforcementRequest.id == request_id
@@ -402,7 +384,6 @@ class LawEnforcementService:
     async def get_checklist(
         self, request_id: int
     ) -> list[LawEnforcementChecklist]:
-        """Get checklist items for a request."""
         result = await self.db.execute(
             select(LawEnforcementChecklist)
             .where(LawEnforcementChecklist.request_id == request_id)
@@ -420,7 +401,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementChecklist]:
-        """Update a checklist item."""
         result = await self.db.execute(
             select(LawEnforcementChecklist).where(
                 and_(
@@ -467,7 +447,6 @@ class LawEnforcementService:
         return item
 
     async def get_checklist_progress(self, request_id: int) -> dict:
-        """Get checklist progress for a request."""
         result = await self.db.execute(
             select(LawEnforcementChecklist).where(
                 and_(
@@ -500,7 +479,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementRequest]:
-        """Record the response sent to law enforcement."""
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
                 LawEnforcementRequest.id == request_id
@@ -552,7 +530,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> Optional[LawEnforcementRequest]:
-        """Record that the patron was notified about the request."""
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
                 LawEnforcementRequest.id == request_id
@@ -604,7 +581,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PatronDataExportResponse:
-        """Export patron data for law enforcement response."""
         # Verify the law enforcement request exists
         le_request = await self.get_request_by_tracking_id(export_request.request_id)
         if not le_request:
@@ -790,7 +766,6 @@ class LawEnforcementService:
     async def get_request_by_tracking_id(
         self, request_id: int
     ) -> Optional[LawEnforcementRequest]:
-        """Get a request by ID without logging the view."""
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
                 LawEnforcementRequest.id == request_id
@@ -805,7 +780,6 @@ class LawEnforcementService:
     async def get_audit_log(
         self, request_id: int, skip: int = 0, limit: int = 100
     ) -> list[LawEnforcementAuditLog]:
-        """Get audit log entries for a request."""
         result = await self.db.execute(
             select(LawEnforcementAuditLog)
             .options(selectinload(LawEnforcementAuditLog.performed_by))
@@ -824,7 +798,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> LawEnforcementAuditLog:
-        """Add a note to a request's audit log."""
         audit_log = await self._create_audit_log(
             request_id=request_id,
             action=AuditActionType.NOTE_ADDED,
@@ -843,7 +816,6 @@ class LawEnforcementService:
     async def generate_transparency_report(
         self, year: int, include_details: bool = False
     ) -> TransparencyReport:
-        """Generate annual transparency report for law enforcement requests."""
         # Get all requests for the year
         result = await self.db.execute(
             select(LawEnforcementRequest).where(
@@ -965,7 +937,6 @@ class LawEnforcementService:
         template_type: Optional[str] = None,
         active_only: bool = True,
     ) -> list[LawEnforcementResponseTemplate]:
-        """Get response templates."""
         query = select(LawEnforcementResponseTemplate)
 
         if template_type:
@@ -983,7 +954,6 @@ class LawEnforcementService:
     async def get_template(
         self, template_id: int
     ) -> Optional[LawEnforcementResponseTemplate]:
-        """Get a specific template."""
         result = await self.db.execute(
             select(LawEnforcementResponseTemplate).where(
                 LawEnforcementResponseTemplate.id == template_id
@@ -1001,7 +971,6 @@ class LawEnforcementService:
         applicable_request_types: Optional[list[str]] = None,
         created_by: Optional[User] = None,
     ) -> LawEnforcementResponseTemplate:
-        """Create a new response template."""
         template = LawEnforcementResponseTemplate(
             name=name,
             description=description,
@@ -1019,7 +988,6 @@ class LawEnforcementService:
     async def render_template(
         self, template_id: int, request_id: int
     ) -> dict[str, Optional[str]]:
-        """Render a template with request data."""
         template = await self.get_template(template_id)
         if not template:
             raise ValueError("Template not found")
@@ -1066,7 +1034,6 @@ class LawEnforcementService:
     # =========================================================================
 
     async def _generate_tracking_number(self) -> str:
-        """Generate a unique tracking number for a request."""
         year = datetime.now().year
         while True:
             # Format: LE-YYYY-XXXXXX (random alphanumeric)
@@ -1085,7 +1052,6 @@ class LawEnforcementService:
     async def _create_checklist_items(
         self, request_id: int, request_type: RequestType
     ) -> None:
-        """Create default checklist items for a new request."""
         for item_data in DEFAULT_CHECKLIST_ITEMS:
             # Adjust applicability based on request type
             is_applicable = item_data["is_required"]
@@ -1112,7 +1078,6 @@ class LawEnforcementService:
         completed_by_id: int,
         notes: Optional[str] = None,
     ) -> None:
-        """Mark a checklist item as complete."""
         result = await self.db.execute(
             select(LawEnforcementChecklist).where(
                 and_(
@@ -1139,7 +1104,6 @@ class LawEnforcementService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> LawEnforcementAuditLog:
-        """Create an immutable audit log entry."""
         audit_log = LawEnforcementAuditLog(
             request_id=request_id,
             action=action,

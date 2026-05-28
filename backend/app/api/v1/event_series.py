@@ -9,7 +9,7 @@ literal `/events/series/{series_id}` path takes precedence over the
 string series id 422s before FastAPI reaches the series route).
 See: feedback_l30_fastapi_literal_before_param_route.
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -29,7 +29,7 @@ from ...schemas.event_series import (
 )
 from .events import normalize_email, verify_turnstile
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/events", tags=["events", "series"])
 
@@ -37,7 +37,6 @@ router = APIRouter(prefix="/events", tags=["events", "series"])
 async def _load_upcoming_series_events(
     db: AsyncSession, series_id: str, *, lock: bool = False
 ) -> list[Event]:
-    """Return upcoming published events in a series, ordered by start_time."""
     now = datetime.now(timezone.utc)
     stmt = (
         select(Event)
@@ -53,7 +52,6 @@ async def _load_upcoming_series_events(
 
 
 def _recurrence_summary(occurrences: list[Event]) -> str | None:
-    """Cheap human summary derived from the upcoming occurrences."""
     if not occurrences:
         return None
     if len(occurrences) == 1:

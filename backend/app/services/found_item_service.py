@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for found items management.
-
-Handles business logic for:
-- Logging and managing found items
-- Storage location tracking
-- Automatic matching to lost reports
-- Claim verification workflow
-- Retention period and disposal management
-"""
 
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -36,10 +26,8 @@ from app.core.datetime_utils import utc_now
 
 
 class FoundItemService:
-    """Service for managing found items."""
 
     def __init__(self, db: AsyncSession):
-        """Initialize the service with a database session."""
         self.db = db
 
     async def create_found_item(
@@ -62,7 +50,6 @@ class FoundItemService:
         retention_period_days: int = 30,
         staff_notes: Optional[str] = None,
     ) -> FoundItem:
-        """Create a new found item record."""
         retention_end_date = date_found + timedelta(days=retention_period_days)
 
         found_item = FoundItem(
@@ -97,7 +84,6 @@ class FoundItemService:
         return found_item
 
     async def get_found_item_by_id(self, found_item_id: int) -> Optional[FoundItem]:
-        """Get a found item by ID with all relationships loaded."""
         result = await self.db.execute(
             select(FoundItem)
             .where(FoundItem.id == found_item_id)
@@ -115,7 +101,6 @@ class FoundItemService:
         found_item_id: int,
         **kwargs
     ) -> Optional[FoundItem]:
-        """Update a found item with the provided fields."""
         found_item = await self.get_found_item_by_id(found_item_id)
         if not found_item:
             return None
@@ -153,7 +138,6 @@ class FoundItemService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[FoundItem], int]:
-        """List found items with optional filtering."""
         query = select(FoundItem)
 
         if status:
@@ -208,7 +192,6 @@ class FoundItemService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[FoundItem], int]:
-        """Search found items with full-text search and filtering."""
         conditions = []
 
         if search_query:
@@ -274,7 +257,6 @@ class FoundItemService:
         found_item_id: int,
         storage_location_id: int,
     ) -> Optional[FoundItem]:
-        """Move a found item to a different storage location."""
         found_item = await self.get_found_item_by_id(found_item_id)
         if not found_item:
             return None
@@ -295,7 +277,6 @@ class FoundItemService:
         is_primary: bool = False,
         photo_notes: Optional[str] = None,
     ) -> Optional[FoundItemPhoto]:
-        """Add a photo to a found item."""
         found_item = await self.get_found_item_by_id(found_item_id)
         if not found_item:
             return None
@@ -329,7 +310,6 @@ class FoundItemService:
         return photo
 
     async def get_checkin_items_for_retention(self) -> List[FoundItem]:
-        """Get found items approaching or past retention end date."""
         now = utc_now()
         result = await self.db.execute(
             select(FoundItem)
@@ -349,7 +329,6 @@ class FoundItemService:
         disposal_method: DisposalMethod,
         disposal_notes: Optional[str] = None,
     ) -> Optional[FoundItem]:
-        """Mark a found item as disposed."""
         found_item = await self.get_found_item_by_id(found_item_id)
         if not found_item:
             return None
@@ -366,7 +345,6 @@ class FoundItemService:
         return found_item
 
     async def auto_match_found_item(self, found_item_id: int) -> List[FoundItemMatch]:
-        """Auto-match a found item to lost item reports."""
         found_item = await self.get_found_item_by_id(found_item_id)
         if not found_item:
             return []
@@ -406,7 +384,6 @@ class FoundItemService:
         return matches
 
     def _calculate_match_score(self, found_item: FoundItem, lost_item: LostItemRecord) -> float:
-        """Calculate match score between found and lost items (0-100)."""
         score = 0.0
         weight_sum = 0.0
 
@@ -443,7 +420,6 @@ class FoundItemService:
         return (score / weight_sum * 100) if weight_sum > 0 else 0
 
     def _score_to_confidence(self, score: float) -> MatchConfidenceLevel:
-        """Convert match score to confidence level."""
         if score >= 90:
             return MatchConfidenceLevel.VERY_HIGH
         elif score >= 75:
@@ -458,7 +434,6 @@ class FoundItemService:
         found_item: FoundItem,
         lost_item: LostItemRecord,
     ) -> dict:
-        """Get detailed breakdown of matching factors."""
         factors = {}
 
         if lost_item.catalog_item:
@@ -483,10 +458,8 @@ class FoundItemService:
 
 
 class StorageLocationService:
-    """Service for managing storage locations."""
 
     def __init__(self, db: AsyncSession):
-        """Initialize the service with a database session."""
         self.db = db
 
     async def create_storage_location(
@@ -500,7 +473,6 @@ class StorageLocationService:
         requires_verification: bool = False,
         access_restricted: bool = False,
     ) -> FoundItemStorageLocation:
-        """Create a new storage location."""
         location = FoundItemStorageLocation(
             location_name=location_name,
             location_code=location_code,
@@ -520,7 +492,6 @@ class StorageLocationService:
     async def get_storage_location_by_id(
         self, location_id: int
     ) -> Optional[FoundItemStorageLocation]:
-        """Get a storage location by ID."""
         result = await self.db.execute(
             select(FoundItemStorageLocation).where(FoundItemStorageLocation.id == location_id)
         )
@@ -532,7 +503,6 @@ class StorageLocationService:
         limit: int = 50,
         offset: int = 0,
     ) -> Tuple[List[FoundItemStorageLocation], int]:
-        """List storage locations with optional filtering."""
         query = select(FoundItemStorageLocation).where(
             FoundItemStorageLocation.is_active == True
         )
@@ -559,7 +529,6 @@ class StorageLocationService:
         location_id: int,
         **kwargs
     ) -> Optional[FoundItemStorageLocation]:
-        """Update a storage location."""
         location = await self.get_storage_location_by_id(location_id)
         if not location:
             return None
@@ -584,10 +553,8 @@ class StorageLocationService:
 
 
 class ClaimVerificationService:
-    """Service for managing claim verification workflow."""
 
     def __init__(self, db: AsyncSession):
-        """Initialize the service with a database session."""
         self.db = db
 
     async def file_claim(
@@ -597,7 +564,6 @@ class ClaimVerificationService:
         claim_statement: str,
         distinctive_features: Optional[dict] = None,
     ) -> Optional[FoundItemClaimVerification]:
-        """File a claim for a found item."""
         found_item = await self.db.execute(
             select(FoundItem).where(FoundItem.id == found_item_id)
         )
@@ -624,7 +590,6 @@ class ClaimVerificationService:
         claim_id: int,
         verification_method: str,
     ) -> Optional[FoundItemClaimVerification]:
-        """Mark identity as verified for a claim."""
         claim = await self._get_claim_by_id(claim_id)
         if not claim:
             return None
@@ -642,7 +607,6 @@ class ClaimVerificationService:
         claim_id: int,
         confirmation_notes: Optional[str] = None,
     ) -> Optional[FoundItemClaimVerification]:
-        """Confirm that the claimed item matches patron's description."""
         claim = await self._get_claim_by_id(claim_id)
         if not claim:
             return None
@@ -662,7 +626,6 @@ class ClaimVerificationService:
         reviewer: User,
         rejection_reason: Optional[str] = None,
     ) -> Optional[FoundItemClaimVerification]:
-        """Review and approve/reject a claim."""
         claim = await self._get_claim_by_id(claim_id)
         if not claim:
             return None
@@ -688,7 +651,6 @@ class ClaimVerificationService:
         claim_id: int,
         picked_up_by: User,
     ) -> Optional[FoundItemClaimVerification]:
-        """Mark a verified claim as picked up."""
         claim = await self._get_claim_by_id(claim_id)
         if not claim or claim.status != ClaimVerificationStatus.APPROVED:
             return None
@@ -702,7 +664,6 @@ class ClaimVerificationService:
         return claim
 
     async def _get_claim_by_id(self, claim_id: int) -> Optional[FoundItemClaimVerification]:
-        """Get a claim by ID with relationships."""
         result = await self.db.execute(
             select(FoundItemClaimVerification)
             .where(FoundItemClaimVerification.id == claim_id)

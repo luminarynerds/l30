@@ -3,7 +3,7 @@
 """
 LCSH (Library of Congress Subject Headings) API endpoints
 """
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from ...services.lcsh_service import lcsh_service
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/cataloging/subjects", tags=["cataloging", "lcsh"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @router.get("/autocomplete")
@@ -46,7 +46,7 @@ async def autocomplete_subjects(
         raise HTTPException(
             status_code=500,
             detail="Failed to retrieve subject headings",
-        )
+        ) from e
 
 
 @router.get("/validate")
@@ -83,7 +83,7 @@ async def validate_subject(
         raise HTTPException(
             status_code=500,
             detail="Failed to validate subject heading",
-        )
+        ) from e
 
 
 @router.get("/browse")
@@ -119,4 +119,4 @@ async def browse_subjects(
         raise HTTPException(
             status_code=500,
             detail="Failed to browse subject headings",
-        )
+        ) from e

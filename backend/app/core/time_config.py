@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized Time Configuration Module
-
-This module consolidates all time-based hardcoded values across the application.
-All time constants are organized by functional category and configurable via
-environment variables for flexibility across different deployment environments.
-
-Time units are converted to a common base (minutes) internally for consistency.
-"""
 
 import os
 from dataclasses import dataclass, field
@@ -18,7 +9,6 @@ from typing import Optional, Tuple
 
 
 class TimeUnit(Enum):
-    """Enumeration of supported time units for conversion."""
     MINUTES = "minutes"
     HOURS = "hours"
     DAYS = "days"
@@ -26,7 +16,6 @@ class TimeUnit(Enum):
 
 
 class TimeConverter:
-    """Utility class for converting between different time units."""
 
     MINUTES_PER_HOUR = 60
     HOURS_PER_DAY = 24
@@ -34,16 +23,6 @@ class TimeConverter:
 
     @staticmethod
     def to_minutes(value: int, unit: TimeUnit) -> int:
-        """
-        Convert a time value to minutes.
-
-        Args:
-            value: The time value to convert
-            unit: The unit of the time value
-
-        Returns:
-            The equivalent value in minutes
-        """
         if unit == TimeUnit.MINUTES:
             return value
         elif unit == TimeUnit.HOURS:
@@ -57,16 +36,6 @@ class TimeConverter:
 
     @staticmethod
     def from_minutes(minutes: int, target_unit: TimeUnit) -> int:
-        """
-        Convert minutes to a target time unit.
-
-        Args:
-            minutes: The number of minutes to convert
-            target_unit: The target unit for conversion
-
-        Returns:
-            The equivalent value in the target unit
-        """
         if target_unit == TimeUnit.MINUTES:
             return minutes
         elif target_unit == TimeUnit.HOURS:
@@ -81,14 +50,6 @@ class TimeConverter:
 
 @dataclass
 class AuthenticationTime:
-    """
-    Time configuration for authentication and security operations.
-
-    These values control token lifetime and account security measures:
-    - Token expiry determines how long a session remains valid
-    - Lockout mechanisms protect against brute force attacks
-    - SMS verification has a short window to prevent abuse
-    """
 
     # Access tokens expire after 15 minutes - short window for maximum security
     # but frequent enough to minimize UX friction
@@ -118,15 +79,6 @@ class AuthenticationTime:
 
 @dataclass
 class CirculationTime:
-    """
-    Time configuration for library circulation (checkouts, holds, renewals).
-
-    These values define the lifecycle of library items:
-    - Loan periods balance patron access with collection turnover
-    - Hold expiry prevents indefinite placement blockers
-    - Overdue notices encourage timely returns
-    - Grace periods account for delivery delays or user circumstances
-    """
 
     # Standard loan period of 21 days (3 weeks) - common library standard
     # balances access duration with collection circulation needs
@@ -165,15 +117,6 @@ class CirculationTime:
 
 @dataclass
 class EquipmentTime:
-    """
-    Time configuration for equipment and room reservations.
-
-    These values manage equipment lending and space bookings:
-    - Checkout limits prevent hoarding of resources
-    - Maintenance schedules ensure equipment availability
-    - Booking windows control schedule crowding
-    - Grace periods account for minor delays
-    """
 
     # Equipment maximum checkout of 7 days - shorter than books to ensure
     # availability for high-demand items
@@ -208,14 +151,6 @@ class EquipmentTime:
 
 @dataclass
 class HomeDeliveryTime:
-    """
-    Time configuration for home delivery services.
-
-    These values support patrons who cannot visit the library:
-    - Checkout periods allow extended access for mobility-limited patrons
-    - Delivery reminders ensure timely service
-    - Feedback delays prevent collection immediately after delivery
-    """
 
     # HomeDelivery checkout of 28 days - longer than standard to accommodate
     # mobility challenges and delivery logistics
@@ -240,15 +175,6 @@ class HomeDeliveryTime:
 
 @dataclass
 class DataManagementTime:
-    """
-    Time configuration for data retention and cleanup.
-
-    These values control data lifecycle and privacy:
-    - Job logs retained for audit trail and troubleshooting
-    - Tokens cleaned up after expiry to prevent accumulation
-    - Old accounts purged to respect user privacy
-    - Checkout history anonymized after sufficient time
-    """
 
     # Job logs retained for 90 days - provides 3-month audit trail for
     # troubleshooting and compliance while managing storage
@@ -278,14 +204,6 @@ class DataManagementTime:
 
 @dataclass
 class SMSConfiguration:
-    """
-    Time configuration for SMS notifications and quiet hours.
-
-    These values manage SMS delivery patterns:
-    - Verification codes are short-lived for security
-    - Quiet hours respect user sleep patterns
-    - Segmentation limits prevent excessive message counts
-    """
 
     # SMS verification code length - 6 digits is standard for security
     sms_verification_code_length: int = field(default_factory=lambda: int(
@@ -308,13 +226,6 @@ class SMSConfiguration:
 
 @dataclass
 class OtherServicesTime:
-    """
-    Time configuration for miscellaneous services.
-
-    These values support various library operations:
-    - Claims require timely reporting and review
-    - Certificates need renewal monitoring
-    """
 
     # Claims review window of 30 days - allows patron time to submit,
     # staff time to investigate thoroughly
@@ -333,15 +244,8 @@ class OtherServicesTime:
 
 
 class TimeConfig:
-    """
-    Master time configuration class that consolidates all time-based settings.
-
-    This class aggregates all time configuration dataclasses and provides
-    utility methods for time-based operations like validation and conversion.
-    """
 
     def __init__(self):
-        """Initialize all time configuration sections."""
         self.auth = AuthenticationTime()
         self.circulation = CirculationTime()
         self.equipment = EquipmentTime()
@@ -351,12 +255,6 @@ class TimeConfig:
         self.other_services = OtherServicesTime()
 
     def get_all_timings(self) -> dict:
-        """
-        Get all time configuration values as a dictionary.
-
-        Returns:
-            Dictionary containing all timing configurations organized by category
-        """
         return {
             "authentication": self.auth.__dict__,
             "circulation": self.circulation.__dict__,
@@ -368,27 +266,6 @@ class TimeConfig:
         }
 
     def is_during_sms_quiet_hours(self, check_time: Optional[datetime] = None) -> bool:
-        """
-        Check if the current time (or provided time) falls within SMS quiet hours.
-
-        Quiet hours are defined from sms_dnd_start_hour to sms_dnd_end_hour.
-        This is used to prevent sending SMS notifications during sleep hours.
-
-        Args:
-            check_time: Optional datetime to check. If None, uses current time.
-                       Can be in any timezone.
-
-        Returns:
-            True if current time is within quiet hours, False otherwise
-
-        Example:
-            >>> config = TimeConfig()
-            >>> config.is_during_sms_quiet_hours()  # Checks current time
-            False
-            >>> check_dt = datetime.now().replace(hour=22)  # 10 PM
-            >>> config.is_during_sms_quiet_hours(check_dt)
-            True
-        """
         if check_time is None:
             check_time = datetime.now()
 
@@ -403,75 +280,36 @@ class TimeConfig:
             return start_hour <= current_hour < end_hour
 
     def is_valid_sms_quiet_hours_config(self) -> bool:
-        """
-        Validate that SMS quiet hours configuration is sensible.
-
-        Returns:
-            True if configuration is valid (hours are 0-23), False otherwise
-        """
         start = self.sms.sms_dnd_start_hour
         end = self.sms.sms_dnd_end_hour
         return 0 <= start <= 23 and 0 <= end <= 23
 
     def get_sms_quiet_hours_window(self) -> Tuple[int, int]:
-        """
-        Get the SMS quiet hours as a tuple of (start_hour, end_hour).
-
-        Returns:
-            Tuple of (start_hour, end_hour) in 24-hour format
-        """
         return (self.sms.sms_dnd_start_hour, self.sms.sms_dnd_end_hour)
 
     def convert_time(self, value: int, from_unit: TimeUnit, to_unit: TimeUnit) -> int:
-        """
-        Convert a time value between different units.
-
-        Args:
-            value: The time value to convert
-            from_unit: The source time unit
-            to_unit: The target time unit
-
-        Returns:
-            The converted value in the target unit
-
-        Example:
-            >>> config = TimeConfig()
-            >>> config.convert_time(1, TimeUnit.DAYS, TimeUnit.HOURS)
-            24
-            >>> config.convert_time(120, TimeUnit.MINUTES, TimeUnit.HOURS)
-            2
-        """
         minutes = TimeConverter.to_minutes(value, from_unit)
         return TimeConverter.from_minutes(minutes, to_unit)
 
     def get_access_token_expiry_in_hours(self) -> int:
-        """Get access token expiry converted to hours."""
         return TimeConverter.from_minutes(
             self.auth.access_token_expire_minutes,
             TimeUnit.HOURS
         )
 
     def get_refresh_token_expiry_in_hours(self) -> int:
-        """Get refresh token expiry converted to hours."""
         return TimeConverter.to_minutes(
             self.auth.refresh_token_expire_days,
             TimeUnit.DAYS
         ) // TimeConverter.MINUTES_PER_HOUR
 
     def get_loan_period_in_hours(self) -> int:
-        """Get loan period converted to hours."""
         return TimeConverter.to_minutes(
             self.circulation.loan_period_days,
             TimeUnit.DAYS
         ) // TimeConverter.MINUTES_PER_HOUR
 
     def validate_timing_constraints(self) -> dict:
-        """
-        Validate logical constraints between different timing values.
-
-        Returns:
-            Dictionary with validation results and any warnings
-        """
         warnings = []
 
         # Access token should expire before refresh token

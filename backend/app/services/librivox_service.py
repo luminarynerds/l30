@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for LibriVox integration."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from sqlalchemy import delete, func, select
@@ -21,7 +20,7 @@ from ..schemas.librivox import (
 )
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LibriVoxServiceError(Exception):
@@ -29,7 +28,6 @@ class LibriVoxServiceError(Exception):
 
 
 class LibriVoxService:
-    """Service for managing LibriVox audiobook integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -54,7 +52,6 @@ class LibriVoxService:
         page: int = 1,
         page_size: int = 50,
     ) -> LibriVoxSearchResponse:
-        """Search LibriVox API directly."""
         client = await self._get_client()
         offset = (page - 1) * page_size
 
@@ -86,7 +83,7 @@ class LibriVoxService:
                 has_previous=page > 1,
             )
         except LibriVoxClientError as e:
-            raise LibriVoxServiceError(f"Search failed: {e.message}")
+            raise LibriVoxServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(
         self,
@@ -94,7 +91,6 @@ class LibriVoxService:
         page: int = 1,
         page_size: int = 50,
     ) -> LibriVoxSearchResponse:
-        """Search local cached audiobooks."""
         stmt = select(LibriVoxAudiobook)
         if query:
             safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -333,7 +329,7 @@ class LibriVoxService:
                 ingested = await ingestion._ingest_librivox()
                 await self.db.commit()
                 logger.info(f"Auto-ingested {ingested} LibriVox audiobooks into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- auto-ingestion non-fatal: sync success not blocked by catalog ingest failure
                 logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
 
             return {"success": True, "audiobooks_synced": synced_count, "catalog_ingested": ingested}
@@ -343,7 +339,7 @@ class LibriVoxService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise LibriVoxServiceError(f"Sync failed: {e}")
+            raise LibriVoxServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> LibriVoxStatsResponse:
         book_count = (await self.db.execute(select(func.count(LibriVoxAudiobook.id)))).scalar() or 0

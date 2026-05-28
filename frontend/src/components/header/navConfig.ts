@@ -86,13 +86,6 @@ export interface GetNavConfigDeps {
   isAuthenticated?: boolean | undefined
 }
 
-/**
- * Build the desktop header nav for the current user/context.
- *
- * Empty groups (every section filtered out) are omitted. Empty sections
- * (every item filtered out by flag) are omitted. This means the render
- * layer can iterate without re-checking — what it gets is what it draws.
- */
 export function getNavConfig({
   t,
   isFeatureEnabled,

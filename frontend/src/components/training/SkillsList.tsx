@@ -11,24 +11,6 @@ import { skillsApi, learningApi } from './api';
 import ConfirmDialog from '../ConfirmDialog';
 import { useTranslation} from '@/i18n'
 
-/**
- * Wave 5: "Show N courses that build this skill" expandable region.
- *
- * Lazy-loaded — the courses query only fires after the disclosure is opened
- * (`enabled: expanded`), and TanStack Query caches the result so re-opening
- * the same skill doesn't re-fetch. Collapsed by default — predictable
- * layout for nd users; only one row grows when activated.
- *
- * Accessibility:
- *   - The toggle is a real `<button aria-expanded aria-controls>` pointing
- *     at the panel's `id` (disclosure pattern, no hidden state mismatch).
- *   - Caret rotation via `motion-safe:` so users with prefers-reduced-motion
- *     don't see a spin.
- *   - Loading reserves min-height to avoid the collapsed → fetching →
- *     loaded layout shift.
- *   - Each course is rendered as a real `<a href>` so right-click / Cmd-click
- *     / keyboard navigation behave like normal browser links.
- */
 function SkillCoursesDisclosure({ skill }: { skill: Skill }): React.ReactElement {
   const [expanded, setExpanded] = useState(false);
   const skillIdNum = Number(skill.id);

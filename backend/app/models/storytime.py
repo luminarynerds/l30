@@ -1,21 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Storytime Program Management System Models
-
-Provides models for:
-- Storytime session scheduling and series management
-- Age group targeting and content management
-- Attendance tracking (no registration required)
-- Theme and book tracking
-- Craft supply planning
-- Repeat attendee recognition
-- Caregiver communication
-- Weather cancellation handling
-- Sub storytime leader scheduling
-- Annual planning calendar
-- Song and rhyme library
-"""
 from enum import Enum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -34,7 +18,6 @@ from ..core.database import Base
 # ============================================================================
 
 class AgeGroup(str, Enum):
-    """Age groups for storytime targeting."""
     babies = "babies"  # 0-12 months
     toddlers = "toddlers"  # 12-24 months
     twos = "twos"  # 2-3 years
@@ -47,7 +30,6 @@ class AgeGroup(str, Enum):
 
 
 class StorytimeSeriesType(str, Enum):
-    """Types of storytime series."""
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
@@ -57,7 +39,6 @@ class StorytimeSeriesType(str, Enum):
 
 
 class StorytimeSessionStatus(str, Enum):
-    """Status of a storytime session."""
     scheduled = "scheduled"
     cancelled_weather = "cancelled_weather"
     cancelled_other = "cancelled_other"
@@ -66,13 +47,11 @@ class StorytimeSessionStatus(str, Enum):
 
 
 class AttendeeType(str, Enum):
-    """Type of attendee (child vs caregiver)."""
     child = "child"
     caregiver = "caregiver"
 
 
 class CommunicationType(str, Enum):
-    """Types of caregiver communication."""
     email = "email"
     sms = "sms"
     phone = "phone"
@@ -81,7 +60,6 @@ class CommunicationType(str, Enum):
 
 
 class CommunicationTemplate(str, Enum):
-    """Communication template types."""
     session_reminder = "session_reminder"
     weather_cancellation = "weather_cancellation"
     theme_preview = "theme_preview"
@@ -91,7 +69,6 @@ class CommunicationTemplate(str, Enum):
 
 
 class RepeatAttendeeStatus(str, Enum):
-    """Recognition levels for repeat attendees."""
     regular = "regular"  # 5+ sessions
     frequent = "frequent"  # 10+ sessions
     devoted = "devoted"  # 25+ sessions
@@ -99,7 +76,6 @@ class RepeatAttendeeStatus(str, Enum):
 
 
 class SubLeaderStatus(str, Enum):
-    """Status of sub storytime leader."""
     available = "available"
     on_assignment = "on_assignment"
     unavailable = "unavailable"
@@ -107,14 +83,12 @@ class SubLeaderStatus(str, Enum):
 
 
 class CraftComplexity(str, Enum):
-    """Complexity level of craft activities."""
     simple = "simple"
     moderate = "moderate"
     complex = "complex"
 
 
 class StorytimeResourceType(str, Enum):
-    """Types of resources in the library."""
     book = "book"
     song = "song"
     rhyme = "rhyme"
@@ -128,7 +102,6 @@ class StorytimeResourceType(str, Enum):
 # ============================================================================
 
 class StorytimeSeries(Base):
-    """Storytime series configuration."""
     __tablename__ = "storytime_series"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -192,7 +165,6 @@ class StorytimeSeries(Base):
 # ============================================================================
 
 class StorytimeSession(Base):
-    """Individual storytime session/instance."""
     __tablename__ = "storytime_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -262,7 +234,6 @@ class StorytimeSession(Base):
 # ============================================================================
 
 class StorytimeAttendance(Base):
-    """Attendance record for storytime sessions (walk-in only)."""
     __tablename__ = "storytime_attendance"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -318,7 +289,6 @@ class StorytimeAttendance(Base):
 # ============================================================================
 
 class RepeatAttendee(Base):
-    """Track and recognize repeat attendees."""
     __tablename__ = "repeat_attendees"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -360,7 +330,6 @@ class RepeatAttendee(Base):
 # ============================================================================
 
 class StorytimeTheme(Base):
-    """Themes for storytime sessions."""
     __tablename__ = "storytime_themes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -396,7 +365,6 @@ class StorytimeTheme(Base):
 
 
 class StorytimeBook(Base):
-    """Books used in storytime sessions."""
     __tablename__ = "storytime_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -438,7 +406,6 @@ class StorytimeBook(Base):
 # ============================================================================
 
 class StorytimeSong(Base):
-    """Song library for storytime sessions."""
     __tablename__ = "storytime_songs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -475,7 +442,6 @@ class StorytimeSong(Base):
 
 
 class StorytimeRhyme(Base):
-    """Rhyme/fingerplay library for storytime sessions."""
     __tablename__ = "storytime_rhymes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -516,7 +482,6 @@ class StorytimeRhyme(Base):
 # ============================================================================
 
 class StorytimeCraft(Base):
-    """Craft activities for storytime sessions."""
     __tablename__ = "storytime_crafts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -562,7 +527,6 @@ class StorytimeCraft(Base):
 
 
 class CraftSupplyInventory(Base):
-    """Inventory management for craft supplies."""
     __tablename__ = "craft_supply_inventory"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -598,7 +562,6 @@ class CraftSupplyInventory(Base):
 # ============================================================================
 
 class CaregiverContact(Base):
-    """Caregiver contact information and preferences."""
     __tablename__ = "caregiver_contacts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -641,7 +604,6 @@ class CaregiverContact(Base):
 
 
 class CaregiverCommunication(Base):
-    """Log of communications sent to caregivers."""
     __tablename__ = "caregiver_communications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -695,7 +657,6 @@ class CaregiverCommunication(Base):
 # ============================================================================
 
 class StorytimeSubLeader(Base):
-    """Sub/substitute storytime leaders."""
     __tablename__ = "storytime_sub_leaders"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -745,7 +706,6 @@ class StorytimeSubLeader(Base):
 
 
 class SubLeaderAssignment(Base):
-    """Assignment of sub leaders to sessions."""
     __tablename__ = "sub_leader_assignments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -787,7 +747,6 @@ class SubLeaderAssignment(Base):
 # ============================================================================
 
 class StorytimeAnnualPlan(Base):
-    """Annual storytime planning."""
     __tablename__ = "storytime_annual_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -812,7 +771,6 @@ class StorytimeAnnualPlan(Base):
 
 
 class StorytimeMonthlyPlan(Base):
-    """Monthly storytime planning."""
     __tablename__ = "storytime_monthly_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -848,7 +806,6 @@ class StorytimeMonthlyPlan(Base):
 # ============================================================================
 
 class WeatherAlert(Base):
-    """Weather alerts that may impact storytime sessions."""
     __tablename__ = "weather_alerts"
 
     id = Column(Integer, primary_key=True, index=True)

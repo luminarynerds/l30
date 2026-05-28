@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Usage Statistics Schemas for IMLS/PLA Reporting.
-
-Pydantic schemas for API request/response validation.
-"""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -22,7 +17,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class PeriodType(str, Enum):
-    """Time period types for statistics aggregation."""
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -31,7 +25,6 @@ class PeriodType(str, Enum):
 
 
 class QuestionType(str, Enum):
-    """Reference question types (based on READ scale)."""
     DIRECTIONAL = "directional"
     READY_REFERENCE = "ready_reference"
     RESEARCH = "research"
@@ -40,7 +33,6 @@ class QuestionType(str, Enum):
 
 
 class ContactMethod(str, Enum):
-    """Method of contact for reference questions."""
     IN_PERSON = "in_person"
     PHONE = "phone"
     EMAIL = "email"
@@ -51,14 +43,12 @@ class ContactMethod(str, Enum):
 
 
 class CountSource(str, Enum):
-    """Source of visit/door counts."""
     DOOR_COUNTER = "door_counter"
     MANUAL = "manual"
     ESTIMATED = "estimated"
 
 
 class ReportType(str, Enum):
-    """Types of statistical reports."""
     IMLS_SURVEY = "imls_survey"
     PLA_BENCHMARK = "pla_benchmark"
     STATE_REPORT = "state_report"
@@ -68,7 +58,6 @@ class ReportType(str, Enum):
 
 
 class ReportStatus(str, Enum):
-    """Status of report generation."""
     PENDING = "pending"
     GENERATING = "generating"
     COMPLETED = "completed"
@@ -76,7 +65,6 @@ class ReportStatus(str, Enum):
 
 
 class ExportFormat(str, Enum):
-    """Available export formats."""
     CSV = "csv"
     XLSX = "xlsx"
     PDF = "pdf"
@@ -88,7 +76,6 @@ class ExportFormat(str, Enum):
 
 
 class StatisticsMetadata(BaseModel):
-    """Metadata for statistics responses."""
     generated_at: datetime
     period_start: date
     period_end: date
@@ -102,7 +89,6 @@ class StatisticsMetadata(BaseModel):
 
 
 class CirculationStatisticsBase(BaseModel):
-    """Base schema for circulation statistics."""
     period_start: date
     period_end: date
     period_type: PeriodType
@@ -126,12 +112,10 @@ class CirculationStatisticsBase(BaseModel):
 
 
 class CirculationStatisticsCreate(StrictInputSchema, CirculationStatisticsBase):
-    """Schema for creating circulation statistics."""
     pass
 
 
 class CirculationStatisticsResponse(CirculationStatisticsBase):
-    """Schema for circulation statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -140,7 +124,6 @@ class CirculationStatisticsResponse(CirculationStatisticsBase):
 
 
 class CirculationStatisticsSummary(BaseModel):
-    """Summary of circulation statistics for a period."""
     total_checkouts: int
     total_renewals: int
     total_holds: int
@@ -156,7 +139,6 @@ class CirculationStatisticsSummary(BaseModel):
 
 
 class CollectionStatisticsBase(BaseModel):
-    """Base schema for collection statistics."""
     snapshot_date: date
     # branch_id is canonical FK; branch_location kept for back-compat.
     branch_id: Optional[int] = None
@@ -183,12 +165,10 @@ class CollectionStatisticsBase(BaseModel):
 
 
 class CollectionStatisticsCreate(StrictInputSchema, CollectionStatisticsBase):
-    """Schema for creating collection statistics."""
     pass
 
 
 class CollectionStatisticsResponse(CollectionStatisticsBase):
-    """Schema for collection statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -197,7 +177,6 @@ class CollectionStatisticsResponse(CollectionStatisticsBase):
 
 
 class CollectionStatisticsSummary(BaseModel):
-    """Summary of collection holdings."""
     total_items: int
     total_titles: int
     items_by_format: Dict[str, int]
@@ -212,7 +191,6 @@ class CollectionStatisticsSummary(BaseModel):
 
 
 class PatronStatisticsBase(BaseModel):
-    """Base schema for patron statistics."""
     period_start: date
     period_end: date
     period_type: PeriodType
@@ -237,12 +215,10 @@ class PatronStatisticsBase(BaseModel):
 
 
 class PatronStatisticsCreate(StrictInputSchema, PatronStatisticsBase):
-    """Schema for creating patron statistics."""
     pass
 
 
 class PatronStatisticsResponse(PatronStatisticsBase):
-    """Schema for patron statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -251,7 +227,6 @@ class PatronStatisticsResponse(PatronStatisticsBase):
 
 
 class PatronStatisticsSummary(BaseModel):
-    """Summary of patron statistics."""
     total_registered: int
     active_borrowers: int
     new_registrations: int
@@ -266,7 +241,6 @@ class PatronStatisticsSummary(BaseModel):
 
 
 class ProgramStatisticsBase(BaseModel):
-    """Base schema for program statistics."""
     period_start: date
     period_end: date
     period_type: PeriodType
@@ -296,12 +270,10 @@ class ProgramStatisticsBase(BaseModel):
 
 
 class ProgramStatisticsCreate(StrictInputSchema, ProgramStatisticsBase):
-    """Schema for creating program statistics."""
     pass
 
 
 class ProgramStatisticsResponse(ProgramStatisticsBase):
-    """Schema for program statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -310,7 +282,6 @@ class ProgramStatisticsResponse(ProgramStatisticsBase):
 
 
 class ProgramStatisticsSummary(BaseModel):
-    """Summary of program statistics."""
     total_programs: int
     total_attendance: int
     avg_attendance: float
@@ -325,7 +296,6 @@ class ProgramStatisticsSummary(BaseModel):
 
 
 class ComputerUsageStatisticsBase(BaseModel):
-    """Base schema for computer usage statistics."""
     period_start: date
     period_end: date
     period_type: PeriodType
@@ -348,12 +318,10 @@ class ComputerUsageStatisticsBase(BaseModel):
 
 
 class ComputerUsageStatisticsCreate(StrictInputSchema, ComputerUsageStatisticsBase):
-    """Schema for creating computer usage statistics."""
     pass
 
 
 class ComputerUsageStatisticsResponse(ComputerUsageStatisticsBase):
-    """Schema for computer usage statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -362,7 +330,6 @@ class ComputerUsageStatisticsResponse(ComputerUsageStatisticsBase):
 
 
 class ComputerUsageSummary(BaseModel):
-    """Summary of computer usage."""
     total_sessions: int
     unique_users: int
     total_hours: float
@@ -377,7 +344,6 @@ class ComputerUsageSummary(BaseModel):
 
 
 class ReferenceQuestionBase(BaseModel):
-    """Base schema for reference question."""
     question_type: QuestionType
     contact_method: ContactMethod
     branch_location: Optional[str] = None
@@ -390,12 +356,10 @@ class ReferenceQuestionBase(BaseModel):
 
 
 class ReferenceQuestionCreate(StrictInputSchema, ReferenceQuestionBase):
-    """Schema for creating a reference question."""
     asked_at: Optional[datetime] = None  # Defaults to now
 
 
 class ReferenceQuestionResponse(ReferenceQuestionBase):
-    """Schema for reference question response."""
     id: int
     asked_at: datetime
     answered_by_id: Optional[int] = None
@@ -405,7 +369,6 @@ class ReferenceQuestionResponse(ReferenceQuestionBase):
 
 
 class ReferenceStatisticsBase(BaseModel):
-    """Base schema for reference statistics."""
     period_start: date
     period_end: date
     period_type: PeriodType
@@ -422,12 +385,10 @@ class ReferenceStatisticsBase(BaseModel):
 
 
 class ReferenceStatisticsCreate(StrictInputSchema, ReferenceStatisticsBase):
-    """Schema for creating reference statistics."""
     pass
 
 
 class ReferenceStatisticsResponse(ReferenceStatisticsBase):
-    """Schema for reference statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -436,7 +397,6 @@ class ReferenceStatisticsResponse(ReferenceStatisticsBase):
 
 
 class ReferenceStatisticsSummary(BaseModel):
-    """Summary of reference transactions."""
     total_questions: int
     questions_by_type: Dict[str, int]
     questions_by_method: Dict[str, int]
@@ -450,7 +410,6 @@ class ReferenceStatisticsSummary(BaseModel):
 
 
 class VisitCountBase(BaseModel):
-    """Base schema for daily visit count."""
     count_date: date
     branch_location: Optional[str] = None
     door_count: int = Field(..., ge=0)
@@ -462,12 +421,10 @@ class VisitCountBase(BaseModel):
 
 
 class VisitCountCreate(StrictInputSchema, VisitCountBase):
-    """Schema for creating a visit count."""
     pass
 
 
 class VisitCountUpdate(StrictInputSchema):
-    """Schema for updating a visit count."""
     door_count: Optional[int] = Field(None, ge=0)
     count_source: Optional[CountSource] = None
     counts_by_hour: Optional[Dict[str, int]] = None
@@ -477,7 +434,6 @@ class VisitCountUpdate(StrictInputSchema):
 
 
 class VisitCountResponse(VisitCountBase):
-    """Schema for visit count response."""
     id: int
     adjusted_count: Optional[int] = None
     recorded_by_id: Optional[int] = None
@@ -487,7 +443,6 @@ class VisitCountResponse(VisitCountBase):
 
 
 class VisitStatisticsBase(BaseModel):
-    """Base schema for visit statistics."""
     period_start: date
     period_end: date
     period_type: PeriodType
@@ -505,12 +460,10 @@ class VisitStatisticsBase(BaseModel):
 
 
 class VisitStatisticsCreate(StrictInputSchema, VisitStatisticsBase):
-    """Schema for creating visit statistics."""
     pass
 
 
 class VisitStatisticsResponse(VisitStatisticsBase):
-    """Schema for visit statistics response."""
     id: int
     generated_at: datetime
     created_at: datetime | None = None
@@ -519,7 +472,6 @@ class VisitStatisticsResponse(VisitStatisticsBase):
 
 
 class VisitStatisticsSummary(BaseModel):
-    """Summary of visit statistics."""
     total_visits: int
     avg_daily_visits: float
     visits_per_capita: Optional[float]
@@ -534,7 +486,6 @@ class VisitStatisticsSummary(BaseModel):
 
 
 class PeerLibraryBase(BaseModel):
-    """Base schema for peer library."""
     library_name: str = Field(..., min_length=1, max_length=200)
     library_id: Optional[str] = Field(None, max_length=50)
     state: Optional[str] = Field(None, min_length=2, max_length=2)
@@ -549,12 +500,10 @@ class PeerLibraryBase(BaseModel):
 
 
 class PeerLibraryCreate(StrictInputSchema, PeerLibraryBase):
-    """Schema for creating a peer library."""
     pass
 
 
 class PeerLibraryUpdate(StrictInputSchema):
-    """Schema for updating a peer library."""
     library_name: Optional[str] = Field(None, min_length=1, max_length=200)
     library_id: Optional[str] = Field(None, max_length=50)
     state: Optional[str] = Field(None, min_length=2, max_length=2)
@@ -569,7 +518,6 @@ class PeerLibraryUpdate(StrictInputSchema):
 
 
 class PeerLibraryResponse(PeerLibraryBase):
-    """Schema for peer library response."""
     id: int
     is_active: bool
     added_by_id: Optional[int] = None
@@ -579,7 +527,6 @@ class PeerLibraryResponse(PeerLibraryBase):
 
 
 class PeerComparisonDataBase(BaseModel):
-    """Base schema for peer comparison data."""
     data_year: int = Field(..., ge=2000, le=2100)
     data_source: Optional[str] = None
     total_circulation: Optional[int] = None
@@ -607,12 +554,10 @@ class PeerComparisonDataBase(BaseModel):
 
 
 class PeerComparisonDataCreate(StrictInputSchema, PeerComparisonDataBase):
-    """Schema for creating peer comparison data."""
     peer_library_id: int
 
 
 class PeerComparisonDataResponse(PeerComparisonDataBase):
-    """Schema for peer comparison data response."""
     id: int
     peer_library_id: int
     imported_at: datetime
@@ -623,7 +568,6 @@ class PeerComparisonDataResponse(PeerComparisonDataBase):
 
 
 class PeerComparisonResult(BaseModel):
-    """Result of peer comparison analysis."""
     metric_name: str
     our_value: Optional[float]
     peer_avg: Optional[float]
@@ -634,7 +578,6 @@ class PeerComparisonResult(BaseModel):
 
 
 class PeerComparisonReport(BaseModel):
-    """Complete peer comparison report."""
     data_year: int
     our_library: PeerLibraryResponse
     peer_count: int
@@ -648,7 +591,6 @@ class PeerComparisonReport(BaseModel):
 
 
 class StatisticalReportBase(BaseModel):
-    """Base schema for statistical report."""
     report_name: str = Field(..., min_length=1, max_length=200)
     report_type: ReportType
     period_start: Optional[date] = None
@@ -663,12 +605,10 @@ class StatisticalReportBase(BaseModel):
 
 
 class StatisticalReportCreate(StrictInputSchema, StatisticalReportBase):
-    """Schema for creating a statistical report."""
     file_format: ExportFormat = ExportFormat.PDF
 
 
 class StatisticalReportResponse(StatisticalReportBase):
-    """Schema for statistical report response."""
     id: int
     status: ReportStatus
     file_format: Optional[str] = None
@@ -690,7 +630,6 @@ class StatisticalReportResponse(StatisticalReportBase):
 
 
 class UsageStatisticsSettingsBase(BaseModel):
-    """Base schema for usage statistics settings."""
     branch_id: Optional[int] = None
     branch_location: Optional[str] = None
     auto_generate_daily: bool = True
@@ -710,12 +649,10 @@ class UsageStatisticsSettingsBase(BaseModel):
 
 
 class UsageStatisticsSettingsCreate(StrictInputSchema, UsageStatisticsSettingsBase):
-    """Schema for creating settings."""
     pass
 
 
 class UsageStatisticsSettingsUpdate(StrictInputSchema):
-    """Schema for updating settings."""
     auto_generate_daily: Optional[bool] = None
     auto_generate_weekly: Optional[bool] = None
     auto_generate_monthly: Optional[bool] = None
@@ -734,7 +671,6 @@ class UsageStatisticsSettingsUpdate(StrictInputSchema):
 
 
 class UsageStatisticsSettingsResponse(UsageStatisticsSettingsBase):
-    """Schema for settings response."""
     id: int
     is_active: bool
     created_by_id: Optional[int] = None
@@ -751,7 +687,6 @@ class UsageStatisticsSettingsResponse(UsageStatisticsSettingsBase):
 
 
 class TrendDataPoint(BaseModel):
-    """Single data point in a trend series."""
     period: str  # ISO date or period label
     value: float
     previous_value: Optional[float] = None
@@ -759,7 +694,6 @@ class TrendDataPoint(BaseModel):
 
 
 class TrendAnalysis(BaseModel):
-    """Trend analysis for a metric."""
     metric_name: str
     data_points: List[TrendDataPoint]
     overall_trend: str  # "up", "down", "stable"
@@ -768,7 +702,6 @@ class TrendAnalysis(BaseModel):
 
 
 class MonthOverMonthTrend(BaseModel):
-    """Month-over-month trend comparison."""
     metric: str
     current_month: date
     current_value: float
@@ -779,7 +712,6 @@ class MonthOverMonthTrend(BaseModel):
 
 
 class YearOverYearTrend(BaseModel):
-    """Year-over-year trend comparison."""
     metric: str
     current_year: int
     current_value: float
@@ -795,7 +727,6 @@ class YearOverYearTrend(BaseModel):
 
 
 class UsageStatisticsDashboard(BaseModel):
-    """Comprehensive usage statistics dashboard."""
     circulation: CirculationStatisticsSummary
     collection: CollectionStatisticsSummary
     patrons: PatronStatisticsSummary
@@ -807,7 +738,6 @@ class UsageStatisticsDashboard(BaseModel):
 
 
 class IMLSSurveyData(BaseModel):
-    """Data formatted for IMLS Public Libraries Survey submission."""
     fiscal_year: int
     library_fscs_id: str
 
@@ -860,7 +790,6 @@ class IMLSSurveyData(BaseModel):
 
 
 class StatisticsExportRequest(StrictInputSchema):
-    """Request to export statistics."""
     statistics_types: List[str] = Field(
         ...,
         description="Types of statistics to export",
@@ -876,14 +805,12 @@ class StatisticsExportRequest(StrictInputSchema):
 
 
 class PeerDataImportRequest(StrictInputSchema):
-    """Request to import peer comparison data."""
     file_format: str = Field(..., pattern="^(csv|xlsx)$")
     data_year: int = Field(..., ge=2000, le=2100)
     update_existing: bool = False  # Update if library already exists
 
 
 class PeerDataImportResult(BaseModel):
-    """Result of peer data import."""
     libraries_created: int
     libraries_updated: int
     data_records_created: int

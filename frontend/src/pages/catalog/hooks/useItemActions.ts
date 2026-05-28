@@ -17,10 +17,6 @@ import {
 } from '@/api/api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
-/**
- * Hook for managing item actions: favorites, lists, and holds
- * Handles state and API calls for user interactions with catalog items
- */
 export function useItemActions(token: string | null, item: CatalogItem | undefined) {
   const { announceToScreenReader } = useUnifiedAccessibility()
 

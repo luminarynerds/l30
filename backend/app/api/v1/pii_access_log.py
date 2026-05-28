@@ -13,7 +13,7 @@ roles only.
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,7 +24,7 @@ from ...schemas.pii_access_log import PIIAccessLogCreate, PIIAccessLogRead
 from ...services import pii_access_log_service
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/pii-access-log", tags=["pii-access-log"])
 
@@ -84,6 +84,6 @@ async def create_pii_access_log_entry(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record PII access event",
-        )
+        ) from None
 
     return PIIAccessLogRead.model_validate(record)

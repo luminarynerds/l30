@@ -1,22 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-System Status Service
-
-Proactive monitoring, health checking, and transparent status management.
-Automatically detects degradation, notifies staff before patrons ask,
-and manages graceful degradation of services.
-
-Philosophy: Honesty about tech problems reduces stress for everyone.
-Staff are never blamed for technology failures.
-"""
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta
 from typing import Optional
 
 import redis.asyncio as aioredis
+from redis.exceptions import RedisError
 from sqlalchemy import and_, select, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -31,7 +23,7 @@ from ..models.system_status import (
 from app.core.datetime_utils import utc_now
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Thresholds for automatic status detection
 SLOW_RESPONSE_THRESHOLD_MS = 2000  # p95 > 2s = slow
@@ -44,17 +36,8 @@ HIGH_DISK_THRESHOLD = 90.0
 
 
 class SystemStatusService:
-    """
-    Service for monitoring system health and managing transparent status reporting.
-    """
 
     async def collect_health_metrics(self, db: AsyncSession) -> SystemHealthMetrics:
-        """
-        Collect current health metrics from all subsystems.
-
-        Measures database latency, cache health, and system resources.
-        Automatically flags slow or degraded states.
-        """
         metrics = SystemHealthMetrics(
             organization_id=1,
             recorded_at=utc_now(),
@@ -66,7 +49,7 @@ class SystemStatusService:
             await db.execute(text("SELECT 1"))
             db_latency = (time.monotonic() - start) * 1000
             metrics.db_query_latency_ms = round(db_latency, 2)
-        except Exception as e:
+        except SQLAlchemyError as e:
             logger.error(f"Database health check failed: {e}")
             metrics.db_query_latency_ms = -1
 
@@ -91,7 +74,7 @@ class SystemStatusService:
             misses = info.get("keyspace_misses", 0)
             total = hits + misses
             metrics.cache_hit_rate_percent = round((hits / total * 100) if total > 0 else 100, 2)
-        except Exception as e:
+        except RedisError as e:
             logger.error(f"Redis health check failed: {e}")
             metrics.cache_latency_ms = -1
         finally:
@@ -127,11 +110,6 @@ class SystemStatusService:
         return metrics
 
     async def check_and_auto_report(self, db: AsyncSession) -> Optional[SystemStatusLog]:
-        """
-        Check current health and automatically create a status report if issues detected.
-
-        This ensures staff are always aware of problems before patrons notice.
-        """
         metrics = await self.collect_health_metrics(db)
 
         if not metrics.is_slow and not metrics.is_degraded:
@@ -208,10 +186,6 @@ class SystemStatusService:
         return issue
 
     async def auto_resolve_if_healthy(self, db: AsyncSession) -> bool:
-        """
-        If system is healthy again, auto-resolve the auto-detected issue
-        and send a 'we're back' notification.
-        """
         metrics = await self.collect_health_metrics(db)
 
         if metrics.is_slow or metrics.is_degraded:
@@ -260,11 +234,6 @@ class SystemStatusService:
         return True
 
     async def get_component_status(self, db: AsyncSession) -> dict:
-        """
-        Get the status of each system component.
-
-        Returns a clear, honest assessment of what's working and what's not.
-        """
         components = {}
 
         # Check database
@@ -276,7 +245,7 @@ class SystemStatusService:
                 "status": "operational" if latency < 500 else "slow",
                 "latency_ms": round(latency, 2),
             }
-        except Exception:
+        except SQLAlchemyError:
             components["database"] = {"status": "down", "latency_ms": None}
 
         # Check Redis
@@ -296,7 +265,7 @@ class SystemStatusService:
                 "status": "operational" if latency < 200 else "slow",
                 "latency_ms": round(latency, 2),
             }
-        except Exception:
+        except RedisError:
             components["cache"] = {"status": "down", "latency_ms": None}
         finally:
             if redis_client:

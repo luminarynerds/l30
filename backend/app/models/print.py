@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Management Models
-
-Manages print job submission, release, payment, quotas, and device integration
-for a complete printing ecosystem with device-agnostic job submission,
-release stations with card scanning, and comprehensive accounting.
-"""
 from decimal import Decimal
 from enum import Enum
 from typing import Optional
@@ -28,7 +21,6 @@ from ..core.database import Base
 # ============================================================================
 
 class PrintJobStatus(str, Enum):
-    """Status of a print job"""
     submitted = "submitted"       # Job received from device
     queued = "queued"             # Queued for printer
     printing = "printing"         # Currently printing
@@ -39,20 +31,17 @@ class PrintJobStatus(str, Enum):
 
 
 class ColorMode(str, Enum):
-    """Color mode for printing"""
     blackwhite = "blackwhite"
     color = "color"
 
 
 class PaperSize(str, Enum):
-    """Paper size"""
     letter = "letter"
     legal = "legal"
     a4 = "a4"
 
 
 class PrinterStatus(str, Enum):
-    """Status of a printer"""
     online = "online"
     offline = "offline"
     error = "error"
@@ -61,7 +50,6 @@ class PrinterStatus(str, Enum):
 
 
 class ScanToEmailStatus(str, Enum):
-    """Status of scan to email job"""
     pending = "pending"
     sent = "sent"
     failed = "failed"
@@ -69,7 +57,6 @@ class ScanToEmailStatus(str, Enum):
 
 
 class PrintRefundStatus(str, Enum):
-    """Status of refund request"""
     pending = "pending"
     approved = "approved"
     rejected = "rejected"
@@ -81,7 +68,6 @@ class PrintRefundStatus(str, Enum):
 # ============================================================================
 
 class PrintJob(Base):
-    """A print job submitted from any device (laptop, phone, kiosk, copy machine)"""
 
     __tablename__ = "print_jobs"
 
@@ -192,22 +178,18 @@ class PrintJob(Base):
 
     @property
     def total_pages(self) -> int:
-        """Total pages to be printed (pages * copies)"""
         return self.pages * self.copies
 
     @property
     def is_held(self) -> bool:
-        """Whether job is held at release station awaiting payment"""
         return self.status == PrintJobStatus.held
 
     @property
     def ready_for_release(self) -> bool:
-        """Whether job is ready to be picked up"""
         return self.status == PrintJobStatus.completed and self.payment_processed
 
 
 class Printer(Base):
-    """A physical printer or copy machine"""
 
     __tablename__ = "printers"
 
@@ -270,13 +252,11 @@ class Printer(Base):
 
     @property
     def needs_maintenance_alert(self) -> bool:
-        """Whether printer needs maintenance alert"""
         return (self.has_low_toner_alert or self.has_low_paper_alert or
                 (self.next_maintenance_due and self.next_maintenance_due <= func.now()))
 
 
 class PrintReleaseStation(Base):
-    """A physical location where users release held print jobs with card scan"""
 
     __tablename__ = "print_release_stations"
 
@@ -316,7 +296,6 @@ class PrintReleaseStation(Base):
 
 
 class PrintPricing(Base):
-    """Pricing configuration for print jobs"""
 
     __tablename__ = "print_pricing"
 
@@ -357,7 +336,6 @@ class PrintPricing(Base):
 
 
 class PrintQuota(Base):
-    """Per-user print quota and tracking"""
 
     __tablename__ = "print_quotas"
 
@@ -399,7 +377,6 @@ class PrintQuota(Base):
 
 
 class PrintRefund(Base):
-    """Refund request for failed or unsatisfactory prints"""
 
     __tablename__ = "print_refunds"
 
@@ -451,7 +428,6 @@ class PrintRefund(Base):
 
 
 class ScanToEmail(Base):
-    """Scan to email jobs from copy machine or scanner"""
 
     __tablename__ = "scan_to_emails"
 
@@ -493,7 +469,6 @@ class ScanToEmail(Base):
 
 
 class PrinterAlert(Base, TimestampMixin):
-    """Alerts for staff about printer issues (low toner, paper, etc.)"""
 
     __tablename__ = "printer_alerts"
 

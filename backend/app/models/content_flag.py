@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Content Flag Model for AI-powered review analysis.
-
-Stores flagged content and analysis results for staff review.
-"""
 
 from enum import Enum
 from sqlalchemy import (
@@ -18,7 +14,6 @@ from ..core.database import Base
 
 
 class FlagType(str, Enum):
-    """Types of content flags detected by AI."""
     SPAM = "spam"
     HATE_SPEECH = "hate_speech"
     EXCESSIVE_CAPS = "excessive_caps"
@@ -28,7 +23,6 @@ class FlagType(str, Enum):
 
 
 class FlagStatus(str, Enum):
-    """Status of a flagged content item."""
     PENDING = "pending"  # Awaiting staff review
     RESOLVED = "resolved"  # Reviewed and appropriate
     FALSE_POSITIVE = "false_positive"  # Flag was incorrect
@@ -36,12 +30,6 @@ class FlagStatus(str, Enum):
 
 
 class ContentFlag(Base):
-    """
-    Stores AI-detected content flags for reviews.
-
-    Non-blocking integration - flags are recorded but don't prevent review posting.
-    Staff review threshold: confidence_score > 70
-    """
 
     __tablename__ = "content_flags"
 
@@ -112,12 +100,6 @@ class ContentFlag(Base):
 
 
 class FlagAnalysisResult(Base):
-    """
-    Detailed analysis results for individual flag categories.
-
-    Multiple results per ContentFlag - one for each analysis category
-    (spam, hate_speech, excessive_caps, etc.)
-    """
 
     __tablename__ = "flag_analysis_results"
 

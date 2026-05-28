@@ -10,11 +10,6 @@ interface Props {
   result: SurveyResponseResult
 }
 
-/**
- * Renders post-submission outcomes: peer tips, badge awards, civic links,
- * remediation prompts. Composed from the SurveyOutcome rows the backend
- * dispatcher produced.
- */
 export function SurveyOutcomeDisplay({ survey, result }: Props) {
   const outcomes = result.outcomes
   return (

@@ -1,14 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Compliance Report Builder.
-
-Consolidates annual_report_service logic (state-required reporting,
-validation, year-over-year comparisons) into the ReportBuilder framework.
-"""
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -25,15 +19,10 @@ from ....models.inventory import ItemCopy
 from ....models.user import User, UserRole
 from ..base import ReportBuilder, ReportFilters, ReportResult
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ComplianceReportBuilder(ReportBuilder):
-    """Generates state-required annual compliance reports.
-
-    Aggregates data across all library modules for IMLS/PLA annual
-    reporting with validation against state-specific rules.
-    """
 
     report_name = "compliance"
 

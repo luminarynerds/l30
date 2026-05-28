@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""RRULE expansion for recurring events.
-
-This utility expands an Event with a `recurrence_rule` (RFC 5545 RRULE string)
-into a list of virtual instance dicts within a requested window. The expanded
-instances are NOT persisted — they are computed on demand. The caller is
-responsible for capping the window to a sensible upper bound to prevent
-runaway expansion of unbounded rules.
-
-NOTE: This utility is intentionally NOT yet wired into the GET /events list
-endpoint. That integration is deferred to a follow-up PR so this PR stays
-focused on schema + persistence.
-"""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -24,7 +12,6 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 def _ensure_aware(dt: datetime) -> datetime:
-    """Coerce naive datetimes to UTC so rrule + window comparisons line up."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
@@ -33,38 +20,6 @@ def _ensure_aware(dt: datetime) -> datetime:
 def expand_event_instances(
     event: "Event", window_end: datetime
 ) -> list[dict[str, Any]]:
-    """Expand a recurring event into virtual instances up to `window_end`.
-
-    Args:
-      event: An Event ORM object. Must have `start_time` set. If `recurrence_rule`
-        is empty / None, returns an empty list (no instances to expand —
-        the original event is presumed to be returned by the caller separately).
-      window_end: Inclusive upper bound for expansion. If the RRULE includes
-        an UNTIL clause, we expand up to the smaller of UNTIL and window_end.
-
-    Returns:
-      List of dicts shaped like {
-        "id": None,                   # virtual — not persisted
-        "parent_event_id": event.id,  # so callers can detect virtuality
-        "start_time": <expanded datetime>,
-        "end_time": <expanded datetime or None>,
-        "title": event.title,
-        "description": event.description,
-        "location": event.location,
-        ...
-      }
-      The first occurrence (i.e. event.start_time itself) IS included as the
-      first instance when it falls within the window — callers that want to
-      avoid double-rendering should de-dupe by start_time.
-
-    Notes on safety:
-      - Unbounded RRULEs (no UNTIL, no COUNT) are explicitly bounded by
-        window_end here. Caller should still cap the window to a sane value
-        (e.g. 12 months out) to avoid huge list returns.
-      - DST transitions are handled by dateutil/rrule when the dtstart is
-        timezone-aware. Pass timezone-aware start_times for predictable
-        wall-clock recurrence across DST.
-    """
     if not event.recurrence_rule:
         return []
 

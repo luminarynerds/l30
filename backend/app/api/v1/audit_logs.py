@@ -13,7 +13,7 @@ The /staff-activity endpoint remains accessible to STAFF, ADMIN, and
 SUPER_ADMIN as a staff-action audit for circulation/cataloging operations.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
@@ -29,7 +29,7 @@ from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/audit", tags=["audit"])
 
@@ -40,7 +40,6 @@ router = APIRouter(prefix="/admin/audit", tags=["audit"])
 
 
 class PrivacyAuditLogResponse(BaseModel):
-    """Response model for privacy audit log entries."""
 
     id: int
     user_id: int
@@ -58,7 +57,6 @@ class PrivacyAuditLogResponse(BaseModel):
 
 
 class PrivacyAuditLogsResponse(BaseModel):
-    """Paginated response for privacy audit logs."""
 
     total: int
     page: int
@@ -68,7 +66,6 @@ class PrivacyAuditLogsResponse(BaseModel):
 
 
 class StaffAuditLogResponse(BaseModel):
-    """Response model for staff activity audit log entries."""
 
     id: int
     admin_id: Optional[int] = None
@@ -84,7 +81,6 @@ class StaffAuditLogResponse(BaseModel):
 
 
 class StaffAuditLogsResponse(BaseModel):
-    """Paginated response for staff activity audit logs."""
 
     total: int
     page: int
@@ -101,20 +97,6 @@ class StaffAuditLogsResponse(BaseModel):
 async def verify_staff_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Verify that the current user has staff access for the staff-activity audit log.
-
-    Used for the /staff-activity endpoint (staff actions on records).
-    For the patron-privacy audit endpoints, use verify_privacy_audit_access.
-
-    Args:
-        current_user: The authenticated user
-
-    Returns:
-        The authenticated user if staff
-
-    Raises:
-        HTTPException: If user lacks staff privileges
-    """
     if current_user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN):
         logger.warning(
             "Unauthorized staff audit access attempt",
@@ -135,24 +117,6 @@ async def verify_staff_access(
 async def verify_privacy_audit_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Verify access to patron-privacy change audit logs.
-
-    Restricted to ADMIN, SUPER_ADMIN, and DIRECTOR. This endpoint returns
-    full patron privacy-change history (resource, old->new value, IP,
-    timestamp) and can be filtered by partial email match - a
-    surveillance-grade read inappropriate for the broad STAFF role
-    (which includes shelvers, pages, and volunteer desk substitutes in
-    a small public library).
-
-    Args:
-        current_user: The authenticated user
-
-    Returns:
-        The authenticated user if authorized
-
-    Raises:
-        HTTPException: If user lacks privacy-audit privileges
-    """
     if current_user.role not in (
         UserRole.ADMIN,
         UserRole.SUPER_ADMIN,
@@ -175,14 +139,6 @@ async def verify_privacy_audit_access(
 
 
 def _extract_details(audit_log: AuditLog) -> tuple:
-    """Extract privacy change details from audit log.
-
-    Args:
-        audit_log: The audit log entry
-
-    Returns:
-        Tuple of (resource_type, resource_id, old_privacy, new_privacy)
-    """
     details = audit_log.details or {}
     return (
         details.get("resource_type"),
@@ -196,7 +152,6 @@ def _normalize_date_range(
     start_date: Optional[date],
     end_date: Optional[date],
 ) -> tuple[datetime, datetime]:
-    """Normalize date inputs into an inclusive UTC datetime range."""
     now = datetime.now(timezone.utc)
     default_start = now - timedelta(days=30)
 
@@ -300,7 +255,7 @@ async def get_privacy_audit_logs(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid action: {action}",
-            )
+            ) from None
 
     # Get total count
     count_query = select(func.count(AuditLog.id)).where(
@@ -585,7 +540,7 @@ async def get_staff_activity_audit_logs(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid action: {action}",
-            )
+            ) from None
 
     count_query = select(func.count(AuditLog.id)).where(
         AuditLog.created_at >= start_dt,

@@ -13,7 +13,7 @@ Returns deduplicated, merged results with availability from all sources.
 from typing import Any
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -30,7 +30,7 @@ from ...services.unified_search_service import (
 )
 from .auth import get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/search", tags=["search"])
 
 
@@ -38,7 +38,6 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 
 class RelatedSourceInfo(BaseModel):
-    """Information about a related source for a search result."""
     source: str
     source_id: str
     format: str
@@ -47,7 +46,6 @@ class RelatedSourceInfo(BaseModel):
 
 
 class UnifiedSearchResultResponse(BaseModel):
-    """A single unified search result."""
     id: str
     source: str
     source_id: str
@@ -77,7 +75,6 @@ class UnifiedSearchResultResponse(BaseModel):
 
 
 class UnifiedSearchResponse(BaseModel):
-    """Response from unified search endpoint."""
     query: str
     total_results: int
     results: list[UnifiedSearchResultResponse]
@@ -88,7 +85,6 @@ class UnifiedSearchResponse(BaseModel):
 
 
 class QuickSearchResponse(BaseModel):
-    """Response from quick search (autocomplete) endpoint."""
     query: str
     suggestions: list[dict[str, Any]]
 

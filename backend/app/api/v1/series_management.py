@@ -50,7 +50,6 @@ router = APIRouter(prefix="/series", tags=["series"])
 
 
 async def get_series_service(db: AsyncSession = Depends(get_db)) -> SeriesManagementService:
-    """Get series management service instance."""
     return SeriesManagementService(db)
 
 

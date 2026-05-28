@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -27,7 +27,7 @@ from ....schemas.user import MessageResponse, UserCreate, UserResponse
 from .helpers import generate_temp_card, get_current_user
 from ....services.reports.cache_invalidator import invalidate_patron_reports
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter()
@@ -64,7 +64,7 @@ async def register(
     try:
         validate_password(user_in.password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Generate verification token -- store hashed, send plain (like reset tokens)
     verification_token = create_verification_token()
@@ -141,7 +141,7 @@ async def register(
     # Send the plain token to user via email (they need this to verify)
     try:
         await send_verification_email(user.email, verification_token, user.first_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort email — registration must not fail if email fails
         logger.warning(f"Failed to send verification email for user_id={user.id}: {e}")
 
     # Send welcome email
@@ -160,7 +160,7 @@ async def register(
             user_id=user.id,
             db=db,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort welcome email — registration must not fail if email fails
         logger.warning(f"Failed to send welcome email for user_id={user.id}: {e}")
 
     return user
@@ -242,7 +242,7 @@ async def get_address_suggestions(
     try:
         suggestions = await get_address_suggestions(partial)
         return {"suggestions": suggestions}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort address suggestion — return empty on failure
         logger.error(f"Failed to get address suggestions: {e}")
         return {"suggestions": []}
 
@@ -289,14 +289,14 @@ async def save_registration_preferences(
                 phone_number=current_user.phone,
             )
             custom_fields['card_delivery_result'] = delivery_result
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort card delivery — log and continue, prefs still saved
             logger.warning(f"Failed to process card delivery: {e}")
 
     # Auto-enroll in summer reading if requested
     if auto_enroll_summer_reading:
         try:
             await enroll_summer_reading(current_user.id, db)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort summer reading enroll — log and continue, prefs still saved
             logger.warning(f"Failed to auto-enroll in summer reading: {e}")
 
     custom_fields['auto_enroll_summer_reading'] = auto_enroll_summer_reading

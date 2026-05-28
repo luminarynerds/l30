@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Mailchimp Integration Service
-
-Handles:
-- Syncing newsletter subscriptions to Mailchimp
-- Managing Mailchimp audience members
-- Syncing interest groups
-- Handling webhooks from Mailchimp
-- Campaign management
-"""
 import hashlib
 from datetime import datetime, timezone
 from typing import Optional
@@ -33,14 +23,6 @@ logger = get_logger(__name__)
 
 
 class MailchimpService:
-    """
-    Service for integrating with Mailchimp Marketing API.
-
-    Requires these settings:
-    - MAILCHIMP_API_KEY: Your Mailchimp API key
-    - MAILCHIMP_SERVER_PREFIX: The server prefix from your API key (e.g., 'us19')
-    - MAILCHIMP_LIST_ID: The audience/list ID to sync to
-    """
 
     def __init__(self):
         self.api_key = getattr(settings, 'mailchimp_api_key', None)
@@ -50,7 +32,6 @@ class MailchimpService:
 
     @property
     def is_configured(self) -> bool:
-        """Check if Mailchimp is properly configured."""
         return all([self.api_key, self.server, self.list_id])
 
     async def _make_request(
@@ -59,11 +40,6 @@ class MailchimpService:
         endpoint: str,
         data: Optional[dict] = None,
     ) -> tuple[bool, Optional[dict], Optional[str]]:
-        """
-        Make authenticated request to Mailchimp API.
-
-        Returns: (success, response_data, error_message)
-        """
         if not self.is_configured:
             return False, None, "Mailchimp not configured"
 
@@ -87,7 +63,7 @@ class MailchimpService:
 
         except httpx.TimeoutException:
             return False, None, "Request timeout"
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- external API boundary: surface any Mailchimp failure to caller, never crash
             logger.error(f"Mailchimp API error: {e}")
             return False, None, str(e)
 
@@ -96,11 +72,6 @@ class MailchimpService:
         db: AsyncSession,
         subscription: NewsletterSubscription,
     ) -> bool:
-        """
-        Sync a single subscriber to Mailchimp.
-
-        Creates or updates the member in the Mailchimp audience.
-        """
         if not self.is_configured:
             subscription.mailchimp_sync_status = MailchimpSyncStatus.NOT_APPLICABLE
             return True
@@ -176,11 +147,6 @@ class MailchimpService:
         self,
         email: str,
     ) -> bool:
-        """
-        Permanently remove a subscriber from Mailchimp audience.
-
-        Note: This is different from unsubscribing - it completely removes them.
-        """
         if not self.is_configured:
             return True
 
@@ -200,11 +166,6 @@ class MailchimpService:
         return success
 
     async def sync_all_pending(self, db: AsyncSession) -> dict:
-        """
-        Sync all pending subscriptions to Mailchimp.
-
-        Returns statistics about the sync.
-        """
         stats = {
             "total": 0,
             "synced": 0,
@@ -237,7 +198,6 @@ class MailchimpService:
         return stats
 
     async def get_audience_info(self) -> Optional[dict]:
-        """Get information about the configured Mailchimp audience."""
         if not self.is_configured:
             return None
 
@@ -258,11 +218,6 @@ class MailchimpService:
         return None
 
     async def sync_interest_categories(self, db: AsyncSession) -> dict:
-        """
-        Sync interest categories to Mailchimp interest groups.
-
-        Creates interest groups in Mailchimp and stores the IDs.
-        """
         if not self.is_configured:
             return {"error": "Mailchimp not configured"}
 
@@ -341,15 +296,6 @@ class MailchimpService:
         event_type: str,
         data: dict,
     ) -> bool:
-        """
-        Process incoming Mailchimp webhook.
-
-        Handles:
-        - subscribe: New subscriber
-        - unsubscribe: Subscriber opted out
-        - cleaned: Bounced email
-        - profile: Profile updated
-        """
         email = data.get("email", "").lower()
         if not email:
             return False
@@ -397,11 +343,6 @@ class MailchimpService:
         reply_to: str,
         template_id: Optional[int] = None,
     ) -> Optional[str]:
-        """
-        Create a new campaign in Mailchimp.
-
-        Returns the campaign ID if successful.
-        """
         if not self.is_configured:
             return None
 
@@ -432,7 +373,6 @@ class MailchimpService:
         return None
 
     async def send_campaign(self, campaign_id: str) -> bool:
-        """Send a Mailchimp campaign."""
         if not self.is_configured:
             return False
 

@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Book Drop and Automated Check-in Models.
-
-This module provides models for:
-- Book drop locations and configurations
-- Batch check-in sessions
-- Check-in statistics tracking
-- SIP2 device integration
-- Exception handling during check-in
-"""
 
 import enum
 from datetime import datetime, time
@@ -29,14 +19,12 @@ from app.core.database import Base
 
 
 class BookDropStatus(str, enum.Enum):
-    """Status of a book drop location"""
     ACTIVE = "active"
     INACTIVE = "inactive"
     MAINTENANCE = "maintenance"
 
 
 class BackdateMode(str, enum.Enum):
-    """How backdating should be applied"""
     NONE = "none"  # No backdating
     FIXED_TIME = "fixed_time"  # Backdate to a specific time (e.g., closing time)
     PROCESSING_SCHEDULE = "processing_schedule"  # Backdate to last processing time
@@ -44,7 +32,6 @@ class BackdateMode(str, enum.Enum):
 
 
 class CheckInSessionStatus(str, enum.Enum):
-    """Status of a batch check-in session"""
     ACTIVE = "active"
     PAUSED = "paused"
     COMPLETED = "completed"
@@ -52,7 +39,6 @@ class CheckInSessionStatus(str, enum.Enum):
 
 
 class CheckInResultStatus(str, enum.Enum):
-    """Result of an individual check-in"""
     SUCCESS = "success"
     HOLD_TRAPPED = "hold_trapped"
     TRANSIT_REQUIRED = "transit_required"
@@ -63,7 +49,6 @@ class CheckInResultStatus(str, enum.Enum):
 
 
 class ExceptionType(str, enum.Enum):
-    """Types of check-in exceptions"""
     DAMAGED_ITEM = "damaged_item"
     ITEM_NOTE = "item_note"
     PATRON_BLOCKED = "patron_blocked"
@@ -77,7 +62,6 @@ class ExceptionType(str, enum.Enum):
 
 
 class SIP2DeviceStatus(str, enum.Enum):
-    """Status of a SIP2 device"""
     ONLINE = "online"
     OFFLINE = "offline"
     ERROR = "error"
@@ -85,7 +69,6 @@ class SIP2DeviceStatus(str, enum.Enum):
 
 
 class SortDestination(str, enum.Enum):
-    """Destinations for sorting systems"""
     HOLD_SHELF = "hold_shelf"
     TRANSIT = "transit"
     RESHELVE = "reshelve"
@@ -94,13 +77,6 @@ class SortDestination(str, enum.Enum):
 
 
 class BookDrop(Base):
-    """
-    Book drop location configuration.
-
-    Represents a physical book drop location where items can be returned
-    outside of regular service hours. Each book drop can have its own
-    backdating rules and processing schedule.
-    """
     __tablename__ = "book_drops"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -172,12 +148,6 @@ class BookDrop(Base):
 
 
 class SIP2Device(Base):
-    """
-    SIP2 device configuration for materials handling integration.
-
-    Represents a SIP2-enabled device such as an automated materials
-    handling (AMH) system or self-service station.
-    """
     __tablename__ = "sip2_devices"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -227,12 +197,6 @@ class SIP2Device(Base):
 
 
 class CheckInSession(Base):
-    """
-    Batch check-in session for high-volume processing.
-
-    Tracks a session of multiple check-ins, typically from processing
-    a book drop or during a busy period at the circulation desk.
-    """
     __tablename__ = "check_in_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -306,12 +270,6 @@ class CheckInSession(Base):
 
 
 class CheckInResult(Base):
-    """
-    Individual check-in result within a batch session.
-
-    Records the outcome of each item check-in, including any
-    exceptions or special handling required.
-    """
     __tablename__ = "check_in_results"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -385,11 +343,6 @@ class CheckInResult(Base):
 
 
 class CheckInStatistic(Base):
-    """
-    Check-in statistics aggregated by hour, day, and location.
-
-    Provides analytics for staffing and workflow optimization.
-    """
     __tablename__ = "check_in_statistics"
     __table_args__ = (
         UniqueConstraint(
@@ -466,12 +419,6 @@ class CheckInStatistic(Base):
 
 
 class CheckInException(Base):
-    """
-    Detailed exception records for check-in problems.
-
-    Tracks items that require special handling during check-in,
-    such as damaged items, items with notes, or blocked patrons.
-    """
     __tablename__ = "check_in_exceptions"
 
     id = Column(Integer, primary_key=True, index=True)

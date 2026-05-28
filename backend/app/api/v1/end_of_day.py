@@ -13,7 +13,7 @@ Provides endpoints for:
 All endpoints require staff authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime
 from typing import Optional, List
 
@@ -34,7 +34,7 @@ from ...models.user import User, UserRole
 from ...services.end_of_day_service import EndOfDayService
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/end-of-day", tags=["end-of-day"])
 
@@ -45,7 +45,6 @@ router = APIRouter(prefix="/end-of-day", tags=["end-of-day"])
 # =============================================================================
 
 class EODTaskResponse(BaseModel):
-    """Response model for EOD task"""
     id: int
     session_id: int
     task_type: str
@@ -64,7 +63,6 @@ class EODTaskResponse(BaseModel):
 
 
 class EODSecurityCheckResponse(BaseModel):
-    """Response model for security check"""
     id: int
     session_id: int
     check_type: str
@@ -80,7 +78,6 @@ class EODSecurityCheckResponse(BaseModel):
 
 
 class EODSessionResponse(BaseModel):
-    """Response model for EOD session"""
     id: int
     session_code: str
     template_id: int
@@ -109,23 +106,16 @@ class EODSessionResponse(BaseModel):
 
 
 class CreateSessionRequest(BaseModel):
-    """Request to create a new EOD session.
-
-    branch_id is preferred. branch_location is accepted for back-compat and
-    resolved via the canonical map.
-    """
     branch_id: Optional[int] = Field(None, description="Branch id for closing")
     branch_location: str = Field(..., description="Branch location for closing (deprecated; prefer branch_id)")
     assisted_by_ids: Optional[List[int]] = Field(None, description="IDs of additional staff assisting")
 
 
 class ExecuteTaskRequest(BaseModel):
-    """Request to execute a specific task with optional staff-provided data"""
     task_data: Optional[dict] = Field(None, description="Staff-provided data (e.g., drawer_count, discrepancy_notes)")
 
 
 class SecurityCheckRequest(BaseModel):
-    """Request for security check result"""
     check_type: str = Field(..., description="Type of security check")
     passed: bool = Field(..., description="Whether check passed")
     notes: Optional[str] = Field(None, description="Notes about the check")
@@ -133,7 +123,6 @@ class SecurityCheckRequest(BaseModel):
 
 
 class EODStatisticsResponse(BaseModel):
-    """Response model for EOD statistics"""
     id: int
     closing_date: date
     branch_id: Optional[int] = None
@@ -198,7 +187,7 @@ async def create_closing_session(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to create EOD session"
-        )
+        ) from e
 
 
 @router.get("/sessions/{session_id}", response_model=EODSessionResponse)
@@ -277,7 +266,7 @@ async def complete_session(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to complete EOD session"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -315,7 +304,7 @@ async def execute_task(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to execute task"
-        )
+        ) from e
 
 
 @router.get("/tasks/{task_id}", response_model=EODTaskResponse)
@@ -380,13 +369,13 @@ async def retry_task(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e)
-        )
+        ) from e
     except Exception as e:
         logger.error(f"Failed to retry task: {e}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to retry task"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -426,7 +415,7 @@ async def schedule_auto_logout(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to schedule auto-logout"
-        )
+        ) from e
 
 
 # =============================================================================
@@ -447,7 +436,7 @@ async def get_statistics(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid date format (use YYYY-MM-DD)"
-        )
+        ) from None
 
     result = await db.execute(
         select(EODStatistics).where(
@@ -577,4 +566,4 @@ async def quick_close(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Quick-close failed"
-        )
+        ) from e

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""AI Tools model for configurable AI personalities."""
 
 from sqlalchemy import (JSON, Boolean, Column, DateTime, Float, ForeignKey,
                         Integer, String, Text)
@@ -12,14 +11,6 @@ from ..core.database import Base
 
 
 class AITool(Base, TimestampMixin):
-    """
-    AI Tool Configuration - stores personality and settings for each AI assistant.
-
-    Examples:
-    - Ernie (library cat chatbot)
-    - Reader's Advisory (book recommendations)
-    - Writing Assistant (help with essays, letters)
-    """
 
     __tablename__ = "ai_tools"
 

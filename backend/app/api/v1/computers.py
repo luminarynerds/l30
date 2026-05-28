@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for public computer management."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -43,7 +43,7 @@ from ...schemas.computer_booking import (
     WaitlistJoinRequest, WaitlistPositionResponse,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/computers", tags=["computers"])
 
 
@@ -798,7 +798,7 @@ async def get_availability_slots(
     try:
         target_date = date_cls.fromisoformat(date)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
 
     tz = ZoneInfo(get_settings().library_timezone)
 
@@ -1455,7 +1455,7 @@ async def staff_list_reservations(
                 ComputerReservation.reserved_start_time < day_end,
             )
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+            raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
     else:
         # Default to today
         today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -1582,20 +1582,6 @@ async def check_computer_availability(
 
 @router.websocket("/staff/floor/ws")
 async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
-    """Live event stream for the staff Public Computers Floor View.
-
-    Authenticated via JWT in the `token` query parameter (the standard
-    `Authorization: Bearer` header isn't usable from a browser WebSocket).
-    Connection is closed if the token is missing/invalid or the user is
-    not staff.
-
-    Server emits small JSON events of the form:
-        {"type": "session_ended", "computer_id": 12, "reservation_id": 99}
-
-    Clients refetch /staff/floor-view on any event to get the new state.
-    The keepalive loop accepts and ignores any inbound text frames so that
-    standard WebSocket idle timeouts don't drop the connection.
-    """
     from ...core.security import verify_token
     from ...core.database import async_session_maker
     from ...models.user import User as UserModel, UserRole
@@ -1608,7 +1594,7 @@ async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
             await websocket.close(code=1008, reason="invalid_token")
             return
         user_id = int(user_id_raw)
-    except Exception:
+    except Exception:  # noqa: BLE001  # WebSocket auth — close with invalid_token on any decode failure
         await websocket.close(code=1008, reason="invalid_token")
         return
 

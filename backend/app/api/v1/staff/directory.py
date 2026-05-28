@@ -24,7 +24,6 @@ router = APIRouter(prefix="/staff", tags=["staff-directory"])
 
 
 class StaffMemberResponse(BaseModel):
-    """Staff member profile information."""
     id: int
     email: str
     first_name: str
@@ -38,7 +37,6 @@ class StaffMemberResponse(BaseModel):
 
 
 class StaffDirectoryResponse(BaseModel):
-    """Paginated staff directory response."""
     staff_members: list[StaffMemberResponse]
     total: int
     page: int
@@ -180,7 +178,6 @@ async def get_staff_member(
 
 
 class StaffListResponse(BaseModel):
-    """Legacy staff-list response shape."""
     staff: list[UserResponse]
     total_count: int
 

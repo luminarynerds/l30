@@ -317,7 +317,7 @@ async def complete_shift_session(
     try:
         shift_date = session.shift_date.date() if hasattr(session.shift_date, "date") else session.shift_date
         await sync_shift_actuals(db, current_user.id, shift_date)
-    except Exception:
+    except Exception:  # noqa: BLE001  # non-critical timesheet sync — shift completion already saved
         pass  # Non-critical -- timesheet sync failure should not block shift completion
 
     await db.commit()

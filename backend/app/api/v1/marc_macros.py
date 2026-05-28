@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """MARC macro CRUD + run endpoints."""
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,7 +26,7 @@ from ...services.marc_macro_service import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/marc-macros", tags=["marc-macros"])
 
@@ -70,7 +70,7 @@ async def create_macro(
     try:
         macro = await service.create_macro(data, user=user)
     except MarcMacroError as exc:
-        raise _to_http(exc)
+        raise _to_http(exc) from exc
     return MarcMacroResponse.model_validate(macro)
 
 
@@ -83,7 +83,7 @@ async def get_macro(
     try:
         macro = await service.get_macro(macro_id, user=user)
     except MarcMacroError as exc:
-        raise _to_http(exc)
+        raise _to_http(exc) from exc
     return MarcMacroResponse.model_validate(macro)
 
 
@@ -97,7 +97,7 @@ async def update_macro(
     try:
         macro = await service.update_macro(macro_id, data, user=user)
     except MarcMacroError as exc:
-        raise _to_http(exc)
+        raise _to_http(exc) from exc
     return MarcMacroResponse.model_validate(macro)
 
 
@@ -110,7 +110,7 @@ async def delete_macro(
     try:
         await service.delete_macro(macro_id, user=user)
     except MarcMacroError as exc:
-        raise _to_http(exc)
+        raise _to_http(exc) from exc
 
 
 @router.post("/{macro_id}/run", response_model=MarcMacroRunResponse)
@@ -123,7 +123,7 @@ async def run_macro(
     try:
         results = await service.run_macro(macro_id, data.catalog_item_ids, user=user)
     except MarcMacroError as exc:
-        raise _to_http(exc)
+        raise _to_http(exc) from exc
     succeeded = sum(1 for r in results if r["error"] is None)
     return MarcMacroRunResponse(
         macro_id=macro_id,

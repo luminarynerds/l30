@@ -4,7 +4,7 @@
 
 from datetime import datetime, timezone
 from typing import Optional
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, select
@@ -15,7 +15,7 @@ from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from ....core.audit_log import audit_log_event
 from ....models.board import BoardMeeting, MeetingAttendance, AttendanceStatus
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
@@ -27,7 +27,6 @@ router = APIRouter(prefix="/board/meetings", tags=["board-attendance"])
 
 
 def _check_director_or_staff(current_user: User):
-    """Helper to verify DIRECTOR or STAFF/ADMIN access."""
     valid_roles = [UserRole.DIRECTOR, UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
     if current_user.role not in valid_roles:
         raise HTTPException(status_code=403, detail="Director or staff access required")
@@ -121,7 +120,7 @@ async def mark_absent_endpoint(
     except Exception:
         await db.rollback()
         logger.exception("Failed to mark absent")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post(
@@ -217,7 +216,7 @@ async def checkin_endpoint(
     except Exception:
         await db.rollback()
         logger.exception("Failed to check in")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post(
@@ -316,7 +315,7 @@ async def checkout_endpoint(
     except Exception:
         await db.rollback()
         logger.exception("Failed to check out")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post("/{meeting_id}/attendance/rsvp")

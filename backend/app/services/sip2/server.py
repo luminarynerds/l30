@@ -1,13 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 TCP Socket Server
-
-Asyncio-based TCP server that handles SIP2 connections from self-checkout kiosks.
-Supports multiple concurrent connections with session management.
-"""
 
 import asyncio
+import contextlib
 import ssl
 from datetime import datetime, timezone
 from typing import Callable, TYPE_CHECKING
@@ -22,7 +17,6 @@ settings = None
 
 
 def _get_logger():
-    """Get logger instance (lazy import)."""
     global logger
     if logger is None:
         from ...core.logging import get_logger
@@ -31,7 +25,6 @@ def _get_logger():
 
 
 def _get_settings():
-    """Get settings instance (lazy import)."""
     global settings
     if settings is None:
         from ...core.config import get_settings
@@ -40,22 +33,11 @@ def _get_settings():
 
 
 def _get_async_session_local():
-    """Get AsyncSessionLocal (lazy import)."""
     from ...core.database import AsyncSessionLocal
     return AsyncSessionLocal
 
 
 class SIP2Server:
-    """
-    Asyncio TCP server for SIP2 protocol connections.
-
-    Features:
-    - Multiple concurrent client connections
-    - Per-connection session management
-    - Optional TLS encryption
-    - Connection timeout handling
-    - Graceful shutdown
-    """
 
     def __init__(
         self,
@@ -67,18 +49,6 @@ class SIP2Server:
         connection_timeout: int = 300,  # 5 minutes
         max_connections: int = 100,
     ):
-        """
-        Initialize SIP2 server.
-
-        Args:
-            host: Host address to bind to
-            port: Port number to listen on
-            use_tls: Enable TLS encryption
-            tls_cert_file: Path to TLS certificate file
-            tls_key_file: Path to TLS private key file
-            connection_timeout: Idle connection timeout in seconds
-            max_connections: Maximum concurrent connections
-        """
         self.host = host
         self.port = port
         self.use_tls = use_tls
@@ -93,7 +63,6 @@ class SIP2Server:
         self._shutdown_event = asyncio.Event()
 
     async def start(self) -> None:
-        """Start the SIP2 TCP server."""
         log = _get_logger()
         if self._running:
             log.warning("SIP2 server already running")
@@ -143,7 +112,6 @@ class SIP2Server:
             raise
 
     async def stop(self) -> None:
-        """Stop the SIP2 TCP server gracefully."""
         log = _get_logger()
         if not self._running:
             return
@@ -155,10 +123,8 @@ class SIP2Server:
         # Close all client connections
         for session_id, task in list(self._connections.items()):
             task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await task
-            except asyncio.CancelledError:
-                pass
 
         # Stop the server
         if self._server:
@@ -177,13 +143,6 @@ class SIP2Server:
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
     ) -> None:
-        """
-        Handle a new client connection.
-
-        Args:
-            reader: Async stream reader
-            writer: Async stream writer
-        """
         log = _get_logger()
         # Import sip2_service lazily to avoid circular imports
         from .service import sip2_service
@@ -241,9 +200,8 @@ class SIP2Server:
             writer.close()
             try:
                 await writer.wait_closed()
-            except Exception as e:
+            except (OSError, asyncio.CancelledError) as e:
                 log.debug("Error closing SIP2 client writer: %s", e)
-                pass
 
             log.info(
                 "SIP2 client disconnected",
@@ -260,14 +218,6 @@ class SIP2Server:
         writer: asyncio.StreamWriter,
         session: "SIP2Session",
     ) -> None:
-        """
-        Main message loop for a client connection.
-
-        Args:
-            reader: Async stream reader
-            writer: Async stream writer
-            session: SIP2 session object
-        """
         log = _get_logger()
         buffer = ""
 
@@ -325,16 +275,6 @@ class SIP2Server:
         message: str,
         session: "SIP2Session",
     ) -> str:
-        """
-        Process a SIP2 message and return response.
-
-        Args:
-            message: Raw SIP2 message
-            session: SIP2 session
-
-        Returns:
-            SIP2 response string
-        """
         log = _get_logger()
         AsyncSessionLocal = _get_async_session_local()
         # Import sip2_service lazily to avoid circular imports
@@ -366,12 +306,10 @@ class SIP2Server:
 
     @property
     def is_running(self) -> bool:
-        """Check if server is running."""
         return self._running
 
     @property
     def connection_count(self) -> int:
-        """Get current connection count."""
         return len(self._connections)
 
 
@@ -381,16 +319,10 @@ _server_task: asyncio.Task | None = None
 
 
 def get_sip2_server() -> SIP2Server | None:
-    """Get the global SIP2 server instance."""
     return _sip2_server
 
 
 async def init_sip2_server() -> None:
-    """
-    Initialize and start the SIP2 server.
-
-    Called during application startup if SIP2 is enabled.
-    """
     global _sip2_server, _server_task
 
     log = _get_logger()
@@ -434,11 +366,6 @@ async def init_sip2_server() -> None:
 
 
 async def shutdown_sip2_server() -> None:
-    """
-    Shutdown the SIP2 server.
-
-    Called during application shutdown.
-    """
     global _sip2_server, _server_task
 
     log = _get_logger()
@@ -449,10 +376,8 @@ async def shutdown_sip2_server() -> None:
 
     if _server_task:
         _server_task.cancel()
-        try:
+        with contextlib.suppress(asyncio.CancelledError):
             await _server_task
-        except asyncio.CancelledError:
-            pass
         _server_task = None
 
     log.info("SIP2 server shutdown complete")

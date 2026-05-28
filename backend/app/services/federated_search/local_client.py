@@ -1,15 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Local catalog client for federated search.
 
-Wraps the local L30 catalog search so it participates in federated search
-alongside external sources, with consistent NormalizedSearchResult output.
-"""
-
-import logging
+from app.core.logging import get_logger
 from typing import Any, List, Optional
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .base_client import (
@@ -21,7 +16,7 @@ from .base_client import (
 )
 from ..catalog_search_service import CatalogSearchService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Virtual server config for local catalog
 LOCAL_CONFIG = ServerConfig(
@@ -39,7 +34,6 @@ LOCAL_CONFIG = ServerConfig(
 
 
 class LocalCatalogClient(BaseSearchClient):
-    """Client that searches the local L30 catalog."""
 
     def __init__(self, db: AsyncSession, config: Optional[ServerConfig] = None):
         super().__init__(config or LOCAL_CONFIG)
@@ -69,7 +63,7 @@ class LocalCatalogClient(BaseSearchClient):
             results = [self._to_normalized(item) for item in items]
             self._log_response(len(results), 0.0)
             return results
-        except Exception as e:
+        except SQLAlchemyError as e:
             self.logger.error("Local catalog search failed: %s", e)
             return []
 
@@ -80,7 +74,6 @@ class LocalCatalogClient(BaseSearchClient):
         author: Optional[str] = None,
         max_results: int = 10,
     ) -> List[NormalizedSearchResult]:
-        """Search by structured fields."""
         try:
             items = await self._catalog_service.advanced_search(
                 title=title,
@@ -89,7 +82,7 @@ class LocalCatalogClient(BaseSearchClient):
                 limit=max_results,
             )
             return [self._to_normalized(item) for item in items]
-        except Exception as e:
+        except SQLAlchemyError as e:
             self.logger.error("Local catalog search failed: %s", e)
             return []
 
@@ -102,7 +95,6 @@ class LocalCatalogClient(BaseSearchClient):
         return [self._to_normalized(item) for item in response]
 
     def _to_normalized(self, item) -> NormalizedSearchResult:
-        """Convert a CatalogItem to NormalizedSearchResult."""
         return NormalizedSearchResult(
             source_id="local_catalog",
             source_name=self.config.name,

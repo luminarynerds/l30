@@ -28,7 +28,6 @@ from .dependencies import check_admin_access
 
 
 class LeaderboardType(str, Enum):
-    """Type of leaderboard ranking."""
 
     minutes_read = "minutes_read"  # Most minutes read
     books_completed = "books_completed"  # Most books read
@@ -38,7 +37,6 @@ class LeaderboardType(str, Enum):
 
 
 class LeaderboardStatus(str, Enum):
-    """Status of a leaderboard."""
 
     draft = "draft"  # Not yet active
     active = "active"  # Currently running
@@ -52,7 +50,6 @@ class LeaderboardStatus(str, Enum):
 
 
 class LeaderboardEntryBase(BaseModel):
-    """Base schema for leaderboard entry."""
 
     user_id: int
     rank: int = Field(..., ge=1)
@@ -61,7 +58,6 @@ class LeaderboardEntryBase(BaseModel):
 
 
 class LeaderboardEntryResponse(LeaderboardEntryBase):
-    """Schema for leaderboard entry response."""
 
     id: int
     leaderboard_id: int
@@ -72,7 +68,6 @@ class LeaderboardEntryResponse(LeaderboardEntryBase):
 
 
 class LeaderboardBase(BaseModel):
-    """Base schema for leaderboards."""
 
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = Field(None, max_length=1000)
@@ -86,13 +81,11 @@ class LeaderboardBase(BaseModel):
 
 
 class LeaderboardCreate(LeaderboardBase):
-    """Schema for creating a leaderboard."""
 
     pass
 
 
 class LeaderboardUpdate(BaseModel):
-    """Schema for updating a leaderboard."""
 
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = Field(None, max_length=1000)
@@ -102,7 +95,6 @@ class LeaderboardUpdate(BaseModel):
 
 
 class LeaderboardResponse(LeaderboardBase):
-    """Schema for leaderboard response."""
 
     id: int
     created_at: datetime
@@ -115,7 +107,6 @@ class LeaderboardResponse(LeaderboardBase):
 
 
 class PaginatedLeaderboardsResponse(BaseModel):
-    """Paginated list of leaderboards."""
 
     items: List[LeaderboardResponse]
     total: int
@@ -124,13 +115,11 @@ class PaginatedLeaderboardsResponse(BaseModel):
 
 
 class LeaderboardWithEntriesResponse(LeaderboardResponse):
-    """Leaderboard with ranked entries."""
 
     entries: List[LeaderboardEntryResponse] = []
 
 
 class UserRankResponse(BaseModel):
-    """User's rank on a leaderboard."""
 
     rank: int
     score: int
@@ -140,7 +129,6 @@ class UserRankResponse(BaseModel):
 
 
 class TopEntriesResponse(BaseModel):
-    """Top entries on a leaderboard."""
 
     leaderboard_id: int
     entries: List[LeaderboardEntryResponse]
@@ -152,7 +140,6 @@ class TopEntriesResponse(BaseModel):
 # ============================================================================
 
 async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require gamification feature to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "gamification_enabled")
     if not enabled:
         raise HTTPException(

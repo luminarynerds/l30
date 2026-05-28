@@ -8,7 +8,7 @@ Provides endpoints for patrons to manage their accessibility preferences
 to view any patron's preferences.
 """
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -20,7 +20,7 @@ from ...models.patron_communication import PatronPreference
 from ...models.user import User, UserRole
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patron/preferences", tags=["patron-preferences"])
 
 # Staff roles that can view any patron's preferences

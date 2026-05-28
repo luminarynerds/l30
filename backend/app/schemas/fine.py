@@ -41,12 +41,6 @@ class FinePayment(StrictInputSchema):
 
 
 class FineWaive(StrictInputSchema):
-    """Request to waive part or all of a fine.
-
-    The existing minimum reason length stayed at 1 char for back-compat with
-    callers that have already shipped. Front-end enforces 5+; the per-fine
-    waiver UI surfaces a friendlier error before the server is asked.
-    """
 
     reason: str = Field(
         ..., min_length=1, max_length=2000, description="Reason for waiving the fine"
@@ -63,7 +57,6 @@ class FineWaive(StrictInputSchema):
 
 
 class FineWaiverResponse(BaseModel):
-    """Result of a waive request — describes the waiver record, not the fine."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -80,7 +73,6 @@ class FineWaiverResponse(BaseModel):
 
 
 class FineWaiverListItem(BaseModel):
-    """Row for the pending-waivers approval queue."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -104,7 +96,6 @@ class FineWaiverListResponse(BaseModel):
 
 
 class FineWaiverDecision(StrictInputSchema):
-    """Approver's optional note when approving or rejecting."""
 
     notes: str | None = Field(None, max_length=2000)
 
@@ -150,14 +141,12 @@ class FineSummary(BaseModel):
 
 
 class PaymentHistoryCreate(StrictInputSchema):
-    """Schema for recording a payment."""
     amount: Decimal = Field(..., gt=0, description="Payment amount")
     payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = Field(None, max_length=1000)
 
 
 class PaymentHistoryResponse(BaseModel):
-    """Response schema for payment history records."""
     id: int
     fine_id: int
     user_id: int | None
@@ -173,7 +162,6 @@ class PaymentHistoryResponse(BaseModel):
 
 
 class PaymentHistoryListResponse(BaseModel):
-    """List response for payment history."""
     payments: list[PaymentHistoryResponse]
     total_count: int
     total_amount: Decimal
@@ -183,14 +171,12 @@ class PaymentHistoryListResponse(BaseModel):
 
 
 class PartialPaymentRequest(StrictInputSchema):
-    """Request schema for making a partial payment on a fine."""
     amount: Decimal = Field(..., gt=0, description="Payment amount")
     payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = Field(None, max_length=1000)
 
 
 class PartialPaymentResponse(BaseModel):
-    """Response schema for partial payment including updated fine and receipt."""
     fine: FineResponse
     payment: PaymentHistoryResponse
     receipt_number: str
@@ -200,7 +186,6 @@ class PartialPaymentResponse(BaseModel):
 
 
 class PaymentPlanCreate(StrictInputSchema):
-    """Schema for creating a payment plan."""
     total_amount: Decimal = Field(..., gt=0, description="Total amount to be paid")
     installment_amount: Decimal = Field(..., gt=0, description="Amount per installment")
     frequency: PaymentPlanFrequency = PaymentPlanFrequency.monthly
@@ -209,7 +194,6 @@ class PaymentPlanCreate(StrictInputSchema):
 
 
 class PaymentPlanUpdate(StrictInputSchema):
-    """Schema for updating a payment plan."""
     installment_amount: Decimal | None = Field(None, gt=0)
     frequency: PaymentPlanFrequency | None = None
     reminder_enabled: bool | None = None
@@ -218,7 +202,6 @@ class PaymentPlanUpdate(StrictInputSchema):
 
 
 class PaymentPlanResponse(BaseModel):
-    """Response schema for payment plans."""
     id: int
     user_id: int
     total_amount: Decimal
@@ -246,7 +229,6 @@ class PaymentPlanResponse(BaseModel):
 
 
 class PaymentPlanListResponse(BaseModel):
-    """List response for payment plans."""
     payment_plans: list[PaymentPlanResponse]
     total_count: int
 
@@ -255,7 +237,6 @@ class PaymentPlanListResponse(BaseModel):
 
 
 class ReceiptData(BaseModel):
-    """Schema for receipt generation."""
     receipt_number: str
     payment_date: datetime
     payment_amount: Decimal
@@ -290,7 +271,6 @@ class ReceiptData(BaseModel):
 
 
 class FineAnalyticsByType(BaseModel):
-    """Fine breakdown by type."""
     fine_type: FineType
     count: int
     total_amount: Decimal
@@ -298,14 +278,12 @@ class FineAnalyticsByType(BaseModel):
 
 
 class FineAccumulationPoint(BaseModel):
-    """Data point for fine accumulation over time."""
     date: str  # YYYY-MM format
     amount: Decimal
     count: int
 
 
 class PatronFinePatterns(BaseModel):
-    """Identified patterns in patron fine history."""
     frequent_late_returns: bool
     average_days_overdue: float | None
     most_common_fine_type: FineType | None
@@ -315,7 +293,6 @@ class PatronFinePatterns(BaseModel):
 
 
 class FineAnalyticsResponse(BaseModel):
-    """Complete fine analytics for a patron."""
     patron_id: int
     patron_name: str
 
@@ -339,7 +316,6 @@ class FineAnalyticsResponse(BaseModel):
 
 
 class FineHistoryResponse(BaseModel):
-    """Full fine history for a patron."""
     patron_id: int
     patron_name: str
     fines: list[FineResponse]
@@ -365,7 +341,6 @@ class FinePaymentDetail(BaseModel):
 
 
 class FineDetailItem(BaseModel):
-    """A fine with full context — item, checkout timeline, payments, explanation."""
     id: int
     fine_type: str
     status: str

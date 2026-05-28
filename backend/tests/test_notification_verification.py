@@ -611,17 +611,6 @@ class TestEmailDeliverability:
     """Test email deliverability and SMTP configuration"""
 
     @pytest.mark.asyncio
-    async def test_sendgrid_configuration_exists(self):
-        """Test that SendGrid configuration is properly validated"""
-        from app.core.config import get_settings
-
-        settings = get_settings()
-
-        assert hasattr(settings, "sendgrid_api_key")
-        assert hasattr(settings, "from_email")
-        assert hasattr(settings, "app_name")
-
-    @pytest.mark.asyncio
     async def test_can_spam_footer_is_included(
         self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
     ):

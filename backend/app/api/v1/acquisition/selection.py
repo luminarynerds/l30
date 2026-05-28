@@ -8,12 +8,12 @@ Provides endpoints for:
 - Converting selection items to purchase orders
 - Collection development intelligence report
 """
-import logging
+from app.core.logging import get_logger
 import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from decimal import Decimal
 import re
 
@@ -523,7 +523,7 @@ async def convert_to_purchase_order(
         logger.exception("Failed to convert to purchase order")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to convert to purchase order"
-        )
+        ) from None
 
 
 @router.patch("/selection-list/{item_id}/approve")

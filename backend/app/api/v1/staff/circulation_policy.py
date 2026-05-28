@@ -50,7 +50,6 @@ router = APIRouter(
 
 
 def _specificity_rank(p: CirculationPolicy) -> int:
-    """Lower = more specific. Mirrors services.circulation_policy._precedence_rank."""
     score = 0
     if p.collection_id is not None:
         score += 8
@@ -66,7 +65,6 @@ def _specificity_rank(p: CirculationPolicy) -> int:
 def _validate_binding_for_item_type(
     item_type: Optional[ItemType], binding: Optional[BookBinding]
 ) -> None:
-    """binding column is only meaningful for books; reject mismatches at API edge."""
     if binding is not None and item_type is not None and item_type != ItemType.book:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -80,13 +78,6 @@ def _validate_binding_for_item_type(
 async def _resolve_library_system_id(
     db: AsyncSession, requested: Optional[int], caller: Optional[User] = None
 ) -> int:
-    """Pick the library_system_id for this request.
-
-    Precedence: explicit query/body value > caller's home_library_system_id >
-    single-deployment default. The caller-aware path matters once L30 supports
-    multiple library systems; today it's a no-op because every staff/admin
-    user has the same home_library_system_id.
-    """
     if requested is not None:
         return requested
     if caller is not None:
@@ -288,7 +279,7 @@ async def create_policy(
                 "(library_system_id, role, item_type, binding, collection_id). "
                 "Edit the existing row instead."
             ),
-        )
+        ) from None
     await db.refresh(policy)
     return policy
 
@@ -328,7 +319,7 @@ async def update_policy(
                 "Update would collide with an existing policy for "
                 "(library_system_id, role, item_type, binding, collection_id)."
             ),
-        )
+        ) from None
     await db.refresh(policy)
     return policy
 

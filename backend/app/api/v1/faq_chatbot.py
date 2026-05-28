@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from app.core.logging import get_logger
 from ...models.knowledge_base import (
     FAQChatbotConversation, FAQAnalytics, FAQPattern,
     SeasonalFAQ, PatronChatbotContext, KnowledgeEntry
@@ -30,14 +31,12 @@ router = APIRouter(prefix="/faq-chatbot", tags=["faq-chatbot"])
 
 
 class ChatbotQuestionRequest(BaseModel):
-    """Patron question to the chatbot."""
     question: str = Field(..., min_length=1, max_length=500)
     device_type: str = "web"
     location: str = "homepage"
 
 
 class ChatbotResponseData(BaseModel):
-    """Chatbot response data."""
     id: int
     question: str
     answer: Optional[str] = None
@@ -51,13 +50,11 @@ class ChatbotResponseData(BaseModel):
 
 
 class ChatbotFeedbackRequest(BaseModel):
-    """Feedback on chatbot response."""
     was_helpful: bool = Field(..., description="Did the patron find the answer helpful?")
     escalate: bool = False
 
 
 class FAQAnalyticsResponse(BaseModel):
-    """FAQ analytics data."""
     question_text: str
     ask_count: int
     satisfaction_rate: int
@@ -70,7 +67,6 @@ class FAQAnalyticsResponse(BaseModel):
 
 
 class PatronContextResponse(BaseModel):
-    """Patron chatbot context for staff."""
     last_question: Optional[str] = None
     last_interaction_at: Optional[datetime] = None
     total_interactions: int
@@ -83,7 +79,6 @@ class PatronContextResponse(BaseModel):
 
 
 class SeasonalFAQResponse(BaseModel):
-    """Seasonal FAQ information."""
     id: int
     knowledge_entry_id: int
     season: str
@@ -423,7 +418,6 @@ async def get_top_questions(
 
 
 class LibrarianHandoffRequest(BaseModel):
-    """Request to escalate chatbot conversation to a librarian."""
     message: str = Field(..., min_length=1, max_length=1000)
     contact_method: str = Field("email", pattern="^(email|phone|in_person)$")
     patron_name: Optional[str] = Field(None, max_length=100)
@@ -447,7 +441,7 @@ async def request_librarian_handoff(  # noqa: role-check -- public librarian han
     Creates a staff notification for follow-up.
     """
     import logging
-    logger = logging.getLogger(__name__)
+    logger = get_logger(__name__)
 
     patron_info = {}
     if current_user:

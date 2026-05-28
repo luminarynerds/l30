@@ -34,7 +34,6 @@ from ...services.organization_features_service import OrganizationFeaturesServic
 
 
 async def require_reading_programs_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require reading programs feature to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "reading_programs_enabled")
     if not enabled:
         raise HTTPException(
@@ -51,7 +50,6 @@ router = APIRouter(
 
 
 class PaginatedProgramsResponse(BaseModel):
-    """Paginated list of reading programs"""
 
     items: List[ReadingProgramResponse]
     total: int
@@ -60,7 +58,6 @@ class PaginatedProgramsResponse(BaseModel):
 
 
 class SummerLaunchRequest(BaseModel):
-    """Payload for cloning and preparing a new summer reading launch."""
 
     name: str = Field(..., min_length=3, max_length=200)
     description: Optional[str] = None
@@ -70,7 +67,6 @@ class SummerLaunchRequest(BaseModel):
 
 
 class SummerLaunchTask(BaseModel):
-    """Individual launch automation task."""
 
     key: str
     title: str
@@ -80,7 +76,6 @@ class SummerLaunchTask(BaseModel):
 
 
 class SummerLaunchResponse(BaseModel):
-    """Response for summer reading launch automation."""
 
     source_program_id: int
     new_program_id: int
@@ -523,7 +518,6 @@ async def delete_reading_program(
 
 
 class PaginatedRegistrationsResponse(BaseModel):
-    """Paginated list of reading registrations"""
 
     items: List[ReadingRegistrationResponse]
     total: int
@@ -943,7 +937,6 @@ async def get_program_progress(
 
 
 class LeaderboardEntry(BaseModel):
-    """Single leaderboard entry."""
 
     rank: int
     display_name: str
@@ -956,7 +949,6 @@ class LeaderboardEntry(BaseModel):
 
 
 class LeaderboardResponse(BaseModel):
-    """Program leaderboard response."""
 
     program_id: int
     program_name: str
@@ -1141,7 +1133,6 @@ async def get_program_leaderboard(
 
 
 class StreakInfoResponse(BaseModel):
-    """Streak information for a registration."""
 
     current_streak: int
     longest_streak: int
@@ -1237,7 +1228,6 @@ async def get_registration_streak(
 
 
 class BadgeProgressResponse(BaseModel):
-    """Progress towards earning a badge."""
 
     badge_id: str
     name: str
@@ -1361,12 +1351,10 @@ async def create_log_entry_with_achievements(
 
 
 class JoinProgramRequest(BaseModel):
-    """Request to join a reading program."""
     program_id: int
 
 
 class LogReadingRequest(BaseModel):
-    """Request to log reading activity."""
     program_id: int
     book_title: Optional[str] = None
     pages_read: int = 0
@@ -1375,7 +1363,6 @@ class LogReadingRequest(BaseModel):
 
 
 class ProgressResponseWithProgram(BaseModel):
-    """Program progress with program details."""
     program_id: int
     program_name: str
     registration_id: int
@@ -1884,7 +1871,6 @@ from .feature_guards import require_reading_programs_booklist_enabled  # noqa: E
 
 
 def _serialize_booklist_item(row: ProgramBooklistItem) -> ProgramBooklistItemResponse:
-    """Build the response model from a row with catalog_item eager-loaded."""
     ci: CatalogItem = row.catalog_item
     return ProgramBooklistItemResponse(
         id=row.id,
@@ -2115,7 +2101,6 @@ def _build_paper_log_pdf(
     code: str,
     redeem_url: str,
 ) -> bytes:
-    """Render a letter-sized PDF with a 20-row reading log + claim code + QR."""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import LETTER
     from reportlab.lib.styles import getSampleStyleSheet
@@ -2211,7 +2196,7 @@ def _build_paper_log_pdf(
         story.append(
             RLImage(ImageReader(qr_buf), width=1.1 * inch, height=1.1 * inch)
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # QR optional; printed URL is fallback
         # QR optional; printed URL is sufficient fallback.
         pass
 
@@ -2260,7 +2245,7 @@ async def get_paper_log_pdf(
         feat = result.scalar_one_or_none()
         if feat and getattr(feat, "library_name", None):
             library_name = feat.library_name
-    except Exception:
+    except Exception:  # noqa: BLE001  # library name lookup best-effort — fall back to default
         pass
 
     patron_name = " ".join(
@@ -2308,21 +2293,21 @@ async def redeem_paper_log(
         if token == "not_found":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Code not found"
-            )
+            ) from err
         if token == "already_redeemed":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Code already redeemed",
-            )
+            ) from err
         if token == "expired":
             raise HTTPException(
                 status_code=status.HTTP_410_GONE, detail="Code expired"
-            )
+            ) from err
         if token == "invalid_entry":
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Entry validation failed",
-            )
+            ) from err
         raise
 
     if not is_staff and registration.user_id != current_user.id:
@@ -2366,7 +2351,7 @@ async def redeem_paper_log(
             registration_id=registration.id,
         )
         new_achievements = len(new)
-    except Exception:
+    except Exception:  # noqa: BLE001  # badge errors must not fail redemption
         # Never fail redemption on badge-side errors.
         pass
 

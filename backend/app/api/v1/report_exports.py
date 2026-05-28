@@ -11,7 +11,7 @@ formats (JSON, CSV, Excel, PDF).
 All endpoints require staff-level authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -26,7 +26,7 @@ from ...services.reports.factory import ReportFactory, ReportType
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/reports/export", tags=["report-exports"])
 
@@ -53,7 +53,6 @@ _FORMAT_METADATA = {
 
 
 def _parse_output_format(format_str: str) -> OutputFormat:
-    """Parse a format query parameter into an OutputFormat enum."""
     normalized = format_str.strip().lower()
     try:
         return OutputFormat(normalized)
@@ -62,11 +61,10 @@ def _parse_output_format(format_str: str) -> OutputFormat:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid format '{format_str}'. Valid formats: {valid}",
-        )
+        ) from None
 
 
 def _parse_report_type(type_str: str) -> ReportType:
-    """Parse a report type path parameter into a ReportType enum."""
     normalized = type_str.strip().lower()
     try:
         return ReportType(normalized)
@@ -75,7 +73,7 @@ def _parse_report_type(type_str: str) -> ReportType:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid report type '{type_str}'. Valid types: {valid}",
-        )
+        ) from None
 
 
 @router.get("/{report_type}")
@@ -133,7 +131,7 @@ async def export_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Report generation failed. Please try again.",
-        )
+        ) from None
 
     meta = _FORMAT_METADATA[output]
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")

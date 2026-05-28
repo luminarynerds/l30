@@ -22,11 +22,6 @@ interface ThemeSectionProps {
   };
 }
 
-/**
- * Theme selection section
- * Provides light/dark mode options and time-based auto switching
- * Supports WCAG 2.2 Level AAA contrast requirements
- */
 export default function ThemeSection({
   theme,
   onThemeChange,

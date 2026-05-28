@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""AI Agent models for staff personas."""
 
 import enum
 from datetime import datetime
@@ -16,7 +15,6 @@ from ..core.database import Base
 
 
 class AgentDepartment(str, enum.Enum):
-    """Library departments."""
     ADMINISTRATION = "administration"
     YOUTH_SERVICES = "youth services"
     ADULT_SERVICES = "adult services"
@@ -27,7 +25,6 @@ class AgentDepartment(str, enum.Enum):
 
 
 class AgentPersonality(str, enum.Enum):
-    """Agent personality types."""
     FRIENDLY = "friendly"
     PROFESSIONAL = "professional"
     QUIRKY = "quirky"
@@ -37,7 +34,6 @@ class AgentPersonality(str, enum.Enum):
 
 
 class LibraryAgent(Base):
-    """AI agents representing library staff with distinct personalities."""
 
     __tablename__ = "library_agents"
 
@@ -81,7 +77,6 @@ class LibraryAgent(Base):
 
 
 class AgentConversation(Base):
-    """Conversation history with an agent."""
 
     __tablename__ = "agent_conversations"
 
@@ -124,7 +119,6 @@ class AgentConversation(Base):
 
 
 class AgentKnowledgeBase(Base):
-    """Knowledge base entries for agents to reference."""
 
     __tablename__ = "agent_knowledge_base"
 
@@ -155,7 +149,6 @@ class AgentKnowledgeBase(Base):
 
 
 class AgentAnalytics(Base):
-    """Analytics for agent performance and usage."""
 
     __tablename__ = "agent_analytics"
 

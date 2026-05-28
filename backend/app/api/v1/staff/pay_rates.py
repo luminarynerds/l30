@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Admin-only endpoints for managing staff pay-rate history."""
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from decimal import Decimal
 
@@ -16,7 +16,7 @@ from ....services.pay_rate_service import PayRateService
 from ..dependencies import require_admin
 
 router = APIRouter(prefix="/staff/pay-rates", tags=["staff-pay-rates"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PayRateResponse(BaseModel):

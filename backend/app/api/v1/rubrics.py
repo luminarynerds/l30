@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for reusable assessment rubrics."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import List, Optional
 
@@ -34,12 +34,11 @@ from .auth import get_current_user, get_current_user_optional
 from app.core.datetime_utils import utc_now
 from .dependencies import is_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/rubrics", tags=["rubrics"])
 
 
 def _ensure_admin_or_staff(current_user: User) -> None:
-    """Ensure user has admin or staff role."""
     if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

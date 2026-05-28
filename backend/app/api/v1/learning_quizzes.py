@@ -8,7 +8,7 @@ Provides endpoints for:
 - Quiz attempts
 - Quiz results
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from typing import List
@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError
@@ -180,7 +180,7 @@ async def submit_quiz(
     except Exception:
         await db.rollback()
         logger.exception("Failed to save quiz submission")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     return QuizResult(
         score=correct_count,
@@ -241,7 +241,7 @@ async def start_quiz_attempt(
     except Exception:
         await db.rollback()
         logger.exception("Failed to start quiz attempt")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     questions = []
     for q in lesson.quiz_questions:

@@ -281,7 +281,6 @@ async def get_collection_analytics(
 # ============================================================================
 
 def _collection_to_response(collection) -> dict:
-    """Convert legal collection to response dict."""
     return {
         "id": collection.id,
         "title": collection.title,

@@ -26,12 +26,6 @@ interface ColorBlindSectionProps {
   labels: ColorBlindLabels;
 }
 
-/**
- * Color blind mode section
- * Provides filters for various types of color blindness
- * Supports WCAG 2.2 Level AA non-color dependent information
- * Implements radio group keyboard navigation (Up/Down, Home/End)
- */
 export default function ColorBlindSection({
   colorBlindMode,
   onColorBlindModeChange,

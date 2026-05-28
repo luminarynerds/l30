@@ -2,8 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/** TypeScript types for computer management system. */
-
 export type ComputerType = "kids" | "teen" | "adult" | "accessible";
 export type ComputerStatus = "available" | "in_use" | "maintenance" | "offline" | "reserved";
 export type ReservationStatus = "pending" | "confirmed" | "in_session" | "completed" | "cancelled" | "no_show" | "extended";

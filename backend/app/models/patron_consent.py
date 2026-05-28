@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron consent records.
-
-One row per active consent per ``(patron_id, consent_type)``. The "active"
-constraint is enforced by a partial unique index in
-``alembic/versions/family_snapshot_001_create_patron_consents.py``
-(``WHERE revoked_at IS NULL``); revoked rows accumulate as audit history
-without blocking a re-grant.
-
-Initial caller: staff "Family snapshot" pane on the parent-onboarding
-session page (consent_type=``"family_snapshot"``). The shape is generic
-so additional consent kinds can land later without a schema change.
-"""
 
 from __future__ import annotations
 
@@ -33,7 +21,6 @@ from app.core.database import Base
 
 
 class PatronConsent(Base):
-    """A single recorded patron consent decision."""
 
     __tablename__ = "patron_consents"
 

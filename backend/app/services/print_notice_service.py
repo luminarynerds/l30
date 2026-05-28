@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Notice Service
-
-Manages the print notice queue, batching, merging, cost calculation,
-and integration with the notification system.
-"""
 
 import os
 import uuid
@@ -38,13 +32,11 @@ PDF_STORAGE_DIR = Path("/tmp/print_notices")
 
 
 class PrintNoticeService:
-    """Service for managing print notices"""
 
     def __init__(self, db: AsyncSession):
         self.db = db
 
     async def get_cost_config(self) -> PrintNoticeCostConfig:
-        """Get the active cost configuration"""
         result = await self.db.execute(
             select(PrintNoticeCostConfig)
             .where(PrintNoticeCostConfig.is_active == True)
@@ -71,11 +63,6 @@ class PrintNoticeService:
         config: PrintNoticeCostConfig,
         use_presort: bool = False,
     ) -> tuple[Decimal, Decimal]:
-        """
-        Calculate print and postage costs for a notice.
-
-        Returns tuple of (print_cost, postage_cost)
-        """
         print_cost = config.cost_per_page * pages
 
         if use_presort:
@@ -100,12 +87,6 @@ class PrintNoticeService:
         created_by_id: Optional[int] = None,
         scheduled_for: Optional[datetime] = None,
     ) -> PrintNotice:
-        """
-        Create a new print notice for a patron.
-
-        Validates the patron's address and creates the notice with
-        a merge key for potential merging with other notices.
-        """
         # Get patron with address info
         result = await self.db.execute(
             select(User).where(User.id == patron_id)
@@ -185,7 +166,6 @@ class PrintNoticeService:
         checkout_ids: list[int],
         created_by_id: Optional[int] = None,
     ) -> PrintNotice:
-        """Queue an overdue notice for a patron with specific checkouts"""
         # Get checkout details
         result = await self.db.execute(
             select(Checkout)
@@ -235,7 +215,6 @@ class PrintNoticeService:
         fine_ids: list[int],
         created_by_id: Optional[int] = None,
     ) -> PrintNotice:
-        """Queue a fine notice for a patron"""
         result = await self.db.execute(
             select(Fine).where(Fine.id.in_(fine_ids))
         )
@@ -277,7 +256,6 @@ class PrintNoticeService:
         hold_id: int,
         created_by_id: Optional[int] = None,
     ) -> PrintNotice:
-        """Queue a hold ready notice"""
         result = await self.db.execute(
             select(Hold)
             .options(selectinload(Hold.catalog_item))
@@ -320,7 +298,6 @@ class PrintNoticeService:
         expiration_date: datetime,
         created_by_id: Optional[int] = None,
     ) -> PrintNotice:
-        """Queue an account expiring notice"""
         result = await self.db.execute(
             select(User).where(User.id == patron_id)
         )
@@ -353,7 +330,6 @@ class PrintNoticeService:
         notice_types: Optional[list[PrintNoticeType]] = None,
         limit: int = 100,
     ) -> list[PrintNotice]:
-        """Get pending notices ready to be batched"""
         query = (
             select(PrintNotice)
             .where(
@@ -382,7 +358,6 @@ class PrintNoticeService:
         created_by_id: Optional[int] = None,
         auto_close_hours: Optional[int] = None,
     ) -> PrintNoticeBatch:
-        """Create a new print notice batch"""
         batch_number = f"BATCH-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
         auto_close_at = None
@@ -409,7 +384,6 @@ class PrintNoticeService:
         batch_id: int,
         notice_ids: list[int],
     ) -> PrintNoticeBatch:
-        """Add notices to an existing batch"""
         result = await self.db.execute(
             select(PrintNoticeBatch).where(PrintNoticeBatch.id == batch_id)
         )
@@ -448,11 +422,6 @@ class PrintNoticeService:
         return batch
 
     async def merge_notices_for_batch(self, batch_id: int) -> dict:
-        """
-        Merge multiple notices for the same patron in a batch.
-
-        Returns summary of merges performed.
-        """
         result = await self.db.execute(
             select(PrintNotice)
             .where(PrintNotice.batch_id == batch_id)
@@ -523,7 +492,6 @@ class PrintNoticeService:
         batch_id: int,
         closed_by_id: Optional[int] = None,
     ) -> PrintNoticeBatch:
-        """Close a batch (no more notices can be added)"""
         result = await self.db.execute(
             select(PrintNoticeBatch).where(PrintNoticeBatch.id == batch_id)
         )
@@ -545,7 +513,6 @@ class PrintNoticeService:
         self,
         batch_id: int,
     ) -> dict:
-        """Generate PDFs for all notices in a batch"""
         result = await self.db.execute(
             select(PrintNoticeBatch).where(PrintNoticeBatch.id == batch_id)
         )
@@ -589,7 +556,7 @@ class PrintNoticeService:
                 generated_count += 1
                 total_pages += notice.pages
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one PDF generation failure must not crash batch print job
                 # Log error but continue with other notices
                 print(f"Error generating PDF for notice {notice.id}: {e}")
 
@@ -611,7 +578,6 @@ class PrintNoticeService:
         }
 
     async def _generate_notice_pdf(self, notice: PrintNotice) -> bytes:
-        """Generate PDF for a single notice based on its type"""
         context = notice.context_data or {}
 
         if notice.notice_type == PrintNoticeType.OVERDUE:
@@ -659,7 +625,6 @@ class PrintNoticeService:
         batch_id: int,
         printed_by_id: Optional[int] = None,
     ) -> PrintNoticeBatch:
-        """Mark a batch as printed"""
         result = await self.db.execute(
             select(PrintNoticeBatch).where(PrintNoticeBatch.id == batch_id)
         )
@@ -698,7 +663,6 @@ class PrintNoticeService:
         batch_id: int,
         mailed_by_id: Optional[int] = None,
     ) -> PrintNoticeBatch:
-        """Mark a batch as mailed"""
         result = await self.db.execute(
             select(PrintNoticeBatch).where(PrintNoticeBatch.id == batch_id)
         )
@@ -757,7 +721,6 @@ class PrintNoticeService:
         return_reason: str,
         update_patron_address: bool = True,
     ) -> PrintNotice:
-        """Mark a notice as returned mail"""
         result = await self.db.execute(
             select(PrintNotice)
             .options(selectinload(PrintNotice.patron))
@@ -795,7 +758,6 @@ class PrintNoticeService:
         return notice
 
     async def get_patrons_needing_print_notices(self) -> list[User]:
-        """Get patrons who need print notices (preference or no email)"""
         result = await self.db.execute(
             select(User).where(
                 or_(
@@ -810,7 +772,6 @@ class PrintNoticeService:
         return list(result.scalars().all())
 
     async def get_batch(self, batch_id: int) -> Optional[PrintNoticeBatch]:
-        """Get a batch by ID"""
         result = await self.db.execute(
             select(PrintNoticeBatch)
             .options(selectinload(PrintNoticeBatch.notices))
@@ -819,7 +780,6 @@ class PrintNoticeService:
         return result.scalar_one_or_none()
 
     async def get_notice(self, notice_id: int) -> Optional[PrintNotice]:
-        """Get a notice by ID"""
         result = await self.db.execute(
             select(PrintNotice)
             .options(selectinload(PrintNotice.patron))
@@ -833,7 +793,6 @@ class PrintNoticeService:
         limit: int = 50,
         offset: int = 0,
     ) -> list[PrintNoticeBatch]:
-        """List batches with optional filtering"""
         query = select(PrintNoticeBatch).order_by(PrintNoticeBatch.opened_at.desc())
 
         if status:
@@ -853,7 +812,6 @@ class PrintNoticeService:
         limit: int = 50,
         offset: int = 0,
     ) -> list[PrintNotice]:
-        """List notices with optional filtering"""
         query = select(PrintNotice).order_by(PrintNotice.id.desc())
 
         if patron_id:
@@ -876,7 +834,6 @@ class PrintNoticeService:
         limit: int = 50,
         offset: int = 0,
     ) -> list[PrintNoticeHistory]:
-        """Get notice history for a patron or all patrons"""
         query = select(PrintNoticeHistory).order_by(PrintNoticeHistory.mailed_at.desc())
 
         if patron_id:
@@ -892,7 +849,6 @@ class PrintNoticeService:
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
     ) -> dict:
-        """Get cost summary for print notices"""
         query = select(
             func.count(PrintNoticeHistory.id).label("total_notices"),
             func.sum(PrintNoticeHistory.total_cost).label("total_cost"),

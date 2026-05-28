@@ -23,7 +23,6 @@ class TagBase(BaseModel):
 
 
 class BlogAuthorSummary(BaseModel):
-    """Compact User summary for blog bylines (avoids leaking PII fields)."""
 
     id: int
     full_name: str

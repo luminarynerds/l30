@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""API Key model for third-party integrations."""
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
 from sqlalchemy.sql import func
 
@@ -8,7 +7,6 @@ from ..core.database import Base
 
 
 class APIKey(Base):
-    """API keys for vendor integrations (hoopla, Kanopy, etc.)."""
 
     __tablename__ = "api_keys"
 

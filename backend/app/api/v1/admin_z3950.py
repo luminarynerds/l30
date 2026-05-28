@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Z39.50 Source Admin CRUD endpoints."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -16,7 +16,7 @@ from ...models.user import User
 from ...models.z3950_source import Z3950Source
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/z3950-sources", tags=["admin-z3950"])
 
@@ -212,7 +212,7 @@ async def test_source(
                     message = f"SRU returned status {resp.status_code}"
         else:
             message = "No SRU URL configured; native Z39.50 test not available"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # connection test — surface failure as message
         message = f"Connection failed: {str(e)}"
 
     elapsed = int((datetime.now(timezone.utc) - start).total_seconds() * 1000)

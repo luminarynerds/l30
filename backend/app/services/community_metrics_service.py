@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Community Metrics Service for pre-aggregated outcome data."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -19,7 +18,7 @@ from app.models.outreach import OutreachPartner, OutreachVisit
 from app.models.reading import ReadingProgram, ReadingRegistration, ReadingLogEntry
 from app.models.room import RoomReservation
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 CATEGORIES = [
     "program_reach",
@@ -56,7 +55,6 @@ class CommunityMetricsService:
         periods: int = 12,
         branch_id: Optional[int] = None,
     ) -> List[Dict[str, Any]]:
-        """Return monthly trend data for a category (most recent N months)."""
         stmt = (
             select(CommunityMetricsSnapshot)
             .where(
@@ -81,7 +79,6 @@ class CommunityMetricsService:
         ]
 
     async def get_summary(self, branch_id: Optional[int] = None) -> Dict[str, Any]:
-        """Lightweight YTD summary across all categories."""
         today = date.today()
         start = date(today.year, 1, 1)
         reach = await self._program_reach(start, today, branch_id)
@@ -146,7 +143,6 @@ class CommunityMetricsService:
         end: date,
         branch_id: Optional[int],
     ) -> Dict[str, Any]:
-        """Attendance check-ins + reading registrations, unique patrons, repeat rate."""
         checkin_stmt = select(func.count(AttendanceCheckIn.id)).join(
             AttendanceSession,
             AttendanceCheckIn.session_id == AttendanceSession.id,
@@ -214,7 +210,6 @@ class CommunityMetricsService:
         end: date,
         branch_id: Optional[int],
     ) -> Dict[str, Any]:
-        """Active programs, reading minutes/books, registrations."""
         prog_stmt = select(func.count(ReadingProgram.id)).where(
             and_(
                 ReadingProgram.is_active == True,
@@ -267,7 +262,6 @@ class CommunityMetricsService:
         end: date,
         branch_id: Optional[int],
     ) -> Dict[str, Any]:
-        """Active partners, completed visits, students reached."""
         partner_stmt = select(func.count(OutreachPartner.id)).where(
             OutreachPartner.status == "active"
         )
@@ -311,7 +305,6 @@ class CommunityMetricsService:
         end: date,
         branch_id: Optional[int],
     ) -> Dict[str, Any]:
-        """Room bookings, events, event attendance."""
         room_stmt = select(func.count(RoomReservation.id)).where(
             and_(
                 func.date(RoomReservation.start_time) >= start,
@@ -356,7 +349,6 @@ class CommunityMetricsService:
         end: date,
         branch_id: Optional[int],
     ) -> Dict[str, Any]:
-        """Total cost, cost per attendee, cost per event."""
         cost_stmt = select(
             func.sum(AttendanceSession.event_cost),
             func.sum(AttendanceSession.total_checked_in),
@@ -391,7 +383,6 @@ class CommunityMetricsService:
         end: date,
         branch_id: Optional[int],
     ) -> Dict[str, Any]:
-        """Total checkouts, collection size, turnover rate."""
         checkout_stmt = select(func.count(Checkout.id)).where(
             and_(
                 Checkout.checked_out_at >= datetime.combine(start, datetime.min.time()).replace(tzinfo=timezone.utc),
@@ -419,7 +410,6 @@ class CommunityMetricsService:
         month: int,
         branch_id: Optional[int] = None,
     ) -> None:
-        """Generate and upsert monthly snapshots for all categories."""
         import calendar
         period_start = date(year, month, 1)
         last_day = calendar.monthrange(year, month)[1]

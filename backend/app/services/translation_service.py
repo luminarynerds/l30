@@ -1,16 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""On-the-fly translation service using local Ollama LLM with Redis caching."""
 
 import hashlib
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from ..core.cache import get_cached, set_cached
 from .ollama_service import OllamaService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SUPPORTED_LANGUAGES = {
     "es": "Spanish",
@@ -68,7 +67,7 @@ async def translate_text(
         if translated:
             await set_cached(cache_key, translated, ttl_seconds=TRANSLATION_CACHE_TTL)
             return translated
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- LLM translation fallback: any Ollama failure returns original text, never crash route
         logger.error(f"Translation failed: {e}")
 
     return text
@@ -79,7 +78,6 @@ async def translate_batch(
     target_lang: str,
     ollama: Optional[OllamaService] = None,
 ) -> list[str]:
-    """Translate multiple texts in a single LLM call."""
     if not texts or target_lang not in SUPPORTED_LANGUAGES:
         return texts
 
@@ -157,7 +155,7 @@ async def translate_batch(
             else:
                 results[idx] = texts[idx]
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- LLM batch fallback: any Ollama failure returns originals, never crash route
         logger.error(f"Batch translation failed: {e}")
         for idx in uncached_indices:
             results[idx] = texts[idx]

@@ -42,11 +42,6 @@ const STATUS_BADGE: Record<MemberImportRowStatus, string> = {
     "bg-status-danger-100 text-status-danger-800 dark:bg-status-danger-900/30 dark:text-status-danger-300",
 }
 
-/**
- * Count data rows in a CSV client-side. Naive line-split (no papaparse
- * dependency in this repo). Trims a trailing newline and ignores blank
- * lines; the header row is excluded.
- */
 function countCsvRows(text: string): number {
   const lines = text
     .split(/\r\n|\r|\n/)

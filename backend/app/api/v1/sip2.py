@@ -38,7 +38,6 @@ router = APIRouter(prefix="/sip2", tags=["sip2"])
 
 
 class TerminalCreate(BaseModel):
-    """Schema for creating a new SIP2 terminal."""
 
     terminal_id: str = Field(..., min_length=1, max_length=100)
     name: str = Field(..., min_length=1, max_length=200)
@@ -55,7 +54,6 @@ class TerminalCreate(BaseModel):
 
 
 class TerminalUpdate(BaseModel):
-    """Schema for updating a SIP2 terminal."""
 
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
@@ -71,7 +69,6 @@ class TerminalUpdate(BaseModel):
 
 
 class TerminalResponse(BaseModel):
-    """Schema for terminal response."""
 
     id: int
     terminal_id: str
@@ -95,7 +92,6 @@ class TerminalResponse(BaseModel):
 
 
 class TerminalListResponse(BaseModel):
-    """Schema for paginated terminal list."""
 
     terminals: List[TerminalResponse]
     total: int
@@ -104,7 +100,6 @@ class TerminalListResponse(BaseModel):
 
 
 class TransactionResponse(BaseModel):
-    """Schema for transaction response."""
 
     id: int
     session_id: str
@@ -126,7 +121,6 @@ class TransactionResponse(BaseModel):
 
 
 class TransactionListResponse(BaseModel):
-    """Schema for paginated transaction list."""
 
     transactions: List[TransactionResponse]
     total: int
@@ -135,7 +129,6 @@ class TransactionListResponse(BaseModel):
 
 
 class TransactionStatsResponse(BaseModel):
-    """Schema for transaction statistics."""
 
     total_transactions: int
     successful_transactions: int
@@ -148,7 +141,6 @@ class TransactionStatsResponse(BaseModel):
 
 
 class TerminalStatsResponse(BaseModel):
-    """Schema for terminal statistics."""
 
     total_terminals: int
     active_terminals: int

@@ -65,11 +65,6 @@ const SECTION_ICONS: Record<string, React.ReactNode> = {
 
 const KNOWN_SECTION_ICONS = new Set(Object.keys(SECTION_ICONS))
 
-/**
- * Format a phone string for screen-reader and visual display.
- * If the input contains exactly 10 digits (US-style), groups as XXX XXX XXXX.
- * Otherwise returns the original value verbatim.
- */
 function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, '')
   if (digits.length === 10) {
@@ -152,12 +147,6 @@ interface HandoutSelection {
   bySectionId: Map<number, Set<number>>
 }
 
-/**
- * Default selection state: every section and every item checked.
- * Spec QO #6 lands on all-on to match current usage (staff print everything
- * visible today); switching to all-off is a single-line change here if Sam
- * wants a more deliberate "build from nothing" flow later.
- */
 function buildDefaultSelection(sections: ResourceGuideSection[]): HandoutSelection {
   const bySectionId = new Map<number, Set<number>>()
   for (const section of sections) {

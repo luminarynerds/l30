@@ -1,20 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for fine management and processing.
 
-This service provides:
-- Fine creation and updates based on overdue checkouts
-- Fine payment processing
-- Fine waiver management
-- User fine summaries and reporting
-
-Amount representation conventions:
-- Domain layer (PatronAccount aggregate): amounts in **int cents** (e.g. 1050 = $10.50)
-- Service/model layer (this module, Fine model): amounts in **Decimal dollars** (e.g. Decimal("10.50"))
-Use ``cents_to_dollars`` / ``dollars_to_cents`` when crossing the boundary.
-"""
-
-import logging
+import contextlib
+from app.core.logging import get_logger
 from decimal import Decimal
 from math import ceil
 from datetime import date, datetime, timedelta, timezone
@@ -35,7 +23,7 @@ from app.core.datetime_utils import utc_now
 from . import operations_audit_service as ops_audit
 from .reports.cache_invalidator import invalidate_financial_reports
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -43,12 +31,10 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 def cents_to_dollars(cents: int) -> Decimal:
-    """Convert cents (domain) to dollars (service/model layer)."""
     return Decimal(cents) / Decimal(100)
 
 
 def dollars_to_cents(dollars: Decimal) -> int:
-    """Convert dollars (service/model layer) to cents (domain)."""
     return int((dollars * Decimal(100)).to_integral_value())
 
 
@@ -67,7 +53,6 @@ OVERDUE_CHECKOUT_PAUSE_DAYS = _time_config.circulation.overdue_suspension_days
 
 
 def ensure_utc(dt: datetime) -> datetime:
-    """Ensure datetime is UTC-aware. Assumes naive datetimes are UTC."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
@@ -79,15 +64,6 @@ async def count_closure_days(
     range_end: date,
     branch_id: int | None = None,
 ) -> int:
-    """Count distinct library-closed dates in [range_start, range_end].
-
-    Pulls from BranchClosure (system-wide + optional branch-specific). Recurring
-    annual closures (Christmas, Independence Day, etc.) are projected onto each
-    year that overlaps the range.
-
-    Used by overdue-fine accrual so patrons aren't fined for days the library
-    couldn't have accepted a return.
-    """
     if range_end < range_start:
         return 0
 
@@ -134,11 +110,9 @@ async def count_closure_days(
                 if end_dt < start_dt:
                     _accumulate_dates(closed, start_dt, date(year, 12, 31),
                                       range_start, range_end, one_day)
-                    try:
+                    with contextlib.suppress(ValueError):
                         _accumulate_dates(closed, date(year, 1, 1), end_dt,
                                           range_start, range_end, one_day)
-                    except ValueError:
-                        pass
                 else:
                     _accumulate_dates(closed, start_dt, end_dt,
                                       range_start, range_end, one_day)
@@ -167,19 +141,6 @@ def _accumulate_dates(
 async def check_and_create_overdue_fine(
     checkout: Checkout, db: AsyncSession, user: User | None = None
 ) -> Fine | None:
-    """Check if checkout is overdue and create/update a fine or add reading minutes.
-
-    Handles partial days by rounding up (any part of a day counts as a full day).
-    Updates existing fines if the overdue period has increased.
-
-    Args:
-        checkout: The checkout to check for overdue status
-        db: Database session
-        user: Optional user object (fetched if not provided)
-
-    Returns:
-        Fine object if created/updated, None if no fine (reading minutes or exempt)
-    """
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         return None
 
@@ -325,15 +286,6 @@ async def check_and_create_overdue_fine(
 async def record_fine_assessed_in_app(
     fine: Fine, checkout: Checkout, db: AsyncSession
 ) -> None:
-    """Stage an in-app FINE_ASSESSED notification for a newly created fine.
-
-    Idempotent on ``source_event_id`` (``fine_assessed:{fine.id}``). One fine
-    is assessed once, so keying on fine id alone is safe. Call this only for
-    genuinely new fines -- updates to an existing fine are not a new
-    assessment. The caller must have flushed so ``fine.id`` is populated.
-    Failures are logged and swallowed: an in-app feed row must never block a
-    fine assessment.
-    """
     try:
         from app.models.notification import PatronNotificationCategory
         from .patron_notification_service import record_in_app_notification
@@ -373,7 +325,7 @@ async def record_fine_assessed_in_app(
             action_url=routes.account_fines,
             action_label="Pay fine",
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- in-app notification staging must not block fine assessment commit
         logger.error(
             "Failed to stage in-app fine-assessed notification",
             extra={"fine_id": fine.id, "user_id": fine.user_id, "error": str(e)},
@@ -383,15 +335,6 @@ async def record_fine_assessed_in_app(
 async def get_user_fines_summary(
     user_id: int, db: AsyncSession
 ) -> dict:
-    """Get summary statistics for user's fines.
-
-    Args:
-        user_id: User ID to get fines summary for
-        db: Database session
-
-    Returns:
-        Dict with total_outstanding, total_paid, outstanding_count, paid_count, total_balance
-    """
     # Calculate outstanding (unpaid/partial fines)
     outstanding_result = await db.execute(
         select(
@@ -441,24 +384,6 @@ async def record_fine_payment(
     notes: str = "",
     staff_id: int | None = None,
 ) -> Fine:
-    """Record a payment against a fine.
-
-    Handles partial payments and marks fine as paid when balance reaches zero.
-    Uses SELECT FOR UPDATE to prevent race conditions with concurrent payments.
-
-    Args:
-        fine_id: ID of the fine to pay
-        amount: Amount being paid (Decimal)
-        db: Database session
-        payment_method: Method of payment (e.g., 'online', 'cash', 'check')
-        notes: Optional payment notes
-
-    Returns:
-        Updated Fine object
-
-    Raises:
-        ValueError: If fine not found or amount is invalid
-    """
     # Get fine with lock to prevent concurrent payment race conditions
     fine_result = await db.execute(
         select(Fine).where(Fine.id == fine_id).with_for_update()
@@ -530,22 +455,6 @@ async def waive_fine(
     waived_by_id: int,
     reason: str = "",
 ) -> Fine:
-    """Waive a fine (forgive the balance).
-
-    Uses SELECT FOR UPDATE to prevent race conditions with concurrent operations.
-
-    Args:
-        fine_id: ID of the fine to waive
-        db: Database session
-        waived_by_id: User ID of staff member waiving the fine
-        reason: Reason for waiving
-
-    Returns:
-        Updated Fine object
-
-    Raises:
-        ValueError: If fine not found
-    """
     # Lock fine to prevent concurrent waive/payment race conditions
     fine_result = await db.execute(
         select(Fine).where(Fine.id == fine_id).with_for_update()
@@ -591,17 +500,6 @@ async def get_user_fines(
     status: FineStatus = None,
     fine_type: FineType = None,
 ) -> list[Fine]:
-    """Get all fines for a user, optionally filtered by status or type.
-
-    Args:
-        user_id: User ID to get fines for
-        db: Database session
-        status: Optional fine status to filter by
-        fine_type: Optional fine type to filter by
-
-    Returns:
-        List of Fine objects
-    """
     stmt = select(Fine).where(Fine.user_id == user_id)
 
     if status:
@@ -619,17 +517,6 @@ async def get_overdue_fines_requiring_action(
     db: AsyncSession,
     days_overdue_threshold: int = 30,
 ) -> list[Fine]:
-    """Get all unpaid overdue fines that are significantly overdue.
-
-    Useful for generating overdue fine collection notices.
-
-    Args:
-        db: Database session
-        days_overdue_threshold: Only return fines overdue more than this many days
-
-    Returns:
-        List of Fine objects
-    """
     from datetime import timedelta
 
     threshold_date = utc_now() - timedelta(days=days_overdue_threshold)
@@ -656,23 +543,6 @@ async def get_overdue_fines_requiring_action(
 
 
 async def check_overdue_block(user_id: int, db: AsyncSession) -> tuple[bool, int]:
-    """
-    Check if user has items overdue beyond the threshold that should pause checkouts.
-
-    This is the fine-free accountability mechanism: instead of charging money,
-    we temporarily suspend checkout privileges until long-overdue items are returned.
-
-    This function also auto-suspends patrons when they cross the threshold.
-
-    Args:
-        user_id: User to check
-        db: Database session
-
-    Returns:
-        (can_checkout, overdue_count) tuple
-        - can_checkout: True if user can checkout, False if suspended
-        - overdue_count: Number of items overdue beyond threshold
-    """
     from .suspension_service import check_and_auto_suspend_for_overdue
 
     # Delegate to suspension service which handles auto-suspension
@@ -680,18 +550,6 @@ async def check_overdue_block(user_id: int, db: AsyncSession) -> tuple[bool, int
 
 
 async def get_long_overdue_items(user_id: int, db: AsyncSession) -> list[Checkout]:
-    """
-    Get all items that are overdue beyond the checkout pause threshold.
-
-    Useful for showing users exactly which items they need to return.
-
-    Args:
-        user_id: User to check
-        db: Database session
-
-    Returns:
-        List of Checkout objects that are blocking the user
-    """
     from datetime import timedelta
 
     threshold_date = utc_now() - timedelta(days=OVERDUE_CHECKOUT_PAUSE_DAYS)

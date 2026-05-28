@@ -1,23 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background task for the lone-worker home-visit safety mechanic.
-
-Runs every 5 minutes via the APScheduler init in `app.core.scheduler`.
-The task:
-  1. Early-returns if `home_visit_safety_enabled` is off (cheap path).
-  2. Finds visits where checkin happened, the due-at deadline passed,
-     no checkout was recorded, and no overdue flag is set yet.
-  3. For each: stamp `safety_overdue_flagged_at` then dispatch email
-     alerts to the visit's safety buddy + all DIRECTOR / ADMIN /
-     SUPER_ADMIN users (the "supervisor" pool).
-
-Notification failures are logged + tracked but DO NOT raise -- a buddy
-who briefly bounces should not block the supervisor alert. The DB flag
-is set BEFORE notifications fan out so retry-on-next-tick cannot
-duplicate-alert if one of the network calls hangs past the next 5-min
-boundary.
-"""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Iterable
 
@@ -30,13 +13,12 @@ from ..models.user import User, UserRole
 from .organization_features_service import OrganizationFeaturesService
 from .parent_onboarding_service import HomeVisitSafetyService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SUPERVISOR_ROLES = {UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN}
 
 
 async def _load_supervisor_emails(db: AsyncSession) -> list[tuple[int, str]]:
-    """Return (user_id, email) for every supervisor with a non-empty email."""
     result = await db.execute(
         select(User.id, User.email).where(
             User.role.in_([r.value for r in SUPERVISOR_ROLES]),
@@ -50,10 +32,6 @@ def _render_overdue_email_html(
     visit: ParentHomeVisit,
     minutes_overdue: int,
 ) -> str:
-    """Plain-table HTML body -- ALL inline so an email client without CSS
-    still gets a usable alert. We deliberately do NOT use the design-system
-    email template here: this is a safety alert, not marketing, and the
-    most important attribute is reliable delivery + render."""
     visitor_name = (
         f"{visit.visitor.first_name} {visit.visitor.last_name}"
         if getattr(visit, "visitor", None) is not None
@@ -84,9 +62,6 @@ listed as the safety buddy for this visit or hold a supervisor role.</p>
 
 
 def _coerce_aware(dt: datetime) -> datetime:
-    """SQLite (and some Postgres setups) return tz-naive datetimes even when
-    the column is declared `DateTime(timezone=True)`. Coerce to UTC-aware
-    so arithmetic with a tz-aware `now` does not raise TypeError."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
@@ -97,7 +72,6 @@ async def _dispatch_overdue_alerts(
     visit: ParentHomeVisit,
     now: datetime,
 ) -> dict:
-    """Send the buddy + supervisor alerts. Returns a summary dict for logging."""
     due = _coerce_aware(visit.safety_checkout_due_at)
     minutes_overdue = int(
         max(0, (now - due).total_seconds() // 60)
@@ -158,12 +132,6 @@ async def scan_and_notify_overdue_visits(
     *,
     now: datetime | None = None,
 ) -> dict:
-    """Find newly-overdue visits, flag them, dispatch alerts. Returns a summary.
-
-    Exposed as a standalone async function so it can be unit-tested without
-    spinning the scheduler. Returns {"scanned": int, "flagged": int,
-    "notified_ok": int, "notified_failed": int} for logging.
-    """
     enabled = await OrganizationFeaturesService.is_feature_enabled(
         db, "home_visit_safety_enabled"
     )

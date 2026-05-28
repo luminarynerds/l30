@@ -27,9 +27,6 @@ export class StaffSearchService {
   private searchCache: Map<string, CacheEntry> = new Map();
   private abortController: AbortController | null = null;
 
-  /**
-   * Perform a search and cache results
-   */
   async search(
     query: string,
     options?: {
@@ -80,9 +77,6 @@ export class StaffSearchService {
     }
   }
 
-  /**
-   * Get recent searches from backend
-   */
   async getRecentSearches(limit?: number): Promise<string[]> {
     try {
       const response = await getRecentSearches(limit);
@@ -97,9 +91,6 @@ export class StaffSearchService {
     return this.getLocalRecentSearches();
   }
 
-  /**
-   * Get recent searches from local storage
-   */
   private getLocalRecentSearches(): string[] {
     try {
       const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
@@ -109,9 +100,6 @@ export class StaffSearchService {
     }
   }
 
-  /**
-   * Add query to recent searches (local storage)
-   */
   private addToRecentSearches(query: string): void {
     try {
       let searches = this.getLocalRecentSearches();
@@ -129,9 +117,6 @@ export class StaffSearchService {
     }
   }
 
-  /**
-   * Clear recent searches
-   */
   clearRecentSearches(): void {
     try {
       localStorage.removeItem(RECENT_SEARCHES_KEY);
@@ -140,9 +125,6 @@ export class StaffSearchService {
     }
   }
 
-  /**
-   * Get a specific recent search from localStorage
-   */
   removeRecentSearch(query: string): void {
     try {
       let searches = this.getLocalRecentSearches();
@@ -153,9 +135,6 @@ export class StaffSearchService {
     }
   }
 
-  /**
-   * Cancel current search
-   */
   cancelSearch(): void {
     if (this.abortController) {
       this.abortController.abort();
@@ -163,9 +142,6 @@ export class StaffSearchService {
     }
   }
 
-  /**
-   * Clear search cache
-   */
   clearCache(): void {
     this.searchCache.clear();
     try {

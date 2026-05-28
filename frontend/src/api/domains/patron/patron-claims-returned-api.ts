@@ -23,9 +23,6 @@ export type ClaimDisputeStatus =
   | 'denied'
   | 'item_found'
 
-/**
- * Request to file a claims returned dispute
- */
 export interface PatronFileClaimRequest {
   checkout_id: number
   statement: string
@@ -33,9 +30,6 @@ export interface PatronFileClaimRequest {
   return_location?: string | null
 }
 
-/**
- * Response for a patron's claims returned dispute
- */
 export interface PatronClaimResponse {
   id: number
   checkout_id: number
@@ -52,17 +46,11 @@ export interface PatronClaimResponse {
   credit_amount: string | null
 }
 
-/**
- * Response for listing patron's claims
- */
 export interface PatronClaimsListResponse {
   claims: PatronClaimResponse[]
   total: number
 }
 
-/**
- * Response with claims returned policy information
- */
 export interface ClaimsReturnedPolicyResponse {
   max_claims_per_year: number
   review_period_days: number
@@ -72,9 +60,6 @@ export interface ClaimsReturnedPolicyResponse {
   message: string
 }
 
-/**
- * Checkout eligible for claims returned dispute
- */
 export interface EligibleCheckout {
   checkout_id: number
   item_title: string
@@ -86,14 +71,6 @@ export interface EligibleCheckout {
 
 // ==================== API Functions ====================
 
-/**
- * Get claims returned policy and patron's current eligibility.
- *
- * Returns information about:
- * - Maximum claims allowed per year
- * - How many claims the patron has filed this year
- * - Whether they can file additional claims
- */
 export async function getClaimsReturnedPolicy(
   token: string
 ): Promise<ClaimsReturnedPolicyResponse> {
@@ -113,15 +90,6 @@ export async function getClaimsReturnedPolicy(
   }
 }
 
-/**
- * File a claims returned dispute for a checkout.
- *
- * Use this when you believe you've returned an item but it still shows
- * as checked out on your account. Provide as much detail as possible
- * about when and where you returned the item.
- *
- * The library will investigate your claim and contact you with the resolution.
- */
 export async function fileClaim(
   token: string,
   request: PatronFileClaimRequest
@@ -155,12 +123,6 @@ export async function fileClaim(
   }
 }
 
-/**
- * List all claims returned disputes filed by the current patron.
- *
- * By default, only shows active (unresolved) claims. Set includeResolved=true
- * to see all claims including those that have been approved, denied, or resolved.
- */
 export async function listMyClaims(
   token: string,
   params?: {
@@ -197,11 +159,6 @@ export async function listMyClaims(
   }
 }
 
-/**
- * Get details of a specific claims returned dispute.
- *
- * Only shows claims that belong to the current patron.
- */
 export async function getClaimDetails(
   token: string,
   claimId: number
@@ -228,12 +185,6 @@ export async function getClaimDetails(
   }
 }
 
-/**
- * Get checkouts that are eligible for claims returned disputes.
- *
- * Returns checkouts that are active, overdue, or lost, and don't already
- * have an active dispute.
- */
 export async function getEligibleCheckouts(
   token: string
 ): Promise<EligibleCheckout[]> {
@@ -255,9 +206,6 @@ export async function getEligibleCheckouts(
 
 // ==================== Helper Functions ====================
 
-/**
- * Format claim status for display
- */
 export function formatClaimStatus(status: ClaimDisputeStatus): string {
   const statusLabels: Record<ClaimDisputeStatus, string> = {
     pending: 'Pending Review',
@@ -270,9 +218,6 @@ export function formatClaimStatus(status: ClaimDisputeStatus): string {
   return statusLabels[status] || status
 }
 
-/**
- * Get status color class for claim status
- */
 export function getClaimStatusColor(status: ClaimDisputeStatus): string {
   const colors: Record<ClaimDisputeStatus, string> = {
     pending: 'bg-status-warning-100 text-status-warning-700',
@@ -285,16 +230,10 @@ export function getClaimStatusColor(status: ClaimDisputeStatus): string {
   return colors[status] || 'bg-earth-100 text-earth-700 dark:text-earth-200'
 }
 
-/**
- * Check if a claim is resolved (no longer active)
- */
 export function isClaimResolved(status: ClaimDisputeStatus): boolean {
   return ['approved', 'denied', 'item_found'].includes(status)
 }
 
-/**
- * Check if a claim is still being processed
- */
 export function isClaimPending(status: ClaimDisputeStatus): boolean {
   return ['pending', 'under_review', 'search_in_progress'].includes(status)
 }

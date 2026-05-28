@@ -196,7 +196,6 @@ function isInteractive(status: string): boolean {
 // Sub-components
 // ---------------------------------------------------------------------------
 
-/** Countdown timer for upcoming sessions */
 function CountdownBanner({ scheduledStart }: { scheduledStart: string }) {
   const [timeLeft, setTimeLeft] = useState(formatRelativeTime(scheduledStart))
   const [isPast, setIsPast] = useState(() => new Date(scheduledStart).getTime() <= Date.now())
@@ -224,7 +223,6 @@ function CountdownBanner({ scheduledStart }: { scheduledStart: string }) {
   )
 }
 
-/** Live pulsing indicator */
 function LiveIndicator() {
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -239,7 +237,6 @@ function LiveIndicator() {
   )
 }
 
-/** Single question card */
 function QuestionCard({
   question,
   canInteract,
@@ -351,7 +348,6 @@ function QuestionCard({
   )
 }
 
-/** Question submission form */
 function QuestionForm({
   sessionId,
   user,

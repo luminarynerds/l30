@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SIP2 Transaction Log Model
-
-Records all SIP2 protocol transactions for auditing and troubleshooting.
-"""
 
 from enum import Enum
 
@@ -18,7 +13,6 @@ from ..core.database import Base
 
 
 class SIP2CommandType(str, Enum):
-    """SIP2 command types for transaction logging."""
 
     # Requests (odd numbers, SC -> ACS)
     PATRON_STATUS_REQUEST = "23"
@@ -55,12 +49,6 @@ class SIP2CommandType(str, Enum):
 
 
 class SIP2Transaction(Base):
-    """
-    Logs all SIP2 protocol transactions for auditing and troubleshooting.
-
-    Each record represents a single request-response pair between a
-    self-checkout terminal and the library system.
-    """
 
     __tablename__ = "sip2_transactions"
 
@@ -153,11 +141,6 @@ class SIP2Transaction(Base):
 
 
 class SIP2Terminal(Base):
-    """
-    Registered SIP2 terminals (self-checkout kiosks).
-
-    Stores configuration and credentials for each terminal.
-    """
 
     __tablename__ = "sip2_terminals"
 

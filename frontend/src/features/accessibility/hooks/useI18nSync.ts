@@ -23,10 +23,6 @@ interface UseI18nSyncProps {
   language: Language;
 }
 
-/**
- * Hook to synchronize language between accessibility context and i18n context
- * When accessibility language setting changes, update the i18n language
- */
 export function useI18nSync({ language }: UseI18nSyncProps) {
   const { setLanguage } = useTranslation();
 

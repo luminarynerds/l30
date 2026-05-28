@@ -4,7 +4,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import List, Optional
 
@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ...core.database import get_db
 from ...models.book_club import (
@@ -182,7 +182,7 @@ async def import_book_club_members(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="CSV must be UTF-8 encoded.",
-        )
+        ) from None
 
     reader = csv.DictReader(io.StringIO(text))
     # Header validation: must include email OR patron_id (role optional).

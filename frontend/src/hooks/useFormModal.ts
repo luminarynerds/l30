@@ -4,22 +4,6 @@
  */
 import { useState, useCallback } from 'react'
 
-/**
- * Generic form modal state management hook
- * Encapsulates form state, validation, and submission logic used by 6+ modal components
- *
- * @example
- * const form = useFormModal(
- *   { email: '', password: '' },
- *   (data) => {
- *     const errors: Record<string, string> = {}
- *     if (!data.email) errors.email = 'Email required'
- *     return errors
- *   },
- *   () => console.log('Success!')
- * )
- */
-
 export interface UseFormModalOptions<T> {
   /** Initial form data */
   initialData: T

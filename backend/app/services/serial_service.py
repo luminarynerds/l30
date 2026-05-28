@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for serials management."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta
 
@@ -19,11 +18,10 @@ from app.models.user import User
 from app.models.acquisition import Vendor, Fund
 from app.models.multi_branch import Branch
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SerialService:
-    """Core service for serial titles, subscriptions, issues, and claims."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -236,7 +234,6 @@ class SerialService:
     async def predict_issues(
         self, title_id: int, subscription_id: int, months_ahead: int = 12,
     ) -> list[SerialIssue]:
-        """Generate expected issues based on prediction pattern."""
         result = await self.db.execute(
             select(SerialPredictionPattern).where(
                 SerialPredictionPattern.serial_title_id == title_id,
@@ -335,7 +332,6 @@ class SerialService:
     def _generate_dates(
         self, frequency: str, start: date, end: date, details: dict,
     ) -> list[date]:
-        """Generate expected arrival dates based on frequency."""
         dates = []
         current = start
         day_of_month = details.get("day_of_month", 1)
@@ -458,7 +454,6 @@ class SerialService:
         }
 
     async def generate_renewal_po(self, subscription_id: int, created_by_id: int):
-        """Generate a draft PO for serial subscription renewal."""
         import uuid
         from datetime import date
         from decimal import Decimal

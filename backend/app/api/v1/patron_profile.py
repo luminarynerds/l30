@@ -13,7 +13,7 @@ Provides endpoints for patrons to:
 - View their own fines, balances, and payment history
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
@@ -29,7 +29,7 @@ from ...models.fine import Fine, FinePaymentHistory, FineStatus
 from ...models.user import User
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patron/profile", tags=["patron-profile"])
 
 
@@ -56,7 +56,6 @@ class PatronProfileResponse(BaseModel):
 
 
 class PatronProfileUpdateRequest(BaseModel):
-    """Fields a patron can update on their own profile."""
     phone: str | None = Field(None, max_length=50)
     address: str | None = Field(None, max_length=500)
     preferred_contact_method: str | None = Field(None, max_length=20)
@@ -66,7 +65,6 @@ class PatronProfileUpdateRequest(BaseModel):
 
 
 class PatronEmailChangeRequest(BaseModel):
-    """Request to change patron's own email. Requires current password for security."""
     new_email: EmailStr
     current_password: str
 
@@ -280,7 +278,7 @@ async def get_my_fines(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status filter. Use: unpaid, paid, waived, partial",
-            )
+            ) from None
 
     # Compute totals via SQL instead of loading all fines into memory
     totals_query = select(

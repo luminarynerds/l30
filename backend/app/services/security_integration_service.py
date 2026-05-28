@@ -1,19 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Security Integration Service
 
-Orchestrates integration with building security systems:
-- Camera recording and live feeds
-- Door lock/unlock control
-- Alarm system activation
-- Emergency lighting
-- PA system announcements
-- HVAC emergency controls
-- Visitor management lockout
-"""
-
-import logging
+from app.core.logging import get_logger
 import asyncio
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
@@ -35,11 +23,10 @@ from ..models.security_integration import (
     SecurityIntegrationLog,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SecurityIntegrationService:
-    """Service for managing building security system integrations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -53,7 +40,6 @@ class SecurityIntegrationService:
         panic_alert: PanicAlert,
         camera_ids: Optional[List[int]] = None,
     ) -> List[SecurityIntegrationLog]:
-        """Activate camera recording on panic alert."""
         logs = []
 
         # Get cameras to activate
@@ -80,7 +66,6 @@ class SecurityIntegrationService:
         panic_alert: PanicAlert,
         camera: CameraSystem,
     ) -> SecurityIntegrationLog:
-        """Activate a single camera."""
         try:
             # Create recording record
             recording = CameraRecording(
@@ -108,7 +93,7 @@ class SecurityIntegrationService:
             logger.info(f"Camera {camera.camera_id} recording activated for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate camera {camera.camera_id}: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -122,7 +107,6 @@ class SecurityIntegrationService:
             return log
 
     async def get_camera_feeds(self, alert_id: int) -> List[Dict[str, Any]]:
-        """Get active camera feeds for an alert."""
         result = await self.db.execute(
             select(CameraRecording)
             .where(CameraRecording.panic_alert_id == alert_id)
@@ -152,7 +136,6 @@ class SecurityIntegrationService:
         panic_alert: PanicAlert,
         lock_ids: Optional[List[int]] = None,
     ) -> List[SecurityIntegrationLog]:
-        """Activate door lock/unlock control on panic alert."""
         logs = []
 
         # Get doors to control
@@ -184,7 +167,6 @@ class SecurityIntegrationService:
         panic_alert: PanicAlert,
         door: DoorLock,
     ) -> SecurityIntegrationLog:
-        """Control a single door lock."""
         try:
             # Determine action (lock by default)
             action = "unlock" if door.unlock_on_alert else "lock"
@@ -220,7 +202,7 @@ class SecurityIntegrationService:
             logger.info(f"Door {door.lock_id} {action}ed for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to {action} door {door.lock_id}: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -240,7 +222,6 @@ class SecurityIntegrationService:
         self,
         panic_alert: PanicAlert,
     ) -> Optional[SecurityIntegrationLog]:
-        """Activate building alarm system."""
         try:
             # Get alarm system integration
             result = await self.db.execute(
@@ -270,7 +251,7 @@ class SecurityIntegrationService:
             logger.info(f"Alarm system armed for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate alarm system: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -289,7 +270,6 @@ class SecurityIntegrationService:
         self,
         panic_alert: PanicAlert,
     ) -> List[SecurityIntegrationLog]:
-        """Activate emergency lighting."""
         logs = []
 
         # Get all emergency lights with auto-activate enabled
@@ -309,7 +289,6 @@ class SecurityIntegrationService:
         panic_alert: PanicAlert,
         light: EmergencyLight,
     ) -> SecurityIntegrationLog:
-        """Activate a single emergency light."""
         try:
             # Call light API
             await self._call_light_api(light, "activate")
@@ -329,7 +308,7 @@ class SecurityIntegrationService:
             logger.info(f"Emergency light {light.light_id} activated")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate light {light.light_id}: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -350,7 +329,6 @@ class SecurityIntegrationService:
         panic_alert: PanicAlert,
         message: str,
     ) -> Optional[SecurityIntegrationLog]:
-        """Broadcast emergency announcement via PA system."""
         try:
             # Get PA system
             result = await self.db.execute(
@@ -376,7 +354,7 @@ class SecurityIntegrationService:
             logger.info(f"Emergency announcement broadcast for alert {panic_alert.alert_number}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to broadcast announcement: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -395,7 +373,6 @@ class SecurityIntegrationService:
         self,
         panic_alert: PanicAlert,
     ) -> Optional[SecurityIntegrationLog]:
-        """Activate HVAC emergency controls (smoke extraction, dampers, etc.)."""
         try:
             # Get HVAC system
             result = await self.db.execute(
@@ -437,7 +414,7 @@ class SecurityIntegrationService:
             logger.info(f"HVAC emergency controls activated: {actions}")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to activate HVAC controls: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -456,7 +433,6 @@ class SecurityIntegrationService:
         self,
         panic_alert: PanicAlert,
     ) -> Optional[SecurityIntegrationLog]:
-        """Lockout new visitor check-ins."""
         try:
             # Get visitor management system
             result = await self.db.execute(
@@ -482,7 +458,7 @@ class SecurityIntegrationService:
             logger.info(f"Visitor management locked out for {visitor_mgmt.lockout_duration_minutes} minutes")
             return log
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — device-integration boundary — one device failure must not abort unified panic response; failure logged to SecurityIntegrationLog
             logger.error(f"Failed to lockout visitor management: {str(e)}")
             log = SecurityIntegrationLog(
                 panic_alert_id=panic_alert.id,
@@ -501,7 +477,6 @@ class SecurityIntegrationService:
         self,
         panic_alert: PanicAlert,
     ) -> Dict[str, List[SecurityIntegrationLog]]:
-        """Execute comprehensive panic response across all building systems."""
         logger.info(f"Executing unified panic response for alert {panic_alert.alert_number}")
 
         # Execute actions once and cache results to avoid double await
@@ -530,44 +505,37 @@ class SecurityIntegrationService:
     # =====================================================================
 
     async def _call_camera_api(self, camera: CameraSystem, action: str, recording_id: str) -> bool:
-        """Mock camera API call."""
         # In production, this would call the actual camera API
         logger.debug(f"[MOCK] Camera API: {camera.camera_id} - {action} - {recording_id}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True
 
     async def _call_door_lock_api(self, door: DoorLock, action: str) -> bool:
-        """Mock door lock API call."""
         logger.debug(f"[MOCK] Door Lock API: {door.lock_id} - {action}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True
 
     async def _call_alarm_api(self, alarm: AlarmSystemIntegration, action: str) -> bool:
-        """Mock alarm system API call."""
         logger.debug(f"[MOCK] Alarm API: {alarm.account_id} - {action}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True
 
     async def _call_light_api(self, light: EmergencyLight, action: str) -> bool:
-        """Mock emergency light API call."""
         logger.debug(f"[MOCK] Light API: {light.light_id} - {action}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True
 
     async def _call_pa_api(self, pa_system: PASystem, action: str, message: str = "") -> bool:
-        """Mock PA system API call."""
         logger.debug(f"[MOCK] PA API: {pa_system.system_id} - {action} - {message}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True
 
     async def _call_hvac_api(self, hvac: HVACControl, actions: List[str]) -> bool:
-        """Mock HVAC API call."""
         logger.debug(f"[MOCK] HVAC API: {hvac.system_id} - {actions}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True
 
     async def _call_visitor_management_api(self, visitor_mgmt: VisitorManagement, action: str) -> bool:
-        """Mock visitor management API call."""
         logger.debug(f"[MOCK] Visitor Management API: {visitor_mgmt.system_id} - {action}")
         await asyncio.sleep(0.1)  # Simulate API call
         return True

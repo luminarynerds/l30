@@ -13,9 +13,9 @@ Provides endpoints for staff to view and manage collection management alerts:
 from datetime import datetime
 from typing import List, Optional
 import json
-import logging
+from app.core.logging import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
@@ -39,7 +39,6 @@ router = APIRouter(prefix="/staff", tags=["staff-collection-alerts"])
 
 
 class AlertContextInfo(BaseModel):
-    """Context information from collection alert"""
     available_copies: Optional[int] = None
     total_copies: Optional[int] = None
     pending_holds: Optional[int] = None
@@ -50,7 +49,6 @@ class AlertContextInfo(BaseModel):
 
 
 class CollectionAlertResponse(BaseModel):
-    """Collection alert response"""
     id: int
     catalog_item_id: int
     item_title: Optional[str] = None
@@ -65,7 +63,6 @@ class CollectionAlertResponse(BaseModel):
 
 
 class CollectionAlertsSummary(BaseModel):
-    """Summary of collection alerts"""
     total_active: int
     critical_count: int
     warning_count: int
@@ -74,7 +71,6 @@ class CollectionAlertsSummary(BaseModel):
 
 
 class CollectionAlertsResponse(BaseModel):
-    """Paginated collection alerts response"""
     alerts: List[CollectionAlertResponse]
     total: int
     page: int

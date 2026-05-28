@@ -11,7 +11,6 @@ interface ConfettiCelebrationProps {
   milestone: ReadingMilestone | null
 }
 
-/** Lightweight CSS confetti — respects prefers-reduced-motion. */
 export default function ConfettiCelebration({ milestone }: ConfettiCelebrationProps) {
   const [visible, setVisible] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)

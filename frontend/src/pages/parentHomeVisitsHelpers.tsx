@@ -54,24 +54,10 @@ export const STATUS_CONFIG: Record<HomeVisitStatus, StatusConfigEntry> = {
   },
 }
 
-/**
- * Look up a status config entry, falling back to the `scheduled` entry if the
- * backend ships a status we haven't seen yet. Returning a default avoids the
- * blank-badge crash that would otherwise render when `STATUS_CONFIG[status]`
- * is undefined.
- */
 export function getStatusConfig(status: string): StatusConfigEntry {
   return STATUS_CONFIG[status as HomeVisitStatus] ?? STATUS_CONFIG.scheduled
 }
 
-/**
- * Return today's date as a wall-clock `yyyy-MM-dd` string in the viewer's
- * local timezone. The home visits API returns `scheduled_date` as a bare
- * date column (no time / no zone) representing the calendar day on which
- * the visit is scheduled. Comparing it against `new Date().toISOString()`
- * (which is always UTC) makes Pacific-time staff see tomorrow as "Past"
- * any time after 5pm local. date-fns `format` respects the local tz.
- */
 export function todayLocalYMD(): string {
   return format(new Date(), 'yyyy-MM-dd')
 }

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Survey eligibility checks: should we prompt user X for survey Y?"""
 from typing import List, Optional
 
 from sqlalchemy import and_, or_, select
@@ -13,7 +12,6 @@ from ...models.engagement import (Survey, SurveyPlacement, SurveyResponse,
 async def has_completed(
     db: AsyncSession, user_id: int, survey_id: int
 ) -> bool:
-    """True if the user has a non-pending response on file for this survey."""
     stmt = select(SurveyResponse.id).where(
         SurveyResponse.user_id == user_id,
         SurveyResponse.survey_id == survey_id,
@@ -30,16 +28,6 @@ async def list_pending_for_user(
     user_id: int,
     course_id: Optional[int] = None,
 ) -> List[Survey]:
-    """Return surveys the user should be prompted to take.
-
-    Includes:
-      - Platform-wide Entry Pulse (course_id IS NULL) if not yet completed
-      - Per-course Entry Pulse for ``course_id`` if not yet completed
-      - Pending responses (status=pending) — includes longitudinal magic-links
-        the scheduler has already created
-
-    Excludes embedded-lesson and pre-cert surveys; those render inline.
-    """
     # 1) Platform-wide and (optionally) course-scoped Entry Pulses
     pulse_clauses = [Survey.course_id.is_(None)]
     if course_id is not None:
@@ -83,11 +71,6 @@ async def list_pending_for_user(
 async def get_pending_response(
     db: AsyncSession, user_id: int, survey_id: int
 ) -> Optional[SurveyResponse]:
-    """Find an in-flight pending response for (user, survey), if any.
-
-    Used by the magic-link flow to attach the submitted answers to the
-    response row the scheduler pre-created.
-    """
     stmt = select(SurveyResponse).where(
         SurveyResponse.user_id == user_id,
         SurveyResponse.survey_id == survey_id,

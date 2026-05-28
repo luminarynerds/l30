@@ -72,7 +72,6 @@ function getStatusDisplay(row: IntegrationRow): StatusDisplay {
   }
 }
 
-/** Lightweight relative-time formatter -- no extra dependency. */
 function formatRelativeTime(iso: string | null): string {
   if (!iso) return 'Never tested' // TODO: i18n
   const then = new Date(iso).getTime()

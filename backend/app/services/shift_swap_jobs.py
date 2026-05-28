@@ -1,18 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Background Jobs
-
-Periodic tasks for:
-- Finding compatible shift swaps
-- Sending notifications for matches
-- Cleaning up expired listings
-- Calculating reliability scores
-"""
 
 from datetime import datetime, timedelta
 from typing import List
-import logging
+from app.core.logging import get_logger
 
 from sqlalchemy import select, and_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,18 +15,13 @@ from app.models import (
 )
 from app.services.shift_swap_service import ShiftSwapService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ShiftSwapJobs:
-    """Background jobs for shift swap system"""
 
     @staticmethod
     async def find_and_notify_matches():
-        """
-        Find compatible shifts and notify users
-        Runs every hour
-        """
         async with async_session_factory() as session:
             try:
                 service = ShiftSwapService(session)
@@ -58,10 +44,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def expire_old_listings():
-        """
-        Expire listings that are past their expiration date
-        Runs every 6 hours
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Cleaning up expired listings...")
@@ -90,10 +72,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def expire_soon_notifications():
-        """
-        Send notifications to users whose listings expire in 24 hours
-        Runs every 6 hours
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Checking for listings expiring soon...")
@@ -124,7 +102,7 @@ class ShiftSwapJobs:
                         )
                         session.add(notification)
                         logger.info(f"Notified user {listing.user_id} about expiring listing {listing.id}")
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one listing notification failure must not crash sweep
                         logger.error(f"Error notifying about expiring listing: {e}")
 
                 await session.commit()
@@ -136,10 +114,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def clean_old_notifications():
-        """
-        Delete old notifications (older than 30 days)
-        Runs daily
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Cleaning up old notifications...")
@@ -163,10 +137,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def calculate_reliability_scores():
-        """
-        Recalculate reliability scores for all users
-        Runs daily (off-peak, e.g., 2 AM)
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Recalculating reliability scores...")
@@ -193,11 +163,6 @@ class ShiftSwapJobs:
 
     @staticmethod
     async def process_pending_matches():
-        """
-        Process matches that are pending notification
-        Ensure all pending matches get notified
-        Runs every 30 minutes
-        """
         async with async_session_factory() as session:
             try:
                 logger.info("Processing pending matches...")
@@ -280,16 +245,9 @@ SHIFT_SWAP_JOBS = [
 
 
 def register_shift_swap_jobs(scheduler):
-    """
-    Register all shift swap jobs with the scheduler
-
-    Usage in main.py:
-        from app.services.shift_swap_jobs import register_shift_swap_jobs
-        register_shift_swap_jobs(scheduler)
-    """
     for job_config in SHIFT_SWAP_JOBS:
         try:
             scheduler.add_job(**job_config)
             logger.info(f"Registered job: {job_config['name']}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- per-job boundary: one job registration failure must not block other scheduler jobs
             logger.error(f"Error registering job {job_config['id']}: {e}")

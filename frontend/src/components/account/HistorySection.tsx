@@ -32,9 +32,6 @@ type SortOrder = 'asc' | 'desc'
 
 const ITEMS_PER_PAGE = 10
 
-/**
- * Formats date to localized string
- */
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',

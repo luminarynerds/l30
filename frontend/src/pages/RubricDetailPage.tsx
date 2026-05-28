@@ -9,9 +9,6 @@ import { RubricViewer } from '../components/rubrics/RubricViewer';
 import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric, RubricAssessment } from '../components/rubrics/types';
 
-/**
- * Detail page for viewing a rubric and managing assessments.
- */
 export default function RubricDetailPage() {
   const { rubricId } = useParams<{ rubricId: string }>();
   const navigate = useNavigate();

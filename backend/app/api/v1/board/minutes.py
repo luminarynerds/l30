@@ -4,7 +4,7 @@
 
 from datetime import datetime, timezone
 from typing import List, Optional
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
@@ -15,7 +15,7 @@ from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from ....models.board import BoardMeeting, BoardMinutes, MinutesStatus, BoardVote
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction
 from ....models.user import User, UserRole
@@ -30,7 +30,6 @@ router = APIRouter(prefix="/board/meetings", tags=["board-minutes"])
 # ============ Authenticated Minutes Management ============
 
 async def _lock_meeting_votes(db, meeting_id, user_id):
-    """Lock all unlocked votes for a meeting."""
     result = await db.execute(
         select(BoardVote).where(BoardVote.meeting_id == meeting_id, BoardVote.locked_at.is_(None))
     )
@@ -195,7 +194,7 @@ async def approve_minutes(
     except Exception:
         await db.rollback()
         logger.exception("Failed to approve minutes")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ Minutes Amendments ============

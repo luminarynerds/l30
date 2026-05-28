@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Legal models: providers context."""
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -23,7 +22,6 @@ from .enums import (
 # ============================================================================
 
 class LegalServiceProvider(Base):
-    """Legal aid organizations and service providers."""
     __tablename__ = "legal_service_providers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -113,7 +111,6 @@ class LegalServiceProvider(Base):
 # ============================================================================
 
 class LegalClinic(Base):
-    """Scheduled free legal clinic session."""
     __tablename__ = "legal_clinics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -209,7 +206,6 @@ class LegalClinic(Base):
     )
 
 class LegalClinicRegistration(Base):
-    """Registration for a legal clinic."""
     __tablename__ = "legal_clinic_registrations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -285,7 +281,6 @@ class LegalClinicRegistration(Base):
 # ============================================================================
 
 class CourtLocation(Base):
-    """Court location with filing information."""
     __tablename__ = "court_locations"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import contextlib
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 import uuid
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from ..api.v1.catalog.import_schemas import ImportPreviewRecord, ImportResult
 from ..models.subject import CatalogItemSubject, Subject
 from .catalog_subjects import parse_subjects_field
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 IMPORT_DIR = Path("/app/media/imports")
 
@@ -136,12 +137,6 @@ def _find_upload_file(upload_id: str) -> Path | None:
 
 
 async def _attach_subjects(db, item, subjects_raw: str | None) -> None:
-    """Upsert Subject rows for each parsed subject and link them to item.
-
-    Idempotent: existing Subject rows are reused (matched on label); existing
-    CatalogItemSubject links are skipped. ``position`` preserves the source
-    order from the delimiter-split (matters for MARC 6XX-derived data).
-    """
     labels = parse_subjects_field(subjects_raw)
     if not labels:
         return
@@ -232,10 +227,8 @@ async def run_import(
             raw_year = rec.get("year") or None
             pub_year: int | None = None
             if raw_year:
-                try:
+                with contextlib.suppress(ValueError):
                     pub_year = int(raw_year)
-                except ValueError:
-                    pass
 
             new_item = CatalogItem(
                 title=title[:500],
@@ -284,9 +277,9 @@ async def run_import(
         for item in items_to_add:
             try:
                 await CatalogBibframeSync.create_from_catalog(db, item)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 -- per-item boundary: one BIBFRAME sync failure must not block bulk catalog import
                 import logging
-                logging.getLogger(__name__).warning(
+                get_logger(__name__).warning(
                     "BIBFRAME sync failed for imported catalog_item %s: %s",
                     item.id, exc, exc_info=True,
                 )

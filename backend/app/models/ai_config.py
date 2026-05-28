@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""AI Configuration model."""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -12,7 +11,6 @@ from ..core.database import Base
 
 
 class AIConfiguration(Base, TimestampMixin):
-    """Store AI model configurations."""
 
     __tablename__ = "ai_configurations"
 

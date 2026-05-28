@@ -1,23 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-SMS Service using Twilio
-
-Provides SMS sending functionality with:
-- Phone number validation and formatting (E.164)
-- Character counting and multi-part message handling
-- Do Not Disturb hours checking
-- Delivery status tracking via webhooks
-- Retry logic with exponential backoff
-- Cost tracking per message
-- Opt-out handling (STOP/START)
-"""
 import hashlib
 import re
 import secrets
 from datetime import datetime, time, timedelta, timezone
 from typing import Optional
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 
@@ -48,48 +36,30 @@ GSM_EXTENDED_CHARS = set("^{}\\[~]|€")
 
 
 class SMSError(Exception):
-    """Base exception for SMS errors"""
     pass
 
 
 class SMSConfigurationError(SMSError):
-    """SMS not configured properly"""
     pass
 
 
 class SMSDeliveryError(SMSError):
-    """Error sending SMS"""
     pass
 
 
 class SMSValidationError(SMSError):
-    """Invalid phone number or message"""
     pass
 
 
 class SMSOptedOutError(SMSError):
-    """Recipient has opted out of SMS"""
     pass
 
 
 class SMSDNDError(SMSError):
-    """Message blocked by Do Not Disturb hours"""
     pass
 
 
 def normalize_phone_number(phone: str) -> str:
-    """
-    Normalize a phone number to E.164 format.
-
-    Args:
-        phone: Phone number in various formats
-
-    Returns:
-        E.164 formatted phone number (e.g., +15551234567)
-
-    Raises:
-        SMSValidationError: If phone number is invalid
-    """
     if not phone:
         raise SMSValidationError("Phone number is required")
 
@@ -114,15 +84,6 @@ def normalize_phone_number(phone: str) -> str:
 
 
 def validate_phone_number(phone: str) -> bool:
-    """
-    Validate a phone number format.
-
-    Args:
-        phone: E.164 formatted phone number
-
-    Returns:
-        True if valid, False otherwise
-    """
     try:
         normalized = normalize_phone_number(phone)
         # Basic E.164 validation
@@ -132,15 +93,6 @@ def validate_phone_number(phone: str) -> bool:
 
 
 def is_gsm_message(message: str) -> bool:
-    """
-    Check if message contains only GSM 7-bit characters.
-
-    Args:
-        message: The message text
-
-    Returns:
-        True if message uses only GSM characters, False if Unicode needed
-    """
     for char in message:
         if char not in GSM_BASIC_CHARS and char not in GSM_EXTENDED_CHARS:
             return False
@@ -148,15 +100,6 @@ def is_gsm_message(message: str) -> bool:
 
 
 def count_gsm_characters(message: str) -> int:
-    """
-    Count GSM characters, accounting for extended chars (count as 2).
-
-    Args:
-        message: The message text
-
-    Returns:
-        Character count for GSM encoding
-    """
     count = 0
     for char in message:
         if char in GSM_EXTENDED_CHARS:
@@ -167,15 +110,6 @@ def count_gsm_characters(message: str) -> int:
 
 
 def calculate_segments(message: str) -> int:
-    """
-    Calculate the number of SMS segments for a message.
-
-    Args:
-        message: The message text
-
-    Returns:
-        Number of SMS segments required
-    """
     if not message:
         return 0
 
@@ -193,16 +127,6 @@ def calculate_segments(message: str) -> int:
 
 
 def truncate_message(message: str, max_segments: int = 3) -> str:
-    """
-    Truncate a message to fit within the segment limit.
-
-    Args:
-        message: The message text
-        max_segments: Maximum number of segments allowed
-
-    Returns:
-        Truncated message that fits within segment limit
-    """
     if calculate_segments(message) <= max_segments:
         return message
 
@@ -237,21 +161,9 @@ def is_within_dnd_hours(
     tz_name: str = "America/New_York",
     check_time: Optional[datetime] = None
 ) -> bool:
-    """
-    Check if the current time falls within Do Not Disturb hours.
-
-    Args:
-        dnd_start: DND start time (e.g., 21:00 for 9 PM)
-        dnd_end: DND end time (e.g., 08:00 for 8 AM)
-        tz_name: Timezone name
-        check_time: Time to check (defaults to now)
-
-    Returns:
-        True if within DND hours, False otherwise
-    """
     try:
         tz = ZoneInfo(tz_name)
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         tz = ZoneInfo("America/New_York")
 
     if check_time is None:
@@ -275,20 +187,9 @@ def get_next_available_time(
     dnd_end: time,
     tz_name: str = "America/New_York"
 ) -> datetime:
-    """
-    Get the next time outside of DND hours.
-
-    Args:
-        dnd_start: DND start time
-        dnd_end: DND end time
-        tz_name: Timezone name
-
-    Returns:
-        Next available datetime for sending
-    """
     try:
         tz = ZoneInfo(tz_name)
-    except Exception:
+    except (ZoneInfoNotFoundError, ValueError):
         tz = ZoneInfo("America/New_York")
 
     now = datetime.now(tz)
@@ -312,42 +213,14 @@ def get_next_available_time(
 
 
 def generate_verification_code(length: int = 6) -> str:
-    """
-    Generate a random numeric verification code.
-
-    Args:
-        length: Length of the code
-
-    Returns:
-        Numeric verification code string
-    """
     return ''.join(secrets.choice('0123456789') for _ in range(length))
 
 
 def hash_verification_code(code: str) -> str:
-    """
-    Hash a verification code for storage.
-
-    Args:
-        code: The verification code
-
-    Returns:
-        SHA-256 hash of the code
-    """
     return hashlib.sha256(code.encode()).hexdigest()
 
 
 def verify_code(code: str, code_hash: str) -> bool:
-    """
-    Verify a code against its hash.
-
-    Args:
-        code: The verification code to check
-        code_hash: The stored hash
-
-    Returns:
-        True if code matches, False otherwise
-    """
     return hashlib.sha256(code.encode()).hexdigest() == code_hash
 
 
@@ -356,21 +229,6 @@ async def send_sms(
     message: str,
     status_callback_url: Optional[str] = None
 ) -> dict:
-    """
-    Send an SMS via Twilio.
-
-    Args:
-        to_phone: Destination phone number (E.164 format)
-        message: Message content
-        status_callback_url: URL for delivery status callbacks
-
-    Returns:
-        Dict with Twilio response data including SID, status, segments
-
-    Raises:
-        SMSConfigurationError: If Twilio not configured
-        SMSDeliveryError: If sending fails
-    """
     if not settings.sms_enabled:
         logger.info(
             "SMS disabled - message not sent",
@@ -473,7 +331,7 @@ async def send_sms(
             "sms_send", to_phone, success=False,
             error="Twilio request timeout", error_type="timeout",
         )
-        raise SMSDeliveryError("Request timeout")
+        raise SMSDeliveryError("Request timeout") from None
     except httpx.RequestError as e:
         logger.error(
             "Twilio request error",
@@ -483,15 +341,14 @@ async def send_sms(
             "sms_send", to_phone, success=False,
             error=str(e), error_type="request_error",
         )
-        raise SMSDeliveryError(f"Request error: {e}")
+        raise SMSDeliveryError(f"Request error: {e}") from e
 
 
 async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) -> None:
-    """Record SMS delivery outcome. Never raises."""
     try:
         from .notification_tracker import track_notification
         await track_notification("sms", template, recipient, success=success, **kwargs)
-    except Exception:
+    except Exception:  # noqa: BLE001  # tracking boundary — must never break SMS sending
         pass  # Tracking must never break SMS sending
 
 
@@ -500,31 +357,11 @@ async def send_verification_sms(
     verification_code: str,
     library_name: str = branding.library_name
 ) -> dict:
-    """
-    Send a phone verification SMS.
-
-    Args:
-        to_phone: Phone number to verify
-        verification_code: The verification code
-        library_name: Name of the library
-
-    Returns:
-        Twilio response dict
-    """
     message = f"{library_name}: Your verification code is {verification_code}. Valid for {settings.sms_verification_expiry_minutes} minutes."
     return await send_sms(to_phone, message)
 
 
 def parse_twilio_webhook(payload: dict) -> dict:
-    """
-    Parse a Twilio status callback webhook payload.
-
-    Args:
-        payload: The webhook form data
-
-    Returns:
-        Parsed status update dict
-    """
     return {
         "message_sid": payload.get("MessageSid"),
         "message_status": payload.get("MessageStatus"),
@@ -537,15 +374,6 @@ def parse_twilio_webhook(payload: dict) -> dict:
 
 
 def parse_incoming_sms(payload: dict) -> dict:
-    """
-    Parse an incoming SMS webhook payload (for STOP/START handling).
-
-    Args:
-        payload: The webhook form data
-
-    Returns:
-        Parsed incoming message dict
-    """
     body = payload.get("Body", "").strip().upper()
 
     # Check for opt-out/opt-in keywords

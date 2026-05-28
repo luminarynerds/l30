@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Legal models: forms context."""
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -23,7 +22,6 @@ from .enums import (
 # ============================================================================
 
 class LegalForm(Base):
-    """Legal form available for self-service access."""
     __tablename__ = "legal_forms"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -144,7 +142,6 @@ class LegalForm(Base):
     )
 
 class LegalFormPacket(Base):
-    """Bundle of related forms for common legal needs."""
     __tablename__ = "legal_form_packets"
 
     id = Column(Integer, primary_key=True)
@@ -211,7 +208,6 @@ class LegalFormPacket(Base):
     )
 
 class LegalFormPacketItem(Base):
-    """Association table for forms in a packet with ordering."""
     __tablename__ = "legal_form_packet_items"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -252,7 +248,6 @@ class LegalFormPacketItem(Base):
 # ============================================================================
 
 class FormCompletionSession(Base):
-    """Tracks a patron's form completion session for anonymous statistics."""
     __tablename__ = "form_completion_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -321,7 +316,6 @@ class FormCompletionSession(Base):
 # ============================================================================
 
 class FormFinderWizardSession(Base):
-    """Tracks progress through the form finder wizard."""
     __tablename__ = "form_finder_wizard_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -374,7 +368,6 @@ class FormFinderWizardSession(Base):
     patron = relationship("User")
 
 class FormFinderQuestion(Base):
-    """Questions for the form finder wizard."""
     __tablename__ = "form_finder_questions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -411,7 +404,6 @@ class FormFinderQuestion(Base):
     # Audit, server_default=func.now())
 
 class FormFinderRule(Base):
-    """Rules for recommending forms based on wizard answers."""
     __tablename__ = "form_finder_rules"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -447,7 +439,6 @@ class FormFinderRule(Base):
 # ============================================================================
 
 class FeeWaiverEligibility(Base):
-    """Fee waiver eligibility rules by jurisdiction."""
     __tablename__ = "fee_waiver_eligibility"
 
     id = Column(Integer, primary_key=True)
@@ -501,7 +492,6 @@ class FeeWaiverEligibility(Base):
 # ============================================================================
 
 class LegalFormLinkCheck(Base):
-    """Track form link validity checks."""
     __tablename__ = "legal_form_link_checks"
 
     id = Column(Integer, primary_key=True, index=True)

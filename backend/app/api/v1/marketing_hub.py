@@ -7,7 +7,7 @@ Endpoints for generating, saving, and managing AI-created marketing materials
 that leverage library program data, events, and campaigns.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
 
@@ -23,7 +23,7 @@ from ...services.marketing_content_service import generate_marketing_content
 from ...services.ollama_service import OllamaError, get_ollama_service
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/marketing-hub", tags=["marketing-hub"])
 
@@ -34,7 +34,6 @@ router = APIRouter(prefix="/marketing-hub", tags=["marketing-hub"])
 
 
 class GenerateContentRequest(BaseModel):
-    """Request to generate marketing content."""
     content_type: str = Field(
         ...,
         description="Type of content: social_post, newsletter, flyer, program_promo, event_promo",
@@ -50,7 +49,6 @@ class GenerateContentRequest(BaseModel):
 
 
 class GenerateContentResponse(BaseModel):
-    """Response from content generation."""
     success: bool
     generated_text: Optional[str] = None
     content_type: str
@@ -61,7 +59,6 @@ class GenerateContentResponse(BaseModel):
 
 
 class SaveContentRequest(BaseModel):
-    """Request to save generated content."""
     content_type: ContentType
     title: Optional[str] = Field(None, max_length=200)
     generated_text: str = Field(..., min_length=1)
@@ -75,7 +72,6 @@ class SaveContentRequest(BaseModel):
 
 
 class SavedContentResponse(BaseModel):
-    """Response for saved content."""
     id: int
     content_type: str
     title: Optional[str]
@@ -95,13 +91,11 @@ class SavedContentResponse(BaseModel):
 
 
 class SavedContentListResponse(BaseModel):
-    """Paginated list of saved content."""
     items: List[SavedContentResponse]
     total: int
 
 
 class ProgramSummary(BaseModel):
-    """Brief reading program info for the content generator picker."""
     id: int
     name: str
     program_type: str
@@ -112,7 +106,6 @@ class ProgramSummary(BaseModel):
 
 
 class EventSummary(BaseModel):
-    """Brief event info for the content generator picker."""
     id: int
     name: str
     start_time: Optional[str]
@@ -120,7 +113,6 @@ class EventSummary(BaseModel):
 
 
 class AIStatusResponse(BaseModel):
-    """AI service availability check."""
     available: bool
     models: List[str] = []
 
@@ -189,7 +181,7 @@ async def generate_content(
             content_type=request.content_type,
             error=str(e),
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # content gen route boundary — translates to error response
         logger.error(f"Content generation failed: {e}")
         return GenerateContentResponse(
             success=False,
@@ -376,7 +368,7 @@ async def list_programs_for_context(
             )
             for p in programs
         ]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # list fallback — return empty on any failure
         logger.warning(f"Failed to list programs: {e}")
         return []
 
@@ -408,6 +400,6 @@ async def list_events_for_context(
             )
             for e in events
         ]
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # list fallback — return empty on any failure
         logger.warning(f"Failed to list events: {e}")
         return []

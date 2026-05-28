@@ -526,21 +526,6 @@ export const toastLoading = {
 // Promise-based Toast
 // ============================================================================
 
-/**
- * Show loading state while promise resolves, then success/error
- *
- * @example
- * ```tsx
- * toastPromise(
- *   saveData(),
- *   {
- *     loading: 'Saving your changes...',
- *     success: 'Saved successfully!',
- *     error: 'Could not save your changes'
- *   }
- * )
- * ```
- */
 export function toastPromise<T>(
   promise: Promise<T>,
   messages: {

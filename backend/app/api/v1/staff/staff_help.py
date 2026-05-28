@@ -6,7 +6,7 @@ Staff - Help Request API
 Allows staff to request assistance from on-duty supervisors.
 Creates notifications for admins, directors, and managers.
 """
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -19,7 +19,7 @@ from ....models.notification import Notification, NotificationStatus, Notificati
 from ....models.user import User, UserRole
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/help", tags=["staff-help"])
 
@@ -90,4 +90,4 @@ async def request_help(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to send help request.",
-        )
+        ) from None

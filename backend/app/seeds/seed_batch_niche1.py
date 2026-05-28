@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for niche domains: Genealogy/Local History."""
 
 import json
 import random
@@ -8,6 +7,7 @@ from datetime import datetime, timedelta, timezone, date
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
@@ -25,7 +25,6 @@ def _past_date(days_ago: int) -> date:
 
 
 async def seed_batch_niche1(session: AsyncSession) -> bool:
-    """Seed genealogy domain. Idempotent."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))
@@ -736,7 +735,7 @@ async def seed_batch_niche1(session: AsyncSession) -> bool:
                 await session.execute(text(
                     f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
                 ))
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     await session.commit()

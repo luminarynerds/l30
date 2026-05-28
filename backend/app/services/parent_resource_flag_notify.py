@@ -1,30 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Notification dispatch for parent resource guide flag-filed events.
-
-When a staff member flags a resource as out of date, the most recent
-verifier (or, if never verified, the last editor) gets an email so they
-can take action without watching the queue page. This module is the
-single owner of that side effect; route handlers call `notify_flag_filed`
-and we handle the rest.
-
-Failures here MUST NOT propagate -- the flag row is the system of record;
-the notification is best-effort. The route handler logs and swallows
-exceptions; this module logs at INFO/WARNING but does not raise.
-
-Resend tag is ``parent_resource_guide_flag_filed`` -- a distinct tag name
-because Resend 422s on duplicates within a single batch
-(feedback_resend_tag_name_uniqueness).
-
-The daily cap can silently swallow an outbound email
-(feedback_l30_email_safeguard_cap_masks_failure). When that happens the
-core ``send_email`` helper returns False; we log a WARNING but do not
-attempt fallback delivery. v2: in-app fallback once we add a notification
-category for resource-guide events.
-"""
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -39,7 +17,7 @@ from ..models.parent_onboarding import (
 )
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Distinct Resend tag for this notification type. See
 # feedback_resend_tag_name_uniqueness -- Resend 422s on duplicate tag
@@ -69,18 +47,6 @@ async def _resolve_recipient(
     item: ParentResourceGuideItem,
     flagged_by_id: Optional[int],
 ) -> Optional[User]:
-    """Pick the user to notify.
-
-    Preference order (per spec):
-      1. The most recent verifier (`item.verified_by_id`).
-      2. Otherwise, no email -- the item has never been re-verified so
-         there is no "owner" yet. (Spec says fall back to last editor
-         via updated_at; we don't track an explicit last_edited_by on
-         the items table, and using author-from-git-history is brittle.
-         v2 could add a last_edited_by_id column.)
-
-    Skips when the recipient is the same user as the flagger (self-flag).
-    """
     if item.verified_by_id is None:
         return None
     if flagged_by_id is not None and item.verified_by_id == flagged_by_id:
@@ -116,11 +82,6 @@ async def notify_flag_filed(
     flag: ParentResourceGuideFlag,
     flagged_by: User,
 ) -> bool:
-    """Dispatch the "your resource was flagged" email.
-
-    Returns True on successful send, False if skipped or failed. Never
-    raises -- caller treats notification as best-effort.
-    """
     item = flag.item
     if item is None:
         # Defensive: relationship should have been loaded by the route

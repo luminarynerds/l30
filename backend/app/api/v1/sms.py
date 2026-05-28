@@ -13,7 +13,7 @@ Provides endpoints for:
 import base64
 import hashlib
 import hmac
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, time, timezone
 from typing import Optional
 from urllib.parse import parse_qsl
@@ -50,7 +50,7 @@ from .auth import get_current_user
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/sms", tags=["sms"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 
@@ -59,7 +59,6 @@ settings = get_settings()
 # ============================================================================
 
 class PhoneVerificationRequest(BaseModel):
-    """Request to initiate phone verification"""
     phone_number: str = Field(..., min_length=10, max_length=20)
 
     @field_validator("phone_number")
@@ -71,13 +70,11 @@ class PhoneVerificationRequest(BaseModel):
 
 
 class VerifyCodeRequest(BaseModel):
-    """Request to verify a phone with code"""
     phone_number: str = Field(..., min_length=10, max_length=20)
     verification_code: str = Field(..., min_length=4, max_length=10)
 
 
 class SMSPreferencesUpdate(BaseModel):
-    """Update SMS notification preferences"""
     sms_notifications_enabled: Optional[bool] = None
     sms_checkout_receipt: Optional[bool] = None
     sms_due_date_reminder: Optional[bool] = None
@@ -92,7 +89,6 @@ class SMSPreferencesUpdate(BaseModel):
 
 
 class DNDHoursRequest(BaseModel):
-    """Do Not Disturb hours configuration"""
     start_hour: int = Field(..., ge=0, le=23)
     start_minute: int = Field(0, ge=0, le=59)
     end_hour: int = Field(..., ge=0, le=23)
@@ -103,13 +99,11 @@ class DNDHoursRequest(BaseModel):
 
 
 class SendAdHocSMSRequest(BaseModel):
-    """Staff request to send ad-hoc SMS"""
     patron_id: int
     message: str = Field(..., min_length=1, max_length=480)
 
 
 class BulkSMSRequest(BaseModel):
-    """Staff request to send bulk SMS"""
     patron_ids: list[int] = Field(..., min_items=1, max_items=100)
     message: str = Field(..., min_length=1, max_length=480)
 
@@ -144,10 +138,10 @@ async def initiate_phone_verification(
         }
 
     except SMSValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception:
         logger.exception("Phone verification error")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 @router.post("/verify/confirm")
@@ -182,7 +176,7 @@ async def confirm_phone_verification(
             )
 
     except SMSValidationError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/verify/resend")
@@ -369,29 +363,6 @@ async def disable_dnd_hours(
 # ============================================================================
 
 def verify_twilio_signature(request: Request, body: bytes) -> bool:
-    """
-    Verify Twilio webhook signature using HMAC-SHA1.
-
-    SECURITY FIX: Implements proper signature verification for Twilio webhooks
-    to prevent webhook spoofing and ensure integrity of SMS delivery status
-    updates and incoming message events.
-
-    According to Twilio Security Best Practices:
-    - The X-Twilio-Signature header contains base64-encoded HMAC-SHA1 digest
-    - The HMAC key is the Twilio Auth Token
-    - The HMAC data is the request URL + sorted form parameters
-    - Signature must be verified using constant-time comparison (hmac.compare_digest)
-
-    Args:
-        request: FastAPI Request object
-        body: Request body as bytes
-
-    Returns:
-        bool: True if signature is valid, False if invalid or verification fails
-
-    Raises:
-        HTTPException: Logged and handled by calling endpoints if token is missing
-    """
     # SECURITY FIX: Reject webhooks if auth token is not configured
     # This prevents accidental acceptance of unverified webhooks in production
     if not settings.twilio_auth_token:
@@ -642,7 +613,7 @@ async def staff_send_sms(
 
     except Exception:
         logger.exception("Staff SMS send error")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 @router.post("/staff/bulk")
@@ -696,7 +667,7 @@ async def staff_bulk_sms(
                 failed += 1
                 errors.append({"patron_id": patron_id, "error": error})
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-patron SMS send — record failure and continue
             failed += 1
             errors.append({"patron_id": patron_id, "error": str(e)})
 
@@ -726,14 +697,14 @@ async def get_sms_queue(
             status_enum = SMSDeliveryStatus(status)
             query = query.where(SMSQueue.status == status_enum)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid status")
+            raise HTTPException(status_code=400, detail="Invalid status") from None
 
     if notification_type:
         try:
             type_enum = SMSNotificationType(notification_type)
             query = query.where(SMSQueue.notification_type == type_enum)
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid notification type")
+            raise HTTPException(status_code=400, detail="Invalid notification type") from None
 
     query = query.order_by(SMSQueue.created_at.desc()).offset(skip).limit(limit)
 

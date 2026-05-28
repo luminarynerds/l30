@@ -17,7 +17,7 @@ from unittest.mock import MagicMock, patch, PropertyMock
 from dataclasses import dataclass
 
 from app.models.staff_schedule_fairness import (
-    ShiftType, ShiftStatus,
+    FairnessShiftType, ShiftStatus,
 )
 from app.models.fair_scheduling import (
     FatigueLevel, CalloutUrgency,
@@ -39,7 +39,7 @@ class FakeShift:
         scheduled_end=time(17, 0),
         scheduled_hours=8.0,
         actual_hours=None,
-        shift_type=ShiftType.MIDDAY,
+        shift_type=FairnessShiftType.MIDDAY,
         status=ShiftStatus.COMPLETED,
         is_weekend=False,
         is_holiday=False,
@@ -201,13 +201,13 @@ class TestFatigueHelperMethods:
         """Count only closing shifts in range."""
         today = date(2024, 3, 8)
         shifts = [
-            FakeShift(shift_date=today, shift_type=ShiftType.CLOSING),
-            FakeShift(shift_date=today - timedelta(days=1), shift_type=ShiftType.CLOSING),
-            FakeShift(shift_date=today - timedelta(days=2), shift_type=ShiftType.MIDDAY),
-            FakeShift(shift_date=today - timedelta(days=3), shift_type=ShiftType.OPENING),
+            FakeShift(shift_date=today, shift_type=FairnessShiftType.CLOSING),
+            FakeShift(shift_date=today - timedelta(days=1), shift_type=FairnessShiftType.CLOSING),
+            FakeShift(shift_date=today - timedelta(days=2), shift_type=FairnessShiftType.MIDDAY),
+            FakeShift(shift_date=today - timedelta(days=3), shift_type=FairnessShiftType.OPENING),
         ]
         count = service._count_shift_type(
-            shifts, ShiftType.CLOSING,
+            shifts, FairnessShiftType.CLOSING,
             today - timedelta(days=7), today
         )
         assert count == 2
@@ -405,7 +405,7 @@ class TestSolverFullRun:
         from app.services.constraint_schedule_solver import (
             ConstraintScheduleSolver, ShiftSlot, StaffMember, StaffAvailability,
         )
-        from app.models.staff_schedule_fairness import ShiftType, PreferenceType
+        from app.models.staff_schedule_fairness import FairnessShiftType, PreferenceType
         from app.models.fair_scheduling import EmploymentType, ScheduleGenerationStatus
 
         mock_db = MagicMock()
@@ -451,7 +451,7 @@ class TestSolverFullRun:
         from app.services.constraint_schedule_solver import (
             ConstraintScheduleSolver, ShiftSlot, StaffMember,
         )
-        from app.models.staff_schedule_fairness import ShiftType
+        from app.models.staff_schedule_fairness import FairnessShiftType
 
         mock_db = MagicMock()
         solver = ConstraintScheduleSolver(mock_db)
@@ -459,7 +459,7 @@ class TestSolverFullRun:
         # One opening slot requiring opening_procedures
         slots = [ShiftSlot(
             slot_id=0, branch_id=1, shift_date=date(2024, 3, 4),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
             required_skills=["opening_procedures"], min_staff=1,
         )]
@@ -498,14 +498,14 @@ class TestSolverFullRun:
         from app.services.constraint_schedule_solver import (
             ConstraintScheduleSolver, ShiftSlot, StaffMember, StaffAvailability,
         )
-        from app.models.staff_schedule_fairness import ShiftType, PreferenceType
+        from app.models.staff_schedule_fairness import FairnessShiftType, PreferenceType
 
         mock_db = MagicMock()
         solver = ConstraintScheduleSolver(mock_db)
 
         slots = [ShiftSlot(
             slot_id=0, branch_id=1, shift_date=date(2024, 3, 4),
-            shift_type=ShiftType.OPENING, start_time=time(8, 0),
+            shift_type=FairnessShiftType.OPENING, start_time=time(8, 0),
             end_time=time(13, 0), hours=5.0, is_weekend=False, is_holiday=False,
             min_staff=1,
         )]
@@ -523,7 +523,7 @@ class TestSolverFullRun:
         # Staff 0 prefers opening, staff 1 has no preference
         availability = {
             0: [StaffAvailability(
-                staff_id=0, day_of_week=None, shift_type=ShiftType.OPENING,
+                staff_id=0, day_of_week=None, shift_type=FairnessShiftType.OPENING,
                 preference=PreferenceType.PREFERRED,
             )],
             1: [],

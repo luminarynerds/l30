@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Ebook Access Card Model
-
-Paid annual subscription cards for out-of-district patrons to access
-the indie ebook catalog. Supports the non-resident ebook lending
-business model at up to $50/year.
-"""
 from enum import Enum
 
 from sqlalchemy import (
@@ -21,7 +14,6 @@ from ..core.database import Base
 
 
 class EbookCardStatus(str, Enum):
-    """Status of an ebook access card subscription."""
     ACTIVE = "active"
     EXPIRED = "expired"
     CANCELLED = "cancelled"
@@ -30,22 +22,12 @@ class EbookCardStatus(str, Enum):
 
 
 class EbookCardTier(str, Enum):
-    """Subscription tier determining access level and price."""
     BASIC = "basic"          # Limited borrows per month
     STANDARD = "standard"    # Standard access
     UNLIMITED = "unlimited"  # Unlimited borrows
 
 
 class EbookAccessCard(Base):
-    """
-    Annual subscription for out-of-district patrons to borrow indie ebooks.
-
-    Business model:
-    - Non-residents pay an annual fee (up to $50) for access
-    - Revenue is split: library operations share + author royalty pool
-    - Subscribers get a digital card number for borrowing indie ebooks
-    - Concurrent borrow limits and monthly caps vary by tier
-    """
     __tablename__ = "ebook_access_cards"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -121,7 +103,6 @@ class EbookAccessCard(Base):
 
     @property
     def is_active(self) -> bool:
-        """Check if subscription is currently active and not expired."""
         from datetime import datetime, timezone
         if self.status != EbookCardStatus.ACTIVE:
             return False
@@ -131,7 +112,6 @@ class EbookAccessCard(Base):
 
     @property
     def can_borrow(self) -> bool:
-        """Check if cardholder can borrow (within limits)."""
         if not self.is_active:
             return False
         if self.borrows_this_month >= self.max_monthly_borrows:
@@ -140,10 +120,6 @@ class EbookAccessCard(Base):
 
 
 class EbookCardTierConfig(Base):
-    """
-    Configurable tier pricing and limits. Managed by admin staff.
-    Allows the library to adjust pricing without code changes.
-    """
     __tablename__ = "ebook_card_tier_configs"
 
     id = Column(Integer, primary_key=True, index=True)

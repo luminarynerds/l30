@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron Account Service - balance management, charges, deposits, refunds."""
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from decimal import Decimal
 from typing import Callable, Optional, Tuple, List
@@ -19,21 +18,17 @@ from app.models.user import User
 from app.core.audit_log import audit_log_event
 from app.services import operations_audit_service as ops_audit
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Low balance notification callbacks
 _low_balance_callbacks: List[Callable] = []
 
 
 def register_low_balance_callback(callback: Callable) -> None:
-    """Register a callback for low balance notifications.
-    Callbacks receive (patron_id: int, balance: Decimal, threshold: Decimal).
-    """
     _low_balance_callbacks.append(callback)
 
 
 async def _check_low_balance(account: PatronAccount) -> None:
-    """Emit low balance notifications if balance falls at or below threshold."""
     if account.balance <= account.low_balance_threshold:
         logger.warning(
             "Low balance alert: patron %d balance $%s (threshold $%s)",

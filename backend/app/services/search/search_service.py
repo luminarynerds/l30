@@ -1,20 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PostgreSQL-native Search Service.
 
-Replaces ILIKE-based search with PostgreSQL 16 full-text search capabilities:
-- tsvector/tsquery with English stemming and prefix matching
-- ts_rank_cd for weighted relevance ranking (title=A, author=B, subject=C, description=D)
-- pg_trgm trigram similarity for fuzzy/typo-tolerant search on short queries
-- Faceted filtering (item type, status/availability, publication year range)
-- Hybrid integration with pgvector semantic search via reciprocal rank fusion
-- Search suggestions using trigram similarity
-
-This is the default search engine. Elasticsearch is fully optional (env flag).
-"""
-
-import logging
+from app.core.logging import get_logger
 import re
 import time
 from dataclasses import dataclass, field
@@ -26,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.config import get_settings
 from ...models.catalog import CatalogItem, ItemStatus, ItemType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Defaults are kept for callers that import these names directly; the
 # PostgresSearchService instance reads tunable values from settings at runtime.
@@ -37,7 +24,6 @@ RRF_K = 60
 
 @dataclass
 class SearchFacets:
-    """Facet counts for filtering search results."""
     item_types: dict[str, int] = field(default_factory=dict)
     statuses: dict[str, int] = field(default_factory=dict)
     year_ranges: dict[str, int] = field(default_factory=dict)
@@ -46,7 +32,6 @@ class SearchFacets:
 
 @dataclass
 class SearchResult:
-    """A single search result with relevance metadata."""
     item: dict[str, Any]
     relevance_score: float = 0.0
     matched_by: str = "fts"  # fts, trigram, semantic, hybrid
@@ -56,7 +41,6 @@ class SearchResult:
 
 @dataclass
 class SearchResponse:
-    """Complete search response with results, facets, and metadata."""
     query: str
     results: list[SearchResult]
     total_results: int
@@ -96,14 +80,6 @@ class SearchResponse:
 
 
 class PostgresSearchService:
-    """
-    Full-text search service using PostgreSQL tsvector/tsquery with GIN indexes.
-
-    Search strategy:
-    1. Queries >= 3 chars: Use ts_rank_cd on the weighted search_tsv column
-    2. Short/misspelled queries: Fall back to pg_trgm similarity
-    3. Hybrid mode: Combine FTS results with pgvector semantic search via RRF
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -135,29 +111,6 @@ class PostgresSearchService:
         hybrid: bool = False,
         semantic_weight: float = 0.4,
     ) -> SearchResponse:
-        """
-        Execute a full-text search with faceted filtering.
-
-        Automatically selects the best strategy:
-        - Full-text search (ts_rank_cd) for normal queries
-        - Trigram similarity for short or potentially misspelled queries
-        - Hybrid (FTS + semantic) when hybrid=True
-
-        Args:
-            query: User search input
-            item_type: Filter by ItemType value
-            status: Filter by ItemStatus value
-            language: Filter by language (future column)
-            available_only: Only return available items
-            year_min: Minimum publication year
-            year_max: Maximum publication year
-            location: Filter by location
-            page: Page number (1-based)
-            per_page: Results per page
-            include_facets: Whether to compute facet counts
-            hybrid: Whether to include pgvector semantic results via RRF
-            semantic_weight: Weight for semantic results in hybrid mode (0.0-1.0)
-        """
         start_time = time.time()
         query = query.strip()
 
@@ -211,7 +164,7 @@ class PostgresSearchService:
                     offset = (page - 1) * per_page
                     results = results[offset:offset + per_page]
                     strategy = "hybrid"
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # search fallback - semantic failure must not break hybrid mode
                 logger.warning(f"Semantic search failed in hybrid mode: {e}")
 
         # Compute facets
@@ -238,20 +191,6 @@ class PostgresSearchService:
         query: str,
         limit: int = 10,
     ) -> list[dict[str, Any]]:
-        """
-        Get search suggestions using trigram similarity.
-
-        Returns title and author suggestions ranked by similarity score.
-        Used for typeahead/autocomplete in the search bar.
-
-        OPTIMIZATION: Uses index-accelerated % operator (GIN index on title_trgm)
-        with similarity() only for ranking, not filtering. This dramatically reduces
-        computation vs calling similarity() in both WHERE and ORDER BY clauses.
-
-        Performance:
-        - Before indexes: 500-2000ms (full table scan, similarity() on every row)
-        - After indexes: 5-50ms (index scan, similarity() only on matched rows)
-        """
         if not query or len(query) < 2:
             return []
 
@@ -361,14 +300,6 @@ class PostgresSearchService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[SearchResult], int]:
-        """
-        Full-text search using ts_rank_cd on the weighted search_tsv column.
-
-        Builds a tsquery from user input with:
-        - Stemming via 'english' text search configuration
-        - Prefix matching on the last word (for search-as-you-type)
-        - AND logic between words
-        """
         tsquery = self._build_tsquery(query)
 
         # ts_rank_cd uses cover-density ranking which rewards phrase proximity.
@@ -453,12 +384,6 @@ class PostgresSearchService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[SearchResult], int]:
-        """
-        Trigram similarity search for short or misspelled queries.
-
-        Uses pg_trgm's similarity() function with GIN indexes.
-        Best for queries < 3 chars or when FTS returns no results.
-        """
         # Compute similarity across title and author
         title_sim = func.similarity(CatalogItem.title, query)
         author_sim = func.coalesce(func.similarity(CatalogItem.author, query), literal_column("0"))
@@ -512,12 +437,6 @@ class PostgresSearchService:
     async def _search_semantic(
         self, query: str, limit: int = 50,
     ) -> list[SearchResult]:
-        """
-        Run a semantic search using the existing SemanticSearchService.
-
-        This is used in hybrid mode to augment FTS results with
-        concept-level matching from pgvector embeddings.
-        """
         from ..semantic_search_service import get_semantic_search_service
 
         service = get_semantic_search_service(self.db)
@@ -555,11 +474,6 @@ class PostgresSearchService:
         fts_weight: float = 0.6,
         semantic_weight: float = 0.4,
     ) -> list[SearchResult]:
-        """
-        Merge FTS and semantic results using reciprocal rank fusion.
-
-        RRF score = sum(weight / (k + rank)) across result lists.
-        """
         seen: dict[str, SearchResult] = {}
         k = self._rrf_k
 
@@ -595,16 +509,6 @@ class PostgresSearchService:
     async def _compute_facets(
         self, query: str, *, use_trigram: bool = False,
     ) -> SearchFacets:
-        """
-        Compute facet counts (item_type, status, year decade, location) in a
-        single round-trip.
-
-        Strategy: materialise the matched row IDs once in a CTE, then run
-        four GROUP BY aggregates UNION ALL'd into one result set tagged by
-        facet name. Replaces four separate queries that each re-evaluated the
-        FTS/trigram match condition. Locations are capped at 20 by an outer
-        ROW_NUMBER filter so the planner can stop early.
-        """
         if use_trigram:
             params = {"q": query, "thr": self._trigram_threshold}
             match_sql = (
@@ -687,20 +591,6 @@ class PostgresSearchService:
     # =========================================================================
 
     def _build_tsquery(self, query: str) -> str:
-        """
-        Build a PostgreSQL tsquery string from user input.
-
-        Handles:
-        - Multiple words joined with & (AND)
-        - Prefix matching on the last word (for search-as-you-type)
-        - Removal of tsquery special characters
-        - Stemming via the 'english' text search configuration
-
-        Examples:
-            "harry potter" -> "harry & potter:*"
-            "science fiction" -> "science & fiction:*"
-            "J.K. Rowling" -> "J.K. & Rowling:*"
-        """
         # Remove characters that have special meaning in tsquery
         cleaned = re.sub(r"[!&|():*<>\\'\"]", " ", query)
         words = cleaned.split()
@@ -730,7 +620,6 @@ class PostgresSearchService:
         year_max: Optional[int] = None,
         location: Optional[str] = None,
     ) -> list:
-        """Build SQLAlchemy filter conditions for faceted search."""
         filters = []
 
         if item_type:
@@ -738,14 +627,12 @@ class PostgresSearchService:
                 filters.append(CatalogItem.item_type == ItemType(item_type))
             except ValueError:
                 logger.warning("Invalid item_type filter value: %s", item_type)
-                pass
 
         if status:
             try:
                 filters.append(CatalogItem.status == ItemStatus(status))
             except ValueError:
                 logger.warning("Invalid status filter value: %s", status)
-                pass
 
         if available_only:
             filters.append(CatalogItem.status == ItemStatus.available)
@@ -767,11 +654,6 @@ class PostgresSearchService:
     # =========================================================================
 
     def _looks_misspelled(self, query: str) -> bool:
-        """
-        Heuristic to detect potentially misspelled queries.
-
-        Triggers trigram search for better typo tolerance.
-        """
         words = query.split()
         # Single very short word
         if len(words) == 1 and len(words[0]) <= 3:
@@ -784,7 +666,6 @@ class PostgresSearchService:
         return False
 
     def _item_to_dict(self, item: CatalogItem) -> dict[str, Any]:
-        """Convert a CatalogItem ORM object to a dictionary."""
         return {
             "id": item.id,
             "title": item.title,
@@ -805,5 +686,4 @@ class PostgresSearchService:
 
 
 def get_search_service(db: AsyncSession) -> PostgresSearchService:
-    """Get an instance of PostgresSearchService."""
     return PostgresSearchService(db)

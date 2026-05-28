@@ -1,44 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification preference gate.
 
-Single source of truth for deciding whether an outbound patron notification
-should actually be delivered, based on the preferences a patron saves on the
-/notifications/preferences page.
-
-Those preferences are persisted to ``UserNotificationPreference`` (the canonical
-model written by ``NotificationPreferencesService``). Senders consult this gate
-before delivering so that per-channel toggles, Quiet Hours, and Digest Mode are
-honored.
-
-REQUIRED notification types (hold ready, hold expiring, overdue notice) are
-always delivered: they bypass channel toggles, Quiet Hours, and Digest Mode.
-This matches the frontend ``CRITICAL_NOTIFICATION_TYPES`` constant and the
-explicit promise on the preferences page that urgent notices always send.
-
-Digest Mode: when a patron has Digest Mode enabled, ``should_send_email``
-suppresses the immediate email AND -- if the caller passes digest content
-(``summary``) -- enqueues a row in ``notification_digest_queue``. The
-scheduled ``send_notification_digests`` job later batches those rows into one
-summary email at the patron's cadence. Callers that do not pass ``summary``
-keep the suppress-only behavior, so this is backward compatible.
-
-Timezone NOTE: Quiet Hours start/end and quiet days are evaluated against
-server time (UTC). Per-patron timezone is a known follow-up; see the PR.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...models.notification import NotificationDigestQueue
 from ...models.notification_preference import UserNotificationPreference
 from ...models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Notification types that must ALWAYS be delivered regardless of channel
@@ -50,7 +24,6 @@ REQUIRED_NOTIFICATION_TYPES: frozenset[str] = frozenset(
 
 
 def _parse_hhmm(value: str) -> tuple[int, int] | None:
-    """Parse an 'HH:MM' string into (hour, minute), or None if malformed."""
     try:
         hh, mm = value.split(":")
         h, m = int(hh), int(mm)
@@ -62,11 +35,6 @@ def _parse_hhmm(value: str) -> tuple[int, int] | None:
 
 
 def _in_quiet_hours(pref: UserNotificationPreference, now: datetime) -> bool:
-    """Return True if ``now`` falls inside the patron's Quiet Hours window.
-
-    Handles windows that wrap past midnight (start > end) and only applies on
-    days listed in ``quiet_hours_days`` (0=Monday .. 6=Sunday).
-    """
     if not pref.quiet_hours_enabled:
         return False
 
@@ -101,13 +69,6 @@ async def _enqueue_digest_item(
     context_data: dict | None,
     dedup_key: str,
 ) -> None:
-    """Add (or no-op-merge) one pending item to a patron's digest queue.
-
-    The ``(user_id, notification_type, dedup_key)`` unique constraint makes a
-    re-enqueue of the same source event idempotent: a sweep that runs twice in
-    one digest window will not list the item twice. The flush is wrapped in a
-    SAVEPOINT so a unique-violation does not poison the caller's transaction.
-    """
     item = NotificationDigestQueue(
         user_id=user_id,
         notification_type=notification_type,
@@ -119,7 +80,7 @@ async def _enqueue_digest_item(
         async with db.begin_nested():
             db.add(item)
             await db.flush()
-    except Exception:
+    except IntegrityError:
         # Most likely a duplicate (already queued this event). Suppression is
         # still correct -- the patron will get the already-queued copy.
         logger.debug(
@@ -138,23 +99,6 @@ async def should_send_email(
     context_data: dict | None = None,
     dedup_key: str | None = None,
 ) -> bool:
-    """Decide whether an email notification of ``notification_type`` may be sent.
-
-    REQUIRED types always return True. Otherwise the patron's canonical
-    preferences are consulted:
-      * email channel toggled off -> False
-      * Digest Mode enabled -> False; if ``summary`` is given, the item is also
-        enqueued for the batched digest email
-      * inside Quiet Hours -> False
-
-    Digest batching: pass ``summary`` (a short human-readable line) and
-    optionally ``dedup_key`` (the source entity id, for idempotency) so a
-    digest-mode patron receives a batched summary instead of nothing. Callers
-    that omit ``summary`` keep the plain suppress behavior.
-
-    Fails open: if preferences cannot be loaded, returns True so a transient
-    error never silently drops a notification.
-    """
     if notification_type in REQUIRED_NOTIFICATION_TYPES:
         return True
 
@@ -164,7 +108,7 @@ async def should_send_email(
         )
         result = await db.execute(stmt)
         pref = result.scalar_one_or_none()
-    except Exception:
+    except SQLAlchemyError:
         logger.warning(
             "Notification preference lookup failed; failing open",
             extra={"user_id": user_id, "notification_type": notification_type},
@@ -208,21 +152,6 @@ async def should_send_email_by_email(
     context_data: dict | None = None,
     dedup_key: str | None = None,
 ) -> bool:
-    """Email-resolve variant of ``should_send_email`` for callers without a user_id.
-
-    Used by senders whose source row keys patrons by email rather than user_id
-    (e.g. ``EventRegistration.patron_email`` — registration is open to
-    non-account holders). The patron's email is resolved to a User row via a
-    case-insensitive match; if found, the call delegates to ``should_send_email``
-    so the same channel-toggle / Quiet Hours / Digest Mode rules apply.
-
-    If no matching user is found, the registration is a true guest with no
-    preferences to honor and the send is allowed (returns True). REQUIRED
-    types short-circuit to True without needing a lookup.
-
-    Fails open: if the lookup itself errors, returns True so a transient DB
-    issue never silently drops a notification.
-    """
     if notification_type in REQUIRED_NOTIFICATION_TYPES:
         return True
 
@@ -234,7 +163,7 @@ async def should_send_email_by_email(
         stmt = select(User.id).where(func.lower(User.email) == normalized)
         result = await db.execute(stmt)
         user_id = result.scalar_one_or_none()
-    except Exception:
+    except SQLAlchemyError:
         logger.warning(
             "User-by-email lookup failed; failing open",
             extra={"notification_type": notification_type},

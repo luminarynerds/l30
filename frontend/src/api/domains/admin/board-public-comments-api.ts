@@ -123,9 +123,6 @@ export interface CommentPeriodUpdate {
 
 // ==================== Public Endpoints ====================
 
-/**
- * Get comment periods for a meeting (public endpoint)
- */
 export async function getMeetingCommentPeriods(
   meetingId: number,
   activeOnly: boolean = true
@@ -135,16 +132,10 @@ export async function getMeetingCommentPeriods(
   return api.get(`${API_BASE}/board/meetings/${meetingId}/comment-periods?${params}`)
 }
 
-/**
- * Get all currently-open comment periods across all meetings (public endpoint)
- */
 export async function getActiveCommentPeriods(): Promise<CommentPeriod[]> {
   return api.get(`${API_BASE}/board/comment-periods/active`)
 }
 
-/**
- * Submit a public comment for a meeting (public endpoint)
- */
 export async function submitPublicComment(
   meetingId: number,
   comment: PublicCommentSubmit
@@ -154,9 +145,6 @@ export async function submitPublicComment(
 
 // ==================== Staff/Admin Comment Management ====================
 
-/**
- * Get all public comments for a meeting (staff/admin)
- */
 export async function getMeetingComments(
   meetingId: number,
   statusFilter?: string,
@@ -169,16 +157,10 @@ export async function getMeetingComments(
   return api.get(`${API_BASE}/board/meetings/${meetingId}/public-comments${query ? '?' + query : ''}`)
 }
 
-/**
- * Get all pending comments across meetings (staff/admin)
- */
 export async function getPendingComments(limit: number = 50): Promise<PublicComment[]> {
   return api.get(`${API_BASE}/board/public-comments/pending?limit=${limit}`)
 }
 
-/**
- * Moderate a public comment (staff/admin)
- */
 export async function moderateComment(
   commentId: number,
   moderation: PublicCommentModerate
@@ -186,9 +168,6 @@ export async function moderateComment(
   return api.post(`${API_BASE}/board/public-comments/${commentId}/moderate`, moderation)
 }
 
-/**
- * Mark a comment as read into the record (staff/admin)
- */
 export async function markCommentReadIntoRecord(
   commentId: number,
   reading: PublicCommentReadIntoRecord
@@ -196,9 +175,6 @@ export async function markCommentReadIntoRecord(
   return api.post(`${API_BASE}/board/public-comments/${commentId}/read-into-record`, reading)
 }
 
-/**
- * Add a staff response to a comment (staff/admin)
- */
 export async function addStaffResponse(
   commentId: number,
   responseData: PublicCommentStaffResponse
@@ -206,9 +182,6 @@ export async function addStaffResponse(
   return api.post(`${API_BASE}/board/public-comments/${commentId}/staff-response`, responseData)
 }
 
-/**
- * Update comment settings (staff/admin)
- */
 export async function updateComment(
   commentId: number,
   comment: PublicCommentUpdate
@@ -216,18 +189,12 @@ export async function updateComment(
   return api.put(`${API_BASE}/board/public-comments/${commentId}`, comment)
 }
 
-/**
- * Delete a public comment (admin only)
- */
 export async function deleteComment(commentId: number): Promise<{ message: string }> {
   return api.delete(`${API_BASE}/board/public-comments/${commentId}`)
 }
 
 // ==================== In-Person/Virtual Comment Registration ====================
 
-/**
- * Register a speaker for in-person or virtual comment (staff/admin)
- */
 export async function registerSpeaker(
   meetingId: number,
   comment: PublicCommentSubmit,
@@ -239,18 +206,12 @@ export async function registerSpeaker(
   )
 }
 
-/**
- * Mark when a speaker starts speaking (staff/admin)
- */
 export async function startSpeaking(
   commentId: number
 ): Promise<{ message: string; start_time: string }> {
   return api.post(`${API_BASE}/board/public-comments/${commentId}/start-speaking`, {})
 }
 
-/**
- * Mark when a speaker stops speaking (staff/admin)
- */
 export async function stopSpeaking(
   commentId: number
 ): Promise<{ message: string; end_time: string; duration_seconds: number }> {
@@ -259,9 +220,6 @@ export async function stopSpeaking(
 
 // ==================== Comment Period Management ====================
 
-/**
- * Create a comment period for a meeting (staff/admin)
- */
 export async function createCommentPeriod(
   meetingId: number,
   period: CommentPeriodCreate
@@ -269,9 +227,6 @@ export async function createCommentPeriod(
   return api.post(`${API_BASE}/board/meetings/${meetingId}/comment-periods`, period)
 }
 
-/**
- * Update a comment period (staff/admin)
- */
 export async function updateCommentPeriod(
   periodId: number,
   period: CommentPeriodUpdate
@@ -279,27 +234,18 @@ export async function updateCommentPeriod(
   return api.put(`${API_BASE}/board/comment-periods/${periodId}`, period)
 }
 
-/**
- * Mark actual start time of a comment period during meeting (staff/admin)
- */
 export async function startCommentPeriod(
   periodId: number
 ): Promise<{ message: string; start_time: string }> {
   return api.post(`${API_BASE}/board/comment-periods/${periodId}/start`, {})
 }
 
-/**
- * Mark actual end time of a comment period during meeting (staff/admin)
- */
 export async function endCommentPeriod(
   periodId: number
 ): Promise<{ message: string; end_time: string }> {
   return api.post(`${API_BASE}/board/comment-periods/${periodId}/end`, {})
 }
 
-/**
- * Delete a comment period (admin only)
- */
 export async function deleteCommentPeriod(periodId: number): Promise<{ message: string }> {
   return api.delete(`${API_BASE}/board/comment-periods/${periodId}`)
 }

@@ -12,7 +12,7 @@ Provides endpoints for:
 - IMLS Survey data generation
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -60,7 +60,7 @@ from ...services.statistics_export_service import StatisticsExportService
 from .auth import get_current_user
 from .dependencies import require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/usage-statistics", tags=["usage-statistics"])
 

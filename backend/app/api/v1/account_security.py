@@ -16,7 +16,7 @@ Handles:
 import base64
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 import qrcode
@@ -74,14 +74,13 @@ from ...schemas.account_security import (
 )
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/account/security", tags=["account-security"])
 
 
 def _mask_email(email: str) -> str:
-    """Mask email for audit logs: j***@example.com"""
     if not email or '@' not in email:
         return '***'
     local, domain = email.rsplit('@', 1)
@@ -588,7 +587,7 @@ async def set_recovery_email(
             first_name=current_user.first_name,
             verification_url=verification_url,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort email — main op already committed
         logger.warning(f"Failed to send recovery email verification: {e}")
 
     return RecoveryEmailResponse(

@@ -33,7 +33,6 @@ class RegistrationCreate(StrictInputSchema):
     @field_validator("patron_phone", mode="before")
     @classmethod
     def validate_phone(cls, v: str | None) -> str | None:
-        """Validate phone number format if provided."""
         if v is None:
             return v
         # Remove common formatting characters
@@ -65,7 +64,6 @@ class RegistrationResponse(BaseModel):
 
 
 class MyEventRegistrationResponse(BaseModel):
-    """Registration with event details for the patron's 'My Events' view."""
     id: int
     event_id: int
     status: str

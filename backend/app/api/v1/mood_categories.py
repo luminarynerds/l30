@@ -6,7 +6,7 @@ Public read for the patron-facing "I want X" landing page; admin-only
 CRUD + reorder so a director can rename, add, remove, or reorder
 buckets without touching code.
 """
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -24,7 +24,7 @@ from ...schemas.mood_category import (
 )
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 public_router = APIRouter(prefix="/mood-categories", tags=["catalog"])
@@ -35,7 +35,6 @@ admin_router = APIRouter(prefix="/admin/mood-categories", tags=["admin-mood-cate
 async def list_active_mood_categories(
     db: AsyncSession = Depends(get_db),
 ):
-    """Active buckets for the patron-facing landing page, ordered."""
     result = await db.execute(
         select(MoodCategory)
         .where(MoodCategory.is_active.is_(True))
@@ -72,7 +71,7 @@ async def create_mood_category(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Slug '{data.slug}' is already in use",
-        )
+        ) from None
     await db.refresh(obj)
     return obj
 
@@ -83,7 +82,6 @@ async def reorder_mood_categories(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-    """Assign display_order from the order of `ids`."""
     if len(set(data.ids)) != len(data.ids):
         raise HTTPException(status_code=400, detail="Duplicate ids in reorder payload")
 
@@ -127,7 +125,7 @@ async def update_mood_category(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Slug is already in use",
-        )
+        ) from None
     await db.refresh(obj)
     return obj
 

@@ -9,7 +9,7 @@ drop-off analysis, and regression detection.
 All endpoints require STAFF+ role authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional, Dict, Any
 from datetime import datetime, timezone
 
@@ -32,7 +32,7 @@ from ...services.journey_analytics_service import JourneyAnalyticsService
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/analytics/journeys", tags=["journey-analytics"])
 
@@ -95,7 +95,7 @@ async def get_journey_dashboard(
         try:
             funnel = await analytics.get_journey_funnel(journey_key, hours=hours)
             journeys[journey_key] = funnel
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort dashboard data — degrade gracefully per journey
             logger.error(f"Error fetching funnel for {journey_key}: {e}")
             journeys[journey_key] = None
 
@@ -105,7 +105,7 @@ async def get_journey_dashboard(
         try:
             segments = await analytics.get_segment_metrics(journey_key, hours=hours)
             all_segments.extend(segments)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort dashboard data — degrade gracefully per journey
             logger.error(f"Error fetching segments for {journey_key}: {e}")
 
     # Get drop-off analysis
@@ -114,13 +114,13 @@ async def get_journey_dashboard(
         try:
             dropoff_data = await analytics.get_journey_dropoffs(journey_key, hours=hours)
             dropoffs[journey_key] = dropoff_data
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort dashboard data — degrade gracefully per journey
             logger.error(f"Error fetching drop-offs for {journey_key}: {e}")
 
     # Get active alerts
     try:
         alerts_list = await analytics.get_active_alerts()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort dashboard data — alerts list defaults to empty
         logger.error(f"Error fetching alerts: {e}")
         alerts_list = []
 
