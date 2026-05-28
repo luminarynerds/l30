@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import time
 from typing import Optional
 
@@ -20,7 +20,7 @@ from ..core.rate_limit_config import (
 from ..core.in_memory_rate_limiter import InMemoryRateLimiter
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Sliding window size in seconds.
 WINDOW_SECONDS = 60

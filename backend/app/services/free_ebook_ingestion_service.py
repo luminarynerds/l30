@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from sqlalchemy import func, select, update
@@ -18,7 +18,7 @@ from ..models.open_library import OpenLibraryBook
 from ..models.standard_ebooks import StandardEbook
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class FreeEbookIngestionError(Exception):

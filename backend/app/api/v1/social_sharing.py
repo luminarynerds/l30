@@ -3,7 +3,7 @@
 """API endpoints for social sharing and share tracking."""
 
 from typing import Optional
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -40,7 +40,7 @@ class SocialSharingConfigUpdate(BaseModel):
     utm_source: Optional[str] = None
     utm_medium: Optional[str] = None
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/sharing", tags=["sharing"])
 

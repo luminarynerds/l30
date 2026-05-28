@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from collections import defaultdict
 from datetime import date, timedelta
 from typing import Iterable
@@ -11,7 +11,7 @@ from ..core.email import send_email
 from ..models.parent_onboarding import ParentOnboardingFollowup
 from .parent_onboarding_service import FollowupService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Resend tag names. MUST stay distinct across the two passes per

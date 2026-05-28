@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from app.core.logging import get_logger
 from ...models.knowledge_base import (
     FAQChatbotConversation, FAQAnalytics, FAQPattern,
     SeasonalFAQ, PatronChatbotContext, KnowledgeEntry
@@ -440,7 +441,7 @@ async def request_librarian_handoff(  # noqa: role-check -- public librarian han
     Creates a staff notification for follow-up.
     """
     import logging
-    logger = logging.getLogger(__name__)
+    logger = get_logger(__name__)
 
     patron_info = {}
     if current_user:

@@ -3,6 +3,7 @@
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,7 +11,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ProtocolType(str, Enum):

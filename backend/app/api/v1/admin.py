@@ -11,7 +11,7 @@ Provides endpoints for viewing:
 All endpoints require admin authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, status
@@ -24,7 +24,7 @@ from ...core.config import get_settings
 from ...schemas.common import EndpointStatsResponse, SingleEndpointStatsResponse
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/admin", tags=["admin"])

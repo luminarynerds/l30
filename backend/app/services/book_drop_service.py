@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import datetime, time, timedelta, date
 from decimal import Decimal
@@ -31,7 +31,7 @@ from ..models.lifecycle import ItemLifecycleEvent, LifecycleEventType
 from ..models.patron_communication import PatronNote, NoteCategory
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BookDropService:

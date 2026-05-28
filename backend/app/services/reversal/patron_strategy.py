@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, PatronStatus
 from .base import ReversalResult
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PatronRecoveryStrategy:

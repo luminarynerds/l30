@@ -3,7 +3,7 @@
 
 import hashlib
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 import json
 from datetime import datetime, timedelta, timezone
@@ -24,7 +24,7 @@ from ..models.library_document import LibraryDocument, LibraryDocumentChunk
 from ..core.config import get_settings
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SemanticSearchService:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
@@ -17,7 +17,7 @@ from ..models.organization_features import OrganizationFeatures
 from ..models.operations_audit_log import PolicyChangeLog
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Redis key for the cached feature snapshot
 _CACHE_KEY = "org_features:snapshot"

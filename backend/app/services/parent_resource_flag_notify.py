@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -17,7 +17,7 @@ from ..models.parent_onboarding import (
 )
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Distinct Resend tag for this notification type. See
 # feedback_resend_tag_name_uniqueness -- Resend 422s on duplicate tag

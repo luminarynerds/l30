@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import asyncio
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
@@ -23,7 +23,7 @@ from ..models.security_integration import (
     SecurityIntegrationLog,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SecurityIntegrationService:

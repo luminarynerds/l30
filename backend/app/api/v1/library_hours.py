@@ -3,7 +3,7 @@
 """Library hours API — public read, staff write."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -27,7 +27,7 @@ from ...schemas.homepage_content import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/library-hours", tags=["library-hours"])
 

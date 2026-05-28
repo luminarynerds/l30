@@ -6,7 +6,7 @@ from typing import Dict, List, Optional, Tuple
 from collections import defaultdict
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
-import logging
+from app.core.logging import get_logger
 
 from app.models.fair_scheduling import LearnedPreference
 from app.models.staff_schedule_fairness import (
@@ -18,7 +18,7 @@ from app.models.shift_swap import (
 )
 from app.models.fair_scheduling import CalloutCoverageRequest
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 DAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 

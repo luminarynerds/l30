@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff ebook curation routes — featured ebooks and curated collections."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import Optional
 
@@ -21,7 +21,7 @@ from ....models.ebook_curation import (
 from ....models.user import User
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/ebook-curation", tags=["staff-ebook-curation"])
 

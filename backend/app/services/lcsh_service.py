@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from typing import List
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Common Library of Congress Subject Headings
 # This is a subset - in production, you would load from a database or file

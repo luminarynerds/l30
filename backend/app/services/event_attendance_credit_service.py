@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Iterable, List
 
 from sqlalchemy import select
@@ -15,7 +15,7 @@ from app.models.reading import (
     ReadingRegistration,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def grant_event_attendance_credits(

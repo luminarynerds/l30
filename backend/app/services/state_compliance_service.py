@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -26,7 +26,7 @@ from ..models.state_compliance import (
     VPATReport,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class StateComplianceService:

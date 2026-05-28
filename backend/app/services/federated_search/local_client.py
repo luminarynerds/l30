@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, List, Optional
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -16,7 +16,7 @@ from .base_client import (
 )
 from ..catalog_search_service import CatalogSearchService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Virtual server config for local catalog
 LOCAL_CONFIG = ServerConfig(

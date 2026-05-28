@@ -4,7 +4,7 @@
 import hashlib
 import ipaddress
 import json
-import logging
+from app.core.logging import get_logger
 import secrets
 import string
 import base64
@@ -17,7 +17,7 @@ import bcrypt
 from .config import get_settings
 from .branding import branding
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Recovery code hashing (bcrypt, same as passwords)

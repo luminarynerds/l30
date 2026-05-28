@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - List, create, waive, and pay fine endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -54,7 +54,7 @@ from .helpers import (
     generate_receipt_number,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 

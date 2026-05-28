@@ -9,7 +9,7 @@ with unified filtering, searching, and bulk operations.
 Performance target: <1s load for 1000+ items with pagination.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Body, status
@@ -29,7 +29,7 @@ from ....services.item_issues_unified_service import ItemIssuesUnifiedService
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

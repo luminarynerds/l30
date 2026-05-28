@@ -3,7 +3,7 @@
 
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -28,7 +28,7 @@ from .edi_generator import EDIGenerator
 from .edi_parser import EDIParser, ParsedInvoice, ParsedOrderResponse, ParsedShipmentNotice
 from .edi_transport import EDITransport
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class EDIProcessor:

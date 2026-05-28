@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for book challenges and intellectual freedom resources."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from math import ceil
 
@@ -30,7 +30,7 @@ from ...services.book_challenge_service import (
 )
 from .auth import get_current_user, get_optional_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/book-challenges", tags=["book-challenges"])
 
 

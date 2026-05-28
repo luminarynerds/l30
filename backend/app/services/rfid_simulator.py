@@ -3,7 +3,7 @@
 
 import asyncio
 import contextlib
-import logging
+from app.core.logging import get_logger
 import random
 import secrets
 import string
@@ -27,7 +27,7 @@ from .rfid_websocket import (
 from . import rfid_service
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def generate_tag_id() -> str:

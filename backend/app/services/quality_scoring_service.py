@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import os
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.knowledge_base import KnowledgeEntry, FAQChatbotConversation
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Configurable weights (via env or defaults)
 W_SATISFACTION = float(os.getenv("TRAINING_W_SATISFACTION", "0.30"))

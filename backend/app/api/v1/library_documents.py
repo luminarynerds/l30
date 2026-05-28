@@ -9,7 +9,7 @@ for semantic search indexing. Supports both PDF upload and direct text paste.
 All endpoints require admin access.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -23,7 +23,7 @@ from ...models.user import User
 from ...services.document_processing_service import get_document_processing_service
 from ...services.semantic_search_service import get_semantic_search_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/library-documents", tags=["library-documents"])
 

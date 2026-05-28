@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from .config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Module-level reference so shutdown can flush the provider
 _tracer_provider: Optional[object] = None

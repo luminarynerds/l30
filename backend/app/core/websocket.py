@@ -6,7 +6,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
-import logging
+from app.core.logging import get_logger
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
@@ -16,7 +16,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import WebSocket
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SENSITIVE_WS_QUERY_PARAMS = {"token", "access_token", "auth", "authorization", "jwt"}
 

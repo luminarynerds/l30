@@ -13,7 +13,7 @@ Provides endpoints for:
 """
 
 import json
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from typing import Any
 
@@ -72,7 +72,7 @@ from ...services.edi import EDIProcessor, EDIReconciliation, EDITransport
 from .auth import get_current_user
 from .dependencies import check_staff_access, check_admin_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/edi", tags=["edi"])
 

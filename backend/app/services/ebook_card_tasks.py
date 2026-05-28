@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime, timezone, timedelta
 from typing import Optional
-import logging
+from app.core.logging import get_logger
 
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from ..models.ebook_checkout_log import EbookCheckoutLog
 from ..core.database import get_db
 from ..core.email import send_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def reset_monthly_borrows(db: AsyncSession) -> dict:

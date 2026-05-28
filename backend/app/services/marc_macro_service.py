@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 import re
 from typing import Iterable
 
@@ -20,7 +20,7 @@ from app.schemas.marc_macro import (
     MarcMacroUpdate,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Subjects is stored as a comma-joined string; treat as a list for append/clear.

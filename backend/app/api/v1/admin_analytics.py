@@ -9,7 +9,7 @@ sharing metrics, circulation stats, reading activity, and more.
 All endpoints require STAFF+ role authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -23,7 +23,7 @@ from .dependencies import require_staff
 
 VALID_RESOURCE_TYPES = {"book", "event", "reading_list", "author_profile", "staff_pick"}
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/analytics", tags=["admin-analytics"])
 

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Iterable
 
@@ -13,7 +13,7 @@ from ..models.user import User, UserRole
 from .organization_features_service import OrganizationFeaturesService
 from .parent_onboarding_service import HomeVisitSafetyService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SUPERVISOR_ROLES = {UserRole.DIRECTOR, UserRole.ADMIN, UserRole.SUPER_ADMIN}
 

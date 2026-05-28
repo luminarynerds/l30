@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
@@ -12,7 +12,7 @@ from ...models.notification import NotificationDigestQueue
 from ...models.notification_preference import UserNotificationPreference
 from ...models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Notification types that must ALWAYS be delivered regardless of channel

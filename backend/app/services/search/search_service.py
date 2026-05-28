@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import re
 import time
 from dataclasses import dataclass, field
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.config import get_settings
 from ...models.catalog import CatalogItem, ItemStatus, ItemType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Defaults are kept for callers that import these names directly; the
 # PostgresSearchService instance reads tunable values from settings at runtime.

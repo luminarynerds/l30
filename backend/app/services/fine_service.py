@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from math import ceil
 from datetime import date, datetime, timedelta, timezone
@@ -23,7 +23,7 @@ from app.core.datetime_utils import utc_now
 from . import operations_audit_service as ops_audit
 from .reports.cache_invalidator import invalidate_financial_reports
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

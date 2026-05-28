@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for learning paths."""
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -26,7 +26,7 @@ from ...schemas.learning_path import (BulkAddCoursesRequest,
 from ...services.learning_path_service import LearningPathService
 from .auth import get_current_user, get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/learning-paths", tags=["learning-paths"])
 
 

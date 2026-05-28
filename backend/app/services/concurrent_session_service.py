@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import time
 import uuid
 from typing import Optional
@@ -8,7 +8,7 @@ from typing import Optional
 from ..core.cache import get_redis
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 DEFAULT_SESSION_TTL_MINUTES = 30

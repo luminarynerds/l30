@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie author events endpoint -- filters library events by author."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query
@@ -13,7 +13,7 @@ from ...core.database import get_db
 from ...models.event import Event
 from ...models.indie_author import IndieAuthor
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/authors", tags=["indie-author-events"])
 

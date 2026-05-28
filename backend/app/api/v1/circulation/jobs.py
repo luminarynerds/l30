@@ -3,7 +3,7 @@
 """Background job endpoints: process-expired-holds, process-overdue-fines,
 resolve-checkout-problem."""
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -31,7 +31,7 @@ from ....services.hold_service import process_expired_holds_collecting_notificat
 from ..auth import get_current_user
 from ..dependencies import require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Public room browser and reservation routes."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -24,7 +24,7 @@ from ...schemas.room import (EquipmentResponse, ReservationBriefResponse,
 from ...services import room_service
 from .auth import get_current_user, get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
 

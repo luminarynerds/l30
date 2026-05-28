@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from enum import Enum
 from typing import Callable, List, Tuple
 
@@ -40,7 +40,7 @@ from app.seeds.seed_search_indexes import seed_search_indexes
 from app.seeds.seed_acquisitions_data import seed_acquisitions_data
 from app.seeds.seed_catalog_covers import seed_catalog_covers
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SeedPriority(int, Enum):

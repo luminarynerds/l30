@@ -7,7 +7,7 @@ Handles reporting damage, completing assessments, mending queue management,
 repair completion, withdrawals, bulk operations, and related info endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -38,7 +38,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff
 from .utils import convert_damaged_record, convert_mending_entry, handle_enum_validation, handle_service_error
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

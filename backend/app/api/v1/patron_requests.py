@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Proxy patron request endpoints to MetisLib. Public — no auth required."""
-import logging
+from app.core.logging import get_logger
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, EmailStr
 from typing import Optional
@@ -11,7 +11,7 @@ from ...services.metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibNotFound, MetisLibValidationError
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patron-requests", tags=["patron-requests"])
 
 

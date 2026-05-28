@@ -15,7 +15,7 @@ Endpoints:
 Tokens are random URL-safe strings (existing codebase pattern via
 ``secrets.token_urlsafe``); no itsdangerous dependency.
 """
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime, timezone
 from typing import Literal, Optional
@@ -33,7 +33,7 @@ from app.core.email import send_email
 from app.models.blog_subscription import BlogEmailSubscription
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/blog", tags=["blog-subscriptions"])
 

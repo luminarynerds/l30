@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import hashlib
 import io
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..models.watermark_record import WatermarkRecord
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class WatermarkService:

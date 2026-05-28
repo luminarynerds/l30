@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Audit logging helper for indie admin actions."""
 import json
-import logging
+from app.core.logging import get_logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 async def log_indie_action(
     db: AsyncSession,

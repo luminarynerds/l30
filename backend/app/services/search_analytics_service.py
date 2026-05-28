@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.search_analytics import SearchClickLog, SearchQueryLog
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def normalize_query(query: str) -> str:

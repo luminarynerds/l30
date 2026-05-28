@@ -3,7 +3,7 @@
 """COPPA - Child Account and Parental Consent Endpoints."""
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
@@ -33,7 +33,7 @@ from .schemas import (
 )
 from .helpers import check_email_blocked, create_audit_log, send_parental_consent_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

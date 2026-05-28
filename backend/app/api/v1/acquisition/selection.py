@@ -8,12 +8,12 @@ Provides endpoints for:
 - Converting selection items to purchase orders
 - Collection development intelligence report
 """
-import logging
+from app.core.logging import get_logger
 import uuid
 from collections import defaultdict
 from datetime import datetime, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from decimal import Decimal
 import re
 

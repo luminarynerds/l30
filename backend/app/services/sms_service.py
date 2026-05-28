@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, time, timedelta, timezone
 from typing import Optional
 
@@ -40,7 +40,7 @@ from ..models.sms import (
 from ..models.user import User
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Default SMS templates for each notification type

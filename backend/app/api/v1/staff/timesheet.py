@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff timesheet -- view clock-in/out history, breaks, and daily summaries."""
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -23,7 +23,7 @@ except ImportError:
     LIBRARY_TZ = pytz.timezone("America/New_York")
 
 router = APIRouter(prefix="/staff/timesheet", tags=["staff-timesheet"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

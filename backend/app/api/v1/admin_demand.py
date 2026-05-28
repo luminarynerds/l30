@@ -11,7 +11,7 @@ will plug into without further frontend changes.
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -22,7 +22,7 @@ from ...models.user import User
 from ...services.demand_signal_service import get_top_demand
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/demand-signals", tags=["admin-demand-signals"])
 

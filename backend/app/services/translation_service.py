@@ -3,13 +3,13 @@
 
 import hashlib
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from ..core.cache import get_cached, set_cached
 from .ollama_service import OllamaService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SUPPORTED_LANGUAGES = {
     "es": "Spanish",

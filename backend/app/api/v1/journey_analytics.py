@@ -9,7 +9,7 @@ drop-off analysis, and regression detection.
 All endpoints require STAFF+ role authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional, Dict, Any
 from datetime import datetime, timezone
 
@@ -32,7 +32,7 @@ from ...services.journey_analytics_service import JourneyAnalyticsService
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/analytics/journeys", tags=["journey-analytics"])
 

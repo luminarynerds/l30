@@ -13,7 +13,7 @@ Provides comprehensive financial reporting and analytics including:
 - Export capabilities (CSV, JSON)
 """
 
-import logging
+from app.core.logging import get_logger
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -41,7 +41,7 @@ from .dependencies import require_admin
 from .auth import get_current_user
 
 router = APIRouter(prefix="/financial", tags=["financial-reports"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _build_export_trust_headers(

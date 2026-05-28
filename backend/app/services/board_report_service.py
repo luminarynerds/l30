@@ -3,7 +3,7 @@
 
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
@@ -21,7 +21,7 @@ from .financial_reports_service import FinancialReportsService
 from . import umami_client
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BoardReportService:

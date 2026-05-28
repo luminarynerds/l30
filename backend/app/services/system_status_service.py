@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta
 from typing import Optional
@@ -23,7 +23,7 @@ from ..models.system_status import (
 from app.core.datetime_utils import utc_now
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Thresholds for automatic status detection
 SLOW_RESPONSE_THRESHOLD_MS = 2000  # p95 > 2s = slow

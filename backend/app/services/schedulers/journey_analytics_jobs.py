@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import and_, func, select, distinct
@@ -15,7 +15,7 @@ from ...models.journey_instrumentation import (
     JOURNEY_TYPES,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Sessions with no new event in this window are considered abandoned
 DROPOFF_TIMEOUT_MINUTES = 30

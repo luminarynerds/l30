@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 import os
 from typing import Dict, List, Optional
 
 from .base_client import ProtocolType, ServerConfig
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ServerConfigManager:

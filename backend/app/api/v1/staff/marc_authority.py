@@ -13,7 +13,7 @@ Workflow:
   3. Staff accepts overlay (updates local catalog) or rejects (keeps old heading)
   4. If errors found, staff submits a correction request back to the author
 """
-import logging
+from app.core.logging import get_logger
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
@@ -23,7 +23,7 @@ from app.services.metislib_errors import (
     MetisLibError, MetisLibNotFound, MetisLibUnavailable, MetisLibValidationError,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/staff/marc-authority", tags=["staff-marc-authority"])
 
 

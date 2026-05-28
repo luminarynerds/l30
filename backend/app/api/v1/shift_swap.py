@@ -11,7 +11,7 @@ Provides REST API for:
 - Viewing reliability scores
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, date
 from typing import Optional
 
@@ -39,7 +39,7 @@ from ...schemas.shift_swap import (
 )
 from ...models import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/shift-swap", tags=["shift-swap"])
 

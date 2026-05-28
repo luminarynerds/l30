@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import math
 from dataclasses import dataclass
 from datetime import date, time
@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 from ..core.config import get_settings
 from ..models.home_delivery import Delivery, DeliveryRoute, DeliveryVolunteer
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MappingProvider(str, Enum):

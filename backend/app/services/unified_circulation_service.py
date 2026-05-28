@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
@@ -34,7 +34,7 @@ from ..schemas.circulation import CheckoutResponse, HoldResponse, NextHoldInfo
 from .checkout_problem_resolution import CheckoutProblemResolver, problem_details_to_dict
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 HOLD_EXPIRY_DAYS = 7
 

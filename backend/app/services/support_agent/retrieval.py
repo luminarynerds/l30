@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 
 from sqlalchemy import text
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .embedder import embed
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Below this score, we consider retrieval too weak to trust.
 LOW_CONFIDENCE_THRESHOLD = 0.35

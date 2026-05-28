@@ -8,10 +8,10 @@ moved routes is byte-for-byte identical; unused imports in this slice are
 intentional and may be pruned in a follow-up.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status

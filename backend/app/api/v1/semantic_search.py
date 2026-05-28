@@ -14,12 +14,12 @@ Provides AI-powered semantic search using pgvector embeddings:
 - Embedding management (batch generation, progress, stats)
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query, BackgroundTasks
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 

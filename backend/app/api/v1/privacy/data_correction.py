@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Data Correction Request Endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -21,7 +21,7 @@ from ..dependencies import require_staff
 from .schemas import DataCorrectionListResponse, DataCorrectionRequest, DataCorrectionResponse
 from .helpers import create_audit_log
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Fields patrons are allowed to request corrections for
 CORRECTABLE_FIELDS = {

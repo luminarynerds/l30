@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 FEEDBOOKS_BASE_URL = "https://www.feedbooks.com"
 FEEDBOOKS_PUBLIC_DOMAIN = f"{FEEDBOOKS_BASE_URL}/books/top.atom"

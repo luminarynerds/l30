@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -10,7 +10,7 @@ from typing import Any, Callable, Generic, Optional, TypeVar
 
 T = TypeVar("T")
 
-_cb_logger = logging.getLogger(__name__)
+_cb_logger = get_logger(__name__)
 
 
 class CircuitBreakerState(str, Enum):

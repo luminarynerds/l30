@@ -3,7 +3,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from enum import Enum
@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from fastapi.responses import Response
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _serialize(value: Any) -> Any:

@@ -3,6 +3,7 @@
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 import random
 import string
 from datetime import datetime, date, timedelta
@@ -14,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import AsyncSessionLocal
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Random seeds for reproducibility
 random.seed(42)

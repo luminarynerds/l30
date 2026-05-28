@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Optional, Tuple
@@ -24,7 +24,7 @@ from app.core.datetime_utils import utc_now
 from app.services import operations_audit_service as ops_audit
 from app.models.operations_audit_log import OperationType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Configuration constants for suspension thresholds (From time_config and financial_config)

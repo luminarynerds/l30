@@ -3,6 +3,7 @@
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 import sys
 from datetime import datetime, time
 from argparse import ArgumentParser
@@ -31,7 +32,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LibrarySystemBootstrap:

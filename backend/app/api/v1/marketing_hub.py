@@ -7,7 +7,7 @@ Endpoints for generating, saving, and managing AI-created marketing materials
 that leverage library program data, events, and campaigns.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
 
@@ -23,7 +23,7 @@ from ...services.marketing_content_service import generate_marketing_content
 from ...services.ollama_service import OllamaError, get_ollama_service
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/marketing-hub", tags=["marketing-hub"])
 

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import List
 
 from ...core.email import send_email
@@ -12,7 +12,7 @@ from .templates import (
     render_payout_failed_email,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class AuthorNotificationService(BaseNotificationService):

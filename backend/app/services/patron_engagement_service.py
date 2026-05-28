@@ -3,7 +3,7 @@
 
 from datetime import datetime, timezone
 from typing import Optional
-import logging
+from app.core.logging import get_logger
 
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,7 +18,7 @@ from ..models.notification import NotificationType, NotificationQueue
 from .notifications import notification_service
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PatronEngagementService:

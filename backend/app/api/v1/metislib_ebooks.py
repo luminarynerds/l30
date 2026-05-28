@@ -9,7 +9,7 @@ Featured ebooks and collections are curated locally (L30 database)
 with metadata hydrated from MetisLib at display time.
 """
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -34,7 +34,7 @@ from ...models.ebook_checkout_log import EbookCheckoutLog
 from ...utils.ebook_checkout_log import log_ebook_event
 from ..v1.auth import get_current_user, get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ebooks", tags=["ebooks"])
 

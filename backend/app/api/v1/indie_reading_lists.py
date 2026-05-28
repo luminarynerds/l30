@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie reading list endpoints."""
-import logging
+from app.core.logging import get_logger
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -15,7 +15,7 @@ from ...models.indie_reading_list import IndieReadingList, IndieReadingListItem
 from ...models.user import User
 from ..v1.auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/reading-lists", tags=["indie-reading-lists"])
 

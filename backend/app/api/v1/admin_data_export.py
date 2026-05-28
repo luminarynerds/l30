@@ -10,7 +10,7 @@ module. Deletion is an ops-team operation, requested via support after a
 successful export has been verified. The frontend surfaces this clearly.
 """
 
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timezone
 from typing import Optional
@@ -27,7 +27,7 @@ from ...services import operations_audit_service as ops_audit
 from ...models.operations_audit_log import OperationType
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/data-export", tags=["admin-data-export"])
 

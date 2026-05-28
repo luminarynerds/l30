@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Site-wide search API - unified search across L30 catalog and MetisLib ebooks."""
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
@@ -13,7 +13,7 @@ from ...core.database import get_db
 from ...services import search_analytics_service as analytics
 from ...services.site_search_service import get_site_search_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(tags=["search"])
 

@@ -8,7 +8,7 @@ Endpoints for:
 - Request management (view, approve, decline)
 - Delivery history and tracking
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -37,7 +37,7 @@ from ...schemas.delivery_request import (
 from .dependencies import require_patron, require_staff
 
 router = APIRouter(prefix="/delivery-requests", tags=["delivery-requests"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # =============================================================================

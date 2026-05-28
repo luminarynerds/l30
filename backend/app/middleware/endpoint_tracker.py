@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Optional
@@ -11,7 +11,7 @@ from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Health check endpoints to exclude from tracking
 EXCLUDED_ENDPOINTS = {

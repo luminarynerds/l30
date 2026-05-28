@@ -3,7 +3,7 @@
 
 import asyncio
 import contextlib
-import logging
+from app.core.logging import get_logger
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -23,7 +23,7 @@ from .local_client import LocalCatalogClient
 from .sru_client import SRUClient, SRUQueryBuilder
 from .z3950_client import Z3950Client
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @dataclass

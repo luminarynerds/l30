@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 from functools import lru_cache
 from typing import Any, Sequence
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @lru_cache(maxsize=1)

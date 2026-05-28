@@ -15,7 +15,7 @@ Privacy constraints:
 
 import asyncio
 import contextlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -36,7 +36,7 @@ from ....models.board import (
 from ....services.board_pdf import generate_meeting_agenda_pdf, generate_meeting_minutes_pdf
 from ....models.board.member import BoardMember
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/board/public", tags=["board-public"])
 

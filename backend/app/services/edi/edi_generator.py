@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from decimal import Decimal
 from typing import Any
@@ -10,7 +10,7 @@ from typing import Any
 from app.models.acquisition import PurchaseOrder, PurchaseOrderItem
 from app.models.edi import VendorEDIProfile, EDIStandard
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class EDIGenerator:

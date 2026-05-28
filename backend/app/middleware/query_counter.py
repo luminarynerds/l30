@@ -3,7 +3,7 @@
 """QueryCounterMiddleware - wired in main.py via app.add_middleware(QueryCounterMiddleware, threshold=10)."""
 
 import contextvars
-import logging
+from app.core.logging import get_logger
 import time
 from typing import Callable, Optional
 
@@ -11,7 +11,7 @@ from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # ContextVar holds the per-request counter.  It is automatically
 # scoped to each asyncio task, which maps 1-to-1 to a Starlette

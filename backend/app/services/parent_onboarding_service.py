@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -22,7 +22,7 @@ from ..models.parent_onboarding import (
 )
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Valid status transitions; anything not in this map raises HTTP 409.

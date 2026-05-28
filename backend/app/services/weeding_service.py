@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -23,7 +23,7 @@ from ..models.weeding import (
     WeedingStatus,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # CREW method recommended maximum ages by Dewey category (in years)
 CREW_AGE_THRESHOLDS: dict[str, int] = {

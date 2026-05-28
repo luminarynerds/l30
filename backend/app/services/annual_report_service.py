@@ -3,7 +3,7 @@
 
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
@@ -43,7 +43,7 @@ from ..models.usage_statistics import (
 from ..core.config import get_settings
 from .umami_client import UmamiUnavailable, umami_get
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class AnnualReportService:

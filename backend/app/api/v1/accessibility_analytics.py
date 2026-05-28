@@ -3,7 +3,7 @@
 """Anonymous accessibility usage analytics -- JSONL file storage, no PII."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/accessibility-analytics", tags=["accessibility"])
 

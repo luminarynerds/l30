@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import re
 from typing import List
 
@@ -31,7 +31,7 @@ from ....schemas.catalog import (
 from ....services.catalog_query_parser import parse as parse_catalog_query
 from ....services.catalog_search_service import catalog_search_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 _FTS_STOPWORDS: frozenset[str] = frozenset({

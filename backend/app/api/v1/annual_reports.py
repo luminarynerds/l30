@@ -16,7 +16,7 @@ Features:
 
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
 
@@ -36,7 +36,7 @@ from ...services.annual_report_service import AnnualReportService
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 

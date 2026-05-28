@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timezone
 
 from sqlalchemy import select, and_
@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.staff_time_entry import StaffTimeEntry, TimeEntryType
 from ..models.staff_schedule_fairness import StaffShift, ShiftStatus
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 try:
     from zoneinfo import ZoneInfo

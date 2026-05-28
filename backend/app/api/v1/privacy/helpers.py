@@ -3,7 +3,7 @@
 """Privacy helper functions (non-endpoint utilities)."""
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -29,7 +29,7 @@ from ....models.privacy_ledger import ConsentRecord, DataCorrectionLog, DataShar
 from .schemas import DeletionEligibilityResponse
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Constants
 DELETION_GRACE_PERIOD_DAYS = 30
