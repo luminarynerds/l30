@@ -22,7 +22,7 @@ from app.core.email import (
     send_verification_email,
     send_hold_ready_notification,
     get_can_spam_footer,
-    PHYSICAL_ADDRESS,
+    get_physical_address,
     COLORS,
 )
 from app.core.config import get_settings
@@ -34,13 +34,14 @@ class TestCanSpamFooter:
 
     def test_can_spam_footer_includes_physical_address(self):
         """Test that footer includes required physical address."""
+        address = get_physical_address()
         footer = get_can_spam_footer(is_transactional=False)
-        assert PHYSICAL_ADDRESS["name"] in footer
-        assert PHYSICAL_ADDRESS["street"] in footer
-        assert PHYSICAL_ADDRESS["city"] in footer
-        assert PHYSICAL_ADDRESS["state"] in footer
-        assert PHYSICAL_ADDRESS["zip"] in footer
-        assert PHYSICAL_ADDRESS["country"] in footer
+        assert address["name"] in footer
+        assert address["street"] in footer
+        assert address["city"] in footer
+        assert address["state"] in footer
+        assert address["zip"] in footer
+        assert address["country"] in footer
 
     def test_can_spam_footer_includes_unsubscribe_link(self):
         """Test that non-transactional emails include unsubscribe link."""
@@ -580,11 +581,13 @@ class TestEmailSecurityAndCompliance:
             assert COLORS[color].startswith("#")
 
     def test_physical_address_complete(self):
-        """Test that PHYSICAL_ADDRESS has all CAN-SPAM required fields."""
+        """Test that get_physical_address() returns all CAN-SPAM required fields, non-empty."""
+        address = get_physical_address()
         required_fields = ["name", "street", "city", "state", "zip", "country"]
         for field in required_fields:
-            assert field in PHYSICAL_ADDRESS
-            assert PHYSICAL_ADDRESS[field]  # Should not be empty
+            assert field in address
+            # Empty here = CAN-SPAM compliance gap; fix branding.json, not this assertion.
+            assert address[field], f"branding produced empty {field}; emails will have an incomplete sender address"
 
     @pytest.mark.asyncio
     async def test_send_email_handles_encoding_errors(self):
