@@ -24,6 +24,7 @@ from ...core.cache import get_cached_with_lock
 from ...core.database import get_db
 from ...core.authorization import require_role
 from ...core.http_cache import cache_for
+from .dependencies import require_staff
 from ...models.user import User, UserRole
 from ...models.multi_branch import (
     BranchStatus,
@@ -897,6 +898,7 @@ async def get_closure_completion(
 async def get_patrons_with_holds(
     branch_id: int,
     closure_id: int,
+    current_user: User = Depends(require_staff),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get list of patrons with holds ready for pickup during closure."""
@@ -923,6 +925,7 @@ async def get_affected_events(
 async def get_staff_notification_list(
     branch_id: int,
     closure_id: int,
+    current_user: User = Depends(require_staff),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get list of staff who need to be notified about the closure."""
