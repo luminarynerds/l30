@@ -20,7 +20,6 @@ from app.services.setup_service import is_demo_mode, is_setup_required
 from .schemas import (
     AdminAccountCreate,
     BrandingCreate,
-    DemoWipeRequest,
     DomainUpdate,
     LibraryInfoCreate,
     PoliciesCreate,
@@ -277,50 +276,6 @@ async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
         )
 
     return SetupResponse(success=True, message="Demo data loaded")
-
-
-@router.post("/demo/wipe", response_model=SetupResponse)
-async def wipe_demo_data(
-    payload: DemoWipeRequest,
-    db: AsyncSession = Depends(get_db),
-) -> SetupResponse:
-    settings = get_settings()
-    if settings.demo_public:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Wipe is disabled in public demo mode",
-        )
-
-    if payload.confirmation != "DELETE DEMO DATA":
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail='confirmation must be exactly "DELETE DEMO DATA"',
-        )
-
-    settings = get_settings()
-    db_url = settings.database_url.replace("postgresql+asyncpg://", "postgresql://")
-
-    result = subprocess.run(
-        [
-            "psql",
-            db_url,
-            "-c",
-            "DO $$ DECLARE r RECORD; BEGIN "
-            "FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP "
-            "EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' CASCADE'; "
-            "END LOOP; END $$;",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    if result.returncode != 0:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Wipe failed: {result.stderr[:500]}",
-        )
-
-    return SetupResponse(success=True, message="All data wiped")
 
 
 @router.post("/complete", response_model=SetupResponse)
