@@ -22,6 +22,7 @@ from .middleware.logging_middleware import RequestLoggingMiddleware
 from .middleware.performance_middleware import PerformanceMiddleware
 from .middleware.query_counter import QueryCounterMiddleware, install_query_counter_hook
 from .middleware.caching_headers import CachingHeadersMiddleware
+from .middleware.security_headers import SecurityHeadersMiddleware
 from .api.v1.registry import register_all_routers
 from fastapi.staticfiles import StaticFiles
 import mimetypes
@@ -122,6 +123,15 @@ app.add_middleware(
     redis_getter=get_redis,
     enabled=settings.rate_limit_enabled,
 )
+
+# Security headers (CSP, HSTS, Permissions-Policy, sensitive-endpoint cache control).
+# Registered LAST so it is outermost in the Starlette stack and stamps headers on
+# every response, including errors raised by inner middleware.
+# Note: nginx currently also sets CSP/Permissions-Policy with `always`, which wins
+# for traffic egressing through the edge. This middleware is the source of truth
+# for direct-to-backend traffic and a defense-in-depth layer; nginx header scrub
+# is a separate followup so there is a single source of truth.
+app.add_middleware(SecurityHeadersMiddleware)
 
 # =====================================================================
 # Router registration — delegated to registry.py (single source of truth)
