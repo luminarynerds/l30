@@ -15,7 +15,7 @@ from app.core.database import get_db
 from app.core.security import hash_password
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import User, UserRole
-from app.services.setup_service import is_demo_mode, is_setup_required
+from app.services.setup_service import is_demo_mode, is_setup_required, require_setup_not_complete
 
 from .schemas import (
     AdminAccountCreate,
@@ -92,7 +92,7 @@ async def create_admin_account(
     return SetupResponse(success=True, message="Admin account created")
 
 
-@router.post("/library-info", response_model=SetupResponse)
+@router.post("/library-info", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def save_library_info(
     payload: LibraryInfoCreate,
     db: AsyncSession = Depends(get_db),
@@ -150,7 +150,7 @@ async def save_library_info(
     return SetupResponse(success=True, message="Library info saved")
 
 
-@router.post("/branding", response_model=SetupResponse)
+@router.post("/branding", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def save_branding(payload: BrandingCreate) -> SetupResponse:
     path = _branding_path()
     existing: dict = {}
@@ -172,7 +172,7 @@ async def save_branding(payload: BrandingCreate) -> SetupResponse:
     return SetupResponse(success=True, message="Branding saved")
 
 
-@router.post("/branding/logo", response_model=SetupResponse)
+@router.post("/branding/logo", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def upload_logo(file: UploadFile = File(...)) -> SetupResponse:
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(
@@ -199,7 +199,7 @@ async def upload_logo(file: UploadFile = File(...)) -> SetupResponse:
     return SetupResponse(success=True, message="Logo uploaded")
 
 
-@router.post("/policies", response_model=SetupResponse)
+@router.post("/policies", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def save_policies(
     payload: PoliciesCreate,
     db: AsyncSession = Depends(get_db),
@@ -231,7 +231,7 @@ async def save_policies(
     return SetupResponse(success=True, message="Policies saved")
 
 
-@router.post("/domain", response_model=SetupResponse)
+@router.post("/domain", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def save_domain(payload: DomainUpdate) -> SetupResponse:
     path = _branding_path()
     existing: dict = {}
@@ -245,7 +245,7 @@ async def save_domain(payload: DomainUpdate) -> SetupResponse:
     return SetupResponse(success=True, message="Domain saved")
 
 
-@router.post("/demo/load", response_model=SetupResponse)
+@router.post("/demo/load", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     if not await is_setup_required(db):
         raise HTTPException(
@@ -278,7 +278,7 @@ async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     return SetupResponse(success=True, message="Demo data loaded")
 
 
-@router.post("/complete", response_model=SetupResponse)
+@router.post("/complete", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def complete_setup(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     result = await db.execute(select(SystemSettings).limit(1))
     settings_row = result.scalar_one_or_none()
@@ -294,7 +294,7 @@ async def complete_setup(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     return SetupResponse(success=True, message="Setup complete")
 
 
-@router.post("/policies/extract")
+@router.post("/policies/extract", dependencies=[Depends(require_setup_not_complete)])
 async def extract_policies(file: UploadFile = File(...)):
     """Upload a policy document and extract circulation values via AI."""
     from app.services.policy_extraction import extract_policies_from_document

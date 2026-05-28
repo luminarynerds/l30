@@ -17,7 +17,7 @@ from ...schemas.offline_sync import (
     SyncResponse,
 )
 from ...services.offline_sync_service import OfflineSyncService
-from .dependencies import require_staff
+from .dependencies import require_authenticated, require_staff
 
 router = APIRouter(prefix="/offline", tags=["Offline Sync"])
 
@@ -64,6 +64,7 @@ async def mark_returned(
 @router.post("/sync", response_model=SyncResponse)
 async def sync_operations(
     request: SyncRequest,
+    current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
     x_offline_token: Optional[str] = Header(None, alias="X-Offline-Token"),
 ):
