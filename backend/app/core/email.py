@@ -52,15 +52,17 @@ COLORS = {
     "text_light": "#8B7B6A",
 }
 
-# CAN-SPAM Required Physical Address
-PHYSICAL_ADDRESS = {
-    "name": settings.library_name,
-    "street": branding.address_line1,
-    "city": branding.address_line2,
-    "state": "ON",
-    "zip": "K0H 1R0",
-    "country": "Canada",
-}
+# CAN-SPAM 15 USC 7704(a)(5): commercial email must include sender's valid physical postal address.
+# Resolve at call time so live branding changes take effect without a process restart.
+def get_physical_address() -> dict[str, str]:
+    return {
+        "name": settings.library_name,
+        "street": branding.address_line1,
+        "city": branding.city,
+        "state": branding.state,
+        "zip": branding.zip_code,
+        "country": branding.country,
+    }
 
 
 def get_can_spam_footer(
@@ -68,11 +70,12 @@ def get_can_spam_footer(
     preferences_url: Optional[str] = None,
     is_transactional: bool = False,
 ) -> str:
+    address = get_physical_address()
     address_line = (
-        f"{PHYSICAL_ADDRESS['name']}<br>"
-        f"{PHYSICAL_ADDRESS['street']}<br>"
-        f"{PHYSICAL_ADDRESS['city']}, {PHYSICAL_ADDRESS['state']} {PHYSICAL_ADDRESS['zip']}<br>"
-        f"{PHYSICAL_ADDRESS['country']}"
+        f"{address['name']}<br>"
+        f"{address['street']}<br>"
+        f"{address['city']}, {address['state']} {address['zip']}<br>"
+        f"{address['country']}"
     )
 
     unsubscribe_section = ""
@@ -118,7 +121,7 @@ def get_can_spam_footer(
                     {unsubscribe_section}
                     {preferences_section}
                     <p style="margin: 15px 0 0 0; font-size: 11px;">
-                        &copy; {settings.app_name}. All rights reserved.
+                        © {settings.app_name}. All rights reserved.
                     </p>
                 </td>
             </tr>
