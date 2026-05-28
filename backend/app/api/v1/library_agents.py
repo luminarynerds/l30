@@ -8,13 +8,14 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.config import get_settings
+from ...core.rate_limit import limiter
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
@@ -216,7 +217,9 @@ async def get_available_agents(
 
 
 @router.post("/{agent_id}/chat", response_model=MessageResponse)
+@limiter.limit("10/minute")
 async def chat_with_agent(  # noqa: role-check -- public agent chat, optional auth
+    request: Request,
     agent_id: int,
     message_req: MessageRequest,
     db: AsyncSession = Depends(get_db),
