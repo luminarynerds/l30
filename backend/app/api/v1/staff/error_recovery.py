@@ -11,7 +11,7 @@ Provides endpoints for graceful error recovery:
 - Revert item status change
 - Confirm destructive actions (with warnings)
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional, Any, Dict
 
@@ -40,7 +40,7 @@ from ....services.patron_recovery_service import (
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/error-recovery", tags=["staff-error-recovery"])
 

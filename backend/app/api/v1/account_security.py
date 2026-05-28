@@ -16,7 +16,7 @@ Handles:
 import base64
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 import qrcode
@@ -74,7 +74,7 @@ from ...schemas.account_security import (
 )
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 router = APIRouter(prefix="/account/security", tags=["account-security"])

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -23,7 +23,7 @@ from app.services.consortium_billing_service import ConsortiumBillingService
 from app.services.consortium_invoice_export_service import ConsortiumInvoiceExportService
 
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ConsortiumBillingScheduler:

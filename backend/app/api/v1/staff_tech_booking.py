@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff technology assistance booking management routes."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -29,7 +29,7 @@ from ...services import tech_booking_service
 from .dependencies import get_current_user, require_staff
 from app.api.v1.dependencies import is_staff_or_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/tech-booking", tags=["staff-tech-booking"])
 

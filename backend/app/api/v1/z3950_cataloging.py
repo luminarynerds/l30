@@ -3,7 +3,7 @@
 """
 Z39.50 Copy Cataloging API endpoints
 """
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from ...services.z3950_service import z3950_service
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/cataloging/z3950", tags=["cataloging", "z3950"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @router.post("/search")

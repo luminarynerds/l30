@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Optional, Tuple
@@ -34,7 +34,7 @@ from app.core.audit_log import audit_log_event
 from app.core.datetime_utils import ensure_utc, utc_now
 from app.services import operations_audit_service as ops_audit
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ============================================================================

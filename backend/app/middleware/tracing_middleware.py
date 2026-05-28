@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Callable
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class TracingEnrichmentMiddleware(BaseHTTPMiddleware):

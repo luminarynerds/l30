@@ -11,7 +11,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, Response
@@ -31,7 +31,7 @@ from ...models.user import User, UserRole
 from ...services.public_records_service import PublicRecordsService
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/public-records", tags=["public-records"])
 

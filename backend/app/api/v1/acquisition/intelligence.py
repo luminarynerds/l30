@@ -13,7 +13,7 @@ Provides endpoints for:
 - Unified acquisition dashboard
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from collections import defaultdict
@@ -39,7 +39,7 @@ from ....models.user import User
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-intelligence"])
 

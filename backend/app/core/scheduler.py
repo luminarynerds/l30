@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -19,7 +19,7 @@ from ..tasks.blog_publisher import publish_scheduled_blog_posts
 from ..core.database import AsyncSessionLocal
 from ..middleware.rate_limit_middleware import _in_memory_fallback, WINDOW_SECONDS
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 scheduler: AsyncIOScheduler = None
 

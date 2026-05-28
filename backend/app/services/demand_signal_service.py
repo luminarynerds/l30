@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.database import AsyncSessionLocal
 from ..models.catalog_demand_signal import CatalogDemandSignal
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _normalize_isbn(raw: Optional[str]) -> Optional[str]:

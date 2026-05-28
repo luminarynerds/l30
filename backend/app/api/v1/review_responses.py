@@ -9,7 +9,7 @@ Provides CRUD endpoints for author/staff responses to reviews on:
 Access control ensures only review authors or staff can create responses.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -32,7 +32,7 @@ from ...schemas.review_response import (
 from .auth import get_current_user
 from .dependencies import is_staff_or_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/review-responses", tags=["review-responses"])
 

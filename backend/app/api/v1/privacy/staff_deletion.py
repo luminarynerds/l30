@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff-Initiated Deletion Endpoints (for in-person GDPR requests)."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -19,7 +19,7 @@ from ..dependencies import require_staff
 from .schemas import DeletionEligibilityResponse, StaffDeletionRequest
 from .helpers import DELETION_GRACE_PERIOD_DAYS, check_deletion_eligibility, create_audit_log
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

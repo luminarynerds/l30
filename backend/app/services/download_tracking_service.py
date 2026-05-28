@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import hashlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, func, delete
@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..models.download_event import DownloadEvent, DownloadAnomaly, AnomalyType, AnomalyStatus
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Anomaly thresholds
 RAPID_DOWNLOAD_WINDOW_MINUTES = 5

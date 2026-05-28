@@ -12,7 +12,7 @@ Provides endpoints for:
 - Price estimation
 """
 import asyncio
-import logging
+from app.core.logging import get_logger
 import re
 from decimal import Decimal
 
@@ -30,7 +30,7 @@ from ....schemas.acquisition import ExternalSearchResponse, ExternalSearchResult
 from ..auth import get_current_user
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-external"])
 

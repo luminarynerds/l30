@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff room management routes."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -29,7 +29,7 @@ from ....schemas.room import (AccommodationAcknowledge, EquipmentCreate,
 from ....services import room_service
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/rooms", tags=["staff-rooms"])
 

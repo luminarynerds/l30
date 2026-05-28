@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Dict, Set, Optional
 from fastapi import WebSocket
 import uuid
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class DashboardWebSocketManager:

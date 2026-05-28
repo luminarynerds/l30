@@ -3,7 +3,7 @@
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 import os
 import re
 import uuid
@@ -37,7 +37,7 @@ from .constants import (
 )
 from .helpers import _detect_file_format, _parse_date, _similarity
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -14,7 +14,7 @@ from app.schemas.meeting_prep import MeetingPrepPacket
 from app.core.cache_strategies import CacheTTL
 from app.services.ollama_service import OllamaError, get_ollama_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MeetingPrepService:

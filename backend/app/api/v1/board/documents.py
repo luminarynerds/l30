@@ -4,7 +4,7 @@
 
 from datetime import datetime, timezone
 from typing import List, Optional
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, select
@@ -16,7 +16,7 @@ from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
 from ....core.shortcuts import get_or_404
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from ....core.audit_log import audit_log_event
 from ....models.board import BoardDocument, BoardMeeting, DocumentStatus, BoardDocumentVersion
 from ....models.board_audit_log import BoardAuditLog, BoardAuditAction

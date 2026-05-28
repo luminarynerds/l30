@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc, and_
-import logging
+from app.core.logging import get_logger
 
 from ..models.knowledge_base import (
     KnowledgeEntry, FAQPattern, FAQAnalytics, SeasonalFAQ,
@@ -16,7 +16,7 @@ from ..models.knowledge_base import (
 )
 from ..models.support_ticket import SupportTicket
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class FAQChatbotService:

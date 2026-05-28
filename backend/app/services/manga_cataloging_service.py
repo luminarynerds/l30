@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
@@ -15,7 +15,7 @@ from ..models.manga_cataloging import MangaCatalogingTemplate, MangaVolumeRecord
 from ..models.series_management import SeriesReadingOrder, SeriesType
 from ..schemas.manga_cataloging import QuickAddMangaVolumeRequest
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MangaCatalogingService:
@@ -376,7 +376,7 @@ class MangaCatalogingService:
             await CatalogBibframeSync.create_from_catalog(db, catalog_item)
         except SQLAlchemyError as exc:
             import logging
-            logging.getLogger(__name__).warning(
+            get_logger(__name__).warning(
                 "BIBFRAME sync failed for manga catalog_item %s: %s",
                 catalog_item.id, exc, exc_info=True,
             )

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, func
@@ -11,7 +11,7 @@ from app.core.database import async_session, engine
 from app.models.catalog import CatalogItem, ItemType, ItemStatus
 from app.models.event import Event
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 CATALOG_ITEMS = [
     {"title": "The Thursday Murder Club", "author": "Richard Osman", "isbn": "9780241425442", "publication_year": 2020, "description": "Four unlikely friends meet weekly to investigate cold cases. When a real murder occurs, they find themselves at the center of a deadly mystery.", "subjects": "Mystery, Fiction, Humor", "page_count": 369, "item_type": "book"},

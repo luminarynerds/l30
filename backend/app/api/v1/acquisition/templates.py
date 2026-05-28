@@ -9,7 +9,7 @@ Provides endpoints for:
 - Saving existing POs as templates
 """
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
@@ -41,7 +41,7 @@ from ....schemas.acquisition import (
 from ..auth import get_current_user
 from ..dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-templates"])
 

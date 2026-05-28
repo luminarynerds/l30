@@ -4,7 +4,7 @@
 import asyncio
 import contextlib
 import json
-import logging
+from app.core.logging import get_logger
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -17,7 +17,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Queue configuration constants

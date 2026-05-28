@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for public computer management."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -43,7 +43,7 @@ from ...schemas.computer_booking import (
     WaitlistJoinRequest, WaitlistPositionResponse,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/computers", tags=["computers"])
 
 

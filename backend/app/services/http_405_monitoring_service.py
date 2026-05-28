@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 
 from ..middleware.logging_middleware import get_405_tracker
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class HTTP405MonitoringService:

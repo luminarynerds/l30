@@ -6,7 +6,7 @@ Exposes MetisLib's Author AMA feature to L30 patrons and staff
 via /api/v1/amas/* endpoints. All state lives in MetisLib; this
 router handles auth, patron hashing, and error translation.
 """
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -23,7 +23,7 @@ from ...utils.patron_hash import generate_patron_hash
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/amas", tags=["amas"])
 

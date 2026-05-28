@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from io import StringIO
@@ -15,7 +15,7 @@ from app.models.archival import (
     ArchivalCollection, ArchivalComponent, ArchivalLevel, FindingAidStatus,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 EAD3_NAMESPACE = "http://ead3.archivists.org/schema/"

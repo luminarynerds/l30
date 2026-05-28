@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Strategic planning - File attachment operations endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List
 
@@ -17,7 +17,7 @@ from app.services import strategic_service as svc
 from ..auth import get_current_user
 from .common import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/strategic", tags=["strategic-attachments"])
 

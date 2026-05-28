@@ -15,7 +15,7 @@ pipeline can resolve a one-click unsubscribe via its unique index.
 """
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -32,7 +32,7 @@ from ...schemas.ban_tracker import (
 )
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(
     prefix="/ban-tracker/subscriptions",

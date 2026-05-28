@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - Helper functions for fine operations."""
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -15,7 +15,7 @@ from ....models.audit_log import AuditLog, AuditAction
 from ....models.fine import Fine, PaymentPlanFrequency
 from ....models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:

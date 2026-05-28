@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
@@ -11,7 +11,7 @@ from .lulu_errors import (
     LuluAuthError, LuluValidationError, LuluNotFound
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 LULU_API_BASE = "https://api.lulu.com"
 LULU_SANDBOX_BASE = "https://api.sandbox.lulu.com"

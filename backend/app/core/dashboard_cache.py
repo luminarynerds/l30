@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, Callable, List, Optional
 
 from .cache import get_cached, set_cached, invalidate_cache, make_cache_key  # noqa: F401
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 DASHBOARD_PREFIX = "dashboard"
 

@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 import os
 import uuid
 from dataclasses import dataclass, field
@@ -26,7 +26,7 @@ from .escalation import (
 from .retrieval import RetrievedChunk, format_for_prompt, is_low_confidence, retrieve
 from .ticket_generator import ConversationMessage
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 CHAT_MODEL = os.environ.get("L30_SUPPORT_MODEL", "claude-sonnet-4-6")

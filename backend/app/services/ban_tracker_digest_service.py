@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -16,7 +16,7 @@ from ..models.ban_tracker import BanReport, BanTrackerSubscription
 from ..models.user import User
 from .ban_tracker_digest_email import render_digest_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Cap per digest. If we hit this, the email mentions the cap so the
 # patron knows there are more reports to see on the site. Picked to

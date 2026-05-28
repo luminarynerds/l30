@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple
 
@@ -23,7 +23,7 @@ from ..schemas.family_snapshot import (
     PatronConsentStatusResponse,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 CONSENT_TYPE_FAMILY_SNAPSHOT = "family_snapshot"
 

@@ -3,7 +3,7 @@
 """API endpoints for organization-wide feature management."""
 
 import copy
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -61,7 +61,7 @@ PRESETS: dict[str, dict[str, bool]] = {
     },
 }
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/organization-features", tags=["organization-features"])
 
 

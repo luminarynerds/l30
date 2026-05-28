@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import date
 from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ..models.release_tracker import AgeRating
 from ..schemas.release_tracker import AuthorSearchResult, ExternalBookResult

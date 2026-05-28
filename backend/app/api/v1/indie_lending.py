@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie ebook lending endpoints -- borrow, return, active borrows, waitlist, download."""
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -20,7 +20,7 @@ from ...services.indie_lending_service import get_lending_service
 from ...services.metislib_errors import MetisLibError
 from ..v1.auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/lending", tags=["indie-lending"])
 

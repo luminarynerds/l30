@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -17,7 +17,7 @@ from ..models.multi_branch import Branch, BranchSettings
 from ..models.user import User
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Extension granted when patron says "on my way" (hours)
 ON_WAY_EXTENSION_HOURS = 4

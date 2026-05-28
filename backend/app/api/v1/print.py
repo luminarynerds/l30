@@ -15,7 +15,7 @@ import aiofiles
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import logging
+from app.core.logging import get_logger
 
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError
@@ -24,7 +24,7 @@ from ...core.file_validation import validate_file_type, validate_file_size, extr
 from .dependencies import require_staff, require_admin, get_current_user
 from ...models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from ...models.print import (
     PrintJob, Printer, PrintQuota, PrintRefund, PrinterAlert,
     PrintJobStatus, ColorMode, PrintReleaseStation, ScanToEmail

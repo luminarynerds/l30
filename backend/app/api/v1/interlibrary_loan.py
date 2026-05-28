@@ -8,7 +8,7 @@ Provides:
 - Dashboard: reciprocal lending statistics, fill rates
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -50,7 +50,7 @@ from .auth import get_current_user
 from .dependencies import require_staff
 from fastapi import Depends
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ill", tags=["interlibrary-loan"])
 

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 import httpx
@@ -16,7 +16,7 @@ from ..models.bibframe import (
     BibframeSubject,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 LC_NAMES_SUGGEST = "https://id.loc.gov/authorities/names/suggest2"
 LC_SUBJECTS_SUGGEST = "https://id.loc.gov/authorities/subjects/suggest2"

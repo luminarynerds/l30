@@ -10,7 +10,7 @@ from decimal import Decimal
 from typing import Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
-import logging
+from app.core.logging import get_logger
 
 from app.models.fair_scheduling import (
     PayrollRecord, PayrollExportBatch, PayrollExportStatus,
@@ -22,7 +22,7 @@ from app.models.staff_schedule_fairness import (
 from app.models.user import User
 from app.services.pay_rate_service import PayRateService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PayrollIntegrationService:

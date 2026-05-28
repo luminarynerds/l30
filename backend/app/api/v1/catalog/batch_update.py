@@ -9,7 +9,7 @@ catalog records at once. Supports dry-run preview before committing changes.
 Safety: Only a strict whitelist of fields can be updated in batch.
 Title, author, ISBN, and other bibliographic identity fields are excluded.
 """
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
@@ -32,7 +32,7 @@ from ....models.user import User
 from ....services.catalog_bibframe_sync import CatalogBibframeSync
 from ..dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 

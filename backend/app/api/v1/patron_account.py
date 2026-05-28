@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Patron Account & Billing API endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -22,7 +22,7 @@ from ...schemas.patron_account import (
 from ...services import account_service
 from .dependencies import get_current_user, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patron/account", tags=["patron-account"])
 
 

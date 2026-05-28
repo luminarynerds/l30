@@ -10,7 +10,7 @@ Includes:
 - Audit history via SupportTicketEvent
 """
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
@@ -34,7 +34,7 @@ from ...models.user import User
 from .auth import get_current_user, get_optional_user
 from .dependencies import is_admin, require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/support", tags=["support"])
 

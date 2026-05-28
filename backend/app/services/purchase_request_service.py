@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -18,7 +18,7 @@ from ..models.purchase_request import (
 from ..models.user import User
 from ..schemas.purchase_request import DuplicateCheckResult, FulfillmentStatsResponse
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def check_duplicate(

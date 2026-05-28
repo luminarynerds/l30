@@ -13,7 +13,7 @@ The /staff-activity endpoint remains accessible to STAFF, ADMIN, and
 SUPER_ADMIN as a staff-action audit for circulation/cataloging operations.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
@@ -29,7 +29,7 @@ from ...models.audit_log import AuditAction, AuditLog
 from ...models.user import User, UserRole
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/audit", tags=["audit"])
 

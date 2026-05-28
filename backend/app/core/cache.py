@@ -3,7 +3,7 @@
 import asyncio
 import json
 import hashlib
-import logging
+from app.core.logging import get_logger
 import ssl
 import threading
 import time
@@ -20,7 +20,7 @@ from .config import get_settings
 
 T = TypeVar('T')
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 

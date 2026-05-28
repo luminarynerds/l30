@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import hashlib
-import logging
+from app.core.logging import get_logger
 import os
 import secrets
 from abc import ABC, abstractmethod
@@ -11,7 +11,7 @@ from typing import BinaryIO, Optional
 
 import aiofiles
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class StorageBackend(ABC):

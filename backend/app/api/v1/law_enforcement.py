@@ -15,7 +15,7 @@ This module handles:
 - Transparency reporting
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -59,7 +59,7 @@ from ...core.authorization import has_permission
 from ...services.law_enforcement_service import LawEnforcementService
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/law-enforcement", tags=["law-enforcement"])
 

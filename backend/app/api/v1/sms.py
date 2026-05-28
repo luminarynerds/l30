@@ -13,7 +13,7 @@ Provides endpoints for:
 import base64
 import hashlib
 import hmac
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, time, timezone
 from typing import Optional
 from urllib.parse import parse_qsl
@@ -50,7 +50,7 @@ from .auth import get_current_user
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/sms", tags=["sms"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 

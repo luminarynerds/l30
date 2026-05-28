@@ -3,7 +3,7 @@
 import json
 import hashlib
 import asyncio
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
@@ -26,7 +26,7 @@ from .metislib_errors import (
     MetisLibNotFound, MetisLibAuthError, MetisLibValidationError
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ..core.cache_strategies import CacheTTL
 

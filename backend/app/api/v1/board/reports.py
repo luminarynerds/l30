@@ -11,7 +11,7 @@ Provides endpoints for:
 """
 
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -39,7 +39,7 @@ from ..auth import get_current_user
 
 router = APIRouter(prefix="/board/reports", tags=["board-reports"])
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ============ Report Generation Endpoints ============

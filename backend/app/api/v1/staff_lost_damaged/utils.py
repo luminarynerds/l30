@@ -9,7 +9,7 @@ Contains:
 """
 
 import functools
-import logging
+from app.core.logging import get_logger
 from typing import Callable
 
 from fastapi import HTTPException, status
@@ -21,7 +21,7 @@ from ....schemas.lost_damaged import (
     ClaimsReturnedDisputeResponse,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def handle_enum_validation(enum_class, value: str, field_name: str):

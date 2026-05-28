@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 import os
 from io import BytesIO
 from typing import Optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Magic byte signatures for allowed file types
 ALLOWED_SIGNATURES = {

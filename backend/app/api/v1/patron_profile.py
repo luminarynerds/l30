@@ -13,7 +13,7 @@ Provides endpoints for patrons to:
 - View their own fines, balances, and payment history
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
@@ -29,7 +29,7 @@ from ...models.fine import Fine, FinePaymentHistory, FineStatus
 from ...models.user import User
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patron/profile", tags=["patron-profile"])
 
 

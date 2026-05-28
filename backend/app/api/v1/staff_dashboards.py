@@ -12,7 +12,7 @@ Four landing pages tuned to staff role:
 All endpoints require staff authentication but are not restricted
 to specific staff_role values -- the frontend decides which to show.
 """
-import logging
+from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -28,7 +28,7 @@ from ...models.user import User
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/staff/dashboard", tags=["staff-dashboards"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import re
 from typing import Optional
 
@@ -12,7 +12,7 @@ from sqlalchemy.orm import selectinload
 
 from ..models.library_document import LibraryDocument, LibraryDocumentChunk
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Target ~500 words per chunk with ~50 word overlap
 CHUNK_TARGET_WORDS = 500

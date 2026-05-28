@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
@@ -14,7 +14,7 @@ from ..models.release_tracker import ReleaseStatus, TrackerAuthor, TrackerBook
 from ..schemas.release_tracker import ExternalBookResult, IngestionStats
 from .google_books_fetcher import GoogleBooksFetcher
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ReleaseIngestionService:

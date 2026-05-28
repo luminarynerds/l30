@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any, Sequence
 
@@ -16,7 +16,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 from ..models.user import UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

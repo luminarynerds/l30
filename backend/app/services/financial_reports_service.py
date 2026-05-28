@@ -5,7 +5,7 @@ import asyncio
 import csv
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from collections import OrderedDict
@@ -21,7 +21,7 @@ from ..models.user import User
 from ..models.circulation import Checkout
 from ..models.serial import SerialSubscription, SubscriptionRenewalStatus
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class FinancialReportsCache:

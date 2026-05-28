@@ -14,7 +14,7 @@ Endpoints for:
 - ROI reporting (staff/admin)
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -41,7 +41,7 @@ from ...services.attendance_service import AttendanceService
 from .auth import get_current_user
 from .dependencies import require_staff as require_staff_role
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/attendance", tags=["attendance"])
 

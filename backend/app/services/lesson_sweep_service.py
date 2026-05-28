@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -16,7 +16,7 @@ from ..core.email_safeguards import email_cap_remaining
 from ..models.learning import Course, Lesson, Module
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 #: Lessons whose age exceeds this threshold and which still look empty
 #: are candidates for deletion. 24h matches the W1-B plan.

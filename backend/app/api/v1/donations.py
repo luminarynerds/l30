@@ -10,7 +10,7 @@ Staff-facing:
 - View donation statistics and history
 """
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import date, datetime, timezone
 
@@ -36,7 +36,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access
 from .lifecycle import create_lifecycle_event
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/donations", tags=["donations"])
 

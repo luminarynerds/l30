@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import hashlib
-import logging
+from app.core.logging import get_logger
 import re
 import secrets
 import time
@@ -29,7 +29,7 @@ from .cache_strategies import CacheTTL
 
 from .config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 settings = get_settings()
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -33,7 +33,7 @@ from ..models.staff_safety import DataRetentionPolicy
 from ..models.law_enforcement_request import LawEnforcementRequest, WorkflowStatus
 from ..models.compliance_tracking import COPPACompliance
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Retention periods (configurable)

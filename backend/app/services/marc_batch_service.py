@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from pymarc import MARCReader
@@ -13,7 +13,7 @@ from app.models.marc_batch import MarcBatchJob, MarcBatchJobType, MarcBatchJobSt
 from app.models.catalog import CatalogItem, ItemType, ItemStatus
 from app.services.catalog_marc_service import catalog_marc_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MarcBatchService:

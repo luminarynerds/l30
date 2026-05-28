@@ -17,7 +17,7 @@ Provides aggregate metrics for the staff dashboard:
 - /staff/dashboard/collection-health - collection health score
 - /staff/dashboard/quick-actions - staff quick actions
 """
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -45,7 +45,7 @@ from ....schemas.dashboard import (
 )
 
 router = APIRouter(prefix="/staff/dashboard", tags=["staff-dashboard"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ── Response schemas ──────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import secrets
 import string
 from datetime import datetime, timedelta, timezone
@@ -21,7 +21,7 @@ from ..models.user import PatronStatus, User
 from app.core.datetime_utils import utc_now
 from app.core.branding import branding
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Configurable thresholds
 WAIVER_ALERT_THRESHOLD = 5  # Alert when a patron has 5+ waivers in a year

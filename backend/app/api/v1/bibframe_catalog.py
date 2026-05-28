@@ -6,7 +6,7 @@ BIBFRAME-based public catalog API
 Provides search and browsing functionality using the BIBFRAME data model.
 This replaces the legacy catalog_items table for public-facing catalog operations.
 """
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ...core.cache import (
     get_cached,

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import timedelta, datetime
 from typing import Optional
@@ -34,7 +34,7 @@ from ..core.cache import get_redis, _acquire_lock, _release_lock
 from app.core.datetime_utils import utc_now
 from app.services.reports.cache_invalidator import invalidate_circulation_reports
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Distributed lock timeout for item copy checkout (seconds)
 _CHECKOUT_LOCK_TIMEOUT = 10

@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
-import logging
+from app.core.logging import get_logger
 from typing import Tuple
 from unidecode import unidecode  # For removing accents
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CacheKeyNormalizer:

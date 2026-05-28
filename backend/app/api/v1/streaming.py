@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Streaming service API endpoints for Palace Project integration."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from decimal import Decimal
 from typing import List
@@ -52,7 +52,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access, check_admin_access
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/streaming", tags=["streaming"])
 

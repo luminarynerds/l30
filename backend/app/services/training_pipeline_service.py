@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -13,7 +13,7 @@ from app.models.training_example import TrainingExample
 from app.services.quality_scoring_service import QualityScoringService
 from app.services.training_data_formatter_service import TrainingDataFormatterService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SOURCE_DIVERSITY_CAP = 0.50  # No single source > 50% of approved pool
 

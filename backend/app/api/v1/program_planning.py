@@ -15,7 +15,7 @@ Provides endpoints for:
 - Success metrics comparison
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -46,7 +46,7 @@ from ...services.program_planning_service import ProgramPlanningService
 from .auth import get_current_user
 from .dependencies import require_staff as require_staff_role
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/program-planning", tags=["program-planning"])
 

@@ -3,7 +3,7 @@
 
 from datetime import datetime, timedelta
 from typing import List
-import logging
+from app.core.logging import get_logger
 
 from sqlalchemy import select, and_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +15,7 @@ from app.models import (
 )
 from app.services.shift_swap_service import ShiftSwapService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ShiftSwapJobs:

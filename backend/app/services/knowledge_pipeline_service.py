@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -17,7 +17,7 @@ from app.services.semantic_search_service import SemanticSearchService
 from app.services.qa_extraction_service import QAExtractionService
 from app.services.anonymization_service import AnonymizationService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class KnowledgePipelineService:

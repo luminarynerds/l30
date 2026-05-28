@@ -3,6 +3,7 @@
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from datetime import datetime, date, timedelta
 
 from sqlalchemy import text
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import AsyncSessionLocal
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def seed_with_raw_sql(session: AsyncSession):

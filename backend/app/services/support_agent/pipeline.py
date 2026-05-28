@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 import os
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .chunker import Chunk, chunk_markdown
 from .embedder import embed
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 DOCS_DIR = Path(os.environ.get("L30_DOCS_DIR", "docs"))
 

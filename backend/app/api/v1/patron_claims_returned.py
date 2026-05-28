@@ -9,7 +9,7 @@ Allows patrons to:
 - View claims returned policies
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime
 from decimal import Decimal
 from typing import List, Optional
@@ -30,7 +30,7 @@ from ...models.user import User
 from ...services.claims_returned_service import ClaimsReturnedService
 from .auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/patron/claims-returned", tags=["patron-claims-returned"])
 

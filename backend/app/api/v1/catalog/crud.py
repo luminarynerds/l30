@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select, text
@@ -35,7 +35,7 @@ from .helpers import (
 from ....services.catalog_bibframe_sync import CatalogBibframeSync
 from ....services.lexile import parse_lexile
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _apply_lexile(payload: dict) -> dict:

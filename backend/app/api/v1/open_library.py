@@ -5,7 +5,7 @@
 Provides access to millions of free ebooks from Open Library / Internet Archive.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -29,7 +29,7 @@ from ...services.open_library_service import OpenLibraryService, OpenLibraryServ
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/open-library", tags=["open-library"])
 

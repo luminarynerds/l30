@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import os
 from dataclasses import dataclass, field, fields
 from enum import Enum
 from typing import Dict, List, Optional
 from urllib.parse import urljoin, urlparse
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class URLCategory(str, Enum):

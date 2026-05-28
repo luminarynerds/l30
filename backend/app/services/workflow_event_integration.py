@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Dict, Any, Optional
 
 from sqlalchemy import and_, select
@@ -13,7 +13,7 @@ from app.core.domain_events import DomainEvent
 from app.models.workflows import Workflow, TriggerType
 from app.services.workflow_engine import WorkflowEngine
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Map domain event types to workflow trigger event_type values
 EVENT_TYPE_MAP: Dict[str, str] = {

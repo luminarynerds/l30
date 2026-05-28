@@ -5,7 +5,7 @@
 Mounted under /unified-reports/schedules on the existing unified_reports router.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -21,7 +21,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/unified-reports/schedules", tags=["report-schedules"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

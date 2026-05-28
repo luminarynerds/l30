@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.knowledge_base import KnowledgeEntry
 from app.services.qa_extraction_service import QAExtractionService
 from app.services.knowledge_pipeline_service import KnowledgePipelineService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 MAX_SYNTHETIC_RATIO = 0.4
 
 class SyntheticGenerationService:

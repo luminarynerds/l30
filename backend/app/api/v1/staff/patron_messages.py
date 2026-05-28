@@ -14,7 +14,7 @@ Two routers in this module:
   message action on the staff Patrons page: one request, many recipients,
   per-recipient status array so partial failure is never silently 200.
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import Literal, Optional
 
@@ -38,7 +38,7 @@ from ....models.patron_communication import (
 from ....models.user import User
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/messages", tags=["staff-patron-messages"])
 

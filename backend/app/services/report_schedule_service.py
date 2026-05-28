@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -18,7 +18,7 @@ from .reports.base import OutputFormat, ReportFilters
 from .reports.factory import ReportFactory, ReportType
 from .unified_scheduler import ScheduleType, get_scheduling_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Day-of-week labels for cron (0 = Monday in Python, but cron uses 0 = Sunday).

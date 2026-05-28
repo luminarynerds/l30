@@ -14,7 +14,7 @@ Provides:
 - GET  /admin/onboarding/analytics     - Admin analytics summary
 """
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -40,7 +40,7 @@ from ...schemas.patron_onboarding import (
     PatronPreferencesUpdate,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/patrons/me", tags=["patron-onboarding"])
 
 

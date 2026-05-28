@@ -13,7 +13,7 @@ Provides endpoints for:
 All endpoints require staff authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
@@ -54,7 +54,7 @@ from ...services.sip2_service import SIP2Service
 from .auth import get_current_user
 from .dependencies import require_staff, require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/book-drop", tags=["book-drop"])
 

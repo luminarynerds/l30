@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import List, Optional
 
@@ -19,7 +19,7 @@ from ....models.review import Review
 from ....models.user import User
 from ..auth import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter()
 
 class ActivityEvent(BaseModel):

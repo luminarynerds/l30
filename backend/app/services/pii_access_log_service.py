@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Literal, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.pii_audit import PIIAccessLog
 from ..models.user import User, UserRole
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Must stay in sync with PIIAccessAction in schemas/pii_access_log.py
 ALLOWED_ACTIONS = frozenset({"read", "reveal", "export", "print"})

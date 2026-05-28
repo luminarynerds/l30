@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -28,7 +28,7 @@ from app.models.interlibrary_loan import (
 from app.models.multi_branch import Branch
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Human-readable status labels

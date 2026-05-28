@@ -6,7 +6,7 @@ Public read for the patron-facing "I want X" landing page; admin-only
 CRUD + reorder so a director can rename, add, remove, or reorder
 buckets without touching code.
 """
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -24,7 +24,7 @@ from ...schemas.mood_category import (
 )
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 public_router = APIRouter(prefix="/mood-categories", tags=["catalog"])

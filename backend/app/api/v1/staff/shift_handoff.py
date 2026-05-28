@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Shift handoff notes -- staff leave notes for the next shift."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, status
@@ -16,7 +16,7 @@ from ....models.shift_handoff import ShiftHandoff
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff/shift", tags=["staff-shift"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ShiftHandoffResponse(BaseModel):

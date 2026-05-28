@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import hashlib
-import logging
+from app.core.logging import get_logger
 import ssl
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -23,7 +23,7 @@ from ..models.link_health import (
 )
 from ..models.streaming import StreamingCatalogItem
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LinkHealthService:

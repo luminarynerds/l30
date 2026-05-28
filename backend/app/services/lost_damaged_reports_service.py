@@ -10,9 +10,9 @@ from sqlalchemy import and_, case, extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-import logging
+from app.core.logging import get_logger
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ..models.catalog import CatalogItem, ItemType
 from ..models.fine import Fine, FineStatus, FineType

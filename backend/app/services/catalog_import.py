@@ -3,7 +3,7 @@
 import contextlib
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 import uuid
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from ..api.v1.catalog.import_schemas import ImportPreviewRecord, ImportResult
 from ..models.subject import CatalogItemSubject, Subject
 from .catalog_subjects import parse_subjects_field
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 IMPORT_DIR = Path("/app/media/imports")
 
@@ -279,7 +279,7 @@ async def run_import(
                 await CatalogBibframeSync.create_from_catalog(db, item)
             except Exception as exc:  # noqa: BLE001 -- per-item boundary: one BIBFRAME sync failure must not block bulk catalog import
                 import logging
-                logging.getLogger(__name__).warning(
+                get_logger(__name__).warning(
                     "BIBFRAME sync failed for imported catalog_item %s: %s",
                     item.id, exc, exc_info=True,
                 )

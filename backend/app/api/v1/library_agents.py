@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Library AI Agents API endpoints."""
 
-import logging
+from app.core.logging import get_logger
 import os
 import uuid
 from datetime import datetime, timezone
@@ -34,7 +34,7 @@ from ...services.faq_chatbot_service import FAQChatbotService
 from ...services.knowledge_pipeline_service import KnowledgePipelineService
 from ...services.notifications.reference_chat import send_staff_reply_notification
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _is_staff_role(user: "User") -> bool:

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import hashlib
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import date, datetime, timedelta, timezone
 from math import asin, cos, radians, sin, sqrt
@@ -27,7 +27,7 @@ from app.schemas.parent_onboarding import (
     HomeVisitAccessNotesRead,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Cache freshness for Nominatim entries. Manual overrides never expire.

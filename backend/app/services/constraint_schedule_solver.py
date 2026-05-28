@@ -6,7 +6,7 @@ from typing import Dict, List, Optional, Tuple, Set
 from dataclasses import dataclass, field
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
-import logging
+from app.core.logging import get_logger
 
 from app.models.staff_schedule_fairness import (
     StaffShift, ShiftPreference, FairnessPolicy,
@@ -19,7 +19,7 @@ from app.models.fair_scheduling import (
 )
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # =============================================================================

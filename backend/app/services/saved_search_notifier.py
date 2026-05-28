@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
@@ -24,7 +24,7 @@ from .catalog_search_service import catalog_search_service
 from .organization_features_service import OrganizationFeaturesService
 from .notifications.templates import render_saved_search_alert_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # How long to wait between alerts for the same saved search. A patron

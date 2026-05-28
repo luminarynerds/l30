@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import contextlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any, Optional
 
@@ -20,7 +20,7 @@ from app.models.migration_project import (
 )
 from app.services.import_service import ImportService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Phase ordering — each phase can only start when its predecessor is COMPLETED
 PHASE_ORDER = list(MigrationPhase)

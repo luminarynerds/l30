@@ -3,6 +3,7 @@
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 import sys
 from argparse import ArgumentParser
 
@@ -19,7 +20,7 @@ logging.basicConfig(
         logging.StreamHandler(sys.stdout),
     ],
 )
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def run_all_seeds(dry_run: bool = False, verbose: bool = False) -> bool:

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -15,7 +15,7 @@ from ...models.makerspace import (
 )
 from .base_service import BaseMakerspaceService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MakerspacePaymentService(BaseMakerspaceService[MakerspacePayment]):

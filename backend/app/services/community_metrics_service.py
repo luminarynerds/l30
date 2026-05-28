@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -18,7 +18,7 @@ from app.models.outreach import OutreachPartner, OutreachVisit
 from app.models.reading import ReadingProgram, ReadingRegistration, ReadingLogEntry
 from app.models.room import RoomReservation
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 CATEGORIES = [
     "program_reach",

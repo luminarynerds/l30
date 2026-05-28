@@ -15,7 +15,7 @@ Provides a consolidated API for the unified compliance audit platform:
 - Compliance officer dashboard
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
@@ -37,7 +37,7 @@ from ...models.user import User, UserRole
 from ...services.unified_compliance_service import UnifiedComplianceService
 from .dependencies import require_admin, require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(
     prefix="/unified-compliance",

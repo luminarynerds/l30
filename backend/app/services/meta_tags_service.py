@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import logging
+from app.core.logging import get_logger
 import os
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from ..models.reading_list import ReadingList
 from ..schemas.meta_tags import MetaTagsResponse, MetaTagsNotFoundResponse
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 _settings = get_settings()
 
 DEFAULT_SITE_NAME = os.environ.get("LIBRARY_NAME", "My Library")

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Community Outcomes API endpoints."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -17,7 +17,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/community-outcomes", tags=["community-outcomes"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @router.get("/dashboard")

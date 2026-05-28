@@ -8,7 +8,7 @@ return empty results until the model and related infrastructure
 are built. See the indie audiobook system docs for the planned schema.
 """
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from typing import Optional
@@ -16,7 +16,7 @@ from typing import Optional
 from app.api.v1.auth import get_current_user
 from app.models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/audiobooks", tags=["audiobooks"])
 

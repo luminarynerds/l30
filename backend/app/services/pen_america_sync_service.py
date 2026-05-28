@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.ban_tracker import BanReport, BanSource, BanType
 from .ban_tracker_service import BanTrackerService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # PEN America publishes their index via Google Sheets.  This URL exports it as CSV.
 # If PEN America changes their sheet ID, update this URL.

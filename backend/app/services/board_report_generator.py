@@ -3,7 +3,7 @@
 
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -18,7 +18,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BoardReportGenerator:

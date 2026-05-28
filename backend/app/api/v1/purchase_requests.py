@@ -19,7 +19,7 @@ Staff-facing:
 - Decline reason templates CRUD
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -66,7 +66,7 @@ from ...services.purchase_request_service import (
 from ..v1.auth import get_current_user
 from .dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/purchase-requests", tags=["purchase-requests"])
 

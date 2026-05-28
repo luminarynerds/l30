@@ -3,7 +3,7 @@
 
 import asyncio
 import contextlib
-import logging
+from app.core.logging import get_logger
 import secrets
 import socket
 from datetime import datetime, timedelta
@@ -33,7 +33,7 @@ from ..models.user import User, UserRole
 from .checkout_service import create_checkout, return_checkout, send_pending_hold_notification
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ============ SIP2 Protocol Implementation ============

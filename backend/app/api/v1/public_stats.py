@@ -7,7 +7,7 @@ Provides unauthenticated, aggregate-only statistics for the public-facing
 library stats page. All data is anonymized and cached.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from typing import List
 
@@ -22,7 +22,7 @@ from ...models.circulation import Checkout, CheckoutStatus
 from ...models.user import User, UserRole, PatronStatus
 
 router = APIRouter(prefix="/public/stats", tags=["public-stats"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ==================== Response Models ====================

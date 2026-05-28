@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import operator
 import re
 from datetime import datetime, timedelta, timezone
@@ -25,7 +25,7 @@ from app.models.workflows import (
     WorkflowStep,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Maximum retries for a failed step before giving up
 MAX_STEP_RETRIES = 2

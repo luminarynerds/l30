@@ -11,7 +11,7 @@ Provides access to state-specific compliance requirements including:
 - ID verification requirements
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import Any, List, Optional
 
@@ -27,7 +27,7 @@ from .dependencies import require_admin
 from fastapi import Depends
 
 router = APIRouter(prefix="/state-compliance", tags=["state-compliance"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # =============================================================================
