@@ -20,7 +20,7 @@ import secrets
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
@@ -30,6 +30,7 @@ from app.api.v1.auth import get_current_user, get_optional_user
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.email import send_email
+from app.core.rate_limit import limiter
 from app.models.blog_subscription import BlogEmailSubscription
 from app.models.user import User
 
@@ -125,7 +126,9 @@ receiving the digest:</p>
     response_model=SubscribeResponse,
     status_code=status.HTTP_200_OK,
 )
+@limiter.limit("3/minute")
 async def subscribe(  # noqa: role-check -- public blog digest subscribe (double opt-in)
+    request: Request,
     payload: SubscribeRequest,
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
