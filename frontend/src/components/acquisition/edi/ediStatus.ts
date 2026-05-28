@@ -18,16 +18,6 @@ export interface EDIBadgeDescriptor {
   fallback: string
 }
 
-/**
- * Returns the badge descriptor for a PO based on its EDI transactions,
- * or `null` when no transactions exist (manual vendor — show nothing).
- *
- * Precedence (per spec):
- *   1. any tx with status === 'failed' → Failed
- *   2. any inbound desadv tx → Received
- *   3. any outbound orders tx with status === 'sent' → Sent
- *   4. else: null
- */
 export function deriveEDIBadge(transactions: EDITransaction[]): EDIBadgeDescriptor | null {
   if (transactions.length === 0) return null
 
@@ -53,10 +43,6 @@ export function deriveEDIBadge(transactions: EDITransaction[]): EDIBadgeDescript
   return null
 }
 
-/**
- * Groups a flat transaction list by purchase_order_id.
- * Skips transactions that aren't bound to a PO.
- */
 export function groupTransactionsByPO(
   transactions: EDITransaction[],
 ): Map<number, EDITransaction[]> {

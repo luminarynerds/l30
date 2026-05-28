@@ -85,15 +85,6 @@ export interface MonthlyReportGeneration {
 
 // ==================== API Functions ====================
 
-/**
- * Get revenue summary with breakdown by type
- *
- * @param token - Authentication token
- * @param startDate - Start date (YYYY-MM-DD format)
- * @param endDate - End date (YYYY-MM-DD format)
- * @param useCache - Whether to use cached results (default: true)
- * @returns Revenue summary data
- */
 export async function getRevenueSummary(
   token: string,
   startDate?: string,
@@ -110,14 +101,6 @@ export async function getRevenueSummary(
   })
 }
 
-/**
- * Get fine collection trends
- *
- * @param token - Authentication token
- * @param days - Number of days to analyze (default: 90)
- * @param useCache - Whether to use cached results (default: true)
- * @returns Fine trends data
- */
 export async function getFineTrends(
   token: string,
   days = 90,
@@ -132,15 +115,6 @@ export async function getFineTrends(
   })
 }
 
-/**
- * Get payment method analysis
- *
- * @param token - Authentication token
- * @param startDate - Start date (YYYY-MM-DD format)
- * @param endDate - End date (YYYY-MM-DD format)
- * @param useCache - Whether to use cached results (default: true)
- * @returns Payment methods breakdown
- */
 export async function getPaymentMethods(
   token: string,
   startDate?: string,
@@ -157,16 +131,6 @@ export async function getPaymentMethods(
   })
 }
 
-/**
- * Get waived and adjusted fines report
- *
- * @param token - Authentication token
- * @param startDate - Start date (YYYY-MM-DD format)
- * @param endDate - End date (YYYY-MM-DD format)
- * @param limit - Maximum records to return (default: 100)
- * @param offset - Pagination offset (default: 0)
- * @returns Waived fines data
- */
 export async function getWaivedFines(
   token: string,
   startDate?: string,
@@ -185,15 +149,6 @@ export async function getWaivedFines(
   })
 }
 
-/**
- * Get outstanding balances aging report
- *
- * @param token - Authentication token
- * @param minimumBalance - Minimum balance to include (default: 0.01)
- * @param limit - Maximum records to return (default: 100)
- * @param offset - Pagination offset (default: 0)
- * @returns Outstanding balances data
- */
 export async function getOutstandingBalances(
   token: string,
   minimumBalance = 0.01,
@@ -210,14 +165,6 @@ export async function getOutstandingBalances(
   })
 }
 
-/**
- * Get budget vs actual analysis
- *
- * @param token - Authentication token
- * @param year - Year to analyze (default: current year)
- * @param useCache - Whether to use cached results (default: true)
- * @returns Budget vs actual data
- */
 export async function getBudgetVsActual(
   token: string,
   year?: number,
@@ -232,16 +179,6 @@ export async function getBudgetVsActual(
   })
 }
 
-/**
- * Export financial report to CSV or JSON format
- *
- * @param token - Authentication token
- * @param reportType - Type of report (revenue_summary, payment_methods, outstanding_balances, budget_vs_actual)
- * @param format - Export format (csv or json)
- * @param startDate - Start date (YYYY-MM-DD format)
- * @param endDate - End date (YYYY-MM-DD format)
- * @returns Blob containing exported data
- */
 export async function exportReport(
   token: string,
   reportType: string,
@@ -268,15 +205,6 @@ export async function exportReport(
   return response.blob()
 }
 
-/**
- * Download exported report as file
- *
- * @param token - Authentication token
- * @param reportType - Type of report
- * @param format - Export format
- * @param startDate - Start date
- * @param endDate - End date
- */
 export async function downloadReport(
   token: string,
   reportType: string,
@@ -374,12 +302,6 @@ export interface FinancialHealth {
   overall_health_score: number
 }
 
-/**
- * Get board dashboard summary
- *
- * @param token - Authentication token
- * @returns Dashboard summary with key metrics
- */
 export async function getBoardDashboardSummary(
   token: string
 ): Promise<BoardDashboardSummary> {
@@ -388,25 +310,12 @@ export async function getBoardDashboardSummary(
   })
 }
 
-/**
- * Get board funds overview
- *
- * @param token - Authentication token
- * @returns Fund balances and allocations
- */
 export async function getBoardFunds(token: string): Promise<FundOverview> {
   return fetchApi<FundOverview>('/financial/board/funds', {
     token,
   })
 }
 
-/**
- * Get acquisition spending analysis
- *
- * @param token - Authentication token
- * @param year - Year to analyze (optional)
- * @returns Acquisition spending data
- */
 export async function getAcquisitionSpending(
   token: string,
   year?: number
@@ -419,12 +328,6 @@ export async function getAcquisitionSpending(
   })
 }
 
-/**
- * Get financial health metrics
- *
- * @param token - Authentication token
- * @returns Financial health indicators
- */
 export async function getFinancialHealth(token: string): Promise<FinancialHealth> {
   return fetchApi<FinancialHealth>('/financial/board/financial-health', {
     token,
@@ -448,14 +351,6 @@ export interface MonthlyReportList {
   offset: number
 }
 
-/**
- * Generate a monthly financial report
- *
- * @param token - Authentication token
- * @param year - Year for the report
- * @param month - Month for the report (1-12)
- * @returns Report metadata including report ID
- */
 export async function generateMonthlyReport(
   token: string,
   year: number,
@@ -471,15 +366,6 @@ export async function generateMonthlyReport(
   })
 }
 
-/**
- * List monthly financial reports
- *
- * @param token - Authentication token
- * @param year - Filter by year (optional)
- * @param limit - Maximum records to return (default: 12)
- * @param offset - Pagination offset (default: 0)
- * @returns List of monthly reports
- */
 export async function listMonthlyReports(
   token: string,
   year?: number,
@@ -496,14 +382,6 @@ export async function listMonthlyReports(
   })
 }
 
-/**
- * Download a monthly financial report
- *
- * @param token - Authentication token
- * @param reportId - ID of the report to download
- * @param format - Download format (pdf, csv, or json)
- * @returns Blob of the report content
- */
 export async function downloadMonthlyReport(
   token: string,
   reportId: string,
@@ -526,13 +404,6 @@ export async function downloadMonthlyReport(
   return response.blob()
 }
 
-/**
- * Download monthly report as file
- *
- * @param token - Authentication token
- * @param reportId - ID of the report
- * @param format - Download format
- */
 export async function saveMonthlyReportAsFile(
   token: string,
   reportId: string,

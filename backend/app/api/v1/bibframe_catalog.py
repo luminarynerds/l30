@@ -6,7 +6,7 @@ BIBFRAME-based public catalog API
 Provides search and browsing functionality using the BIBFRAME data model.
 This replaces the legacy catalog_items table for public-facing catalog operations.
 """
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ...core.cache import (
     get_cached,
@@ -385,7 +385,6 @@ async def get_bibframe_linked_data(
 
 
 def _build_bibframe_jsonld(work, instances, contributors, subjects) -> dict:
-    """Build BIBFRAME 2.0 JSON-LD representation."""
     bf = "http://id.loc.gov/ontologies/bibframe/"
 
     jsonld = {
@@ -456,7 +455,6 @@ def _build_bibframe_jsonld(work, instances, contributors, subjects) -> dict:
 
 
 def _build_schema_org_jsonld(work, instances, contributors, subjects) -> dict:
-    """Build Schema.org JSON-LD for SEO and discovery."""
     jsonld = {
         "@context": "https://schema.org",
         "@type": "Book",

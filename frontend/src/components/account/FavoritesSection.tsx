@@ -25,9 +25,6 @@ interface FavoritesSectionProps {
   onRemove: (catalogItemId: number) => void
 }
 
-/**
- * Formats date to localized string
- */
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',

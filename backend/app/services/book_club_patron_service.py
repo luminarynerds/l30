@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Book Club Patron Service
-
-Handles patron-facing book club operations: browsing, joining, leaving,
-discussion threads, replies, and chat message management.
-"""
 
 from typing import List, Optional
 from datetime import datetime, timezone
@@ -33,7 +27,6 @@ from app.schemas.book_club_patron import (
 
 
 class BookClubPatronService:
-    """Service for patron-facing book club operations."""
 
     @staticmethod
     async def list_clubs(
@@ -44,7 +37,6 @@ class BookClubPatronService:
         user_id: Optional[int] = None,
         db: Optional[AsyncSession] = None,
     ) -> BookClubListResponse:
-        """List public book clubs with optional genre/search filter."""
         if db is None:
             return BookClubListResponse(clubs=[], total=0, page=page, per_page=per_page)
 
@@ -168,7 +160,6 @@ class BookClubPatronService:
 
     @staticmethod
     async def list_genres(db: Optional[AsyncSession] = None) -> list[str]:
-        """Return distinct genres in use on active, public clubs (sorted)."""
         if db is None:
             return []
         result = await db.execute(
@@ -187,7 +178,6 @@ class BookClubPatronService:
 
     @staticmethod
     async def get_club_detail(club_id: int, user_id: Optional[int] = None, db: Optional[AsyncSession] = None) -> Optional[BookClubDetail]:
-        """Get detailed info for a book club."""
         if db is None:
             return None
 
@@ -279,14 +269,6 @@ class BookClubPatronService:
     async def join_club(
         club_id: int, user_id: int, db: Optional[AsyncSession] = None
     ) -> dict:
-        """Join a book club, routing to the waitlist when full.
-
-        Returns ``{"status": ..., "position": int | None}`` where
-        status is one of ``joined`` | ``waitlisted`` |
-        ``already_member`` | ``already_waitlisted`` | ``not_found``.
-        Capped club at/over capacity -> a waitlist entry is created
-        instead of a membership. Uncapped clubs never waitlist.
-        """
         if db is None:
             return {"status": "not_found", "position": None}
 
@@ -339,13 +321,6 @@ class BookClubPatronService:
         db: Optional[AsyncSession] = None,
         _club: Optional[BookClub] = None,
     ) -> dict:
-        """Add a patron to a club's waitlist (explicit waitlist join).
-
-        Guards: club must exist + be active, patron must not already be
-        a member, must not already be waitlisted, and the club must be
-        capped (uncapped clubs have no waitlist). Returns
-        ``{"status": ..., "position": int | None}``.
-        """
         if db is None:
             return {"status": "not_found", "position": None}
 
@@ -404,11 +379,6 @@ class BookClubPatronService:
     async def leave_waitlist(
         club_id: int, user_id: int, db: Optional[AsyncSession] = None
     ) -> bool:
-        """Patron removes their own waitlist entry.
-
-        No promotion is triggered — a patron leaving the waitlist does
-        not free a membership seat, so nobody advances into a slot.
-        """
         if db is None:
             return False
         entry = await db.scalar(
@@ -425,7 +395,6 @@ class BookClubPatronService:
 
     @staticmethod
     async def leave_club(club_id: int, user_id: int, db: Optional[AsyncSession] = None) -> bool:
-        """Leave a book club."""
         if db is None:
             return False
 
@@ -453,12 +422,6 @@ class BookClubPatronService:
     async def list_discussions(
         club_id: int, meeting_id: int, db: Optional[AsyncSession] = None
     ) -> List[DiscussionThread]:
-        """List discussion threads for a meeting.
-
-        Archived meetings return [] for patron callers — archived
-        history is staff-only in v1. Active meetings return real
-        persisted rows from book_club_discussions.
-        """
         if db is None:
             return []
 
@@ -513,12 +476,6 @@ class BookClubPatronService:
         content: str,
         db: Optional[AsyncSession] = None,
     ) -> DiscussionThread:
-        """Create a new persistent discussion thread.
-
-        Rejects archived meetings (the thread would be unreachable
-        through the patron UI immediately afterwards). Caller is
-        responsible for confirming the user is a club member.
-        """
         if db is None:
             return DiscussionThread(
                 id=0,
@@ -590,7 +547,6 @@ class BookClubPatronService:
     async def list_replies(
         discussion_id: int, db: Optional[AsyncSession] = None
     ) -> List[DiscussionReply]:
-        """List replies for a discussion thread."""
         return []
 
     @staticmethod
@@ -600,7 +556,6 @@ class BookClubPatronService:
         content: str,
         db: Optional[AsyncSession] = None,
     ) -> DiscussionReply:
-        """Post a reply to a discussion thread."""
         return DiscussionReply(
             id=0,
             discussion_id=discussion_id,
@@ -614,19 +569,12 @@ class BookClubPatronService:
     async def list_chat_messages(
         meeting_id: int, limit: int = 50, db: Optional[AsyncSession] = None
     ) -> List[ChatMessage]:
-        """Get recent chat messages for a meeting."""
         return []
 
     @staticmethod
     async def get_meetings_for_ics(
         club_id: int, db: AsyncSession
     ) -> Optional[tuple[BookClub, list[BookClubMeeting]]]:
-        """Return (club, future non-cancelled meetings) for the iCal feed.
-
-        Returns None if the club doesn't exist. Mirrors the visibility of
-        get_club_detail (no extra is_public filter) so the .ics surface
-        matches what's already reachable via the patron detail page.
-        """
         club_result = await db.execute(
             select(BookClub).where(BookClub.id == club_id)
         )

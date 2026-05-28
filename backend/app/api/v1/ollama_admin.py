@@ -10,7 +10,7 @@ Provides endpoints for:
 - AI tool CRUD with prompt editing
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -26,7 +26,7 @@ from ...models.user import User
 from .auth import get_current_user
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/ollama", tags=["admin-ollama"])
 

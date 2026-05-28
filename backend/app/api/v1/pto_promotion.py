@@ -47,7 +47,7 @@ async def get_promotion_dashboard(
         dashboard = await PTOPromotionService.get_promotion_dashboard(db, current_user.id)
         return dashboard
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/send-balance-reminder", response_model=PTOReminderResponse)
@@ -75,7 +75,7 @@ async def send_balance_reminder(
         await db.commit()
         return reminder
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/send-planning-encouragement", response_model=PTOReminderResponse)
@@ -102,7 +102,7 @@ async def send_planning_encouragement(
         await db.commit()
         return reminder
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/send-coverage-manageable", response_model=PTOReminderResponse)
@@ -129,7 +129,7 @@ async def send_coverage_manageable(
         await db.commit()
         return reminder
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/send-no-guilt", response_model=PTOReminderResponse)
@@ -156,7 +156,7 @@ async def send_no_guilt_message(
         await db.commit()
         return reminder
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/send-strength-message", response_model=PTOReminderResponse)
@@ -183,7 +183,7 @@ async def send_strength_message(
         await db.commit()
         return reminder
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/pre-vacation-triage/{request_id}", response_model=PTOPromotionTriageResponse)
@@ -210,7 +210,7 @@ async def get_pre_vacation_triage(
         triage = await PTOPromotionService.prepare_pre_vacation_triage(db, request_id)
         return triage
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/enable-auto-delegation/{request_id}")
@@ -248,7 +248,7 @@ async def enable_auto_delegation(
             "delegation_notes": updated_request.delegation_notes,
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/gradual-return/{request_id}", response_model=PTOPromotionGradualReturnResponse)
@@ -275,7 +275,7 @@ async def get_gradual_return(
         plan = await PTOPromotionService.get_gradual_return_plan(db, request_id)
         return plan
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/create-celebration/{request_id}")
@@ -306,7 +306,7 @@ async def create_celebration(
             "celebration": celebration,
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/send-welcome-back/{request_id}", response_model=PTOReminderResponse)
@@ -334,7 +334,7 @@ async def send_welcome_back(
         await db.commit()
         return reminder
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/batch-send-reminders")
@@ -360,4 +360,4 @@ async def batch_send_reminders(
             "message": f"Sent {len(reminders)} PTO reminders to staff with {days_threshold}+ available days",
         }
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e

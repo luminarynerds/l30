@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Library Pitch PDF Generation Service
-
-Generates a 1-page PDF leave-behind for librarian pitch meetings.
-Features comparison, budget impact, and QR code for indie vault signup.
-"""
 
 import io
 from reportlab.lib.pagesizes import letter
@@ -25,12 +19,6 @@ TABLE_HEADER_BG = "#F5F5F5"
 
 
 async def generate_library_pitch_pdf() -> bytes:
-    """
-    Generate a library pitch PDF for indie vault subscription.
-
-    Returns:
-        bytes: PDF content
-    """
     pdf_buffer = io.BytesIO()
 
     # US Letter: 8.5" x 11"

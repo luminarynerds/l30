@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Teen Volunteer Program Models
-
-Provides models for:
-- Teen volunteer registration and profiles
-- Service hour tracking and community impact
-- School verification letters and documentation
-- Age-appropriate task assignments
-- Parent/guardian consent tracking
-- Mentorship pairings
-- College application support
-- Teen advisory board integration
-- Fun incentives and recognition badges
-- Safety protocols for minors
-"""
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
@@ -36,7 +21,6 @@ from ..core.database import Base
 # ============================================================================
 
 class TeenVolunteerStatus(str, Enum):
-    """Status of teen volunteer enrollment."""
     pending_approval = "pending_approval"
     active = "active"
     inactive = "inactive"
@@ -46,7 +30,6 @@ class TeenVolunteerStatus(str, Enum):
 
 
 class TeenConsentStatus(str, Enum):
-    """Status of parent/guardian consent."""
     pending = "pending"
     approved = "approved"
     declined = "declined"
@@ -54,14 +37,12 @@ class TeenConsentStatus(str, Enum):
 
 
 class TaskDifficulty(str, Enum):
-    """Difficulty level of volunteer tasks."""
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
 
 
 class TaskType(str, Enum):
-    """Categories of teen volunteer tasks."""
     reading_helper = "reading_helper"
     shelving = "shelving"
     tech_support = "tech_support"
@@ -75,7 +56,6 @@ class TaskType(str, Enum):
 
 
 class MentorshipStatus(str, Enum):
-    """Status of mentorship pairing."""
     pending_match = "pending_match"
     active = "active"
     paused = "paused"
@@ -84,7 +64,6 @@ class MentorshipStatus(str, Enum):
 
 
 class AchievementType(str, Enum):
-    """Types of achievements and recognition."""
     hours_milestone = "hours_milestone"  # 10, 25, 50, 100 hours
     task_completion = "task_completion"
     leadership = "leadership"
@@ -97,7 +76,6 @@ class AchievementType(str, Enum):
 
 
 class SchoolVerificationLetterStatus(str, Enum):
-    """Status of school verification letter request."""
     pending = "pending"
     generated = "generated"
     sent = "sent"
@@ -109,7 +87,6 @@ class SchoolVerificationLetterStatus(str, Enum):
 # ============================================================================
 
 class TeenVolunteer(TimestampMixin, Base):
-    """Main profile for teen volunteers."""
     __tablename__ = "teen_volunteers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -261,7 +238,6 @@ class TeenVolunteer(TimestampMixin, Base):
 # ============================================================================
 
 class ParentGuardianConsent(Base):
-    """Tracks parent/guardian consent for teen volunteering."""
     __tablename__ = "parent_guardian_consents"
 
     id = Column(Integer, primary_key=True)
@@ -315,7 +291,6 @@ class ParentGuardianConsent(Base):
 # ============================================================================
 
 class TeenVolunteerHourLog(Base):
-    """Individual service hour logging."""
     __tablename__ = "teen_volunteer_hour_logs"
 
     id = Column(Integer, primary_key=True)
@@ -390,7 +365,6 @@ class TeenVolunteerHourLog(Base):
 # ============================================================================
 
 class TeenVolunteerTask(Base):
-    """Age-appropriate tasks assigned to teen volunteers."""
     __tablename__ = "teen_volunteer_tasks"
 
     id = Column(Integer, primary_key=True)
@@ -460,7 +434,6 @@ class TeenVolunteerTask(Base):
 # ============================================================================
 
 class SchoolVerificationLetter(Base):
-    """Official school verification letters for volunteer service."""
     __tablename__ = "school_verification_letters"
 
     id = Column(Integer, primary_key=True)
@@ -534,7 +507,6 @@ class SchoolVerificationLetter(Base):
 # ============================================================================
 
 class MentorshipPairing(Base):
-    """Mentorship pairings between teen volunteers."""
     __tablename__ = "mentorship_pairings"
 
     id = Column(Integer, primary_key=True)
@@ -606,7 +578,6 @@ class MentorshipPairing(Base):
 # ============================================================================
 
 class CollegeApplicationSupport(TimestampMixin, Base):
-    """College application support and documentation."""
     __tablename__ = "college_application_support"
 
     id = Column(Integer, primary_key=True)
@@ -666,7 +637,6 @@ class CollegeApplicationSupport(TimestampMixin, Base):
 # ============================================================================
 
 class TeenAdvisoryBoardMember(Base):
-    """Teen Advisory Board membership and participation."""
     __tablename__ = "teen_advisory_board_members"
 
     id = Column(Integer, primary_key=True)
@@ -719,7 +689,6 @@ class TeenAdvisoryBoardMember(Base):
 # ============================================================================
 
 class TeenAchievement(Base):
-    """Achievements and recognition badges earned by teen volunteers."""
     __tablename__ = "teen_achievements"
 
     id = Column(Integer, primary_key=True)
@@ -770,7 +739,6 @@ class TeenAchievement(Base):
 # ============================================================================
 
 class SummerReadingHelperAssignment(Base):
-    """Summer reading helper assignments."""
     __tablename__ = "summer_reading_helper_assignments"
 
     id = Column(Integer, primary_key=True)

@@ -1,25 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Impact measurement layer — Phase 1 governance models.
-
-Two tables:
-  * ``outcome_indicators`` — catalog of community-level outcomes the
-    library is willing to claim contribution to. Approval-gated.
-  * ``theory_of_change_claims`` — links a program or strategic initiative
-    to an outcome indicator with stated mechanism, evidence ladder, and
-    an enforced annual review.
-
-Phase 1 ships governance scaffolding only: no community_baseline
-ingestion, no peer-set differentials, no equity snapshots, no public
-dashboard. See ``docs/superpowers/specs/2026-05-19-l30-impact-measurement-layer.md``
-for the full six-layer roadmap.
-
-Enum values live as ``String`` columns rather than PG ENUM types to
-minimise alembic enum-evolution pain (L30 convention for vocabularies
-likely to grow). The Pydantic boundary in ``schemas/impact.py`` and the
-CHECK constraints below pin the allowed set.
-"""
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -61,13 +41,6 @@ EVIDENCE_STRENGTH_VALUES = (
 
 
 class OutcomeIndicator(Base, TimestampMixin):
-    """A community-level outcome the library claims contribution to.
-
-    ``approved_at`` must be non-null before the indicator can be cited
-    in a published claim or report. When ``requires_board_approval`` is
-    true on the draft, the approve endpoint also requires a
-    ``board_decision_link_id`` recording the board action.
-    """
 
     __tablename__ = "outcome_indicators"
 
@@ -139,16 +112,6 @@ class OutcomeIndicator(Base, TimestampMixin):
 
 
 class TheoryOfChangeClaim(Base, TimestampMixin):
-    """Links a program or strategic initiative to an outcome indicator.
-
-    A claim must reference exactly one of ``contributing_program_id`` or
-    ``contributing_initiative_id`` (CHECK constraint enforces XOR).
-
-    ``next_review_due`` is set application-side at create / promote to
-    +365 days. Phase 5 plumbing will auto-emit a KPI alert when a claim
-    is more than 90 days overdue; for Phase 1 the column is
-    informational and shown in the API response.
-    """
 
     __tablename__ = "theory_of_change_claims"
 

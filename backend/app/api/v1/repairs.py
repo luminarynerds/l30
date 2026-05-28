@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Binding/repair workflow API endpoints."""
 
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,7 +17,7 @@ from ...services.repair_service import RepairService
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/repairs", tags=["repairs"])
 
@@ -117,7 +117,7 @@ async def update_repair_status(
             returned_date=data.returned_date, actual_cost=data.actual_cost,
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     if not record:
         raise HTTPException(status_code=404, detail="Repair record not found")
     await db.commit()

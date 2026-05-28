@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Professional Judgment features.
-
-Supports policy overrides, committee participation, project leadership,
-policy feedback, expertise recognition, and professional development.
-"""
 
 from datetime import datetime
 from typing import Optional
@@ -36,7 +30,6 @@ from ..models.professional_judgment import (
 # ============================================================================
 
 class PolicyOverrideCreate(StrictInputSchema):
-    """Create a policy override record."""
     policy_area: str = Field(..., max_length=200, description="Policy area being overridden")
     standard_policy: str = Field(..., description="What the standard policy requires")
     action_taken: str = Field(..., description="What was done instead")
@@ -47,7 +40,6 @@ class PolicyOverrideCreate(StrictInputSchema):
 
 
 class PolicyOverrideUpdate(StrictInputSchema):
-    """Update a policy override (typically for review or outcome)."""
     outcome: Optional[ExceptionOutcome] = None
     outcome_notes: Optional[str] = None
     status: Optional[OverrideStatus] = None
@@ -55,7 +47,6 @@ class PolicyOverrideUpdate(StrictInputSchema):
 
 
 class PolicyOverrideResponse(BaseModel):
-    """Response schema for a policy override."""
     id: int
     organization_id: int
     staff_id: int
@@ -82,7 +73,6 @@ class PolicyOverrideResponse(BaseModel):
 
 
 class PolicyOverrideListResponse(BaseModel):
-    """Brief response for listing overrides."""
     id: int
     staff_id: int
     policy_area: str
@@ -100,7 +90,6 @@ class PolicyOverrideListResponse(BaseModel):
 # ============================================================================
 
 class CommitteeCreate(StrictInputSchema):
-    """Create a new committee."""
     name: str = Field(..., max_length=200)
     purpose: str
     meeting_frequency: Optional[str] = Field(None, max_length=100)
@@ -110,7 +99,6 @@ class CommitteeCreate(StrictInputSchema):
 
 
 class CommitteeUpdate(StrictInputSchema):
-    """Update committee details."""
     name: Optional[str] = Field(None, max_length=200)
     purpose: Optional[str] = None
     meeting_frequency: Optional[str] = Field(None, max_length=100)
@@ -120,7 +108,6 @@ class CommitteeUpdate(StrictInputSchema):
 
 
 class CommitteeResponse(BaseModel):
-    """Response schema for a committee."""
     id: int
     organization_id: int
     name: str
@@ -140,20 +127,17 @@ class CommitteeResponse(BaseModel):
 
 
 class CommitteeMemberCreate(StrictInputSchema):
-    """Join a committee."""
     committee_id: int
     role: CommitteeMemberRole = CommitteeMemberRole.member
 
 
 class CommitteeMemberUpdate(StrictInputSchema):
-    """Update committee membership."""
     role: Optional[CommitteeMemberRole] = None
     status: Optional[MembershipStatus] = None
     contributions_summary: Optional[str] = None
 
 
 class CommitteeMemberResponse(BaseModel):
-    """Response schema for committee membership."""
     id: int
     committee_id: int
     staff_id: int
@@ -172,7 +156,6 @@ class CommitteeMemberResponse(BaseModel):
 # ============================================================================
 
 class StaffProjectCreate(StrictInputSchema):
-    """Propose a new staff-led project."""
     title: str = Field(..., max_length=300)
     description: str
     expected_impact: Optional[str] = None
@@ -186,7 +169,6 @@ class StaffProjectCreate(StrictInputSchema):
 
 
 class StaffProjectUpdate(StrictInputSchema):
-    """Update a staff project."""
     title: Optional[str] = Field(None, max_length=300)
     description: Optional[str] = None
     status: Optional[ProjectStatus] = None
@@ -200,14 +182,12 @@ class StaffProjectUpdate(StrictInputSchema):
 
 
 class StaffProjectApproval(BaseModel):
-    """Approve or adjust a project proposal."""
     status: ProjectStatus
     approval_notes: Optional[str] = None
     budget_approved: Optional[float] = None
 
 
 class StaffProjectResponse(BaseModel):
-    """Response schema for a staff project."""
     id: int
     organization_id: int
     title: str
@@ -239,7 +219,6 @@ class StaffProjectResponse(BaseModel):
 
 
 class StaffProjectListResponse(BaseModel):
-    """Brief response for listing projects."""
     id: int
     title: str
     lead_id: int
@@ -256,7 +235,6 @@ class StaffProjectListResponse(BaseModel):
 # ============================================================================
 
 class PolicyFeedbackCreate(StrictInputSchema):
-    """Submit feedback on a policy."""
     policy_name: str = Field(..., max_length=300)
     policy_document: Optional[str] = Field(None, max_length=500)
     feedback_type: PolicyFeedbackType
@@ -268,7 +246,6 @@ class PolicyFeedbackCreate(StrictInputSchema):
 
 
 class PolicyFeedbackReview(BaseModel):
-    """Review submitted policy feedback."""
     status: PolicyFeedbackStatus
     review_response: Optional[str] = None
     led_to_change: bool = False
@@ -276,7 +253,6 @@ class PolicyFeedbackReview(BaseModel):
 
 
 class PolicyFeedbackResponse(BaseModel):
-    """Response schema for policy feedback."""
     id: int
     organization_id: int
     submitted_by_id: Optional[int]
@@ -302,7 +278,6 @@ class PolicyFeedbackResponse(BaseModel):
 
 
 class PolicyFeedbackListResponse(BaseModel):
-    """Brief response for listing feedback."""
     id: int
     policy_name: str
     feedback_type: PolicyFeedbackType
@@ -320,7 +295,6 @@ class PolicyFeedbackListResponse(BaseModel):
 # ============================================================================
 
 class StaffExpertiseCreate(StrictInputSchema):
-    """Register an area of expertise."""
     domain: str = Field(..., max_length=200)
     description: Optional[str] = None
     level: ExpertiseLevel = ExpertiseLevel.proficient
@@ -333,7 +307,6 @@ class StaffExpertiseCreate(StrictInputSchema):
 
 
 class StaffExpertiseUpdate(StrictInputSchema):
-    """Update expertise details."""
     description: Optional[str] = None
     level: Optional[ExpertiseLevel] = None
     relevant_credentials: Optional[list[str]] = None
@@ -345,7 +318,6 @@ class StaffExpertiseUpdate(StrictInputSchema):
 
 
 class StaffExpertiseResponse(BaseModel):
-    """Response schema for staff expertise."""
     id: int
     staff_id: int
     organization_id: int
@@ -366,7 +338,6 @@ class StaffExpertiseResponse(BaseModel):
 
 
 class ExpertiseRecognitionCreate(StrictInputSchema):
-    """Recognize a colleague's expertise."""
     staff_id: int
     recognition_type: ProfessionalRecognitionType
     title: str = Field(..., max_length=300)
@@ -378,7 +349,6 @@ class ExpertiseRecognitionCreate(StrictInputSchema):
 
 
 class ExpertiseRecognitionResponse(BaseModel):
-    """Response schema for expertise recognition."""
     id: int
     organization_id: int
     staff_id: int
@@ -400,7 +370,6 @@ class ExpertiseRecognitionResponse(BaseModel):
 # ============================================================================
 
 class ProfessionalDevelopmentPlanCreate(StrictInputSchema):
-    """Create a professional development plan."""
     title: str = Field(..., max_length=300)
     career_goals: Optional[str] = None
     focus_areas: list[str] = Field(default_factory=list)
@@ -410,7 +379,6 @@ class ProfessionalDevelopmentPlanCreate(StrictInputSchema):
 
 
 class ProfessionalDevelopmentPlanUpdate(StrictInputSchema):
-    """Update a development plan."""
     title: Optional[str] = Field(None, max_length=300)
     career_goals: Optional[str] = None
     focus_areas: Optional[list[str]] = None
@@ -420,7 +388,6 @@ class ProfessionalDevelopmentPlanUpdate(StrictInputSchema):
 
 
 class ProfessionalDevelopmentPlanResponse(BaseModel):
-    """Response schema for a development plan."""
     id: int
     staff_id: int
     organization_id: int
@@ -442,7 +409,6 @@ class ProfessionalDevelopmentPlanResponse(BaseModel):
 
 
 class DevelopmentActivityCreate(StrictInputSchema):
-    """Record a professional development activity."""
     plan_id: int
     title: str = Field(..., max_length=300)
     description: Optional[str] = None
@@ -457,7 +423,6 @@ class DevelopmentActivityCreate(StrictInputSchema):
 
 
 class DevelopmentActivityUpdate(StrictInputSchema):
-    """Update a development activity."""
     completed: Optional[bool] = None
     completion_date: Optional[datetime] = None
     reflection: Optional[str] = None
@@ -467,7 +432,6 @@ class DevelopmentActivityUpdate(StrictInputSchema):
 
 
 class DevelopmentActivityResponse(BaseModel):
-    """Response schema for a development activity."""
     id: int
     plan_id: int
     staff_id: int

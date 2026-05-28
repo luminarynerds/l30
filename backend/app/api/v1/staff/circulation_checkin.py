@@ -41,7 +41,7 @@ async def staff_checkin_by_barcode(
         }
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/checkin-condition-report")

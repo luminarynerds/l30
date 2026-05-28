@@ -7,12 +7,6 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo, R
 import { fetchApi } from '@/lib/api-client'
 import { hexToRgb, hexToHsl, hslToRgbStr, lightenForDarkMode } from '@/lib/colors'
 
-/**
- * Observe the .dark class on <html> so the branding palette can re-apply
- * when theme changes. Reading DOM state directly (rather than useThemeToggle)
- * keeps BrandingProvider decoupled from AccessibilityProvider, which lets
- * isolated tests mount BrandingProvider alone.
- */
 function useIsDarkClass(): boolean {
   const [isDark, setIsDark] = useState(
     typeof document !== 'undefined' && document.documentElement.classList.contains('dark')

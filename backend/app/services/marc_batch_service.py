@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for MARC batch import/export."""
 
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from pymarc import MARCReader
@@ -14,7 +13,7 @@ from app.models.marc_batch import MarcBatchJob, MarcBatchJobType, MarcBatchJobSt
 from app.models.catalog import CatalogItem, ItemType, ItemStatus
 from app.services.catalog_marc_service import catalog_marc_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MarcBatchService:
@@ -24,7 +23,6 @@ class MarcBatchService:
     async def parse_upload(
         self, file_content: bytes, file_name: str, file_format: str, user_id: int,
     ) -> tuple[MarcBatchJob, list[dict]]:
-        """Parse an uploaded MARC file and return preview records."""
         job = MarcBatchJob(
             job_type=MarcBatchJobType.import_job,
             status=MarcBatchJobStatus.pending,
@@ -93,7 +91,6 @@ class MarcBatchService:
     async def execute_import(
         self, job_id: int, decisions: list[dict],
     ) -> MarcBatchJob:
-        """Execute import with staff decisions per record."""
         result = await self.db.execute(
             select(MarcBatchJob).where(MarcBatchJob.id == job_id)
         )
@@ -137,7 +134,7 @@ class MarcBatchService:
                             if not item.publication_year and decision.get("year"):
                                 item.publication_year = self._extract_year(decision["year"])
                             updated += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-record boundary: one MARC record failure must not crash batch import
                 errors.append({"index": decision.get("index", -1), "error": str(e)})
                 logger.warning(f"MARC import error at index {decision.get('index')}: {e}")
 
@@ -159,7 +156,6 @@ class MarcBatchService:
         catalog_item_id: int | None = None,
         catalog_item_ids: list[int] | None = None,
     ) -> tuple[MarcBatchJob, bytes]:
-        """Generate MARC export file using the rich CatalogMARCService writer."""
         job = MarcBatchJob(
             job_type=MarcBatchJobType.export_job,
             status=MarcBatchJobStatus.processing,

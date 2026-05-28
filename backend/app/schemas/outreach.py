@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for outreach program tracking.
-Includes schemas for partners, deposits, visits, institutional cards, and bulk checkouts.
-"""
 
 from datetime import date, datetime
 from typing import Optional
@@ -23,7 +19,6 @@ from ..models.outreach import (
 # =============================================================================
 
 class OutreachPartnerContactCreate(StrictInputSchema):
-    """Schema for creating a partner contact."""
     name: str = Field(..., min_length=1, max_length=200)
     title: Optional[str] = Field(None, max_length=100)
     email: Optional[str] = Field(None, max_length=255)
@@ -36,7 +31,6 @@ class OutreachPartnerContactCreate(StrictInputSchema):
 
 
 class OutreachPartnerContactResponse(BaseModel):
-    """Response schema for partner contact."""
     id: int
     partner_id: int
     name: str
@@ -56,7 +50,6 @@ class OutreachPartnerContactResponse(BaseModel):
 
 
 class OutreachPartnerCreate(StrictInputSchema):
-    """Schema for creating an outreach partner."""
     name: str = Field(..., min_length=1, max_length=300)
     partner_type: PartnerType = PartnerType.SCHOOL
     status: OutreachPartnerStatus = OutreachPartnerStatus.ACTIVE
@@ -104,7 +97,6 @@ class OutreachPartnerCreate(StrictInputSchema):
 
 
 class OutreachPartnerUpdate(StrictInputSchema):
-    """Schema for updating an outreach partner."""
     name: Optional[str] = Field(None, min_length=1, max_length=300)
     partner_type: Optional[PartnerType] = None
     status: Optional[OutreachPartnerStatus] = None
@@ -146,7 +138,6 @@ class OutreachPartnerUpdate(StrictInputSchema):
 
 
 class OutreachPartnerResponse(BaseModel):
-    """Response schema for outreach partner."""
     id: int
     name: str
     partner_type: str
@@ -202,7 +193,6 @@ class OutreachPartnerResponse(BaseModel):
 
 
 class OutreachPartnerListResponse(BaseModel):
-    """Paginated list of outreach partners."""
     partners: list[OutreachPartnerResponse]
     total: int
     limit: int
@@ -210,7 +200,6 @@ class OutreachPartnerListResponse(BaseModel):
 
 
 class OutreachPartnerSummary(BaseModel):
-    """Brief summary of an outreach partner."""
     id: int
     name: str
     partner_type: str
@@ -227,7 +216,6 @@ class OutreachPartnerSummary(BaseModel):
 # =============================================================================
 
 class OutreachDepositCreate(StrictInputSchema):
-    """Schema for collecting a new deposit."""
     partner_id: int
     deposit_type: DepositType = DepositType.CLASSROOM_CHECKOUT
     amount: float = Field(..., gt=0)
@@ -241,7 +229,6 @@ class OutreachDepositCreate(StrictInputSchema):
 
 
 class OutreachDepositRefund(BaseModel):
-    """Schema for refunding a deposit."""
     refund_amount: float = Field(..., gt=0)
     refund_reason: str = Field(..., min_length=1, max_length=500)
 
@@ -254,7 +241,6 @@ class OutreachDepositRefund(BaseModel):
 
 
 class DepositApplicationCreate(StrictInputSchema):
-    """Schema for applying deposit to fines/fees."""
     amount: float = Field(..., gt=0)
     reason: str = Field(..., min_length=1, max_length=500)
     fine_id: Optional[int] = None
@@ -263,7 +249,6 @@ class DepositApplicationCreate(StrictInputSchema):
 
 
 class OutreachDepositResponse(BaseModel):
-    """Response schema for deposit."""
     id: int
     partner_id: int
     partner_name: Optional[str] = None
@@ -301,7 +286,6 @@ class OutreachDepositResponse(BaseModel):
 
 
 class OutreachDepositListResponse(BaseModel):
-    """Paginated list of deposits."""
     deposits: list[OutreachDepositResponse]
     total: int
     limit: int
@@ -309,7 +293,6 @@ class OutreachDepositListResponse(BaseModel):
 
 
 class DepositApplicationResponse(BaseModel):
-    """Response schema for deposit application."""
     id: int
     deposit_id: int
     amount: float
@@ -330,7 +313,6 @@ class DepositApplicationResponse(BaseModel):
 # =============================================================================
 
 class OutreachVisitCreate(StrictInputSchema):
-    """Schema for scheduling an outreach visit."""
     partner_id: int
     visit_type: VisitType = VisitType.CLASSROOM_VISIT
     title: str = Field(..., min_length=1, max_length=300)
@@ -360,7 +342,6 @@ class OutreachVisitCreate(StrictInputSchema):
 
 
 class OutreachVisitUpdate(StrictInputSchema):
-    """Schema for updating an outreach visit."""
     visit_type: Optional[VisitType] = None
     status: Optional[VisitStatus] = None
     title: Optional[str] = Field(None, min_length=1, max_length=300)
@@ -387,7 +368,6 @@ class OutreachVisitUpdate(StrictInputSchema):
 
 
 class OutreachVisitComplete(BaseModel):
-    """Schema for completing a visit with outcomes."""
     actual_start_time: Optional[datetime] = None
     actual_end_time: Optional[datetime] = None
     actual_attendees: Optional[int] = Field(None, ge=0)
@@ -409,13 +389,11 @@ class OutreachVisitComplete(BaseModel):
 
 
 class OutreachVisitCancel(BaseModel):
-    """Schema for cancelling a visit."""
     cancellation_reason: str = Field(..., min_length=1, max_length=500)
     reschedule_date: Optional[date] = None
 
 
 class OutreachVisitResponse(BaseModel):
-    """Response schema for outreach visit."""
     id: int
     partner_id: int
     partner_name: Optional[str] = None
@@ -478,7 +456,6 @@ class OutreachVisitResponse(BaseModel):
 
 
 class OutreachVisitListResponse(BaseModel):
-    """Paginated list of outreach visits."""
     visits: list[OutreachVisitResponse]
     total: int
     limit: int
@@ -490,7 +467,6 @@ class OutreachVisitListResponse(BaseModel):
 # =============================================================================
 
 class InstitutionalCardCreate(StrictInputSchema):
-    """Schema for creating an institutional card."""
     partner_id: int
     card_name: str = Field(..., min_length=1, max_length=200)
 
@@ -514,7 +490,6 @@ class InstitutionalCardCreate(StrictInputSchema):
 
 
 class InstitutionalCardUpdate(StrictInputSchema):
-    """Schema for updating an institutional card."""
     card_name: Optional[str] = Field(None, min_length=1, max_length=200)
     status: Optional[InstitutionalCardStatus] = None
 
@@ -535,7 +510,6 @@ class InstitutionalCardUpdate(StrictInputSchema):
 
 
 class InstitutionalCardResponse(BaseModel):
-    """Response schema for institutional card."""
     id: int
     partner_id: int
     partner_name: Optional[str] = None
@@ -580,7 +554,6 @@ class InstitutionalCardResponse(BaseModel):
 
 
 class InstitutionalCardListResponse(BaseModel):
-    """Paginated list of institutional cards."""
     cards: list[InstitutionalCardResponse]
     total: int
     limit: int
@@ -588,7 +561,6 @@ class InstitutionalCardListResponse(BaseModel):
 
 
 class InstitutionalCheckoutCreate(StrictInputSchema):
-    """Schema for checking out an item with an institutional card."""
     card_id: int
     barcode: str = Field(..., min_length=1, max_length=50)
     checked_out_by_name: Optional[str] = Field(None, max_length=200)
@@ -596,7 +568,6 @@ class InstitutionalCheckoutCreate(StrictInputSchema):
 
 
 class InstitutionalCheckoutResponse(BaseModel):
-    """Response schema for institutional checkout."""
     id: int
     card_id: int
     card_number: Optional[str] = None
@@ -624,7 +595,6 @@ class InstitutionalCheckoutResponse(BaseModel):
 # =============================================================================
 
 class BulkCheckoutCreate(StrictInputSchema):
-    """Schema for creating a bulk/classroom checkout."""
     partner_id: int
     checkout_name: str = Field(..., min_length=1, max_length=300)
 
@@ -654,7 +624,6 @@ class BulkCheckoutCreate(StrictInputSchema):
 
 
 class BulkCheckoutUpdate(StrictInputSchema):
-    """Schema for updating a bulk checkout."""
     checkout_name: Optional[str] = Field(None, min_length=1, max_length=300)
     status: Optional[BulkCheckoutStatus] = None
 
@@ -679,25 +648,21 @@ class BulkCheckoutUpdate(StrictInputSchema):
 
 
 class BulkCheckoutItemAddEntry(BaseModel):
-    """Single item entry for bulk checkout with optional condition assessment."""
     barcode: str = Field(..., min_length=1, max_length=50)
     condition_out: Optional[str] = Field(None, max_length=50)
 
 
 class BulkCheckoutItemAdd(BaseModel):
-    """Schema for adding items to a bulk checkout."""
     barcodes: list[str] = Field(default=None, min_length=1)
     items: Optional[list[BulkCheckoutItemAddEntry]] = None
 
     @model_validator(mode="after")
     def validate_has_entries(self) -> "BulkCheckoutItemAdd":
-        """Ensure at least one of barcodes or items is provided with data."""
         if not self.barcodes and not self.items:
             raise ValueError("Either barcodes or items must be provided")
         return self
 
     def get_entries(self) -> list["BulkCheckoutItemAddEntry"]:
-        """Return normalized list of item entries from either barcodes or items."""
         if self.items:
             return self.items
         if self.barcodes:
@@ -706,14 +671,12 @@ class BulkCheckoutItemAdd(BaseModel):
 
 
 class BulkCheckoutItemReturn(BaseModel):
-    """Schema for returning items from a bulk checkout."""
     barcode: str = Field(..., min_length=1, max_length=50)
     condition: Optional[str] = Field(None, max_length=50)
     damage_notes: Optional[str] = None
 
 
 class BulkCheckoutItemResponse(BaseModel):
-    """Response schema for bulk checkout item."""
     id: int
     bulk_checkout_id: int
     item_copy_id: Optional[int] = None
@@ -742,7 +705,6 @@ class BulkCheckoutItemResponse(BaseModel):
 
 
 class BulkCheckoutResponse(BaseModel):
-    """Response schema for bulk checkout."""
     id: int
     partner_id: int
     partner_name: Optional[str] = None
@@ -795,7 +757,6 @@ class BulkCheckoutResponse(BaseModel):
 
 
 class BulkCheckoutListResponse(BaseModel):
-    """Paginated list of bulk checkouts."""
     checkouts: list[BulkCheckoutResponse]
     total: int
     limit: int
@@ -807,7 +768,6 @@ class BulkCheckoutListResponse(BaseModel):
 # =============================================================================
 
 class OutreachStatisticsResponse(BaseModel):
-    """Response schema for outreach statistics."""
     id: int
     period_start: date
     period_end: date
@@ -854,7 +814,6 @@ class OutreachStatisticsResponse(BaseModel):
 
 
 class OutreachDashboardResponse(BaseModel):
-    """Dashboard summary for outreach programs."""
     # Current period stats
     active_partners: int
     pending_visits: int
@@ -877,7 +836,6 @@ class OutreachDashboardResponse(BaseModel):
 
 
 class OutreachReportRequest(StrictInputSchema):
-    """Request schema for generating outreach reports."""
     start_date: date
     end_date: date
     partner_ids: Optional[list[int]] = None
@@ -888,7 +846,6 @@ class OutreachReportRequest(StrictInputSchema):
 
 
 class OutreachReportResponse(BaseModel):
-    """Response schema for outreach report."""
     report_period: str
     generated_at: datetime
 
@@ -906,7 +863,6 @@ class OutreachReportResponse(BaseModel):
 # =============================================================================
 
 class OutreachNotificationTemplateCreate(StrictInputSchema):
-    """Schema for creating a notification template."""
     name: str = Field(..., min_length=1, max_length=200)
     notification_type: str = Field(..., max_length=50)
     channel: str = Field(..., max_length=20)
@@ -925,7 +881,6 @@ class OutreachNotificationTemplateCreate(StrictInputSchema):
 
 
 class OutreachNotificationTemplateUpdate(StrictInputSchema):
-    """Schema for updating a notification template."""
     name: Optional[str] = Field(None, min_length=1, max_length=200)
     subject: Optional[str] = Field(None, max_length=500)
     body: Optional[str] = Field(None, min_length=1)
@@ -941,7 +896,6 @@ class OutreachNotificationTemplateUpdate(StrictInputSchema):
 
 
 class OutreachNotificationTemplateResponse(BaseModel):
-    """Response schema for notification template."""
     id: int
     name: str
     notification_type: str
@@ -969,7 +923,6 @@ class OutreachNotificationTemplateResponse(BaseModel):
 
 
 class OutreachNotificationTemplateListResponse(BaseModel):
-    """Paginated list of notification templates."""
     templates: list[OutreachNotificationTemplateResponse]
     total: int
     limit: int
@@ -977,7 +930,6 @@ class OutreachNotificationTemplateListResponse(BaseModel):
 
 
 class OutreachNotificationLogResponse(BaseModel):
-    """Response schema for notification log entry."""
     id: int
     template_id: Optional[int] = None
     notification_type: str
@@ -1014,7 +966,6 @@ class OutreachNotificationLogResponse(BaseModel):
 
 
 class OutreachNotificationLogListResponse(BaseModel):
-    """Paginated list of notification logs."""
     logs: list[OutreachNotificationLogResponse]
     total: int
     limit: int
@@ -1022,7 +973,6 @@ class OutreachNotificationLogListResponse(BaseModel):
 
 
 class OutreachNotificationSendRequest(StrictInputSchema):
-    """Request schema for manually sending a notification."""
     template_id: int
     recipient_emails: Optional[list[str]] = None
     recipient_phones: Optional[list[str]] = None
@@ -1035,7 +985,6 @@ class OutreachNotificationSendRequest(StrictInputSchema):
 
 
 class OutreachNotificationPreviewRequest(StrictInputSchema):
-    """Request schema for previewing a notification."""
     template_id: int
     partner_id: Optional[int] = None
     visit_id: Optional[int] = None
@@ -1046,7 +995,6 @@ class OutreachNotificationPreviewRequest(StrictInputSchema):
 
 
 class OutreachNotificationPreviewResponse(BaseModel):
-    """Response schema for notification preview."""
     subject: Optional[str] = None
     body: str
     html_body: Optional[str] = None

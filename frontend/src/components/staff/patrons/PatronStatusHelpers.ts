@@ -6,9 +6,6 @@ import { Patron } from "../../../api/api"
 
 export type PatronStatus = "active" | "suspended" | "blocked" | "deceased"
 
-/**
- * Get the effective patron status. Falls back to deriving from is_active if patron_status is not set.
- */
 export function getEffectivePatronStatus(patron: Patron): PatronStatus {
   if (patron.patron_status) {
     return patron.patron_status
@@ -17,9 +14,6 @@ export function getEffectivePatronStatus(patron: Patron): PatronStatus {
   return patron.is_active ? "active" : "blocked"
 }
 
-/**
- * Get status badge styling classes
- */
 export function getStatusBadgeClasses(status: PatronStatus): string {
   switch (status) {
     case "active":
@@ -35,9 +29,6 @@ export function getStatusBadgeClasses(status: PatronStatus): string {
   }
 }
 
-/**
- * Get status display label
- */
 export function getStatusLabel(status: PatronStatus): string {
   switch (status) {
     case "active":
@@ -53,9 +44,6 @@ export function getStatusLabel(status: PatronStatus): string {
   }
 }
 
-/**
- * Get status description for the detail view
- */
 export function getStatusDescription(status: PatronStatus): string {
   switch (status) {
     case "active":
@@ -71,9 +59,6 @@ export function getStatusDescription(status: PatronStatus): string {
   }
 }
 
-/**
- * Get the icon background color for the patron avatar based on status
- */
 export function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon: string } {
   switch (status) {
     case "active":

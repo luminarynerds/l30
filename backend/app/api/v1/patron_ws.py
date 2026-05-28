@@ -13,7 +13,7 @@ Supports the same action-based protocol as the RFID WebSocket:
   - ping / pong (keepalive)
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
@@ -25,7 +25,7 @@ from app.core.websocket import (
     redact_websocket_url,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(tags=["websocket"])
 
@@ -39,12 +39,6 @@ async def patron_websocket_endpoint(
         description="Comma-separated channels: holds,checkouts,fines,programs,catalog,all",
     ),
 ):
-    """
-    Authenticated WebSocket for patron real-time notifications.
-
-    The JWT token is verified during the handshake. If invalid, the
-    connection is closed with code 4001 (authentication failed).
-    """
     # --- Authenticate via JWT ---
     try:
         payload = verify_token(token, check_revocation=True)
@@ -53,7 +47,7 @@ async def patron_websocket_endpoint(
             await websocket.close(code=4001, reason="Invalid token: missing subject")
             return
         user_id = int(user_id_str)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # WebSocket auth — close on any token decode failure
         logger.warning(
             "WebSocket auth failed for %s (%s)",
             redact_websocket_url(str(websocket.url)),

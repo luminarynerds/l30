@@ -1,14 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Base client abstract class for federated search protocols.
-
-Provides common interface and patterns for different search protocols (Z39.50, SRU, etc.)
-with standardized error handling, retry logic, timeout management, and result normalization.
-"""
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,11 +11,10 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ProtocolType(str, Enum):
-    """Supported search protocols."""
     Z3950 = "z3950"
     SRU = "sru"
     SRU_SOAP = "sru_soap"
@@ -28,7 +22,6 @@ class ProtocolType(str, Enum):
 
 
 class SearchResultType(str, Enum):
-    """Types of search results supported."""
     BIBLIOGRAPHIC = "bibliographic"
     AUTHORITY = "authority"
     HOLDINGS = "holdings"
@@ -36,7 +29,6 @@ class SearchResultType(str, Enum):
 
 @dataclass
 class ServerConfig:
-    """Configuration for a remote search server."""
     id: str
     name: str
     host: str
@@ -53,7 +45,6 @@ class ServerConfig:
     enabled: bool = True
 
     def __post_init__(self):
-        """Validate configuration after initialization."""
         if not self.host:
             raise ValueError("Server host is required")
         if self.port < 0 or self.port > 65535:
@@ -66,7 +57,6 @@ class ServerConfig:
 
 @dataclass
 class NormalizedSearchResult:
-    """Normalized search result from any protocol."""
     source_id: str
     source_name: str
     protocol: ProtocolType
@@ -112,14 +102,12 @@ class NormalizedSearchResult:
     raw_data: Optional[Dict[str, Any]] = None
 
     def __post_init__(self):
-        """Initialize defaults."""
         if self.subjects is None:
             self.subjects = []
         if self.retrieved_at is None:
             self.retrieved_at = utc_now()
 
     def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary representation."""
         return {
             "source_id": self.source_id,
             "source_name": self.source_name,
@@ -151,58 +139,32 @@ class NormalizedSearchResult:
 
 
 class ClientError(Exception):
-    """Base exception for client operations."""
     pass
 
 
 class ConnectionError(ClientError):
-    """Connection to server failed."""
     pass
 
 
 class TimeoutError(ClientError):
-    """Server request timed out."""
     pass
 
 
 class QueryError(ClientError):
-    """Query syntax or validation error."""
     pass
 
 
 class ParsingError(ClientError):
-    """Failed to parse server response."""
     pass
 
 
 class AuthenticationError(ClientError):
-    """Authentication failed."""
     pass
 
 
 class BaseSearchClient(ABC):
-    """
-    Abstract base class for search protocol implementations.
-
-    Provides:
-    - Common configuration management
-    - Standard error handling patterns
-    - Retry logic with exponential backoff
-    - Timeout management
-    - Request/response logging
-    - Result normalization interface
-    """
 
     def __init__(self, config: ServerConfig):
-        """
-        Initialize search client.
-
-        Args:
-            config: ServerConfig instance with connection details
-
-        Raises:
-            ValueError: If configuration is invalid
-        """
         if not config.enabled:
             raise ValueError(f"Server {config.id} is not enabled")
 
@@ -217,17 +179,10 @@ class BaseSearchClient(ABC):
 
     @abstractmethod
     async def connect(self) -> None:
-        """
-        Establish connection to search server.
-
-        Raises:
-            ConnectionError: If connection fails
-        """
         pass
 
     @abstractmethod
     async def disconnect(self) -> None:
-        """Close connection to search server."""
         pass
 
     @abstractmethod
@@ -237,49 +192,14 @@ class BaseSearchClient(ABC):
         max_results: int = 10,
         result_type: SearchResultType = SearchResultType.BIBLIOGRAPHIC,
     ) -> List[NormalizedSearchResult]:
-        """
-        Execute search query against remote server.
-
-        Args:
-            query: Search query string (format depends on protocol)
-            max_results: Maximum number of results to return
-            result_type: Type of results requested
-
-        Returns:
-            List of normalized search results
-
-        Raises:
-            ConnectionError: If not connected
-            QueryError: If query is invalid
-            TimeoutError: If request times out
-        """
         pass
 
     @abstractmethod
     async def _execute_request(self, query: str, max_results: int) -> Any:
-        """
-        Execute actual request against server (protocol-specific).
-
-        Args:
-            query: Prepared query for protocol
-            max_results: Maximum results
-
-        Returns:
-            Raw response from server
-        """
         pass
 
     @abstractmethod
     async def _parse_response(self, response: Any) -> List[NormalizedSearchResult]:
-        """
-        Parse protocol-specific response into normalized results.
-
-        Args:
-            response: Raw response from server
-
-        Returns:
-            List of normalized results
-        """
         pass
 
     # =========================================================================
@@ -293,19 +213,6 @@ class BaseSearchClient(ABC):
         max_retries: Optional[int] = None,
         **kwargs
     ) -> Any:
-        """
-        Execute function with exponential backoff retry logic.
-
-        Args:
-            func: Async function to execute
-            max_retries: Max retry attempts (uses config default if None)
-
-        Returns:
-            Function result
-
-        Raises:
-            Last exception encountered after retries exhausted
-        """
         max_retries = max_retries or self.config.max_retries
         last_exception = None
 
@@ -342,12 +249,6 @@ class BaseSearchClient(ABC):
     # =========================================================================
 
     async def ensure_connected(self) -> None:
-        """
-        Ensure client is connected, reconnecting if necessary.
-
-        Raises:
-            ConnectionError: If connection cannot be established
-        """
         if self._connection is None:
             await self._execute_with_retry(self.connect)
 
@@ -357,23 +258,13 @@ class BaseSearchClient(ABC):
             await self._execute_with_retry(self.connect)
 
     async def _check_connection(self) -> bool:
-        """
-        Check if connection is still alive (protocol-specific).
-
-        Override in subclasses for protocol-specific health checks.
-
-        Returns:
-            True if connection is valid
-        """
         return self._connection is not None
 
     async def __aenter__(self):
-        """Async context manager entry."""
         await self.connect()
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
-        """Async context manager exit."""
         await self.disconnect()
         return False
 
@@ -382,13 +273,11 @@ class BaseSearchClient(ABC):
     # =========================================================================
 
     def _log_request(self, query: str, max_results: int) -> None:
-        """Log search request."""
         self.logger.debug(
             f"Query on {self.config.id}: {query[:100]} (max_results={max_results})"
         )
 
     def _log_response(self, result_count: int, elapsed_seconds: float) -> None:
-        """Log search response."""
         self.logger.debug(
             f"Retrieved {result_count} results in {elapsed_seconds:.2f}s "
             f"from {self.config.id}"
@@ -399,15 +288,6 @@ class BaseSearchClient(ABC):
     # =========================================================================
 
     def _validate_query(self, query: str) -> None:
-        """
-        Validate query string.
-
-        Args:
-            query: Query to validate
-
-        Raises:
-            QueryError: If query is invalid
-        """
         if not query or not query.strip():
             raise QueryError("Query cannot be empty")
 
@@ -415,16 +295,6 @@ class BaseSearchClient(ABC):
             raise QueryError("Query exceeds maximum length of 1000 characters")
 
     def _validate_results(self, results: int, max_results: int) -> None:
-        """
-        Validate result count.
-
-        Args:
-            results: Number of results to validate
-            max_results: Maximum allowed
-
-        Raises:
-            ValueError: If invalid
-        """
         if results < 0:
             raise ValueError("Result count cannot be negative")
 
@@ -436,9 +306,8 @@ class BaseSearchClient(ABC):
     # =========================================================================
 
     async def __del__(self):
-        """Cleanup when client is garbage collected."""
         try:
             if self._connection is not None:
                 await self.disconnect()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # destructor cleanup must not raise
             self.logger.error(f"Error during cleanup: {e}")

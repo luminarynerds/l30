@@ -4,10 +4,6 @@
  */
 import { ApiError } from '../lib/api-client'
 
-/**
- * Convert API/HTTP errors into patron-friendly messages.
- * Keeps raw technical details out of the UI.
- */
 export function friendlyErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     const s = error.status

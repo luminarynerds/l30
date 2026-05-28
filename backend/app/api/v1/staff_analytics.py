@@ -10,7 +10,7 @@ and collection usage analytics.
 All endpoints require STAFF+ role authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -25,7 +25,7 @@ from ...models.fine import Fine, FinePaymentHistory, FineStatus, PaymentMethod
 from ...models.user import PatronStatus, User, UserRole
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/analytics", tags=["staff-analytics"])
 
@@ -48,17 +48,14 @@ async def analytics_overview(
 
 
 def _parse_date(date_str: str) -> date:
-    """Parse YYYY-MM-DD string to date."""
     return datetime.strptime(date_str, "%Y-%m-%d").date()
 
 
 def _to_datetime(d: date) -> datetime:
-    """Convert date to timezone-aware datetime at start of day."""
     return datetime.combine(d, datetime.min.time(), tzinfo=timezone.utc)
 
 
 def _safe_float(val) -> float:
-    """Convert Decimal/None to float safely."""
     if val is None:
         return 0.0
     return float(val)

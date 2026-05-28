@@ -3,11 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { API_BASE as API_ROOT } from '@/api/types'
-/**
- * Staff Positivity Hub API Client
- * Handles all positivity entry CRUD operations
- */
-
 export interface PositivityEntry {
   id: number
   entry_type: string
@@ -57,9 +52,6 @@ export interface AdvocacyEntriesResponse {
 
 const API_BASE = `${API_ROOT}/staff/positivity`
 
-/**
- * Create a new positivity entry
- */
 export async function createPositivityEntry(
   entryType: string,
   text: string
@@ -80,9 +72,6 @@ export async function createPositivityEntry(
   return response.json()
 }
 
-/**
- * List positivity entries with optional filtering
- */
 export async function listPositivityEntries(
   page: number = 1,
   perPage: number = 20,
@@ -116,9 +105,6 @@ export async function listPositivityEntries(
   return response.json()
 }
 
-/**
- * Get positivity digest (monthly statistics)
- */
 export async function getPositivityDigest(days: number = 30): Promise<PositivityDigest> {
   const params = new URLSearchParams({
     days: days.toString(),
@@ -135,9 +121,6 @@ export async function getPositivityDigest(days: number = 30): Promise<Positivity
   return response.json()
 }
 
-/**
- * Get a single positivity entry by ID
- */
 export async function getPositivityEntry(entryId: number): Promise<PositivityEntry> {
   const response = await fetch(`${API_BASE}/${entryId}`, {
     method: 'GET',
@@ -150,9 +133,6 @@ export async function getPositivityEntry(entryId: number): Promise<PositivityEnt
   return response.json()
 }
 
-/**
- * Delete a positivity entry by ID
- */
 export async function deletePositivityEntry(entryId: number): Promise<void> {
   const response = await fetch(`${API_BASE}/${entryId}`, {
     method: 'DELETE',
@@ -163,9 +143,6 @@ export async function deletePositivityEntry(entryId: number): Promise<void> {
   }
 }
 
-/**
- * Toggle advocacy flag on an entry
- */
 export async function toggleAdvocacyFlag(
   entryId: number,
   flagged: boolean
@@ -183,9 +160,6 @@ export async function toggleAdvocacyFlag(
   return response.json()
 }
 
-/**
- * Get advocacy-flagged entries
- */
 export async function getAdvocacyEntries(days: number = 90): Promise<AdvocacyEntriesResponse> {
   const params = new URLSearchParams({ days: days.toString() })
 
@@ -200,9 +174,6 @@ export async function getAdvocacyEntries(days: number = 90): Promise<AdvocacyEnt
   return response.json()
 }
 
-/**
- * Get moderation queue (patron submissions)
- */
 export async function getModerationQueue(
   page: number = 1,
   perPage: number = 20,
@@ -228,9 +199,6 @@ export async function getModerationQueue(
   return response.json()
 }
 
-/**
- * Approve or reject a patron submission
- */
 export async function moderateEntry(
   entryId: number,
   action: 'approve' | 'reject',

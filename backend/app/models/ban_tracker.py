@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Models for the Book Ban Tracker feature."""
 from enum import Enum
 
 from sqlalchemy import (
@@ -36,7 +35,6 @@ class BanSource(str, Enum):
 
 
 class BanReport(TimestampMixin, Base):
-    """Tracks book bans happening nationally or at other libraries."""
 
     __tablename__ = "ban_reports"
 
@@ -82,7 +80,6 @@ class BanReport(TimestampMixin, Base):
 
 
 class BanAlertNotification(TimestampMixin, Base):
-    """Tracks which staff have seen which catalog matches for ban reports."""
 
     __tablename__ = "ban_alert_notifications"
 
@@ -107,7 +104,6 @@ class BanAlertNotification(TimestampMixin, Base):
 
 
 class AdvocacyLetterTemplate(TimestampMixin, Base):
-    """Pre-drafted letters patrons can customize for advocacy purposes."""
 
     __tablename__ = "advocacy_letter_templates"
 
@@ -120,14 +116,6 @@ class AdvocacyLetterTemplate(TimestampMixin, Base):
 
 
 class BanTrackerSubscription(TimestampMixin, Base):
-    """Patron-owned subscription for ban-report digest alerts (phase 1 backend).
-
-    One row per (patron, filter set). The digest worker (phase 3) reads
-    is_active + frequency + last_sent_at to decide whether a given row
-    is due. Tokens are generated in the create route, not as a model
-    default, so we can return the token on the create response without
-    re-querying.
-    """
 
     __tablename__ = "ban_tracker_subscriptions"
 

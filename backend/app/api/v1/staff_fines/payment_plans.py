@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - Payment plan CRUD and recording payments."""
 
-import logging
+from app.core.logging import get_logger
 import math
 from datetime import datetime, timezone
 
@@ -30,7 +30,7 @@ from ....schemas.fine import (
 from ..dependencies import require_staff
 from .helpers import calculate_next_payment_date
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 
@@ -95,7 +95,7 @@ async def create_payment_plan(
     except Exception:
         await db.rollback()
         logger.exception("Failed to create payment plan")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     return PaymentPlanResponse(
         id=payment_plan.id,
@@ -226,7 +226,7 @@ async def update_payment_plan(
     except Exception:
         await db.rollback()
         logger.exception("Failed to update payment plan")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Get creator info
     creator = None
@@ -315,7 +315,7 @@ async def record_payment_plan_payment(
     except Exception:
         await db.rollback()
         logger.exception("Failed to record payment")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Get creator info
     creator = None

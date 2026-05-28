@@ -82,7 +82,7 @@ async def create_delivery(
 
         return _build_delivery_response(delivery)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/deliveries", response_model=DeliveryListResponse)
@@ -272,7 +272,7 @@ async def update_delivery_status(
 
         return _build_delivery_response(delivery)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -300,7 +300,7 @@ async def add_item_to_delivery(
 
         return DeliveryItemResponse.model_validate(item)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/deliveries/{delivery_id}/items", response_model=list[DeliveryItemResponse])
@@ -596,7 +596,7 @@ async def assign_deliveries_to_route(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/staff/routes/{route_id}/optimize", response_model=DeliveryRouteResponse)
@@ -624,7 +624,7 @@ async def optimize_route(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/staff/routes/{route_id}/status", response_model=DeliveryRouteResponse)
@@ -673,7 +673,7 @@ async def update_route_status(
 
         return _build_route_response(route)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1036,7 +1036,6 @@ async def get_my_upcoming_deliveries(
 
 
 def _build_delivery_timeline(delivery: Delivery) -> list[dict]:
-    """Build a timeline of delivery events."""
     timeline = []
 
     # Scheduled
@@ -1139,7 +1138,7 @@ async def submit_feedback(
 
         return DeliveryFeedbackResponse.model_validate(feedback)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/staff/feedback/requiring-followup", response_model=list[DeliveryFeedbackResponse])
@@ -1189,7 +1188,7 @@ async def complete_feedback_followup(
             follow_up_by_name=staff_user.full_name
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # ============================================================================
@@ -1197,7 +1196,6 @@ async def complete_feedback_followup(
 # ============================================================================
 
 def _build_delivery_response(delivery: Delivery) -> DeliveryResponse:
-    """Build delivery response with enrollment and patron data."""
     from sqlalchemy import inspect as sa_inspect
     patron = delivery.enrollment.patron if delivery.enrollment else None
     route = delivery.route
@@ -1243,7 +1241,6 @@ def _build_delivery_response(delivery: Delivery) -> DeliveryResponse:
 
 
 def _build_delivery_detail_response(delivery: Delivery) -> DeliveryDetailResponse:
-    """Build detailed delivery response with items and feedback."""
     base = _build_delivery_response(delivery)
 
     items = [DeliveryItemResponse.model_validate(item) for item in delivery.items] if delivery.items else []
@@ -1259,7 +1256,6 @@ def _build_delivery_detail_response(delivery: Delivery) -> DeliveryDetailRespons
 
 
 def _build_route_response(route: DeliveryRoute) -> DeliveryRouteResponse:
-    """Build route response with volunteer data."""
     volunteer_name = None
     if route.volunteer and route.volunteer.user:
         volunteer_name = route.volunteer.user.full_name
@@ -1288,7 +1284,6 @@ def _build_route_response(route: DeliveryRoute) -> DeliveryRouteResponse:
 
 
 def _build_route_detail_response(route: DeliveryRoute) -> DeliveryRouteDetailResponse:
-    """Build detailed route response with deliveries."""
     base = _build_route_response(route)
 
     deliveries = []

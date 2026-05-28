@@ -28,7 +28,6 @@ class FineType(str, Enum):
 
 
 class FinePolicyType(str, Enum):
-    """Types of fine policies."""
     daily_rate = "daily_rate"  # Fixed amount per day overdue
     progressive = "progressive"  # Increases with days overdue
     tiered = "tiered"  # Different rates for different time periods
@@ -97,7 +96,6 @@ class Fine(Base, TimestampMixin):
 
 
 class PaymentMethod(str, Enum):
-    """Payment methods for fine payments."""
     cash = "cash"
     card = "card"
     check = "check"
@@ -116,7 +114,6 @@ class PaymentMethod(str, Enum):
 
 
 class PaymentPlanStatus(str, Enum):
-    """Status of payment plans."""
     active = "active"
     completed = "completed"
     cancelled = "cancelled"
@@ -124,21 +121,18 @@ class PaymentPlanStatus(str, Enum):
 
 
 class PaymentPlanFrequency(str, Enum):
-    """Frequency of payment plan installments."""
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
 
 
 class CheckClearanceStatus(str, Enum):
-    """Status of check payment clearance."""
     pending = "pending"      # Check submitted, waiting to clear
     cleared = "cleared"      # Check cleared successfully
     bounced = "bounced"      # Check bounced / NSF
 
 
 class FinePaymentHistory(Base, TimestampMixin):
-    """Records all payments made toward fines."""
     __tablename__ = "fine_payment_history"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -183,7 +177,6 @@ class FinePaymentHistory(Base, TimestampMixin):
 
 
 class PaymentPlan(Base, TimestampMixin):
-    """Payment plans for patrons with large fine balances."""
     __tablename__ = "payment_plans"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -242,14 +235,6 @@ class PaymentPlan(Base, TimestampMixin):
 
 
 class FinePolicy(Base, TimestampMixin):
-    """Configuration policies for fine calculation based on item type and user role.
-
-    Supports multiple policy types:
-    - daily_rate: Fixed amount per day overdue
-    - progressive: Increases with days (e.g., $0.25 for day 1, $0.50 for day 2, etc.)
-    - tiered: Different rates for different time periods (0-7 days, 8-14 days, etc.)
-    - maximum_cap: Flat maximum regardless of days overdue
-    """
     __tablename__ = "fine_policies"
 
     id = Column(Integer, primary_key=True, index=True)

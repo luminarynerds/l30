@@ -1,22 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Marketing Content Generation Service
 
-Wraps the OllamaService with marketing-specific system prompts and context gathering.
-Pulls data from reading programs, events, and campaigns to give the AI relevant
-library context when generating marketing materials.
-"""
-
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .ollama_service import OllamaService, OllamaError, get_ollama_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Content-type-specific system prompts
@@ -55,7 +49,6 @@ SYSTEM_PROMPTS = {
 
 
 async def _get_program_context(db: AsyncSession, program_id: int) -> Optional[dict]:
-    """Fetch reading program data for AI context."""
     try:
         from ..models.reading import ReadingProgram
         result = await db.execute(
@@ -74,13 +67,12 @@ async def _get_program_context(db: AsyncSession, program_id: int) -> Optional[di
                 "reading_goal_value": program.reading_goal_value,
                 "is_active": program.is_active,
             }
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.warning(f"Failed to fetch program context: {e}")
     return None
 
 
 async def _get_event_context(db: AsyncSession, event_id: int) -> Optional[dict]:
-    """Fetch event data for AI context."""
     try:
         from ..models.event import Event
         result = await db.execute(
@@ -95,7 +87,7 @@ async def _get_event_context(db: AsyncSession, event_id: int) -> Optional[dict]:
                 "end_time": str(event.end_time) if event.end_time else None,
                 "location": event.location,
             }
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.warning(f"Failed to fetch event context: {e}")
     return None
 
@@ -107,7 +99,6 @@ def _build_user_prompt(
     event_context: Optional[dict] = None,
     tone: Optional[str] = None,
 ) -> str:
-    """Build the full user prompt with context data injected."""
     parts = []
 
     if tone:
@@ -149,17 +140,6 @@ async def generate_marketing_content(
     tone: Optional[str] = None,
     temperature: float = 0.7,
 ) -> dict:
-    """
-    Generate marketing content using AI with library context.
-
-    Returns dict with:
-        - generated_text: The AI-generated content
-        - system_prompt: The system prompt used
-        - full_prompt: The full user prompt sent
-        - context_data: Any program/event context used
-        - model: Model used
-        - generation_time_ms: Generation time
-    """
     ollama = get_ollama_service()
 
     # Check availability

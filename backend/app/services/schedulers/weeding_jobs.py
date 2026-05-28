@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for collection weeding analysis."""
 
 from datetime import datetime, timezone
 
@@ -17,17 +16,6 @@ logger = get_logger(__name__)
 
 
 async def scheduled_weeding_analysis() -> None:
-    """Run scheduled weeding analysis and optionally send email alerts.
-
-    This job:
-    1. Reads weeding schedule config from organization features
-    2. Runs the CREW-based weeding analysis engine
-    3. Auto-approves low-risk candidates if configured
-    4. Sends email summary to the collection manager if configured
-
-    Designed to be registered with APScheduler but can also be
-    called directly via the "Run Analysis Now" button.
-    """
     async with JobExecutionContext(
         job_id="scheduled_weeding_analysis",
         job_name="Scheduled Weeding Analysis",
@@ -143,7 +131,6 @@ async def _send_weeding_analysis_email(
     auto_approved: int,
     summary: dict,
 ) -> None:
-    """Send a summary email after scheduled weeding analysis completes."""
     subject = f"Weeding Analysis Complete: {candidates_created} new candidates"
 
     total = summary.get("total_candidates", 0)
@@ -211,5 +198,5 @@ async def _send_weeding_analysis_email(
     try:
         await send_email(email, subject, html_content)
         logger.info(f"Weeding analysis email sent to {email}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # email dispatch boundary - log not raise
         logger.warning(f"Failed to send weeding analysis email: {e}")

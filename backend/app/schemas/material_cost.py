@@ -1,18 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for material cost comparison transparency tool.
-
-This module provides factual cost breakdowns for different material formats
-to help patrons understand the economics of library materials.
-"""
 
 from decimal import Decimal
 from pydantic import BaseModel, Field
 
 
 class CostFactor(BaseModel):
-    """A single cost factor with description and typical range."""
     name: str
     description: str
     low_estimate: Decimal
@@ -22,7 +15,6 @@ class CostFactor(BaseModel):
 
 
 class MaterialFormatCosts(BaseModel):
-    """Cost breakdown for a specific material format."""
     format_type: str
     format_name: str
     description: str
@@ -45,14 +37,12 @@ class MaterialFormatCosts(BaseModel):
 
 
 class CostComparisonCategory(BaseModel):
-    """A category of materials for comparison (e.g., Books, Audio, Video)."""
     category_name: str
     category_description: str
     formats: list[MaterialFormatCosts]
 
 
 class MaterialCostComparisonResponse(BaseModel):
-    """Full response with all cost comparison data."""
     last_updated: str
     data_sources: list[str]
     methodology_note: str
@@ -60,7 +50,6 @@ class MaterialCostComparisonResponse(BaseModel):
 
 
 class CostComparisonSummary(BaseModel):
-    """Summary statistics for quick comparison."""
     format_type: str
     format_name: str
     avg_total_cost_per_circulation: Decimal

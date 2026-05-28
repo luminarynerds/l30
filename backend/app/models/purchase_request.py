@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Purchase Request models.
-
-Models: PatronPurchaseRequest, DeclineReasonTemplate
-Supports patron-initiated material requests with staff review workflow,
-duplicate detection, and automatic notifications.
-"""
 
 import enum
 from datetime import datetime
@@ -42,7 +35,6 @@ class RequestMaterialType(str, enum.Enum):
 
 
 class PatronPurchaseRequest(Base, TimestampMixin):
-    """Patron-submitted purchase/acquisition request."""
 
     __tablename__ = "patron_purchase_requests"
 
@@ -115,7 +107,6 @@ class PatronPurchaseRequest(Base, TimestampMixin):
 
 
 class DeclineReasonTemplate(Base, TimestampMixin):
-    """Reusable templates for decline reasons shown to patrons."""
 
     __tablename__ = "decline_reason_templates"
 

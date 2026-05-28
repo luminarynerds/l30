@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff-Initiated Deletion Endpoints (for in-person GDPR requests)."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -19,7 +19,7 @@ from ..dependencies import require_staff
 from .schemas import DeletionEligibilityResponse, StaffDeletionRequest
 from .helpers import DELETION_GRACE_PERIOD_DAYS, check_deletion_eligibility, create_audit_log
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -107,7 +107,7 @@ async def staff_initiate_deletion(
             deletion_date=deletion_date.strftime("%B %d, %Y"),
             reason=deletion_request.reason,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort staff deletion notification email
         logger.warning(f"Failed to send staff deletion notification email: {e}")
 
     return {
@@ -178,7 +178,7 @@ async def staff_cancel_patron_deletion(
             to_email=patron.email,
             first_name=patron.first_name,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort cancellation email
         logger.warning(f"Failed to send deletion cancellation email: {e}")
 
     return {

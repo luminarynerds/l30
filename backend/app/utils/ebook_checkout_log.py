@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Helper to write ebook checkout log entries."""
-import logging
+from app.core.logging import get_logger
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.ebook_checkout_log import EbookCheckoutLog
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def log_ebook_event(
@@ -18,11 +17,6 @@ async def log_ebook_event(
     source_ref_id: int | None = None,
     metadata: dict | None = None,
 ) -> None:
-    """Append a single ebook circulation event to the log.
-
-    This is fire-and-forget — callers should not await the commit,
-    the log entry piggybacks on the caller's transaction.
-    """
     entry = EbookCheckoutLog(
         user_id=user_id,
         source=source,

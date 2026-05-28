@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""BlogPostBookmark model - patron-saved blog posts."""
 
 from datetime import datetime
 
@@ -12,7 +11,6 @@ from app.core.database import Base
 
 
 class BlogPostBookmark(Base):
-    """Per-user saved blog post (a.k.a. bookmark)."""
 
     __tablename__ = "blog_post_bookmarks"
 

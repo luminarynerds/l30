@@ -34,11 +34,6 @@ import {
   type TrainingTab,
 } from '../components/training';
 
-/**
- * Lightweight per-tab loading skeleton. Suspense fallback in case a tab
- * panel suspends (e.g. lazy-loaded route, suspended query). Kept minimal
- * because the tab content itself owns its own loading states.
- */
 function TabLoadingSkeleton(): React.ReactElement {
   return (
     <div className="flex items-center justify-center min-h-[200px]">
@@ -47,12 +42,6 @@ function TabLoadingSkeleton(): React.ReactElement {
   );
 }
 
-/**
- * Per-tab error fallback. Distinct from the global ErrorBoundary fallback
- * because a stale React.lazy chunk after a deploy bricks one tab cleanly;
- * the user shouldn't get bounced to the full-screen "Something unexpected"
- * page when a refresh of just this tab is the actual fix.
- */
 function TabLoadError({ tab }: { tab: TrainingTab }): React.ReactElement {
   const labels: Record<TrainingTab, string> = {
     courses: 'Course Training',

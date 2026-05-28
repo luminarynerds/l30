@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Patron follow of an indie author."""
 
 from sqlalchemy import (
     Column,
@@ -16,7 +15,6 @@ from app.core.database import Base
 
 
 class IndieAuthorFollow(Base):
-    """A patron follows an indie author for release notifications + curation."""
 
     __tablename__ = "indie_author_follows"
 

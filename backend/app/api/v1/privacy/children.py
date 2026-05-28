@@ -3,7 +3,7 @@
 """COPPA - Child Account and Parental Consent Endpoints."""
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import date, datetime, timedelta, timezone
 
@@ -33,7 +33,7 @@ from .schemas import (
 )
 from .helpers import check_email_blocked, create_audit_log, send_parental_consent_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -43,12 +43,10 @@ STAFF_ROLES = {UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DI
 
 
 class ConsentRequestBody(BaseModel):
-    """Staff requests parental consent for existing child account."""
     parent_email: EmailStr
 
 
 class ConsentVerifyBody(BaseModel):
-    """Parent verifies consent via token from email."""
     token: str
 
 
@@ -100,7 +98,7 @@ async def register_child_account(
     try:
         validate_password(request.password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Generate consent token -- store hash, send plain token
     consent_token = secrets.token_urlsafe(32)
@@ -134,7 +132,7 @@ async def register_child_account(
             child_name=f"{request.first_name} {request.last_name}",
             consent_token=consent_token,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort parental consent email — child row already saved
         logger.warning(f"Failed to send parental consent email: {e}")
 
     return {

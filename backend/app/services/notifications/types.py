@@ -1,19 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Notification type enums and shared types.
 
-Provides domain-specific notification type enums and shared data structures
-used across all notification services.
-"""
-
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # =============================================================================
@@ -22,7 +16,6 @@ logger = logging.getLogger(__name__)
 
 
 class NotificationType(str, Enum):
-    """Unified notification types across all domains."""
 
     # Library Patron Circulation
     CHECKOUT_RECEIPT = "checkout_receipt"
@@ -124,7 +117,6 @@ class NotificationType(str, Enum):
 
 
 class CirculationNotificationType(str, Enum):
-    """Notification types for library patron circulation."""
     CHECKOUT_RECEIPT = "checkout_receipt"
     DUE_DATE_REMINDER = "due_date_reminder"
     OVERDUE_NOTICE = "overdue_notice"
@@ -133,7 +125,6 @@ class CirculationNotificationType(str, Enum):
 
 
 class MakerspaceNotificationType(str, Enum):
-    """Notification types for makerspace operations."""
     RESERVATION_CREATED = "reservation_created"
     RESERVATION_REMINDER = "reservation_reminder"
     RESERVATION_CANCELLED = "reservation_cancelled"
@@ -150,7 +141,6 @@ class MakerspaceNotificationType(str, Enum):
 
 
 class DeliveryNotificationType(str, Enum):
-    """Notification types for home delivery."""
     DELIVERY_REMINDER = "delivery_reminder"
     DELIVERY_SCHEDULED = "delivery_scheduled"
     DELIVERY_RESCHEDULED = "delivery_rescheduled"
@@ -164,14 +154,12 @@ class DeliveryNotificationType(str, Enum):
 
 
 class AlertNotificationType(str, Enum):
-    """Notification types for privacy/moderation alerts."""
     PRIVACY_ALERT = "privacy_alert"
     MODERATION_ALERT = "moderation_alert"
     DAILY_DIGEST = "daily_digest"
 
 
 class EmergencyNotificationType(str, Enum):
-    """Notification types for emergency/panic alerts."""
     POLICE_911 = "police_911"
     SECURITY_ALERT = "security_alert"
     BUILDING_STAFF_ALERT = "building_staff_alert"
@@ -181,19 +169,16 @@ class EmergencyNotificationType(str, Enum):
 
 
 class PayoutNotificationType(str, Enum):
-    """Notification types for author payouts."""
     PAYOUT_SENT = "payout_sent"
     EARNINGS_SUMMARY = "earnings_summary"
     PAYOUT_FAILED = "payout_failed"
 
 
 class ReviewNotificationType(str, Enum):
-    """Notification types for review responses."""
     REVIEW_RESPONSE = "review_response"
 
 
 class PTONotificationType(str, Enum):
-    """Notification types for PTO and time off promotion."""
     PTO_BALANCE_REMINDER = "pto_balance_reminder"
     PTO_PLANNING_ENCOURAGEMENT = "pto_planning_encouragement"
     PTO_COVERAGE_MANAGEABLE = "pto_coverage_manageable"
@@ -210,7 +195,6 @@ class PTONotificationType(str, Enum):
 
 
 class NotificationChannel(str, Enum):
-    """Notification delivery channels."""
     EMAIL = "email"
     SMS = "sms"
     IN_APP = "in_app"
@@ -224,14 +208,12 @@ class NotificationChannel(str, Enum):
 
 @dataclass
 class NotificationTemplate:
-    """Template for rendering notification content."""
     subject: str
     body: str
     html_body: Optional[str] = None
     sms_body: Optional[str] = None
 
     def render(self, context: Dict) -> Tuple[str, str, Optional[str], Optional[str]]:
-        """Render template with context variables."""
         try:
             subject = self.subject.format(**context)
             body = self.body.format(**context)
@@ -245,7 +227,6 @@ class NotificationTemplate:
 
 @dataclass
 class NotificationContent:
-    """Content structure for notifications."""
     user_id: Optional[int] = None
     recipient_email: Optional[str] = None
     recipient_phone: Optional[str] = None
@@ -266,7 +247,6 @@ class NotificationContent:
 
 @dataclass
 class NotificationRecipient:
-    """Recipient of a notification."""
     user_id: int
     email: Optional[str]
     phone: Optional[str]
@@ -276,7 +256,6 @@ class NotificationRecipient:
 
 @dataclass
 class NotificationResult:
-    """Result of sending a notification."""
     success: bool
     channel: NotificationChannel
     recipient_id: int
@@ -286,7 +265,6 @@ class NotificationResult:
 
 @dataclass
 class NotificationConfig:
-    """Configuration for notification service."""
     email_enabled: bool = True
     sms_enabled: bool = False
     push_enabled: bool = False

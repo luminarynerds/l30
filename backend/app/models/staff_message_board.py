@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Staff Message Board models - internal forum for library staff.
-
-Provides a virtual break room / internal wiki where staff can post:
-- Memos and announcements
-- Library happenings
-- State-level news and updates
-- General discussion
-"""
 
 from datetime import datetime, timezone
 from enum import Enum
@@ -25,7 +17,6 @@ from .mixins import TimestampMixin
 
 
 class MessageBoardCategory(str, Enum):
-    """Categories for message board posts."""
 
     MEMO = "memo"
     LIBRARY_HAPPENINGS = "library_happenings"
@@ -36,7 +27,6 @@ class MessageBoardCategory(str, Enum):
 
 
 class BoardPost(Base, TimestampMixin):
-    """A top-level post on the staff message board."""
 
     __tablename__ = "staff_board_posts"
 
@@ -71,7 +61,6 @@ class BoardPost(Base, TimestampMixin):
 
 
 class BoardReply(Base, TimestampMixin):
-    """A reply to a board post."""
 
     __tablename__ = "staff_board_replies"
 

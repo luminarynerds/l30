@@ -1,25 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""OpenTelemetry tracing middleware for request span enrichment.
 
-Enriches the auto-instrumented FastAPI span with domain-specific attributes
-such as request ID, authenticated user, and business domain category.
-This provides richer context when diagnosing performance in tools like
-Jaeger, Grafana Tempo, or Honeycomb.
-"""
-
-import logging
+from app.core.logging import get_logger
 from typing import Callable
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
-    """Enrich OpenTelemetry spans with domain-specific request context."""
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         # Skip health checks
@@ -45,8 +37,7 @@ class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
                     span.set_attribute("net.peer.ip", request.client[0])
         except ImportError:
             logger.debug("OpenTelemetry not installed, skipping request tracing enrichment")
-            pass
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # tracing enrichment must not break request
             logger.debug("Tracing enrichment error: %s", e)
 
         response = await call_next(request)
@@ -62,16 +53,13 @@ class TracingEnrichmentMiddleware(BaseHTTPMiddleware):
                     span.set_attribute("http.response_content_length", int(content_length))
         except ImportError:
             logger.debug("OpenTelemetry not installed, skipping response tracing enrichment")
-            pass
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # tracing enrichment must not break request
             logger.debug("Response tracing enrichment error: %s", e)
-            pass
 
         return response
 
 
 def _categorize_request(path: str) -> str:
-    """Map a URL path to a business domain for span tagging."""
     p = path.lower()
     if "/auth/" in p or "/login" in p or "/register" in p:
         return "auth"

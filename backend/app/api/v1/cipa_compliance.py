@@ -9,7 +9,7 @@ Provides endpoints for Children's Internet Protection Act compliance:
 - Computer session management
 - CIPA compliance reporting
 """
-import logging
+from app.core.logging import get_logger
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -56,7 +56,7 @@ from ...schemas.cipa_compliance import (
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/cipa", tags=["cipa-compliance"])
 
@@ -100,7 +100,7 @@ async def accept_internet_policy(  # noqa: role-check -- public CIPA policy acce
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid policy type. Must be one of: {[p.value for p in PolicyType]}"
-        )
+        ) from None
 
     # Minors must accept the minor-specific policy
     if is_minor and policy_type == PolicyType.INTERNET_USE:
@@ -363,7 +363,7 @@ async def create_filter_bypass(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid reason. Must be one of: {[r.value for r in BypassReason]}"
-        )
+        ) from None
 
     # Calculate bypass window
     now = datetime.now(timezone.utc)
@@ -431,7 +431,6 @@ async def list_filter_bypasses(
             query = query.where(FilterBypassModel.status == status_enum)
         except ValueError:
             logger.warning("Invalid bypass status filter value: %s", status_filter)
-            pass
 
     if workstation_id:
         query = query.where(FilterBypassModel.workstation_id == workstation_id)

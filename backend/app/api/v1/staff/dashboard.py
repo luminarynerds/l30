@@ -17,7 +17,7 @@ Provides aggregate metrics for the staff dashboard:
 - /staff/dashboard/collection-health - collection health score
 - /staff/dashboard/quick-actions - staff quick actions
 """
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -45,7 +45,7 @@ from ....schemas.dashboard import (
 )
 
 router = APIRouter(prefix="/staff/dashboard", tags=["staff-dashboard"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ── Response schemas ──────────────────────────────────────────────────────────
@@ -98,7 +98,6 @@ class OutreachStats(BaseModel):
 
 
 class ComparisonStats(BaseModel):
-    """Comparison metrics between today and same day last week/year."""
     checkouts_today: int
     checkouts_last_week: int
     checkouts_last_year: int
@@ -110,7 +109,6 @@ class ComparisonStats(BaseModel):
 
 
 class TrendingItem(BaseModel):
-    """Trending item in the collection."""
     item_id: int
     title: str
     author: Optional[str]
@@ -122,13 +120,11 @@ class TrendingItem(BaseModel):
 
 
 class TrendingItemsResponse(BaseModel):
-    """Response with trending items."""
     items: List[TrendingItem]
     timestamp: datetime
 
 
 class BusiestHour(BaseModel):
-    """Busiest hour prediction."""
     hour: int
     activity_count: int
     activity_type: str  # "checkouts", "returns", "holds"
@@ -137,7 +133,6 @@ class BusiestHour(BaseModel):
 
 
 class ActivePatronsData(BaseModel):
-    """Active patrons currently in/using the library."""
     active_today: int
     active_this_hour: int
     peak_hour_expected: Optional[int]
@@ -389,7 +384,6 @@ async def get_dashboard_stats(
 
 
 class EnhancedDashboardStats(BaseModel):
-    """Enhanced dashboard stats combining core stats with trending/comparison data."""
     checkouts_today: int = 0
     returns_today: int = 0
     total_transactions_today: int = 0
@@ -423,14 +417,14 @@ async def get_enhanced_dashboard_stats(
     # Get comparison stats
     try:
         comparison = await get_comparison_stats(db=db, _=staff_user)
-    except Exception:
+    except Exception:  # noqa: BLE001  # dashboard widget — degrade gracefully if comparison unavailable
         comparison = None
 
     # Get trending items
     try:
         trending = await get_trending_items(db=db, _=staff_user)
         trending_list = [item.dict() for item in trending.items]
-    except Exception:
+    except Exception:  # noqa: BLE001  # dashboard widget — degrade gracefully if trending unavailable
         trending_list = []
 
     return EnhancedDashboardStats(

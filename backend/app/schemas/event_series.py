@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Schemas for the per-series enrollment page.
-
-Series are modeled implicitly via Event.series_id (a String identifier) and
-Event.series_name; there is no separate series table. The metadata returned
-by GET /events/series/{series_id} is derived from the next upcoming event in
-the series so it reflects the most current presenter/location/audience.
-"""
 from datetime import datetime
 
 from pydantic import BaseModel, Field
@@ -16,7 +9,6 @@ from .event_registration import RegistrationCreate
 
 
 class SeriesOccurrence(BaseModel):
-    """One upcoming occurrence inside a series."""
 
     event_id: int
     start_time: datetime
@@ -29,7 +21,6 @@ class SeriesOccurrence(BaseModel):
 
 
 class SeriesDetailResponse(BaseModel):
-    """GET /events/series/{series_id} response."""
 
     series_id: str
     series_name: str
@@ -48,20 +39,11 @@ class SeriesDetailResponse(BaseModel):
 
 
 class SeriesRegistrationCreate(RegistrationCreate):
-    """Patron details for series-wide registration.
-
-    Inherits the public/Turnstile-gated shape used by per-event registration
-    (patron_name + patron_email + optional phone/accommodation/photo-release
-    fields + turnstile_token) so the UX is consistent with single-event
-    registration. No user_id field: there is no patron-auth flow for event
-    registration today (out of scope for this PR).
-    """
 
     pass
 
 
 class SeriesRegistrationOutcome(BaseModel):
-    """Per-occurrence outcome inside a bulk series register."""
 
     event_id: int
     start_time: datetime
@@ -75,11 +57,6 @@ class SeriesRegistrationOutcome(BaseModel):
 
 
 class SeriesRegistrationResponse(BaseModel):
-    """POST /events/series/{series_id}/register response.
-
-    Idempotent: re-running on an already-registered email returns the same
-    counts with every occurrence reported as already_registered.
-    """
 
     series_id: str
     series_name: str

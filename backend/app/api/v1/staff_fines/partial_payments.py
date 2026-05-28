@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - Partial payment endpoint."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -33,7 +33,7 @@ from .helpers import (
     generate_receipt_number,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff", tags=["staff-fines"])
 
@@ -262,7 +262,7 @@ async def make_partial_payment(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process payment due to database error"
-        )
+        ) from e
 
     # Build response with updated fine and payment record
     fine_response = FineResponse(

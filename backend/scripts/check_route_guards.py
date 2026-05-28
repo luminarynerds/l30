@@ -59,7 +59,6 @@ INTENTIONAL_PUBLIC_FILES = {
     "v1/ncip.py",
     "v1/patron_requests.py",  # MetisLib proxy, intentionally public
     "v1/public_positivity.py",
-    "v1/indie_dmca.py",  # public takedown intake
     "v1/translate.py",  # public translation utility
     "v1/site_search.py",  # public click logging
     "v1/sparql.py",  # public SPARQL endpoint

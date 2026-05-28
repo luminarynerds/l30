@@ -1,20 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Umami analytics HTTP client.
 
-Provides a single token-cached client for talking to the Umami v3 API.
-Settings come from app.core.config (umami_url / umami_username /
-umami_password / umami_website_id). The token is cached for 1 hour to
-avoid hammering /api/auth/login on every request.
-
-Callers that need to expose Umami data over an HTTP route should still
-guard against missing configuration explicitly. Background jobs (e.g.
-annual report generation) should catch UmamiUnavailable and degrade
-gracefully rather than failing the parent operation.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -22,17 +9,16 @@ import httpx
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 _token_cache: dict = {"token": None, "expires": 0}
 
 
 class UmamiUnavailable(Exception):
-    """Raised when Umami is not configured or is unreachable."""
+    pass
 
 
 async def get_umami_token() -> str:
-    """Return a cached Umami auth token, fetching a new one if expired."""
     settings = get_settings()
     now = datetime.now(timezone.utc).timestamp()
     if _token_cache["token"] and _token_cache["expires"] > now:
@@ -63,7 +49,6 @@ async def get_umami_token() -> str:
 
 
 async def umami_get(path: str, params: Optional[dict] = None) -> dict:
-    """GET a path under {umami_url}/api/, returning the JSON body."""
     settings = get_settings()
     token = await get_umami_token()
     try:

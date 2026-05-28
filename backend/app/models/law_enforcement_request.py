@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Law Enforcement Request Models for handling government data requests.
-
-This module provides secure, auditable tracking of law enforcement requests
-for patron data, including subpoenas, warrants, and national security letters.
-
-Access is restricted to DIRECTOR and LEGAL roles only.
-Audit logs are immutable and cannot be modified after creation.
-"""
 
 from enum import Enum
 from typing import Optional
@@ -33,7 +24,6 @@ from ..core.database import Base
 
 
 class RequestType(str, Enum):
-    """Types of law enforcement requests for patron data."""
     SUBPOENA = "subpoena"
     WARRANT = "warrant"
     NATIONAL_SECURITY_LETTER = "national_security_letter"
@@ -42,7 +32,6 @@ class RequestType(str, Enum):
 
 
 class LegalReviewStatus(str, Enum):
-    """Status of legal review for a request."""
     PENDING_REVIEW = "pending_review"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -52,7 +41,6 @@ class LegalReviewStatus(str, Enum):
 
 
 class WorkflowStatus(str, Enum):
-    """Overall workflow status for the request."""
     RECEIVED = "received"
     VALIDATING = "validating"
     LEGAL_REVIEW = "legal_review"
@@ -65,7 +53,6 @@ class WorkflowStatus(str, Enum):
 
 
 class ChecklistItemType(str, Enum):
-    """Types of checklist items in the workflow."""
     RECEIVE_REQUEST = "receive_request"
     VERIFY_VALIDITY = "verify_validity"
     VERIFY_JURISDICTION = "verify_jurisdiction"
@@ -81,7 +68,6 @@ class ChecklistItemType(str, Enum):
 
 
 class AuditActionType(str, Enum):
-    """Types of audit actions for law enforcement requests."""
     REQUEST_CREATED = "request_created"
     REQUEST_UPDATED = "request_updated"
     STATUS_CHANGED = "status_changed"
@@ -98,14 +84,6 @@ class AuditActionType(str, Enum):
 
 
 class LawEnforcementRequest(Base):
-    """
-    Model for tracking law enforcement requests for patron data.
-
-    This model stores all details about law enforcement requests including
-    the requesting agency, type of request, affected patron, and workflow status.
-
-    SECURITY: Access to this data must be restricted to DIRECTOR and LEGAL roles.
-    """
     __tablename__ = "law_enforcement_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -226,15 +204,6 @@ class LawEnforcementRequest(Base):
 
 
 class LawEnforcementAuditLog(Base):
-    """
-    Immutable audit log for law enforcement request actions.
-
-    SECURITY: This table should have database-level protections to prevent
-    UPDATE and DELETE operations. Only INSERT is permitted.
-
-    All actions taken on law enforcement requests are logged here for
-    compliance and transparency reporting.
-    """
     __tablename__ = "law_enforcement_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -286,17 +255,6 @@ class LawEnforcementAuditLog(Base):
 
 
 class LawEnforcementChecklist(Base):
-    """
-    Workflow checklist for law enforcement requests.
-
-    Tracks completion of required steps in the process:
-    1. Receive request
-    2. Verify validity (proper legal form, correct jurisdiction, etc.)
-    3. Legal review
-    4. Notify patron (if legally permitted)
-    5. Prepare response
-    6. Document compliance
-    """
     __tablename__ = "law_enforcement_checklists"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -342,16 +300,6 @@ class LawEnforcementChecklist(Base):
 
 
 class LawEnforcementResponseTemplate(Base):
-    """
-    Templates for responding to law enforcement requests.
-
-    Provides standard response formats for different scenarios:
-    - Acknowledgment of receipt
-    - Request for clarification
-    - Compliance response
-    - Objection/challenge letter
-    - Partial compliance response
-    """
     __tablename__ = "law_enforcement_response_templates"
 
     id = Column(Integer, primary_key=True)

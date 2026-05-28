@@ -35,9 +35,6 @@ export interface LeaderboardEntry {
 
 // ==================== Reading Minutes Functions ====================
 
-/**
- * Get the current user's reading minutes status
- */
 export async function getReadingMinutesStatus(token: string): Promise<ReadingMinutesStatus> {
   try {
     return await fetchApi<ReadingMinutesStatus>('/reading-minutes/status', { token })
@@ -49,9 +46,6 @@ export async function getReadingMinutesStatus(token: string): Promise<ReadingMin
   }
 }
 
-/**
- * Log reading time to pay off reading minutes (honor system)
- */
 export async function logReadingTime(
   token: string,
   data: LogReadingRequest
@@ -70,9 +64,6 @@ export async function logReadingTime(
   }
 }
 
-/**
- * Get the reading minutes leaderboard (top readers)
- */
 export async function getReadingLeaderboard(token: string): Promise<LeaderboardEntry[]> {
   try {
     return await fetchApi<LeaderboardEntry[]>('/reading-minutes/leaderboard', { token })

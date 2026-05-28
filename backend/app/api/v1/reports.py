@@ -5,11 +5,11 @@ Reports API.
 Circulation statistics and analytics.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, func, or_, select
@@ -858,7 +858,7 @@ async def get_top_readers(
             streak_result = await db.execute(streak_sql, {"user_ids": user_ids})
             for user_id, max_streak in streak_result.all():
                 streaks_by_user[user_id] = int(max_streak) if max_streak else 0
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # streak SQL best-effort — fall back to 0
             logger.warning(f"Failed to calculate reading streaks via SQL: {e}")
             # Fallback: all streaks default to 0
 

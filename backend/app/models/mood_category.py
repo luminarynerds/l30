@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Mood category model.
-
-DB-backed source for the patron-facing "I want X" mood buckets on the
-catalog landing page. Replaces the hardcoded MOOD_CONFIG const that
-used to live in frontend/src/pages/catalog/utils/catalogLandingConfig.tsx.
-"""
 from sqlalchemy import Column, Integer, String, Boolean, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 

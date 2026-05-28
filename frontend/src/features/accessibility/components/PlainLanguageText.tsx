@@ -15,9 +15,6 @@
 import { ReactNode, useMemo } from 'react';
 import { usePlainLanguage } from '../hooks/usePlainLanguage';
 
-/**
- * Props for PlainLanguageText component
- */
 export interface PlainLanguageTextProps {
   /** Text content to potentially transform */
   children: string;
@@ -43,21 +40,6 @@ export interface PlainLanguageTextProps {
   showReadingLevel?: boolean;
 }
 
-/**
- * Plain Language Text Component
- *
- * Automatically transforms text to plain language when enabled.
- * Useful for wrapping UI text that may contain jargon.
- *
- * @example
- * ```tsx
- * <PlainLanguageText>
- *   Please authenticate your credentials to access the circulation system.
- * </PlainLanguageText>
- * // When enabled, displays:
- * // "Please log in with your username and password to access the borrowing system."
- * ```
- */
 export function PlainLanguageText({
   children,
   forceTransform = false,
@@ -96,9 +78,6 @@ export function PlainLanguageText({
   );
 }
 
-/**
- * Plain Language Heading Component
- */
 export function PlainLanguageHeading({
   level = 2,
   children,
@@ -117,9 +96,6 @@ export function PlainLanguageHeading({
   );
 }
 
-/**
- * Plain Language Paragraph Component
- */
 export function PlainLanguageParagraph({
   children,
   className,
@@ -135,16 +111,6 @@ export function PlainLanguageParagraph({
   );
 }
 
-/**
- * Higher-order component for plain language transformation
- *
- * @example
- * ```tsx
- * const SimplifiedButton = withPlainLanguage(Button);
- * <SimplifiedButton>Authenticate</SimplifiedButton>
- * // Displays: "Log in"
- * ```
- */
 export function withPlainLanguage<P extends { children?: ReactNode }>(
   Component: React.ComponentType<P>
 ) {

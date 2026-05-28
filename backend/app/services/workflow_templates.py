@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pre-built Workflow Templates
-
-Three ready-to-use workflow templates that automate the most common
-time-consuming manual processes:
-
-1. Overdue Notice Escalation
-2. Hold Fulfillment
-3. New Item Processing
-
-Staff can instantiate any template to create a working workflow immediately.
-"""
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -319,18 +307,6 @@ async def instantiate_template(
     created_by_id: int | None = None,
     active: bool = True,
 ) -> Workflow:
-    """
-    Create a real Workflow from one of the pre-built templates.
-
-    Args:
-        db: Database session.
-        template_key: One of the keys in TEMPLATES.
-        created_by_id: Staff member who instantiated the template.
-        active: Whether the new workflow should be active immediately.
-
-    Returns:
-        The newly created Workflow (flushed but not committed).
-    """
     template = TEMPLATES.get(template_key)
     if not template:
         raise ValueError(
@@ -372,7 +348,6 @@ async def instantiate_template(
 
 
 async def list_available_templates() -> List[Dict[str, Any]]:
-    """Return a summary of all available pre-built templates."""
     summaries = []
     for key, tmpl in TEMPLATES.items():
         summaries.append({

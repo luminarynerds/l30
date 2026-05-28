@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed script for programs, outreach, marketing, and community data.
-
-Populates:
-- Cultural programs (~8) with registrations (~50)
-- Outreach partners (~5) with visits (~20), deposits (~5), cards (~5)
-- Announcements (~10)
-- Event marketing campaigns (~8) with flyers and distributions
-- Volunteer hours (~100)
-"""
 
 import asyncio
 from datetime import datetime, timedelta, time, timezone
@@ -42,7 +32,6 @@ from sqlalchemy import select, func
 
 
 async def seed_programs_and_registrations(session):
-    """Create cultural programs with registrations."""
     print("Seeding cultural programs...")
 
     cultural_programs = [
@@ -200,7 +189,6 @@ async def seed_programs_and_registrations(session):
 
 
 async def seed_outreach_partners(session):
-    """Create outreach partners with visits and deposits."""
     print("Seeding outreach partners...")
 
     partners_data = [
@@ -382,7 +370,6 @@ async def seed_outreach_partners(session):
 
 
 async def seed_announcements(session):
-    """Create library announcements."""
     print("Seeding announcements...")
 
     announcements_data = [
@@ -502,7 +489,6 @@ async def seed_announcements(session):
 
 
 async def seed_event_marketing(session):
-    """Create event marketing campaigns, flyers, and distributions."""
     print("Seeding event marketing campaigns...")
 
     # Get some programs to create campaigns for
@@ -583,7 +569,6 @@ async def seed_event_marketing(session):
 
 
 async def seed_volunteer_hours(session):
-    """Create volunteer records and hour logs."""
     print("Seeding volunteer hours...")
 
     volunteer_count = 0
@@ -737,7 +722,6 @@ async def seed_community_features(session):
 
 
 async def main():
-    """Run all seed functions."""
     async with AsyncSessionLocal() as session:
         try:
             print("Starting seed data generation for programs and community features...")

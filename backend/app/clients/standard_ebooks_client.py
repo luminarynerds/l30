@@ -1,13 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Standard Ebooks feed client.
 
-Standard Ebooks produces high-quality, carefully formatted public domain ebooks.
-This client parses their public RSS/Atom feeds for catalog integration.
-Feed documentation: https://standardebooks.org/feeds
-"""
-
-import logging
+from app.core.logging import get_logger
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -15,7 +9,7 @@ from typing import Any
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 SE_BASE_URL = "https://standardebooks.org"
 SE_ATOM_FEED_URL = f"{SE_BASE_URL}/feeds/atom"
@@ -74,14 +68,6 @@ class StandardEbooksSearchResult:
 
 
 class StandardEbooksClient:
-    """Async client for Standard Ebooks feeds.
-
-    Example usage:
-        async with StandardEbooksClient() as client:
-            books = await client.get_catalog()
-            for book in books:
-                print(f"{book.title} by {book.primary_author}")
-    """
 
     def __init__(self, timeout: float = 30.0):
         self.timeout = timeout
@@ -110,7 +96,6 @@ class StandardEbooksClient:
             self._client = None
 
     async def _fetch_feed(self, url: str) -> str:
-        """Fetch a feed URL and return raw XML."""
         client = await self._get_client()
         try:
             response = await client.get(url)
@@ -121,12 +106,11 @@ class StandardEbooksClient:
                 )
             return response.text
         except httpx.TimeoutException as e:
-            raise StandardEbooksClientError(f"Request timeout: {e}")
+            raise StandardEbooksClientError(f"Request timeout: {e}") from e
         except httpx.RequestError as e:
-            raise StandardEbooksClientError(f"Request failed: {e}")
+            raise StandardEbooksClientError(f"Request failed: {e}") from e
 
     def _parse_atom_entry(self, entry: ET.Element) -> StandardEbookData:
-        """Parse a single Atom entry into StandardEbookData."""
         # Extract identifier from entry ID or link
         entry_id = entry.findtext(f"{{{ATOM_NS}}}id", "")
         se_identifier = entry_id.replace(f"{SE_BASE_URL}/ebooks/", "").strip("/")
@@ -221,7 +205,6 @@ class StandardEbooksClient:
             return None
 
     async def get_new_releases(self) -> list[StandardEbookData]:
-        """Get new releases from the public Atom feed."""
         xml_text = await self._fetch_feed(SE_ATOM_FEED_URL)
         root = ET.fromstring(xml_text)
 
@@ -230,18 +213,13 @@ class StandardEbooksClient:
             try:
                 book = self._parse_atom_entry(entry)
                 books.append(book)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                 logger.warning(f"Failed to parse Standard Ebooks entry: {e}")
                 continue
 
         return books
 
     async def get_catalog(self) -> list[StandardEbookData]:
-        """Get the full catalog.
-
-        Note: Full OPDS catalog requires Patron access.
-        Falls back to new releases feed if OPDS is unavailable.
-        """
         try:
             xml_text = await self._fetch_feed(f"{SE_OPDS_FEED_URL}/all")
             root = ET.fromstring(xml_text)
@@ -251,7 +229,7 @@ class StandardEbooksClient:
                 try:
                     book = self._parse_atom_entry(entry)
                     books.append(book)
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  # skip malformed feed entries; continue parsing
                     logger.warning(f"Failed to parse Standard Ebooks entry: {e}")
                     continue
 
@@ -262,11 +240,6 @@ class StandardEbooksClient:
             return await self.get_new_releases()
 
     async def search(self, query: str) -> list[StandardEbookData]:
-        """Search the catalog.
-
-        Since Standard Ebooks doesn't have a public search API,
-        this fetches the catalog and filters locally.
-        """
         catalog = await self.get_catalog()
         query_lower = query.lower()
 

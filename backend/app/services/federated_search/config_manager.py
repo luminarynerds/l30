@@ -1,30 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Configuration manager for federated search servers.
-
-Manages:
-- Loading server configurations from environment and files
-- Predefined configurations for major library systems
-- Runtime server registration and validation
-- Server enable/disable management
-"""
 
 import json
-import logging
+from app.core.logging import get_logger
 import os
 from typing import Dict, List, Optional
 
 from .base_client import ProtocolType, ServerConfig
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ServerConfigManager:
-    """Manages server configurations for federated search."""
 
     def __init__(self):
-        """Initialize configuration manager."""
         self.servers: Dict[str, ServerConfig] = {}
         self._predefined_configs = self._build_predefined_configs()
 
@@ -34,12 +23,6 @@ class ServerConfigManager:
 
     @staticmethod
     def _build_predefined_configs() -> Dict[str, ServerConfig]:
-        """
-        Build predefined configurations for major library systems.
-
-        Returns:
-            Dict mapping server IDs to ServerConfig objects
-        """
         configs = {}
 
         # =====================================================================
@@ -196,14 +179,6 @@ class ServerConfigManager:
     # =========================================================================
 
     def load_from_environment(self) -> None:
-        """
-        Load server configurations from environment variables.
-
-        Supports multiple config formats:
-        1. FEDERATED_SEARCH_SERVERS_JSON: JSON array of server configs
-        2. Individual FEDERATED_SEARCH_SERVER_* environment variables
-        3. Loading predefined servers via FEDERATED_SEARCH_ENABLE_DEFAULTS
-        """
         # Try JSON format first
         servers_json = os.getenv("FEDERATED_SEARCH_SERVERS_JSON")
         if servers_json:
@@ -212,7 +187,7 @@ class ServerConfigManager:
                 for config_dict in configs:
                     try:
                         self._register_from_dict(config_dict)
-                    except Exception as e:
+                    except (KeyError, ValueError, TypeError) as e:
                         logger.error(f"Failed to load server config: {e}")
             except json.JSONDecodeError as e:
                 logger.error(f"Failed to parse FEDERATED_SEARCH_SERVERS_JSON: {e}")
@@ -234,16 +209,6 @@ class ServerConfigManager:
         logger.info(f"Loaded {len(self.servers)} federated search servers")
 
     def load_from_file(self, file_path: str) -> None:
-        """
-        Load server configurations from JSON file.
-
-        Args:
-            file_path: Path to JSON configuration file
-
-        Raises:
-            FileNotFoundError: If file doesn't exist
-            json.JSONDecodeError: If file is not valid JSON
-        """
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"Config file not found: {file_path}")
 
@@ -268,7 +233,6 @@ class ServerConfigManager:
         logger.info(f"Loaded {len(self.servers)} servers from {file_path}")
 
     def _load_predefined_defaults(self) -> None:
-        """Load default predefined server configurations."""
         # Register servers from predefined configs
         for server_id, config in self._predefined_configs.items():
             # Check for environment overrides
@@ -289,15 +253,6 @@ class ServerConfigManager:
                 self.servers[server_id] = config
 
     def _register_from_dict(self, config_dict: Dict) -> None:
-        """
-        Register server from dictionary.
-
-        Args:
-            config_dict: Dictionary with server configuration
-
-        Raises:
-            ValueError: If configuration is invalid
-        """
         # Extract and convert protocol
         protocol_str = config_dict.get("protocol", "sru_rest")
         try:
@@ -329,15 +284,6 @@ class ServerConfigManager:
     # =========================================================================
 
     def register_server(self, config: ServerConfig) -> None:
-        """
-        Register a server configuration.
-
-        Args:
-            config: ServerConfig instance
-
-        Raises:
-            ValueError: If configuration invalid
-        """
         if not config.id:
             raise ValueError("Server ID is required")
 
@@ -345,15 +291,6 @@ class ServerConfigManager:
         logger.debug(f"Registered server: {config.name} ({config.id})")
 
     def unregister_server(self, server_id: str) -> bool:
-        """
-        Unregister a server.
-
-        Args:
-            server_id: ID of server to remove
-
-        Returns:
-            True if server was removed, False if not found
-        """
         if server_id in self.servers:
             del self.servers[server_id]
             logger.debug(f"Unregistered server: {server_id}")
@@ -365,42 +302,15 @@ class ServerConfigManager:
     # =========================================================================
 
     def get_server(self, server_id: str) -> Optional[ServerConfig]:
-        """
-        Get server configuration by ID.
-
-        Args:
-            server_id: Server ID
-
-        Returns:
-            ServerConfig or None if not found
-        """
         return self.servers.get(server_id)
 
     def list_servers(self, enabled_only: bool = True) -> List[ServerConfig]:
-        """
-        List all registered servers.
-
-        Args:
-            enabled_only: If True, return only enabled servers
-
-        Returns:
-            List of ServerConfig objects
-        """
         servers = list(self.servers.values())
         if enabled_only:
             servers = [s for s in servers if s.enabled]
         return sorted(servers, key=lambda s: s.name)
 
     def enable_server(self, server_id: str) -> bool:
-        """
-        Enable a server.
-
-        Args:
-            server_id: Server ID
-
-        Returns:
-            True if server was enabled, False if not found
-        """
         server = self.get_server(server_id)
         if server:
             server.enabled = True
@@ -408,15 +318,6 @@ class ServerConfigManager:
         return False
 
     def disable_server(self, server_id: str) -> bool:
-        """
-        Disable a server.
-
-        Args:
-            server_id: Server ID
-
-        Returns:
-            True if server was disabled, False if not found
-        """
         server = self.get_server(server_id)
         if server:
             server.enabled = False
@@ -428,27 +329,9 @@ class ServerConfigManager:
     # =========================================================================
 
     def get_servers_by_protocol(self, protocol: ProtocolType) -> List[ServerConfig]:
-        """
-        Get all servers using a specific protocol.
-
-        Args:
-            protocol: Protocol type to filter by
-
-        Returns:
-            List of ServerConfig objects
-        """
         return [s for s in self.list_servers() if s.protocol == protocol]
 
     def get_servers_by_type(self, protocol_type: str) -> List[ServerConfig]:
-        """
-        Get servers by protocol type string.
-
-        Args:
-            protocol_type: Protocol type name (z3950, sru, etc.)
-
-        Returns:
-            List of ServerConfig objects
-        """
         try:
             protocol = ProtocolType(protocol_type)
             return self.get_servers_by_protocol(protocol)
@@ -460,15 +343,6 @@ class ServerConfigManager:
     # =========================================================================
 
     def validate_config(self, config: ServerConfig) -> List[str]:
-        """
-        Validate server configuration.
-
-        Args:
-            config: ServerConfig to validate
-
-        Returns:
-            List of validation errors (empty if valid)
-        """
         errors = []
 
         if not config.id:
@@ -495,15 +369,6 @@ class ServerConfigManager:
         return errors
 
     def export_config(self, server_id: str) -> Optional[Dict]:
-        """
-        Export server configuration as dictionary.
-
-        Args:
-            server_id: Server ID
-
-        Returns:
-            Configuration dictionary or None if not found
-        """
         server = self.get_server(server_id)
         if not server:
             return None
@@ -525,12 +390,6 @@ class ServerConfigManager:
         }
 
     def export_all_configs(self) -> List[Dict]:
-        """
-        Export all server configurations.
-
-        Returns:
-            List of configuration dictionaries
-        """
         return [
             self.export_config(server.id)
             for server in self.list_servers(enabled_only=False)

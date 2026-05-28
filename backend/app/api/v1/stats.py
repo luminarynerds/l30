@@ -26,12 +26,6 @@ router = APIRouter(prefix="/stats", tags=["stats"])
 # ---------------------------------------------------------------------------
 
 def _seeded_int(seed_str: str, low: int, high: int) -> int:
-    """Return a deterministic pseudo-random int in [low, high] based on seed_str.
-
-    Used to generate plausible placeholder numbers that stay stable within a
-    time window (e.g. same value for the whole hour) but look different across
-    windows, so the homepage feels alive even when the DB has no real activity.
-    """
     digest = hashlib.sha256(seed_str.encode()).hexdigest()
     return low + (int(digest[:8], 16) % (high - low + 1))
 
@@ -47,7 +41,6 @@ def _is_library_open(now: datetime) -> bool:
 
 
 def _simulated_checkouts(now: datetime) -> int:
-    """Plausible daily checkout count, varies by day of week and date seed."""
     # Weekdays are busier than weekends
     day = now.weekday()
     if day < 5:
@@ -69,7 +62,6 @@ def _simulated_checkouts(now: datetime) -> int:
 
 
 def _simulated_browsers(now: datetime) -> int:
-    """Plausible active-browser count based on time of day."""
     if not _is_library_open(now):
         return _seeded_int(f"browsers-{now.date()}-{now.hour}", 1, 4)
     hour = now.hour
@@ -85,7 +77,6 @@ def _simulated_browsers(now: datetime) -> int:
 
 
 def _simulated_reading_challenge(now: datetime) -> dict:
-    """Plausible reading challenge progress, grows slowly through the year."""
     goal = 5000
     day_of_year = now.timetuple().tm_yday
     # Simulate roughly linear growth toward goal over the year
@@ -175,7 +166,7 @@ async def get_community_pulse(db: AsyncSession = Depends(get_db)) -> dict:
             goal = active_program.reading_goal_value or 5000
             if total_books > 0:
                 reading_challenge_data = {"current": int(total_books), "goal": goal}
-    except Exception:
+    except Exception:  # noqa: BLE001  # reading program table may not exist — fall through to simulated
         pass  # Table may not exist yet; fall through to simulated
 
     if reading_challenge_data is None:

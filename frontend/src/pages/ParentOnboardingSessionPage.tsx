@@ -34,18 +34,6 @@ import { SessionResourceHandouts } from '@/components/staff/parent-onboarding/Se
 import { FamilySnapshot } from '@/components/staff/parent-onboarding/FamilySnapshot'
 import { usePiiAccessLog } from '@/hooks/usePiiAccessLog'
 
-/**
- * Build a Sentry-safe payload from an API error.
- *
- * Patron records and onboarding sessions contain PII (names, IDs, contact
- * info). Many of these endpoints echo the full record back in 4xx/5xx error
- * bodies, so passing the raw error to `Sentry.captureException` would ship
- * patron data to a third-party service.
- *
- * Strip the response body and keep only the safe fields: a generic message,
- * the HTTP status code, and the request endpoint. Tags (sessionId etc.)
- * are opaque and can be set by the caller.
- */
 export function scrubPatronError(err: unknown): {
   message: string
   status?: number
@@ -75,22 +63,6 @@ export function scrubPatronError(err: unknown): {
         : undefined
   return { message, status, endpoint }
 }
-
-/**
- * Fire-and-forget audit-log write for a patron-record view.
- *
- * The backend PII access log hook (e.g. `useLogPiiAccess` / a `pii_access_log`
- * endpoint) does NOT exist in the frontend API surface yet — see PR body for
- * the follow-up. This stub is a no-op so the call site can be wired in one
- * place once the hook lands. The shape matches what we expect the eventual
- * mutation to accept.
- */
-/**
- * The previous ``logPiiAccessStub`` placeholder lived here. The real
- * ``usePiiAccessLog`` hook now exists (see
- * ``frontend/src/hooks/usePiiAccessLog.ts``) and is wired below; the
- * stub is gone.
- */
 
 function formatDate(d: string): string {
   const parsed = parseDate(d)

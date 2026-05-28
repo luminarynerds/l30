@@ -1,12 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Background tasks for ebook access card management.
-Handles monthly resets, expiration checking, and renewal reminders.
-"""
 from datetime import datetime, timezone, timedelta
 from typing import Optional
-import logging
+from app.core.logging import get_logger
 
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,14 +14,10 @@ from ..models.ebook_checkout_log import EbookCheckoutLog
 from ..core.database import get_db
 from ..core.email import send_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def reset_monthly_borrows(db: AsyncSession) -> dict:
-    """
-    Reset borrows_this_month counters to 0 on the 1st of each month.
-    Called by scheduler at 00:00 UTC on the 1st.
-    """
     try:
         # Get all active cards
         query = select(EbookAccessCard).where(
@@ -48,7 +40,7 @@ async def reset_monthly_borrows(db: AsyncSession) -> dict:
             "cards_reset": count,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
         logger.error(f"Failed to reset monthly borrows: {str(e)}")
         await db.rollback()
         return {
@@ -59,11 +51,6 @@ async def reset_monthly_borrows(db: AsyncSession) -> dict:
 
 
 async def expire_and_notify_cards(db: AsyncSession) -> dict:
-    """
-    Check for expired cards and send renewal reminders to users.
-    Also send notifications to users with cards expiring in the next 7 days.
-    Called by scheduler daily.
-    """
     try:
         now = datetime.now(timezone.utc)
         expired_count = 0
@@ -137,7 +124,7 @@ async def expire_and_notify_cards(db: AsyncSession) -> dict:
             "reminders_sent": reminded_count,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
         logger.error(f"Failed to expire and notify cards: {str(e)}")
         await db.rollback()
         return {
@@ -148,10 +135,6 @@ async def expire_and_notify_cards(db: AsyncSession) -> dict:
 
 
 async def send_monthly_digest(db: AsyncSession) -> dict:
-    """
-    Send monthly reading digest to Standard and Unlimited tier subscribers.
-    Called on the 1st of each month.
-    """
     try:
         # Get all active Standard and Unlimited cards
         query = select(EbookAccessCard).where(
@@ -227,7 +210,7 @@ async def send_monthly_digest(db: AsyncSession) -> dict:
             "digests_sent": sent_count,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - scheduler job boundary — must not crash scheduler
         logger.error(f"Failed to send monthly digests: {str(e)}")
         return {
             "status": "error",

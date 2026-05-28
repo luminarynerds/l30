@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Rubric models for reusable assessment rubrics.
-from app.models.mixins import TimestampMixin
-
-A rubric consists of:
-- Rubric: The top-level container with metadata
-- RubricCriterion: Individual criteria/categories being assessed (e.g., "Fairness and Bias")
-- Each criterion has levels defined in a JSONB field with scoring descriptors
-
-This design allows rubrics to be:
-- Standalone assessment tools (like the Ethical AI rubric)
-- Attached to lessons/courses for structured evaluation
-- Used for self-assessment or peer assessment
-"""
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text, UniqueConstraint)
@@ -26,12 +12,6 @@ from .mixins import TimestampMixin
 
 
 class Rubric(Base, TimestampMixin):
-    """
-    A reusable assessment rubric.
-
-    Example: "Ethical AI Assessment Tool" with criteria like
-    Fairness and Bias, Transparency, Privacy, etc.
-    """
     __tablename__ = "rubrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -85,12 +65,6 @@ class Rubric(Base, TimestampMixin):
 
 
 class RubricCriterion(Base):
-    """
-    A single criterion within a rubric.
-
-    Example: "Fairness and Bias" with levels describing what
-    Excellent, Good, Fair, and Poor performance looks like.
-    """
     __tablename__ = "rubric_criteria"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -120,14 +94,6 @@ class RubricCriterion(Base):
 
 
 class RubricAssessment(Base):
-    """
-    A completed assessment using a rubric.
-
-    Can be used for:
-    - Self-assessment
-    - Peer assessment
-    - Evaluating AI tools/projects
-    """
     __tablename__ = "rubric_assessments"
     __table_args__ = (
         UniqueConstraint("rubric_id", "user_id", "target_identifier", name="uq_rubric_assessment_target"),

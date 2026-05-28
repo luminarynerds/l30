@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Background job scheduler for technology assistance bookings.
-
-This module provides scheduled tasks for:
-- Sending appointment reminders (24 hours before)
-- Marking no-shows (grace period after start time)
-- Automatic follow-up suggestions
-"""
 
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -30,17 +23,6 @@ scheduler: Optional[AsyncIOScheduler] = None
 
 
 async def send_tech_booking_reminders() -> None:
-    """
-    Send appointment reminders for tech bookings 24 hours before start.
-
-    This job runs every hour and:
-    1. Finds bookings that need reminders (within 24 hour window)
-    2. Sends email reminders to patrons
-    3. Updates reminder_sent_at timestamp
-    4. Logs results for monitoring
-
-    Failures are logged but don't prevent the scheduler from continuing.
-    """
     logger.info("Starting tech booking reminders job")
 
     try:
@@ -61,30 +43,17 @@ async def send_tech_booking_reminders() -> None:
                         logger.info(f"Sent reminder for booking {booking.id}")
                     else:
                         logger.warning(f"Failed to send reminder for booking {booking.id}")
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
                     logger.error(f"Error sending reminder for booking {booking.id}: {e}")
                     continue
 
             logger.info("Completed tech booking reminders job")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in send_tech_booking_reminders: {e}")
 
 
 async def check_tech_booking_no_shows() -> None:
-    """
-    Check for no-shows and update their status.
-
-    This job runs every 30 minutes and:
-    1. Finds confirmed bookings that have passed their start time + grace period
-    2. Marks them as no-show
-    3. Logs for analytics and follow-up
-
-    A booking is marked no-show if:
-    - Status is confirmed
-    - Current time > start_time + grace period (15 minutes)
-    - Patron never checked in
-    """
     logger.info("Starting tech booking no-show check")
 
     try:
@@ -96,25 +65,11 @@ async def check_tech_booking_no_shows() -> None:
             else:
                 logger.debug("No no-shows detected at this time")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in check_tech_booking_no_shows: {e}")
 
 
 async def suggest_follow_ups() -> None:
-    """
-    Suggest and schedule follow-up sessions for completed bookings.
-
-    This job runs daily and:
-    1. Finds recently completed bookings
-    2. Reviews session notes for follow-up recommendations
-    3. Creates follow-up scheduling records
-    4. Notifies patrons of suggestions
-
-    Follow-ups are suggested when:
-    - Session was completed
-    - Staff noted comprehension level < 4 (moderate understanding)
-    - No existing follow-up scheduled
-    """
     logger.info("Starting tech booking follow-up suggestion job")
 
     try:
@@ -176,31 +131,17 @@ async def suggest_follow_ups() -> None:
                                 f"(comprehension: {avg_comprehension})"
                             )
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
                     logger.error(f"Error processing follow-up for booking {booking.id}: {e}")
                     continue
 
             logger.info(f"Completed follow-up suggestions: {follow_up_count} suggested")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in suggest_follow_ups: {e}")
 
 
 async def send_auto_handouts() -> None:
-    """
-    Automatically send resource handouts to patrons after session.
-
-    This job runs every 2 hours and:
-    1. Finds completed sessions with unsent resources
-    2. Sends resource handout emails
-    3. Updates sent_to_patron status
-    4. Tracks delivery
-
-    Resources are sent automatically if:
-    - Session is completed
-    - Resources are assigned to the booking
-    - Resources haven't been sent yet
-    """
     logger.info("Starting tech booking auto-handout job")
 
     try:
@@ -244,28 +185,22 @@ async def send_auto_handouts() -> None:
                     else:
                         logger.warning(f"Failed to send handouts for booking {booking.id}")
 
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 — per-iteration boundary — must not crash loop
                     logger.error(f"Error sending handouts for booking {booking.id}: {e}")
                     continue
 
             logger.info(f"Completed auto-handout job: {handout_count} sent")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — scheduler-job boundary — must not propagate to apscheduler runtime
         logger.error(f"Fatal error in send_auto_handouts: {e}")
 
 
 def initialize_tech_booking_jobs(scheduler_instance: AsyncIOScheduler) -> None:
-    """Initialize all tech booking scheduled jobs.
-
-    Registers jobs with both the native AsyncIOScheduler and the unified
-    scheduling service for consistent job management and metrics.
-    """
     global scheduler
     scheduler = scheduler_instance
     unified_scheduler = get_scheduling_service()
 
     def _add_job(func, trigger, job_id, job_type, name, max_instances=1):
-        """Add job to both native and unified schedulers."""
         scheduler.add_job(
             func,
             trigger,
@@ -285,7 +220,7 @@ def initialize_tech_booking_jobs(scheduler_instance: AsyncIOScheduler) -> None:
                     trigger=trigger,
                     max_instances=max_instances,
                 ))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — secondary-registry boundary — failed registration must not block primary apscheduler.add_job
             logger.warning(f"Failed to register job {job_id} with unified scheduler: {e}")
 
     # Send reminders every hour

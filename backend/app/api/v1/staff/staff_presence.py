@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff presence/status tracking -- who is available, on break, needs help."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
@@ -17,7 +17,7 @@ from ..dependencies import require_staff
 from ....services.time_entry_service import record_transition
 
 router = APIRouter(prefix="/staff/presence", tags=["staff-presence"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PresenceResponse(BaseModel):
@@ -87,7 +87,7 @@ async def update_my_status(
         new_status = PresenceStatus(payload.status)
     except ValueError:
         from fastapi import HTTPException
-        raise HTTPException(status_code=422, detail=f"Invalid status: {payload.status}")
+        raise HTTPException(status_code=422, detail=f"Invalid status: {payload.status}") from None
 
     now = datetime.now(timezone.utc)
 
@@ -128,7 +128,7 @@ async def update_my_status(
         try:
             await record_transition(db, staff_user.id, old_status, payload.status, now)
             await db.flush()
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort time entry — presence already updated
             logger.warning("Failed to record time entry for user %s", staff_user.id, exc_info=True)
 
         return _presence_to_response(presence)

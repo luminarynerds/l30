@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for Public Libraries Survey (PLS) statistics export."""
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import date
 
 from sqlalchemy import func, select, and_
@@ -16,7 +15,7 @@ from app.models.user import User, UserRole
 from app.models.event import Event
 from app.core.branding import branding
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # PLS field definitions -- code, label, category
 PLS_FIELDS = [
@@ -76,7 +75,6 @@ class PLSExportService:
     async def generate_preview(
         self, fiscal_year: int, overrides: dict | None = None,
     ) -> dict:
-        """Generate PLS preview with auto-calculated and overridable values."""
         fy_start = date(fiscal_year - 1, 7, 1)
         fy_end = date(fiscal_year, 6, 30)
         overrides = overrides or {}
@@ -122,7 +120,6 @@ class PLSExportService:
         }
 
     async def generate_csv(self, fiscal_year: int, overrides: dict | None = None) -> str:
-        """Generate PLS CSV export."""
         preview = await self.generate_preview(fiscal_year, overrides)
         output = io.StringIO()
         writer = csv.writer(output)
@@ -136,7 +133,6 @@ class PLSExportService:
         return output.getvalue()
 
     async def _calculate_field(self, code: str, fy_start: date, fy_end: date):
-        """Auto-calculate a PLS field from existing data."""
         fy_filter = and_(
             Checkout.checked_out_at >= fy_start,
             Checkout.checked_out_at <= fy_end,

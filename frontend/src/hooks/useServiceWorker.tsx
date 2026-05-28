@@ -25,10 +25,6 @@ import { t } from '@/i18n'
 
 // ==================== Dark Mode Helper ====================
 
-/**
- * Returns the appropriate color based on current theme (light/dark mode)
- * Checks for 'dark' class on document root element
- */
 function getThemeColor(lightColor: string, darkColor: string): string {
   if (typeof document !== 'undefined') {
     return document.documentElement.classList.contains('dark') ? darkColor : lightColor
@@ -612,10 +608,6 @@ export function useServiceWorker() {
 
 // ==================== Utility Hook for Offline Status ====================
 
-/**
- * Simple hook that just returns online/offline status
- * Useful for components that only need to know connectivity state
- */
 export function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -639,10 +631,6 @@ export function useOnlineStatus() {
 
 // ==================== Offline Indicator Component ====================
 
-/**
- * React component that shows offline/sync status
- * Can be used in the app header or toolbar
- */
 export function OfflineIndicator() {
   const { isOnline, isSyncing, queuedOperationsCount, syncNow } = useServiceWorker()
 

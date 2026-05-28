@@ -263,7 +263,6 @@ async def delete_list(
 
 
 def generate_share_token() -> str:
-    """Generate a unique, URL-safe share token."""
     return secrets.token_urlsafe(24)[:32]
 
 

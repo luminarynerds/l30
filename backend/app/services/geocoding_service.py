@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Geocoding Service for address-to-coordinates conversion and distance calculations.
-
-Provides:
-- Address geocoding (with caching)
-- Haversine distance calculation
-- Route optimization using nearest-neighbor algorithm
-"""
 import math
 import re
 from typing import Optional
@@ -18,7 +10,6 @@ from ..core.config import get_settings
 
 
 class GeocodingService:
-    """Service for geocoding addresses and calculating distances."""
 
     # In-memory cache for geocoded addresses (production would use Redis)
     _geocode_cache: dict[str, tuple[float, float]] = {}
@@ -31,16 +22,6 @@ class GeocodingService:
         lat1: float, lon1: float,
         lat2: float, lon2: float
     ) -> float:
-        """
-        Calculate the great-circle distance between two points on Earth.
-
-        Args:
-            lat1, lon1: Coordinates of point 1 (in degrees)
-            lat2, lon2: Coordinates of point 2 (in degrees)
-
-        Returns:
-            Distance in miles
-        """
         # Convert to radians
         lat1_rad = math.radians(lat1)
         lat2_rad = math.radians(lat2)
@@ -58,18 +39,6 @@ class GeocodingService:
 
     @staticmethod
     async def geocode_address(address: str) -> Optional[tuple[float, float]]:
-        """
-        Convert an address to latitude/longitude coordinates.
-
-        Uses OpenStreetMap's Nominatim API (free, no API key required).
-        For production, consider using Google Maps, Mapbox, or similar.
-
-        Args:
-            address: Street address to geocode
-
-        Returns:
-            Tuple of (latitude, longitude) or None if geocoding fails
-        """
         if not address:
             return None
 
@@ -102,7 +71,7 @@ class GeocodingService:
                     GeocodingService._geocode_cache[cache_key] = (lat, lon)
                     return (lat, lon)
 
-        except Exception:
+        except (httpx.HTTPError, ValueError, KeyError, IndexError):
             # Log error in production, but don't fail the operation
             pass
 
@@ -110,7 +79,6 @@ class GeocodingService:
 
     @staticmethod
     def extract_zip_code(address: str) -> Optional[str]:
-        """Extract ZIP code from an address string."""
         if not address:
             return None
         # Match 5-digit or 5+4 digit ZIP codes
@@ -122,16 +90,6 @@ class GeocodingService:
         stops: list[dict],
         start_coords: Optional[tuple[float, float]] = None
     ) -> tuple[list[dict], float, float]:
-        """
-        Optimize a route using nearest-neighbor algorithm with real distances.
-
-        Args:
-            stops: List of dicts with 'id', 'address', and optionally 'lat'/'lon'
-            start_coords: Optional starting coordinates (lat, lon)
-
-        Returns:
-            Tuple of (optimized_stops, total_distance_miles, estimated_duration_minutes)
-        """
         if len(stops) < 2:
             return stops, 0.0, len(stops) * 15.0
 
@@ -209,15 +167,6 @@ class GeocodingService:
     def calculate_route_distance(
         stops: list[tuple[float, float]]
     ) -> float:
-        """
-        Calculate total distance for a route given a list of coordinates.
-
-        Args:
-            stops: List of (lat, lon) tuples in route order
-
-        Returns:
-            Total distance in miles
-        """
         if len(stops) < 2:
             return 0.0
 

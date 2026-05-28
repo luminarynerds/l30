@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
@@ -25,7 +25,7 @@ from ....services.catalog_import import (
     _find_upload_file,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/catalog/import", tags=["catalog-import"])
 
@@ -54,7 +54,7 @@ async def upload_catalog_file(
     try:
         fmt = detect_format(filename)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     try:
         if fmt == "marc21":
@@ -68,7 +68,7 @@ async def upload_catalog_file(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Failed to parse file: {exc}",
-        )
+        ) from exc
 
     upload_id = save_upload(content, filename)
 
@@ -119,7 +119,7 @@ async def run_catalog_import(
     try:
         fmt = detect_format(path.name)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     try:
         result = await run_import(
@@ -134,7 +134,7 @@ async def run_catalog_import(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Import failed: {exc}",
-        )
+        ) from exc
 
     return result
 

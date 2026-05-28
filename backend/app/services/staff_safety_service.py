@@ -1,19 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Safety and Panic System Service
 
-Comprehensive staff protection features:
-- Panic button activation and response
-- Incident reporting with good-faith protections
-- Retaliation prevention policy management
-- Anonymous incident pattern tracking
-- Union notification automation
-- Data access restrictions and audit trails
-- Data retention enforcement
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 from sqlalchemy import and_, select, func, or_
@@ -32,12 +20,11 @@ from ..models.staff_safety import (
 from ..models.user import User, UserRole
 from ..models.notification import Notification, NotificationType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 
 class StaffSafetyService:
-    """Handle all staff safety, panic, and incident reporting operations."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -49,14 +36,6 @@ class StaffSafetyService:
         staff_id: int,
         location: Optional[str] = None
     ) -> StaffPanicAlert:
-        """
-        Activate a panic alert for staff member.
-
-        Protections:
-        - Immediately notifies responders
-        - Logged with confidentiality protection
-        - Union notification if applicable
-        """
         alert = StaffPanicAlert(
             staff_id=staff_id,
             location=location,
@@ -84,7 +63,6 @@ class StaffSafetyService:
         alert_id: int,
         responder_id: int
     ) -> StaffPanicAlert:
-        """Responder acknowledges the panic alert."""
         alert = await self.db.get(StaffPanicAlert, alert_id)
         alert.responder_id = responder_id
         alert.acknowledged_at = datetime.now(timezone.utc)
@@ -110,7 +88,6 @@ class StaffSafetyService:
         response_notes: Optional[str] = None,
         is_false_alarm: bool = False
     ) -> StaffPanicAlert:
-        """Resolve the panic alert."""
         alert = await self.db.get(StaffPanicAlert, alert_id)
         alert.resolved_at = datetime.now(timezone.utc)
         alert.response_notes = response_notes
@@ -130,7 +107,6 @@ class StaffSafetyService:
         staff_id: int,
         limit: int = 50
     ) -> List[StaffPanicAlert]:
-        """Get panic alerts for a specific staff member (staff can view own)."""
         result = await self.db.execute(
             select(StaffPanicAlert)
             .where(StaffPanicAlert.staff_id == staff_id)
@@ -153,15 +129,6 @@ class StaffSafetyService:
         anonymity_level: str = AnonymityLevel.IDENTIFIED,
         severity: Optional[str] = None
     ) -> StaffIncidentReport:
-        """
-        File an incident report with good-faith protections.
-
-        Protections:
-        - Confidentiality: Limited access to management/union
-        - Good-faith: No punishment for good-faith reports
-        - Anonymous option: Can report without identification
-        - Union notification: Automatic if applicable
-        """
         report = StaffIncidentReport(
             reporting_staff_id=reporting_staff_id,
             incident_type=incident_type,
@@ -200,7 +167,6 @@ class StaffSafetyService:
         management_response: Optional[str] = None,
         responded_by_id: Optional[int] = None
     ) -> StaffIncidentReport:
-        """Update incident report status and management response."""
         report = await self.db.get(StaffIncidentReport, report_id)
         report.status = new_status
         if management_response:
@@ -217,14 +183,6 @@ class StaffSafetyService:
         user_id: int,
         report: StaffIncidentReport
     ) -> bool:
-        """
-        Check if staff can view incident report.
-
-        Rules:
-        - Staff can always view own incidents
-        - Admins/directors can view all non-deleted incidents
-        - Union reps can view if member involved
-        """
         user = await self.db.get(User, user_id)
 
         # Owner can always view own report
@@ -242,7 +200,6 @@ class StaffSafetyService:
         staff_id: int,
         limit: int = 50
     ) -> List[StaffIncidentReport]:
-        """Get incident history for a staff member (only their own incidents)."""
         result = await self.db.execute(
             select(StaffIncidentReport)
             .where(StaffIncidentReport.reporting_staff_id == staff_id)
@@ -261,11 +218,6 @@ class StaffSafetyService:
         date_end: datetime,
         location: Optional[str] = None
     ) -> AnonymousIncidentPattern:
-        """
-        Create anonymized incident pattern for system monitoring.
-
-        No identifying information is stored - used for systemic improvement.
-        """
         # Count incidents in period (anonymized)
         result = await self.db.execute(
             select(func.count(StaffIncidentReport.id))
@@ -295,7 +247,6 @@ class StaffSafetyService:
         self,
         days_back: int = 30
     ) -> List[AnonymousIncidentPattern]:
-        """Get anonymized incident patterns (director/admin only)."""
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_back)
         result = await self.db.execute(
             select(AnonymousIncidentPattern)
@@ -307,7 +258,6 @@ class StaffSafetyService:
     # ==================== RETALIATION PREVENTION ====================
 
     async def get_retaliation_policies(self) -> List[RetaliationPreventionPolicy]:
-        """Get all active retaliation prevention policies (visible to all staff)."""
         result = await self.db.execute(
             select(RetaliationPreventionPolicy)
             .where(RetaliationPreventionPolicy.is_active == True)
@@ -325,7 +275,6 @@ class StaffSafetyService:
         applicable_to_roles: Optional[List[str]] = None,
         union_agreement_reference: Optional[str] = None
     ) -> RetaliationPreventionPolicy:
-        """Create a new retaliation prevention policy."""
         policy = RetaliationPreventionPolicy(
             name=name,
             description=description,
@@ -351,7 +300,6 @@ class StaffSafetyService:
         incident_report_id: Optional[int] = None,
         expected_end_date: Optional[datetime] = None
     ) -> StaffProtectionMeasure:
-        """Create a documented protection measure for a staff member."""
         measure = StaffProtectionMeasure(
             staff_id=staff_id,
             measure_type=measure_type,
@@ -369,7 +317,6 @@ class StaffSafetyService:
         self,
         staff_id: int
     ) -> List[StaffProtectionMeasure]:
-        """Get all protection measures for a staff member."""
         result = await self.db.execute(
             select(StaffProtectionMeasure)
             .where(StaffProtectionMeasure.staff_id == staff_id)
@@ -383,7 +330,6 @@ class StaffSafetyService:
         self,
         resource_type: Optional[str] = None
     ) -> List[StaffSupportResource]:
-        """Get available support resources for staff."""
         query = select(StaffSupportResource).where(StaffSupportResource.is_active == True)
 
         if resource_type:
@@ -404,7 +350,6 @@ class StaffSafetyService:
         is_anonymous: bool = False,
         is_union_resource: bool = False
     ) -> StaffSupportResource:
-        """Add a support resource."""
         resource = StaffSupportResource(
             name=name,
             description=description,
@@ -423,11 +368,6 @@ class StaffSafetyService:
     # ==================== DATA RETENTION ====================
 
     async def enforce_data_retention(self) -> Tuple[int, int]:
-        """
-        Enforce data retention policies by deleting expired data.
-
-        Returns: (panic_alerts_deleted, incident_reports_deleted)
-        """
         now = datetime.now(timezone.utc)
 
         # Soft delete expired panic alerts
@@ -466,7 +406,6 @@ class StaffSafetyService:
         report_id: int,
         accessed_by_id: int
     ) -> None:
-        """Log who accessed an incident report for confidentiality audit trail."""
         report = await self.db.get(StaffIncidentReport, report_id)
 
         if report.accessed_by_ids is None:
@@ -482,7 +421,6 @@ class StaffSafetyService:
     # ==================== PRIVATE HELPER METHODS ====================
 
     async def _notify_responders_panic_alert(self, alert: StaffPanicAlert) -> None:
-        """Notify responders (admins/directors) of panic alert."""
         result = await self.db.execute(
             select(User).where(
                 User.role.in_([UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR])
@@ -508,7 +446,6 @@ class StaffSafetyService:
         await self.db.commit()
 
     async def _notify_management_incident(self, report: StaffIncidentReport) -> None:
-        """Notify management of incident report."""
         result = await self.db.execute(
             select(User).where(
                 User.role.in_([UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR])

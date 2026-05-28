@@ -244,7 +244,6 @@ async def request_wizard_help(
 # ============================================================================
 
 def _question_to_response(question) -> dict:
-    """Convert question model to response dict."""
     if not question:
         return None
     return {
@@ -260,12 +259,6 @@ def _question_to_response(question) -> dict:
 
 
 def _calculate_wizard_progress(session) -> int:
-    """
-    Calculate wizard completion percentage.
-
-    Uses the number of answered questions relative to the typical
-    session length to estimate progress. Caps at 100%.
-    """
     answers = session.answers or {}
     if not answers:
         return 0
@@ -273,12 +266,6 @@ def _calculate_wizard_progress(session) -> int:
 
 
 def _generate_checklist(forms, packets) -> list[dict]:
-    """
-    Generate a printable checklist from recommended forms and packets.
-
-    Creates a structured list of items the user needs to complete,
-    suitable for printing or saving as a reference.
-    """
     checklist = []
 
     for form in forms:
@@ -302,7 +289,6 @@ def _generate_checklist(forms, packets) -> list[dict]:
 # ============================================================================
 
 def _form_to_summary(form) -> dict:
-    """Convert form model to summary response dict for wizard results."""
     return {
         "id": form.id,
         "title": form.title,
@@ -319,7 +305,6 @@ def _form_to_summary(form) -> dict:
 
 
 def _packet_to_summary(packet) -> dict:
-    """Convert packet model to summary response dict for wizard results."""
     return {
         "id": packet.id,
         "name": packet.name,
@@ -334,7 +319,6 @@ def _packet_to_summary(packet) -> dict:
 
 
 def _guide_to_summary(guide) -> dict:
-    """Convert guide model to summary response dict for wizard results."""
     return {
         "id": guide.id,
         "title": guide.title,

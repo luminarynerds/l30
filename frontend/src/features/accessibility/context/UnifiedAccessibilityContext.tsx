@@ -49,10 +49,6 @@ import {
 } from '../utils/settingsMigration';
 import { t } from '@/i18n'
 
-/**
- * Extended context type that includes category helpers
- * and both preset systems
- */
 export interface UnifiedAccessibilityContextType extends AccessibilityContextType {
   // Category-based helpers for legacy compatibility
   updateCategory: <K extends keyof Omit<AccessibilitySettings, 'language'>>(
@@ -87,9 +83,6 @@ export const UnifiedAccessibilityContext = createContext<
   UnifiedAccessibilityContextType | undefined
 >(undefined);
 
-/**
- * Error boundary component for accessibility system failures
- */
 function AccessibilityErrorBoundary({
   children,
   onError
@@ -157,19 +150,6 @@ interface UnifiedAccessibilityProviderProps {
   enableLegacyMigration?: boolean;
 }
 
-/**
- * Unified Provider component for accessibility settings
- *
- * Combines the functionality of AccessibilityProvider and NeurodivergentSettingsProvider
- * Automatically migrates legacy settings on first load
- *
- * @example
- * ```tsx
- * <UnifiedAccessibilityProvider>
- *   <App />
- * </UnifiedAccessibilityProvider>
- * ```
- */
 export function UnifiedAccessibilityProvider({
   children,
   enableLegacyMigration = true,

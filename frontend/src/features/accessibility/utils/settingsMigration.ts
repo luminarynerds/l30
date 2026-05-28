@@ -14,9 +14,6 @@ import type { NeurodivergentSettings } from '../../../types/neurodivergent-setti
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
 import { logger } from '../../../utils/logger';
 
-/**
- * Check if legacy NeurodivergentSettings exist in localStorage
- */
 export function detectLegacySettingsInStorage(): boolean {
   try {
     const legacyKey = 'lsc-neurodivergent-settings';
@@ -478,9 +475,6 @@ export function migrateAccessibilityToNeurodivergent(
   };
 }
 
-/**
- * Validate that migrated settings are reasonable
- */
 export function validateMigratedSettings(settings: AccessibilitySettings): boolean {
   try {
     // Check for required properties
@@ -506,9 +500,6 @@ export function validateMigratedSettings(settings: AccessibilitySettings): boole
   }
 }
 
-/**
- * Clear legacy settings from localStorage after successful migration
- */
 export function clearLegacySettings(): void {
   try {
     localStorage.removeItem('lsc-neurodivergent-settings');

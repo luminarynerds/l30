@@ -6,7 +6,7 @@ Patron Engagement API - Celebrations and Recognition Endpoints
 Handles checkout milestones, anniversary recognition, and event thank yous.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -19,7 +19,7 @@ from ...schemas.common import MessageResponse
 from .auth import get_current_user
 from .dependencies import is_staff_or_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/patron-engagement", tags=["patron-engagement"])
 
@@ -27,7 +27,6 @@ router = APIRouter(prefix="/patron-engagement", tags=["patron-engagement"])
 async def require_staff_or_self(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    """Dependency that allows staff/admin or the user themselves."""
     return current_user
 
 
@@ -71,7 +70,7 @@ async def celebrate_100th_checkout(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process celebration",
-        )
+        ) from e
 
 
 @router.post(
@@ -114,7 +113,7 @@ async def celebrate_card_anniversary(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process celebration",
-        )
+        ) from e
 
 
 @router.post(
@@ -169,4 +168,4 @@ async def send_event_thank_you(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to send thank you message",
-        )
+        ) from e

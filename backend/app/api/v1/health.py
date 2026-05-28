@@ -43,7 +43,6 @@ _app_start_time: float = time.monotonic()
 # ---------------------------------------------------------------------------
 
 async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
-    """Verify PostgreSQL connectivity, measure latency, and report pool stats."""
     from ...core.database import engine as async_engine
 
     start = time.perf_counter()
@@ -61,7 +60,7 @@ async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
                 "overflow": pool.overflow(),
                 "checked_in": pool.checkedin(),
             }
-        except Exception:
+        except Exception:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
             logger.debug("Could not retrieve connection pool info", exc_info=True)
 
         return {
@@ -69,7 +68,7 @@ async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
             "response_time_ms": latency_ms,
             **pool_info,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
         logger.error("PostgreSQL health check failed: %s", e)
         return {
@@ -80,7 +79,6 @@ async def _check_postgres(db: AsyncSession) -> Dict[str, Any]:
 
 
 async def _check_redis() -> Dict[str, Any]:
-    """Verify Redis connectivity and gather server info."""
     start = time.perf_counter()
     try:
         redis_client = await get_redis()
@@ -102,11 +100,11 @@ async def _check_redis() -> Dict[str, Any]:
                 "used_memory_human": info.get("used_memory_human", "unknown"),
                 "uptime_days": info.get("uptime_in_days", 0),
             }
-        except Exception:
+        except Exception:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
             logger.debug("Could not retrieve Redis info", exc_info=True)
 
         return {"status": "healthy", "response_time_ms": latency_ms, **redis_info}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
         logger.error("Redis health check failed: %s", e)
         return {
@@ -117,10 +115,6 @@ async def _check_redis() -> Dict[str, Any]:
 
 
 def _probe_scheduler_lock() -> str:
-    """Check if another worker holds the scheduler lock. Returns status string.
-
-    This is a synchronous helper because fcntl.flock is blocking I/O.
-    """
     import fcntl
 
     try:
@@ -138,7 +132,6 @@ def _probe_scheduler_lock() -> str:
 
 
 async def _check_scheduler() -> Dict[str, Any]:
-    """Check APScheduler state, job count, and next-run time."""
     try:
         from ...services.schedulers.main import get_scheduler
 
@@ -173,13 +166,12 @@ async def _check_scheduler() -> Dict[str, Any]:
             "job_count": len(jobs),
             "next_run_time": next_run,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.error("Scheduler health check failed: %s", e)
         return {"status": "unhealthy", "error": str(e)}
 
 
 def _check_websockets() -> Dict[str, Any]:
-    """Gather stats from both the Patron and RFID WebSocket managers."""
     result: Dict[str, Any] = {"status": "healthy"}
     try:
         from ...core.websocket import patron_ws_manager
@@ -191,7 +183,7 @@ def _check_websockets() -> Dict[str, Any]:
             "total_messages_sent": patron_stats.get("total_messages_sent", 0),
             "running": patron_ws_manager._running,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         result["patron"] = {"status": "error", "error": str(e)}
 
     try:
@@ -204,14 +196,13 @@ def _check_websockets() -> Dict[str, Any]:
             "total_queued_messages": rfid_ws_manager.total_queued_messages,
             "running": rfid_ws_manager._running,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         result["rfid"] = {"status": "error", "error": str(e)}
 
     return result
 
 
 def _check_disk() -> Dict[str, Any]:
-    """Check disk usage on the uploads volume and report status."""
     try:
         upload_path = settings.storage_local_path
         usage = shutil.disk_usage(upload_path)
@@ -232,22 +223,12 @@ def _check_disk() -> Dict[str, Any]:
             "free_gb": round(usage.free / (1024 ** 3), 2),
             "used_percent": disk_percent,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.error("Disk health check failed: %s", e)
         return {"status": "unknown", "error": str(e)}
 
 
 async def _check_metislib() -> Dict[str, Any]:
-    """Metis Library upstream liveness probe.
-
-    Deliberately returns ``degraded`` (not ``unhealthy``) on failure so
-    that a Metis outage does not cascade through L30's readiness gate
-    and cause docker/k8s to restart the container. Operators see the
-    degraded state in the dashboard; patron-facing routes that depend
-    on Metis will return 503 on their own (via MetisLibUnavailable);
-    the circuit breaker inside MetisLibClient will fast-fail subsequent
-    calls during the outage window.
-    """
     if not settings.metislib_enabled:
         return {"status": "disabled", "message": "METISLIB_ENABLED=false"}
     if settings.metislib_mock:
@@ -273,13 +254,12 @@ async def _check_metislib() -> Dict[str, Any]:
             "breaker_failures": result.get("breaker_failures"),
             "error": result.get("error") or f"HTTP {result.get('status_code')}",
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.error("MetisLib health check failed: %s", e)
         return {"status": "degraded", "error": str(e)}
 
 
 def _check_encryption() -> Dict[str, Any]:
-    """Verify PII encryption with a canary encrypt/decrypt round-trip."""
     from ...core.encryption import (
         decrypt_pii,
         encrypt_pii,
@@ -314,7 +294,7 @@ def _check_encryption() -> Dict[str, Any]:
                 "error": "Canary decrypt mismatch — encryption may be misconfigured",
                 **health_metrics,
             }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.error("Encryption canary check failed: %s", e)
         return {
             "status": "critical",
@@ -324,7 +304,6 @@ def _check_encryption() -> Dict[str, Any]:
 
 
 def _overall_status(checks: Dict[str, Any]) -> str:
-    """Derive overall status from individual check statuses."""
     statuses = [c.get("status", "unknown") for c in checks.values()]
     if any(s == "unhealthy" for s in statuses):
         return "unhealthy"
@@ -441,7 +420,7 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
                 "error": str(e),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
-        )
+        ) from e
 
 
 @router.get("/health/detailed", tags=["health"], summary="Detailed health information")
@@ -464,7 +443,7 @@ async def detailed_health_check(
         db_version = ver_result.scalar()
         pg["version"] = db_version.split(",")[0] if db_version else "unknown"
         pg["type"] = "postgresql"
-    except Exception:
+    except Exception:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.debug("Could not retrieve PostgreSQL version", exc_info=True)
     checks["database"] = pg
 
@@ -485,7 +464,7 @@ async def detailed_health_check(
         from ...core.email_safeguards import get_email_stats
 
         checks["email"] = await get_email_stats()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         checks["email"] = {"status": "unknown", "error": str(e)}
 
     overall = _overall_status(checks)
@@ -552,7 +531,7 @@ async def health_dashboard(
             text("SELECT count(*) FROM pg_stat_activity WHERE state = 'active'")
         )
         pg["active_connections"] = ac_result.scalar()
-    except Exception:
+    except Exception:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.debug("Could not retrieve active connection stats", exc_info=True)
     checks["database"] = pg
 
@@ -575,7 +554,7 @@ async def health_dashboard(
                 }
                 for j in jobs
             ]
-    except Exception:
+    except Exception:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.debug("Could not retrieve scheduler job info", exc_info=True)
     checks["scheduler"] = sched_check
 
@@ -588,7 +567,7 @@ async def health_dashboard(
         ws_check["patron"]["channel_subscriptions"] = patron_full.get(
             "channel_subscriptions", {}
         )
-    except Exception:
+    except Exception:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.debug("Could not retrieve WebSocket stats", exc_info=True)
     checks["websockets"] = ws_check
 
@@ -604,7 +583,7 @@ async def health_dashboard(
             "status": "healthy" if cache_stats.get("redis_connected") else "degraded",
             **cache_stats,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         checks["cache"] = {"status": "error", "error": str(e)}
 
     # --- Encryption ---
@@ -645,7 +624,7 @@ async def cache_health_check(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             **cache_status,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.error("Cache health check failed: %s", e)
         return {
             "status": "error",
@@ -668,7 +647,7 @@ async def trigger_cache_warming(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             **result,
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
         logger.error("Manual cache warming failed: %s", e)
         return {
             "status": "failed",

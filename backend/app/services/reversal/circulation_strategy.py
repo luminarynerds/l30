@@ -1,15 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Circulation Reversal Strategy
 
-Handles circulation-related reversal operations:
-- Undo accidental checkout (within 5 minutes)
-- Reverse mistaken return
-- Revert item status changes
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -22,16 +14,10 @@ from ...models.circulation import Checkout, CheckoutStatus
 from ...models.user import User
 from .base import ReversalResult, UNDO_CHECKOUT_WINDOW_MINUTES
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CirculationReversalStrategy:
-    """
-    Strategy for circulation reversal operations.
-
-    Handles undo checkout, reverse return, and item status revert
-    operations with appropriate time window checks and audit trails.
-    """
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -42,15 +28,6 @@ class CirculationReversalStrategy:
         performer: User,
         reason: str = "User error - accidental checkout",
     ) -> ReversalResult:
-        """
-        Undo an accidental checkout within 5 minutes.
-
-        Requirements:
-        - Checkout must have occurred within 5 minutes
-        - Item must still be in checked_out status
-        - No return can have been processed yet
-        - Creates audit trail entry
-        """
         result = await self.db.execute(
             select(Checkout)
             .where(Checkout.id == checkout_id)
@@ -146,15 +123,6 @@ class CirculationReversalStrategy:
         performer: User,
         reason: str = "User error - mistaken return",
     ) -> ReversalResult:
-        """
-        Reverse a mistaken return, restoring checkout to active status.
-
-        Requirements:
-        - Checkout must be in returned status
-        - Item must be available or on hold
-        - No other checkout can exist for this item
-        - Creates audit trail entry
-        """
         result = await self.db.execute(
             select(Checkout)
             .where(Checkout.id == checkout_id)
@@ -248,12 +216,6 @@ class CirculationReversalStrategy:
         performer: User,
         reason: str = "Staff correction",
     ) -> ReversalResult:
-        """
-        Revert an item status change to its previous state.
-
-        Useful for correcting mistakes like incorrectly marking an item as
-        lost, damaged, or withdrawn.
-        """
         result = await self.db.execute(
             select(CatalogItem)
             .where(CatalogItem.id == item_id)

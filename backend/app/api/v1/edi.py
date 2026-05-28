@@ -13,7 +13,7 @@ Provides endpoints for:
 """
 
 import json
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from typing import Any
 
@@ -72,7 +72,7 @@ from ...services.edi import EDIProcessor, EDIReconciliation, EDITransport
 from .auth import get_current_user
 from .dependencies import check_staff_access, check_admin_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/edi", tags=["edi"])
 
@@ -252,7 +252,6 @@ async def delete_edi_profile(
 
 
 def _profile_to_response(profile: VendorEDIProfile) -> VendorEDIProfileResponse:
-    """Convert profile model to response schema"""
     vendor_settings = None
     if profile.vendor_settings:
         try:
@@ -774,7 +773,6 @@ async def auto_approve_invoices(
 
 
 def _invoice_to_response(inv: EDIInvoice) -> EDIInvoiceResponse:
-    """Convert invoice model to response"""
     return EDIInvoiceResponse(
         id=inv.id,
         edi_transaction_id=inv.edi_transaction_id,
@@ -808,7 +806,6 @@ def _invoice_to_response(inv: EDIInvoice) -> EDIInvoiceResponse:
 
 
 def _invoice_to_detail(inv: EDIInvoice) -> EDIInvoiceDetail:
-    """Convert invoice model to detail response"""
     from ...schemas.edi import EDIInvoiceLineItem
 
     line_items = []

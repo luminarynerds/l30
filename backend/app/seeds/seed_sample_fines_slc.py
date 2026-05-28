@@ -1,19 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed realistic sample fines based on SLC fee schedule scenarios.
-
-Run: docker compose exec backend python -m app.seeds.seed_sample_fines_slc
-"""
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 import random
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 utc = timezone.utc

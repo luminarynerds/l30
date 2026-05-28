@@ -14,7 +14,7 @@ Refactored to use POFacadeService for business logic encapsulation.
 Separates HTTP concerns from database operations and business rules.
 """
 import asyncio
-import logging
+from app.core.logging import get_logger
 from io import BytesIO
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
@@ -47,7 +47,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff, require_director
 from ..lifecycle import create_lifecycle_event
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-po"])
 
@@ -82,7 +82,7 @@ async def list_purchase_orders(
         raise
     except Exception:
         logger.exception("Failed to list purchase orders")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post("/purchase-orders", response_model=PurchaseOrderResponse, status_code=status.HTTP_201_CREATED)
@@ -102,7 +102,7 @@ async def create_purchase_order(
         raise
     except Exception:
         logger.exception("Failed to create purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/purchase-orders/{po_id}", response_model=PurchaseOrderDetail)
@@ -121,7 +121,7 @@ async def get_purchase_order(
         raise
     except Exception:
         logger.exception("Failed to retrieve purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/purchase-orders/{po_id}", response_model=PurchaseOrderResponse)
@@ -142,7 +142,7 @@ async def update_purchase_order(
         raise
     except Exception:
         logger.exception("Failed to update purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.delete("/purchase-orders/{po_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -162,7 +162,7 @@ async def delete_purchase_order(
         raise
     except Exception:
         logger.exception("Failed to delete purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ PO Items ============
@@ -186,7 +186,7 @@ async def add_po_item(
         raise
     except Exception:
         logger.exception("Failed to add item to purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.delete("/purchase-orders/{po_id}/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -207,7 +207,7 @@ async def delete_purchase_order_item(
         raise
     except Exception:
         logger.exception("Failed to delete item from purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/purchase-orders/{po_id}/items/{item_id}", response_model=POItemResponse)
@@ -229,7 +229,7 @@ async def update_purchase_order_item(
         raise
     except Exception:
         logger.exception("Failed to update purchase order item")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ Budget Validation ============
@@ -354,7 +354,7 @@ async def validate_po_budget(
         raise
     except Exception:
         logger.exception("Failed to validate budget")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/funds/{fund_id}/budget-check", response_model=BudgetValidationResponse)
@@ -442,7 +442,7 @@ async def check_fund_budget(
         raise
     except Exception:
         logger.exception("Failed to check budget")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ PO Workflow ============
@@ -461,7 +461,6 @@ async def submit_for_approval(
     try:
 
         async def notify_directors_callback(po):
-            """Callback to notify all directors of pending approval"""
             from sqlalchemy import select
 
             directors_result = await db.execute(
@@ -500,7 +499,7 @@ async def submit_for_approval(
         raise
     except Exception:
         logger.exception("Failed to submit purchase order for approval")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)
@@ -514,7 +513,6 @@ async def approve_purchase_order(
     try:
 
         async def notify_creator_callback(po, approved_by_name):
-            """Callback to notify PO creator of approval"""
             creator_email = po.created_by.email
             po_number = po.po_number
             email_content = render_po_approved_email(po, approved_by_name)
@@ -526,7 +524,7 @@ async def approve_purchase_order(
                         subject=f"PO {po_number} Approved",
                         html_content=email_content,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  # background task — log and continue
                     logger.error(f"Failed to notify creator about PO approval: {e}")
 
             background_tasks.add_task(_send_email)
@@ -543,7 +541,7 @@ async def approve_purchase_order(
         raise
     except Exception:
         logger.exception("Failed to approve purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
@@ -558,7 +556,6 @@ async def reject_purchase_order(
     try:
 
         async def notify_creator_callback(po, rejected_by_name):
-            """Callback to notify PO creator of rejection"""
             creator_email = po.created_by.email
             po_number = po.po_number
             email_content = render_po_rejected_email(po, rejected_by_name)
@@ -570,7 +567,7 @@ async def reject_purchase_order(
                         subject=f"PO {po_number} Rejected",
                         html_content=email_content,
                     )
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001  # background task — log and continue
                     logger.error(f"Failed to notify creator about PO rejection: {e}")
 
             background_tasks.add_task(_send_email)
@@ -588,7 +585,7 @@ async def reject_purchase_order(
         raise
     except Exception:
         logger.exception("Failed to reject purchase order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
@@ -610,7 +607,7 @@ async def submit_to_vendor(
         raise
     except Exception:
         logger.exception("Failed to submit order to vendor")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 # ============ Receiving ============
@@ -634,7 +631,6 @@ async def receive_order(
             performed_by_id,
             related_po_id,
         ):
-            """Callback to create lifecycle events for received items"""
             await create_lifecycle_event(
                 db=db,
                 item_copy_id=item_copy_id,
@@ -658,7 +654,7 @@ async def receive_order(
         raise
     except Exception:
         logger.exception("Failed to receive order")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # ============ PDF and Email ============
@@ -713,7 +709,7 @@ async def download_purchase_order_pdf(
         raise
     except Exception:
         logger.exception("Failed to generate PDF")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None
 
 
 @router.post("/purchase-orders/{po_id}/email-vendor")
@@ -775,7 +771,7 @@ async def email_purchase_order_to_vendor(
                     attachment_filename=f"PO_{po.po_number}.pdf",
                 )
                 logger.info(f"Emailed PO {po.po_number} to vendor {po.vendor.name}")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # background task — log and continue
                 logger.error(f"Failed to email PO {po.po_number} to vendor: {e}")
 
         background_tasks.add_task(_send_vendor_email)
@@ -785,4 +781,4 @@ async def email_purchase_order_to_vendor(
         raise
     except Exception:
         logger.exception("Failed to email purchase order")
-        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
+        raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR) from None

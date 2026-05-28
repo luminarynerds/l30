@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Merge Audit Model for tracking patron account merges.
-
-This model provides a complete audit trail when patron accounts are merged,
-including what data was transferred and a snapshot of the deleted patron's
-data for potential recovery.
-"""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Text
 from sqlalchemy.dialects.postgresql import JSON
@@ -19,20 +12,6 @@ from .mixins import TimestampMixin
 
 
 class PatronMergeAudit(Base, TimestampMixin):
-    """
-    Audit log for patron account merges.
-
-    This model captures:
-    - Who performed the merge (staff member)
-    - Which patrons were involved (primary kept, secondary deleted)
-    - What data was transferred (counts and details)
-    - Complete snapshot of secondary patron's data before deletion
-
-    This allows for:
-    - Compliance auditing
-    - Potential data recovery if merge was done in error
-    - Understanding the complete history of a patron's account
-    """
     __tablename__ = "patron_merge_audits"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -121,7 +100,6 @@ class PatronMergeAudit(Base, TimestampMixin):
 
     @property
     def total_items_transferred(self) -> int:
-        """Total count of all items transferred during merge."""
         return (
             self.checkouts_transferred +
             self.holds_transferred +

@@ -9,7 +9,7 @@ injected for crawlers and social media previews.
 Used by nginx: bot user-agents get proxied here instead of the static SPA.
 """
 import json
-import logging
+from app.core.logging import get_logger
 from pathlib import Path
 from typing import Optional
 
@@ -27,7 +27,7 @@ from ...models.blog import BlogPost, BlogPostStatus, BlogTag
 from ...models.event import Event
 from ...models.learning import Course, CourseLifecycleStage
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(tags=["seo"])
 
@@ -62,12 +62,6 @@ _REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
 
 
 def _validate_template_placeholders(html: str) -> None:
-    """Log a single ERROR if any expected placeholder is missing from the SSR shell.
-
-    Does not raise. _inject_meta is resilient -- missing placeholders mean
-    that specific tag won't be replaced, but the rest of the shell still
-    serves. The log line is the signal for monitoring.
-    """
     missing = [p for p in _REQUIRED_PLACEHOLDERS if p not in html]
     if not missing:
         return
@@ -82,7 +76,6 @@ def _validate_template_placeholders(html: str) -> None:
 
 
 async def _get_index_html() -> str:
-    """Fetch the frontend index.html template. Cached after first fetch."""
     global _INDEX_HTML
     if _INDEX_HTML is not None:
         return _INDEX_HTML
@@ -106,7 +99,7 @@ async def _get_index_html() -> str:
                 _INDEX_HTML = resp.text
                 _validate_template_placeholders(_INDEX_HTML)
                 return _INDEX_HTML
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # frontend index fetch best-effort — fall back to minimal SEO
         logger.warning("Could not fetch index.html from frontend: %s", e)
 
     # Minimal SEO-only fallback (crawlers only need meta tags)
@@ -150,30 +143,6 @@ async def _inject_meta(
     body_hero_html: Optional[str] = None,
     article_meta: Optional[dict] = None,
 ) -> str:
-    """Replace generic meta tags in index.html with page-specific ones.
-
-    ``json_ld`` accepts either a single schema.org payload (dict) or a
-    list of payloads — the latter is emitted as a JSON array inside one
-    ``<script>`` tag, which schema.org consumers parse element-by-element.
-
-    ``preload_images`` emits ``<link rel="preload" as="image" fetchpriority="high">``
-    inside ``<head>`` for each URL — for SSR-LCP hinting on routes whose
-    hero image is dynamic (e.g. /discover carousel covers).
-
-    ``body_hero_html`` is inserted *inside* ``<div id="root">`` before the
-    inline app-skeleton. Bot-only: real users get React hydration which
-    replaces root's children, so this is crawler-only and incurs no
-    user-visible flash. Caller is responsible for HTML-safety (use
-    ``_escape`` for any user-controlled substrings).
-
-    ``article_meta`` accepts a dict of OG ``article:*`` property/value
-    pairs (e.g. ``published_time``, ``author``, ``section``, ``tag``).
-    The full property name is ``article:<key>``. Tags are injected before
-    ``</head>`` rather than via placeholder substitution so adding new
-    fields doesn't require extending ``_REQUIRED_PLACEHOLDERS``. List
-    values emit one ``<meta>`` per entry (mirroring how og:article:tag is
-    rendered by unfurlers).
-    """
     html = await _get_index_html()
     html = html.replace(
         "<title>l/30 - Community Library</title>",
@@ -267,16 +236,10 @@ async def _inject_meta(
 
 
 def _escape(s: str) -> str:
-    """Escape HTML attribute content."""
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _summarize_for_card(meeting: BoardMeeting) -> str:
-    """Truncate description for the og:description/twitter:description card.
-
-    ~200 chars to fit Twitter/Mastodon card preview without truncation by the
-    unfurler. Fall back to a synthesized line when description is empty.
-    """
     raw = (meeting.description or "").strip()
     if not raw:
         date_str = meeting.scheduled_date.strftime("%B %d, %Y") if meeting.scheduled_date else "an upcoming date"
@@ -288,10 +251,6 @@ def _summarize_for_card(meeting: BoardMeeting) -> str:
     return f"{cut}\u2026"
 
 def _meeting_event_jsonld(meeting: BoardMeeting) -> dict:
-    """Build a schema.org Event payload mirroring the client-side injection
-    from MeetingDetailPage.tsx (PR #784). Field-for-field parity so crawlers
-    that index either copy see the same data.
-    """
     start = meeting.start_time or meeting.scheduled_date
     end = meeting.end_time or meeting.start_time or meeting.scheduled_date
 
@@ -400,7 +359,6 @@ async def seo_board_meeting_detail(meeting_id: int, db: AsyncSession = Depends(g
     )
 
 def _extract_id_from_slug(slug: str) -> int | None:
-    """Parse the trailing -<int> from a slug like 'pen-name-42'. Returns None if missing."""
     import re
     m = re.search(r"-(\d+)$", slug)
     if m:
@@ -492,11 +450,6 @@ async def seo_indie_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
 # ---------------------------------------------------------------------------
 
 def _truncate_for_meta(raw: str, limit: int = 160) -> str:
-    """Truncate description to ~limit chars at a word boundary.
-
-    160 chars is the safe meta-description ceiling Google renders without
-    cropping mid-word in SERPs. Falls back to whole string when shorter.
-    """
     raw = (raw or "").strip()
     if len(raw) <= limit:
         return raw
@@ -505,11 +458,6 @@ def _truncate_for_meta(raw: str, limit: int = 160) -> str:
 
 
 def _iso8601_minutes(minutes: Optional[int]) -> Optional[str]:
-    """Convert an integer minute count to ISO-8601 duration (PT{n}M).
-
-    Returns None when ``minutes`` is None or non-positive; schema.org
-    consumers ignore missing fields gracefully but reject malformed ones.
-    """
     if minutes is None:
         return None
     try:
@@ -522,7 +470,6 @@ def _iso8601_minutes(minutes: Optional[int]) -> Optional[str]:
 
 
 def _organization_jsonld() -> dict:
-    """Library-as-EducationalOrganization payload reused by /learn handlers."""
     settings = get_settings()
     return {
         "@type": "EducationalOrganization",
@@ -532,7 +479,6 @@ def _organization_jsonld() -> dict:
 
 
 def _course_jsonld(course: Course) -> dict:
-    """Build a schema.org Course payload for a single published course."""
     settings = get_settings()
     base = settings.frontend_url.rstrip("/")
     payload: dict = {
@@ -556,11 +502,6 @@ def _course_jsonld(course: Course) -> dict:
 
 
 def _course_learning_resource_jsonld(course: Course) -> dict:
-    """schema.org LearningResource view of the same course.
-
-    Some indexers prefer LearningResource over Course (e.g. Google's
-    learning-resource enhancements). Same identity fields, different @type.
-    """
     settings = get_settings()
     base = settings.frontend_url.rstrip("/")
     payload: dict = {
@@ -586,12 +527,6 @@ def _course_learning_resource_jsonld(course: Course) -> dict:
 async def _published_patron_courses(
     db: AsyncSession, limit: int = 10
 ) -> list[Course]:
-    """Top N published patron-facing courses, newest first.
-
-    Used for the hasCourse listing on /learn and /learn/catalog SSR pages.
-    Wrapped at call sites in try/except — DB hiccups should degrade to the
-    landing JSON-LD without hasCourse, not 500 the crawler.
-    """
     stmt = (
         select(Course)
         .where(Course.lifecycle_stage == CourseLifecycleStage.PUBLISHED)
@@ -605,7 +540,6 @@ async def _published_patron_courses(
 
 
 def _learn_home_jsonld(top_courses: list[Course]) -> dict:
-    """EducationalOrganization payload with hasCourse links for /learn."""
     settings = get_settings()
     base = settings.frontend_url.rstrip("/")
     org = _organization_jsonld()
@@ -754,12 +688,6 @@ async def seo_learn_course_detail(course_id: int, db: AsyncSession = Depends(get
 
 
 def _event_jsonld(event: Event, *, canonical_url: str) -> dict:
-    """Build a schema.org Event payload for a single published Event row.
-
-    Mirrors the BoardMeeting Event payload shape (PR #784) so consumers that
-    index either copy see the same field set. Library is the organizer; events
-    are free by convention so an Offer with price=0 is emitted unconditionally.
-    """
     settings = get_settings()
     start = event.start_time
     end = event.end_time or event.start_time
@@ -812,7 +740,6 @@ def _event_jsonld(event: Event, *, canonical_url: str) -> dict:
 
 
 def _event_breadcrumb_jsonld(event: Event, *, canonical_url: str) -> dict:
-    """BreadcrumbList: Home > Events > <Event Title>. Helps SERP show breadcrumbs."""
     settings = get_settings()
     base = settings.frontend_url.rstrip("/")
     return {
@@ -827,13 +754,6 @@ def _event_breadcrumb_jsonld(event: Event, *, canonical_url: str) -> dict:
 
 
 async def _published_upcoming_events(db: AsyncSession, limit: int = 25) -> list[Event]:
-    """Top N published, upcoming, non-recurring base events ordered by start_time.
-
-    Excludes recurring parents (recurrence_rule IS NOT NULL) and override
-    children (parent_event_id IS NOT NULL) because each expanded instance is
-    not a stable URL and indexing a parent at one date misrepresents a series.
-    25 matches a reasonable crawl page; sitemap-events.xml covers the rest.
-    """
     from datetime import datetime, timezone
     now = datetime.now(timezone.utc)
     stmt = (
@@ -860,23 +780,6 @@ async def _published_upcoming_events(db: AsyncSession, limit: int = 25) -> list[
 
 
 async def _discover_carousel_covers(db: AsyncSession, limit: int = 2) -> list[str]:
-    """Return up to ``limit`` cover URLs from the same query the React
-    carousel uses (``/catalog?is_new=true&per_page=5``), ordered identically
-    so the preload hints match the actual first-rendered slides.
-
-    Mirrors the anonymous-user defaults applied by
-    ``catalog/helpers.py:_execute_catalog_search`` (cataloged-only, public
-    sensitivity, not withdrawn) so the preloaded covers actually belong to
-    items the carousel will render. Crawlers are unauthenticated.
-
-    Filters out items missing cover_url so we never emit a preload to an
-    empty href. Returns [] on DB failure — caller treats absence as "skip
-    preload" without 500'ing the crawler.
-
-    Note: prod uses ICU title sort (``und-x-icu``) to match browse.py:251.
-    SQLite dev/test DBs don't ship that collation, so we fall back to the
-    default lexicographic sort there — first-2 ordering still stable.
-    """
     from datetime import datetime, timedelta, timezone
     from ...models.catalog import CatalogItem, CatalogingStatus, ItemStatus, SensitivityLevel
 
@@ -900,12 +803,6 @@ async def _discover_carousel_covers(db: AsyncSession, limit: int = 2) -> list[st
 
 
 def _discover_body_hero() -> str:
-    """SSR-only H1 + subhead injected inside the root div.
-
-    Kept in lockstep with DiscoverPage.tsx's hero (title + subhead copy).
-    Real users hydrate over this — only crawlers and cold-cache fetches
-    of /api/v1/seo/discover ever see it rendered.
-    """
     return (
         '<h1 style="font-family:Georgia,serif;font-weight:700;font-size:1.875rem;'
         'margin:0 0 0.25rem 0">Discover</h1>'
@@ -1051,24 +948,12 @@ async def seo_event_detail(event_id: int, db: AsyncSession = Depends(get_db)):
 
 
 def _strip_tags(raw: str) -> str:
-    """Strip HTML tags and collapse whitespace for plain-text description fallback.
-
-    The blog body is HTML — drop tags then squeeze runs of whitespace so the
-    truncated meta description reads naturally. Keep this trivially regex-only;
-    pulling in a real HTML parser for a 160-char description is overkill.
-    """
     import re
     no_tags = re.sub(r"<[^>]+>", " ", raw or "")
     return re.sub(r"\s+", " ", no_tags).strip()
 
 
 def _absolute_url(url: Optional[str]) -> Optional[str]:
-    """Promote a possibly-relative URL to absolute against settings.frontend_url.
-
-    Featured images may be stored as ``/uploads/foo.jpg`` (relative to the
-    site root) or as full ``https://…`` URLs. og:image MUST be absolute or
-    unfurlers (Slack, Twitter) drop the image silently.
-    """
     if not url:
         return None
     if url.startswith(("http://", "https://", "//")):
@@ -1080,7 +965,6 @@ def _absolute_url(url: Optional[str]) -> Optional[str]:
 
 
 def _blogpost_jsonld(post: BlogPost, *, canonical_url: str) -> dict:
-    """Build a schema.org BlogPosting payload for a single published post."""
     settings = get_settings()
     image = _absolute_url(post.featured_image)
     payload: dict = {
@@ -1115,7 +999,6 @@ def _blogpost_jsonld(post: BlogPost, *, canonical_url: str) -> dict:
 
 
 def _blog_breadcrumb_jsonld(post: BlogPost, *, canonical_url: str) -> dict:
-    """BreadcrumbList: Home > Blog > <Post Title>."""
     settings = get_settings()
     base = settings.frontend_url.rstrip("/")
     return {

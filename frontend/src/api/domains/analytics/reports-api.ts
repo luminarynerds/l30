@@ -200,10 +200,6 @@ function buildQueryString(params?: Record<string, unknown> | object): string {
 
 // Circulation Reports API Functions
 
-/**
- * Get daily circulation statistics
- * @returns Daily stats including checkouts, returns, active checkouts, and overdue count
- */
 export async function getDailyStats(params?: DateRangeParams): Promise<DailyStats> {
   const token = getAccessToken()
   const query = buildQueryString(params)
@@ -217,10 +213,6 @@ export async function getDailyStats(params?: DateRangeParams): Promise<DailyStat
   }
 }
 
-/**
- * Get hold statistics
- * @returns Hold stats including pending holds, ready for pickup, and average wait days
- */
 export async function getHoldsStats(_params?: DateRangeParams): Promise<HoldStats> {
   const token = getAccessToken()
   try {
@@ -233,10 +225,6 @@ export async function getHoldsStats(_params?: DateRangeParams): Promise<HoldStat
   }
 }
 
-/**
- * Get fine statistics
- * @returns Fine stats including outstanding total, paid this month, waived this month, and patron count
- */
 export async function getFineStats(params?: DateRangeParams): Promise<FineStats> {
   const token = getAccessToken()
   const query = buildQueryString(params)
@@ -250,11 +238,6 @@ export async function getFineStats(params?: DateRangeParams): Promise<FineStats>
   }
 }
 
-/**
- * Get popular items from reports
- * @param params Optional parameters: days (time period to analyze), limit (max items to return)
- * @returns List of most popular items with checkout counts
- */
 export async function getPopularItemsFromReports(params?: PopularItemsParams): Promise<PopularItem[]> {
   const token = getAccessToken()
   const query = buildQueryString(params)
@@ -269,11 +252,6 @@ export async function getPopularItemsFromReports(params?: PopularItemsParams): P
   }
 }
 
-/**
- * Get overdue items
- * @param params Optional parameters: per_page (items per page), page (page number)
- * @returns List of items that are currently overdue
- */
 export async function getOverdueItems(params?: OverdueItemsParams): Promise<OverdueItem[]> {
   const token = getAccessToken()
   const query = buildQueryString(params)
@@ -288,11 +266,6 @@ export async function getOverdueItems(params?: OverdueItemsParams): Promise<Over
   }
 }
 
-/**
- * Get circulation trends from reports
- * @param params Optional parameters: days (time period to analyze), comparison options
- * @returns Historical trend data for checkouts over time
- */
 export async function getCirculationTrendsFromReports(params?: CirculationTrendsParams): Promise<TrendDataPoint[]> {
   const token = getAccessToken()
   const query = buildQueryString(params)
@@ -307,11 +280,6 @@ export async function getCirculationTrendsFromReports(params?: CirculationTrends
   }
 }
 
-/**
- * Get detailed activity for a specific day
- * @param params Date parameter
- * @returns Detailed breakdown of checkouts and returns for that day
- */
 export async function getDailyDetails(params: DailyDetailsParams): Promise<DailyDrillDownData> {
   const token = getAccessToken()
   const query = buildQueryString(params)
@@ -325,11 +293,6 @@ export async function getDailyDetails(params: DailyDetailsParams): Promise<Daily
   }
 }
 
-/**
- * Get circulation trends with comparison data
- * @param params Parameters including comparison options
- * @returns Trend data with optional comparison data series
- */
 export async function getCirculationTrendsWithComparison(
   params?: CirculationTrendsParams
 ): Promise<ComparisonTrendDataPoint[]> {
@@ -346,10 +309,6 @@ export async function getCirculationTrendsWithComparison(
   }
 }
 
-/**
- * Get inventory summary
- * @returns Summary of inventory including total copies, titles, and condition breakdown
- */
 export async function getInventorySummary(): Promise<InventorySummary> {
   const token = getAccessToken()
   try {
@@ -362,12 +321,6 @@ export async function getInventorySummary(): Promise<InventorySummary> {
   }
 }
 
-/**
- * Fetch all circulation report data in parallel
- * Convenience function for fetching all reports at once with consistent error handling
- * @param trendDays Number of days to analyze for trends and popular items
- * @returns Object containing all report data
- */
 export async function fetchAllCirculationReports(
   trendDays: number = 30,
   dateRange?: DateRangeParams,
@@ -414,11 +367,6 @@ export interface ClearCacheResponse {
   message: string
 }
 
-/**
- * Clear the financial reports cache
- * Forces fresh data generation on next report request
- * @returns Success status and message
- */
 export async function clearFinancialCache(): Promise<ClearCacheResponse> {
   const token = getAccessToken()
   try {
@@ -492,13 +440,6 @@ export interface PatronRisk {
   risk_score: number
 }
 
-/**
- * Fetch all lost and damaged reports
- * @param startDate Optional start date for filtering
- * @param endDate Optional end date for filtering
- * @param location Optional location for filtering
- * @returns Combined lost and damaged reports data
- */
 export async function fetchAllLostDamagedReports(
   startDate?: string,
   endDate?: string,
@@ -588,13 +529,6 @@ export interface IncidentSummaryReport {
   }>
 }
 
-/**
- * Fetch all makerspace reports
- * @param startDate Optional start date for filtering
- * @param endDate Optional end date for filtering
- * @param resourceType Optional resource type for filtering
- * @returns Combined makerspace reports data
- */
 export async function fetchAllMakerspaceReports(
   startDate?: string,
   endDate?: string,

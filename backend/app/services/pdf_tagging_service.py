@@ -1,19 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Post-process PDFs to add accessibility structure tags via pikepdf."""
 
-import logging
+from app.core.logging import get_logger
 from io import BytesIO
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def tag_pdf(pdf_bytes: bytes, title: str, lang: str = "en") -> bytes:
-    """Add accessibility tags to a PDF.
-
-    Injects /MarkInfo, /Lang, /Title, and a basic /StructTreeRoot.
-    Returns tagged PDF bytes, or original bytes on failure.
-    """
     try:
         import pikepdf
 
@@ -46,6 +40,6 @@ def tag_pdf(pdf_bytes: bytes, title: str, lang: str = "en") -> bytes:
         pdf.save(output)
         return output.getvalue()
 
-    except Exception:
+    except Exception:  # noqa: BLE001 -- PDF tagging fallback: any failure returns untagged PDF, never crash route
         logger.warning(f"Failed to tag PDF '{title}', returning untagged", exc_info=True)
         return pdf_bytes

@@ -5,7 +5,7 @@
 Also includes privacy settings and deletion verification transparency.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -43,7 +43,7 @@ from .helpers import (
 )
 
 settings = get_settings()
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -146,7 +146,7 @@ async def delete_my_account(
     # Send confirmation email (after commit, best effort)
     try:
         await send_deletion_complete_email(user_email, user_first_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort confirmation email — deletion already committed
         logger.warning(f"Failed to send deletion confirmation email: {e}")
 
     return {
@@ -248,7 +248,7 @@ async def request_account_deletion(
             deletion_date=deletion_date.strftime("%B %d, %Y"),
             cancel_url=cancel_url,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort deletion request email
         logger.warning(f"Failed to send deletion request email: {e}")
 
     return DeletionRequestResponse(
@@ -305,7 +305,7 @@ async def cancel_account_deletion(
             to_email=current_user.email,
             first_name=current_user.first_name,
         )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort cancellation email
         logger.warning(f"Failed to send deletion cancellation email: {e}")
 
     return {"message": "Account deletion cancelled"}

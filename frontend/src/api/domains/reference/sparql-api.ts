@@ -23,14 +23,8 @@ import { API_BASE } from '@/api/types'
 
 // ==================== Types ====================
 
-/**
- * Result format options for SPARQL queries.
- */
 export type SparqlResultFormat = 'json' | 'xml' | 'csv'
 
-/**
- * A single variable binding in SPARQL results.
- */
 export interface SparqlBinding {
   /** Binding type: uri, literal, or blank node */
   type: 'uri' | 'literal' | 'bnode'
@@ -42,9 +36,6 @@ export interface SparqlBinding {
   'xml:lang'?: string
 }
 
-/**
- * SPARQL query results in JSON format (application/sparql-results+json).
- */
 export interface SparqlResults {
   /** Result head containing variable names */
   head: {
@@ -60,9 +51,6 @@ export interface SparqlResults {
   error?: string
 }
 
-/**
- * Request body for SPARQL queries via JSON POST.
- */
 export interface SparqlQueryRequest {
   /** SPARQL query string (max 10000 characters) */
   query: string
@@ -72,9 +60,6 @@ export interface SparqlQueryRequest {
   named_graph_uri?: string[]
 }
 
-/**
- * SPARQL Service Description (JSON-LD format).
- */
 export interface SparqlServiceDescription {
   '@context': {
     sd: string
@@ -86,9 +71,6 @@ export interface SparqlServiceDescription {
   'sd:resultFormat': string[]
 }
 
-/**
- * Namespace prefix definition.
- */
 export interface SparqlPrefixes {
   /** Map of prefix to namespace URI */
   prefixes: Record<string, string>
@@ -96,9 +78,6 @@ export interface SparqlPrefixes {
   example_query: string
 }
 
-/**
- * An example SPARQL query.
- */
 export interface SparqlExample {
   /** Name of the example */
   name: string
@@ -108,9 +87,6 @@ export interface SparqlExample {
   query: string
 }
 
-/**
- * Response containing example queries.
- */
 export interface SparqlExamplesResponse {
   /** List of example queries */
   examples: SparqlExample[]
@@ -122,24 +98,6 @@ const BASE_PATH = '/sparql'
 
 // ==================== Query Execution Functions ====================
 
-/**
- * Execute a SPARQL query via HTTP GET.
- *
- * This follows the SPARQL 1.1 Protocol specification for query via GET.
- * The query is passed as a URL parameter.
- *
- * @param query - The SPARQL query string
- * @param options - Optional settings
- * @param options.format - Result format: json, xml, or csv (default: json)
- * @param options.defaultGraphUri - Default graph URI (optional)
- * @returns SPARQL results in the requested format
- *
- * @example
- * ```ts
- * const results = await executeQueryGet('SELECT ?title WHERE { ?work bf:title ?title } LIMIT 10')
- * console.log(results.results.bindings)
- * ```
- */
 export async function executeQueryGet(
   query: string,
   options: {
@@ -159,31 +117,6 @@ export async function executeQueryGet(
   return fetchApi<SparqlResults>(`${BASE_PATH}/query?${params}`)
 }
 
-/**
- * Execute a SPARQL query via HTTP POST with JSON body.
- *
- * This is the recommended method for longer queries or queries
- * with special characters.
- *
- * @param query - The SPARQL query string
- * @param options - Optional settings
- * @param options.format - Result format: json, xml, or csv (default: json)
- * @param options.defaultGraphUri - Default graph URI (optional)
- * @param options.namedGraphUri - Named graph URIs (optional)
- * @returns SPARQL results in the requested format
- *
- * @example
- * ```ts
- * const results = await executeQueryPost(`
- *   SELECT ?work ?title WHERE {
- *     ?work a bf:Work .
- *     ?work bf:title ?title .
- *     FILTER(CONTAINS(?title, "science"))
- *   }
- *   LIMIT 10
- * `)
- * ```
- */
 export async function executeQueryPost(
   query: string,
   options: {
@@ -210,21 +143,6 @@ export async function executeQueryPost(
   })
 }
 
-/**
- * Execute a SPARQL query via HTTP POST with direct query body.
- *
- * Sends the query directly in the request body with Content-Type: application/sparql-query.
- * This is the most SPARQL-protocol-compliant method.
- *
- * @param query - The SPARQL query string
- * @param format - Result format: json, xml, or csv (default: json)
- * @returns SPARQL results in the requested format
- *
- * @example
- * ```ts
- * const results = await executeQueryDirect('SELECT ?work WHERE { ?work a bf:Work } LIMIT 5')
- * ```
- */
 export async function executeQueryDirect(
   query: string,
   format: SparqlResultFormat = 'json'
@@ -248,18 +166,6 @@ export async function executeQueryDirect(
   return response.json()
 }
 
-/**
- * Execute a SPARQL query and return results as CSV.
- *
- * @param query - The SPARQL query string
- * @returns CSV string with query results
- *
- * @example
- * ```ts
- * const csv = await executeQueryCsv('SELECT ?title ?author WHERE { ... }')
- * // Returns: "title,author\n\"The Great Book\",\"John Doe\"\n..."
- * ```
- */
 export async function executeQueryCsv(query: string): Promise<string> {
   const params = new URLSearchParams()
   params.set('query', query)
@@ -275,18 +181,6 @@ export async function executeQueryCsv(query: string): Promise<string> {
   return response.text()
 }
 
-/**
- * Execute a SPARQL query and return results as XML.
- *
- * @param query - The SPARQL query string
- * @returns XML string with query results in SPARQL Results XML format
- *
- * @example
- * ```ts
- * const xml = await executeQueryXml('SELECT ?title WHERE { ... }')
- * // Returns SPARQL Results XML format
- * ```
- */
 export async function executeQueryXml(query: string): Promise<string> {
   const params = new URLSearchParams()
   params.set('query', query)
@@ -304,21 +198,6 @@ export async function executeQueryXml(query: string): Promise<string> {
 
 // ==================== Service Description Functions ====================
 
-/**
- * Get the SPARQL Service Description in Turtle format.
- *
- * When the SPARQL endpoint is accessed without a query parameter,
- * it returns a service description document describing the endpoint's
- * capabilities.
- *
- * @returns Service description in Turtle RDF format
- *
- * @example
- * ```ts
- * const turtle = await getServiceDescriptionTurtle()
- * console.log(turtle) // Turtle RDF describing the SPARQL endpoint
- * ```
- */
 export async function getServiceDescriptionTurtle(): Promise<string> {
   const response = await fetch(`${API_BASE}${BASE_PATH}`, {
     headers: {
@@ -333,17 +212,6 @@ export async function getServiceDescriptionTurtle(): Promise<string> {
   return response.text()
 }
 
-/**
- * Get the SPARQL Service Description in JSON-LD format.
- *
- * @returns Service description in JSON-LD format
- *
- * @example
- * ```ts
- * const desc = await getServiceDescriptionJsonLd()
- * console.log(desc['sd:endpoint']) // The endpoint URL
- * ```
- */
 export async function getServiceDescriptionJsonLd(): Promise<SparqlServiceDescription> {
   const response = await fetch(`${API_BASE}${BASE_PATH}`, {
     headers: {
@@ -360,63 +228,16 @@ export async function getServiceDescriptionJsonLd(): Promise<SparqlServiceDescri
 
 // ==================== Prefix and Example Functions ====================
 
-/**
- * Get the supported namespace prefixes.
- *
- * These prefixes can be used in SPARQL queries. Returns both the
- * prefix definitions and an example query demonstrating their use.
- *
- * @returns Prefixes and example query
- *
- * @example
- * ```ts
- * const { prefixes, example_query } = await getPrefixes()
- * console.log(prefixes.bf) // "http://id.loc.gov/ontologies/bibframe/"
- * ```
- */
 export async function getPrefixes(): Promise<SparqlPrefixes> {
   return fetchApi<SparqlPrefixes>(`${BASE_PATH}/prefixes`)
 }
 
-/**
- * Get example SPARQL queries for this endpoint.
- *
- * These examples demonstrate the supported query patterns
- * and can be used as templates for building queries.
- *
- * @returns List of example queries with names and descriptions
- *
- * @example
- * ```ts
- * const { examples } = await getExamples()
- * examples.forEach(ex => {
- *   console.log(`${ex.name}: ${ex.description}`)
- *   console.log(ex.query)
- * })
- * ```
- */
 export async function getExamples(): Promise<SparqlExamplesResponse> {
   return fetchApi<SparqlExamplesResponse>(`${BASE_PATH}/examples`)
 }
 
 // ==================== Utility Functions ====================
 
-/**
- * Extract values from SPARQL results as a simple array of objects.
- *
- * Converts SPARQL results bindings into a more usable format
- * by extracting just the values.
- *
- * @param results - SPARQL query results
- * @returns Array of objects with variable names as keys and string values
- *
- * @example
- * ```ts
- * const results = await executeQueryPost('SELECT ?title ?author WHERE { ... }')
- * const rows = extractValues(results)
- * // [{ title: "The Great Book", author: "John Doe" }, ...]
- * ```
- */
 export function extractValues(
   results: SparqlResults
 ): Array<Record<string, string>> {
@@ -429,21 +250,6 @@ export function extractValues(
   })
 }
 
-/**
- * Build a SPARQL query with common prefixes prepended.
- *
- * @param queryBody - The query body without PREFIX declarations
- * @param prefixes - Map of prefix to namespace URI
- * @returns Complete SPARQL query with PREFIX declarations
- *
- * @example
- * ```ts
- * const query = buildQueryWithPrefixes(
- *   'SELECT ?work WHERE { ?work a bf:Work }',
- *   { bf: 'http://id.loc.gov/ontologies/bibframe/' }
- * )
- * ```
- */
 export function buildQueryWithPrefixes(
   queryBody: string,
   prefixes: Record<string, string>
@@ -454,37 +260,22 @@ export function buildQueryWithPrefixes(
   return `${prefixDeclarations}\\${queryBody}`
 }
 
-/**
- * Check if a SPARQL binding is a URI.
- */
 export function isUri(binding: SparqlBinding): boolean {
   return binding.type === 'uri'
 }
 
-/**
- * Check if a SPARQL binding is a literal.
- */
 export function isLiteral(binding: SparqlBinding): boolean {
   return binding.type === 'literal'
 }
 
-/**
- * Check if a SPARQL binding is a blank node.
- */
 export function isBlankNode(binding: SparqlBinding): boolean {
   return binding.type === 'bnode'
 }
 
-/**
- * Get the language tag of a literal binding, if present.
- */
 export function getLanguageTag(binding: SparqlBinding): string | undefined {
   return binding['xml:lang']
 }
 
-/**
- * Get the datatype of a literal binding, if present.
- */
 export function getDatatype(binding: SparqlBinding): string | undefined {
   return binding.datatype
 }

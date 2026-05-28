@@ -45,7 +45,6 @@ class ResolutionStatus(str, Enum):
 
 
 class BoardMotion(Base, TimestampMixin, AuditMixin):
-    """Tracks formal motions made during board meetings."""
     __tablename__ = "board_motions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -126,7 +125,6 @@ class BoardMotion(Base, TimestampMixin, AuditMixin):
 
 
 class BoardResolution(Base, TimestampMixin, AuditMixin):
-    """Formal resolutions adopted by the board."""
     __tablename__ = "board_resolutions"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for compliance, legal, policy, and governance tables."""
 
 import json
 import random
@@ -8,6 +7,7 @@ from datetime import datetime, timedelta, timezone, date
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
@@ -25,7 +25,6 @@ def _future_date(days_ahead: int) -> date:
 
 
 async def seed_batch_compliance(session: AsyncSession) -> bool:
-    """Seed all compliance/legal/policy/governance tables. Idempotent."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))
@@ -1030,7 +1029,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
         sharing_logs = [
             ("State Interlibrary Loan Network", "library_consortium", "interlibrary_loan", "Patron name and card number for ILL fulfillment.", "ILL protocol agreement", True),
             ("Payment Processing (Stripe)", "payment_processor", "payment_processing", "Card payment for fine/fee collection.", "PCI compliance agreement", True),
-            ("Email Service (SendGrid)", "email_provider", "email_delivery", "Patron email for hold notifications.", "Data processing agreement", False),
+            ("Email Service (Resend)", "email_provider", "email_delivery", "Patron email for hold notifications.", "Data processing agreement", False),
             ("SMS Provider (Twilio)", "sms_provider", "sms_delivery", "Patron phone for text notifications.", "Data processing agreement", False),
             ("Collection Agency (ABC Collections)", "collection_agency", "collection_agency", "Patron name and amount owed for accounts over $25.", "Collection agreement", True),
             ("State Library Annual Report", "state_agency", "analytics", "Aggregated, anonymized circulation and usage statistics.", "State reporting requirement", False),
@@ -1784,7 +1783,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
                 await session.execute(text(
                     f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
                 ))
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     await session.commit()

@@ -1016,7 +1016,6 @@ async def get_degradation_info(
 # ---------------------------------------------------------------------------
 
 def _generate_patron_message(status: SystemStatus, component: Optional[IssueComponent], title: str) -> str:
-    """Generate a patron-friendly message with no jargon or blame."""
     if status == SystemStatus.MAJOR_OUTAGE:
         return (
             "We're having a technical issue that's affecting our services. "
@@ -1050,7 +1049,6 @@ def _generate_patron_message(status: SystemStatus, component: Optional[IssueComp
 
 
 def _friendly_component_name(component: Optional[IssueComponent]) -> str:
-    """Convert technical component names to patron-friendly terms."""
     if not component:
         return "system"
     friendly_names = {
@@ -1074,7 +1072,6 @@ def _friendly_component_name(component: Optional[IssueComponent]) -> str:
 
 
 def _get_notification_type(status: SystemStatus) -> StaffNotificationType:
-    """Map issue status to appropriate staff notification type."""
     if status in [SystemStatus.MAJOR_OUTAGE, SystemStatus.PARTIAL_OUTAGE]:
         return StaffNotificationType.OUTAGE_ALERT
     elif status == SystemStatus.SLOW:
@@ -1087,7 +1084,6 @@ def _get_notification_type(status: SystemStatus) -> StaffNotificationType:
 
 
 def _generate_talking_points(status: SystemStatus, component: Optional[IssueComponent], title: str) -> str:
-    """Generate what staff should tell patrons - clear, honest, no blame on anyone."""
     component_name = _friendly_component_name(component)
 
     if status == SystemStatus.MAJOR_OUTAGE:
@@ -1115,7 +1111,6 @@ def _generate_talking_points(status: SystemStatus, component: Optional[IssueComp
 
 
 def _generate_workaround(status: SystemStatus, component: Optional[IssueComponent]) -> str:
-    """Generate workaround instructions for staff during issues."""
     workarounds = {
         IssueComponent.CIRCULATION: "Use paper checkout forms. Record patron card number, item barcodes, and date. Enter into system when restored.",
         IssueComponent.CATALOG: "Use printed catalog reference sheets. Check shelf directly for availability.",

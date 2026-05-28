@@ -55,7 +55,6 @@ router = APIRouter(prefix="/storytime", tags=["storytime"])
 
 
 def _build_caregiver_identifier(attendance: StorytimeAttendanceCreate) -> Optional[str]:
-    """Build a stable identifier for repeat attendee matching."""
     if attendance.caregiver_email:
         return attendance.caregiver_email.strip().lower()
     if attendance.caregiver_name:
@@ -66,7 +65,6 @@ def _build_caregiver_identifier(attendance: StorytimeAttendanceCreate) -> Option
 
 
 def _recognition_from_total_sessions(total_sessions: int) -> tuple[str, List[str]]:
-    """Calculate recognition tier and badges from attendance count."""
     if total_sessions >= 50:
         return "super_fan", ["regular_reader", "frequent_friend", "devoted_family", "super_fan"]
     if total_sessions >= 25:

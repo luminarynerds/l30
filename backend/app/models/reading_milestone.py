@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reading milestone model — patron achievements and celebrations."""
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import relationship
@@ -11,7 +10,6 @@ from .mixins import TimestampMixin
 
 
 class ReadingMilestone(Base, TimestampMixin):
-    """A milestone achievement for a patron."""
 
     __tablename__ = "reading_milestones"
 

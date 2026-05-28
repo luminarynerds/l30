@@ -33,7 +33,6 @@ router = APIRouter(prefix="/staff", tags=["staff-safety"])
 # ==================== RESPONSE MODELS ====================
 
 class PanicAlertResponse(BaseModel):
-    """Panic alert response"""
     id: int
     staff_id: int
     activated_at: datetime
@@ -51,7 +50,6 @@ class PanicAlertResponse(BaseModel):
 
 
 class IncidentReportResponse(BaseModel):
-    """Incident report response"""
     id: int
     reporting_staff_id: int
     incident_type: str
@@ -72,7 +70,6 @@ class IncidentReportResponse(BaseModel):
 
 
 class StaffSupportResourceResponse(BaseModel):
-    """Support resource response"""
     id: int
     name: str
     description: str
@@ -91,7 +88,6 @@ class StaffSupportResourceResponse(BaseModel):
 
 
 class RetaliationPolicyResponse(BaseModel):
-    """Retaliation prevention policy response"""
     id: int
     name: str
     description: str
@@ -108,7 +104,6 @@ class RetaliationPolicyResponse(BaseModel):
 
 
 class AnonymousPatternResponse(BaseModel):
-    """Anonymous incident pattern response"""
     id: int
     incident_type: str
     location: Optional[str]
@@ -126,12 +121,10 @@ class AnonymousPatternResponse(BaseModel):
 # ==================== REQUEST MODELS ====================
 
 class ActivatePanicRequest(BaseModel):
-    """Request to activate panic alert"""
     location: Optional[str] = None
 
 
 class FileIncidentRequest(BaseModel):
-    """Request to file incident report"""
     incident_type: str
     incident_date: datetime
     incident_location: Optional[str] = None
@@ -142,7 +135,6 @@ class FileIncidentRequest(BaseModel):
 
 
 class UpdateIncidentRequest(BaseModel):
-    """Request to update incident status"""
     new_status: str
     management_response: Optional[str] = None
 

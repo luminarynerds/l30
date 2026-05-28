@@ -5,12 +5,6 @@
 import React from 'react'
 import { t } from '@/i18n'
 
-/**
- * Reusable form input component
- * Replaces 76+ instances of duplicate CSS class chains
- * Includes proper styling, dark mode support, error states, and accessibility
- */
-
 interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   /** Label text */
   label?: string

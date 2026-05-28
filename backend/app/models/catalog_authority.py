@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Authority-controlled vocabulary for catalog browse.
-
-Models a minimal subset of MARC authority records: preferred headings plus
-directed see-also / broader / narrower / use-for edges between them. Used by
-the /catalog/authority/browse endpoint to expose cross-reference navigation
-that the un-controlled catalog_items.subjects string can't support.
-"""
 from sqlalchemy import (
     Boolean,
     CheckConstraint,

@@ -6,10 +6,6 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== BIBFRAME Types ====================
 
-/**
- * BIBFRAME Work - the intellectual/creative content of a resource.
- * A Work is the abstract concept (e.g., "Hamlet" as a play, regardless of edition).
- */
 export interface BibframeWork {
   id: number
   title: string
@@ -28,10 +24,6 @@ export interface BibframeWork {
   item_count?: number
 }
 
-/**
- * BIBFRAME Instance - a specific published edition or format of a Work.
- * For example, the 2019 hardcover edition of a book.
- */
 export interface BibframeInstance {
   id: number
   title: string | null
@@ -45,10 +37,6 @@ export interface BibframeInstance {
   items: BibframeItemRecord[]
 }
 
-/**
- * BIBFRAME Item - a single physical or digital copy held by the library.
- * For example, the actual book on the shelf with a specific barcode.
- */
 export interface BibframeItemRecord {
   id: number
   barcode: string | null
@@ -57,9 +45,6 @@ export interface BibframeItemRecord {
   circulation_status: string | null
 }
 
-/**
- * A BIBFRAME Work with nested Instances and Items for the detail view.
- */
 export interface BibframeWorkDetail extends BibframeWork {
   instances: BibframeInstance[]
 }
@@ -94,11 +79,6 @@ export interface BibframeSearchResult {
 
 const BASE = '/bibframe-catalog'
 
-/**
- * Search the BIBFRAME catalog with full-text search and filtering.
- * Results are Works with instance/item counts.
- * Responses are cached on the backend for 1 hour.
- */
 export async function searchBibframeCatalog(
   params: BibframeSearchParams = {}
 ): Promise<BibframeSearchResult> {
@@ -129,10 +109,6 @@ export async function searchBibframeCatalog(
   }
 }
 
-/**
- * List all BIBFRAME Works with pagination.
- * Responses are cached on the backend for 1 hour.
- */
 export async function listBibframeWorks(
   page: number = 1,
   perPage: number = 20
@@ -151,10 +127,6 @@ export async function listBibframeWorks(
   }
 }
 
-/**
- * Retrieve a single BIBFRAME Work with all its Instances and Items.
- * Responses are cached on the backend for 1 hour.
- */
 export async function getBibframeWork(workId: number): Promise<BibframeWorkDetail> {
   try {
     return await fetchApi<BibframeWorkDetail>(`${BASE}/${workId}`)

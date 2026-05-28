@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Download event logging and anomaly detection service."""
 import hashlib
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select, func, delete
@@ -11,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..models.download_event import DownloadEvent, DownloadAnomaly, AnomalyType, AnomalyStatus
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Anomaly thresholds
 RAPID_DOWNLOAD_WINDOW_MINUTES = 5
@@ -23,7 +22,6 @@ EXCESSIVE_VOLUME_THRESHOLD = 50
 
 
 class DownloadTrackingService:
-    """Logs download events and detects anomalous patterns."""
 
     def _hash_ip(self, ip: str) -> str:
         settings = get_settings()
@@ -37,7 +35,6 @@ class DownloadTrackingService:
         watermark_id: str | None, is_range: bool,
         db: AsyncSession,
     ) -> DownloadEvent:
-        """Log a download event and check for anomalies."""
         event = DownloadEvent(
             borrow_id=borrow_id,
             user_id=user_id,
@@ -55,7 +52,7 @@ class DownloadTrackingService:
         # Check anomalies (non-blocking)
         try:
             await self._check_anomalies(user_id, ebook_id, ip_address, db)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- non-blocking anomaly check: download succeeds even if detection fails
             logger.warning("Anomaly check failed: %s", e)
 
         return event
@@ -123,7 +120,6 @@ class DownloadTrackingService:
         logger.warning("Download anomaly flagged: user=%d type=%s", user_id, anomaly_type.value)
 
     async def purge_old_events(self, db: AsyncSession) -> int:
-        """Purge download events older than retention period."""
         settings = get_settings()
         cutoff = datetime.now(timezone.utc) - timedelta(days=settings.download_retention_days)
         result = await db.execute(

@@ -14,10 +14,6 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-/**
- * Compute the Sun-Sat window of Banned Books Week for a given year.
- * Pure date math, no time-of-day or timezone gymnastics.
- */
 export function bannedBooksWeekFor(year: number): { start: Date; end: Date } {
   // Sep 30 (last day of September). Local-midnight Date so we don't
   // drift across timezones when formatting.
@@ -33,22 +29,11 @@ export function bannedBooksWeekFor(year: number): { start: Date; end: Date } {
   return { start, end }
 }
 
-/**
- * Format a Banned Books Week window like "September 20-26, 2026".
- * Both ends always fall in September by construction.
- */
 export function formatBannedBooksWeek(window: { start: Date; end: Date }): string {
   const month = MONTH_NAMES[window.start.getMonth()]
   return `${month} ${window.start.getDate()}-${window.end.getDate()}, ${window.start.getFullYear()}`
 }
 
-/**
- * Return the next Banned Books Week to display, given "now".
- *
- * Rule: if the current year's window ended more than 6 months ago,
- * advance to next year. Otherwise show the current year's window
- * (which may be upcoming or recently past).
- */
 export function nextBannedBooksWeek(now: Date = new Date()): {
   start: Date
   end: Date

@@ -6,14 +6,6 @@ import { Link } from 'react-router-dom'
 import { Users, Calendar, Clock, MapPin, ArrowRight } from 'lucide-react'
 import type { TechClass } from '@/api/tech-support-api'
 
-/**
- * Demoted Classes section.
- *
- * Replaces the full classes panel + Register CTAs with a single
- * teaser card (first 1-2 upcoming) and a "See all classes" link
- * to /events. Patrons looking specifically for classes can still
- * find them; everyone else is no longer slowed down by them.
- */
 interface ClassesSectionProps {
   classes: TechClass[]
 }

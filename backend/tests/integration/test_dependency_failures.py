@@ -11,7 +11,7 @@ Systematically injects failures into each dependency one at a time and verifies:
 
 Dependencies tested:
 1. Redis dies
-2. Email service (SendGrid) dies
+2. Email service (Resend) dies
 3. Database replica dies
 4. Search service dies
 5. Auth service slow (not dead)
@@ -273,12 +273,12 @@ class TestRedisDies:
 
 
 # ---------------------------------------------------------------------------
-# 2. EMAIL SERVICE (SENDGRID) DIES
+# 2. EMAIL SERVICE (RESEND) DIES
 # ---------------------------------------------------------------------------
 
 class TestEmailServiceDies:
     """
-    When SendGrid is unavailable, email delivery fails but all core
+    When the email provider is unavailable, email delivery fails but all core
     operations continue uninterrupted.
 
     Blast radius:
@@ -330,8 +330,8 @@ class TestEmailServiceDies:
         assert result is False
 
     @pytest.mark.asyncio
-    async def test_sendgrid_timeout_doesnt_crash(self):
-        """SendGrid timeout is caught and logged—never crashes the caller."""
+    async def test_email_provider_timeout_doesnt_crash(self):
+        """Email-provider timeout is caught and logged—never crashes the caller."""
         from app.core.email import send_email
 
         with patch("app.core.email.httpx.AsyncClient") as mock_client_cls:
@@ -356,8 +356,8 @@ class TestEmailServiceDies:
         assert result is False
 
     @pytest.mark.asyncio
-    async def test_sendgrid_500_doesnt_crash(self):
-        """SendGrid 500 response returns False, not an exception."""
+    async def test_email_provider_500_doesnt_crash(self):
+        """Email-provider 500 response returns False, not an exception."""
         from app.core.email import send_email
 
         with patch("app.core.email.httpx.AsyncClient") as mock_client_cls:
@@ -384,7 +384,7 @@ class TestEmailServiceDies:
         assert result is False
 
     @pytest.mark.asyncio
-    async def test_missing_sendgrid_key_in_production_returns_false(self):
+    async def test_missing_api_key_in_production_returns_false(self):
         """Missing API key in production returns False and logs CRITICAL."""
         from app.core.email import send_email
 
@@ -403,7 +403,7 @@ class TestEmailServiceDies:
         assert result is False
 
     @pytest.mark.asyncio
-    async def test_missing_sendgrid_key_in_dev_returns_true(self):
+    async def test_missing_api_key_in_dev_returns_true(self):
         """Missing API key in dev/test returns True (flow continues)."""
         from app.core.email import send_email
 
@@ -1005,7 +1005,7 @@ class TestDNSFlaky:
     Flaky DNS causes intermittent failures that are hard to diagnose.
 
     In LSC, DNS matters for:
-    - SendGrid API calls (api.sendgrid.com)
+    - Email provider API calls (api.resend.com)
     - External API calls (OverDrive, Hoopla, Kanopy)
     - S3/external storage (if configured)
     - Docker service resolution (inter-container communication)
@@ -1030,7 +1030,7 @@ class TestDNSFlaky:
 
     @pytest.mark.asyncio
     async def test_email_dns_failure_returns_false(self):
-        """DNS resolution failure for SendGrid returns False, not crash."""
+        """DNS resolution failure for the email provider returns False, not crash."""
         from app.core.email import send_email
 
         with patch("app.core.email.httpx.AsyncClient") as mock_client_cls:
@@ -1142,7 +1142,7 @@ class TestSSLCertExpires:
     - Frontend becomes unreachable (browsers show security warning)
     - API calls from frontend fail (mixed content / cert errors)
     - Mobile/third-party API consumers get certificate errors
-    - SendGrid webhook callbacks fail (they verify SSL)
+    - Email-provider webhook callbacks fail (they verify SSL)
 
     What keeps working:
     - Backend services behind nginx (they use HTTP internally)

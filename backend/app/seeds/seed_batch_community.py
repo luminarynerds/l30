@@ -1,20 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for patron-facing community features — reading activities, milestones, ambassadors, parent groups, etc."""
 
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
 def _dt(s: str) -> datetime:
-    """Parse ISO-ish datetime string to timezone-aware datetime object."""
     return datetime.fromisoformat(s.replace("+00", "+00:00"))
 
 def _d(s: str) -> date:
-    """Parse date string like '2026-03-28' to date object."""
     return date.fromisoformat(s)
 
 
@@ -23,7 +21,6 @@ def _past(days_ago: int) -> datetime:
 
 
 async def seed_batch_community(session: AsyncSession) -> bool:
-    """Seed patron-facing community tables. Idempotent — checks each table."""
 
     # Grab reusable IDs
     users_r = await session.execute(text("SELECT id, role FROM users"))
@@ -42,7 +39,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
         try:
             r = await session.execute(text(query))
             return [row[0] for row in r.fetchall()]
-        except Exception:
+        except SQLAlchemyError:
             return []
 
     catalog_item_ids = await _ids("SELECT id FROM catalog_items ORDER BY id LIMIT 20")
@@ -693,7 +690,7 @@ async def seed_batch_community(session: AsyncSession) -> bool:
                 await session.execute(text(
                     f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
                 ))
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     await session.flush()

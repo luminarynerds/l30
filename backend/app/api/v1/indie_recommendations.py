@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Indie ebook recommendation endpoints."""
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
@@ -12,7 +12,7 @@ from ...services.indie_recommendation_service import get_recommendations_by_borr
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibUnavailable
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/indie/books", tags=["indie-recommendations"])
 
@@ -64,7 +64,7 @@ async def get_recommendations(
                             score=rec["score"],
                             reason=rec["reason"],
                         ))
-                except Exception:
+                except Exception:  # noqa: BLE001  # per-rec enrichment best-effort — skip on failure
                     logger.warning("Failed to enrich recommendation ebook %s", rec["ebook_id"])
     except MetisLibUnavailable:
         logger.warning("MetisLib unavailable for recommendation enrichment")

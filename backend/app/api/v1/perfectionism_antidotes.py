@@ -56,7 +56,7 @@ async def get_antidote(antidote_type: str, db: AsyncSession = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid antidote type: {antidote_type}"
-        )
+        ) from None
 
 
 # ============================================================================
@@ -169,7 +169,7 @@ async def update_session(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e)
-        )
+        ) from e
 
 
 # ============================================================================
@@ -232,7 +232,7 @@ async def celebrate_milestone(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e)
-        )
+        ) from e
 
 
 # ============================================================================
@@ -270,7 +270,7 @@ async def acknowledge_reminder(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e)
-        )
+        ) from e
 
 
 # ============================================================================

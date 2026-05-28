@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for patron saved-search endpoints."""
 from __future__ import annotations
 
 import uuid
@@ -17,7 +16,6 @@ _NAME_MAX = 120
 
 
 class SavedSearchCreate(StrictInputSchema):
-    """Body for ``POST /api/v1/patrons/me/saved-searches``."""
 
     name: str = Field(..., min_length=_NAME_MIN, max_length=_NAME_MAX)
     query: Optional[str] = None
@@ -50,7 +48,6 @@ class SavedSearchCreate(StrictInputSchema):
 
 
 class SavedSearchUpdate(StrictInputSchema):
-    """PATCH body — all fields optional, only provided keys are written."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -87,7 +84,6 @@ class SavedSearchUpdate(StrictInputSchema):
 
 
 class SavedSearchResponse(BaseModel):
-    """Standard read shape returned by list / get / create / patch."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -116,7 +112,6 @@ class SavedSearchListResponse(BaseModel):
 
 
 class SavedSearchRunResponse(BaseModel):
-    """Wrapper around the catalog search response, keyed by saved-search id."""
 
     saved_search_id: uuid.UUID
     results: List[Dict[str, Any]]

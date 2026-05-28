@@ -1,21 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Service layer for manga cataloging efficiency features
 
-Handles:
-- Template management
-- Quick volume addition
-- Copy and increment volume records
-- ISBN-based cover image fetching
-- Batch volume creation
-"""
-
-import logging
+import asyncio
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
 from sqlalchemy import and_, func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.catalog import CatalogItem, ItemType
@@ -23,11 +15,10 @@ from ..models.manga_cataloging import MangaCatalogingTemplate, MangaVolumeRecord
 from ..models.series_management import SeriesReadingOrder, SeriesType
 from ..schemas.manga_cataloging import QuickAddMangaVolumeRequest
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MangaCatalogingService:
-    """Service for manga cataloging efficiency features"""
 
     # Open Library and Google Books API endpoints for cover fetching
     OPEN_LIBRARY_API = "https://openlibrary.org/api"
@@ -40,7 +31,6 @@ class MangaCatalogingService:
         author: Optional[str] = None,
         publisher: Optional[str] = None,
     ) -> MangaCatalogingTemplate:
-        """Get existing template or create a default one"""
         # Try to find existing template
         result = await db.execute(
             select(MangaCatalogingTemplate).where(
@@ -72,7 +62,6 @@ class MangaCatalogingService:
 
     @staticmethod
     async def fetch_cover_from_isbn(isbn: str) -> Optional[str]:
-        """Fetch cover image URL from ISBN using multiple sources"""
         if not isbn:
             return None
 
@@ -88,7 +77,7 @@ class MangaCatalogingService:
                     if "covers" in data and data["covers"]:
                         cover_id = data["covers"][0]
                         return f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg"
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(f"Failed to fetch cover from Open Library for ISBN {isbn}: {e}")
 
         # Try Google Books as fallback
@@ -105,18 +94,13 @@ class MangaCatalogingService:
                         image_links = volume_info.get("imageLinks", {})
                         if "thumbnail" in image_links:
                             return image_links["thumbnail"]
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(f"Failed to fetch cover from Google Books for ISBN {isbn}: {e}")
 
         return None
 
     @staticmethod
     async def lookup_isbn_metadata(isbn: str) -> dict:
-        """Lookup full book metadata from ISBN for auto-fill.
-
-        Queries Open Library and Google Books APIs to return title, author,
-        publisher, publication date, page count, cover URL, and description.
-        """
         if not isbn:
             return {"isbn": isbn, "found": False, "source": None}
 
@@ -161,7 +145,7 @@ class MangaCatalogingService:
                                 metadata["author"] = author_data.get("name")
 
                     return metadata
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(
                 f"Failed to fetch metadata from Open Library for ISBN {isbn}: {e}"
             )
@@ -202,7 +186,7 @@ class MangaCatalogingService:
                             metadata["cover_url"] = image_links["thumbnail"]
 
                         return metadata
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, ValueError) as e:
             logger.warning(
                 f"Failed to fetch metadata from Google Books for ISBN {isbn}: {e}"
             )
@@ -213,7 +197,6 @@ class MangaCatalogingService:
     async def get_next_volume_number(
         db: AsyncSession, series_title: str
     ) -> int:
-        """Get the next volume number for a series based on existing volumes."""
         result = await db.execute(
             select(func.max(MangaVolumeRecord.volume_number)).where(
                 MangaVolumeRecord.series_title == series_title
@@ -226,7 +209,6 @@ class MangaCatalogingService:
     async def get_series_info_from_previous_volumes(
         db: AsyncSession, series_title: str
     ) -> dict:
-        """Auto-populate series info from previous volumes in the series"""
         result = await db.execute(
             select(MangaVolumeRecord)
             .where(MangaVolumeRecord.series_title == series_title)
@@ -275,7 +257,6 @@ class MangaCatalogingService:
         request: QuickAddMangaVolumeRequest,
         cataloger_user_id: int,
     ) -> dict:
-        """Quick-add a new manga volume with auto-populated fields"""
 
         # Get or create template
         template = None
@@ -393,9 +374,9 @@ class MangaCatalogingService:
         try:
             from .catalog_bibframe_sync import CatalogBibframeSync
             await CatalogBibframeSync.create_from_catalog(db, catalog_item)
-        except Exception as exc:
+        except SQLAlchemyError as exc:
             import logging
-            logging.getLogger(__name__).warning(
+            get_logger(__name__).warning(
                 "BIBFRAME sync failed for manga catalog_item %s: %s",
                 catalog_item.id, exc, exc_info=True,
             )
@@ -419,7 +400,6 @@ class MangaCatalogingService:
         new_volume_number: int,
         new_isbn: Optional[str] = None,
     ) -> dict:
-        """Copy a volume record and increment the volume number"""
 
         # Get source volume
         result = await db.execute(
@@ -519,7 +499,6 @@ class MangaCatalogingService:
         volumes: list[dict],
         template_id: Optional[int] = None,
     ) -> dict:
-        """Batch create multiple manga volumes"""
 
         # Get or create template
         template = None
@@ -557,7 +536,7 @@ class MangaCatalogingService:
                     db, request, cataloger_user_id=None
                 )
                 results.append(result)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-item boundary: bulk volume import must continue past individual failures
                 logger.error(f"Failed to create volume {vol_data}: {e}")
                 failed.append({"volume": vol_data, "error": str(e)})
 

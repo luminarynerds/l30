@@ -45,10 +45,6 @@ export function useStaffPredicate(): boolean {
   return !!user && STAFF_ROLES.has(user.role ?? '')
 }
 
-/**
- * Localized month-year string ("Mar 2026"). Falls back to a YYYY-MM
- * format on any Intl error so the badge never blanks out.
- */
 function formatVerifiedMonth(isoTimestamp: string, locale: string): string {
   try {
     const d = new Date(isoTimestamp)
@@ -81,18 +77,6 @@ interface VerifiedBadgeProps {
   verifyBusy?: boolean
 }
 
-/**
- * The "Verified Mar 2026 by Rosa T." line.
- *
- * Renders one of three states:
- *  - never verified (last_verified_at == null)
- *  - stale (older than staleAfterMonths)
- *  - fresh (within window)
- *
- * Color is NOT the only stale cue -- the suffix "(over N months ago)" or
- * "Not yet re-verified" carries the meaning for screen readers and users
- * with custom color schemes (WCAG A11y).
- */
 export function VerifiedBadge({
   item,
   staleAfterMonths,
@@ -209,15 +193,6 @@ interface FlagOutOfDateModalProps {
   onSubmitted: () => void
 }
 
-/**
- * Modal dialog for filing a flag against an item.
- *
- * Accessibility:
- *  - role="dialog", aria-modal, aria-labelledby
- *  - radio group inside <fieldset> + <legend>
- *  - Escape closes; focus trap is best-effort (focus initial radio on mount)
- *  - Returns focus to the trigger button via parent state on close
- */
 export function FlagOutOfDateModal({
   item,
   onClose,
@@ -357,10 +332,6 @@ export function FlagOutOfDateModal({
   )
 }
 
-/**
- * True when the item should display the stale-card border.
- * (Memoize at call site so we recompute only on item changes.)
- */
 export function useIsStale(item: ResourceGuideItem): boolean {
   return useMemo(() => {
     if (item.stale !== undefined) return item.stale

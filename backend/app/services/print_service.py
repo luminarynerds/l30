@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Print Service
-
-Manages print job submission, processing, cost calculation, quota tracking,
-and integration with payment systems.
-"""
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -24,7 +18,6 @@ from ..models.user import User
 
 
 class PrintService:
-    """Service for managing print jobs and processing"""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -45,7 +38,6 @@ class PrintService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> PrintJob:
-        """Submit a new print job"""
 
         # Generate unique job ID
         job_uid = str(uuid.uuid4())
@@ -104,7 +96,6 @@ class PrintService:
         return job
 
     async def get_print_job(self, job_id: int) -> Optional[PrintJob]:
-        """Get a print job by ID"""
         result = await self.db.execute(select(PrintJob).filter(PrintJob.id == job_id))
         return result.scalar_one_or_none()
 
@@ -115,7 +106,6 @@ class PrintService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[List[PrintJob], int]:
-        """Get print jobs for a user with pagination"""
         query = select(PrintJob).filter(PrintJob.user_id == user_id)
 
         if status:
@@ -136,7 +126,6 @@ class PrintService:
         return jobs, total
 
     async def get_print_queue(self, printer_id: Optional[int] = None) -> List[PrintJob]:
-        """Get queued print jobs"""
         query = select(PrintJob).filter(
             PrintJob.status.in_([PrintJobStatus.submitted, PrintJobStatus.queued])
         )
@@ -149,7 +138,6 @@ class PrintService:
         return result.scalars().all()
 
     async def assign_printer(self, job_id: int, printer_id: int) -> PrintJob:
-        """Assign a printer to a print job"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -167,7 +155,6 @@ class PrintService:
         return job
 
     async def send_to_printer(self, job_id: int) -> PrintJob:
-        """Send job to printer (mark as sent)"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -180,7 +167,6 @@ class PrintService:
         return job
 
     async def mark_job_completed(self, job_id: int, release_station_id: Optional[int] = None) -> PrintJob:
-        """Mark a print job as completed"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -209,7 +195,6 @@ class PrintService:
         return job
 
     async def mark_job_failed(self, job_id: int, failure_reason: str, last_error: Optional[str] = None) -> PrintJob:
-        """Mark a print job as failed"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -223,7 +208,6 @@ class PrintService:
         return job
 
     async def cancel_job(self, job_id: int) -> PrintJob:
-        """Cancel a print job (before printing)"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -250,7 +234,6 @@ class PrintService:
         payment_reference: Optional[str] = None,
         account_balance_used: Decimal = Decimal("0.00"),
     ) -> PrintJob:
-        """Process payment for a print job"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -270,7 +253,6 @@ class PrintService:
         release_station_id: int,
         card_number_last_4: Optional[str] = None,
     ) -> PrintJob:
-        """Release a held print job at release station"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -299,7 +281,6 @@ class PrintService:
         return job
 
     async def generate_release_code(self, job_id: int) -> str:
-        """Generate a unique release code for a print job"""
         import random
         import string
 
@@ -323,7 +304,6 @@ class PrintService:
         description: Optional[str] = None,
         photo_evidence_path: Optional[str] = None,
     ) -> PrintRefund:
-        """Create a refund request for a failed print"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -358,7 +338,6 @@ class PrintService:
         double_sided: bool,
         device_type: Optional[str] = None,
     ) -> tuple[Decimal, Dict]:
-        """Calculate cost for a print job"""
 
         # Get active pricing
         result = await self.db.execute(
@@ -419,7 +398,6 @@ class PrintService:
         return base_cost, cost_breakdown
 
     async def _get_or_create_quota(self, user_id: int) -> PrintQuota:
-        """Get or create print quota for user"""
         result = await self.db.execute(
             select(PrintQuota).filter(PrintQuota.user_id == user_id)
         )
@@ -440,7 +418,6 @@ class PrintService:
         return quota
 
     async def reset_monthly_quotas(self) -> int:
-        """Reset all monthly quotas (call this daily/monthly)"""
         result = await self.db.execute(
             select(PrintQuota).filter(
                 PrintQuota.month_starts_on <= func.now() - timedelta(days=30)
@@ -458,7 +435,6 @@ class PrintService:
         return len(quotas)
 
     async def get_user_quota(self, user_id: int) -> PrintQuota:
-        """Get user's print quota"""
         quota = await self._get_or_create_quota(user_id)
         return quota
 
@@ -475,7 +451,6 @@ class PrintService:
         scanner_name: Optional[str] = None,
         page_count: int = 1,
     ) -> ScanToEmail:
-        """Create a scan-to-email job (from copy machine or scanner)"""
 
         scan = ScanToEmail(
             user_id=user_id,
@@ -493,7 +468,6 @@ class PrintService:
         return scan
 
     async def get_scan_to_email(self, scan_id: int) -> Optional[ScanToEmail]:
-        """Get a scan-to-email job by ID"""
         result = await self.db.execute(
             select(ScanToEmail).filter(ScanToEmail.id == scan_id)
         )
@@ -505,7 +479,6 @@ class PrintService:
         file_path: Optional[str] = None,
         file_size_bytes: Optional[int] = None,
     ) -> ScanToEmail:
-        """Mark a scan-to-email job as sent"""
         scan = await self.get_scan_to_email(scan_id)
         if not scan:
             raise ValueError(f"Scan job {scan_id} not found")
@@ -525,7 +498,6 @@ class PrintService:
         scan_id: int,
         error_message: str,
     ) -> ScanToEmail:
-        """Mark a scan-to-email job as failed"""
         scan = await self.get_scan_to_email(scan_id)
         if not scan:
             raise ValueError(f"Scan job {scan_id} not found")
@@ -545,7 +517,6 @@ class PrintService:
         job_id: int,
         preview_image_path: str,
     ) -> PrintJob:
-        """Generate and store a preview image for a print job"""
         job = await self.get_print_job(job_id)
         if not job:
             raise ValueError(f"Print job {job_id} not found")
@@ -556,7 +527,6 @@ class PrintService:
         return job
 
     async def get_print_job_preview(self, job_id: int) -> Optional[str]:
-        """Get preview image path for a print job"""
         job = await self.get_print_job(job_id)
         if not job:
             return None

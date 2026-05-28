@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Server-side HTML sanitization for rich-text fields.
-
-Used as defense in depth alongside frontend DOMPurify rendering. Catches
-HTML that bypasses the editor (RSS readers, sitemap crawlers, third-party
-API consumers receive raw stored HTML) and catches the case where a staff
-account is phished or copy-pastes attacker-supplied markup.
-
-Allowlist matches what TipTap StarterKit (with heading levels 2-4) + Link
-+ Image + the custom Callout extension emit. Strike (``<s>``) is included
-because StarterKit ships it by default and the markdown shortcut works
-even though no toolbar button is wired up.
-
-Anything outside the allowlist is dropped; ``style`` attributes,
-``on*`` handlers, and ``javascript:`` URLs are stripped.
-"""
 from __future__ import annotations
 
 import nh3
@@ -48,12 +33,6 @@ _ALLOWED_URL_SCHEMES: frozenset[str] = frozenset({"http", "https", "mailto"})
 
 
 def _sanitize_html(value: str | None) -> str | None:
-    """Strip non-allowlisted HTML from a rich-text field.
-
-    Returns ``None`` for ``None`` input and the empty string for empty
-    input so the Pydantic validator can be used in ``mode="before"``
-    without changing the field's nullability semantics.
-    """
     if value is None:
         return None
     if not isinstance(value, str):

@@ -66,9 +66,6 @@ export interface FocusTrapOptions {
   onClickOutside?: () => void
 }
 
-/**
- * Get all focusable elements within a container
- */
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(FOCUSABLE_ELEMENTS)
@@ -84,10 +81,6 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   })
 }
 
-/**
- * Enhanced focus trap hook with full accessibility features
- * FIXED: Now properly traps focus preventing escape to browser chrome
- */
 export function useFocusTrap<T extends HTMLElement = HTMLElement>(
   options: FocusTrapOptions = {}
 ) {
@@ -305,10 +298,6 @@ export function useFocusTrap<T extends HTMLElement = HTMLElement>(
   return ref
 }
 
-/**
- * Hook to restore focus to a previous element
- * Useful for components that temporarily steal focus
- */
 export function useRestoreFocus(isActive: boolean = true) {
   const previousActiveElement = useRef<HTMLElement | null>(null)
 
@@ -333,10 +322,6 @@ export function useRestoreFocus(isActive: boolean = true) {
   return previousActiveElement
 }
 
-/**
- * Hook to manage focus for a specific element
- * Returns a function to focus the element
- */
 export function useFocusManagement<T extends HTMLElement = HTMLElement>() {
   const ref = useRef<T>(null)
 

@@ -1,13 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-NCIP Client
 
-HTTP client for communicating with remote NCIP servers for interlibrary loan
-operations. Supports NCIP 2.0 over HTTP/HTTPS.
-"""
-
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
@@ -40,30 +34,26 @@ from .messages import (
     NCIPRequestType,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class NCIPClientError(Exception):
-    """Base exception for NCIP client errors."""
 
     pass
 
 
 class NCIPConnectionError(NCIPClientError):
-    """Connection to NCIP server failed."""
 
     pass
 
 
 class NCIPResponseError(NCIPClientError):
-    """Invalid response from NCIP server."""
 
     pass
 
 
 @dataclass
 class NCIPServerConfig:
-    """Configuration for connecting to an NCIP server."""
 
     url: str
     agency_id: str
@@ -75,24 +65,8 @@ class NCIPServerConfig:
 
 
 class NCIPClient:
-    """
-    Client for communicating with NCIP servers.
-
-    Supports interlibrary loan operations including:
-    - Looking up items and users at remote libraries
-    - Placing and canceling ILL requests
-    - Checking out/in ILL items
-    - Accepting incoming ILL items
-    """
 
     def __init__(self, config: NCIPServerConfig, local_agency_id: str):
-        """
-        Initialize NCIP client.
-
-        Args:
-            config: Remote server configuration
-            local_agency_id: This library's agency identifier
-        """
         self.config = config
         self.local_agency = NCIPAgencyId(
             agency_id=local_agency_id,
@@ -104,19 +78,6 @@ class NCIPClient:
         )
 
     async def _send_request(self, message: NCIPMessage) -> str:
-        """
-        Send NCIP request and return response XML.
-
-        Args:
-            message: NCIP message to send
-
-        Returns:
-            Response XML string
-
-        Raises:
-            NCIPConnectionError: If connection fails
-            NCIPResponseError: If response is invalid
-        """
         # Set agency headers on message
         message.from_agency = self.local_agency
         message.to_agency = self.remote_agency
@@ -148,29 +109,19 @@ class NCIPClient:
 
         except httpx.ConnectError as e:
             logger.error(f"NCIP connection error to {self.config.url}: {e}")
-            raise NCIPConnectionError(f"Failed to connect to NCIP server: {e}")
+            raise NCIPConnectionError(f"Failed to connect to NCIP server: {e}") from e
         except httpx.HTTPStatusError as e:
             logger.error(f"NCIP HTTP error: {e.response.status_code}")
-            raise NCIPConnectionError(f"NCIP server returned error: {e.response.status_code}")
+            raise NCIPConnectionError(f"NCIP server returned error: {e.response.status_code}") from e
         except Exception as e:
             logger.error(f"NCIP request failed: {e}")
-            raise NCIPClientError(f"NCIP request failed: {e}")
+            raise NCIPClientError(f"NCIP request failed: {e}") from e
 
     async def lookup_item(
         self,
         item_identifier: str,
         item_identifier_type: str = "Barcode",
     ) -> LookupItemResponse:
-        """
-        Look up item information at remote library.
-
-        Args:
-            item_identifier: Item barcode or other identifier
-            item_identifier_type: Type of identifier (default: Barcode)
-
-        Returns:
-            LookupItemResponse with item details or problem
-        """
         request = LookupItemRequest(
             item_id=NCIPItemId(
                 item_identifier=item_identifier,
@@ -189,7 +140,7 @@ class NCIPClient:
 
         try:
             return LookupItemResponse.parse(ET.fromstring(response_xml).find(".//{*}LookupItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse LookupItemResponse: {e}")
             return LookupItemResponse(
                 problem=NCIPProblem(
@@ -203,16 +154,6 @@ class NCIPClient:
         user_identifier: str,
         user_identifier_type: str = "Barcode",
     ) -> LookupUserResponse:
-        """
-        Look up user/patron information at remote library.
-
-        Args:
-            user_identifier: User barcode or other identifier
-            user_identifier_type: Type of identifier (default: Barcode)
-
-        Returns:
-            LookupUserResponse with user details or problem
-        """
         request = LookupUserRequest(
             user_id=NCIPUserId(
                 user_identifier=user_identifier,
@@ -231,7 +172,7 @@ class NCIPClient:
 
         try:
             return LookupUserResponse.parse(ET.fromstring(response_xml).find(".//{*}LookupUserResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse LookupUserResponse: {e}")
             return LookupUserResponse(
                 problem=NCIPProblem(
@@ -251,22 +192,6 @@ class NCIPClient:
         need_before_date: Optional[datetime] = None,
         pickup_location: Optional[str] = None,
     ) -> RequestItemResponse:
-        """
-        Place an interlibrary loan request.
-
-        Args:
-            user_identifier: Requesting patron's identifier
-            item_identifier: Specific item barcode (optional)
-            title: Requested title (for bibliographic-level request)
-            author: Author name
-            isbn: ISBN for identification
-            request_type: Type of request (Loan, Copy, etc.)
-            need_before_date: Date by which item is needed
-            pickup_location: Where patron will pick up item
-
-        Returns:
-            RequestItemResponse with request ID or problem
-        """
         bib_desc = None
         if title or author or isbn:
             bib_desc = BibliographicDescription(
@@ -298,7 +223,7 @@ class NCIPClient:
 
         try:
             return RequestItemResponse.parse(ET.fromstring(response_xml).find(".//{*}RequestItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse RequestItemResponse: {e}")
             return RequestItemResponse(
                 problem=NCIPProblem(
@@ -313,17 +238,6 @@ class NCIPClient:
         user_identifier: Optional[str] = None,
         item_identifier: Optional[str] = None,
     ) -> CancelRequestItemResponse:
-        """
-        Cancel an existing ILL request.
-
-        Args:
-            request_id: The request identifier to cancel
-            user_identifier: User who made the request
-            item_identifier: Item that was requested
-
-        Returns:
-            CancelRequestItemResponse confirming cancellation or problem
-        """
         user_id = None
         if user_identifier:
             user_id = NCIPUserId(
@@ -350,7 +264,7 @@ class NCIPClient:
             return CancelRequestItemResponse.parse(
                 ET.fromstring(response_xml).find(".//{*}CancelRequestItemResponse")
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse CancelRequestItemResponse: {e}")
             return CancelRequestItemResponse(
                 problem=NCIPProblem(
@@ -366,18 +280,6 @@ class NCIPClient:
         request_id: Optional[str] = None,
         desired_date_due: Optional[datetime] = None,
     ) -> CheckOutItemResponse:
-        """
-        Check out an ILL item to a patron.
-
-        Args:
-            user_identifier: Patron's identifier
-            item_identifier: Item barcode
-            request_id: Associated ILL request ID
-            desired_date_due: Requested due date
-
-        Returns:
-            CheckOutItemResponse with due date or problem
-        """
         request = CheckOutItemRequest(
             user_id=NCIPUserId(
                 user_identifier=user_identifier,
@@ -395,7 +297,7 @@ class NCIPClient:
 
         try:
             return CheckOutItemResponse.parse(ET.fromstring(response_xml).find(".//{*}CheckOutItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse CheckOutItemResponse: {e}")
             return CheckOutItemResponse(
                 problem=NCIPProblem(
@@ -409,16 +311,6 @@ class NCIPClient:
         item_identifier: str,
         request_id: Optional[str] = None,
     ) -> CheckInItemResponse:
-        """
-        Check in an ILL item (return to owning library).
-
-        Args:
-            item_identifier: Item barcode
-            request_id: Associated ILL request ID
-
-        Returns:
-            CheckInItemResponse with routing info or problem
-        """
         request = CheckInItemRequest(
             item_id=NCIPItemId(
                 item_identifier=item_identifier,
@@ -431,7 +323,7 @@ class NCIPClient:
 
         try:
             return CheckInItemResponse.parse(ET.fromstring(response_xml).find(".//{*}CheckInItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse CheckInItemResponse: {e}")
             return CheckInItemResponse(
                 problem=NCIPProblem(
@@ -450,21 +342,6 @@ class NCIPClient:
         title: Optional[str] = None,
         author: Optional[str] = None,
     ) -> AcceptItemResponse:
-        """
-        Accept an incoming ILL item from another library.
-
-        Args:
-            item_identifier: Item barcode assigned by lending library
-            request_id: ILL request ID
-            user_identifier: Requesting patron
-            pickup_location: Where patron will pick up
-            date_for_return: Due date to return to lending library
-            title: Title for verification
-            author: Author for verification
-
-        Returns:
-            AcceptItemResponse confirming acceptance or problem
-        """
         user_id = None
         if user_identifier:
             user_id = NCIPUserId(
@@ -495,7 +372,7 @@ class NCIPClient:
 
         try:
             return AcceptItemResponse.parse(ET.fromstring(response_xml).find(".//{*}AcceptItemResponse"))
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # protocol boundary - must return NCIPProblem not raise
             logger.error(f"Failed to parse AcceptItemResponse: {e}")
             return AcceptItemResponse(
                 problem=NCIPProblem(

@@ -1,17 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Statistics Export Service for generating reports in various formats.
-
-Supports:
-- CSV export
-- Excel (XLSX) export with formatting
-- PDF export with charts and tables
-"""
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 import os
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -35,15 +27,10 @@ from ..schemas.usage_statistics import (
 )
 from .usage_statistics_service import UsageStatisticsService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class StatisticsExportService:
-    """
-    Service for exporting usage statistics in various formats.
-
-    Supports CSV, Excel (XLSX), and PDF exports with proper formatting.
-    """
 
     def __init__(self, db: AsyncSession, reports_dir: str = "/tmp/reports"):
         self.db = db
@@ -56,16 +43,6 @@ class StatisticsExportService:
         request: StatisticsExportRequest,
         generated_by_id: Optional[int] = None,
     ) -> StatisticalReport:
-        """
-        Export statistics based on request parameters.
-
-        Args:
-            request: Export request with types, period, and format
-            generated_by_id: User ID generating the report
-
-        Returns:
-            StatisticalReport record with file path
-        """
         # Resolve missing branch side from the request.
         resolved_branch_id = request.branch_id
         resolved_branch_label = request.branch_location
@@ -117,7 +94,7 @@ class StatisticsExportService:
             report.status = ReportStatus.COMPLETED
             report.generated_at = datetime.now(timezone.utc)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- export job boundary: any failure marks report as FAILED for retry, never crash route
             logger.error(f"Failed to export statistics: {e}")
             report.status = ReportStatus.FAILED
             report.error_message = str(e)
@@ -131,7 +108,6 @@ class StatisticsExportService:
         self,
         request: StatisticsExportRequest,
     ) -> Dict[str, Any]:
-        """Gather all requested statistics data."""
         data = {
             "period_start": request.period_start,
             "period_end": request.period_end,
@@ -188,7 +164,6 @@ class StatisticsExportService:
         return data
 
     async def _export_csv(self, data: Dict[str, Any], report_id: int) -> Path:
-        """Export statistics to CSV format."""
         file_path = self.reports_dir / f"statistics_report_{report_id}.csv"
 
         with open(file_path, 'w', newline='') as csvfile:
@@ -327,7 +302,6 @@ class StatisticsExportService:
         return file_path
 
     async def _export_xlsx(self, data: Dict[str, Any], report_id: int) -> Path:
-        """Export statistics to Excel format with formatting."""
         try:
             import openpyxl
             from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -559,7 +533,6 @@ class StatisticsExportService:
         return file_path
 
     async def _export_pdf(self, data: Dict[str, Any], report_id: int) -> Path:
-        """Export statistics to PDF format."""
         try:
             from reportlab.lib.pagesizes import letter
             from reportlab.lib import colors
@@ -757,17 +730,6 @@ class StatisticsExportService:
         branch_id: Optional[int] = None,
         generated_by_id: Optional[int] = None,
     ) -> StatisticalReport:
-        """
-        Generate IMLS Public Libraries Survey formatted report.
-
-        Args:
-            fiscal_year: Fiscal year for the survey
-            branch_location: Optional branch filter
-            generated_by_id: User ID generating the report
-
-        Returns:
-            StatisticalReport with IMLS survey data
-        """
         # Create report record
         report = StatisticalReport(
             report_name=f"IMLS Public Libraries Survey FY{fiscal_year}",
@@ -797,7 +759,7 @@ class StatisticsExportService:
             report.status = ReportStatus.COMPLETED
             report.generated_at = datetime.now(timezone.utc)
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- export job boundary: any failure marks report as FAILED for retry, never crash route
             logger.error(f"Failed to export IMLS survey: {e}")
             report.status = ReportStatus.FAILED
             report.error_message = str(e)
@@ -808,12 +770,11 @@ class StatisticsExportService:
         return report
 
     async def _export_imls_xlsx(self, data: IMLSSurveyData, report_id: int) -> Path:
-        """Export IMLS survey data to Excel format."""
         try:
             import openpyxl
             from openpyxl.styles import Font, PatternFill
         except ImportError:
-            raise ImportError("openpyxl required for IMLS export")
+            raise ImportError("openpyxl required for IMLS export") from None
 
         file_path = self.reports_dir / f"imls_survey_{report_id}.xlsx"
 

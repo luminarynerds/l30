@@ -1,13 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Sharing Analytics Service for L30 Library.
-Provides analytics for social sharing metrics including platform breakdown,
-top shared resources, active sharers, and trends.
-"""
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -26,18 +21,16 @@ from ..schemas.analytics import (
     TrendData,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _apply_resource_type_filter(query, resource_types: Optional[List[str]]):
-    """Apply resource type filter to a query if provided."""
     if resource_types:
         query = query.where(ShareEvent.resource_type.in_(resource_types))
     return query
 
 
 class SharingAnalytics:
-    """Sharing analytics service."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -48,17 +41,6 @@ class SharingAnalytics:
         use_cache: bool = True,
         resource_types: Optional[List[str]] = None,
     ) -> SharingDashboardResponse:
-        """
-        Get comprehensive sharing analytics for the dashboard.
-
-        Args:
-            days: Number of days to analyze (default 30)
-            use_cache: Whether to use cached results (reserved for future implementation)
-            resource_types: Optional list of resource types to filter by
-
-        Returns:
-            SharingDashboardResponse with complete sharing metrics
-        """
         end_date = datetime.now(timezone.utc)
         start_date = end_date - timedelta(days=days)
         previous_start = start_date - timedelta(days=days)
@@ -116,7 +98,6 @@ class SharingAnalytics:
     async def _get_top_shared_resources(
         self, start_date: datetime, resource_types: Optional[List[str]] = None
     ) -> List[SharedResource]:
-        """Get top 10 most shared resources."""
         try:
             # Build query to get top shared resources with titles
             query = select(
@@ -154,12 +135,11 @@ class SharingAnalytics:
                 )
 
             return resources
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get top shared resources: {e}")
             return []
 
     async def _get_resource_title(self, resource_type: str, resource_id: int) -> Optional[str]:
-        """Get the title of a resource."""
         try:
             if resource_type == ShareableResourceType.book.value:
                 result = await self.db.execute(
@@ -176,28 +156,26 @@ class SharingAnalytics:
                     select(ReadingList.name).where(ReadingList.id == resource_id)
                 )
                 return result.scalar()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get resource title: {e}")
         return None
 
     async def _get_resource_author(
         self, resource_type: str, resource_id: int
     ) -> Optional[str]:
-        """Get the author of a resource."""
         try:
             if resource_type == ShareableResourceType.book.value:
                 result = await self.db.execute(
                     select(CatalogItem.author).where(CatalogItem.id == resource_id)
                 )
                 return result.scalar()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get resource author: {e}")
         return None
 
     async def _get_platform_breakdown(
         self, start_date: datetime, resource_types: Optional[List[str]] = None
     ) -> List[PlatformBreakdown]:
-        """Get share breakdown by platform."""
         try:
             query = select(
                 ShareEvent.platform,
@@ -232,14 +210,13 @@ class SharingAnalytics:
                 )
 
             return platforms
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get platform breakdown: {e}")
             return []
 
     async def _get_share_metrics(
         self, start_date: datetime, resource_types: Optional[List[str]] = None
     ) -> Dict[str, Any]:
-        """Get overall sharing metrics."""
         try:
             # Get total shares
             total_query = select(func.count(ShareEvent.id)).where(
@@ -265,7 +242,7 @@ class SharingAnalytics:
                 "unique_sharers": unique_sharers,
                 "avg_shares_per_user": round(avg_shares, 2),
             }
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get share metrics: {e}")
             return {
                 "total_shares": 0,
@@ -276,7 +253,6 @@ class SharingAnalytics:
     async def _get_top_sharers(
         self, start_date: datetime, resource_types: Optional[List[str]] = None
     ) -> List[TopSharer]:
-        """Get top 10 most active sharers."""
         try:
             query = select(
                 ShareEvent.user_id,
@@ -318,14 +294,13 @@ class SharingAnalytics:
                     )
 
             return top_sharers
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get top sharers: {e}")
             return []
 
     async def _get_user_favorite_platform(
         self, user_id: int, start_date: datetime
     ) -> Optional[str]:
-        """Get a user's most used sharing platform."""
         try:
             query = select(
                 ShareEvent.platform,
@@ -346,7 +321,7 @@ class SharingAnalytics:
             result = await self.db.execute(query)
             row = result.first()
             return row[0] if row else None
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get user favorite platform: {e}")
             return None
 
@@ -357,7 +332,6 @@ class SharingAnalytics:
         days: int,
         resource_types: Optional[List[str]] = None,
     ) -> List[ShareTrendDataPoint]:
-        """Get share trends over the period."""
         try:
             # Query shares grouped by date
             query = select(
@@ -405,7 +379,7 @@ class SharingAnalytics:
                     current += timedelta(days=1)
 
             return trends
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get share trends: {e}")
             return []
 
@@ -415,7 +389,6 @@ class SharingAnalytics:
         end_date: datetime,
         resource_types: Optional[List[str]] = None,
     ) -> int:
-        """Get share count from previous period."""
         try:
             query = select(func.count(ShareEvent.id)).where(
                 and_(
@@ -426,6 +399,6 @@ class SharingAnalytics:
             query = _apply_resource_type_filter(query, resource_types)
             result = await self.db.execute(query)
             return result.scalar() or 0
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — analytics — must not block primary flow
             logger.warning(f"Failed to get previous share count: {e}")
             return 0

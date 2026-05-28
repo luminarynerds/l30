@@ -13,19 +13,6 @@ export interface ChallengeRationaleViewerProps {
   challengeReason: ChallengeReason
 }
 
-/**
- * Read-only view of the acquisition rationale tied to a challenged item.
- *
- * Renders the original signal, policy clause, primary use case, weeding
- * condition, and whether the current challenge category was anticipated
- * at acquisition. When no rationale exists, shows a single explanatory
- * line so staff know the field is intentionally empty rather than
- * broken.
- *
- * Minimal styling -- callers compose this inside their own challenge
- * detail UI. Field labels and the anticipated/not-anticipated copy come
- * from the existing acquisitionRationale i18n namespace.
- */
 export function ChallengeRationaleViewer({
   rationale,
   challengeReason,

@@ -28,7 +28,7 @@ async def submit_patron_positivity(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid entry type. Must be one of: {', '.join([t.value for t in PositivityEntryType])}",
-        )
+        ) from None
 
     entry = PositivityEntry(
         organization_id=1,

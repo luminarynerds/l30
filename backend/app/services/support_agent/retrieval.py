@@ -1,17 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Retrieval for the L30 support agent.
-
-Vector similarity search via pgvector, filtered by L30 version compatibility
-and optionally by doc_type. Returns chunks ranked by cosine similarity.
-
-Adapted for SQLAlchemy async sessions (L30 backend pattern).
-"""
 
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 
 from sqlalchemy import text
@@ -19,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .embedder import embed
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Below this score, we consider retrieval too weak to trust.
 LOW_CONFIDENCE_THRESHOLD = 0.35
@@ -42,12 +34,6 @@ async def retrieve(
     doc_types: list[str] | None = None,
     top_k: int = 8,
 ) -> list[RetrievedChunk]:
-    """
-    Retrieve top_k chunks relevant to the query.
-
-    library_version: filter to chunks compatible with this version (recommended).
-    doc_types: if set, only return chunks of these types.
-    """
     if not query or not query.strip():
         return []
 
@@ -97,14 +83,12 @@ async def retrieve(
 
 
 def is_low_confidence(chunks: list[RetrievedChunk]) -> bool:
-    """Signal to the agent that retrieval was weak. The agent should escalate."""
     if not chunks:
         return True
     return chunks[0].score < LOW_CONFIDENCE_THRESHOLD
 
 
 def format_for_prompt(chunks: list[RetrievedChunk]) -> str:
-    """Format retrieved chunks for inclusion in the agent's prompt."""
     if not chunks:
         return "No relevant documentation was retrieved for this question."
 

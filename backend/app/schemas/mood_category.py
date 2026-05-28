@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Mood category Pydantic schemas."""
 import re
 from datetime import datetime
 from typing import List, Optional
@@ -132,5 +131,4 @@ class MoodCategoryResponse(MoodCategoryBase):
 
 
 class MoodCategoryReorder(BaseModel):
-    """Body for PATCH /admin/mood-categories/reorder."""
     ids: List[int] = Field(..., min_length=1)

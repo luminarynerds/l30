@@ -1,28 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled job for Digest Mode notification batching.
-
-When a patron enables Digest Mode, the preference gate
-(``services/notifications/preference_gate.py``) suppresses immediate
-per-event emails and instead enqueues a lightweight row in
-``notification_digest_queue``. This job runs hourly, finds the patrons whose
-configured digest time falls in the current hour, aggregates each one's
-pending rows into a single summary email, sends it, and clears the queue.
-
-REQUIRED notification types never reach the queue -- they always send
-immediately and bypass the gate.
-
-Time-window matching: ``digest_preferred_time`` is an "HH:MM" string. This job
-runs hourly and matches on the *hour* only, so a patron who picks "09:30"
-receives their digest sometime in the 09:00-09:59 window. Weekly digests also
-require ``digest_preferred_day`` (0=Monday) to equal the current weekday.
-"""
 
 from __future__ import annotations
 
+import contextlib
 from datetime import datetime, timezone
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import joinedload
 
 from ...core.database import AsyncSessionLocal
@@ -38,7 +23,6 @@ logger = get_logger(__name__)
 
 
 def _digest_due_now(pref: UserNotificationPreference, now: datetime) -> bool:
-    """Return True if this patron's digest should be sent in the current hour."""
     if not pref.digest_enabled:
         return False
 
@@ -59,7 +43,6 @@ def _digest_due_now(pref: UserNotificationPreference, now: datetime) -> bool:
 
 
 def _render_digest_email(user: User, items: list[NotificationDigestQueue]) -> str:
-    """Render the batched digest summary email body."""
     rows = "".join(
         f'<li style="margin: 8px 0; color: {COLORS["body"]};">{item.summary}</li>'
         for item in items
@@ -83,13 +66,6 @@ def _render_digest_email(user: User, items: list[NotificationDigestQueue]) -> st
 
 
 async def send_notification_digests() -> None:
-    """Hourly: batch and send Digest Mode summary emails.
-
-    For each digest-mode patron whose configured time falls in the current
-    hour, aggregate their ``notification_digest_queue`` rows into one email,
-    send it, and delete the rows on success. A send failure leaves the rows in
-    place so the next hourly run retries.
-    """
     async with JobExecutionContext(
         "notification_digests",
         "Notification Digest Batching",
@@ -187,10 +163,8 @@ async def send_notification_digests() -> None:
                             entity_id=user_id,
                         )
                 except Exception as e:
-                    try:
+                    with contextlib.suppress(SQLAlchemyError):
                         await db.rollback()
-                    except Exception:
-                        pass
                     logger.error(
                         "Failed to send notification digest",
                         extra={"user_id": user_id, "error": str(e)},

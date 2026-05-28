@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Legal Compliance Service
-
-Business logic for:
-- Dashboard metric calculations
-- Alert generation
-- Compliance tracking
-- Report generation
-"""
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Optional
 
@@ -24,14 +15,12 @@ from ..models.legal_compliance import (
 
 
 class LegalComplianceService:
-    """Service for legal compliance operations."""
 
     @staticmethod
     async def calculate_dashboard_metrics(
         db: AsyncSession,
         metric_date: date = None
     ) -> Dict:
-        """Calculate all dashboard metrics for a given date."""
         target_date = metric_date or date.today()
 
         # Document metrics
@@ -180,7 +169,6 @@ class LegalComplianceService:
 
     @staticmethod
     async def generate_review_alerts(db: AsyncSession) -> List[ComplianceAlert]:
-        """Generate alerts for upcoming and overdue reviews."""
         alerts = []
         today = date.today()
 
@@ -240,7 +228,6 @@ class LegalComplianceService:
 
     @staticmethod
     async def generate_compliance_alerts(db: AsyncSession) -> List[ComplianceAlert]:
-        """Generate alerts for compliance requirements."""
         alerts = []
         today = date.today()
 
@@ -296,7 +283,6 @@ class LegalComplianceService:
 
     @staticmethod
     async def generate_expiration_alerts(db: AsyncSession) -> List[ComplianceAlert]:
-        """Generate alerts for expiring documents."""
         alerts = []
         today = date.today()
 
@@ -338,7 +324,6 @@ class LegalComplianceService:
 
     @staticmethod
     async def run_alert_generation(db: AsyncSession) -> int:
-        """Run all alert generation routines and save new alerts."""
         # Check for existing active alerts to avoid duplicates
         existing_alerts_query = select(ComplianceAlert).where(
             ComplianceAlert.status == AlertStatus.active
@@ -379,7 +364,6 @@ class LegalComplianceService:
         db: AsyncSession,
         days: int = 90
     ) -> Dict:
-        """Get compliance trends over time."""
         start_date = date.today() - timedelta(days=days)
 
         # Get historical compliance rates
@@ -419,7 +403,6 @@ class LegalComplianceService:
         db: AsyncSession,
         document_id: int
     ) -> Dict:
-        """Calculate a health score for a document."""
         query = select(LegalDocument).where(LegalDocument.id == document_id)
         result = await db.execute(query)
         document = result.scalar_one_or_none()

@@ -49,25 +49,16 @@ interface ContentComplexityIndicatorProps {
   className?: string;
 }
 
-/**
- * Calculate complexity from word count if not provided
- */
 function estimateComplexity(wordCount: number): ComplexityLevel {
   if (wordCount < 300) return 'simple';
   if (wordCount < 1000) return 'moderate';
   return 'complex';
 }
 
-/**
- * Calculate reading time from word count (average 200 wpm)
- */
 function estimateReadingTime(wordCount: number): number {
   return Math.ceil(wordCount / 200);
 }
 
-/**
- * Get complexity styling
- */
 function getComplexityStyles(complexity: ComplexityLevel) {
   switch (complexity) {
     case 'simple':
@@ -257,9 +248,6 @@ export function ContentComplexityIndicator({
   );
 }
 
-/**
- * Hook to calculate content metrics from text
- */
 export function useContentMetrics(content: string): ContentMetrics {
   return useMemo(() => {
     if (!content) {

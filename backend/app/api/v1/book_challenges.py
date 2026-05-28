@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for book challenges and intellectual freedom resources."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from math import ceil
 
@@ -30,12 +30,11 @@ from ...services.book_challenge_service import (
 )
 from .auth import get_current_user, get_optional_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/book-challenges", tags=["book-challenges"])
 
 
 def _ensure_staff(current_user: User) -> None:
-    """Ensure user has staff or admin role."""
     if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -48,15 +47,6 @@ def _ensure_staff(current_user: User) -> None:
 # ============================================================================
 
 def _public_challenge_to_response(c) -> BookChallengePublicResponse:
-    """Build the sanitised public response object for a single challenge.
-
-    Anonymity policy: when ``public_title`` is set (the library has chosen
-    a sanitised heading), suppress ``author`` too. The previous build
-    surfaced the author next to the public_title -- a patron could combine
-    "author + outcome" via search and identify the title in seconds, which
-    defeats the point of the public_title alias. Pick a side: full
-    anonymity here, full transparency in the staff view.
-    """
     suppress_author = bool(c.public_title)
     return BookChallengePublicResponse(
         id=c.id,
@@ -475,11 +465,6 @@ async def list_resources(
     resource_type: str | None = Query(None, description="Filter by type"),
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    List intellectual freedom resources.
-
-    Public endpoint for the banned books information page.
-    """
     resources = await IntellectualFreedomService.list_resources(
         db, active_only=True, resource_type=resource_type
     )
@@ -496,7 +481,6 @@ async def create_resource(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Create a new intellectual freedom resource (staff only)."""
     _ensure_staff(current_user)
 
     resource = await IntellectualFreedomService.create_resource(
@@ -510,7 +494,6 @@ async def get_resource(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a specific intellectual freedom resource."""
     resource = await IntellectualFreedomService.get_resource(db, resource_id)
     if not resource:
         raise HTTPException(
@@ -527,7 +510,6 @@ async def update_resource(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Update an intellectual freedom resource (staff only)."""
     _ensure_staff(current_user)
 
     resource = await IntellectualFreedomService.update_resource(
@@ -547,7 +529,6 @@ async def delete_resource(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Delete an intellectual freedom resource (staff only)."""
     _ensure_staff(current_user)
 
     success = await IntellectualFreedomService.delete_resource(db, resource_id)

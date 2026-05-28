@@ -58,16 +58,6 @@ export interface LcshBrowseParams {
 
 const BASE_PATH = '/cataloging/subjects'
 
-/**
- * Autocomplete subject headings using Library of Congress Subject Headings (LCSH).
- *
- * Staff-only endpoint for cataloging assistance.
- * Returns controlled vocabulary subject headings that match the query.
- *
- * @param params - Search parameters
- * @param params.q - Search query (minimum 1 character)
- * @param params.limit - Maximum results (1-50, default 10)
- */
 export async function autocompleteLcshSubjects(
   params: LcshAutocompleteParams
 ): Promise<LcshAutocompleteResponse> {
@@ -98,15 +88,6 @@ export async function autocompleteLcshSubjects(
   }
 }
 
-/**
- * Validate if a subject heading is a valid LCSH term.
- *
- * Staff-only endpoint for cataloging validation.
- * Returns whether the subject heading is in the LCSH vocabulary.
- * If not valid, also returns suggestions for similar headings.
- *
- * @param subject - The subject heading to validate
- */
 export async function validateLcshSubject(
   subject: string
 ): Promise<LcshValidateResponse> {
@@ -133,16 +114,6 @@ export async function validateLcshSubject(
   }
 }
 
-/**
- * Browse subject headings by prefix.
- *
- * Staff-only endpoint for cataloging.
- * Useful for exploring related subject headings by topic area.
- *
- * @param params - Browse parameters
- * @param params.prefix - Browse subjects starting with this prefix (optional)
- * @param params.limit - Maximum results (1-100, default 50)
- */
 export async function browseLcshSubjects(
   params: LcshBrowseParams = {}
 ): Promise<LcshBrowseResponse> {
@@ -176,25 +147,12 @@ export async function browseLcshSubjects(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get the Library of Congress authority URI for a subject heading.
- *
- * @param heading - The subject heading
- * @returns The LOC URI for the subject heading
- */
 export function getLcshUri(heading: string): string {
   // Convert heading to URI-safe format (replace spaces with underscores, etc.)
   const encoded = encodeURIComponent(heading.replace(/\s+/g, '_'))
   return `https://id.loc.gov/authorities/subjects/${encoded}`
 }
 
-/**
- * Format a subject heading for display with optional scope note.
- *
- * @param heading - The subject heading
- * @param scopeNote - Optional scope note explaining the term
- * @returns Formatted display string
- */
 export function formatLcshHeading(heading: string, scopeNote?: string): string {
   if (scopeNote) {
     return `${heading} (${scopeNote})`
@@ -202,13 +160,6 @@ export function formatLcshHeading(heading: string, scopeNote?: string): string {
   return heading
 }
 
-/**
- * Parse a subdivided LCSH heading into its components.
- * LCSH uses "--" to separate main heading from subdivisions.
- *
- * @param heading - The full LCSH heading (e.g., "Libraries--United States--History")
- * @returns Object with main heading and subdivisions array
- */
 export function parseLcshSubdivisions(heading: string): {
   mainHeading: string
   subdivisions: string[]
@@ -220,13 +171,6 @@ export function parseLcshSubdivisions(heading: string): {
   }
 }
 
-/**
- * Build a subdivided LCSH heading from components.
- *
- * @param mainHeading - The main subject heading
- * @param subdivisions - Array of subdivisions (topical, geographic, chronological, form)
- * @returns Combined LCSH heading string
- */
 export function buildLcshHeading(
   mainHeading: string,
   subdivisions: string[] = []

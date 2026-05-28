@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PTO and Time Off Promotion Notification Service
-
-Provides positive messaging to encourage healthy work-life balance.
-Implements notifications for:
-- "You have X days to use" reminders
-- Encouragement for advance planning
-- Coverage is manageable messaging
-- No guilt for using time off
-- Return refreshed not buried
-- Vacation celebration messages
-- Welcome back messages
-"""
 
 from typing import Dict, Optional, List
 from dataclasses import dataclass
@@ -30,7 +17,6 @@ from .types import (
 
 
 def get_pto_templates() -> Dict[str, NotificationTemplate]:
-    """Get all PTO notification templates."""
     return {
         PTONotificationType.PTO_BALANCE_REMINDER: NotificationTemplate(
             subject="You have {available_days:.0f} days to use - time for rest!",
@@ -184,7 +170,6 @@ def build_balance_reminder_content(
     available_days: float,
     pto_type: str = "vacation",
 ) -> NotificationContent:
-    """Build balance reminder notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_BALANCE_REMINDER]
 
@@ -210,7 +195,6 @@ def build_balance_reminder_content(
 def build_planning_encouragement_content(
     recipient: NotificationRecipient,
 ) -> NotificationContent:
-    """Build planning encouragement notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_PLANNING_ENCOURAGEMENT]
 
@@ -234,7 +218,6 @@ def build_planning_encouragement_content(
 def build_coverage_manageable_content(
     recipient: NotificationRecipient,
 ) -> NotificationContent:
-    """Build coverage is manageable notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_COVERAGE_MANAGEABLE]
 
@@ -258,7 +241,6 @@ def build_coverage_manageable_content(
 def build_no_guilt_content(
     recipient: NotificationRecipient,
 ) -> NotificationContent:
-    """Build no guilt notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_NO_GUILT]
 
@@ -282,7 +264,6 @@ def build_no_guilt_content(
 def build_time_off_strength_content(
     recipient: NotificationRecipient,
 ) -> NotificationContent:
-    """Build time off is strength notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_TIME_OFF_STRENGTH]
 
@@ -309,7 +290,6 @@ def build_approved_celebration_content(
     start_date: str,
     end_date: str,
 ) -> NotificationContent:
-    """Build vacation celebration notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_APPROVED_CELEBRATION]
 
@@ -335,7 +315,6 @@ def build_approved_celebration_content(
 def build_welcome_back_content(
     recipient: NotificationRecipient,
 ) -> NotificationContent:
-    """Build welcome back notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_WELCOME_BACK]
 
@@ -361,7 +340,6 @@ def build_expiry_warning_content(
     remaining_days: float,
     pto_type: str = "vacation",
 ) -> NotificationContent:
-    """Build expiry warning notification content."""
     templates = get_pto_templates()
     template = templates[PTONotificationType.PTO_VACATION_EXPIRY_WARNING]
 

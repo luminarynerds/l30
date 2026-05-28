@@ -57,7 +57,6 @@ from . import (
 )
 
 async def require_board_features_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require board features to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "board_features_enabled")
     if not enabled:
         raise HTTPException(

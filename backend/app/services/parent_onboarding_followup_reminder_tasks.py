@@ -1,23 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled reminder pass for parent-onboarding session follow-ups.
-
-Two passes:
-  - due-tomorrow:  due_date == today + 1, tag "parent-onboarding-followup-reminder"
-  - overdue:       due_date == today,     tag "parent-onboarding-followup-overdue"
-
-Each pass groups follow-ups by assignee and sends ONE email per assignee
-listing their items, rather than N emails per assignee. This keeps the
-daily Resend volume low and respects the L30 daily-cap safeguard (see
-feedback_l30_email_safeguard_cap_masks_failure).
-
-Resend rejects sends with duplicate tag names within a batch
-(feedback_resend_tag_name_uniqueness). The two passes use DISTINCT tag
-names so they cannot collide; each send within a pass uses ONE tag.
-
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
-"""
-import logging
+from app.core.logging import get_logger
 from collections import defaultdict
 from datetime import date, timedelta
 from typing import Iterable
@@ -28,7 +11,7 @@ from ..core.email import send_email
 from ..models.parent_onboarding import ParentOnboardingFollowup
 from .parent_onboarding_service import FollowupService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # Resend tag names. MUST stay distinct across the two passes per
@@ -41,8 +24,6 @@ TAG_OVERDUE = "parent-onboarding-followup-overdue"
 def _group_by_assignee(
     followups: Iterable[ParentOnboardingFollowup],
 ) -> dict[int, list[ParentOnboardingFollowup]]:
-    """Bucket follow-ups by assignee_id. assignee_id is guaranteed non-null
-    because the service-layer query filters it out."""
     grouped: dict[int, list[ParentOnboardingFollowup]] = defaultdict(list)
     for f in followups:
         grouped[f.assignee_id].append(f)
@@ -52,10 +33,6 @@ def _group_by_assignee(
 def _format_due_tomorrow_html(
     followups: list[ParentOnboardingFollowup],
 ) -> str:
-    """Plain-table HTML; all inline so it renders cleanly without external
-    CSS. Patron names are NOT included to avoid leaking PII through email
-    headers / spam-filter mirrors; the link in the email is enough.
-    """
     rows = "".join(
         f'<tr><td style="padding:6px;border-bottom:1px solid #ddd;">'
         f'<strong>{f.title}</strong><br>'
@@ -123,11 +100,6 @@ async def _send_pass(
     subject_template: str,
     html_builder,
 ) -> dict:
-    """Run one reminder pass for the given target_date and tag.
-
-    Returns a summary dict for logging:
-        {"assignees": N, "sent_ok": N, "sent_failed": N}
-    """
     followups = await FollowupService.list_due_on(db, target_date)
     if not followups:
         return {"assignees": 0, "sent_ok": 0, "sent_failed": 0}
@@ -183,7 +155,6 @@ async def _send_pass(
 async def run_due_tomorrow_pass(
     db: AsyncSession, *, today: date | None = None,
 ) -> dict:
-    """Email every assignee with a tomorrow-due follow-up. One email per assignee."""
     if today is None:
         today = date.today()
     summary = await _send_pass(
@@ -203,12 +174,6 @@ async def run_due_tomorrow_pass(
 async def run_overdue_pass(
     db: AsyncSession, *, today: date | None = None,
 ) -> dict:
-    """Email every assignee with a follow-up overdue (due_date == today).
-
-    Spec wording was "due_date == today" for the overdue pass -- this means
-    items hitting their due date and not yet completed. A more aggressive
-    reminder cadence (every overdue day) is intentionally out of scope.
-    """
     if today is None:
         today = date.today()
     # Closure to bind `today` for the formatter.

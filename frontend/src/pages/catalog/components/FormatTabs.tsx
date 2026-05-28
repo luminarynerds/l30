@@ -49,7 +49,6 @@ function getPrimaryAction(_item: CatalogItem, format: FormatVariant): { label: s
   return { label: 'Place a hold', variant: 'primary' }
 }
 
-/** Contextual line under the hold button that explains what placing a hold does. */
 function getHoldHelperText(status: string): string | null {
   switch (status) {
     case 'available':

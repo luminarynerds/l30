@@ -71,9 +71,6 @@ export interface PasswordFormData {
   confirmPassword: string
 }
 
-/**
- * Validate password change form
- */
 export function validatePasswordChange(formData: PasswordFormData): string | null {
   if (formData.newPassword !== formData.confirmPassword) {
     return 'New passwords do not match'

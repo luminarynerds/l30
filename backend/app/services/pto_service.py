@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-PTO Service - Business logic for PTO management
-
-Handles:
-- PTO request creation and management
-- Balance calculations and accruals
-- Approval workflows
-- Positive messaging and reminders
-- Coverage coordination
-"""
 
 from datetime import datetime, date, timedelta
 from typing import List, Optional, Dict
@@ -24,7 +14,6 @@ from app.core.datetime_utils import utc_now
 
 
 class PTOService:
-    """Service for managing PTO requests and balances"""
 
     @staticmethod
     async def create_pto_request(
@@ -39,10 +28,6 @@ class PTOService:
         auto_delegate: bool = False,
         gradual_return_enabled: bool = True,
     ) -> PTORequest:
-        """
-        Create a new PTO request.
-        Encourages advance planning and coverage coordination.
-        """
         request = PTORequest(
             user_id=user_id,
             start_date=start_date,
@@ -68,10 +53,6 @@ class PTOService:
         coverage_assessment: Optional[str] = None,
         notes: Optional[str] = None,
     ) -> PTORequest:
-        """
-        Approve a PTO request.
-        Updates balance and tracks approval history.
-        """
         request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
@@ -105,7 +86,6 @@ class PTOService:
         denial_reason: str,
         notes: Optional[str] = None,
     ) -> PTORequest:
-        """Deny a PTO request with reason"""
         request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
@@ -130,7 +110,6 @@ class PTOService:
 
     @staticmethod
     async def _update_balance_with_approved_request(db: AsyncSession, request: PTORequest):
-        """Update PTO balance when request is approved"""
         days = request.number_of_days
         balance = (await db.execute(select(PTOBalance).where(
             and_(
@@ -147,7 +126,6 @@ class PTOService:
 
     @staticmethod
     async def get_user_pto_balance(db: AsyncSession, user_id: int, pto_type: PTOType, year: int = None) -> Optional[PTOBalance]:
-        """Get current PTO balance for user"""
         if year is None:
             year = date.today().year
 
@@ -167,7 +145,6 @@ class PTOService:
         annual_allotment: float,
         year: int = None,
     ) -> PTOBalance:
-        """Initialize PTO balance for a user"""
         if year is None:
             year = date.today().year
 
@@ -185,7 +162,6 @@ class PTOService:
 
     @staticmethod
     async def get_available_days(db: AsyncSession, user_id: int, pto_type: PTOType) -> float:
-        """Calculate available PTO days for user"""
         balance = await PTOService.get_user_pto_balance(db, user_id, pto_type)
         if not balance:
             return 0.0
@@ -200,10 +176,6 @@ class PTOService:
         pto_type: PTOType,
         reminder_type: str,
     ) -> PTOReminder:
-        """
-        Generate PTO reminder.
-        Positive messaging: "You have X days to use" - encourages advance planning
-        """
         balance = await PTOService.get_user_pto_balance(db, user_id, pto_type)
         if not balance:
             raise ValueError(f"No PTO balance found for user {user_id}")
@@ -240,10 +212,6 @@ class PTOService:
         db: AsyncSession,
         request_id: int,
     ) -> PTOVacationCelebration:
-        """
-        Create a celebration for staff taking vacation.
-        Reinforces positive culture: "Time off isn't weakness"
-        """
         request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
@@ -264,7 +232,6 @@ class PTOService:
 
     @staticmethod
     async def get_pending_approvals(db: AsyncSession, manager_id: int = None) -> List[PTORequest]:
-        """Get pending PTO requests for approval"""
         stmt = select(PTORequest).where(PTORequest.status == PTORequestStatus.SUBMITTED)
 
         if manager_id:
@@ -275,7 +242,6 @@ class PTOService:
 
     @staticmethod
     async def get_upcoming_pto(db: AsyncSession, days_ahead: int = 30) -> List[PTORequest]:
-        """Get upcoming approved PTO requests"""
         today = date.today()
         future_date = today + timedelta(days=days_ahead)
 
@@ -289,11 +255,6 @@ class PTOService:
 
     @staticmethod
     async def get_gradual_inbox_return_schedule(db: AsyncSession, request_id: int) -> Dict:
-        """
-        Get the gradual inbox return schedule.
-        Returns important messages first, then lower-priority items.
-        Prevents staff from being "buried" upon return.
-        """
         request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
@@ -333,10 +294,6 @@ class PTOService:
 
     @staticmethod
     async def get_delegation_handoff(db: AsyncSession, request_id: int) -> Dict:
-        """
-        Get delegation information for coverage while away.
-        Auto-delegates tasks if enabled.
-        """
         request = (await db.execute(select(PTORequest).where(PTORequest.id == request_id))).scalars().first()
         if not request:
             raise ValueError(f"PTO request {request_id} not found")
@@ -360,10 +317,6 @@ class PTOService:
         end_date: date,
         exclude_request_id: Optional[int] = None,
     ) -> List[PTORequest]:
-        """
-        Check for conflicts with existing PTO requests.
-        Returns list of overlapping requests.
-        """
         stmt = select(PTORequest).where(
             and_(
                 PTORequest.user_id == user_id,
@@ -385,14 +338,6 @@ class PTOService:
         employee_type: str = "full_time",
         hire_date: Optional[date] = None,
     ) -> float:
-        """
-        Calculate annual PTO accrual based on employee type and tenure.
-
-        Default rates:
-        - Full-time: 20 days/year
-        - Part-time: 10 days/year
-        - Temporary: 0 days/year
-        """
         if employee_type == "full_time":
             return 20.0
         elif employee_type == "part_time":
@@ -404,10 +349,6 @@ class PTOService:
 
     @staticmethod
     async def monthly_accrual_job(db: AsyncSession):
-        """
-        Scheduled job to process monthly PTO accruals.
-        Adds accrued time to balances.
-        """
         from app.models.pto import PTOBalance
         from dateutil.relativedelta import relativedelta
 
@@ -430,10 +371,6 @@ class PTOService:
 
     @staticmethod
     async def year_end_carryover_job(db: AsyncSession):
-        """
-        Scheduled job to process year-end carryover.
-        Enforces carryover limits and unused balance policies.
-        """
         from app.models.pto import PTOBalance
 
         current_year = date.today().year

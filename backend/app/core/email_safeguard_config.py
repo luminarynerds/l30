@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Resolver for email safeguard knobs that live in both env and DB.
-
-The admin UI (EmailMarketingSection.tsx) writes three values into
-``organization_features.configuration.email_marketing``:
-
-- ``email_daily_send_cap``
-- ``email_alert_threshold``
-- ``email_dedup_window_hours``
-
-The runtime in :mod:`app.core.email_safeguards` historically only read them
-from env-backed :class:`Settings`, so the UI inputs were decorative. This
-module bridges the two: env wins if explicitly set (proxied by "differs
-from hardcoded default"), otherwise DB wins, otherwise the env default
-applies. Spec: ``docs/superpowers/specs/2026-05-14-l30-email-safeguard-db-config-spec.md``.
-
-No caching: safeguard call sites run ~once per email send, and the
-single-row lookup over ``organization_features`` is cheap.
-"""
 from typing import Optional
 
 from sqlalchemy import select
@@ -35,11 +17,6 @@ DEFAULTS = {
 
 
 async def _get_db_value(field: str) -> Optional[int]:
-    """Read ``field`` from ``organization_features.configuration.email_marketing``.
-
-    Returns ``None`` if no row exists, the sub-object is missing, or the
-    field is null / zero / non-coercible. Callers fall back to env.
-    """
     async with get_async_session() as db:
         result = await db.execute(select(OrganizationFeatures).limit(1))
         row = result.scalar_one_or_none()
@@ -58,7 +35,6 @@ async def _get_db_value(field: str) -> Optional[int]:
 
 
 async def _resolve(field: str, env_value: int) -> int:
-    """Apply env-wins-if-non-default, else DB, else env-default."""
     if env_value and env_value != DEFAULTS[field]:
         return env_value
     db_val = await _get_db_value(field)

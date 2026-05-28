@@ -1,38 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reading-program patron notifications.
 
-Foundation pass for P2-6. This module **writes Notification rows** (the
-queueable internal model) but does **not** send email yet. The follow-up
-PR will add three SendGrid templates and a worker that picks up rows
-where ``notification_type LIKE 'reading_program_%'`` and ``status =
-PENDING`` and dispatches them. Until that ships:
-
-* The row's ``status`` is left at ``PENDING`` and never transitions.
-* ``subject`` and ``message`` are populated with reasonable plaintext
-  defaults so a "send raw text" worker can ship the row as-is if needed.
-* In-app delivery is unaffected -- the live notification feed already
-  reads from a sibling table (``PatronNotification``).
-
-What this module ships:
-
-* :func:`maybe_send_progress_nudge` -- fires when a registration crosses
-  a goal threshold (50 percent, 80 percent). Dedup is keyed on
-  ``(user_id, notification_type, context_data->>'registration_id',
-  context_data->>'threshold')`` so a patron only ever gets one nudge per
-  threshold per registration.
-
-Out of scope for this PR (tracked in the design doc at
-``docs/superpowers/specs/2026-05-12-l30-reading-program-notifications-spec.md``):
-
-* Streak alerts (need a nightly job).
-* Prize unlock notifications (need an upstream "prize earned" trigger
-  the codebase does not have today).
-* SendGrid templates and an outbound worker.
-* COPPA parent-notify routing for minor patrons.
-"""
-
-import logging
+import contextlib
+from app.core.logging import get_logger
 from typing import Optional
 
 from sqlalchemy import select
@@ -48,7 +18,7 @@ from app.services.notification_preferences_service import (
     NotificationPreferencesService,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Order matters: higher thresholds tested first so we pick the maximum
 # crossed in one pass.
@@ -58,13 +28,6 @@ PROGRESS_THRESHOLDS = (80, 50)
 async def maybe_send_progress_nudge(
     db: AsyncSession, registration_id: int
 ) -> Optional[Notification]:
-    """Fire a progress nudge if the registration just crossed a threshold.
-
-    Idempotent: if a Notification of the same type already exists for the
-    same registration + threshold, this is a no-op and returns ``None``.
-
-    Returns the created Notification on a fire, ``None`` otherwise.
-    """
     registration = await db.get(ReadingRegistration, registration_id)
     if registration is None:
         return None
@@ -96,7 +59,6 @@ async def _compute_completion_pct(
     registration: ReadingRegistration,
     program: ReadingProgram,
 ) -> float:
-    """Per-registration completion percentage for the program's goal metric."""
     from sqlalchemy import func
 
     metric_col = {
@@ -141,14 +103,6 @@ async def _user_opted_in(db: AsyncSession, user_id: int) -> bool:
 async def _already_sent(
     db: AsyncSession, registration: ReadingRegistration, threshold: int
 ) -> bool:
-    """True if this exact nudge (registration + threshold) was already created.
-
-    We narrow by ``user_id`` + ``notification_type`` in SQL, then check the
-    ``context_data`` JSON in Python rather than querying through it. The
-    column is plain ``JSON`` (not ``JSONB``) so server-side filtering through
-    it is finicky across versions; the per-user notification volume is
-    small enough that an in-process scan is fine here.
-    """
     rows = (
         (
             await db.execute(
@@ -175,11 +129,6 @@ async def _already_sent(
 async def try_send_progress_nudge_safe(
     db: AsyncSession, registration_id: int
 ) -> Optional[Notification]:
-    """Wrapper that callers in the API layer use.
-
-    Commits the new Notification row on success. Swallows every exception so
-    a failure here can never bubble up and 500 the log-entry create call.
-    """
     try:
         notification = await maybe_send_progress_nudge(db, registration_id)
         if notification is not None:
@@ -190,10 +139,8 @@ async def try_send_progress_nudge_safe(
             "rp-notify: progress nudge failed for registration=%s",
             registration_id,
         )
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort rollback after nudge failure
             await db.rollback()
-        except Exception:  # noqa: BLE001
-            pass
         return None
 
 

@@ -17,37 +17,6 @@
 
 import { useRef, useEffect, useCallback, useState } from 'react'
 
-/**
- * Roving Tabindex Hook
- *
- * Implements the roving tabindex pattern for keyboard navigation
- * within lists, grids, and menus. Only one element is tabbable at a time,
- * with arrow keys used to move between items.
- *
- * @example
- * ```tsx
- * const List = ({ items }) => {
- *   const { currentIndex, setCurrentIndex, handleKeyDown } = useRovingTabindex({
- *     length: items.length,
- *     orientation: 'vertical'
- *   });
- *
- *   return (
- *     <ul onKeyDown={handleKeyDown}>
- *       {items.map((item, index) => (
- *         <li
- *           key={item.id}
- *           tabIndex={currentIndex === index ? 0 : -1}
- *           onClick={() => setCurrentIndex(index)}
- *         >
- *           {item.label}
- *         </li>
- *       ))}
- *     </ul>
- *   );
- * };
- * ```
- */
 export interface UseRovingTabindexOptions {
   /** Number of items in the list/grid */
   length: number
@@ -202,24 +171,6 @@ export function useRovingTabindex(options: UseRovingTabindexOptions) {
   }
 }
 
-/**
- * Global Keyboard Shortcut Hook
- *
- * Register global keyboard shortcuts with modifier key support.
- *
- * @example
- * ```tsx
- * // Ctrl+K or Cmd+K to open search
- * useKeyboardShortcut(['ctrl+k', 'meta+k'], () => {
- *   setSearchOpen(true);
- * });
- *
- * // Escape to close modal
- * useKeyboardShortcut(['escape'], () => {
- *   setModalOpen(false);
- * }, { enabled: modalOpen });
- * ```
- */
 export interface UseKeyboardShortcutOptions {
   /** Whether the shortcut is enabled */
   enabled?: boolean
@@ -312,28 +263,6 @@ export function useKeyboardShortcut(
   }, [enabled, keyArray, callback, preventDefault, ignoreInputs, target])
 }
 
-/**
- * Skip Link Hook
- *
- * Creates accessible skip navigation links for keyboard users.
- * Automatically handles focus management when skip link is activated.
- *
- * @example
- * ```tsx
- * const { skipToContent } = useSkipLinks();
- *
- * return (
- *   <>
- *     <a href="#main-content" onClick={skipToContent}>
- *       Skip to main content
- *     </a>
- *     <main id="main-content" tabIndex={-1}>
- *       ...
- *     </main>
- *   </>
- * );
- * ```
- */
 export function useSkipLinks() {
   const skipToElement = useCallback((elementId: string) => {
     return (event: React.MouseEvent) => {
@@ -354,19 +283,6 @@ export function useSkipLinks() {
   }
 }
 
-/**
- * Escape Key Handler Hook
- *
- * Simplified hook for handling the Escape key, commonly used for closing
- * modals, dropdowns, and overlays.
- *
- * @example
- * ```tsx
- * useEscapeKey(() => {
- *   setModalOpen(false);
- * }, modalOpen);
- * ```
- */
 export function useEscapeKey(
   callback: () => void,
   enabled: boolean = true
@@ -386,23 +302,6 @@ export function useEscapeKey(
   }, [callback, enabled])
 }
 
-/**
- * Focus Visible Hook
- *
- * Tracks whether focus should be visible (keyboard navigation)
- * or hidden (mouse/touch navigation).
- *
- * @example
- * ```tsx
- * const isFocusVisible = useFocusVisible();
- *
- * return (
- *   <button className={isFocusVisible ? 'focus-visible' : ''}>
- *     Click me
- *   </button>
- * );
- * ```
- */
 export function useFocusVisible() {
   const [isFocusVisible, setIsFocusVisible] = useState(false)
 

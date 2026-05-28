@@ -1,13 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Reservation service for managing makerspace reservations.
 
-Handles reservation creation, approval, check-in/out,
-cancellation, and no-show tracking.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, date, timedelta, timezone
 from decimal import Decimal
 
@@ -21,11 +15,10 @@ from ...models.makerspace import (
 )
 from .base_service import BaseMakerspaceService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
-    """Service for managing makerspace reservations."""
 
     model = MakerspaceReservation
 
@@ -41,7 +34,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         page: int = 1,
         per_page: int = 20
     ) -> tuple[list[MakerspaceReservation], int]:
-        """Get reservations with filtering."""
         query = select(MakerspaceReservation)
         count_query = select(func.count(MakerspaceReservation.id))
 
@@ -92,7 +84,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         db: AsyncSession,
         reservation_id: int
     ) -> MakerspaceReservation | None:
-        """Get a reservation by ID."""
         result = await db.execute(
             select(MakerspaceReservation)
             .options(
@@ -114,7 +105,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         project_description: str | None = None,
         notes: str | None = None
     ) -> MakerspaceReservation:
-        """Create a new reservation."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
         from .certification_service import CertificationService
@@ -180,7 +170,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         approved_by_id: int,
         notes: str | None = None
     ) -> MakerspaceReservation:
-        """Approve a reservation."""
         if reservation.status != MakerspaceReservationStatus.pending:
             raise ValueError(f"Cannot approve reservation in {reservation.status} status")
 
@@ -200,7 +189,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         reservation: MakerspaceReservation,
         notes: str | None = None
     ) -> MakerspaceReservation:
-        """Check in a patron for their reservation."""
         if reservation.status not in [MakerspaceReservationStatus.pending, MakerspaceReservationStatus.confirmed]:
             raise ValueError(f"Cannot check in reservation in {reservation.status} status")
 
@@ -224,7 +212,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         notes: str | None = None,
         consumables_used: list[dict] | None = None
     ) -> MakerspaceReservation:
-        """Check out a patron from their reservation."""
         # Import here to avoid circular imports
         from .resource_service import MakerspaceResourceService
         from .consumable_service import ConsumableService
@@ -280,7 +267,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         cancelled_by_id: int,
         reason: str | None = None
     ) -> MakerspaceReservation:
-        """Cancel a reservation."""
         if reservation.status in [
             MakerspaceReservationStatus.completed,
             MakerspaceReservationStatus.cancelled,
@@ -306,7 +292,6 @@ class ReservationService(BaseMakerspaceService[MakerspaceReservation]):
         db: AsyncSession,
         reservation: MakerspaceReservation
     ) -> MakerspaceReservation:
-        """Mark a reservation as no-show."""
         if reservation.status not in [MakerspaceReservationStatus.pending, MakerspaceReservationStatus.confirmed]:
             raise ValueError(f"Cannot mark as no-show: reservation is in {reservation.status} status")
 

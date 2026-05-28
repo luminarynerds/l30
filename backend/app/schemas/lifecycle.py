@@ -11,7 +11,6 @@ from ..models.lifecycle import LifecycleEventType
 
 
 class LifecycleEventCreate(StrictInputSchema):
-    """Schema for creating a lifecycle event"""
 
     item_copy_id: int
     event_type: LifecycleEventType
@@ -24,7 +23,6 @@ class LifecycleEventCreate(StrictInputSchema):
 
 
 class LifecycleEventResponse(BaseModel):
-    """Schema for lifecycle event responses"""
 
     id: int
     item_copy_id: int
@@ -51,7 +49,6 @@ class LifecycleEventResponse(BaseModel):
 
 
 class LifecycleTimelineResponse(BaseModel):
-    """Schema for complete lifecycle timeline"""
 
     item_copy_id: int
     item_copy_barcode: Optional[str] = None

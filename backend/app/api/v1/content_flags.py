@@ -10,7 +10,7 @@ Provides endpoints for:
 - Statistics and analytics
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -39,7 +39,7 @@ from .auth import get_current_user
 from .dependencies import require_staff
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/content-flags", tags=["content-flags"])
 
@@ -50,7 +50,6 @@ router = APIRouter(prefix="/admin/content-flags", tags=["content-flags"])
 
 
 async def build_review_content(flag: ContentFlag, db: AsyncSession) -> Optional[ContentFlagReviewContent]:
-    """Load review content details for a flag when available."""
     if flag.review_type != "event_review":
         return None
 
@@ -128,7 +127,7 @@ async def get_flagged_content(
             try:
                 filters.append(ContentFlag.status == FlagStatus(status))
             except ValueError:
-                raise HTTPException(status_code=400, detail=f"Invalid status: {status}")
+                raise HTTPException(status_code=400, detail=f"Invalid status: {status}") from None
 
         if review_type:
             filters.append(ContentFlag.review_type == review_type)
@@ -138,7 +137,7 @@ async def get_flagged_content(
                 from ...models.content_flag import FlagType as ModelFlagType
                 filters.append(ContentFlag.flag_type == ModelFlagType(flag_type))
             except ValueError:
-                raise HTTPException(status_code=400, detail=f"Invalid flag_type: {flag_type}")
+                raise HTTPException(status_code=400, detail=f"Invalid flag_type: {flag_type}") from None
 
         filters.append(ContentFlag.confidence_score >= min_score)
 
@@ -205,7 +204,7 @@ async def get_flagged_content(
         raise
     except Exception:
         logger.exception("Error fetching flagged content")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/{flag_id}", response_model=ContentFlagResponse)
@@ -250,7 +249,7 @@ async def get_flag_details(
         raise
     except Exception:
         logger.exception("Error fetching flag details")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.patch("/{flag_id}/resolve", response_model=ContentFlagResponse)
@@ -328,7 +327,7 @@ async def resolve_flag(
         raise
     except Exception:
         logger.exception("Error resolving flag")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.post("/{flag_id}/feedback", response_model=ContentFlagResponse)
@@ -381,7 +380,7 @@ async def submit_flag_feedback(
         raise
     except Exception:
         logger.exception("Error submitting feedback")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 # =============================================================================
@@ -487,7 +486,7 @@ async def get_flag_statistics(
 
     except Exception:
         logger.exception("Error getting statistics")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/statistics/by-type", response_model=dict)
@@ -529,7 +528,7 @@ async def get_statistics_by_type(
 
     except Exception:
         logger.exception("Error getting type statistics")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/statistics/by-review-type", response_model=dict)
@@ -570,4 +569,4 @@ async def get_statistics_by_review_type(
 
     except Exception:
         logger.exception("Error getting review type statistics")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None

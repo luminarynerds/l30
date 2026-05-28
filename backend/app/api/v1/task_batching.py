@@ -172,7 +172,7 @@ async def accept_batch_suggestion(
             },
         }
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.post("/staff/batch-suggestions/{suggestion_id}/dismiss")
@@ -205,7 +205,7 @@ async def dismiss_batch_suggestion(
             },
         }
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.patch("/staff/batch-suggestions/{suggestion_id}/manager-priority")
@@ -290,7 +290,7 @@ async def create_batch_session(
             },
         }
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.post("/staff/batch-sessions/{session_id}/complete")
@@ -342,7 +342,7 @@ async def complete_batch_session(
             },
         }
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.get("/staff/batch-sessions/{session_id}")

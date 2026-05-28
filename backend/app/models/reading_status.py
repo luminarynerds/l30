@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Reading status model — tracks which shelf a book is on for each user."""
 
 import enum
 
@@ -21,7 +20,6 @@ class ShelfStatus(str, enum.Enum):
 
 
 class ReadingStatus(Base, TimestampMixin):
-    """Tracks a user's reading status for a catalog item (one status per user-book pair)."""
 
     __tablename__ = "reading_statuses"
 

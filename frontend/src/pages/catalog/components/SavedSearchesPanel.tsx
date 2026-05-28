@@ -16,20 +16,6 @@ interface SavedSearchesPanelProps {
   defaultOpen?: boolean
 }
 
-/**
- * Collapsible sidebar panel listing the patron's saved catalog searches.
- *
- * UX notes:
- * - Empty state is friendly and explains the path to creating one (via the
- *   "Save this search" button on the results page), so a patron landing here
- *   without history doesn't see a dead-end.
- * - Each row is keyboard-reachable: Run is the primary action (Enter), rename
- *   opens an inline input, delete asks for confirmation via the browser's
- *   native confirm dialog so the destructive action is intentional.
- * - All copy goes through t() per project i18n conventions; the second-arg
- *   fallback is the project pattern even though our custom t() ignores it at
- *   runtime — it's a dev-time hint and matches sibling components.
- */
 export default function SavedSearchesPanel({
   onRun,
   defaultOpen = true,

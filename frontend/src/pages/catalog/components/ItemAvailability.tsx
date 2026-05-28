@@ -54,7 +54,6 @@ interface ItemAvailabilityProps {
   onRequestFromShelf?: () => void
 }
 
-/** Returns true when the item comes from a digital / non-local source. */
 function isDigitalSource(source: string | undefined): boolean {
   return !!source && source !== 'local'
 }

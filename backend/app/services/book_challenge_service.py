@@ -1,10 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for book challenges and intellectual freedom resources."""
 
 import csv
 import io
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any
 
@@ -29,7 +28,6 @@ _STATS_CACHE_TTL = 3600  # 1 hour
 
 
 async def _invalidate_stats_cache() -> None:
-    """Drop the book_challenges stats cache. Best-effort; never raises."""
     try:
         await invalidate_cache("book_challenges:stats*")
     except Exception as exc:  # noqa: BLE001
@@ -41,18 +39,16 @@ _OUTCOME_TO_STATUS = {
     ChallengeOutcome.REMOVED: ItemStatus.withdrawn,
 }
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class BookChallengeService:
-    """Service for managing book challenges."""
 
     @staticmethod
     async def create_challenge(
         db: AsyncSession,
         challenge_data: dict[str, Any],
     ) -> BookChallenge:
-        """Create a new book challenge."""
         challenge = BookChallenge(**challenge_data)
         db.add(challenge)
         await db.commit()
@@ -66,13 +62,6 @@ class BookChallengeService:
         db: AsyncSession,
         request_data: dict[str, Any],
     ) -> BookChallenge:
-        """Create a book challenge from a public reconsideration request.
-
-        Strips validation-only fields (has_read_material, turnstile_token) and
-        creates the challenge plus its intake note in a single transaction so
-        a failure mid-write cannot leave an orphan challenge row without its
-        audit trail.
-        """
         request_data.pop("has_read_material", None)
         request_data.pop("turnstile_token", None)
 
@@ -118,7 +107,6 @@ class BookChallengeService:
         challenge_id: int,
         include_notes: bool = False
     ) -> BookChallenge | None:
-        """Get a book challenge by ID."""
         query = select(BookChallenge).where(BookChallenge.id == challenge_id)
         if include_notes:
             query = query.options(selectinload(BookChallenge.notes))
@@ -135,7 +123,6 @@ class BookChallengeService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[BookChallenge], int]:
-        """List book challenges with optional filtering and search."""
         query = select(BookChallenge)
         count_query = select(func.count(BookChallenge.id))
 
@@ -185,20 +172,6 @@ class BookChallengeService:
         page: int | None = None,
         per_page: int | None = None,
     ) -> list[BookChallenge] | tuple[list[BookChallenge], int]:
-        """List public book challenges for the intellectual freedom page.
-
-        Backwards-compatible behaviour:
-        - Called with no pagination args (or only ``limit``), returns a list,
-          preserving the legacy contract used by catalog hooks that surface
-          challenge badges.
-        - Called with ``page`` / ``per_page`` (or any filter), returns a
-          ``(items, total)`` tuple so the route can build a paginated
-          response.
-
-        Filters:
-        - ``year``: matches ``EXTRACT(year FROM date_received)``.
-        - ``outcome`` / ``reason``: exact match against lowercase enum value.
-        """
         base = select(BookChallenge).where(
             BookChallenge.is_public == True  # noqa: E712
         )
@@ -247,7 +220,6 @@ class BookChallengeService:
         update_data: dict[str, Any],
         resolved_by: User | None = None
     ) -> BookChallenge | None:
-        """Update a book challenge with automatic timeline tracking."""
         challenge = await BookChallengeService.get_challenge(db, challenge_id)
         if not challenge:
             return None
@@ -323,7 +295,6 @@ class BookChallengeService:
         db: AsyncSession,
         challenge_id: int,
     ) -> bool:
-        """Delete a book challenge and its notes (cascade)."""
         challenge = await BookChallengeService.get_challenge(db, challenge_id)
         if not challenge:
             return False
@@ -342,7 +313,6 @@ class BookChallengeService:
         is_internal: bool = True,
         created_by: User | None = None
     ) -> BookChallengeNote:
-        """Add a note to a book challenge."""
         note_obj = BookChallengeNote(
             challenge_id=challenge_id,
             note=note,
@@ -357,15 +327,6 @@ class BookChallengeService:
 
     @staticmethod
     async def get_statistics(db: AsyncSession) -> dict[str, Any]:
-        """Get statistics about book challenges.
-
-        Cached in Redis for 1 hour (see ``_STATS_CACHE_KEY``). Mutating service
-        methods (``create_*``, ``update_challenge``, ``delete_challenge``) call
-        ``_invalidate_stats_cache`` so the public stats card surfaces fresh
-        numbers within seconds of a real submit rather than waiting for the
-        TTL. If Redis is unavailable, ``get_cached``/``set_cached`` no-op and
-        we fall through to the 4-query DB roundtrip transparently.
-        """
         cached = await get_cached(_STATS_CACHE_KEY)
         if cached is not None:
             return cached
@@ -376,11 +337,6 @@ class BookChallengeService:
 
     @staticmethod
     async def _compute_statistics(db: AsyncSession) -> dict[str, Any]:
-        """Uncached: 4 sequential DB queries for the stats aggregates.
-
-        Split out so cache-hit tests can spy on this without re-running the
-        cache machinery.
-        """
         # Total challenges
         total_result = await db.execute(select(func.count(BookChallenge.id)))
         total = total_result.scalar() or 0
@@ -443,7 +399,6 @@ class BookChallengeService:
         status: str | None = None,
         outcome: str | None = None,
     ) -> str:
-        """Export challenges to CSV format for board reporting."""
         query = select(BookChallenge).order_by(BookChallenge.date_received.desc())
 
         if status:
@@ -488,14 +443,12 @@ class BookChallengeService:
 
 
 class IntellectualFreedomService:
-    """Service for managing intellectual freedom resources."""
 
     @staticmethod
     async def create_resource(
         db: AsyncSession,
         resource_data: dict[str, Any]
     ) -> IntellectualFreedomResource:
-        """Create a new intellectual freedom resource."""
         resource = IntellectualFreedomResource(**resource_data)
         db.add(resource)
         await db.commit()
@@ -507,7 +460,6 @@ class IntellectualFreedomService:
         db: AsyncSession,
         resource_id: int
     ) -> IntellectualFreedomResource | None:
-        """Get a resource by ID."""
         result = await db.execute(
             select(IntellectualFreedomResource)
             .where(IntellectualFreedomResource.id == resource_id)
@@ -520,7 +472,6 @@ class IntellectualFreedomService:
         active_only: bool = True,
         resource_type: str | None = None
     ) -> list[IntellectualFreedomResource]:
-        """List intellectual freedom resources."""
         query = select(IntellectualFreedomResource)
 
         if active_only:
@@ -540,7 +491,6 @@ class IntellectualFreedomService:
         resource_id: int,
         update_data: dict[str, Any]
     ) -> IntellectualFreedomResource | None:
-        """Update a resource."""
         resource = await IntellectualFreedomService.get_resource(db, resource_id)
         if not resource:
             return None
@@ -555,7 +505,6 @@ class IntellectualFreedomService:
 
     @staticmethod
     async def delete_resource(db: AsyncSession, resource_id: int) -> bool:
-        """Delete a resource."""
         resource = await IntellectualFreedomService.get_resource(db, resource_id)
         if not resource:
             return False

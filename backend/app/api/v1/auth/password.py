@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
@@ -34,7 +34,7 @@ from ....schemas.user import (
 )
 from .helpers import add_deprecated_get_headers, get_current_user, log_security_event
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -170,7 +170,7 @@ async def reset_password(
             severity="WARNING",
             details={"reason": str(e)},
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Check against current password
     if await verify_password_async(reset_request.new_password, user.password_hash):
@@ -258,7 +258,7 @@ async def change_password(
     try:
         validate_password(change_request.new_password)
     except PasswordValidationError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     # Check against current password
     if await verify_password_async(change_request.new_password, current_user.password_hash):
@@ -355,14 +355,9 @@ async def verify_email(
 async def _send_verification_email_safe(
     email: str, token: str, first_name: str | None, user_id: int
 ) -> None:
-    """Background-task wrapper for send_verification_email.
-
-    Mirrors _send_password_reset_email_safe: logs and swallows so a slow
-    or failing SMTP send never affects the already-returned response.
-    """
     try:
         await send_verification_email(email, token, first_name)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort verification email
         logger.warning(
             f"Failed to resend verification email for user_id={user_id}: {e}"
         )

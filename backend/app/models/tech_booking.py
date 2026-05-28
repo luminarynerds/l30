@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Technology assistance booking models for one-on-one tech help sessions."""
 
 from datetime import datetime
 from enum import Enum
@@ -16,7 +15,6 @@ from ..core.database import Base
 
 
 class TechTopic(str, Enum):
-    """Technology topics available for assistance."""
     email = "email"
     smartphone = "smartphone"
     tablet = "tablet"
@@ -36,14 +34,12 @@ class TechTopic(str, Enum):
 
 
 class SkillLevel(str, Enum):
-    """Self-assessed skill level."""
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
 
 
 class BookingStatus(str, Enum):
-    """Status of a tech assistance booking."""
     pending = "pending"  # Awaiting staff assignment/confirmation
     confirmed = "confirmed"  # Confirmed with staff member
     in_progress = "in_progress"  # Session is happening
@@ -54,7 +50,6 @@ class BookingStatus(str, Enum):
 
 
 class TechFollowUpStatus(str, Enum):
-    """Status of follow-up scheduling."""
     not_needed = "not_needed"
     pending = "pending"
     scheduled = "scheduled"
@@ -63,7 +58,6 @@ class TechFollowUpStatus(str, Enum):
 
 
 class TechAssistanceStaff(Base):
-    """Staff member expertise for tech assistance."""
     __tablename__ = "tech_assistance_staff"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -111,7 +105,6 @@ class TechAssistanceStaff(Base):
 
 
 class TechAssistanceBooking(Base):
-    """One-on-one technology assistance booking/appointment."""
     __tablename__ = "tech_assistance_bookings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -195,7 +188,6 @@ class TechAssistanceBooking(Base):
 
 
 class TechSessionNote(Base):
-    """Session notes for continuity in tech assistance."""
     __tablename__ = "tech_session_notes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -240,7 +232,6 @@ class TechSessionNote(Base):
 
 
 class TechFollowUpBooking(Base):
-    """Follow-up session scheduling for tech assistance."""
     __tablename__ = "tech_follow_up_bookings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -294,7 +285,6 @@ class TechFollowUpBooking(Base):
 
 
 class TechResourceHandout(Base):
-    """Resource handouts for tech assistance sessions."""
     __tablename__ = "tech_resource_handouts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -332,7 +322,6 @@ class TechResourceHandout(Base):
 
 
 class TechSkillImpact(Base):
-    """Impact tracking for skills learned in tech sessions."""
     __tablename__ = "tech_skill_impact"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -377,7 +366,6 @@ class TechSkillImpact(Base):
 
 
 class TechVolunteerTutor(Base):
-    """Volunteer tutors coordinated for tech assistance."""
     __tablename__ = "tech_volunteer_tutors"
 
     id = Column(Integer, primary_key=True, index=True)

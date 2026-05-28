@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 from ...core.database import get_db
 from ...core.pagination import PaginationParams, calculate_total_pages
@@ -63,16 +63,10 @@ router = APIRouter(prefix="/events", tags=["events"])
 
 
 def normalize_email(email: str) -> str:
-    """Normalize email to lowercase for consistent comparison."""
     return email.lower().strip()
 
 
 def _ensure_aware_start(dt: datetime) -> datetime:
-    """Coerce naive datetimes to UTC.
-
-    Used when sorting a list that may mix tz-aware (Postgres) and tz-naive
-    (SQLite test fallback) datetimes, since comparing them raises TypeError.
-    """
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
@@ -136,10 +130,6 @@ async def list_event_audiences(
 
 
 def _ical_escape(text: str | None) -> str:
-    """Escape a string per RFC 5545 text value rules.
-
-    Order matters: backslash must be escaped first, then ; , and newline.
-    """
     if not text:
         return ""
     return (
@@ -153,10 +143,6 @@ def _ical_escape(text: str | None) -> str:
 
 
 def _ical_fold(line: str) -> str:
-    """Fold long content lines to <=75 octets per RFC 5545.
-
-    Continuation lines start with a single space. Operates on UTF-8 byte length.
-    """
     encoded = line.encode("utf-8")
     if len(encoded) <= 75:
         return line
@@ -186,7 +172,6 @@ def _ical_fold(line: str) -> str:
 
 
 def _format_utc(dt: datetime) -> str:
-    """Format a datetime as a UTC iCal timestamp YYYYMMDDTHHMMSSZ."""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     else:
@@ -1046,7 +1031,7 @@ async def check_in_registered_patron(
             guest_email=registration.patron_email,
         )
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     await db.commit()
     await db.refresh(check_in)
@@ -1106,7 +1091,7 @@ async def bulk_create_recurring_events(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Invalid recurrence_rule: {exc}",
-        )
+        ) from exc
 
     # 2. Build a TRANSIENT (non-persisted) Event purely to feed
     #    expand_event_instances. We do NOT add this to the session.
@@ -1193,7 +1178,7 @@ async def bulk_create_recurring_events(
     except Exception:
         await db.rollback()
         logger.exception("Failed to bulk-create recurring events")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
     # Refresh to surface the assigned PKs.
     await db.refresh(parent)
@@ -1351,7 +1336,7 @@ async def create_event(
     except Exception:
         await db.rollback()
         logger.exception("Failed to create event")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
     return event
 
 
@@ -1465,7 +1450,7 @@ async def delete_event(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send event cancellation email to {reg.patron_email}: {e}")
 
     # Mark registrations CANCELLED for audit clarity, then drop the event.
@@ -1593,7 +1578,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="You are already registered for this event",
-        )
+        ) from None
     await db.refresh(new_registration)
 
     # Calculate waitlist position if waitlisted
@@ -1630,7 +1615,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send event registration confirmation: {e}")
 
     # Build response with waitlist_position
@@ -1783,7 +1768,7 @@ async def cancel_registration(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send waitlist promotion email: {e}")
 
     # PR #999: also notify the first patron on the NEW waitlist table when a
@@ -1837,7 +1822,7 @@ async def cancel_registration(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send waitlist-spot-available email: {e}")
 
     cancelled_email = registration.patron_email
@@ -1860,7 +1845,6 @@ async def cancel_registration(
 
 
 async def _send_event_cancellation_email(event, recipient_email, patron_name, db):
-    """Send a transactional cancellation email. Best-effort; never raises."""
     if not recipient_email:
         return
     try:
@@ -1884,7 +1868,6 @@ async def _send_event_cancellation_email(event, recipient_email, patron_name, db
 
 
 async def _send_event_waitlist_promoted_email(event, recipient_email, patron_name, db):
-    """Send a transactional waitlist-promotion email. Best-effort; never raises."""
     if not recipient_email:
         return
     try:
@@ -1973,7 +1956,7 @@ async def staff_cancel_registration(
                 },
                 db=db,
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
             logger.warning(f"Failed to send waitlist promotion email: {e}")
 
     cancelled_email = registration.patron_email
@@ -2137,7 +2120,7 @@ async def submit_event_review(
                     f"Event review flagged for moderation: event={event_id}, "
                     f"score={analysis_result.overall_score}, review_id={new_review.id}"
                 )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort moderation — must not fail review submission
             # Log error but don't fail the review submission
             logger.error(f"Error running content flagging for review {new_review.id}: {e}")
 
@@ -2364,7 +2347,7 @@ async def join_waitlist(  # noqa: role-check -- public waitlist join, Turnstile-
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Could not join waitlist",
-            )
+            ) from None
         position = await _compute_waitlist_position(db, event_id, retry_entry.id)
         return WaitlistJoinResponse(
             id=retry_entry.id,
@@ -2425,11 +2408,6 @@ def _waitlist_redirect_409(event_id: int, code: str) -> None:
 async def _compute_waitlist_position(
     db: AsyncSession, event_id: int, entry_id: int
 ) -> int:
-    """Return the 1-indexed position of `entry_id` among active waitlist rows.
-
-    Ordering matches the partial-index design: created_at asc within active
-    statuses (WAITING + NOTIFIED). Returns 0 if the entry is no longer active.
-    """
     rows = await db.execute(
         select(EventWaitlistEntry.id)
         .where(EventWaitlistEntry.event_id == event_id)
@@ -2559,7 +2537,7 @@ async def claim_waitlist_spot(  # noqa: role-check (magic-link claim_token)
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="You already have an active registration for this event",
-        )
+        ) from None
     await db.refresh(registration)
     return RegistrationResponse(
         id=registration.id,

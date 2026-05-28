@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
 import base64
+import contextlib
 import time
 from typing import Optional
 
@@ -29,7 +30,6 @@ _resend_last_call_monotonic: float = 0.0
 
 
 async def _resend_pace() -> None:
-    """Sleep just long enough to keep this worker under Resend's 5 req/s."""
     interval = settings.resend_min_interval_s
     if interval <= 0:
         return
@@ -52,15 +52,17 @@ COLORS = {
     "text_light": "#8B7B6A",
 }
 
-# CAN-SPAM Required Physical Address
-PHYSICAL_ADDRESS = {
-    "name": settings.library_name,
-    "street": branding.address_line1,
-    "city": branding.address_line2,
-    "state": "ON",
-    "zip": "K0H 1R0",
-    "country": "Canada",
-}
+# CAN-SPAM 15 USC 7704(a)(5): commercial email must include sender's valid physical postal address.
+# Resolve at call time so live branding changes take effect without a process restart.
+def get_physical_address() -> dict[str, str]:
+    return {
+        "name": settings.library_name,
+        "street": branding.address_line1,
+        "city": branding.city,
+        "state": branding.state,
+        "zip": branding.zip_code,
+        "country": branding.country,
+    }
 
 
 def get_can_spam_footer(
@@ -68,22 +70,12 @@ def get_can_spam_footer(
     preferences_url: Optional[str] = None,
     is_transactional: bool = False,
 ) -> str:
-    """
-    Generate CAN-SPAM compliant email footer.
-
-    Args:
-        unsubscribe_url: Direct unsubscribe link (one-click)
-        preferences_url: Link to manage all email preferences
-        is_transactional: If True, mark as transactional (no unsubscribe required)
-
-    Returns:
-        HTML string for email footer
-    """
+    address = get_physical_address()
     address_line = (
-        f"{PHYSICAL_ADDRESS['name']}<br>"
-        f"{PHYSICAL_ADDRESS['street']}<br>"
-        f"{PHYSICAL_ADDRESS['city']}, {PHYSICAL_ADDRESS['state']} {PHYSICAL_ADDRESS['zip']}<br>"
-        f"{PHYSICAL_ADDRESS['country']}"
+        f"{address['name']}<br>"
+        f"{address['street']}<br>"
+        f"{address['city']}, {address['state']} {address['zip']}<br>"
+        f"{address['country']}"
     )
 
     unsubscribe_section = ""
@@ -129,7 +121,7 @@ def get_can_spam_footer(
                     {unsubscribe_section}
                     {preferences_section}
                     <p style="margin: 15px 0 0 0; font-size: 11px;">
-                        &copy; {settings.app_name}. All rights reserved.
+                        © {settings.app_name}. All rights reserved.
                     </p>
                 </td>
             </tr>
@@ -150,25 +142,6 @@ async def send_email(
     patron_id: Optional[int] = None,
     notification_type: Optional[str] = None,
 ) -> bool:
-    """Send email via SendGrid API with optional PDF attachment and CAN-SPAM headers.
-
-    Includes notification storm safeguards (daily cap, per-patron dedup).
-    Safeguards fail-open if Redis is unavailable.
-
-    Args:
-        to_email: Recipient email address
-        subject: Email subject
-        html_content: HTML body content
-        attachment_data: Optional PDF bytes to attach
-        attachment_filename: Optional filename for attachment
-        unsubscribe_url: Optional one-click unsubscribe URL for List-Unsubscribe header
-        list_unsubscribe_header: Optional full List-Unsubscribe header value
-        categories: Optional SendGrid categories for analytics
-        patron_id: Optional patron ID for deduplication safeguards
-        notification_type: Optional notification type for deduplication safeguards
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     # Derive template name from subject for tracking
     _template = (categories[0] if categories else subject[:50]).lower().replace(" ", "_")
 
@@ -205,7 +178,7 @@ async def send_email(
                     error_type="daily_cap_exceeded",
                     subject=subject,
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001  # tracking boundary — DLQ recording must never block email return path
                 # Tracking must never block the caller's return path.
                 logger.warning(
                     "Failed to record daily-cap suppression in DLQ",
@@ -227,7 +200,7 @@ async def send_email(
                     },
                 )
                 return True  # Return True so callers don't retry a deduped send
-    except Exception:
+    except Exception:  # noqa: BLE001  # fail-open boundary — safeguards must not block email sending
         # Safeguards must never block email sending
         logger.warning(
             "Email safeguard checks failed, proceeding with send",
@@ -298,14 +271,14 @@ async def send_email(
             )
             sent_ok = response.status_code in (200, 201, 202)
 
-            # 2xx with an error body is a silent failure mode -- SendGrid
-            # returns {"errors": [...]} and some Resend variants embed
-            # a statusCode field. Without this check, callers think
-            # transactional email was delivered when it was not.
+            # 2xx with an error body is a silent failure mode -- some
+            # Resend variants embed a statusCode field in the response body.
+            # Without this check, callers think transactional email was
+            # delivered when it was not.
             if sent_ok:
                 try:
                     body = response.json()
-                except Exception:
+                except ValueError:  # json.JSONDecodeError subclasses ValueError
                     body = None
                 if isinstance(body, dict):
                     if body.get('errors'):
@@ -316,10 +289,9 @@ async def send_email(
 
             if not sent_ok:
                 error_detail = ""
-                try:
+                # response.text may be missing or undecodable; log without it.
+                with contextlib.suppress(AttributeError, UnicodeDecodeError):
                     error_detail = response.text[:500]
-                except Exception:
-                    pass
                 logger.error(
                     "resend API error",
                     extra={
@@ -336,7 +308,7 @@ async def send_email(
                     await increment_daily_count()
                     if patron_id is not None and notification_type is not None:
                         await mark_sent(patron_id, notification_type)
-                except Exception:
+                except Exception:  # noqa: BLE001  # tracking boundary — post-send safeguard updates must not affect return
                     logger.warning(
                         "Email safeguard post-send tracking failed",
                         extra={"to_email": to_email, "subject": subject},
@@ -389,18 +361,16 @@ async def send_email(
 
 
 async def _track_email(template: str, recipient: str, *, success: bool, subject: str = "", **kwargs) -> None:
-    """Record email delivery outcome. Never raises."""
     try:
         from .notification_tracker import track_notification
         await track_notification("email", template, recipient, success=success, subject=subject, **kwargs)
-    except Exception:
+    except Exception:  # noqa: BLE001  # tracking boundary — must never break email sending
         pass  # Tracking must never break email sending
 
 
 async def send_password_reset_email(
     to_email: str, reset_token: str, first_name: str
 ) -> bool:
-    """Send password reset email."""
     reset_url = f"{routes.url(settings.frontend_url, routes.reset_password)}?token={reset_token}"
 
     html = f"""
@@ -431,7 +401,6 @@ async def send_password_reset_email(
 async def send_verification_email(
     to_email: str, verification_token: str, first_name: str
 ) -> bool:
-    """Send email verification email."""
     verify_url = f"{routes.url(settings.frontend_url, routes.verify_email)}?token={verification_token}"
 
     html = f"""
@@ -460,7 +429,6 @@ async def send_verification_email(
 async def send_magic_link_email(
     to_email: str, magic_link_token: str, first_name: str
 ) -> bool:
-    """Send magic link login email for passwordless authentication."""
     magic_link_url = f"{routes.url(settings.frontend_url, routes.auth_magic_link)}?token={magic_link_token}"
 
     html = f"""
@@ -496,18 +464,6 @@ async def send_hold_ready_notification(
     pickup_location: str | None,
     expires_at: str,
 ) -> bool:
-    """Send notification when a hold becomes ready for pickup.
-
-    Args:
-        to_email: Patron's email address
-        first_name: Patron's first name
-        book_title: Title of the book that's ready
-        book_author: Author of the book (optional)
-        pickup_location: Pickup location (optional)
-        expires_at: Formatted expiration date string
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     holds_url = routes.url(settings.frontend_url, routes.account_holds)
     author_line = f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>" if book_author else ""
     location_section = f"""
@@ -565,7 +521,6 @@ async def send_hold_bumped_to_front_notification(
     book_title: str,
     book_author: str | None,
 ) -> bool:
-    """Tell a patron their ready copy was checked out in person but they keep their place."""
     holds_url = routes.url(settings.frontend_url, routes.account_holds)
     author_line = (
         f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>"
@@ -605,7 +560,6 @@ async def send_hold_released_notification(
     book_title: str,
     book_author: str | None,
 ) -> bool:
-    """Tell a patron their hold was released because the copy was checked out in person."""
     catalog_url = routes.url(settings.frontend_url, routes.catalog)
     author_line = (
         f"<p style=\"color: {COLORS['text_light']}; margin: 5px 0;\">by {book_author}</p>"
@@ -651,17 +605,6 @@ async def send_card_application_received(
     first_name: str,
     check_token: str | None = None,
 ) -> bool:
-    """Send confirmation email when a library card application is submitted.
-
-    Args:
-        to_email: Applicant's email address
-        first_name: Applicant's first name
-        check_token: Optional public-status token. When provided, the email
-            includes a link the patron can use to look up their application
-            status without authenticating (Issue #1028).
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     status_block = ""
     if check_token:
         check_url = routes.url(
@@ -726,17 +669,6 @@ async def send_card_application_approved(
     card_number: str,
     pickup_location: str | None,
 ) -> bool:
-    """Send notification when a library card application is approved.
-
-    Args:
-        to_email: Applicant's email address
-        first_name: Applicant's first name
-        card_number: The newly-assigned library card number
-        pickup_location: Where to pick up the physical card, or None for
-            digital-only access.
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     if pickup_location:
         pickup_block = f"""
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
@@ -799,16 +731,6 @@ async def send_card_application_denied(
     first_name: str,
     denial_reason: str | None,
 ) -> bool:
-    """Send notification when a library card application is denied.
-
-    Args:
-        to_email: Applicant's email address
-        first_name: Applicant's first name
-        denial_reason: Staff-provided reason for denial. If None, the email
-            uses generic copy directing the applicant to contact staff.
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     if denial_reason:
         reason_block = f"""
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px;
@@ -862,16 +784,6 @@ async def send_deletion_request_email(
     deletion_date: str,
     cancel_url: str,
 ) -> bool:
-    """Send confirmation email when account deletion is requested.
-
-    Args:
-        to_email: Patron's email address
-        first_name: Patron's first name
-        deletion_date: Formatted date when account will be deleted
-        cancel_url: URL to cancel the deletion request
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Account Deletion Request Received</h2>
@@ -933,14 +845,6 @@ async def send_deletion_cancelled_email(
     to_email: str,
     first_name: str,
 ) -> bool:
-    """Send confirmation email when account deletion is cancelled.
-
-    Args:
-        to_email: Patron's email address
-        first_name: Patron's first name
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Account Deletion Cancelled</h2>
@@ -975,16 +879,6 @@ async def send_deletion_complete_email(
     to_email: str,
     first_name: str,
 ) -> bool:
-    """Send final confirmation email when account has been deleted.
-
-    This is sent just before the account is permanently deleted.
-
-    Args:
-        to_email: Patron's email address (sent before deletion)
-        first_name: Patron's first name
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Account Deletion Complete</h2>
@@ -1034,17 +928,6 @@ async def send_staff_deletion_notification_email(
     deletion_date: str,
     reason: str | None = None,
 ) -> bool:
-    """Send notification email when staff initiates account deletion.
-
-    Args:
-        to_email: Patron's email address
-        first_name: Patron's first name
-        staff_name: Name of staff member who processed the request
-        deletion_date: Formatted date when account will be deleted
-        reason: Optional reason for deletion
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     reason_section = ""
     if reason:
         reason_section = f"""
@@ -1091,15 +974,6 @@ async def send_newsletter_double_optin_email(
     first_name: str,
     confirmation_token: str,
 ) -> bool:
-    """Send double opt-in confirmation email for newsletter subscription.
-
-    Args:
-        to_email: Subscriber email address
-        first_name: Subscriber's first name (or "there" if unknown)
-        confirmation_token: Token for confirming subscription
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     confirm_url = f"{routes.url(settings.frontend_url, routes.newsletter_confirm)}?token={confirmation_token}"
     name = first_name if first_name else "there"
 
@@ -1138,16 +1012,6 @@ async def send_newsletter_welcome_email(
     unsubscribe_url: str,
     preferences_url: str,
 ) -> bool:
-    """Send welcome email after newsletter subscription is confirmed.
-
-    Args:
-        to_email: Subscriber email address
-        first_name: Subscriber's first name
-        unsubscribe_url: One-click unsubscribe URL
-        preferences_url: URL to manage preferences
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     name = first_name if first_name else "there"
 
     html = f"""
@@ -1194,18 +1058,6 @@ async def send_new_arrival_alert_email(
     unsubscribe_url: str,
     preferences_url: str,
 ) -> bool:
-    """Send new arrival alert email for a specific category.
-
-    Args:
-        to_email: Subscriber email address
-        first_name: Subscriber's first name
-        category_name: Name of the category/interest
-        items: List of new items with title, author, cover_url, catalog_url
-        unsubscribe_url: One-click unsubscribe URL for this alert
-        preferences_url: URL to manage alert preferences
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     name = first_name if first_name else "there"
 
     # Build items HTML
@@ -1283,20 +1135,6 @@ async def send_newsletter_email(
     preferences_url: str,
     campaign_name: Optional[str] = None,
 ) -> bool:
-    """Send a newsletter/marketing campaign email.
-
-    Args:
-        to_email: Subscriber email address
-        first_name: Subscriber's first name
-        subject: Email subject
-        preview_text: Preview text for email clients
-        html_content: Main HTML content of the newsletter
-        unsubscribe_url: One-click unsubscribe URL
-        preferences_url: URL to manage preferences
-        campaign_name: Optional campaign name for analytics
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     name = first_name if first_name else "Valued Patron"
 
     # Add preview text and personal greeting
@@ -1331,17 +1169,6 @@ async def send_interest_confirmation_email(
     unsubscribe_url: str,
     preferences_url: str,
 ) -> bool:
-    """Send confirmation when user updates their interest preferences.
-
-    Args:
-        to_email: Subscriber email address
-        first_name: Subscriber's first name
-        interests: List of interest category names they're subscribed to
-        unsubscribe_url: One-click unsubscribe URL
-        preferences_url: URL to manage preferences
-
-    Returns True if email was sent successfully, False otherwise.
-    """
     name = first_name if first_name else "there"
 
     interests_html = "".join(f"<li>{interest}</li>" for interest in interests)
@@ -1376,73 +1203,12 @@ async def send_interest_confirmation_email(
     )
 
 
-# =============================================================================
-# SendGrid Event Webhook Handlers (delivery confirmation / bounce detection)
-# =============================================================================
-
-
-async def handle_sendgrid_event(events: list[dict]) -> dict:
-    """
-    Process SendGrid Event Webhook callbacks.
-
-    SendGrid posts batches of events for delivery status tracking.
-    Supported events: delivered, bounce, dropped, deferred, spam_report.
-
-    Args:
-        events: List of event dicts from SendGrid Event Webhook
-
-    Returns:
-        Summary dict with counts per event type
-    """
-    summary: dict[str, int] = {}
-    for event in events:
-        event_type = event.get("event", "unknown")
-        email = event.get("email", "")
-        summary[event_type] = summary.get(event_type, 0) + 1
-
-        if event_type in ("bounce", "dropped", "spamreport"):
-            logger.warning(
-                "SendGrid delivery failure",
-                extra={
-                    "event_type": event_type,
-                    "email": email,
-                    "reason": event.get("reason", ""),
-                    "sg_message_id": event.get("sg_message_id", ""),
-                },
-            )
-            await _track_email(
-                "sendgrid_event", email, success=False,
-                error=f"SendGrid {event_type}: {event.get('reason', '')}",
-                error_type=event_type,
-            )
-        elif event_type == "delivered":
-            logger.debug(
-                "SendGrid delivery confirmed",
-                extra={"email": email, "sg_message_id": event.get("sg_message_id", "")},
-            )
-    return summary
-
-
 async def verify_delivery(message_id: str) -> bool | None:
-    """
-    Check whether a specific message was delivered.
-
-    Uses SendGrid's Event Webhook data (processed via handle_sendgrid_event).
-    Returns True if delivered, False if bounced/dropped, None if unknown.
-
-    Note: This is a stub — real implementation requires storing event data
-    from handle_sendgrid_event and querying it here.
-    """
     logger.debug("Delivery verification requested for message_id=%s", message_id)
     return None  # Unknown until event webhook data is stored
 
 
 def handle_bounce(email: str, reason: str) -> None:
-    """
-    Record a bounced email address for suppression.
-
-    Called from handle_sendgrid_event when a bounce event arrives.
-    """
     logger.warning(
         "Email bounce recorded",
         extra={"email": email, "reason": reason},
@@ -1459,7 +1225,6 @@ async def send_security_alert_new_login(
     ip_address: str,
     timestamp: str,
 ) -> bool:
-    """Send alert for new device login."""
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">New sign-in to your account</h2>
@@ -1483,7 +1248,6 @@ async def send_security_alert_failed_attempts(
     attempt_count: int,
     ip_address: str,
 ) -> bool:
-    """Send alert for multiple failed login attempts."""
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Failed sign-in attempts on your account</h2>
@@ -1503,7 +1267,6 @@ async def send_security_alert_change(
     device: str,
     ip_address: str,
 ) -> bool:
-    """Send alert for security setting changes (password, 2FA, recovery)."""
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Security change on your account</h2>
@@ -1526,7 +1289,6 @@ async def send_recovery_email_verification(
     first_name: str,
     verification_url: str,
 ) -> bool:
-    """Send verification email for recovery email address."""
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Verify your recovery email</h2>
@@ -1556,15 +1318,12 @@ async def send_recovery_email_verification(
 
 
 def _book_club_url(club_id: int) -> str:
-    """Frontend URL for a book club detail page."""
     settings = get_settings()
     base = (settings.frontend_url or "").rstrip("/")
     return f"{base}/book-clubs/{club_id}"
 
 
 async def send_waitlist_promotion_email(user, club) -> bool:
-    """Notify a patron that a waitlist seat opened and they're now a
-    member of ``club``. Resend tag: ``book_club_waitlist_promoted``."""
     first_name = getattr(user, "first_name", None) or "there"
     club_url = _book_club_url(club.id)
     html = f"""
@@ -1610,10 +1369,6 @@ async def send_waitlist_promotion_email(user, club) -> bool:
 
 
 async def send_waitlist_archived_notice_email(user, club) -> bool:
-    """Notify a waitlisted patron that ``club`` was archived and their
-    waitlist spot was removed. Resend tag:
-    ``book_club_waitlist_archived_notice``. Send ONE per patron — Resend
-    rejects duplicate tag names within a single batch request."""
     first_name = getattr(user, "first_name", None) or "there"
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -1662,23 +1417,19 @@ async def send_waitlist_archived_notice_email(user, club) -> bool:
 
 
 def _connection_group_url(group_id: int) -> str:
-    """Patron-facing URL for a connection-group detail page."""
     s = get_settings()
     base = (s.frontend_url or "").rstrip("/")
     return f"{base}/parent-onboarding/connection-groups/{group_id}"
 
 
 def _format_date_friendly(d) -> str:
-    """Mon, May 25, 2026 — a friendlier rendering than ISO for emails.
-    Falls back to ISO if the input isn't a date (defensive)."""
     try:
         return d.strftime("%a, %b %-d, %Y")
-    except Exception:
+    except (AttributeError, ValueError, TypeError):
         return str(d)
 
 
 def _format_time_friendly(t: str | None) -> str:
-    """6:30 PM-style. Backend stores HH:MM strings (24h)."""
     if not t:
         return ""
     try:
@@ -1687,15 +1438,13 @@ def _format_time_friendly(t: str | None) -> str:
         suffix = "AM" if h < 12 else "PM"
         h12 = h % 12 or 12
         return f"{h12}:{mm} {suffix}"
-    except Exception:
+    except (ValueError, AttributeError):
         return t
 
 
 async def send_connection_group_meeting_cancelled_email(
     user, group, meeting, patron_message: str | None = None,
 ) -> bool:
-    """Notify a member that a single meeting was cancelled.
-    Resend tag: ``connection_group_meeting_cancelled``."""
     first_name = getattr(user, "first_name", None) or "there"
     group_url = _connection_group_url(group.id)
     when = _format_date_friendly(meeting.meeting_date)
@@ -1753,8 +1502,6 @@ async def send_connection_group_meeting_cancelled_email(
 async def send_connection_group_meeting_rescheduled_email(
     user, group, old_meeting, new_meeting, patron_message: str | None = None,
 ) -> bool:
-    """Notify a member that a meeting was moved to a new date.
-    Resend tag: ``connection_group_meeting_rescheduled``."""
     first_name = getattr(user, "first_name", None) or "there"
     group_url = _connection_group_url(group.id)
     old_when = _format_date_friendly(old_meeting.meeting_date)
@@ -1817,9 +1564,6 @@ async def send_connection_group_meeting_rescheduled_email(
 async def send_connection_group_archived_email(
     user, group, patron_message: str | None = None,
 ) -> bool:
-    """Notify a member when admin archives a group with the 'send wrap-up
-    message' toggle enabled. Resend tag: ``connection_group_archived``.
-    Opt-in path — admins explicitly tick the box in the archive dialog."""
     first_name = getattr(user, "first_name", None) or "there"
 
     optional_message = ""
@@ -1868,7 +1612,6 @@ async def send_teacher_application_received(
     to_email: str,
     first_name: str,
 ) -> bool:
-    """Send confirmation email when a teacher application is submitted."""
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">We received your teacher application</h2>
@@ -1906,7 +1649,6 @@ async def send_teacher_application_approved(
     first_name: str,
     school_name: str,
 ) -> bool:
-    """Send notification when a teacher application is approved."""
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">Welcome, teacher!</h2>
@@ -1943,7 +1685,6 @@ async def send_teacher_application_denied(
     first_name: str,
     denial_reason: str,
 ) -> bool:
-    """Send notification when a teacher application is denied."""
     reason_block = ""
     if denial_reason:
         reason_block = f"""

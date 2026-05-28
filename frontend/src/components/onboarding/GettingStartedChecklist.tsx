@@ -283,9 +283,6 @@ export default function GettingStartedChecklist({
   );
 }
 
-/**
- * Compact inline variant for sidebar or narrow spaces
- */
 function InlineChecklist({
   items,
   onItemClick,

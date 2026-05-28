@@ -1,23 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-BIBFRAME (Bibliographic Framework) Models
-from app.models.mixins import TimestampMixin
-
-BIBFRAME is a modern replacement for MARC, designed for linked data environments.
-It uses a Work-Instance-Item hierarchy:
-
-- Work: The abstract, intellectual content (e.g., "Moby Dick" as a concept)
-- Instance: A specific manifestation/edition (e.g., the 2015 Penguin paperback)
-- Item: An individual copy (e.g., the copy on shelf A-12)
-
-This module provides SQLAlchemy models for BIBFRAME entities alongside existing MARC support,
-enabling modern linked data cataloging while maintaining backward compatibility.
-
-References:
-- BIBFRAME 2.0: https://www.loc.gov/bibframe/
-- BIBFRAME Vocabulary: https://id.loc.gov/ontologies/bibframe.html
-"""
 
 from datetime import datetime
 from enum import Enum
@@ -50,7 +32,6 @@ from ..core.database import Base
 
 
 class WorkType(str, Enum):
-    """BIBFRAME Work types based on RDA content types."""
     text = "text"
     cartographic_dataset = "cartographic_dataset"
     cartographic_image = "cartographic_image"
@@ -78,7 +59,6 @@ class WorkType(str, Enum):
 
 
 class InstanceType(str, Enum):
-    """BIBFRAME Instance types (carrier types)."""
     print = "print"
     electronic = "electronic"
     audio = "audio"
@@ -90,7 +70,6 @@ class InstanceType(str, Enum):
 
 
 class CarrierType(str, Enum):
-    """RDA carrier types for instances."""
     volume = "volume"
     audio_disc = "audio_disc"
     computer_disc = "computer_disc"
@@ -107,7 +86,6 @@ class CarrierType(str, Enum):
 
 
 class MediaType(str, Enum):
-    """RDA media types for instances."""
     unmediated = "unmediated"  # Direct human use (print books)
     computer = "computer"      # Requires computer
     audio = "audio"            # Audio playback device
@@ -119,7 +97,6 @@ class MediaType(str, Enum):
 
 
 class ContributorRole(str, Enum):
-    """BIBFRAME contributor roles (subset of MARC relator codes)."""
     author = "author"
     editor = "editor"
     illustrator = "illustrator"
@@ -138,7 +115,6 @@ class ContributorRole(str, Enum):
 
 
 class AuthoritySource(str, Enum):
-    """External authority sources for linked data."""
     VIAF = "viaf"           # Virtual International Authority File
     LCNAF = "lcnaf"         # Library of Congress Name Authority File
     LCCN = "lccn"           # Library of Congress Control Number
@@ -193,16 +169,6 @@ instance_contributors = Table(
 
 
 class BibframeWork(Base):
-    """
-    BIBFRAME Work - represents the abstract intellectual content.
-
-    A Work is the highest level of abstraction, representing the conceptual
-    content independent of any particular manifestation. For example,
-    "Moby Dick by Herman Melville" is a Work that has many Instances.
-
-    URI pattern: /works/{id}
-    RDF type: bf:Work
-    """
     __tablename__ = "bibframe_works"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -288,15 +254,6 @@ class BibframeWork(Base):
 
 
 class BibframeInstance(Base):
-    """
-    BIBFRAME Instance - represents a specific manifestation/edition of a Work.
-
-    An Instance is a specific published version of a Work, such as
-    "Moby Dick, Penguin Classics, 2015 paperback edition".
-
-    URI pattern: /instances/{id}
-    RDF type: bf:Instance
-    """
     __tablename__ = "bibframe_instances"
 
     id = Column(Integer, primary_key=True)
@@ -405,15 +362,6 @@ class BibframeInstance(Base):
 
 
 class BibframeItem(Base):
-    """
-    BIBFRAME Item - represents an individual copy of an Instance.
-
-    An Item is a specific, physical or digital copy that a library owns,
-    such as "Copy 1 of Moby Dick on shelf A-12, barcode 123456789".
-
-    URI pattern: /items/{id}
-    RDF type: bf:Item
-    """
     __tablename__ = "bibframe_items"
 
     id = Column(Integer, primary_key=True)
@@ -494,15 +442,6 @@ class BibframeItem(Base):
 
 
 class BibframeContributor(Base):
-    """
-    BIBFRAME Contributor - represents a person or organization involved in creating a Work or Instance.
-
-    Contributors can be linked to external authority files (VIAF, LCNAF, etc.)
-    for disambiguation and linked data enrichment.
-
-    URI pattern: /contributors/{id}
-    RDF types: bf:Agent, bf:Person, bf:Organization, bf:Meeting
-    """
     __tablename__ = "bibframe_contributors"
 
     id = Column(Integer, primary_key=True)
@@ -566,15 +505,6 @@ class BibframeContributor(Base):
 
 
 class BibframeSubject(Base):
-    """
-    BIBFRAME Subject - represents a subject heading or topic.
-
-    Subjects can be linked to controlled vocabularies like LCSH, FAST,
-    or external knowledge bases like Wikidata.
-
-    URI pattern: /subjects/{id}
-    RDF type: bf:Topic, bf:Place, bf:Temporal, bf:Person (as subject)
-    """
     __tablename__ = "bibframe_subjects"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -630,18 +560,6 @@ class BibframeSubject(Base):
 
 
 class AuthorityLink(Base):
-    """
-    Links BIBFRAME entities to external authority files and knowledge bases.
-
-    This enables rich linked data connections to:
-    - VIAF (Virtual International Authority File)
-    - LCNAF (Library of Congress Name Authority File)
-    - LCSH (Library of Congress Subject Headings)
-    - Wikidata
-    - ISNI, ORCID, etc.
-
-    URI pattern: /authorities/{source}/{id}
-    """
     __tablename__ = "bibframe_authority_links"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -703,7 +621,6 @@ class AuthorityLink(Base):
 
     @property
     def full_uri(self) -> str:
-        """Generate the full authority URI based on source and ID."""
         uri_templates = {
             AuthoritySource.VIAF: "https://viaf.org/viaf/{id}",
             AuthoritySource.LCNAF: "https://id.loc.gov/authorities/names/{id}",

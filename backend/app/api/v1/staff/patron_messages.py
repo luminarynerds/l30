@@ -14,7 +14,7 @@ Two routers in this module:
   message action on the staff Patrons page: one request, many recipients,
   per-recipient status array so partial failure is never silently 200.
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime
 from typing import Literal, Optional
 
@@ -38,13 +38,12 @@ from ....models.patron_communication import (
 from ....models.user import User
 from ..dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/messages", tags=["staff-patron-messages"])
 
 
 class PrintQueueMessage(BaseModel):
-    """A patron message awaiting print delivery."""
     id: int
     patron_id: int
     patron_name: str
@@ -62,7 +61,6 @@ class PrintQueueMessage(BaseModel):
 
 
 class PrintQueueResponse(BaseModel):
-    """Paginated print-queue view."""
     items: list[PrintQueueMessage]
     total: int
 
@@ -160,7 +158,6 @@ BulkChannel = Literal["email", "in_app", "sms"]
 
 
 class BulkMessageRequest(BaseModel):
-    """Bulk message send request."""
 
     patron_ids: list[int] = Field(..., min_length=1, max_length=500)
     template_id: Optional[int] = None
@@ -170,7 +167,6 @@ class BulkMessageRequest(BaseModel):
 
 
 class BulkMessageRecipientResult(BaseModel):
-    """Per-recipient status entry."""
 
     patron_id: int
     status: Literal["sent", "capped", "failed", "skipped"]
@@ -179,7 +175,6 @@ class BulkMessageRecipientResult(BaseModel):
 
 
 class BulkMessageResponse(BaseModel):
-    """Bulk message send response."""
 
     sent: int
     failed: int
@@ -189,7 +184,6 @@ class BulkMessageResponse(BaseModel):
 
 
 def _personalize(text: str, patron: User) -> str:
-    """Apply same template-variable substitution as single-patron send."""
     full_name = f"{patron.first_name or ''} {patron.last_name or ''}".strip()
     return (
         text.replace("{patron_name}", full_name)
@@ -204,14 +198,6 @@ async def bulk_send_patron_message(
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> BulkMessageResponse:
-    """Send a templated message to many patrons at once.
-
-    Channels are best-effort per recipient. The response always returns a
-    per-recipient array; the daily-cap safeguard never silently drops a
-    send -- capped recipients are surfaced with ``status="capped"``.
-
-    Role gate: staff/admin/director/super_admin (via ``require_staff``).
-    """
     settings = get_settings()
 
     if not payload.channels:
@@ -267,7 +253,7 @@ async def bulk_send_patron_message(
                 # from generic delivery failure in the response.
                 try:
                     cap_ok = await check_daily_cap()
-                except Exception:
+                except Exception:  # noqa: BLE001  # safeguards fail-open — proceed if cap check unavailable
                     cap_ok = True  # Safeguards fail-open
                 if not cap_ok:
                     logger.warning(
@@ -386,7 +372,7 @@ async def bulk_send_patron_message(
     except Exception:
         await db.rollback()
         logger.exception("Bulk message persistence failed", extra={"batch_id": batch_id})
-        raise HTTPException(status_code=500, detail="Failed to persist message history")
+        raise HTTPException(status_code=500, detail="Failed to persist message history") from None
 
     # One audit log per request with the full recipient list. Reading patron
     # email/phone/name for personalization counts as PII access.

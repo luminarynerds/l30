@@ -30,7 +30,6 @@ router = APIRouter(prefix="/program-partners", tags=["program-partners"])
 
 
 async def _unique_slug(db: AsyncSession, base: str, exclude_id: Optional[int] = None) -> str:
-    """Return `base` if free; otherwise append _2, _3, ... until unique."""
     slug = base
     suffix = 2
     while True:
@@ -116,7 +115,7 @@ async def create_program_partner(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Program partner with that name already exists.",
-        )
+        ) from None
     await db.refresh(partner)
     return EventProgramPartnerResponse.model_validate(partner)
 
@@ -168,7 +167,7 @@ async def update_program_partner(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Program partner with that name already exists.",
-        )
+        ) from None
     await db.refresh(partner)
     return EventProgramPartnerResponse.model_validate(partner)
 

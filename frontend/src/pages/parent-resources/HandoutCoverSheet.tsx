@@ -5,19 +5,6 @@
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 
-/**
- * Cover sheet rendered as the first printed page when the staff member
- * enables the "Cover sheet" toggle. CSS in print.css (`.handout-cover-sheet`)
- * forces `break-after: page` so the actual section content starts on page 2.
- *
- * Pulled from BrandingContext rather than hardcoded so the same component
- * works for the demo library, MetisLib branches, and the prod L30 library
- * without code edits.
- *
- * Hidden on screen via `hidden print:block` so the builder UX stays clean —
- * the staff member sees their selections, not the cover sheet — but the
- * cover sheet still ships into the printed output when toggled on.
- */
 export function HandoutCoverSheet() {
   const { t } = useTranslation()
   const branding = useBranding()

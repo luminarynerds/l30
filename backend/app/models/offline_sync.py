@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Offline sync session tracking for bookmobile and emergency offline mode."""
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Index
 from sqlalchemy.sql import func
@@ -9,7 +8,6 @@ from ..core.database import Base
 
 
 class OfflineSyncSession(Base):
-    """Tracks a bookmobile departure/return cycle or emergency offline session."""
 
     __tablename__ = "offline_sync_sessions"
     __table_args__ = (
@@ -33,7 +31,6 @@ class OfflineSyncSession(Base):
 
 
 class ProcessedOfflineOp(Base):
-    """Idempotency tracking for offline sync operations. TTL: 48 hours."""
 
     __tablename__ = "processed_offline_ops"
 

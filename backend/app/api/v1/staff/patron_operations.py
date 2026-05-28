@@ -10,6 +10,7 @@ This module provides endpoints for:
 - Patron context card (for card scanning)
 - Patron statistics (dashboard)
 """
+import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -86,19 +87,16 @@ from .patrons_schemas import (
 )
 
 def _cardholder_filter():
-    """Patrons + any user with a library card (staff, board, etc.)."""
     return or_(User.role == UserRole.PATRON, User.library_card.isnot(None))
 
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-operations"])
 
 
 def _escape_ilike(value: str) -> str:
-    """Escape SQL ILIKE special characters to prevent wildcard injection."""
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _normalized_contact_search(column, search_text: str):
-    """Normalize punctuation in phone/card-like text before matching."""
     safe_text = _escape_ilike(search_text)
     return func.replace(
         func.replace(
@@ -120,11 +118,6 @@ def _normalized_contact_search(column, search_text: str):
 
 
 def _card_status_today_bounds(now: Optional[datetime] = None):
-    """Return (today_start, plus_30d_end, plus_90d_end) as tz-aware UTC datetimes.
-
-    "Today" = current UTC date. Bounds use min/max time of day so a card
-    expiring at any time during the bound day is included.
-    """
     anchor = now or datetime.now(timezone.utc)
     today_date = anchor.date()
     today_start = datetime.combine(today_date, datetime.min.time(), tzinfo=timezone.utc)
@@ -134,10 +127,6 @@ def _card_status_today_bounds(now: Optional[datetime] = None):
 
 
 def _card_status_clause(card_status: CardStatusFilter, now: Optional[datetime] = None):
-    """Build a SQLAlchemy WHERE clause for a CardStatusFilter value.
-
-    Returns None for `any` (no filter to apply).
-    """
     if card_status == CardStatusFilter.any:
         return None
     today_start, plus_30d_end, plus_90d_end = _card_status_today_bounds(now)
@@ -162,7 +151,6 @@ def _card_status_clause(card_status: CardStatusFilter, now: Optional[datetime] =
 
 
 def _build_patron_search_filter(search: str):
-    """Build broad text search across patron identity and contact fields."""
     search_normalized = search.strip().lower()
     safe_search = _escape_ilike(search_normalized)
     compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
@@ -209,7 +197,6 @@ class PatronListResponse(BaseModel):
 
 
 class PatronSortField(str, Enum):
-    """Valid sort fields for patron list."""
     name = "name"
     member_date = "member_date"
     fines_balance = "fines_balance"
@@ -217,27 +204,23 @@ class PatronSortField(str, Enum):
 
 
 class SortDirection(str, Enum):
-    """Sort direction."""
     asc = "asc"
     desc = "desc"
 
 
 class OverdueFilter(str, Enum):
-    """Overdue items filter options."""
     all = "all"
     has_overdue = "has_overdue"
     no_overdue = "no_overdue"
 
 
 class AtRiskCounts(BaseModel):
-    """Counts for at-risk patron categories."""
     patrons_with_many_overdue: int = 0  # 3+ overdue items
     patrons_with_high_fines: int = 0  # Fines over $25
     inactive_patrons: int = 0  # No activity in 90+ days
 
 
 class AtRiskPatron(BaseModel):
-    """Brief patron info for at-risk alerts."""
     id: int
     first_name: str
     last_name: str
@@ -249,7 +232,6 @@ class AtRiskPatron(BaseModel):
 
 
 class PatronStatisticsResponse(BaseModel):
-    """Aggregated patron statistics for dashboard."""
     total_patrons: int
     active_patrons: int
     blocked_patrons: int
@@ -271,7 +253,6 @@ class PatronStatisticsResponse(BaseModel):
 
 
 class StaffNote(BaseModel):
-    """Staff note for quick display on context card."""
     category: str
     content: str
     priority: str
@@ -279,7 +260,6 @@ class StaffNote(BaseModel):
 
 
 class AccountAlert(BaseModel):
-    """Account alert (block, suspension, fines, etc.)."""
     alert_type: str  # 'block', 'suspension', 'overdue', 'high_fines', 'no_holds'
     severity: str  # 'info', 'warning', 'critical'
     message: str
@@ -287,7 +267,6 @@ class AccountAlert(BaseModel):
 
 
 class CheckoutSummary(BaseModel):
-    """Summary of patron's current checkouts."""
     total_count: int
     active_count: int
     overdue_count: int
@@ -296,7 +275,6 @@ class CheckoutSummary(BaseModel):
 
 
 class HoldSummary(BaseModel):
-    """Summary of patron's holds."""
     total_pending: int
     ready_for_pickup_count: int
     in_transit_count: int = 0  # Pending holds whose item is currently in transit between branches
@@ -304,13 +282,11 @@ class HoldSummary(BaseModel):
 
 
 class RecentGenre(BaseModel):
-    """Recently checked out genre with count."""
     genre: str
     count: int
 
 
 class LoyaltyStatus(BaseModel):
-    """Loyalty program status and achievements."""
     total_xp: int = 0
     current_level: str = "Member"
     achievements_earned: int = 0
@@ -318,7 +294,6 @@ class LoyaltyStatus(BaseModel):
 
 
 class PatronContextCardResponse(BaseModel):
-    """Instant patron context for card scanning."""
     # Basic identity & verification
     id: int
     first_name: str
@@ -926,7 +901,7 @@ async def bulk_block_patrons(
     try:
         validate_bulk_request(block_data.patron_ids)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     result = await svc_bulk_block(
         db=db,
@@ -949,7 +924,7 @@ async def bulk_waive_fines(
     try:
         validate_bulk_request(waive_data.patron_ids)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     result = await svc_bulk_waive(
         db=db,
@@ -972,7 +947,7 @@ async def bulk_send_notification(
     try:
         validate_bulk_request(notify_data.patron_ids)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     if not notify_data.subject or not notify_data.message:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Subject and message are required")
@@ -1012,7 +987,7 @@ async def export_patrons(
             if ids:
                 query = query.where(User.id.in_(ids))
         except ValueError:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format")
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid patron IDs format") from None
 
     if status_filter == "active":
         query = query.where(User.is_active == True)
@@ -1559,7 +1534,6 @@ async def get_patron_context_card(
 
 
 class PatronStatusFilterOption(BaseModel):
-    """Patron status filter option for form population."""
     key: str
     label: str
     filter_type: str
@@ -1602,7 +1576,6 @@ async def get_patron_status_filters(
 
 
 class ApprovalStatusOption(BaseModel):
-    """Response schema for approval status options."""
     key: str
     label: str
     description: str | None = None
@@ -1906,12 +1879,6 @@ async def reset_patron_onboarding(
 
 
 class StaffCreatePatronRequest(BaseModel):
-    """Request body for staff-side patron registration.
-
-    Used when a staff member registers a walk-in patron at the desk. No email
-    verification flow, no rate limit. A temporary credential is generated and
-    returned once so staff can hand it to the patron.
-    """
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
     email: Optional[str] = Field(None, max_length=255)
@@ -1920,7 +1887,6 @@ class StaffCreatePatronRequest(BaseModel):
 
 
 class StaffCreatePatronResponse(BaseModel):
-    """Response returned after staff registers a new patron."""
     id: int
     first_name: str
     last_name: str
@@ -1930,11 +1896,6 @@ class StaffCreatePatronResponse(BaseModel):
 
 
 def _generate_temp_credential() -> str:
-    """Generate a memorable temporary credential to hand to the patron.
-
-    Format: <Word>-<4 digits>-<Word>. Easy for staff to read aloud and for
-    patrons to type, while still ~50 bits of entropy.
-    """
     import secrets
 
     words = (
@@ -1949,7 +1910,6 @@ def _generate_temp_credential() -> str:
 
 
 async def _generate_unique_library_card(db: AsyncSession) -> str:
-    """Generate a library card number that is not already taken."""
     from ....core.security import generate_library_card
 
     for _ in range(8):
@@ -2043,10 +2003,8 @@ async def staff_create_patron(
     await db.commit()
     await db.refresh(patron)
 
-    try:
+    with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort cache invalidation
         await invalidate_patron_reports()
-    except Exception:
-        pass
 
     return StaffCreatePatronResponse(
         id=patron.id,
@@ -2100,7 +2058,7 @@ async def block_unblock_patron(
         await db.refresh(patron)
         return patron
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/{patron_id}/status", response_model=UserResponse)
@@ -2174,7 +2132,7 @@ async def update_patron_status(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{patron_id}/activity", response_model=PatronActivityListResponse)
@@ -2363,8 +2321,8 @@ async def upload_patron_photo(
         photo_url = f"data:{photo_data.content_type};base64,{photo_str}"
     except HTTPException:
         raise
-    except Exception:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data")
+    except Exception:  # noqa: BLE001  # photo decode — translates to HTTP 400
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid photo data") from None
 
     patron.photo_url = photo_url
     await db.commit()
@@ -2546,7 +2504,7 @@ async def renew_all_eligible_for_patron(
                     checkout.status = CheckoutStatus.active
                     await db.commit()
                     successful_renewals.append(renewal)
-                except Exception:
+                except Exception:  # noqa: BLE001  # per-renewal — record failure and continue
                     await db.rollback()
                     failures.append({
                         "item_id": renewal.item_id,
@@ -2831,7 +2789,6 @@ async def get_patron_family(
 
 
 class PatronActiveHold(BaseModel):
-    """A single active hold for a patron, flattened with bib title/author."""
     hold_id: int
     hold_status: str
     queue_position: Optional[int] = None
@@ -2848,7 +2805,6 @@ class PatronActiveHold(BaseModel):
 
 
 class PatronActiveHoldsResponse(BaseModel):
-    """Active holds for a single patron."""
     patron_id: int
     holds: list[PatronActiveHold]
 
@@ -2905,11 +2861,6 @@ async def list_patron_active_holds(
 
 
 class TeacherCardUpdate(BaseModel):
-    """Body for PATCH /staff/patrons/{patron_id}/teacher-card.
-
-    school_id == null revokes the teacher card and restores role=PATRON.
-    school_id == int grants the teacher card and links the user to that school.
-    """
     school_id: int | None = None
 
 

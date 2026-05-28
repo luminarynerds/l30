@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Public Computer session management.
-
-Both jobs are gated by feature flags in settings (default OFF) so deploy
-of this module is inert until enabled per-branch. Once on, the no-show
-job runs every 5 minutes and the auto-logout job runs every minute.
-"""
 
 from ...core.database import AsyncSessionLocal
 from ...core.logging import get_logger
@@ -16,10 +10,6 @@ logger = get_logger(__name__)
 
 
 async def process_computer_no_shows() -> None:
-    """Mark expired pending reservations as no_show.
-
-    See computer_service.process_computer_no_shows for the SQL contract.
-    """
     async with JobExecutionContext(
         job_id="computer_no_show_processing",
         job_name="Computer No-Show Processing",
@@ -41,10 +31,6 @@ async def process_computer_no_shows() -> None:
 
 
 async def process_computer_auto_logouts() -> None:
-    """End sessions that passed their auto-logout deadline.
-
-    See computer_service.process_computer_auto_logouts for the SQL contract.
-    """
     async with JobExecutionContext(
         job_id="computer_auto_logout_processing",
         job_name="Computer Auto-Logout Processing",

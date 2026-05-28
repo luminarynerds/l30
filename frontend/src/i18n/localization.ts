@@ -20,16 +20,10 @@ const LOCALE_MAP: Record<Language, string> = {
   ru: 'ru-RU',
 }
 
-/**
- * Get locale string from language code
- */
 export function getLocale(language: Language): string {
   return LOCALE_MAP[language] || 'en-US'
 }
 
-/**
- * Format a date according to the user's language
- */
 export function formatDate(
   date: Date | string | number,
   language: Language,
@@ -45,9 +39,6 @@ export function formatDate(
   return new Intl.DateTimeFormat(locale, options).format(dateObj)
 }
 
-/**
- * Format a date as a short date (e.g., "1/15/2026" or "15/1/2026")
- */
 export function formatShortDate(date: Date | string | number, language: Language): string {
   return formatDate(date, language, {
     year: 'numeric',
@@ -56,9 +47,6 @@ export function formatShortDate(date: Date | string | number, language: Language
   })
 }
 
-/**
- * Format a date as a long date (e.g., "January 15, 2026" or "15 de enero de 2026")
- */
 export function formatLongDate(date: Date | string | number, language: Language): string {
   return formatDate(date, language, {
     year: 'numeric',
@@ -67,9 +55,6 @@ export function formatLongDate(date: Date | string | number, language: Language)
   })
 }
 
-/**
- * Format a time (e.g., "2:30 PM" or "14:30")
- */
 export function formatTime(date: Date | string | number, language: Language, use24Hour?: boolean): string {
   // Default to locale preference if not specified
   const hour12 = use24Hour === undefined ? undefined : !use24Hour
@@ -81,9 +66,6 @@ export function formatTime(date: Date | string | number, language: Language, use
   })
 }
 
-/**
- * Format a date and time
- */
 export function formatDateTime(date: Date | string | number, language: Language): string {
   return formatDate(date, language, {
     year: 'numeric',
@@ -94,9 +76,6 @@ export function formatDateTime(date: Date | string | number, language: Language)
   })
 }
 
-/**
- * Format a relative time (e.g., "2 hours ago", "in 3 days")
- */
 export function formatRelativeTime(
   date: Date | string | number,
   language: Language,
@@ -133,9 +112,6 @@ export function formatRelativeTime(
   }
 }
 
-/**
- * Format a number according to the user's language
- */
 export function formatNumber(
   value: number,
   language: Language,
@@ -145,9 +121,6 @@ export function formatNumber(
   return new Intl.NumberFormat(locale, options).format(value)
 }
 
-/**
- * Format a currency amount
- */
 export function formatCurrency(
   value: number,
   language: Language,
@@ -159,9 +132,6 @@ export function formatCurrency(
   })
 }
 
-/**
- * Format a percentage
- */
 export function formatPercentage(
   value: number,
   language: Language,
@@ -174,9 +144,6 @@ export function formatPercentage(
   })
 }
 
-/**
- * Format a file size (bytes to human readable)
- */
 export function formatFileSize(bytes: number, language: Language): string {
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
   let size = bytes
@@ -190,10 +157,6 @@ export function formatFileSize(bytes: number, language: Language): string {
   return `${formatNumber(size, language, { maximumFractionDigits: 1 })} ${units[unitIndex]}`
 }
 
-/**
- * Parse a localized date string to Date object
- * Note: This is best-effort and may not work for all formats
- */
 export function parseLocalizedDate(dateString: string, _language: Language): Date | null {
   try {
     // Try native parsing first
@@ -209,17 +172,11 @@ export function parseLocalizedDate(dateString: string, _language: Language): Dat
   }
 }
 
-/**
- * Get the first day of the week for a locale (0 = Sunday, 1 = Monday)
- */
 export function getFirstDayOfWeek(language: Language): number {
   // Most locales start on Monday except US (Sunday)
   return language === 'en' ? 0 : 1
 }
 
-/**
- * Format a duration in milliseconds to human readable format
- */
 export function formatDuration(ms: number, _language: Language): string {
   const seconds = Math.floor(ms / 1000)
   const minutes = Math.floor(seconds / 60)

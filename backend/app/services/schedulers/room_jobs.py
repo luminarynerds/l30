@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Room reservation management."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -41,20 +40,12 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 
 async def process_room_no_shows() -> None:
-    """Process room reservations that have passed the no-show grace period.
-
-    This job runs every 5 minutes and:
-    1. Finds confirmed reservations that started 15+ minutes ago without check-in
-    2. Marks them as no-show
-    3. Releases the room for other patrons
-    """
     async with JobExecutionContext(
         job_id="room_no_show_processing",
         job_name="Room No-Show Processing",
@@ -78,12 +69,6 @@ async def process_room_no_shows() -> None:
 
 
 async def complete_room_reservations() -> None:
-    """Mark checked-in room reservations as completed when they end.
-
-    This job runs every 15 minutes and:
-    1. Finds checked-in reservations that have passed their end time
-    2. Marks them as completed
-    """
     logger.info("Starting room reservation completion check")
     reservations_completed = 0
 
@@ -104,13 +89,6 @@ async def complete_room_reservations() -> None:
 
 
 async def send_room_reservation_reminders() -> None:
-    """Send reminder emails for upcoming room reservations.
-
-    This job runs daily at 7 AM and:
-    1. Finds confirmed reservations starting within the next 24 hours
-    2. Sends reminder emails to patrons
-    3. Marks reminders as sent to avoid duplicates
-    """
     logger.info("Starting room reservation reminder job")
     reminders_sent = 0
 

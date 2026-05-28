@@ -1,23 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-EDIFACT message parser for vendor responses.
-Parses UN/EDIFACT messages: ORDRSP, DESADV, INVOIC
-"""
 
-import logging
+from app.core.logging import get_logger
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @dataclass
 class ParsedLineItem:
-    """Parsed line item from EDI message"""
     line_number: int = 0
     isbn: str | None = None
     title: str | None = None
@@ -35,7 +30,6 @@ class ParsedLineItem:
 
 @dataclass
 class ParsedOrderResponse:
-    """Parsed ORDRSP message"""
     message_type: str = "ORDRSP"
     interchange_control_number: str | None = None
     message_reference: str | None = None
@@ -52,7 +46,6 @@ class ParsedOrderResponse:
 
 @dataclass
 class ParsedShipmentNotice:
-    """Parsed DESADV message"""
     message_type: str = "DESADV"
     interchange_control_number: str | None = None
     message_reference: str | None = None
@@ -72,7 +65,6 @@ class ParsedShipmentNotice:
 
 @dataclass
 class ParsedInvoice:
-    """Parsed INVOIC message"""
     message_type: str = "INVOIC"
     interchange_control_number: str | None = None
     message_reference: str | None = None
@@ -91,14 +83,6 @@ class ParsedInvoice:
 
 
 class EDIParser:
-    """
-    Parser for EDIFACT messages.
-
-    Parses:
-    - ORDRSP: Order response
-    - DESADV: Despatch advice (shipping notice)
-    - INVOIC: Invoice
-    """
 
     def __init__(self):
         # Default EDIFACT delimiters (can be overridden by UNA segment)
@@ -109,12 +93,6 @@ class EDIParser:
         self.segment_term = "'"
 
     def _detect_delimiters(self, message: str) -> None:
-        """
-        Detect delimiters from UNA segment if present.
-
-        UNA format: UNA:+.? '
-        Position:    0123456
-        """
         if message.startswith("UNA"):
             self.component_sep = message[3]
             self.data_sep = message[4]
@@ -124,7 +102,6 @@ class EDIParser:
             self.segment_term = message[8] if len(message) > 8 else "'"
 
     def _split_segments(self, message: str) -> list[str]:
-        """Split message into segments, handling escaped terminators."""
         # Remove UNA if present
         if message.startswith("UNA"):
             message = message[9:] if len(message) > 9 else ""
@@ -158,7 +135,6 @@ class EDIParser:
         return segments
 
     def _split_elements(self, segment: str) -> list[str]:
-        """Split segment into data elements."""
         elements = []
         current = []
         i = 0
@@ -177,7 +153,6 @@ class EDIParser:
         return elements
 
     def _split_components(self, element: str) -> list[str]:
-        """Split element into components."""
         components = []
         current = []
         i = 0
@@ -196,13 +171,6 @@ class EDIParser:
         return components
 
     def _parse_date(self, date_str: str, format_code: str = "102") -> datetime | None:
-        """
-        Parse date from EDIFACT format.
-
-        Format codes:
-        - 102: CCYYMMDD
-        - 203: CCYYMMDDHHMM
-        """
         if not date_str:
             return None
 
@@ -225,7 +193,6 @@ class EDIParser:
         return None
 
     def _parse_decimal(self, value: str) -> Decimal | None:
-        """Parse decimal value, handling EDIFACT notation."""
         if not value:
             return None
         try:
@@ -237,11 +204,6 @@ class EDIParser:
             return None
 
     def detect_message_type(self, message: str) -> str | None:
-        """
-        Detect message type from UNH segment.
-
-        Returns: Message type (ORDERS, ORDRSP, DESADV, INVOIC) or None
-        """
         self._detect_delimiters(message)
         segments = self._split_segments(message)
 
@@ -255,15 +217,6 @@ class EDIParser:
         return None
 
     def parse_message(self, message: str) -> ParsedOrderResponse | ParsedShipmentNotice | ParsedInvoice | None:
-        """
-        Parse an EDIFACT message and return appropriate parsed object.
-
-        Args:
-            message: Raw EDIFACT message string
-
-        Returns:
-            Parsed message object or None if parsing fails
-        """
         message_type = self.detect_message_type(message)
 
         if message_type == "ORDRSP":
@@ -277,16 +230,6 @@ class EDIParser:
             return None
 
     def parse_ordrsp(self, message: str) -> ParsedOrderResponse:
-        """
-        Parse ORDRSP (Order Response) message.
-
-        Key segments:
-        - BGM: Document number
-        - DTM: Dates
-        - RFF: References (PO number)
-        - LIN: Line items
-        - QTY: Quantities
-        """
         self._detect_delimiters(message)
         segments = self._split_segments(message)
 
@@ -357,7 +300,6 @@ class EDIParser:
                         current_item.line_number = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI line number: %s", elements[1])
-                        pass
 
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
@@ -395,7 +337,6 @@ class EDIParser:
                                 current_item.quantity_backordered = qty
                         except ValueError:
                             logger.warning("Failed to parse EDI quantity value: %s", components[1])
-                            pass
 
             elif segment_id == "FTX" and current_item:
                 # Free text - response description
@@ -409,19 +350,6 @@ class EDIParser:
         return result
 
     def parse_desadv(self, message: str) -> ParsedShipmentNotice:
-        """
-        Parse DESADV (Despatch Advice/Shipping Notice) message.
-
-        Key segments:
-        - BGM: Shipment number
-        - DTM: Ship date, delivery date
-        - RFF: References
-        - TDT: Transport details
-        - TOD: Terms of delivery
-        - CPS: Consignment packing sequence
-        - LIN: Line items
-        - QTY: Quantities shipped
-        """
         self._detect_delimiters(message)
         segments = self._split_segments(message)
 
@@ -495,7 +423,6 @@ class EDIParser:
                         result.package_count = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI package count: %s", elements[1])
-                        pass
 
             elif segment_id == "MEA":
                 # Measurements (weight). EDIFACT D96A composite C174:
@@ -520,7 +447,6 @@ class EDIParser:
                         current_item.line_number = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI shipping line number: %s", elements[1])
-                        pass
 
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
@@ -550,7 +476,6 @@ class EDIParser:
                                 current_item.quantity_shipped = qty
                         except ValueError:
                             logger.warning("Failed to parse EDI shipped quantity: %s", components[1])
-                            pass
 
         if current_item:
             result.line_items.append(current_item)
@@ -558,19 +483,6 @@ class EDIParser:
         return result
 
     def parse_invoic(self, message: str) -> ParsedInvoice:
-        """
-        Parse INVOIC (Invoice) message.
-
-        Key segments:
-        - BGM: Invoice number
-        - DTM: Invoice date, due date
-        - RFF: References (PO number)
-        - CUX: Currency
-        - LIN: Line items
-        - QTY: Quantities
-        - MOA: Monetary amounts
-        - TAX: Tax details
-        """
         self._detect_delimiters(message)
         segments = self._split_segments(message)
 
@@ -645,7 +557,6 @@ class EDIParser:
                         current_item.line_number = int(elements[1])
                     except ValueError:
                         logger.warning("Failed to parse EDI invoice line number: %s", elements[1])
-                        pass
 
                 if len(elements) >= 4:
                     components = self._split_components(elements[3])
@@ -675,7 +586,6 @@ class EDIParser:
                                 current_item.quantity = qty
                         except ValueError:
                             logger.warning("Failed to parse EDI invoice quantity: %s", components[1])
-                            pass
 
             elif segment_id == "MOA":
                 if len(elements) >= 2:

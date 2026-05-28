@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Admin endpoints for managing public computer inventory."""
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,7 +16,7 @@ from ...models.user import User
 from ...schemas.computer import ComputerResponse, ComputerListResponse
 from .auth.helpers import get_current_user
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/computers", tags=["admin-computers"])
 

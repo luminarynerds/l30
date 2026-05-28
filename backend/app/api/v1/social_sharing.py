@@ -3,7 +3,7 @@
 """API endpoints for social sharing and share tracking."""
 
 from typing import Optional
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -25,7 +25,6 @@ from .dependencies import is_admin, require_staff
 
 
 class SocialSharingConfigUpdate(BaseModel):
-    """Schema for updating social sharing configuration."""
     sharing_enabled: bool = True
     share_buttons_enabled: bool = True
     share_counts_enabled: bool = True
@@ -41,13 +40,12 @@ class SocialSharingConfigUpdate(BaseModel):
     utm_source: Optional[str] = None
     utm_medium: Optional[str] = None
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/sharing", tags=["sharing"])
 
 
 def _config_to_dict(config: SocialSharingConfig) -> dict:
-    """Convert a SocialSharingConfig row to a JSON-safe dict."""
     return {
         "sharing_enabled": config.sharing_enabled,
         "share_buttons_enabled": config.share_buttons_enabled,
@@ -249,7 +247,7 @@ async def track_share(
     except Exception:
         await db.rollback()
         logger.exception("Failed to track share event")
-        raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
+        raise InternalServerError(code=ErrorCode.DATABASE_ERROR) from None
 
 
 @router.get("/stats/{resource_type}/{resource_id}")

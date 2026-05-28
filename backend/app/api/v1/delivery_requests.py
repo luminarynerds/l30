@@ -8,7 +8,7 @@ Endpoints for:
 - Request management (view, approve, decline)
 - Delivery history and tracking
 """
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -37,7 +37,7 @@ from ...schemas.delivery_request import (
 from .dependencies import require_patron, require_staff
 
 router = APIRouter(prefix="/delivery-requests", tags=["delivery-requests"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # =============================================================================
@@ -372,7 +372,6 @@ async def mark_delivered(
 
 
 def _enrich_delivery_request(dr: DeliveryRequest) -> DeliveryRequestResponse:
-    """Enrich delivery request with item and patron details."""
     return DeliveryRequestResponse(
         id=dr.id,
         user_id=dr.user_id,
@@ -399,7 +398,6 @@ def _enrich_delivery_request(dr: DeliveryRequest) -> DeliveryRequestResponse:
 
 
 def _enrich_list_response(dr: DeliveryRequest) -> DeliveryRequestListResponse:
-    """Enrich list response with item and patron details."""
     return DeliveryRequestListResponse(
         id=dr.id,
         user_id=dr.user_id,

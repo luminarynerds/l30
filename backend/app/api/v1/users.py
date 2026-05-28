@@ -89,7 +89,6 @@ class BulkActionResponse(BaseModel):
 
 
 class UserStatsResponse(BaseModel):
-    """User statistics for admin dashboard"""
     total_users: int
     active_users: int
     new_this_month: int
@@ -97,7 +96,6 @@ class UserStatsResponse(BaseModel):
 
 
 class PasswordResetResponse(BaseModel):
-    """Response for admin-initiated password reset"""
     message: str
     reset_link: str
 
@@ -108,7 +106,6 @@ class PasswordResetResponse(BaseModel):
 
 
 class AuditLogUserResponse(BaseModel):
-    """Minimal user info for audit log responses"""
     id: int
     email: str
     first_name: str | None = None
@@ -119,7 +116,6 @@ class AuditLogUserResponse(BaseModel):
 
 
 class AuditLogResponse(BaseModel):
-    """Response model for a single audit log entry"""
     id: int
     admin_id: int | None
     target_user_id: int | None
@@ -135,7 +131,6 @@ class AuditLogResponse(BaseModel):
 
 
 class AuditLogListResponse(BaseModel):
-    """Paginated response for audit logs"""
     logs: List[AuditLogResponse]
     total: int
     page: int
@@ -148,7 +143,6 @@ class AuditLogListResponse(BaseModel):
 
 
 def get_client_ip(request: Request) -> str | None:
-    """Extract client IP address from request, handling proxies."""
     # Check for X-Forwarded-For header (common with proxies/load balancers)
     forwarded_for = request.headers.get("X-Forwarded-For")
     if forwarded_for:
@@ -176,7 +170,6 @@ async def create_audit_log(
     ip_address: str | None = None,
     user_agent: str | None = None,
 ) -> AuditLog:
-    """Create an audit log entry."""
     audit_log = AuditLog(
         admin_id=admin_id,
         target_user_id=target_user_id,
@@ -191,7 +184,6 @@ async def create_audit_log(
 
 
 def get_changed_fields(old_values: dict, new_values: dict) -> dict:
-    """Compare old and new values and return only the changed fields."""
     changes = {}
     for key, new_value in new_values.items():
         old_value = old_values.get(key)
@@ -294,7 +286,7 @@ async def export_users_csv(
             if ids:
                 query = query.where(User.id.in_(ids))
         except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid user_ids format")
+            raise HTTPException(status_code=400, detail="Invalid user_ids format") from None
 
     if role:
         query = query.where(User.role == role)
@@ -331,7 +323,6 @@ async def export_users_csv(
     filename = f"users-export-{today}.csv"
 
     async def generate_csv():
-        """Stream CSV rows in batches to avoid loading all users into memory."""
         output = io.StringIO()
         writer = csv.writer(output)
         writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date", "Last Login"])

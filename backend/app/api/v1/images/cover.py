@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import io
-import logging
+from app.core.logging import get_logger
 import os
 from pathlib import Path
 
@@ -43,7 +43,7 @@ from ..auth import get_optional_user
 from ..catalog import covers as covers_module
 from ..catalog.helpers import _get_catalog_item_with_images
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/images", tags=["images"])
 
@@ -75,12 +75,6 @@ _CONTENT_TYPES = {
 
 
 def _negotiate_format(accept_header: str | None, requested: str) -> str:
-    """Pick a concrete output format.
-
-    Explicit ``fmt=avif|webp|jpeg`` always wins; ``auto`` reads ``Accept``.
-    We honor the order ``image/avif`` > ``image/webp`` > everything-else,
-    which matches every mainstream browser's preference today.
-    """
     if requested != "auto":
         return requested
     accept = (accept_header or "").lower()
@@ -92,7 +86,6 @@ def _negotiate_format(accept_header: str | None, requested: str) -> str:
 
 
 def _resize_cache_path(item_id: int, width: int, fmt: str, source_hash: str) -> Path:
-    """Stable on-disk path for a given (item, width, fmt, source) tuple."""
     return (
         RESIZE_CACHE_DIR
         / f"{item_id // 1000:04d}"
@@ -109,15 +102,6 @@ def _weak_etag(item_id: int, width: int, fmt: str, source_hash: str) -> str:
 
 
 def _read_source_bytes(item, source_url: str) -> bytes | None:
-    """Pull source cover bytes from the existing covers cache.
-
-    Returns ``None`` if no cached bytes exist; the caller decides whether
-    to fall back to fetching on the fly. We deliberately do NOT fetch the
-    upstream here -- the resizer route is on a hot patron path and should
-    serve from cache or 404 quickly. The catalog covers route is what
-    populates the cache (and is what the no-cover path renders client-side
-    via Cover.tsx's typographic tile).
-    """
     if covers_module._is_internal_url(source_url):
         return None
     cache_path = covers_module._cache_path_for(source_url)
@@ -131,7 +115,6 @@ def _read_source_bytes(item, source_url: str) -> bytes | None:
 
 
 async def _ensure_source_bytes(item, source_url: str) -> bytes:
-    """Fetch + cache the source if we don't have it yet, then return bytes."""
     cached = _read_source_bytes(item, source_url)
     if cached is not None:
         return cached
@@ -141,11 +124,6 @@ async def _ensure_source_bytes(item, source_url: str) -> bytes:
 
 
 def _resize_to_bytes(source: bytes, width: int, fmt: str) -> bytes:
-    """Decode → resize → re-encode. Returns the encoded bytes for ``fmt``.
-
-    Aspect ratio is preserved; height is derived from the source. RGBA is
-    flattened onto white before JPEG encode because JPEG has no alpha.
-    """
     with Image.open(io.BytesIO(source)) as img:
         img.load()
         src_w, src_h = img.size

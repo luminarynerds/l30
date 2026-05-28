@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for emergency routing endpoints.
-
-Provides validation schemas for:
-- Building status updates
-- Emergency incident reporting
-- Emergency contact configuration
-- On-call schedule management
-- Follow-up task tracking
-"""
 
 from datetime import datetime
 from typing import List, Optional, Dict, Any
@@ -29,7 +19,6 @@ from ..models.emergency_routing import (
 
 
 class BuildingStatusUpdate(StrictInputSchema):
-    """Request to update building status."""
     status: BuildingStatus = Field(
         ...,
         description="New building status (open, closing, closed, emergency)"
@@ -44,7 +33,6 @@ class BuildingStatusUpdate(StrictInputSchema):
 
 
 class BuildingStatusLogResponse(BaseModel):
-    """Response with building status log details."""
     id: int
     status: BuildingStatus
     changed_by_id: Optional[int] = None
@@ -56,7 +44,6 @@ class BuildingStatusLogResponse(BaseModel):
 
 
 class BuildingStatusQueryResponse(BaseModel):
-    """Current building status and recent history."""
     current_status: BuildingStatus
     status_changed_at: datetime
     changed_by_id: Optional[int] = None
@@ -75,7 +62,6 @@ class BuildingStatusQueryResponse(BaseModel):
 
 
 class EmergencyContactCreate(StrictInputSchema):
-    """Create new emergency contact."""
     contact_type: ContactType
     name: str = Field(..., min_length=1, max_length=255)
     phone_number: str = Field(..., min_length=10, max_length=20)
@@ -94,7 +80,6 @@ class EmergencyContactCreate(StrictInputSchema):
 
 
 class EmergencyContactUpdate(StrictInputSchema):
-    """Update existing emergency contact."""
     phone_number: Optional[str] = Field(None, min_length=10, max_length=20)
     email: Optional[str] = Field(None, max_length=255)
     title: Optional[str] = Field(None, max_length=100)
@@ -108,7 +93,6 @@ class EmergencyContactUpdate(StrictInputSchema):
 
 
 class EmergencyContactResponse(BaseModel):
-    """Emergency contact details."""
     id: int
     contact_type: ContactType
     name: str
@@ -134,7 +118,6 @@ class EmergencyContactResponse(BaseModel):
 
 
 class OnCallScheduleCreate(StrictInputSchema):
-    """Create on-call schedule."""
     manager_id: int
     start_date: datetime
     end_date: datetime
@@ -154,7 +137,6 @@ class OnCallScheduleCreate(StrictInputSchema):
 
 
 class OnCallScheduleResponse(BaseModel):
-    """On-call schedule details."""
     id: int
     manager_id: int
     start_date: datetime
@@ -170,7 +152,6 @@ class OnCallScheduleResponse(BaseModel):
 
 
 class CurrentOnCallManager(BaseModel):
-    """Current on-call manager info."""
     schedule_id: int
     manager_id: int
     manager_name: str
@@ -191,7 +172,6 @@ class CurrentOnCallManager(BaseModel):
 
 
 class EmergencyIncidentCreate(StrictInputSchema):
-    """Report new emergency incident."""
     incident_type: IncidentType
     severity: IncidentSeverity
     location_description: str = Field(..., min_length=1, max_length=255)
@@ -211,7 +191,6 @@ class EmergencyIncidentCreate(StrictInputSchema):
 
 
 class EmergencyIncidentUpdate(StrictInputSchema):
-    """Update emergency incident."""
     severity: Optional[IncidentSeverity] = None
     location_description: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = None
@@ -229,7 +208,6 @@ class EmergencyIncidentUpdate(StrictInputSchema):
 
 
 class EmergencyIncidentResponse(BaseModel):
-    """Emergency incident details."""
     id: int
     incident_type: IncidentType
     severity: IncidentSeverity
@@ -257,7 +235,6 @@ class EmergencyIncidentResponse(BaseModel):
 
 
 class EmergencyIncidentListResponse(BaseModel):
-    """Summary of emergency incident for list views."""
     id: int
     incident_type: IncidentType
     severity: IncidentSeverity
@@ -277,7 +254,6 @@ class EmergencyIncidentListResponse(BaseModel):
 
 
 class EmergencyNotificationCreate(StrictInputSchema):
-    """Create emergency notification."""
     incident_id: int
     contact_id: Optional[int] = None
     recipient_name: str = Field(..., max_length=255)
@@ -291,7 +267,6 @@ class EmergencyNotificationCreate(StrictInputSchema):
 
 
 class EmergencyNotificationResponse(BaseModel):
-    """Emergency notification details."""
     id: int
     incident_id: int
     recipient_name: str
@@ -316,7 +291,6 @@ class EmergencyNotificationResponse(BaseModel):
 
 
 class IncidentFollowUpCreate(StrictInputSchema):
-    """Create follow-up task for incident."""
     incident_id: int
     task_description: str = Field(..., min_length=10)
     task_category: Optional[str] = Field(None, max_length=50)
@@ -330,7 +304,6 @@ class IncidentFollowUpCreate(StrictInputSchema):
 
 
 class IncidentFollowUpUpdate(StrictInputSchema):
-    """Update follow-up task."""
     task_description: Optional[str] = Field(None, min_length=10)
     assigned_to_id: Optional[int] = None
     status: Optional[FollowUpStatus] = None
@@ -344,7 +317,6 @@ class IncidentFollowUpUpdate(StrictInputSchema):
 
 
 class IncidentFollowUpResponse(BaseModel):
-    """Follow-up task details."""
     id: int
     incident_id: int
     task_description: str
@@ -369,7 +341,6 @@ class IncidentFollowUpResponse(BaseModel):
 
 
 class SystemSecurityCheckCreate(StrictInputSchema):
-    """Create system security check."""
     incident_id: Optional[int] = None
     all_doors_locked: bool = True
     cameras_operational: bool = True
@@ -387,7 +358,6 @@ class SystemSecurityCheckCreate(StrictInputSchema):
 
 
 class SystemSecurityCheckResponse(BaseModel):
-    """System security check details."""
     id: int
     incident_id: Optional[int] = None
     all_doors_locked: bool
@@ -414,7 +384,6 @@ class SystemSecurityCheckResponse(BaseModel):
 
 
 class EmergencyRoutingDashboard(BaseModel):
-    """Overall emergency routing status dashboard."""
     current_building_status: BuildingStatus
     active_incidents_count: int
     unresolved_incidents_count: int

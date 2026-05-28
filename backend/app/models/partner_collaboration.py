@@ -1,19 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Comprehensive Partner Collaboration System Models
-
-Provides enhanced partnership management features including:
-- Shared event calendar and coordination
-- Resource sharing requests and tracking
-- Co-sponsored program management
-- Enhanced contact directory
-- Meeting notes and history
-- MOU/Agreement tracking
-- Joint grant opportunities
-- Impact reporting and metrics
-- Partner recognition and appreciation
-"""
 
 from enum import Enum
 from sqlalchemy import (
@@ -33,7 +19,6 @@ from ..core.database import Base
 # ============================================================================
 
 class SharedEventType(str, Enum):
-    """Types of events on the shared calendar."""
     program = "program"
     workshop = "workshop"
     meeting = "meeting"
@@ -45,7 +30,6 @@ class SharedEventType(str, Enum):
 
 
 class SharedEventStatus(str, Enum):
-    """Status of a shared event."""
     planned = "planned"
     confirmed = "confirmed"
     in_progress = "in_progress"
@@ -55,7 +39,6 @@ class SharedEventStatus(str, Enum):
 
 
 class ResourceRequestType(str, Enum):
-    """Types of resources being requested."""
     materials = "materials"
     equipment = "equipment"
     space = "space"
@@ -66,7 +49,6 @@ class ResourceRequestType(str, Enum):
 
 
 class ResourceRequestStatus(str, Enum):
-    """Status of a resource sharing request."""
     pending = "pending"
     approved = "approved"
     in_progress = "in_progress"
@@ -76,7 +58,6 @@ class ResourceRequestStatus(str, Enum):
 
 
 class CoSponsoredProgramStatus(str, Enum):
-    """Status of a co-sponsored program."""
     in_development = "in_development"
     active = "active"
     paused = "paused"
@@ -85,7 +66,6 @@ class CoSponsoredProgramStatus(str, Enum):
 
 
 class MeetingType(str, Enum):
-    """Type of partnership meeting."""
     planning = "planning"
     strategy = "strategy"
     review = "review"
@@ -96,7 +76,6 @@ class MeetingType(str, Enum):
 
 
 class MOUStatus(str, Enum):
-    """Status of MOU/Agreement."""
     draft = "draft"
     under_review = "under_review"
     signed = "signed"
@@ -106,7 +85,6 @@ class MOUStatus(str, Enum):
 
 
 class GrantOpportunityStatus(str, Enum):
-    """Status of a grant opportunity."""
     identified = "identified"
     evaluating = "evaluating"
     applying = "applying"
@@ -117,7 +95,6 @@ class GrantOpportunityStatus(str, Enum):
 
 
 class ImpactMetricType(str, Enum):
-    """Types of impact metrics."""
     participants_served = "participants_served"
     hours_contributed = "hours_contributed"
     resources_shared = "resources_shared"
@@ -129,7 +106,6 @@ class ImpactMetricType(str, Enum):
 
 
 class RecognitionType(str, Enum):
-    """Types of partner recognition."""
     thank_you_letter = "thank_you_letter"
     award = "award"
     certificate = "certificate"
@@ -145,7 +121,6 @@ class RecognitionType(str, Enum):
 # ============================================================================
 
 class SharedEvent(Base):
-    """Events on the shared partnership calendar."""
     __tablename__ = "shared_events"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -218,7 +193,6 @@ class SharedEvent(Base):
 # ============================================================================
 
 class ResourceSharingRequest(Base):
-    """Request for shared resources between partners."""
     __tablename__ = "resource_sharing_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -302,7 +276,6 @@ class ResourceSharingRequest(Base):
 # ============================================================================
 
 class CoSponsoredProgram(Base):
-    """Program jointly sponsored by multiple partners."""
     __tablename__ = "co_sponsored_programs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -370,7 +343,6 @@ class CoSponsoredProgram(Base):
 
 
 class ProgramSession(Base):
-    """Individual session within a co-sponsored program."""
     __tablename__ = "program_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -418,7 +390,6 @@ class ProgramSession(Base):
 # ============================================================================
 
 class PartnerContactDirectory(Base):
-    """Comprehensive contact directory for partner organizations."""
     __tablename__ = "partner_contact_directory"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -477,7 +448,6 @@ class PartnerContactDirectory(Base):
 # ============================================================================
 
 class PartnershipMeeting(Base):
-    """Meetings with partners and related documentation."""
     __tablename__ = "partnership_meetings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -542,7 +512,6 @@ class PartnershipMeeting(Base):
 # ============================================================================
 
 class PartnershipAgreement(Base):
-    """MOUs and formal agreements with partners."""
     __tablename__ = "partnership_agreements"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -611,7 +580,6 @@ class PartnershipAgreement(Base):
 
 
 class AgreementAmendment(Base):
-    """Amendments and modifications to agreements."""
     __tablename__ = "agreement_amendments"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -646,7 +614,6 @@ class AgreementAmendment(Base):
 # ============================================================================
 
 class JointGrantOpportunity(Base):
-    """Grant opportunities pursued jointly by library and partners."""
     __tablename__ = "joint_grant_opportunities"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -713,7 +680,6 @@ class JointGrantOpportunity(Base):
 # ============================================================================
 
 class PartnerImpactReport(Base):
-    """Aggregated impact metrics for partnership reporting."""
     __tablename__ = "partner_impact_reports"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -777,7 +743,6 @@ class PartnerImpactReport(Base):
 
 
 class ImpactMetric(Base):
-    """Individual impact metrics for a report."""
     __tablename__ = "impact_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -812,7 +777,6 @@ class ImpactMetric(Base):
 # ============================================================================
 
 class PartnerRecognition(Base):
-    """Recognition and appreciation activities for partners."""
     __tablename__ = "partner_recognition"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -873,7 +837,6 @@ class PartnerRecognition(Base):
 
 
 class ThankYouMessage(Base):
-    """Thank you messages and notes sent to partners."""
     __tablename__ = "thank_you_messages"
 
     id = Column(Integer, primary_key=True, index=True)

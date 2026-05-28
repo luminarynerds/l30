@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Seed data for events-adjacent and miscellaneous tables — marketing, AMA,
-notifications, SMS, print notices, welcome packets, donations, budgets,
-lost-and-found, workflows, notes, content, and resources."""
 
 import json
 import random
@@ -11,6 +8,7 @@ from datetime import datetime, timedelta, timezone, date, time
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.exc import SQLAlchemyError
 
 utc = timezone.utc
 
@@ -32,7 +30,6 @@ def _tok() -> str:
 
 
 async def seed_batch_events_misc(session: AsyncSession) -> bool:
-    """Seed events-adjacent and miscellaneous tables. Idempotent."""
 
     # ── Reusable IDs ──────────────────────────────────────────────
     users_r = await session.execute(text("SELECT id, role FROM users"))
@@ -1708,7 +1705,7 @@ async def seed_batch_events_misc(session: AsyncSession) -> bool:
                 await session.execute(text(
                     f"SELECT setval('{table}_id_seq', COALESCE((SELECT MAX(id) FROM {table}), 0) + 1, false)"
                 ))
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     await session.flush()

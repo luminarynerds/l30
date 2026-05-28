@@ -1,29 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Blog email digest task.
 
-Runs periodically and sends a digest of recent published blog posts to each
-confirmed subscriber whose ``last_sent_at`` is older than their frequency
-window.
-
-Wiring: NOT yet wired into ``app/core/scheduler.py``. To wire, add the
-following to ``init_scheduler()``:
-
-    from ..tasks.blog_digest import send_blog_digests_job
-    scheduler.add_job(
-        send_blog_digests_job,
-        CronTrigger(minute=0),  # hourly
-        id="send_blog_digests",
-        name="Send Blog Digest Emails",
-        replace_existing=True,
-    )
-
-Left unwired in this PR so the model + API can land + be observed before
-any actual outbound mail goes out.
-"""
-
-import logging
+import contextlib
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Iterable
 
@@ -36,7 +15,7 @@ from ..core.email import send_email
 from ..models.blog import BlogPost, BlogPostStatus
 from ..models.blog_subscription import BlogEmailSubscription
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 _FREQUENCY_WINDOWS = {
@@ -100,12 +79,6 @@ async def _gather_new_posts(
 async def _process_one(
     db: AsyncSession, sub: BlogEmailSubscription, now: datetime
 ) -> str:
-    """Process a single subscription. Returns one of: 'sent', 'skipped_window',
-    'skipped_no_posts'.
-
-    Caller is responsible for catching exceptions; we let them bubble so the
-    outer loop can record the failure and continue with the next row.
-    """
     window = _window_for(sub.frequency)
     since = sub.last_sent_at or (now - window)
 
@@ -144,11 +117,6 @@ async def _process_one(
 
 
 async def send_blog_digests(db: AsyncSession) -> dict:
-    """Send pending blog digests. Returns a small counters dict for logging.
-
-    Each subscription is processed independently; a failure on one row is
-    logged but does not block subsequent rows.
-    """
     now = datetime.now(timezone.utc)
 
     result = await db.execute(
@@ -186,16 +154,13 @@ async def send_blog_digests(db: AsyncSession) -> dict:
             )
             # Roll back any partial state from the failure on this row so
             # the next iteration starts clean.
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001 - best-effort rollback in batch loop
                 await db.rollback()
-            except Exception:
-                pass
 
     logger.info("Blog digest run finished: %s", counters)
     return counters
 
 
 async def send_blog_digests_job() -> None:
-    """Scheduler-callable wrapper that owns its own DB session."""
     async with AsyncSessionLocal() as db:
         await send_blog_digests(db)

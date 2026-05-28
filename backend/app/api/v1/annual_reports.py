@@ -16,7 +16,7 @@ Features:
 
 import io
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
 
@@ -36,13 +36,12 @@ from ...services.annual_report_service import AnnualReportService
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 
 
 def _status_str(s) -> str:
-    """Safely extract status string whether it's an enum or plain str."""
     return s.value if hasattr(s, 'value') else str(s) if s else "draft"
 
 
@@ -51,7 +50,6 @@ def _status_str(s) -> str:
 # ==========================================
 
 class AnnualReportBase(BaseModel):
-    """Base response model for annual reports"""
 
     fiscal_year: int = Field(..., ge=2000, le=2099)
     state_code: str = Field(..., min_length=2, max_length=2)
@@ -60,12 +58,11 @@ class AnnualReportBase(BaseModel):
 
 
 class AnnualReportCreate(AnnualReportBase):
-    """Request model for creating an annual report"""
+    pass
 
 
 
 class AnnualReportResponse(AnnualReportBase):
-    """Response model for annual reports"""
 
     id: int
     status: str
@@ -78,7 +75,6 @@ class AnnualReportResponse(AnnualReportBase):
 
 
 class ReportListItem(BaseModel):
-    """Summary report item for list views."""
 
     id: int
     fiscal_year: int
@@ -91,7 +87,6 @@ class ReportListItem(BaseModel):
 
 
 class ReportListResponse(BaseModel):
-    """List response for annual reports."""
 
     reports: List[ReportListItem]
     count: int
@@ -169,7 +164,7 @@ async def generate_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to generate annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -281,7 +276,7 @@ async def get_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to retrieve annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -342,7 +337,7 @@ async def list_annual_reports(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to list annual reports",
-        )
+        ) from e
 
 
 # ==========================================
@@ -386,7 +381,7 @@ async def validate_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to validate annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -522,7 +517,7 @@ async def export_annual_report_excel(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export annual report",
-        )
+        ) from e
 
 
 @router.get(
@@ -657,7 +652,7 @@ async def export_annual_report_pdf(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export annual report",
-        )
+        ) from e
 
 
 @router.get(
@@ -747,7 +742,7 @@ async def export_annual_report_xml(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to export annual report",
-        )
+        ) from e
 
 
 # ==========================================
@@ -814,4 +809,4 @@ async def get_yoy_comparison(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to get year-over-year comparison",
-        )
+        ) from e

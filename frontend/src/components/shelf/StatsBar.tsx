@@ -15,7 +15,6 @@ interface StatsBarProps {
   stats: ReadingStats | undefined
 }
 
-/** SVG progress ring — size 48x48, no animation if prefers-reduced-motion. */
 function ProgressRing({ percent }: { percent: number }) {
   const radius = 18
   const circumference = 2 * Math.PI * radius

@@ -1,24 +1,21 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""MARC Enhancement Service - Google Books metadata enrichment for catalog items."""
 
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 import httpx
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 GOOGLE_BOOKS_API = "https://www.googleapis.com/books/v1/volumes"
 
 
 class MarcEnhancementService:
-    """Fetches and applies enhanced metadata from Google Books API."""
 
     async def _search_google_books(
         self, isbn: Optional[str] = None, search_query: Optional[str] = None
     ) -> Optional[dict]:
-        """Search Google Books API and return the best matching volume info."""
         if not isbn and not search_query:
             return None
 
@@ -31,14 +28,13 @@ class MarcEnhancementService:
                 items = data.get("items", [])
                 if items:
                     return items[0].get("volumeInfo", {})
-        except Exception as e:
+        except (httpx.HTTPError, ValueError) as e:
             logger.warning("Google Books API lookup failed: %s", e)
         return None
 
     async def enhance_from_google_books(
         self, item, search_query: Optional[str] = None
     ) -> dict:
-        """Fetch enhanced metadata without modifying the item. Returns a dict of fields."""
         vol = await self._search_google_books(
             isbn=getattr(item, "isbn", None),
             search_query=search_query or getattr(item, "title", None),
@@ -59,7 +55,6 @@ class MarcEnhancementService:
     async def update_catalog_item_from_google_books(
         self, item, search_query: Optional[str] = None, overwrite_existing: bool = False
     ):
-        """Fetch metadata from Google Books and apply it to the catalog item."""
         enhanced = await self.enhance_from_google_books(item, search_query)
 
         for field, value in enhanced.items():

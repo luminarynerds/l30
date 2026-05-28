@@ -2,30 +2,14 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/**
- * Contrast Checker Utility
- *
- * Calculates WCAG 2.1 color contrast ratios and provides
- * accessibility compliance checking for text/background combinations.
- */
-
-/**
- * Color representation in RGB format
- */
 interface RGBColor {
   r: number;
   g: number;
   b: number;
 }
 
-/**
- * WCAG compliance levels
- */
 export type WCAGLevel = 'AAA' | 'AA' | 'AA-large' | 'fail';
 
-/**
- * Contrast check result
- */
 export interface ContrastResult {
   /** The calculated contrast ratio */
   ratio: number;
@@ -45,9 +29,6 @@ export interface ContrastResult {
   suggestions: string[];
 }
 
-/**
- * Parse a color string to RGB values
- */
 export function parseColor(color: string): RGBColor | null {
   // Remove whitespace
   color = color.trim();
@@ -100,10 +81,6 @@ export function parseColor(color: string): RGBColor | null {
   return namedColors[color.toLowerCase()] || null;
 }
 
-/**
- * Calculate relative luminance of a color
- * Based on WCAG 2.1 formula
- */
 export function getRelativeLuminance(color: RGBColor): number {
   const channels = [color.r, color.g, color.b].map((c) => {
     const sRGB = c / 255;
@@ -115,9 +92,6 @@ export function getRelativeLuminance(color: RGBColor): number {
   return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
 }
 
-/**
- * Calculate contrast ratio between two colors
- */
 export function getContrastRatio(color1: RGBColor, color2: RGBColor): number {
   const l1 = getRelativeLuminance(color1);
   const l2 = getRelativeLuminance(color2);
@@ -128,9 +102,6 @@ export function getContrastRatio(color1: RGBColor, color2: RGBColor): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/**
- * Determine WCAG compliance level based on contrast ratio
- */
 export function getWCAGLevel(ratio: number, isLargeText: boolean = false): WCAGLevel {
   if (isLargeText) {
     if (ratio >= 4.5) return 'AAA';
@@ -144,9 +115,6 @@ export function getWCAGLevel(ratio: number, isLargeText: boolean = false): WCAGL
   return 'fail';
 }
 
-/**
- * Check contrast between two colors and get detailed results
- */
 export function checkContrast(
   foreground: string | RGBColor,
   background: string | RGBColor
@@ -188,9 +156,6 @@ export function checkContrast(
   };
 }
 
-/**
- * Find a color that provides sufficient contrast
- */
 export function suggestAccessibleColor(
   background: string | RGBColor,
   targetRatio: number = 4.5
@@ -229,17 +194,11 @@ export function suggestAccessibleColor(
   }
 }
 
-/**
- * Convert RGB to hex color string
- */
 export function rgbToHex(color: RGBColor): string {
   const toHex = (n: number) => n.toString(16).padStart(2, '0');
   return `#${toHex(color.r)}${toHex(color.g)}${toHex(color.b)}`;
 }
 
-/**
- * Get contrast information for common color pairs
- */
 export function getCommonContrastPairs(): Array<{
   name: string;
   foreground: string;

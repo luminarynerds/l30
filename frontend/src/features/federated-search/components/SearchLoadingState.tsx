@@ -30,29 +30,6 @@ interface SearchLoadingStateProps {
 
 // ==================== Component ====================
 
-/**
- * SearchLoadingState Component
- *
- * Shows loading progress with animated spinners and per-source status.
- * Provides feedback on which sources are still loading and how long it's taken.
- *
- * Accessibility:
- * - Live region for status updates (aria-live)
- * - Semantic progress indicators
- * - ARIA labels for each source
- * - Descriptive loading messages
- * - Keyboard friendly (no interactive elements)
- *
- * @example
- * <SearchLoadingState
- *   status="searching"
- *   sourceStatus={[
- *     { source: 'local-catalog', status: 'success', resultCount: 45 },
- *     { source: 'open-library', status: 'loading' }
- *   ]}
- *   elapsedTimeMs={2500}
- * />
- */
 export function SearchLoadingState({
   sourceStatus,
   status,
@@ -179,11 +156,6 @@ export function SearchLoadingState({
 
 // ==================== Subcomponents ====================
 
-/**
- * Individual source status item
- *
- * @internal
- */
 function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.ReactElement {
   const statusIcon = getStatusIcon(source.status)
   const statusColor = getStatusColor(source.status)
@@ -226,11 +198,6 @@ function SourceStatusItem({ source }: { source: SourceSearchStatus }): React.Rea
 
 // ==================== Utility Functions ====================
 
-/**
- * Get icon for status
- *
- * @internal
- */
 function getStatusIcon(status: SourceSearchStatus['status']): React.ReactElement {
   switch (status) {
     case 'pending':
@@ -247,11 +214,6 @@ function getStatusIcon(status: SourceSearchStatus['status']): React.ReactElement
   }
 }
 
-/**
- * Get color scheme for status
- *
- * @internal
- */
 function getStatusColor(status: SourceSearchStatus['status']): {
   icon: string
   text: string
@@ -271,11 +233,6 @@ function getStatusColor(status: SourceSearchStatus['status']): {
   }
 }
 
-/**
- * Format source name for display
- *
- * @internal
- */
 function formatSourceName(source: string): string {
   const names: Record<string, string> = {
     'local-catalog': 'Local Catalog',
@@ -287,11 +244,6 @@ function formatSourceName(source: string): string {
   return names[source] || source
 }
 
-/**
- * Format milliseconds to human readable time
- *
- * @internal
- */
 function formatTime(ms: number): string {
   if (ms < 1000) return `${ms}ms`
   const seconds = (ms / 1000).toFixed(1)

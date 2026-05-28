@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Structured logging configuration with JSON and text formatters."""
 
 import logging
 import logging.config
@@ -22,7 +21,6 @@ except PermissionError:
 
 
 def setup_logging() -> None:
-    """Configure structured logging with JSON formatter and audit logging."""
     settings = get_settings()
 
     # Base logging config
@@ -114,5 +112,4 @@ def setup_logging() -> None:
 
 
 def get_logger(name: str) -> logging.Logger:
-    """Get a logger instance with the given name."""
     return logging.getLogger(name)

@@ -1,13 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Social DRM watermarking service for indie ebooks.
-
-Embeds invisible watermarks into EPUB and PDF files at download time.
-No encryption, no access restriction — just forensic traceability.
-"""
 import hashlib
 import io
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -18,11 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..core.config import get_settings
 from ..models.watermark_record import WatermarkRecord
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class WatermarkService:
-    """Applies invisible watermarks to ebook files and provides forensic trace."""
 
     def _generate_watermark_id(self, borrow_id: int, user_id: int, ebook_id: int) -> str:
         settings = get_settings()
@@ -34,7 +28,6 @@ class WatermarkService:
         return hashlib.sha256(data).hexdigest()
 
     async def watermark_epub(self, file_bytes: bytes, watermark_id: str) -> bytes:
-        """Embed watermark in EPUB via OPF metadata and hidden HTML span."""
         try:
             from ebooklib import epub
 
@@ -58,12 +51,11 @@ class WatermarkService:
         except ImportError:
             logger.warning("ebooklib not installed, skipping EPUB watermark")
             return file_bytes
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - ebooklib has no exported exception hierarchy; on parse/write failure return un-watermarked bytes so the borrow still completes
             logger.error("EPUB watermark failed: %s", e)
             return file_bytes
 
     async def watermark_pdf(self, file_bytes: bytes, watermark_id: str) -> bytes:
-        """Embed watermark in PDF via XMP metadata."""
         try:
             import pikepdf
 
@@ -80,7 +72,7 @@ class WatermarkService:
         except ImportError:
             logger.warning("pikepdf not installed, skipping PDF watermark")
             return file_bytes
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - pikepdf raises PdfError plus assorted internal exceptions; on failure return un-watermarked bytes so the borrow still completes
             logger.error("PDF watermark failed: %s", e)
             return file_bytes
 
@@ -94,7 +86,6 @@ class WatermarkService:
         patron_hash: str,
         db: AsyncSession,
     ) -> tuple[bytes, str]:
-        """Apply watermark and record it in the database. Returns (watermarked_bytes, watermark_id)."""
         settings = get_settings()
         if not settings.watermark_enabled:
             return file_bytes, ""
@@ -130,14 +121,12 @@ class WatermarkService:
         return watermarked, watermark_id
 
     async def trace_watermark(self, watermark_id: str, db: AsyncSession) -> Optional[WatermarkRecord]:
-        """Look up a watermark record by its ID."""
         result = await db.execute(
             select(WatermarkRecord).where(WatermarkRecord.watermark_id == watermark_id)
         )
         return result.scalar_one_or_none()
 
     def _extract_watermark_epub(self, file_bytes: bytes) -> Optional[str]:
-        """Extract watermark ID from EPUB metadata."""
         try:
             from ebooklib import epub
             book = epub.read_epub(io.BytesIO(file_bytes))
@@ -145,12 +134,11 @@ class WatermarkService:
                 val = meta[0] if isinstance(meta, tuple) else meta
                 if isinstance(val, str) and len(val) == 32:
                     return val
-        except Exception:
+        except Exception:  # noqa: BLE001 - forensic extraction boundary: any parse failure (malformed EPUB, missing metadata) returns None so trace_file can try the PDF path
             logger.debug("Failed to extract watermark from EPUB", exc_info=True)
         return None
 
     def _extract_watermark_pdf(self, file_bytes: bytes) -> Optional[str]:
-        """Extract watermark ID from PDF XMP metadata."""
         try:
             import pikepdf
             pdf = pikepdf.open(io.BytesIO(file_bytes))
@@ -158,12 +146,11 @@ class WatermarkService:
                 wm = meta.get("xmp:Identifier") or meta.get("dc:identifier")
                 if wm and len(str(wm)) == 32:
                     return str(wm)
-        except Exception:
+        except Exception:  # noqa: BLE001 - forensic extraction boundary: any parse failure (malformed PDF, missing metadata) returns None so trace_file falls through to no-match
             logger.debug("Failed to extract watermark from PDF", exc_info=True)
         return None
 
     async def trace_file(self, file_bytes: bytes, db: AsyncSession) -> Optional[WatermarkRecord]:
-        """Extract watermark from a file and look up the record."""
         from sqlalchemy.orm import selectinload
 
         wm_id = self._extract_watermark_epub(file_bytes) or self._extract_watermark_pdf(file_bytes)

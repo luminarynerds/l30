@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-HomeDelivery Patron Delivery Service Models
-
-Provides models for:
-- HomeDelivery patron enrollment and applications
-- Delivery volunteers and schedules
-- Reading preference profiles
-- Delivery routes and optimization
-- Delivery tracking and status
-- Patron feedback
-- Volunteer hour tracking
-"""
 from enum import Enum
 
 from sqlalchemy import (
@@ -32,7 +20,6 @@ from ..core.database import Base
 # ============================================================================
 
 class HomeDeliveryApplicationStatus(str, Enum):
-    """Status of home delivery service application."""
     pending = "pending"
     under_review = "under_review"
     approved = "approved"
@@ -42,7 +29,6 @@ class HomeDeliveryApplicationStatus(str, Enum):
 
 
 class HomeDeliveryEnrollmentStatus(str, Enum):
-    """Status of home delivery patron enrollment."""
     active = "active"
     paused = "paused"
     suspended = "suspended"
@@ -50,7 +36,6 @@ class HomeDeliveryEnrollmentStatus(str, Enum):
 
 
 class DeliveryFrequency(str, Enum):
-    """Delivery frequency options."""
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
@@ -58,7 +43,6 @@ class DeliveryFrequency(str, Enum):
 
 
 class DeliveryVolunteerStatus(str, Enum):
-    """Volunteer availability status."""
     active = "active"
     inactive = "inactive"
     on_leave = "on_leave"
@@ -67,7 +51,6 @@ class DeliveryVolunteerStatus(str, Enum):
 
 
 class DeliveryStatus(str, Enum):
-    """Status of a delivery."""
     scheduled = "scheduled"
     items_selected = "items_selected"
     packed = "packed"
@@ -79,7 +62,6 @@ class DeliveryStatus(str, Enum):
 
 
 class DeliveryItemStatus(str, Enum):
-    """Status of an item within a delivery."""
     pending = "pending"
     selected = "selected"
     packed = "packed"
@@ -90,7 +72,6 @@ class DeliveryItemStatus(str, Enum):
 
 
 class ReadingFormatPreference(str, Enum):
-    """Reading format preferences."""
     standard_print = "standard_print"
     large_print = "large_print"
     audiobook = "audiobook"
@@ -99,7 +80,6 @@ class ReadingFormatPreference(str, Enum):
 
 
 class RouteStatus(str, Enum):
-    """Status of a delivery route."""
     draft = "draft"
     planned = "planned"
     in_progress = "in_progress"
@@ -112,7 +92,6 @@ class RouteStatus(str, Enum):
 # ============================================================================
 
 class HomeDeliveryApplication(Base):
-    """Application for home delivery service."""
     __tablename__ = "homebound_applications"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -169,7 +148,6 @@ class HomeDeliveryApplication(Base):
 
 
 class HomeDeliveryEnrollment(Base):
-    """Active enrollment in home delivery service."""
     __tablename__ = "homebound_enrollments"
 
     id = Column(Integer, primary_key=True)
@@ -247,7 +225,6 @@ class HomeDeliveryEnrollment(Base):
 # ============================================================================
 
 class ReadingPreferenceProfile(Base):
-    """Reading preference profile for home delivery patrons."""
     __tablename__ = "reading_preference_profiles"
 
     id = Column(Integer, primary_key=True)
@@ -299,7 +276,6 @@ class ReadingPreferenceProfile(Base):
 # ============================================================================
 
 class DeliveryVolunteer(Base):
-    """Volunteer who delivers to home delivery patrons."""
     __tablename__ = "delivery_volunteers"
 
     id = Column(Integer, primary_key=True)
@@ -370,7 +346,6 @@ class DeliveryVolunteer(Base):
 
 
 class VolunteerSchedule(Base):
-    """Specific availability schedule for volunteers."""
     __tablename__ = "volunteer_schedules"
 
     id = Column(Integer, primary_key=True)
@@ -397,7 +372,6 @@ class VolunteerSchedule(Base):
 
 
 class VolunteerHourLog(Base):
-    """Track volunteer hours for recognition."""
     __tablename__ = "volunteer_hour_logs"
 
     id = Column(Integer, primary_key=True)
@@ -442,7 +416,6 @@ class VolunteerHourLog(Base):
 # ============================================================================
 
 class DeliveryRoute(Base):
-    """A planned delivery route."""
     __tablename__ = "delivery_routes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -507,7 +480,6 @@ class DeliveryRoute(Base):
 # ============================================================================
 
 class Delivery(Base):
-    """A delivery to a home delivery patron."""
     __tablename__ = "deliveries"
 
     id = Column(Integer, primary_key=True)
@@ -590,7 +562,6 @@ class Delivery(Base):
 
 
 class DeliveryItem(Base):
-    """An item included in a delivery."""
     __tablename__ = "delivery_items"
 
     id = Column(Integer, primary_key=True)
@@ -654,7 +625,6 @@ class DeliveryItem(Base):
 # ============================================================================
 
 class DeliveryFeedback(Base):
-    """Patron feedback after a delivery."""
     __tablename__ = "delivery_feedback"
 
     id = Column(Integer, primary_key=True)
@@ -701,7 +671,6 @@ class DeliveryFeedback(Base):
 # ============================================================================
 
 class HomeDeliveryItemRequest(Base):
-    """Item requests from home delivery patrons for their next delivery."""
     __tablename__ = "homebound_item_requests"
 
     id = Column(Integer, primary_key=True)
@@ -747,7 +716,6 @@ class HomeDeliveryItemRequest(Base):
 # ============================================================================
 
 class DeliveryRequestStatus(str, Enum):
-    """Status lifecycle for one-click delivery requests."""
     pending = "pending"  # Awaiting staff approval
     approved = "approved"  # Staff approved
     declined = "declined"  # Staff declined
@@ -757,15 +725,6 @@ class DeliveryRequestStatus(str, Enum):
 
 
 class DeliveryRequest(Base):
-    """
-    One-click delivery request for any patron to request home delivery of an item.
-
-    Enables mobility-limited patrons to request:
-    - Single item delivery (once)
-    - Recurring delivery (weekly/biweekly/monthly)
-    - Staff approval workflow
-    - Delivery history tracking
-    """
     __tablename__ = "delivery_requests"
 
     id = Column(Integer, primary_key=True, index=True)

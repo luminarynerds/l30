@@ -163,9 +163,6 @@ export interface LifecycleSearchResult {
 
 // ==================== Lifecycle Functions ====================
 
-/**
- * Search items by title, author, barcode, ISBN, or call number
- */
 export async function searchItemsForLifecycle(token: string, query: string): Promise<LifecycleSearchResult[]> {
   try {
     return await fetchApi<LifecycleSearchResult[]>(`/lifecycle/search?q=${encodeURIComponent(query)}`, { token })
@@ -177,9 +174,6 @@ export async function searchItemsForLifecycle(token: string, query: string): Pro
   }
 }
 
-/**
- * Get complete lifecycle timeline for a specific item copy
- */
 export async function getItemCopyLifecycle(token: string, copyId: number): Promise<LifecycleTimeline> {
   try {
     return await fetchApi<LifecycleTimeline>(`/lifecycle/item-copy/${copyId}`, { token })
@@ -191,9 +185,6 @@ export async function getItemCopyLifecycle(token: string, copyId: number): Promi
   }
 }
 
-/**
- * Get lifecycle timelines for all copies of a catalog item
- */
 export async function getCatalogItemLifecycle(token: string, itemId: number): Promise<LifecycleTimeline[]> {
   try {
     return await fetchApi<LifecycleTimeline[]>(`/lifecycle/item/${itemId}`, { token })
@@ -205,9 +196,6 @@ export async function getCatalogItemLifecycle(token: string, itemId: number): Pr
   }
 }
 
-/**
- * Create a manual lifecycle event
- */
 export async function createLifecycleEvent(
   token: string,
   eventData: LifecycleEventCreate
@@ -226,9 +214,6 @@ export async function createLifecycleEvent(
   }
 }
 
-/**
- * Get lifecycle events filtered by event type (client-side filtering)
- */
 export function filterEventsByType(
   events: LifecycleEvent[],
   eventTypes: LifecycleEventType[]
@@ -236,9 +221,6 @@ export function filterEventsByType(
   return events.filter(event => eventTypes.includes(event.event_type))
 }
 
-/**
- * Get lifecycle events filtered by stage (client-side filtering)
- */
 export function filterEventsByStage(
   events: LifecycleEvent[],
   stage: LifecycleStage
@@ -247,9 +229,6 @@ export function filterEventsByStage(
   return events.filter(event => stageEvents.includes(event.event_type))
 }
 
-/**
- * Get the current stage of an item based on its most recent event
- */
 export function getCurrentStage(events: LifecycleEvent[]): LifecycleStage | null {
   if (!events || events.length === 0) return null
 
@@ -270,9 +249,6 @@ export function getCurrentStage(events: LifecycleEvent[]): LifecycleStage | null
   return 'other'
 }
 
-/**
- * Get lifecycle statistics for a timeline
- */
 export function getLifecycleStats(timeline: LifecycleTimeline) {
   const events = timeline.events
   const stats: Record<LifecycleStage, number> = {
@@ -299,16 +275,10 @@ export function getLifecycleStats(timeline: LifecycleTimeline) {
   return stats
 }
 
-/**
- * Format event type for display
- */
 export function formatEventType(eventType: LifecycleEventType): string {
   return LIFECYCLE_EVENT_LABELS[eventType] || eventType
 }
 
-/**
- * Get stage info for an event type
- */
 export function getStageForEventType(eventType: LifecycleEventType): LifecycleStage {
   for (const [stage, stageInfo] of Object.entries(LIFECYCLE_STAGES)) {
     if (stageInfo.events.includes(eventType)) {
@@ -340,9 +310,6 @@ function daysSince(dateStr: string): number {
   return Math.floor((now.getTime() - then.getTime()) / (1000 * 60 * 60 * 24))
 }
 
-/**
- * Detect lifecycle alerts for an item based on its timeline
- */
 export function getLifecycleAlerts(timeline: LifecycleTimeline): LifecycleAlert[] {
   const alerts: LifecycleAlert[] = []
   const events = timeline.events

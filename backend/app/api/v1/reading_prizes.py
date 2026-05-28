@@ -28,7 +28,6 @@ from .dependencies import check_admin_access
 
 
 class RedemptionStatus(str, Enum):
-    """Status of a prize redemption."""
 
     pending = "pending"  # Waiting for approval
     approved = "approved"  # Approved by admin
@@ -42,7 +41,6 @@ class RedemptionStatus(str, Enum):
 
 
 class PrizeBase(BaseModel):
-    """Base schema for prizes."""
 
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = Field(None, max_length=1000)
@@ -53,13 +51,11 @@ class PrizeBase(BaseModel):
 
 
 class PrizeCreate(PrizeBase):
-    """Schema for creating a prize."""
 
     pass
 
 
 class PrizeResponse(PrizeBase):
-    """Schema for prize response."""
 
     id: int
     program_id: Optional[int]
@@ -73,20 +69,17 @@ class PrizeResponse(PrizeBase):
 
 
 class RedemptionBase(BaseModel):
-    """Base schema for redemptions."""
 
     prize_id: int
     user_id: Optional[int] = None
 
 
 class RedemptionCreate(BaseModel):
-    """Schema for creating a redemption."""
 
     prize_id: int = Field(..., ge=1)
 
 
 class RedemptionResponse(BaseModel):
-    """Schema for redemption response."""
 
     id: int
     prize_id: int
@@ -104,7 +97,6 @@ class RedemptionResponse(BaseModel):
 
 
 class PaginatedPrizesResponse(BaseModel):
-    """Paginated list of prizes."""
 
     items: List[PrizeResponse]
     total: int
@@ -113,7 +105,6 @@ class PaginatedPrizesResponse(BaseModel):
 
 
 class PaginatedRedemptionsResponse(BaseModel):
-    """Paginated list of redemptions."""
 
     items: List[RedemptionResponse]
     total: int
@@ -122,20 +113,17 @@ class PaginatedRedemptionsResponse(BaseModel):
 
 
 class RedemptionApprovalRequest(BaseModel):
-    """Request to approve a redemption."""
 
     approved: bool = True
     notes: Optional[str] = Field(None, max_length=500)
 
 
 class RedemptionDeliveryRequest(BaseModel):
-    """Request to mark redemption as delivered."""
 
     delivery_notes: Optional[str] = Field(None, max_length=500)
 
 
 class RedemptionCancelRequest(BaseModel):
-    """Request to cancel a redemption."""
 
     reason: Optional[str] = Field(None, max_length=500)
 
@@ -145,7 +133,6 @@ class RedemptionCancelRequest(BaseModel):
 # ============================================================================
 
 async def require_reading_programs_enabled(db: AsyncSession = Depends(get_db)) -> None:
-    """Require reading programs feature to be enabled."""
     enabled = await OrganizationFeaturesService.is_feature_enabled(db, "reading_programs_enabled")
     if not enabled:
         raise HTTPException(

@@ -8,10 +8,10 @@ moved routes is byte-for-byte identical; unused imports in this slice are
 intentional and may be pruned in a follow-up.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -513,7 +513,6 @@ async def get_program_book_recommendations(
             program_id = int(checkout.notes.split("Reading Program ID: ")[1].split(".")[0])
         except (IndexError, ValueError) as e:
             logger.warning("Failed to extract program ID from checkout notes: %s", e)
-            pass
 
     # Get shared reading lists that might be relevant
     conditions = [SharedReadingList.partner_id == checkout.partner_id]

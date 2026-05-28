@@ -45,7 +45,6 @@ async def get_approved_household_links(
     user_id: int,
     db: AsyncSession
 ) -> list[HouseholdLink]:
-    """Get all approved household links for a user (as requester)."""
     result = await db.execute(
         select(HouseholdLink).filter(
             and_(
@@ -64,7 +63,6 @@ async def get_household_members(
     household_id: int,
     db: AsyncSession
 ) -> list[User]:
-    """Get all users in a household."""
     result = await db.execute(
         select(User).filter(User.household_id == household_id)
     )
@@ -75,7 +73,6 @@ async def get_child_accounts(
     parent_id: int,
     db: AsyncSession
 ) -> list[User]:
-    """Get all approved child accounts for a parent."""
     result = await db.execute(
         select(User).filter(
             User.id.in_(
@@ -95,11 +92,6 @@ async def calculate_household_aggregates(
     household_id: int,
     db: AsyncSession
 ) -> tuple[list, list, list]:
-    """
-    Calculate aggregated holds, checkouts, and fines for a household.
-
-    Returns: (holds, checkouts, fines) tuples - efficiently loaded with single queries
-    """
     # Get all users in household
     household_users = await get_household_members(household_id, db)
     user_ids = [u.id for u in household_users]
@@ -142,7 +134,6 @@ async def calculate_household_aggregates(
 
 
 def format_link_response(link: HouseholdLink) -> HouseholdLinkResponse:
-    """Format a HouseholdLink model as response."""
     return HouseholdLinkResponse(
         id=link.id,
         requester_id=link.requester_id,
@@ -158,12 +149,6 @@ def format_link_response(link: HouseholdLink) -> HouseholdLinkResponse:
 
 
 def _redact_teen_holds(holds: list, teen_user_ids: set[int]) -> list:
-    """Redact title details for teen household members' holds.
-
-    Parents see that a hold exists (count, position, dates) but not what
-    the title is. This respects teen privacy while keeping parents aware
-    of account activity for fine/overdue purposes.
-    """
     redacted = []
     for hold in holds:
         if hold.user_id in teen_user_ids and hold.item:
@@ -174,11 +159,6 @@ def _redact_teen_holds(holds: list, teen_user_ids: set[int]) -> list:
 
 
 def _redact_teen_checkouts(checkouts: list, teen_user_ids: set[int]) -> list:
-    """Redact title details for teen household members' checkouts.
-
-    Same rationale as hold redaction -- parents see due dates and overdue
-    status but not specific titles.
-    """
     redacted = []
     for checkout in checkouts:
         if checkout.user_id in teen_user_ids and checkout.item:

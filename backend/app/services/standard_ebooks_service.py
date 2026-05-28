@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for Standard Ebooks integration."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from sqlalchemy import delete, func, select
@@ -33,7 +32,7 @@ from ..schemas.standard_ebooks import (
 )
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class StandardEbooksServiceError(Exception):
@@ -41,7 +40,6 @@ class StandardEbooksServiceError(Exception):
 
 
 class StandardEbooksService:
-    """Service for managing Standard Ebooks integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -58,7 +56,6 @@ class StandardEbooksService:
             self._client = None
 
     async def search_api(self, query: str) -> StandardEbookSearchResponse:
-        """Search Standard Ebooks catalog via feed."""
         client = await self._get_client()
         try:
             books_data = await client.search(query)
@@ -75,10 +72,9 @@ class StandardEbooksService:
                 ))
             return StandardEbookSearchResponse(count=len(books), books=books)
         except StandardEbooksClientError as e:
-            raise StandardEbooksServiceError(f"Search failed: {e.message}")
+            raise StandardEbooksServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> StandardEbookSearchResponse:
-        """Search local cached Standard Ebooks."""
         stmt = select(StandardEbook)
         if query:
             safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -302,7 +298,7 @@ class StandardEbooksService:
                 ingested = await ingestion._ingest_standard_ebooks()
                 await self.db.commit()
                 logger.info(f"Auto-ingested {ingested} Standard Ebooks into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- auto-ingestion non-fatal: sync success not blocked by catalog ingest failure
                 logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
 
             return {"success": True, "books_synced": synced_count, "catalog_ingested": ingested}
@@ -312,7 +308,7 @@ class StandardEbooksService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise StandardEbooksServiceError(f"Sync failed: {e}")
+            raise StandardEbooksServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> StandardEbookStatsResponse:
         book_count = (await self.db.execute(select(func.count(StandardEbook.id)))).scalar() or 0

@@ -1,20 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Immigrant Services API.
-
-Provides validation schemas for:
-- Citizenship resources
-- ESL classes and enrollments
-- Conversation circles
-- Cultural programs
-- Translation services
-- Community liaison contacts
-- Multilingual resources
-- Welcome packets
-- Partner organizations
-- Impact stories
-"""
 
 from typing import List, Optional
 from datetime import date, datetime
@@ -34,7 +19,6 @@ from ..models.immigrant_services import (
 # ============================================================================
 
 class CitizenshipResourceCreate(StrictInputSchema):
-    """Create citizenship resource."""
     title: str = Field(..., min_length=1, max_length=500)
     description: Optional[str] = None
     category: ResourceCategory
@@ -53,7 +37,6 @@ class CitizenshipResourceCreate(StrictInputSchema):
 
 
 class CitizenshipResourceUpdate(StrictInputSchema):
-    """Update citizenship resource."""
     title: Optional[str] = None
     description: Optional[str] = None
     category: Optional[ResourceCategory] = None
@@ -73,7 +56,6 @@ class CitizenshipResourceUpdate(StrictInputSchema):
 
 
 class CitizenshipResourceResponse(BaseModel):
-    """Citizenship resource response."""
     id: int
     title: str
     description: Optional[str]
@@ -102,7 +84,6 @@ class CitizenshipResourceResponse(BaseModel):
 # ============================================================================
 
 class ESLClassCreate(StrictInputSchema):
-    """Create ESL class."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
     level: ESLLevel
@@ -130,7 +111,6 @@ class ESLClassCreate(StrictInputSchema):
 
 
 class ESLClassUpdate(StrictInputSchema):
-    """Update ESL class."""
     title: Optional[str] = None
     description: Optional[str] = None
     level: Optional[ESLLevel] = None
@@ -160,7 +140,6 @@ class ESLClassUpdate(StrictInputSchema):
 
 
 class ESLClassResponse(BaseModel):
-    """ESL class response."""
     id: int
     title: str
     description: Optional[str]
@@ -195,14 +174,12 @@ class ESLClassResponse(BaseModel):
 
 
 class ESLEnrollmentCreate(StrictInputSchema):
-    """Create ESL enrollment."""
     esl_class_id: int
     patron_id: int
     enrollment_date: date
 
 
 class ESLEnrollmentUpdate(StrictInputSchema):
-    """Update ESL enrollment."""
     status: Optional[str] = None
     attendance_count: Optional[int] = None
     certificate_earned: Optional[bool] = None
@@ -212,7 +189,6 @@ class ESLEnrollmentUpdate(StrictInputSchema):
 
 
 class ESLEnrollmentResponse(BaseModel):
-    """ESL enrollment response."""
     id: int
     esl_class_id: int
     patron_id: int
@@ -230,7 +206,6 @@ class ESLEnrollmentResponse(BaseModel):
 
 
 class ESLEnrollmentWithPatronResponse(BaseModel):
-    """ESL enrollment with joined patron identity for staff roster views."""
     id: int
     esl_class_id: int
     patron_id: int
@@ -251,7 +226,6 @@ class ESLEnrollmentWithPatronResponse(BaseModel):
 
 
 class ESLEnrollmentWithPatronListResponse(BaseModel):
-    """List wrapper for class-roster enrollments."""
     items: List[ESLEnrollmentWithPatronResponse]
     total: int
     limit: int
@@ -263,7 +237,6 @@ class ESLEnrollmentWithPatronListResponse(BaseModel):
 # ============================================================================
 
 class ConversationCircleCreate(StrictInputSchema):
-    """Create conversation circle."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
     circle_type: CircleType
@@ -286,7 +259,6 @@ class ConversationCircleCreate(StrictInputSchema):
 
 
 class ConversationCircleUpdate(StrictInputSchema):
-    """Update conversation circle."""
     title: Optional[str] = None
     description: Optional[str] = None
     circle_type: Optional[CircleType] = None
@@ -309,7 +281,6 @@ class ConversationCircleUpdate(StrictInputSchema):
 
 
 class ConversationCircleResponse(BaseModel):
-    """Conversation circle response."""
     id: int
     title: str
     description: Optional[str]
@@ -342,7 +313,6 @@ class ConversationCircleResponse(BaseModel):
 # ============================================================================
 
 class CulturalProgramCreate(StrictInputSchema):
-    """Create cultural program."""
     title: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
     program_type: ProgramType
@@ -370,7 +340,6 @@ class CulturalProgramCreate(StrictInputSchema):
 
 
 class CulturalProgramUpdate(StrictInputSchema):
-    """Update cultural program."""
     title: Optional[str] = None
     description: Optional[str] = None
     program_type: Optional[ProgramType] = None
@@ -400,7 +369,6 @@ class CulturalProgramUpdate(StrictInputSchema):
 
 
 class CulturalProgramResponse(BaseModel):
-    """Cultural program response."""
     id: int
     title: str
     description: Optional[str]
@@ -439,7 +407,6 @@ class CulturalProgramResponse(BaseModel):
 # ============================================================================
 
 class TranslationServiceCreate(StrictInputSchema):
-    """Create translation service."""
     title: str = Field(..., min_length=1, max_length=300)
     service_type: TranslationServiceType
     source_language: str
@@ -456,7 +423,6 @@ class TranslationServiceCreate(StrictInputSchema):
 
 
 class TranslationServiceUpdate(StrictInputSchema):
-    """Update translation service."""
     title: Optional[str] = None
     service_type: Optional[TranslationServiceType] = None
     source_language: Optional[str] = None
@@ -474,7 +440,6 @@ class TranslationServiceUpdate(StrictInputSchema):
 
 
 class TranslationServiceResponse(BaseModel):
-    """Translation service response."""
     id: int
     title: str
     service_type: TranslationServiceType
@@ -497,7 +462,6 @@ class TranslationServiceResponse(BaseModel):
 
 
 class TranslationRequestCreate(StrictInputSchema):
-    """Create translation request."""
     service_id: Optional[int] = None
     patron_id: Optional[int] = None
     required_date: Optional[date] = None
@@ -511,7 +475,6 @@ class TranslationRequestCreate(StrictInputSchema):
 
 
 class TranslationRequestUpdate(StrictInputSchema):
-    """Update translation request."""
     service_id: Optional[int] = None
     status: Optional[TranslationStatus] = None
     completion_date: Optional[date] = None
@@ -521,7 +484,6 @@ class TranslationRequestUpdate(StrictInputSchema):
 
 
 class TranslationRequestResponse(BaseModel):
-    """Translation request response."""
     id: int
     service_id: Optional[int]
     patron_id: Optional[int]
@@ -551,7 +513,6 @@ class TranslationRequestResponse(BaseModel):
 # ============================================================================
 
 class CommunityLiaisonContactCreate(StrictInputSchema):
-    """Create community liaison contact."""
     first_name: str = Field(..., min_length=1, max_length=150)
     last_name: str = Field(..., min_length=1, max_length=150)
     title: Optional[str] = None
@@ -570,7 +531,6 @@ class CommunityLiaisonContactCreate(StrictInputSchema):
 
 
 class CommunityLiaisonContactUpdate(StrictInputSchema):
-    """Update community liaison contact."""
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     title: Optional[str] = None
@@ -591,7 +551,6 @@ class CommunityLiaisonContactUpdate(StrictInputSchema):
 
 
 class CommunityLiaisonContactResponse(BaseModel):
-    """Community liaison contact response."""
     id: int
     first_name: str
     last_name: str
@@ -621,7 +580,6 @@ class CommunityLiaisonContactResponse(BaseModel):
 # ============================================================================
 
 class MultilingualResourceCreate(StrictInputSchema):
-    """Create multilingual resource."""
     title: str = Field(..., min_length=1, max_length=500)
     description: Optional[str] = None
     language: str
@@ -641,7 +599,6 @@ class MultilingualResourceCreate(StrictInputSchema):
 
 
 class MultilingualResourceUpdate(StrictInputSchema):
-    """Update multilingual resource."""
     title: Optional[str] = None
     description: Optional[str] = None
     language: Optional[str] = None
@@ -662,7 +619,6 @@ class MultilingualResourceUpdate(StrictInputSchema):
 
 
 class MultilingualResourceResponse(BaseModel):
-    """Multilingual resource response."""
     id: int
     title: str
     description: Optional[str]
@@ -692,7 +648,6 @@ class MultilingualResourceResponse(BaseModel):
 # ============================================================================
 
 class WelcomePacketCreate(StrictInputSchema):
-    """Create welcome packet."""
     title: str = Field(..., min_length=1, max_length=300)
     packet_type: PacketType
     description: Optional[str] = None
@@ -705,7 +660,6 @@ class WelcomePacketCreate(StrictInputSchema):
 
 
 class WelcomePacketUpdate(StrictInputSchema):
-    """Update welcome packet."""
     title: Optional[str] = None
     packet_type: Optional[PacketType] = None
     description: Optional[str] = None
@@ -720,7 +674,6 @@ class WelcomePacketUpdate(StrictInputSchema):
 
 
 class WelcomePacketResponse(BaseModel):
-    """Welcome packet response."""
     id: int
     title: str
     packet_type: PacketType
@@ -745,7 +698,6 @@ class WelcomePacketResponse(BaseModel):
 # ============================================================================
 
 class PartnerOrganizationCreate(StrictInputSchema):
-    """Create partner organization."""
     name: str = Field(..., min_length=1, max_length=300)
     description: Optional[str] = None
     organization_type: Optional[str] = None
@@ -773,7 +725,6 @@ class PartnerOrganizationCreate(StrictInputSchema):
 
 
 class PartnerOrganizationUpdate(StrictInputSchema):
-    """Update partner organization."""
     name: Optional[str] = None
     description: Optional[str] = None
     organization_type: Optional[str] = None
@@ -806,7 +757,6 @@ class PartnerOrganizationUpdate(StrictInputSchema):
 
 
 class PartnerOrganizationResponse(BaseModel):
-    """Partner organization response."""
     id: int
     name: str
     description: Optional[str]
@@ -848,7 +798,6 @@ class PartnerOrganizationResponse(BaseModel):
 # ============================================================================
 
 class ImpactStoryCreate(StrictInputSchema):
-    """Create impact story."""
     title: str = Field(..., min_length=1, max_length=500)
     summary: Optional[str] = None
     full_story: str
@@ -867,7 +816,6 @@ class ImpactStoryCreate(StrictInputSchema):
 
 
 class ImpactStoryUpdate(StrictInputSchema):
-    """Update impact story."""
     title: Optional[str] = None
     summary: Optional[str] = None
     full_story: Optional[str] = None
@@ -892,7 +840,6 @@ class ImpactStoryUpdate(StrictInputSchema):
 
 
 class ImpactStoryResponse(BaseModel):
-    """Impact story response."""
     id: int
     title: str
     summary: Optional[str]
@@ -929,7 +876,6 @@ class ImpactStoryResponse(BaseModel):
 # ============================================================================
 
 class CitizenshipResourceListResponse(BaseModel):
-    """List of citizenship resources."""
     items: List[CitizenshipResourceResponse]
     total: int
     limit: int
@@ -937,7 +883,6 @@ class CitizenshipResourceListResponse(BaseModel):
 
 
 class ESLClassListResponse(BaseModel):
-    """List of ESL classes."""
     items: List[ESLClassResponse]
     total: int
     limit: int
@@ -945,7 +890,6 @@ class ESLClassListResponse(BaseModel):
 
 
 class ConversationCircleListResponse(BaseModel):
-    """List of conversation circles."""
     items: List[ConversationCircleResponse]
     total: int
     limit: int
@@ -953,7 +897,6 @@ class ConversationCircleListResponse(BaseModel):
 
 
 class CulturalProgramListResponse(BaseModel):
-    """List of cultural programs."""
     items: List[CulturalProgramResponse]
     total: int
     limit: int
@@ -961,7 +904,6 @@ class CulturalProgramListResponse(BaseModel):
 
 
 class TranslationServiceListResponse(BaseModel):
-    """List of translation services."""
     items: List[TranslationServiceResponse]
     total: int
     limit: int
@@ -969,7 +911,6 @@ class TranslationServiceListResponse(BaseModel):
 
 
 class TranslationRequestListResponse(BaseModel):
-    """List of translation requests."""
     items: List[TranslationRequestResponse]
     total: int
     limit: int
@@ -977,7 +918,6 @@ class TranslationRequestListResponse(BaseModel):
 
 
 class CommunityLiaisonContactListResponse(BaseModel):
-    """List of community liaison contacts."""
     items: List[CommunityLiaisonContactResponse]
     total: int
     limit: int
@@ -985,7 +925,6 @@ class CommunityLiaisonContactListResponse(BaseModel):
 
 
 class MultilingualResourceListResponse(BaseModel):
-    """List of multilingual resources."""
     items: List[MultilingualResourceResponse]
     total: int
     limit: int
@@ -993,7 +932,6 @@ class MultilingualResourceListResponse(BaseModel):
 
 
 class WelcomePacketListResponse(BaseModel):
-    """List of welcome packets."""
     items: List[WelcomePacketResponse]
     total: int
     limit: int
@@ -1001,7 +939,6 @@ class WelcomePacketListResponse(BaseModel):
 
 
 class PartnerOrganizationListResponse(BaseModel):
-    """List of partner organizations."""
     items: List[PartnerOrganizationResponse]
     total: int
     limit: int
@@ -1009,7 +946,6 @@ class PartnerOrganizationListResponse(BaseModel):
 
 
 class ImpactStoryListResponse(BaseModel):
-    """List of impact stories."""
     items: List[ImpactStoryResponse]
     total: int
     limit: int

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff timesheet -- view clock-in/out history, breaks, and daily summaries."""
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -23,7 +23,7 @@ except ImportError:
     LIBRARY_TZ = pytz.timezone("America/New_York")
 
 router = APIRouter(prefix="/staff/timesheet", tags=["staff-timesheet"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -78,7 +78,6 @@ async def _get_day_summary(
     day: date,
     scheduled_hours: float | None = None,
 ) -> TimesheetDayResponse:
-    """Build a single-day timesheet summary from time entries."""
     result = await db.execute(
         select(StaffTimeEntry)
         .where(and_(
@@ -191,7 +190,7 @@ async def get_timesheet_summary(
         sd = date.fromisoformat(start_date)
         ed = date.fromisoformat(end_date)
     except ValueError:
-        raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD")
+        raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD") from None
 
     if ed < sd:
         raise HTTPException(status_code=422, detail="end_date must be >= start_date")
@@ -256,7 +255,7 @@ async def get_timesheet_entries(
         try:
             target = date.fromisoformat(entry_date)
         except ValueError:
-            raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD")
+            raise HTTPException(status_code=422, detail="Invalid date format, use YYYY-MM-DD") from None
 
     try:
         result = await db.execute(
@@ -408,17 +407,17 @@ async def admin_create_entry(
     try:
         etype = TimeEntryType(payload.entry_type)
     except ValueError:
-        raise HTTPException(status_code=422, detail=f"Invalid entry_type: {payload.entry_type}")
+        raise HTTPException(status_code=422, detail=f"Invalid entry_type: {payload.entry_type}") from None
 
     try:
         recorded = _parse_iso_utc(payload.recorded_at)
     except ValueError:
-        raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601")
+        raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601") from None
 
     try:
         shift_d = date.fromisoformat(payload.shift_date)
     except ValueError:
-        raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD")
+        raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD") from None
 
     note = (payload.notes or "").strip()
     audit = f"manual entry by {admin_user.first_name} (admin id={admin_user.id})"
@@ -439,7 +438,7 @@ async def admin_create_entry(
         try:
             from ....services.time_entry_service import sync_shift_actuals
             await sync_shift_actuals(db, payload.staff_id, shift_d)
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
             logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
 
     return TimeEntryResponse(
@@ -470,7 +469,7 @@ async def admin_update_entry(
         try:
             entry.recorded_at = _parse_iso_utc(payload.recorded_at)
         except ValueError:
-            raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601")
+            raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601") from None
 
     audit = f"edited by {admin_user.first_name} (admin id={admin_user.id})"
     if payload.notes is not None:
@@ -487,7 +486,7 @@ async def admin_update_entry(
         try:
             from ....services.time_entry_service import sync_shift_actuals
             await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
             logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
 
     return TimeEntryResponse(
@@ -524,7 +523,7 @@ async def admin_delete_entry(
         try:
             from ....services.time_entry_service import sync_shift_actuals
             await sync_shift_actuals(db, staff_id, shift_d)
-        except Exception:
+        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already deleted
             logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
 
     return None

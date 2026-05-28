@@ -96,7 +96,6 @@ class BookClubListResponse(BaseModel):
 
 
 class DiscussionSearchHit(BaseModel):
-    """A single search-result row from the discussion archive."""
 
     id: int
     meeting_id: int
@@ -110,7 +109,6 @@ class DiscussionSearchHit(BaseModel):
 
 
 class DiscussionSearchResponse(BaseModel):
-    """Response for GET /book-clubs/{club_id}/discussions/search."""
 
     hits: List[DiscussionSearchHit] = []
     total: int = 0
@@ -119,7 +117,6 @@ class DiscussionSearchResponse(BaseModel):
 
 
 class MeetingArchiveResponse(BaseModel):
-    """Response for PATCH archive/unarchive endpoints."""
 
     id: int
     book_club_id: int

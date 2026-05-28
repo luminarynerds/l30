@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for engagement surveys."""
 from datetime import datetime
 from enum import Enum
 from typing import Any, List, Optional
@@ -115,7 +114,6 @@ class SurveyResponseSubmit(StrictInputSchema):
 
 
 class SurveyOutcomePublic(BaseModel):
-    """Subset of SurveyOutcome rows safe to return to the client."""
     model_config = ConfigDict(from_attributes=True)
     outcome_type: str
     target: Optional[str] = None
@@ -123,7 +121,6 @@ class SurveyOutcomePublic(BaseModel):
 
 
 class SurveyResponseResult(BaseModel):
-    """Returned to the client after submitting a response."""
     response_id: int
     status: SurveyResponseStatus
     score: Optional[int] = None

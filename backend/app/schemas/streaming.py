@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for streaming service API."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -22,7 +21,6 @@ from ..models.streaming import (
 
 
 class StreamingServiceConfigBase(BaseModel):
-    """Base schema for streaming service configuration."""
     service: StreamingService
     is_active: bool = True
     api_base_url: str
@@ -33,13 +31,11 @@ class StreamingServiceConfigBase(BaseModel):
 
 
 class StreamingServiceConfigCreate(StrictInputSchema, StreamingServiceConfigBase):
-    """Schema for creating a streaming service configuration."""
     api_key: str | None = None
     api_secret: str | None = None
 
 
 class StreamingServiceConfigUpdate(StrictInputSchema):
-    """Schema for updating a streaming service configuration."""
     is_active: bool | None = None
     api_base_url: str | None = None
     api_key: str | None = None
@@ -51,7 +47,6 @@ class StreamingServiceConfigUpdate(StrictInputSchema):
 
 
 class StreamingServiceConfigResponse(StreamingServiceConfigBase):
-    """Schema for streaming service configuration response."""
     id: int
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -65,7 +60,6 @@ class StreamingServiceConfigResponse(StreamingServiceConfigBase):
 
 
 class StreamingBudgetCreate(StrictInputSchema):
-    """Schema for creating a streaming budget."""
     service_config_id: int
     fiscal_year: int
     fiscal_month: int | None = None
@@ -74,13 +68,11 @@ class StreamingBudgetCreate(StrictInputSchema):
 
 
 class StreamingBudgetUpdate(StrictInputSchema):
-    """Schema for updating a streaming budget."""
     allocated_amount: Decimal | None = None
     max_checkouts: int | None = None
 
 
 class StreamingBudgetResponse(BaseModel):
-    """Schema for streaming budget response."""
     id: int
     service_config_id: int
     service_name: str | None = None
@@ -105,19 +97,16 @@ class StreamingBudgetResponse(BaseModel):
 
 
 class PatronStreamingLimitCreate(StrictInputSchema):
-    """Schema for creating a patron streaming limit."""
     user_id: int
     service_config_id: int
     monthly_limit: int = 5
 
 
 class PatronStreamingLimitUpdate(StrictInputSchema):
-    """Schema for updating a patron streaming limit."""
     monthly_limit: int | None = None
 
 
 class PatronStreamingLimitResponse(BaseModel):
-    """Schema for patron streaming limit response."""
     id: int
     user_id: int
     service_config_id: int
@@ -132,14 +121,12 @@ class PatronStreamingLimitResponse(BaseModel):
 
 
 class DefaultPatronStreamingLimitCreate(StrictInputSchema):
-    """Schema for creating a default patron streaming limit by role."""
     service_config_id: int
     user_role: str
     monthly_limit: int = 5
 
 
 class DefaultPatronStreamingLimitResponse(BaseModel):
-    """Schema for default patron streaming limit response."""
     id: int
     service_config_id: int
     user_role: str
@@ -155,7 +142,6 @@ class DefaultPatronStreamingLimitResponse(BaseModel):
 
 
 class StreamingCatalogItemBase(BaseModel):
-    """Base schema for streaming catalog item."""
     external_id: str
     title: str
     author: str | None = None
@@ -172,13 +158,11 @@ class StreamingCatalogItemBase(BaseModel):
 
 
 class StreamingCatalogItemCreate(StrictInputSchema, StreamingCatalogItemBase):
-    """Schema for creating a streaming catalog item."""
     service_config_id: int
     catalog_item_id: int | None = None
 
 
 class StreamingCatalogItemResponse(StreamingCatalogItemBase):
-    """Schema for streaming catalog item response."""
     id: int
     service_config_id: int
     service_name: str | None = None
@@ -194,7 +178,6 @@ class StreamingCatalogItemResponse(StreamingCatalogItemBase):
 
 
 class StreamingSearchResult(BaseModel):
-    """Schema for unified streaming search result."""
     items: list[StreamingCatalogItemResponse]
     total_count: int
     services_searched: list[str]
@@ -207,12 +190,10 @@ class StreamingSearchResult(BaseModel):
 
 
 class StreamingCheckoutCreate(StrictInputSchema):
-    """Schema for creating a streaming checkout."""
     streaming_item_id: int
 
 
 class StreamingCheckoutResponse(BaseModel):
-    """Schema for streaming checkout response."""
     id: int
     user_id: int | None = None
     service_config_id: int
@@ -237,7 +218,6 @@ class StreamingCheckoutResponse(BaseModel):
 
 
 class StreamingCheckoutReturn(BaseModel):
-    """Schema for returning a streaming checkout."""
     checkout_id: int
 
 
@@ -247,7 +227,6 @@ class StreamingCheckoutReturn(BaseModel):
 
 
 class PatronStreamingOverview(BaseModel):
-    """Schema for patron's streaming overview."""
     service: StreamingService
     service_name: str
     monthly_limit: int
@@ -259,7 +238,6 @@ class PatronStreamingOverview(BaseModel):
 
 
 class PatronStreamingDashboard(BaseModel):
-    """Schema for patron's complete streaming dashboard."""
     services: list[PatronStreamingOverview]
     total_active_checkouts: int
     recent_checkouts: list[StreamingCheckoutResponse]
@@ -271,7 +249,6 @@ class PatronStreamingDashboard(BaseModel):
 
 
 class StreamingUsageStatsCreate(StrictInputSchema):
-    """Schema for creating streaming usage stats."""
     service_config_id: int
     stat_date: datetime
     total_checkouts: int = 0
@@ -282,7 +259,6 @@ class StreamingUsageStatsCreate(StrictInputSchema):
 
 
 class StreamingUsageStatsResponse(BaseModel):
-    """Schema for streaming usage stats response."""
     id: int
     service_config_id: int
     service_name: str | None = None
@@ -299,7 +275,6 @@ class StreamingUsageStatsResponse(BaseModel):
 
 
 class StreamingDashboardStats(BaseModel):
-    """Schema for staff streaming dashboard summary."""
     # Overall stats
     total_checkouts_this_month: int
     total_cost_this_month: Decimal
@@ -321,7 +296,6 @@ class StreamingDashboardStats(BaseModel):
 
 
 class CollectionDevelopmentReport(BaseModel):
-    """Schema for collection development report."""
     report_period_start: datetime
     report_period_end: datetime
 
@@ -352,7 +326,6 @@ class CollectionDevelopmentReport(BaseModel):
 
 
 class UnifiedSearchQuery(BaseModel):
-    """Schema for unified search across streaming services."""
     query: str
     content_types: list[StreamingContentType] | None = None
     services: list[StreamingService] | None = None
@@ -362,7 +335,6 @@ class UnifiedSearchQuery(BaseModel):
 
 
 class UnifiedSearchResponse(BaseModel):
-    """Schema for unified search response."""
     items: list[StreamingCatalogItemResponse]
     total_count: int
     page: int
@@ -378,7 +350,6 @@ class UnifiedSearchResponse(BaseModel):
 
 
 class CatalogStreamingAvailability(BaseModel):
-    """Schema showing streaming availability for a catalog item."""
     catalog_item_id: int
     catalog_item_title: str
     streaming_options: list[StreamingCatalogItemResponse]
@@ -386,7 +357,6 @@ class CatalogStreamingAvailability(BaseModel):
 
 
 class BulkStreamingAvailability(BaseModel):
-    """Schema for bulk streaming availability check."""
     items: list[CatalogStreamingAvailability]
 
 
@@ -396,7 +366,6 @@ class BulkStreamingAvailability(BaseModel):
 
 
 class DeepLinkResponse(BaseModel):
-    """Schema for deep link to streaming content."""
     streaming_item_id: int
     service: StreamingService
     title: str
@@ -412,7 +381,6 @@ class DeepLinkResponse(BaseModel):
 
 
 class PaginatedStreamingCheckoutsResponse(BaseModel):
-    """Paginated response for streaming checkouts."""
     items: list[StreamingCheckoutResponse] = Field(..., description="List of streaming checkouts")
     total: int = Field(..., ge=0, description="Total number of checkouts")
     page: int = Field(..., ge=1, description="Current page number")

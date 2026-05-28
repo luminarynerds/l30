@@ -85,25 +85,10 @@ FORMAT_BUCKETS = ("book", "ebook", "audiobook")
 
 
 def _base_url(request: Request) -> str:
-    """Absolute base URL for the current request (scheme + host).
-
-    OPDS feeds MUST have absolute URLs in ``link`` elements -- desktop /
-    mobile readers fetch the feed once and then dereference each link out
-    of their own client, with no knowledge of the original request host.
-    We pull the scheme + host from the request rather than hard-coding
-    https://l30.org so the dev server, demo stack, and prod all return
-    self-consistent feeds.
-    """
     return str(request.base_url).rstrip("/")
 
 
 def _wants_json(request: Request) -> bool:
-    """True when the caller asked for ``application/opds+json``.
-
-    Plain ``application/json`` is intentionally NOT treated as OPDS JSON --
-    a curl `-H 'Accept: application/json'` should still get the XML feed
-    so we don't surface OPDS 2.0 to clients that aren't asking for it.
-    """
     accept = request.headers.get("accept", "")
     return OPDS_JSON_TYPE in accept
 
@@ -114,15 +99,6 @@ def _wants_json(request: Request) -> bool:
 
 
 def _anonymous_visibility_filter(query):
-    """Apply the same visibility predicates as ``_execute_catalog_search``
-    does for an anonymous user (no current_user).
-
-    Centralizes the filter so every OPDS handler is guaranteed to:
-
-    * only surface ``CATALOGED`` items,
-    * only surface ``PUBLIC`` sensitivity,
-    * never surface withdrawn items.
-    """
     return query.where(
         CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
         CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC,
@@ -138,15 +114,6 @@ async def _fetch_items(
     page: int = 1,
     per_page: int = DEFAULT_PAGE_SIZE,
 ) -> tuple[list[CatalogItem], int]:
-    """Fetch a page of catalog items + total count, with anonymous
-    visibility filters applied.
-
-    ``order_by`` defaults to ``created_at DESC`` -- the OPDS spec doesn't
-    mandate a default ordering, but newest-first matches user expectations
-    for "browse the catalog" and matches the legacy ``/opds/catalog.xml``
-    behavior. ``extra_filters`` is a list of SQLAlchemy clauses ANDed onto
-    both the data and count queries.
-    """
     base = select(CatalogItem).options(selectinload(CatalogItem.images))
     count = select(func.count(CatalogItem.id))
     base = _anonymous_visibility_filter(base)
@@ -174,7 +141,6 @@ async def _fetch_items(
 def _pagination_links(
     request: Request, page: int, per_page: int, total: int
 ) -> list[dict]:
-    """RFC 5005 / OPDS pagination links: first / previous / next / last."""
     from urllib.parse import urlencode
 
     pages = max(1, (total + per_page - 1) // per_page)
@@ -229,12 +195,6 @@ def _respond_acq(
     per_page: int,
     extra_links: Sequence[dict] | None = None,
 ) -> Response:
-    """Render an acquisition feed in the caller-preferred format.
-
-    Both branches share ``self_url`` (the full incoming URL, including the
-    query string) so OPDS readers can re-fetch the exact same page later --
-    e.g. when the user comes back to a saved bookmark.
-    """
     base = _base_url(request)
     self_url = str(request.url)
     pag_links = list(_pagination_links(request, page, per_page, total))
@@ -748,8 +708,6 @@ async def opds_search(
 
 
 def _escape_xml(text: Optional[str]) -> str:
-    """Escape XML special chars. Used by the legacy ``/catalog.xml`` route
-    only -- the new feeds let lxml handle escaping."""
     if not text:
         return ""
     return (

@@ -1,14 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Patron Activity Report Builder.
-
-Consolidates patron engagement metrics previously scattered across
-board_report_service, branch_reporting_service, and annual_report_service.
-"""
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict
@@ -20,11 +14,10 @@ from ....models.fine import Fine, FineStatus
 from ....models.user import User, UserRole
 from ..base import ReportBuilder, ReportFilters, ReportResult
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PatronActivityReportBuilder(ReportBuilder):
-    """Generates patron engagement and activity reports."""
 
     report_name = "patron_activity"
 

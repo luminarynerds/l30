@@ -8,9 +8,6 @@
 
 import { AUTH_CONFIG } from '../constants/authConfig'
 
-/**
- * Custom authentication error class
- */
 export class AuthError extends Error {
   constructor(
     message: string,
@@ -22,9 +19,6 @@ export class AuthError extends Error {
   }
 }
 
-/**
- * Parse API error response and return user-friendly message
- */
 export function getAuthErrorMessage(error: unknown): {
   message: string
   isRetryable: boolean
@@ -68,9 +62,6 @@ export function getAuthErrorMessage(error: unknown): {
   }
 }
 
-/**
- * Handle specific HTTP error codes
- */
 export function getErrorMessageByCode(code: number | undefined): {
   message: string
   isRetryable: boolean
@@ -104,9 +95,6 @@ export function getErrorMessageByCode(code: number | undefined): {
   }
 }
 
-/**
- * Normalize error handling across auth flows
- */
 export function normalizeAuthError(error: unknown): AuthError {
   if (error instanceof AuthError) {
     return error

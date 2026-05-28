@@ -1,14 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Unified Report Scheduler Service.
 
-Handles recurring generation and email delivery of any unified report type
-(circulation, financial, patron_activity, collection, compliance,
-community_outcomes).  Mirrors the board_report_scheduler pattern but delegates
-report generation to the unified ReportFactory.
-"""
-
-import logging
+import contextlib
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -24,7 +18,7 @@ from .reports.base import OutputFormat, ReportFilters
 from .reports.factory import ReportFactory, ReportType
 from .unified_scheduler import ScheduleType, get_scheduling_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Day-of-week labels for cron (0 = Monday in Python, but cron uses 0 = Sunday).
@@ -33,7 +27,6 @@ _WEEKDAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
 class UnifiedReportScheduler:
-    """Manages recurring unified report generation schedules."""
 
     def __init__(self) -> None:
         self.scheduler: Optional[AsyncIOScheduler] = None
@@ -64,15 +57,13 @@ class UnifiedReportScheduler:
                 for sched in schedules:
                     self._register(sched)
                 logger.info("Loaded %d active report schedules", len(schedules))
-        except Exception:
+        except Exception:  # noqa: BLE001 -- scheduler bootstrap boundary: missing schedules must not crash app startup
             logger.exception("Failed to load report schedules")
 
     def _register(self, sched: UnifiedReportSchedule) -> None:
         job_id = f"report_schedule_{sched.id}"
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - idempotent re-register: missing job is the desired end-state
             self.scheduler.remove_job(job_id)
-        except Exception:
-            pass
 
         trigger = self._build_trigger(sched)
         if trigger is None:
@@ -109,10 +100,8 @@ class UnifiedReportScheduler:
         self._register(sched)
 
     async def remove_schedule(self, schedule_id: int) -> None:
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001 - idempotent removal: missing job is the desired end-state
             self.scheduler.remove_job(f"report_schedule_{schedule_id}")
-        except Exception:
-            pass
 
     # ------------------------------------------------------------------
     # Execution
@@ -195,7 +184,6 @@ def _parse_time(time_str: Optional[str]) -> tuple[int, int]:
 
 
 def _period_filters(frequency: str, now: datetime, branch_id: Optional[int]) -> ReportFilters:
-    """Build filters covering the previous full period."""
     from datetime import timedelta
 
     if frequency == "daily":
@@ -218,7 +206,6 @@ async def _send_report_email(
     output_format: OutputFormat,
     schedule_name: str,
 ) -> None:
-    """Send generated report as email attachment."""
     from ..core.email import send_email
 
     ext_map = {OutputFormat.CSV: "csv", OutputFormat.EXCEL: "xlsx", OutputFormat.PDF: "pdf"}

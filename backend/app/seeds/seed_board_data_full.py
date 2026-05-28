@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Comprehensive seed for board governance tables: members, committees, meetings, agendas, minutes, documents, votes, motions, resolutions."""
 
 import json
 import random
@@ -14,22 +13,18 @@ utc = timezone.utc
 
 
 def _past(days_ago: int) -> datetime:
-    """Return a datetime from N days ago."""
     return datetime.now(utc) - timedelta(days=days_ago)
 
 
 def _future(days_ahead: int) -> datetime:
-    """Return a datetime N days in the future."""
     return datetime.now(utc) + timedelta(days=days_ahead)
 
 
 def _past_date(days_ago: int) -> date:
-    """Return a date from N days ago."""
     return (datetime.now(utc) - timedelta(days=days_ago)).date()
 
 
 def _third_tuesday(year: int, month: int) -> datetime:
-    """Return 3rd Tuesday of the month at 6:00 PM."""
     first = datetime(year, month, 1, 18, 0, 0, tzinfo=utc)
     # Find first Tuesday
     days_until_tuesday = (1 - first.weekday()) % 7
@@ -40,18 +35,6 @@ def _third_tuesday(year: int, month: int) -> datetime:
 
 
 async def seed_board_data_full(session: AsyncSession) -> bool:
-    """
-    Seed comprehensive board governance data.
-    - 8 board members with positions (President, VP, Secretary, Treasurer, 4 members)
-    - 5 committees (Finance, Policy, Building & Grounds, Personnel, Friends)
-    - 12 board meetings (10 past, 2 upcoming) on 3rd Tuesday monthly
-    - ~6 agenda items per meeting
-    - Minutes for past meetings
-    - Board documents with versions
-    - Motions and votes
-    - Resolutions
-    - Attendance tracking
-    """
 
     # Get reusable IDs
     users_r = await session.execute(text("SELECT id, first_name, last_name, email, role FROM users WHERE role IN ('staff', 'director', 'admin') ORDER BY id LIMIT 15"))

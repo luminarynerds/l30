@@ -94,11 +94,6 @@ app.add_middleware(
 #   3. The health endpoints return no Host-derived content, so the Host
 #      check there is pure deployment friction.
 class _HealthExemptTrustedHost(TrustedHostMiddleware):
-    """TrustedHostMiddleware that bypasses the Host check for /health.
-
-    See note above. Narrowly scoped to /health and /api/v1/health; every
-    other path still goes through the normal allowed_hosts gate.
-    """
 
     _EXEMPT_PATHS = frozenset({"/health", "/api/v1/health"})
 
@@ -141,7 +136,6 @@ app.mount("/uploads", StaticFiles(directory="/app/uploads"), name="uploads")
 
 @app.on_event("startup")
 async def startup_event():
-    """Log application startup and validate security configuration."""
     logger.info(f"{branding.library_name} API starting up", extra={
         "version": settings.app_version,
         "environment": settings.environment,
@@ -159,22 +153,17 @@ async def startup_event():
 
     try:
         init_scheduler()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup must not crash on scheduler failure
         logger.error(f"Failed to start scheduler: {e}")
 
     try:
         from .services import floor_view_bus
         floor_view_bus.start_subscriber()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # startup must not crash on subscriber failure
         logger.error(f"Failed to start floor-view bus subscriber: {e}")
 
 
 def _validate_pii_encryption_startup() -> None:
-    """
-    Validate PII encryption configuration at startup.
-
-    Logs current encryption status and any warnings about key rotation.
-    """
     from .core.encryption import get_decryption_health
 
     try:
@@ -207,12 +196,11 @@ def _validate_pii_encryption_startup() -> None:
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    """Log application shutdown."""
     logger.info(f"{branding.library_name} API shutting down")
     try:
         from .services import floor_view_bus
         await floor_view_bus.stop_subscriber()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # shutdown must not crash on subscriber failure
         logger.error(f"Failed to stop floor-view bus subscriber: {e}")
 
 

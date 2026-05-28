@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-CIPA Compliance Pydantic Schemas
-
-Request and response schemas for CIPA compliance endpoints.
-"""
 from datetime import datetime
 from typing import List, Optional
 
@@ -19,7 +14,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class PolicyAcceptanceRequest(StrictInputSchema):
-    """Request to accept an Internet Safety Policy (AUP)."""
     policy_type: str = Field(..., description="Type of policy: internet_use, computer_lab, wifi_access, minor_internet")
     policy_version: str = Field(..., description="Version of the policy being accepted")
     workstation_id: Optional[str] = Field(None, description="Workstation identifier for computer lab")
@@ -29,7 +23,6 @@ class PolicyAcceptanceRequest(StrictInputSchema):
 
 
 class PolicyAcceptanceResponse(BaseModel):
-    """Response after accepting a policy."""
     id: int
     session_id: str
     policy_type: str
@@ -44,7 +37,6 @@ class PolicyAcceptanceResponse(BaseModel):
 
 
 class PolicyAcceptanceCheck(BaseModel):
-    """Response when checking if policy acceptance is valid."""
     has_valid_acceptance: bool
     policy_type: Optional[str] = None
     accepted_at: Optional[datetime] = None
@@ -58,7 +50,6 @@ class PolicyAcceptanceCheck(BaseModel):
 
 
 class FilterBypassRequest(StrictInputSchema):
-    """Staff request to create a filter bypass for a patron."""
     patron_id: int = Field(..., description="ID of the adult patron requesting bypass")
     reason: str = Field(..., description="Reason: bona_fide_research, medical_information, legal_research, educational_purpose, other_lawful")
     reason_details: Optional[str] = Field(None, max_length=500, description="Additional context for the bypass")
@@ -69,7 +60,6 @@ class FilterBypassRequest(StrictInputSchema):
 
 
 class FilterBypassResponse(BaseModel):
-    """Response after creating a filter bypass."""
     id: int
     patron_id: int
     patron_name: str
@@ -87,14 +77,12 @@ class FilterBypassResponse(BaseModel):
 
 
 class FilterBypassListResponse(BaseModel):
-    """List of filter bypass requests."""
     bypasses: List[FilterBypassResponse]
     total: int
     active_count: int
 
 
 class FilterBypassRevoke(StrictInputSchema):
-    """Request to revoke an active bypass."""
     reason: str = Field(..., max_length=255, description="Reason for revocation")
 
 
@@ -104,14 +92,12 @@ class FilterBypassRevoke(StrictInputSchema):
 
 
 class ComputerSessionStart(StrictInputSchema):
-    """Request to start a new computer session."""
     workstation_id: str = Field(..., description="Workstation identifier")
     patron_id: Optional[int] = Field(None, description="Patron ID if logged in, null for guest")
     policy_acceptance_id: Optional[int] = Field(None, description="ID of policy acceptance record")
 
 
 class ComputerSessionResponse(BaseModel):
-    """Response for a computer session."""
     id: int
     session_token: str
     patron_id: Optional[int]
@@ -136,17 +122,14 @@ class ComputerSessionResponse(BaseModel):
 
 
 class ComputerSessionEnd(StrictInputSchema):
-    """Request to end a computer session."""
     reason: Optional[str] = Field(None, max_length=255, description="Optional reason for ending session")
 
 
 class ComputerSessionExtend(StrictInputSchema):
-    """Request to extend a computer session."""
     additional_minutes: int = Field(30, ge=15, le=60, description="Additional time in minutes")
 
 
 class ActiveSessionsResponse(BaseModel):
-    """Response listing active computer sessions."""
     sessions: List[ComputerSessionResponse]
     total_active: int
     total_overtime: int
@@ -160,7 +143,6 @@ class ActiveSessionsResponse(BaseModel):
 
 
 class CIPAReportRequest(StrictInputSchema):
-    """Request to generate a CIPA compliance report."""
     start_date: datetime = Field(..., description="Report period start")
     end_date: datetime = Field(..., description="Report period end")
     branch_id: Optional[int] = Field(None, description="Specific branch id, or null for all")
@@ -169,7 +151,6 @@ class CIPAReportRequest(StrictInputSchema):
 
 
 class CIPAReportSummary(BaseModel):
-    """Summary statistics for CIPA compliance report."""
     report_period_start: datetime
     report_period_end: datetime
     branch_id: Optional[int] = None
@@ -201,7 +182,6 @@ class CIPAReportSummary(BaseModel):
 
 
 class CIPAReportResponse(BaseModel):
-    """Full CIPA compliance report response."""
     summary: CIPAReportSummary
     report_file_url: Optional[str] = None
     message: str
@@ -213,7 +193,6 @@ class CIPAReportResponse(BaseModel):
 
 
 class InternetSafetyPolicyResponse(BaseModel):
-    """Current Internet Safety Policy content."""
     version: str
     effective_date: datetime
     title: str
@@ -224,7 +203,6 @@ class InternetSafetyPolicyResponse(BaseModel):
 
 
 class PolicyVersionInfo(BaseModel):
-    """Information about available policy versions."""
     version: str
     effective_date: datetime
     is_current: bool
@@ -237,7 +215,6 @@ class PolicyVersionInfo(BaseModel):
 
 
 class CIPADashboardStats(BaseModel):
-    """Dashboard statistics for CIPA compliance monitoring."""
     # Current state
     active_sessions: int
     active_minor_sessions: int
@@ -261,7 +238,6 @@ class CIPADashboardStats(BaseModel):
 
 
 class WorkstationStatus(BaseModel):
-    """Status of a single workstation."""
     workstation_id: str
     branch_id: Optional[int] = None
     branch_location: Optional[str]  # deprecated; use branch_id
@@ -277,7 +253,6 @@ class WorkstationStatus(BaseModel):
 
 
 class WorkstationStatusList(BaseModel):
-    """List of all workstation statuses."""
     workstations: List[WorkstationStatus]
     total: int
     in_use: int

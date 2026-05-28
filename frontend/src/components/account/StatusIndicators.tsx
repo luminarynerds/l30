@@ -101,9 +101,6 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
   )
 }
 
-/**
- * Due date display with clear visual status
- */
 interface DueDateProps {
   dueDate: string
   showRelative?: boolean
@@ -157,9 +154,6 @@ export const DueDate: React.FC<DueDateProps> = ({ dueDate, showRelative = true }
   )
 }
 
-/**
- * Progress bar with clear labels
- */
 interface ProgressBarProps {
   current: number
   max: number
@@ -217,9 +211,6 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   )
 }
 
-/**
- * Checkout/Hold status with renewal info
- */
 interface ItemStatusProps {
   status: 'active' | 'overdue' | 'ready' | 'pending' | 'cancelled' | 'expired'
   renewalsRemaining?: number
@@ -267,9 +258,6 @@ export const ItemStatus: React.FC<ItemStatusProps> = ({
   )
 }
 
-/**
- * Account summary stat card
- */
 interface StatCardProps {
   icon: React.ReactNode
   label: string

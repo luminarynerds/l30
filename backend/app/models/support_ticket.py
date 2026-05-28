@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Support Ticket Model
-Manages support tickets and escalations from guides and support requests
-"""
 
 from enum import Enum
 from datetime import datetime, timezone
@@ -16,7 +12,6 @@ from ..core.database import Base
 
 
 class SupportTicketStatus(str, Enum):
-    """Status of a support ticket"""
 
     OPEN = "open"
     IN_PROGRESS = "in_progress"
@@ -25,7 +20,6 @@ class SupportTicketStatus(str, Enum):
 
 
 class SupportTicketContactMethod(str, Enum):
-    """How the patron prefers to be contacted"""
 
     EMAIL = "email"
     PHONE = "phone"
@@ -33,11 +27,6 @@ class SupportTicketContactMethod(str, Enum):
 
 
 class SupportTicketCategory(str, Enum):
-    """Routing category for a support ticket.
-
-    Values map to a real owning desk and an SLA. See SLA_BY_CATEGORY in
-    api/v1/support_admin.py.
-    """
 
     REFERENCE = "reference"
     CIRCULATION = "circulation"
@@ -57,7 +46,6 @@ class SupportTicketCategory(str, Enum):
 
 
 class SupportTicketEventType(str, Enum):
-    """Triage events recorded against a ticket for audit/history."""
 
     CREATED = "created"
     STATUS_CHANGED = "status_changed"
@@ -70,7 +58,6 @@ class SupportTicketEventType(str, Enum):
 
 
 class SupportTicket(Base):
-    """Support ticket from escalation modal or general support requests"""
 
     __tablename__ = "support_tickets"
 
@@ -134,12 +121,6 @@ class SupportTicket(Base):
 
 
 class SupportTicketEvent(Base):
-    """Append-only audit/history row for a support ticket.
-
-    Every status change, assignment, note add, and outbound response is
-    recorded here so the triage drawer can render a timeline and so we can
-    answer "who closed this and when" without parsing free-text notes.
-    """
 
     __tablename__ = "support_ticket_events"
     __table_args__ = (

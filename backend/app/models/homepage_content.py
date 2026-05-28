@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Homepage content models — quick links and library hours."""
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, ForeignKey, Integer, SmallInteger,
@@ -12,7 +11,6 @@ from ..core.database import Base
 
 
 class HomepageQuickLink(Base):
-    """Staff-managed homepage quick-action tiles."""
 
     __tablename__ = "homepage_quick_links"
 
@@ -28,7 +26,6 @@ class HomepageQuickLink(Base):
 
 
 class LibraryHours(Base):
-    """Weekly library schedule — exactly 7 rows, one per day."""
 
     __tablename__ = "library_hours"
 
@@ -47,7 +44,6 @@ class LibraryHours(Base):
 
 
 class LibraryHoursOverride(Base):
-    """Date-specific overrides for library hours (holidays, snow days)."""
 
     __tablename__ = "library_hours_overrides"
 

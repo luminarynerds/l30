@@ -1,9 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Picks Lists Model
-Allows staff to curate featured reading lists for patrons
-"""
 from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -12,7 +8,6 @@ from app.models.mixins import TimestampMixin
 
 
 class StaffPicksList(Base, TimestampMixin):
-    """A curated reading list created by staff for patron discovery"""
     __tablename__ = "staff_picks_lists"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -33,7 +28,6 @@ class StaffPicksList(Base, TimestampMixin):
 
 
 class StaffPicksItem(Base):
-    """An item in a staff picks list"""
     __tablename__ = "staff_picks_items"
 
     id = Column(Integer, primary_key=True, index=True)

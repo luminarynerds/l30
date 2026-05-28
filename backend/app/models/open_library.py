@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Open Library integration models.
-
-Open Library (openlibrary.org) is a project of the Internet Archive offering
-access to millions of book records and over 1.7 million scanned public domain texts.
-This module provides models for caching and tracking Open Library catalog items.
-"""
 
 from sqlalchemy import (
     Boolean,
@@ -25,11 +19,6 @@ from ..core.database import Base
 
 
 class OpenLibraryBook(Base):
-    """Cached book from Open Library catalog.
-
-    Stores metadata fetched from the Open Library API for quick
-    searching and browsing without hitting the external API.
-    """
     __tablename__ = "open_library_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -91,7 +80,6 @@ class OpenLibraryBook(Base):
 
 
 class OpenLibraryDownload(Base):
-    """Track patron reads/downloads of Open Library books."""
     __tablename__ = "open_library_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -116,7 +104,6 @@ class OpenLibraryDownload(Base):
 
 
 class OpenLibraryFavorite(Base):
-    """Track patron favorites/bookmarks of Open Library books."""
     __tablename__ = "open_library_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -138,7 +125,6 @@ class OpenLibraryFavorite(Base):
 
 
 class OpenLibrarySyncStatus(Base):
-    """Track catalog sync status with Open Library."""
     __tablename__ = "open_library_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

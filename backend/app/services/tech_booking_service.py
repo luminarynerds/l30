@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Business logic service for technology assistance bookings."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -19,7 +18,7 @@ from ..models.tech_booking import (
 )
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Constants
@@ -34,11 +33,6 @@ async def check_staff_availability(
     end_time: datetime,
     exclude_booking_id: Optional[int] = None,
 ) -> bool:
-    """
-    Check if a staff member is available for the specified time range.
-
-    Returns True if available, False if there's a conflict.
-    """
     # Get staff member to check max concurrent sessions
     stmt = select(TechAssistanceStaff).where(TechAssistanceStaff.id == staff_id)
     result = await db.execute(stmt)
@@ -86,7 +80,6 @@ async def get_conflicting_bookings(
     end_time: datetime,
     exclude_booking_id: Optional[int] = None,
 ) -> list[TechAssistanceBooking]:
-    """Get all bookings that conflict with the specified time range."""
     query = (
         select(TechAssistanceBooking)
         .where(TechAssistanceBooking.assigned_staff_id == staff_id)
@@ -117,12 +110,6 @@ async def match_staff_by_expertise(
     topic: str,
     preferred_staff_id: Optional[int] = None,
 ) -> Optional[TechAssistanceStaff]:
-    """
-    Find the best staff member for a given topic.
-
-    Prefers the specified staff member if they have expertise in the topic,
-    otherwise finds an available staff member with that expertise.
-    """
     # If preferred staff is specified, check if they have expertise
     if preferred_staff_id:
         stmt = select(TechAssistanceStaff).where(
@@ -158,11 +145,6 @@ async def validate_booking_rules(
     end_time: datetime,
     user: Optional[User] = None,
 ) -> list[str]:
-    """
-    Validate booking against rules.
-
-    Returns a list of validation error messages. Empty list means valid.
-    """
     errors = []
     now = datetime.now(timezone.utc)
 
@@ -199,7 +181,6 @@ async def send_booking_confirmation(
     db: AsyncSession,
     booking: TechAssistanceBooking,
 ) -> bool:
-    """Send confirmation email for tech booking."""
     try:
         contact_email = booking.contact_email
         if booking.patron_id:
@@ -242,7 +223,7 @@ async def send_booking_confirmation(
         await db.commit()
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash booking flow
         logger.error(f"Failed to send confirmation for booking {booking.id}: {e}")
         return False
 
@@ -251,7 +232,6 @@ async def send_appointment_reminder(
     db: AsyncSession,
     booking: TechAssistanceBooking,
 ) -> bool:
-    """Send appointment reminder email."""
     try:
         contact_email = booking.contact_email
         if booking.patron_id:
@@ -291,7 +271,7 @@ async def send_appointment_reminder(
         await db.commit()
 
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash reminder flow
         logger.error(f"Failed to send reminder for booking {booking.id}: {e}")
         return False
 
@@ -301,7 +281,6 @@ async def send_handout_materials(
     booking: TechAssistanceBooking,
     resources: list[TechResourceHandout],
 ) -> bool:
-    """Send resource handouts to patron via email."""
     try:
         contact_email = booking.contact_email
         if booking.patron_id:
@@ -350,7 +329,7 @@ async def send_handout_materials(
 
         await db.commit()
         return True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash handout flow
         logger.error(f"Failed to send handout materials for booking {booking.id}: {e}")
         return False
 
@@ -358,7 +337,6 @@ async def send_handout_materials(
 async def get_upcoming_appointments_for_reminders(
     db: AsyncSession,
 ) -> list[TechAssistanceBooking]:
-    """Get appointments that need reminders (24 hours before start)."""
     now = datetime.now(timezone.utc)
     reminder_window_start = now + timedelta(hours=REMINDER_HOURS_BEFORE - 1)
     reminder_window_end = now + timedelta(hours=REMINDER_HOURS_BEFORE + 1)
@@ -376,14 +354,6 @@ async def get_upcoming_appointments_for_reminders(
 
 
 async def mark_no_shows(db: AsyncSession) -> int:
-    """
-    Check for no-shows and update their status.
-
-    A booking is marked as no-show if:
-    - Status is confirmed
-    - Start time has passed more than grace period
-    - Not checked in
-    """
     now = datetime.now(timezone.utc)
     grace_cutoff = now - timedelta(minutes=NO_SHOW_GRACE_MINUTES)
 
@@ -411,7 +381,6 @@ async def schedule_follow_up(
     reason: Optional[str] = None,
     suggested_timing: Optional[str] = None,
 ) -> TechFollowUpBooking:
-    """Schedule a follow-up session for a tech booking."""
     follow_up = TechFollowUpBooking(
         original_booking_id=original_booking_id,
         status=TechFollowUpStatus.pending,
@@ -432,7 +401,6 @@ async def get_patron_booking_history(
     patron_id: int,
     limit: int = 10,
 ) -> list[TechAssistanceBooking]:
-    """Get a patron's tech booking history."""
     stmt = (
         select(TechAssistanceBooking)
         .where(TechAssistanceBooking.patron_id == patron_id)
@@ -450,7 +418,6 @@ async def get_staff_workload(
     start_date: datetime,
     end_date: datetime,
 ) -> dict:
-    """Get staff workload statistics for a date range."""
     stmt = (
         select(TechAssistanceBooking)
         .where(TechAssistanceBooking.assigned_staff_id == staff_id)
@@ -497,11 +464,6 @@ async def get_available_slots(
     date_start: Optional[datetime] = None,
     date_end: Optional[datetime] = None,
 ) -> list[dict]:
-    """
-    Get available time slots based on staff availability and existing bookings.
-
-    Returns list of available slots with staff info.
-    """
     now = datetime.now(timezone.utc)
     if not date_start:
         date_start = now + timedelta(days=1)
@@ -582,10 +544,6 @@ async def complete_session(
     resource_ids_to_send: Optional[list[int]] = None,
     completed_by: Optional[int] = None,
 ) -> dict:
-    """
-    Complete a tech session with notes, impact tracking, follow-up scheduling,
-    and auto-sending of resource handouts.
-    """
     result_data = {"booking_id": booking.id}
 
     # Mark session as completed
@@ -655,7 +613,6 @@ async def get_impact_summary(
     db: AsyncSession,
     patron_id: int,
 ) -> dict:
-    """Get impact tracking summary for a patron."""
     stmt = (
         select(TechSkillImpact)
         .join(TechAssistanceBooking)

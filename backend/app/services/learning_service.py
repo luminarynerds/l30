@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Learning Service for enrollment and progress tracking.
-
-Provides functionality for:
-- User course enrollment
-- Progress tracking
-- Course completion
-- Progress percentage calculation
-"""
 from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any
 
@@ -23,7 +15,6 @@ from app.models.user import User
 
 
 class LearningService:
-    """Service for managing course enrollments and progress."""
 
     @staticmethod
     async def enroll_user_in_course(
@@ -31,12 +22,6 @@ class LearningService:
         user_id: int,
         course_id: int
     ) -> tuple[Enrollment, bool]:
-        """
-        Enroll a user in a course.
-
-        Returns:
-            Tuple of (enrollment, created) where created is True if new enrollment was created
-        """
         # Check if already enrolled
         result = await db.execute(
             select(Enrollment)
@@ -82,7 +67,6 @@ class LearningService:
         user_id: int,
         course_id: int
     ) -> bool:
-        """Check if user is enrolled in a course."""
         result = await db.execute(
             select(Enrollment)
             .where(
@@ -100,12 +84,6 @@ class LearningService:
         user_id: int,
         course_id: int
     ) -> bool:
-        """
-        Check if user has completed all prerequisites for a course.
-
-        Returns:
-            True if all prerequisites are met or no prerequisites exist
-        """
         # Get the course with its prerequisites
         result = await db.execute(
             select(Course).where(Course.id == course_id)
@@ -138,7 +116,6 @@ class LearningService:
         user_id: int,
         course_id: int
     ) -> Optional[Enrollment]:
-        """Mark a course as completed for a user."""
         result = await db.execute(
             select(Enrollment)
             .where(
@@ -160,7 +137,6 @@ class LearningService:
         db: AsyncSession,
         user_id: int
     ) -> List[Enrollment]:
-        """Get all courses a user is enrolled in."""
         result = await db.execute(
             select(Enrollment)
             .options(selectinload(Enrollment.course))
@@ -175,12 +151,6 @@ class LearningService:
         user_id: int,
         course_id: int
     ) -> Dict[str, Any]:
-        """
-        Calculate progress percentage for a course.
-
-        Uses a single query with JOINs to count total, completed, and
-        in-progress lessons instead of fetching all lesson objects first.
-        """
         # Subquery for lesson IDs in this course
         course_lessons = (
             select(Lesson.id)
@@ -239,7 +209,6 @@ class LearningService:
         db: AsyncSession,
         course_id: int
     ) -> List[Lesson]:
-        """Get all lessons in a course in order."""
         result = await db.execute(
             select(Lesson)
             .join(Module, Module.id == Lesson.module_id)
@@ -254,7 +223,6 @@ class LearningService:
         user_id: int,
         course_id: int
     ) -> Optional[Lesson]:
-        """Get the next incomplete lesson for a user in a course."""
         lessons = await LearningService.get_course_lessons(db, course_id)
 
         # Get user's lesson progress
@@ -286,7 +254,6 @@ class LearningService:
         user_id: int,
         lesson_id: int
     ) -> Optional[LessonProgress]:
-        """Get progress record for a user on a lesson."""
         result = await db.execute(
             select(LessonProgress)
             .where(
@@ -303,7 +270,6 @@ class LearningService:
         db: AsyncSession,
         course_id: int
     ) -> Optional[Course]:
-        """Get course with all related modules and lessons."""
         result = await db.execute(
             select(Course)
             .options(

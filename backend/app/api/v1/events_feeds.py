@@ -7,7 +7,7 @@ duplicated locally rather than imported across modules to keep the events and
 board surfaces independent.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
@@ -20,7 +20,7 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.event import Event
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/events", tags=["events"])
 

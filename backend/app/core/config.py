@@ -209,20 +209,6 @@ class Settings(BaseSettings):
     # AI / Embedding Services
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
 
-    # Vetting Pipeline — External Services
-    copyleaks_api_key: str = Field(default="", alias="COPYLEAKS_API_KEY")
-    copyleaks_email: str = Field(default="", alias="COPYLEAKS_EMAIL")
-    copyleaks_base_url: str = Field(default="https://id.copyleaks.com", alias="COPYLEAKS_BASE_URL")
-    tineye_api_key: str = Field(default="", alias="TINEYE_API_KEY")
-    tineye_base_url: str = Field(default="https://api.tineye.com/rest", alias="TINEYE_BASE_URL")
-
-    # Vetting Pipeline — Thresholds
-    vetting_plagiarism_green: int = Field(default=15, alias="VETTING_PLAGIARISM_GREEN")
-    vetting_plagiarism_red: int = Field(default=50, alias="VETTING_PLAGIARISM_RED")
-    vetting_content_score_green: int = Field(default=70, alias="VETTING_CONTENT_SCORE_GREEN")
-    vetting_content_score_red: int = Field(default=40, alias="VETTING_CONTENT_SCORE_RED")
-    vetting_accessibility_green: int = Field(default=60, alias="VETTING_ACCESSIBILITY_GREEN")
-    vetting_dedup_threshold: float = Field(default=0.90, alias="VETTING_DEDUP_THRESHOLD")
 
     # OCLC Submission Queue
     oclc_enabled: bool = Field(default=False, alias="OCLC_ENABLED")
@@ -407,15 +393,6 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_pii_encryption_config(self) -> "Settings":
-        """
-        Validate that PII encryption is properly configured.
-
-        If PII_ENCRYPTION_ENABLED is True but PII_ENCRYPTION_KEY is not set,
-        raise an error to prevent silent data loss or misconfiguration.
-
-        This allows graceful degradation for development environments while
-        enforcing security in production.
-        """
         if self.pii_encryption_enabled and not self.pii_encryption_key:
             raise ValueError(
                 "PII_ENCRYPTION_KEY must be set when PII_ENCRYPTION_ENABLED=true. "
@@ -436,7 +413,7 @@ class Settings(BaseSettings):
             except Exception as e:
                 raise ValueError(
                     f"PII_ENCRYPTION_KEY_PREVIOUS is not a valid Fernet key: {e}"
-                )
+                ) from e
 
         # Validate that current key (if set) is a valid Fernet key
         if self.pii_encryption_enabled and self.pii_encryption_key:
@@ -446,7 +423,7 @@ class Settings(BaseSettings):
             except Exception as e:
                 raise ValueError(
                     f"PII_ENCRYPTION_KEY is not a valid Fernet key: {e}"
-                )
+                ) from e
 
 
         # Validate security salts are not defaults in production
@@ -465,7 +442,6 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Parse comma-separated CORS origins into a list"""
         return [origin.strip() for origin in self.cors_origins.split(",")]
 
 

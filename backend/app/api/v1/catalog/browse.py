@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import logging
+from app.core.logging import get_logger
 from typing import List
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
@@ -32,7 +32,7 @@ from ..auth import get_current_user, get_optional_user
 from ..dependencies import is_staff_or_admin
 from .helpers import _escape_ilike, _execute_catalog_search, _get_catalog_item_with_images
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -307,7 +307,7 @@ async def list_materials(
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid material type: {type}. Use one of: {', '.join([t.value for t in material_types])}"
-            )
+            ) from None
 
     # Build cache key
     cache_key = make_cache_key(

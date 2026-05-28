@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for patron tag management operations.
-
-Uses PostgreSQL JSONB functions to perform tag operations at the SQL level
-instead of loading all rows into Python memory. Falls back to Python-level
-iteration when running on SQLite (test environment).
-"""
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,21 +8,13 @@ from ..models.reading_status import ReadingStatus
 
 
 def _is_postgresql(db: AsyncSession) -> bool:
-    """Check if the session is backed by PostgreSQL."""
     return db.bind.dialect.name == "postgresql"
 
 
 class PatronTagsService:
-    """Business logic for patron tag management across shelf entries."""
 
     @staticmethod
     async def get_all_tags(db: AsyncSession, user_id: int) -> list[str]:
-        """Get all unique tags across user's shelf entries.
-
-        On PostgreSQL, uses jsonb_array_elements_text to unnest and
-        deduplicate tags entirely in SQL. On SQLite, falls back to
-        Python-level aggregation.
-        """
         if _is_postgresql(db):
             result = await db.execute(
                 text(
@@ -57,12 +43,6 @@ class PatronTagsService:
     async def rename_tag(
         db: AsyncSession, user_id: int, old_name: str, new_name: str
     ) -> int:
-        """Rename a tag across all entries. Returns count updated.
-
-        On PostgreSQL, uses a single UPDATE with a JSONB subquery to
-        replace the old tag with the new one, only touching rows that
-        contain the tag. On SQLite, falls back to Python-level iteration.
-        """
         if _is_postgresql(db):
             result = await db.execute(
                 text(
@@ -102,13 +82,6 @@ class PatronTagsService:
 
     @staticmethod
     async def delete_tag(db: AsyncSession, user_id: int, tag_name: str) -> int:
-        """Remove a tag from all entries. Returns count updated.
-
-        On PostgreSQL, uses a single UPDATE with a JSONB subquery to
-        filter out the tag, only touching rows that contain it. COALESCE
-        handles the edge case where removing the last tag would produce
-        NULL instead of '[]'. On SQLite, falls back to Python-level iteration.
-        """
         if _is_postgresql(db):
             result = await db.execute(
                 text(

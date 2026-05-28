@@ -1,44 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed lesson_variants rows for the AI literacy intro course.
-
-The original task referred to "AI for Everyone (course id=6)". No course by
-that title exists in the seed data; the best face-value match in the
-existing AI Sovereignty curriculum is "AI for the Exhausted" (the entry
-course in seed_ai_curriculum.py). This seed targets that course by title
-lookup -- course IDs are auto-assigned and not stable across environments.
-
-Variant types use the production-aligned values `audio` and `visual`, which
-match:
-  - frontend/src/components/learning/lesson-types.ts (VARIANT_ICONS)
-  - frontend/src/components/training/FormatPicker.tsx (ContentFormat)
-  - frontend/src/contexts/PreferencesContext.tsx (preferred_content_variant)
-
-The task brief used `audio_first`/`visual_first`. Those values exist nowhere
-in the shipped code, so seeding them would leave the variant system as dark
-as it was. The intent is preserved: `audio` carries the transcript-style
-rewrite, `visual` carries the structured outline.
-
-Every variant body is marked `# DRAFT: Sam to review before activation` --
-these are author-judgment rewrites, not generated content, and Sam should
-read each before flipping the variant system live for patrons.
-
-Idempotent: each variant insert checks NOT EXISTS on (lesson_id, variant_type).
-
-Usage:
-    docker exec l30-backend python -c "
-    import asyncio
-    from app.seeds.seed_lesson_variants_ai_for_everyone import seed_lesson_variants_ai_for_everyone
-    asyncio.run(seed_lesson_variants_ai_for_everyone())
-    "
-"""
 import json
-import logging
+from app.core.logging import get_logger
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 COURSE_TITLE = "AI for the Exhausted"
 
@@ -641,7 +608,6 @@ Course Two is called The Reference Interview versus The Chatbot. It runs six hou
 
 
 async def seed_lesson_variants_ai_for_everyone(session: AsyncSession = None):
-    """Seed lesson_variants for the AI literacy intro course. Idempotent."""
     from app.core.database import async_session_maker
 
     if session is None:

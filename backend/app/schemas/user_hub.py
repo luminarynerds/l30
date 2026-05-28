@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for hub favorites, hub stats, and hub visits."""
 
 from __future__ import annotations
 
@@ -64,7 +63,6 @@ class HubVisitCreate(StrictInputSchema):
 
 
 class ShortcutEntry(BaseModel):
-    """One aggregated visit-count row for a (user, hub, item) triple."""
 
     item_path: str
     visit_count: int
@@ -72,7 +70,6 @@ class ShortcutEntry(BaseModel):
 
 
 class HubShortcutsResponse(BaseModel):
-    """Top-N most-visited items for the current user within a hub (last 14 days)."""
 
     hub_slug: str
     shortcuts: List[ShortcutEntry]

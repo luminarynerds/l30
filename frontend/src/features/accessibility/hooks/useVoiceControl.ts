@@ -249,9 +249,6 @@ const DEFAULT_COMMANDS: VoiceCommand[] = [
   },
 ];
 
-/**
- * Hook for voice control functionality
- */
 export function useVoiceControl(options: UseVoiceControlOptions = {}) {
   const { settings } = useAccessibility();
   const {

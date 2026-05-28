@@ -1,15 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Resolver for the circulation_policy sparse matrix.
-
-Walks (collection, role, item_type, binding) tuples from most-specific to
-most-general, falling back to system_settings and finally LOAN_PERIOD_DAYS.
-Each policy field falls through INDEPENDENTLY (per-field), so a row can
-override only one knob and inherit the rest.
-"""
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Optional
@@ -24,16 +17,11 @@ from ..models.multi_branch import SystemSettings
 from ..models.user import User, UserRole
 
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @dataclass
 class ResolvedPolicy:
-    """All circulation knobs after the resolver walk.
-
-    Every field has a non-None value (post-fallback to system_settings then
-    hardcoded constants). Callers can use these without further None-checks.
-    """
 
     loan_period_days: int
     max_renewals: int
@@ -46,12 +34,6 @@ class ResolvedPolicy:
 
 @dataclass
 class FieldProvenance:
-    """Where a single resolved field came from.
-
-    source is one of: 'policy', 'system_settings', 'default'.
-    policy_id is set when source == 'policy'; otherwise None.
-    scope is a human-readable string for the admin UI tooltip.
-    """
 
     source: str
     policy_id: Optional[int]
@@ -77,15 +59,6 @@ async def resolve(
     collection_id: Optional[int] = None,
     library_system_id: Optional[int] = None,
 ) -> ResolvedPolicy:
-    """Resolve circulation policy for a (user, item) pair.
-
-    Args:
-        user: borrower
-        item: catalog item being checked out
-        db: async session
-        collection_id: scope override; defaults to None (no collection)
-        library_system_id: defaults to user.library_system_id when present
-    """
     sys_id = (
         library_system_id
         or getattr(user, "library_system_id", None)
@@ -152,12 +125,6 @@ async def resolve_with_provenance(
     collection_id: Optional[int] = None,
     library_system_id: Optional[int] = None,
 ) -> tuple[ResolvedPolicy, dict[str, FieldProvenance]]:
-    """Same resolution walk as ``resolve()``, but also reports per-field source.
-
-    Returns ``(ResolvedPolicy, provenance_map)`` where ``provenance_map`` has one
-    entry per knob in ``_POLICY_FIELDS``. The admin UI uses this for tooltips
-    like "(inherits 21 days from format default)".
-    """
     sys_id = (
         library_system_id
         or getattr(user, "library_system_id", None)
@@ -251,15 +218,6 @@ _BINDING_LABELS = {
 
 
 def _describe_policy_scope(policy: CirculationPolicy) -> str:
-    """Render a (role, item_type, binding, collection_id) tuple as a friendly label.
-
-    Examples:
-      - all NULL -> "all formats, all patrons"
-      - item_type=book -> "books"
-      - role=child, item_type=book -> "children, books"
-      - item_type=book, binding=hardback -> "hardback books"
-      - collection_id=42, item_type=book -> "collection #42, books"
-    """
     role = (
         _ROLE_LABELS.get(policy.role.value, policy.role.value.replace("_", " "))
         if policy.role is not None
@@ -312,10 +270,6 @@ async def _load_candidates(
     binding: Optional[BookBinding],
     collection_id: Optional[int],
 ) -> list[CirculationPolicy]:
-    """Pull every row that could match this lookup in a single query.
-
-    Each axis: row's column is NULL OR row's column equals the input.
-    """
     conds = [
         CirculationPolicy.library_system_id == library_system_id,
         CirculationPolicy.active.is_(True),
@@ -350,7 +304,6 @@ async def _load_candidates(
 
 
 def _precedence_rank(policy: CirculationPolicy) -> int:
-    """Lower rank = more specific. Weight collection > item_type > role > binding."""
     score = 0
     if policy.collection_id is not None:
         score += 8
@@ -374,7 +327,6 @@ async def _load_system_settings(
 
 
 async def _default_library_system_id(db: AsyncSession) -> int:
-    """Pick a library_system_id when the user has none (single-system deploy)."""
     stmt = select(SystemSettings.library_system_id).limit(1)
     result = await db.execute(stmt)
     sys_id = result.scalar_one_or_none()
@@ -386,7 +338,6 @@ async def _default_library_system_id(db: AsyncSession) -> int:
 
 
 def _system_defaults(settings: Optional[SystemSettings]) -> dict[str, object]:
-    """Final-fallback values when no matrix row provides a field."""
     if settings is None:
         return {
             "loan_period_days": LOAN_PERIOD_DAYS,

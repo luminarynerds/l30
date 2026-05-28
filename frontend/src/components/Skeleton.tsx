@@ -57,13 +57,6 @@ const buttonSizes = {
   lg: 'h-12 w-32',
 }
 
-/**
- * Skeleton loading placeholder that respects reduced motion preferences.
- *
- * When motion is reduced:
- * - The pulse animation is disabled
- * - A static gray background is shown instead
- */
 export default function Skeleton({
   className,
   variant = 'text',
@@ -99,9 +92,6 @@ export default function Skeleton({
   )
 }
 
-/**
- * A group of skeleton elements for common loading patterns.
- */
 export function SkeletonCard(): React.ReactElement {
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-4">
@@ -113,9 +103,6 @@ export function SkeletonCard(): React.ReactElement {
   )
 }
 
-/**
- * Skeleton for text blocks (paragraphs).
- */
 export function SkeletonText({
   lines = 3,
 }: {
@@ -137,9 +124,6 @@ export function SkeletonText({
   )
 }
 
-/**
- * Skeleton for list items.
- */
 export function SkeletonList({
   items = 3,
 }: {

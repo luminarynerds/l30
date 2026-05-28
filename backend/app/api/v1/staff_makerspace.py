@@ -13,7 +13,7 @@ Staff endpoints for:
 - Reports
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
@@ -59,7 +59,7 @@ from ...services.makerspace_service import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/makerspace", tags=["staff-makerspace"])
 
@@ -446,7 +446,7 @@ async def approve_reservation(
         logger.info(f"Reservation {reservation_id} approved by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
@@ -470,7 +470,7 @@ async def check_in_reservation(
         logger.info(f"Reservation {reservation_id} checked in by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/reservations/{reservation_id}/check-out", response_model=ReservationResponse)
@@ -498,7 +498,7 @@ async def check_out_reservation(
         logger.info(f"Reservation {reservation_id} checked out by user {current_user.id}")
         return ReservationResponse.model_validate(reservation)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/reservations/{reservation_id}/no-show")
@@ -519,7 +519,7 @@ async def mark_no_show(
         logger.info(f"Reservation {reservation_id} marked as no-show by user {current_user.id}")
         return {"message": "Reservation marked as no-show"}
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -632,12 +632,12 @@ async def review_job(
                 await MakerspaceNotificationService.notify_job_approved(db, job)
             else:
                 await MakerspaceNotificationService.notify_job_rejected(db, job)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort job review notification
             logger.warning(f"Failed to send job review notification: {e}")
 
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/jobs/{job_id}/start", response_model=JobResponse)
@@ -658,7 +658,7 @@ async def start_job(
         logger.info(f"Job {job.job_number} started by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/jobs/{job_id}/complete", response_model=JobResponse)
@@ -691,7 +691,7 @@ async def complete_job(
         logger.info(f"Job {job.job_number} completed by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/jobs/{job_id}/ready-pickup", response_model=JobResponse)
@@ -715,12 +715,12 @@ async def mark_ready_pickup(
         try:
             from ...services.makerspace_notification_service import MakerspaceNotificationService
             await MakerspaceNotificationService.notify_job_ready_pickup(db, job)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort pickup notification
             logger.warning(f"Failed to send ready-for-pickup notification: {e}")
 
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/jobs/{job_id}/pickup", response_model=JobResponse)
@@ -742,7 +742,7 @@ async def mark_picked_up(
         logger.info(f"Job {job.job_number} marked as picked up by user {current_user.id}")
         return JobResponse.model_validate(job)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/jobs/{job_id}/fail")
@@ -764,7 +764,7 @@ async def fail_job(
         logger.info(f"Job {job.job_number} marked as failed by user {current_user.id}")
         return {"message": "Job marked as failed"}
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/jobs/reorder", response_model=list[JobResponse])
@@ -888,7 +888,7 @@ async def adjust_consumable_stock(
         )
         return ConsumableResponse.model_validate(consumable)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -1113,7 +1113,7 @@ async def start_maintenance(
         logger.info(f"Maintenance {maintenance_id} started by user {current_user.id}")
         return MaintenanceResponse.model_validate(maintenance)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/maintenance/{maintenance_id}/complete", response_model=MaintenanceResponse)
@@ -1144,7 +1144,7 @@ async def complete_maintenance(
         logger.info(f"Maintenance {maintenance_id} completed by user {current_user.id}")
         return MaintenanceResponse.model_validate(maintenance)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -1196,7 +1196,7 @@ async def refund_payment(
         logger.info(f"Refund of ${refund_data.amount} for payment {payment_id} by user {current_user.id}")
         return PaymentResponse.model_validate(payment)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================

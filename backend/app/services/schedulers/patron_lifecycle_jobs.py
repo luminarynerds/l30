@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Scheduled jobs for Patron lifecycle transitions and status updates."""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -42,23 +41,11 @@ logger = get_logger(__name__)
 
 
 def get_overdue_fine_per_day() -> Decimal:
-    """Get the overdue fine amount per day from settings."""
     return Decimal(settings.overdue_fine_per_day)
 
 
 
 async def process_expired_suspensions() -> None:
-    """Process patron suspensions that have reached their expiry date.
-
-    This job runs hourly and:
-    1. Finds all suspended patrons whose suspended_until date has passed
-    2. Auto-lifts their suspension
-    3. Restores their account to active status
-    4. Logs the auto-lift for audit purposes
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-    """
     async with JobExecutionContext(
         job_id="expired_suspension_processing",
         job_name="Expired Suspension Processing",
@@ -82,16 +69,6 @@ async def process_expired_suspensions() -> None:
 
 
 async def send_home_delivery_reminders() -> None:
-    """Send reminder notifications for home deliveries scheduled for tomorrow.
-
-    This job runs daily at 8 AM and:
-    1. Finds all deliveries scheduled for the next day
-    2. Sends email/SMS reminders to patrons
-    3. Includes delivery time window and item count
-    4. Respects patron notification preferences
-
-    Configurable via HOME_DELIVERY_REMINDER_DAYS setting.
-    """
     logger.info("Starting home delivery reminder job")
     reminders_sent = 0
     errors = 0
@@ -146,16 +123,6 @@ async def send_home_delivery_reminders() -> None:
 
 
 async def send_home_delivery_feedback_requests() -> None:
-    """Send feedback request notifications for completed home deliveries.
-
-    This job runs daily at 10 AM and:
-    1. Finds deliveries completed 24+ hours ago (configurable)
-    2. Skips deliveries that already have feedback
-    3. Sends feedback request emails/SMS to patrons
-    4. Links to the feedback submission page
-
-    Configurable via HOME_DELIVERY_FEEDBACK_DELAY_HOURS setting.
-    """
     logger.info("Starting home delivery feedback request job")
     requests_sent = 0
     errors = 0
@@ -210,21 +177,6 @@ async def send_home_delivery_feedback_requests() -> None:
 
 
 async def process_child_to_adult_transitions() -> None:
-    """Process automatic child-to-adult account transitions.
-
-    This job runs daily at 4 AM and:
-    1. Finds all users with role=CHILD who have reached the transition age threshold
-    2. Transitions them to PATRON role
-    3. Updates their RoleSettings appropriately
-    4. Clears parental consent requirements
-    5. Optionally forgives or converts reading minutes owed
-    6. Sends notification to the transitioned patron
-    7. Sends notification to parent/guardian
-    8. Creates audit log entry
-
-    Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
-    multiple scheduler instances run concurrently.
-    """
     async with JobExecutionContext(
         job_id="child_to_adult_transitions",
         job_name="Child to Adult Account Transitions",
@@ -368,7 +320,7 @@ async def process_child_to_adult_transitions() -> None:
                             )
                             if notification_sent:
                                 notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001  # per-user iteration - must continue with remaining users
                             logger.warning(
                                 f"Failed to send transition notification to user {user.id}: {e}"
                             )
@@ -385,7 +337,7 @@ async def process_child_to_adult_transitions() -> None:
                             )
                             if parent_notification_sent:
                                 parent_notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001  # per-user iteration - must continue with remaining users
                             logger.warning(
                                 f"Failed to send parent notification for user {user.id}: {e}"
                             )
@@ -431,15 +383,6 @@ async def _send_account_transition_notification(
     user: User,
     reading_minutes_forgiven: int = 0,
 ) -> bool:
-    """Send notification to patron that their account has transitioned to adult.
-
-    Args:
-        user: User whose account was transitioned
-        reading_minutes_forgiven: Number of reading minutes that were forgiven
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = "Welcome to Your Adult Library Account!"
 
     reading_minutes_message = ""
@@ -513,16 +456,6 @@ async def _send_parent_transition_notification(
     child_name: str,
     child_age: int,
 ) -> bool:
-    """Send notification to parent/guardian that their child's account has transitioned.
-
-    Args:
-        parent_email: Parent/guardian email address
-        child_name: Name of the child who transitioned
-        child_age: Age of the child at transition
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = f"Library Account Update: {child_name}'s Account Has Transitioned"
 
     html_content = f"""
@@ -581,18 +514,6 @@ async def _send_parent_transition_notification(
 # =============================================================================
 
 async def process_expired_institutional_cards_job() -> None:
-    """Process institutional library cards that have reached their expiry date.
-
-    This job runs daily at 5:30 AM and:
-    1. Finds all institutional cards whose expiry_date has passed
-    2. Updates their status from ACTIVE to EXPIRED
-    3. Sends notification to the partner organization
-    4. Creates audit log entries for tracking
-    5. Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing
-
-    Institutional cards are issued to organizations (schools, daycares, etc.)
-    for shared use, and need to be renewed periodically.
-    """
     logger.info("Starting expired institutional cards processing")
     cards_expired = 0
     notifications_sent = 0
@@ -672,7 +593,7 @@ async def process_expired_institutional_cards_job() -> None:
                             )
                             if notification_sent:
                                 notifications_sent += 1
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001  # per-card iteration - must continue with remaining cards
                             logger.warning(
                                 f"Failed to send expiration notification for card {card.id}: {e}"
                             )
@@ -717,15 +638,6 @@ async def _send_institutional_card_expired_notification(
     card,
     partner,
 ) -> bool:
-    """Send notification to partner that their institutional card has expired.
-
-    Args:
-        card: InstitutionalCard that expired
-        partner: OutreachPartner organization
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     subject = f"Library Institutional Card Expired - {card.card_name}"
 
     html_content = f"""
@@ -785,21 +697,6 @@ async def _send_institutional_card_expired_notification(
 
 
 async def send_database_renewal_notifications() -> None:
-    """Send renewal notifications for database subscriptions expiring soon.
-
-    This job runs daily at 8 AM and:
-    1. Finds all database subscriptions expiring within their renewal window
-    2. Checks if notification was already sent recently
-    3. Sends renewal reminder emails to designated contacts
-    4. Logs notification history in DatabaseRenewalNotification table
-    5. Respects renewal_reminder_days setting (default 60 days)
-
-    Sends different notification types based on days until expiry:
-    - 60+ days: Initial renewal notice
-    - 30 days: First reminder
-    - 14 days: Second reminder
-    - 7 days: Urgent reminder
-    """
     logger.info("Starting database renewal notification job")
     notifications_sent = 0
     errors = 0
@@ -966,17 +863,6 @@ async def _send_database_renewal_email(
     days_until_expiry: int,
     notification_type: str,
 ) -> bool:
-    """Send renewal reminder email for a database subscription.
-
-    Args:
-        subscription: DatabaseSubscription that is expiring
-        recipient_email: Email address to send to
-        days_until_expiry: Number of days until subscription expires
-        notification_type: Type of notification (60_day, 30_day, 14_day, 7_day)
-
-    Returns:
-        True if email was sent successfully, False otherwise
-    """
     urgency_map = {
         "60_day": ("Renewal Notice", "#3498DB"),
         "30_day": ("Renewal Reminder", "#F39C12"),

@@ -51,13 +51,6 @@ interface EmailStats {
   status?: string
 }
 
-/**
- * Live banner showing today's daily-cap status.
- *
- * Surfaces `cap_skipped_today` so admins notice silent suppressions instead
- * of only learning about them via backend logs. Failure-tolerant: if the
- * stats fetch fails, render nothing -- the rest of the page still works.
- */
 function EmailSafeguardStatusBanner() {
   const [stats, setStats] = useState<EmailStats | null>(null)
 

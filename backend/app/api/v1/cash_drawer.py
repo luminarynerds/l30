@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Cash Drawer API endpoints for daily reconciliation and till balancing."""
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func as sqlfunc
@@ -28,7 +28,7 @@ from ...services import cash_drawer_service as svc
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/cash-drawers", tags=["cash-drawers"])
 
 
@@ -102,7 +102,7 @@ async def open_session(
             opener_name=_staff_name(current_user),
         )
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=409, detail=str(e)) from e
 
 
 @router.get("/{drawer_id}/current-session", response_model=CashDrawerSessionResponse)
@@ -143,7 +143,7 @@ async def close_session(
             summary=SessionSummary(**totals),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/sessions/{session_id}/approve", response_model=CashDrawerSessionResponse)
@@ -166,7 +166,7 @@ async def approve_session(
             **{c.name: getattr(session, c.name) for c in session.__table__.columns},
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # --- Transactions ---
@@ -195,7 +195,7 @@ async def create_transaction(
             staff_name=_staff_name(current_user),
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/sessions/{session_id}/transactions", response_model=TransactionListResponse)
@@ -224,7 +224,7 @@ async def void_transaction(
         await db.commit()
         return txn
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # --- History ---

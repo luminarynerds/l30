@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Project Gutenberg integration models.
-
-Project Gutenberg is a digital library of free public domain ebooks.
-This module provides models for caching and tracking Gutenberg catalog items.
-"""
 
 from enum import Enum as PyEnum
 
@@ -27,7 +22,6 @@ from ..core.database import Base
 
 
 class GutenbergFormat(str, PyEnum):
-    """Available ebook formats from Project Gutenberg."""
     EPUB = "epub"
     KINDLE = "kindle"
     HTML = "html"
@@ -36,7 +30,6 @@ class GutenbergFormat(str, PyEnum):
 
 
 class GutenbergBookshelf(str, PyEnum):
-    """Common Gutenberg bookshelves/categories."""
     FICTION = "fiction"
     SCIENCE_FICTION = "science fiction"
     MYSTERY = "mystery"
@@ -55,11 +48,6 @@ class GutenbergBookshelf(str, PyEnum):
 
 
 class GutenbergBook(Base):
-    """Cached book from Project Gutenberg catalog.
-
-    This stores metadata fetched from the Gutendex API for quick
-    searching and browsing without hitting the external API.
-    """
     __tablename__ = "gutenberg_books"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -112,11 +100,6 @@ class GutenbergBook(Base):
 
 
 class GutenbergDownload(Base):
-    """Track patron downloads of Gutenberg books.
-
-    Unlike streaming services, Gutenberg books don't have checkout limits
-    or expirations, but we track downloads for analytics and recommendations.
-    """
     __tablename__ = "gutenberg_downloads"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -141,7 +124,6 @@ class GutenbergDownload(Base):
 
 
 class GutenbergFavorite(Base):
-    """Track patron favorites/bookmarks of Gutenberg books."""
     __tablename__ = "gutenberg_favorites"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -166,11 +148,6 @@ class GutenbergFavorite(Base):
 
 
 class GutenbergSyncStatus(Base):
-    """Track catalog sync status with Project Gutenberg.
-
-    Since Gutenberg has 70,000+ books, we need to track sync progress
-    and handle incremental updates.
-    """
     __tablename__ = "gutenberg_sync_status"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -1,11 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed data for new P0 features matching actual migration schema.
-"""
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from datetime import datetime, date, timedelta
 
 from sqlalchemy import text
@@ -14,11 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import AsyncSessionLocal
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def seed_with_raw_sql(session: AsyncSession):
-    """Seed using raw SQL to match exact migration schema."""
     
     try:
         # Get first user ID

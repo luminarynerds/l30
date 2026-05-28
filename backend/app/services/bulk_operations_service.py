@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Bulk Operations Service for Staff Patron Management
-
-Extracts the common bulk operation logic (iterate over patron IDs, apply action,
-collect results, handle errors) from staff/main.py into a reusable service layer.
-
-Provides methods for:
-- Bulk block/unblock patrons
-- Bulk waive fines
-- Bulk send notifications
-"""
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
@@ -31,7 +20,6 @@ async def _fetch_patrons_by_ids(
     db: AsyncSession,
     patron_ids: list[int],
 ) -> list[User]:
-    """Fetch patron users matching the given IDs."""
     result = await db.execute(
         select(User).where(
             User.id.in_(patron_ids),
@@ -46,7 +34,6 @@ def _collect_missing_ids(
     processed_ids: set[int],
     failed_ids: list[int],
 ) -> list[int]:
-    """Append IDs that were requested but not found/processed to failed_ids."""
     for patron_id in requested_ids:
         if patron_id not in processed_ids and patron_id not in failed_ids:
             failed_ids.append(patron_id)
@@ -64,11 +51,6 @@ async def bulk_block_patrons(
     blocked: bool,
     reason: str | None = None,
 ) -> dict[str, Any]:
-    """
-    Block or unblock multiple patron accounts.
-
-    Returns a dict with keys: success, processed_count, failed_ids, message.
-    """
     patrons = await _fetch_patrons_by_ids(db, patron_ids)
 
     processed_ids: set[int] = set()
@@ -78,7 +60,7 @@ async def bulk_block_patrons(
         try:
             patron.is_active = not blocked
             processed_ids.add(patron.id)
-        except Exception:
+        except Exception:  # noqa: BLE001 - per-iteration boundary — single patron failure must not crash bulk block
             failed_ids.append(patron.id)
 
     # Collect IDs that were not found in the database
@@ -106,12 +88,6 @@ async def bulk_waive_fines(
     staff_user_id: int,
     reason: str = "Amnesty Day - Bulk Fine Waiver",
 ) -> dict[str, Any]:
-    """
-    Waive all outstanding fines for multiple patrons.
-
-    Returns a dict with keys: success, patrons_processed, fines_waived,
-    total_amount_waived, failed_ids, message.
-    """
     result = await db.execute(
         select(Fine).where(
             Fine.user_id.in_(patron_ids),
@@ -135,7 +111,7 @@ async def bulk_waive_fines(
             fine.notes = (fine.notes or "") + f"\nBulk waived: {reason}"
             fines_waived += 1
             processed_patron_ids.add(fine.user_id)
-        except Exception:
+        except Exception:  # noqa: BLE001 - per-iteration boundary — single fine failure must not crash bulk waive
             if fine.user_id not in failed_ids:
                 failed_ids.append(fine.user_id)
 
@@ -166,14 +142,6 @@ async def bulk_send_notification(
     message: str,
     notification_type: str = "general",
 ) -> dict[str, Any]:
-    """
-    Send a notification/email to multiple patrons.
-
-    Returns a dict with keys: success, sent_count, failed_ids, message.
-
-    NOTE: In production this would integrate with an email service.
-    Currently simulates sending.
-    """
     result = await db.execute(
         select(User).where(
             User.id.in_(patron_ids),
@@ -191,7 +159,7 @@ async def bulk_send_notification(
             # Simulated email sending - in production, integrate with email service
             # await send_email(patron.email, subject, message)
             sent_count += 1
-        except Exception:
+        except Exception:  # noqa: BLE001 - per-iteration boundary — single notification failure must not crash bulk notify
             failed_ids.append(patron.id)
 
     # Find patron IDs that were not found
@@ -212,11 +180,6 @@ async def bulk_send_notification(
 
 
 def validate_bulk_request(patron_ids: list[int], max_size: int = 100) -> None:
-    """
-    Common validation for all bulk operations.
-
-    Raises ValueError with a descriptive message on failure.
-    """
     if not patron_ids:
         raise ValueError("No patron IDs provided")
     if len(patron_ids) > max_size:

@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Board Report Email Distribution Service
 
-Handles sending generated board reports to board members via email.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -16,12 +12,11 @@ from ..models.board.report import BoardReport
 from ..core.config import get_settings
 from ..core.email import send_email
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 
 class BoardReportEmailService:
-    """Service for distributing board reports via email."""
 
     @staticmethod
     async def send_report_to_recipients(
@@ -30,18 +25,6 @@ class BoardReportEmailService:
         recipient_emails: List[str],
         include_attachments: bool = True,
     ) -> tuple[bool, Optional[str]]:
-        """
-        Send board report to specified recipients.
-
-        Args:
-            db: Database session
-            report: BoardReport instance
-            recipient_emails: List of email addresses to send to
-            include_attachments: Whether to include PowerPoint/PDF files
-
-        Returns:
-            Tuple of (success: bool, error_message: Optional[str])
-        """
         if not recipient_emails:
             return False, "No recipient emails provided"
 
@@ -141,7 +124,7 @@ class BoardReportEmailService:
                         attachment_filename=attachment_filename,
                     )
                     logger.info(f"Board report {report.id} sent to {email}")
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 -- per-recipient boundary: one send failure must not block other recipients
                     logger.error(f"Failed to send board report to {email}: {e}")
                     failed_recipients.append(email)
 
@@ -173,17 +156,6 @@ class BoardReportEmailService:
         report_id: int,
         recipient_emails: List[str],
     ) -> tuple[bool, Optional[str]]:
-        """
-        Send a generated report as part of scheduled distribution.
-
-        Args:
-            db: Database session
-            report_id: ID of report to send
-            recipient_emails: List of recipient emails
-
-        Returns:
-            Tuple of (success: bool, error_message: Optional[str])
-        """
         from sqlalchemy import select
 
         query = select(BoardReport).where(BoardReport.id == report_id)

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Pydantic schemas for Learning Paths."""
 
 from datetime import datetime
 from typing import List, Optional
@@ -13,7 +12,6 @@ from app.schemas._base import StrictInputSchema
 
 
 class PathCourseBase(BaseModel):
-    """Base schema for courses in a path."""
 
     course_id: int
     sort_order: int = 0
@@ -23,13 +21,11 @@ class PathCourseBase(BaseModel):
 
 
 class PathCourseCreate(StrictInputSchema, PathCourseBase):
-    """Schema for adding a course to a path."""
 
     pass
 
 
 class PathCourseUpdate(StrictInputSchema):
-    """Schema for updating a course in a path."""
 
     sort_order: Optional[int] = None
     is_required: Optional[bool] = None
@@ -38,7 +34,6 @@ class PathCourseUpdate(StrictInputSchema):
 
 
 class PathCourseResponse(PathCourseBase):
-    """Response schema for a course in a path."""
 
     id: int
     learning_path_id: int
@@ -48,7 +43,6 @@ class PathCourseResponse(PathCourseBase):
 
 
 class PathCourseWithDetails(PathCourseResponse):
-    """Response with full course details."""
 
     course_title: Optional[str] = None
     course_thumbnail: Optional[str] = None
@@ -62,7 +56,6 @@ class PathCourseWithDetails(PathCourseResponse):
 
 
 class LearningPathBase(BaseModel):
-    """Base schema for learning paths."""
 
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -76,13 +69,11 @@ class LearningPathBase(BaseModel):
 
 
 class LearningPathCreate(StrictInputSchema, LearningPathBase):
-    """Schema for creating a new learning path."""
 
     courses: List[PathCourseCreate] = Field(default_factory=list)
 
 
 class LearningPathUpdate(StrictInputSchema):
-    """Schema for updating a learning path."""
 
     title: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
@@ -96,7 +87,6 @@ class LearningPathUpdate(StrictInputSchema):
 
 
 class LearningPathResponse(LearningPathBase):
-    """Basic response schema for a learning path."""
 
     id: int
     created_at: datetime | None = None
@@ -108,7 +98,6 @@ class LearningPathResponse(LearningPathBase):
 
 
 class LearningPathDetail(LearningPathResponse):
-    """Detailed response with courses and enrollment data."""
 
     courses: List[PathCourseWithDetails] = Field(default_factory=list)
     total_courses: int = 0
@@ -122,19 +111,16 @@ class LearningPathDetail(LearningPathResponse):
 
 
 class PathEnrollmentBase(BaseModel):
-    """Base schema for path enrollments."""
 
     learning_path_id: int
 
 
 class PathEnrollmentCreate(StrictInputSchema, PathEnrollmentBase):
-    """Schema for enrolling in a path."""
 
     pass
 
 
 class PathEnrollmentResponse(PathEnrollmentBase):
-    """Response schema for enrollment."""
 
     id: int
     user_id: int
@@ -151,7 +137,6 @@ class PathEnrollmentResponse(PathEnrollmentBase):
 
 
 class PathEnrollmentDetail(PathEnrollmentResponse):
-    """Detailed enrollment with path info."""
 
     path_title: str
     path_thumbnail: Optional[str] = None
@@ -165,13 +150,11 @@ class PathEnrollmentDetail(PathEnrollmentResponse):
 
 
 class BulkAddCoursesRequest(StrictInputSchema):
-    """Schema for adding multiple courses to a path."""
 
     courses: List[PathCourseCreate]
 
 
 class PathProgressUpdate(StrictInputSchema):
-    """Schema for updating enrollment progress."""
 
     course_id: int
     completed: bool = True

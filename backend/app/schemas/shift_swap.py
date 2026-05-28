@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Shift Swap Board Pydantic Schemas
-
-Provides request/response schemas for:
-- Shift swap listings
-- Shift swap claims
-- Staff preferences
-- Reliability scores
-- Notifications
-- Matches
-"""
 
 from datetime import datetime, date, time
 from typing import Optional, List
@@ -26,13 +15,11 @@ from app.schemas._base import StrictInputSchema
 # ============================================================================
 
 class ShiftSwapListingType(str, Enum):
-    """Type of shift swap listing"""
     giving_away = "giving_away"
     looking_for = "looking_for"
 
 
 class ShiftSwapListingStatus(str, Enum):
-    """Status of a shift swap listing"""
     open = "open"
     claimed = "claimed"
     completed = "completed"
@@ -41,7 +28,6 @@ class ShiftSwapListingStatus(str, Enum):
 
 
 class ShiftSwapClaimStatus(str, Enum):
-    """Status of a shift swap claim"""
     pending = "pending"
     approved = "approved"
     completed = "completed"
@@ -50,7 +36,6 @@ class ShiftSwapClaimStatus(str, Enum):
 
 
 class ShiftType(str, Enum):
-    """Type of shift"""
     opening = "opening"
     closing = "closing"
     mid_day = "mid_day"
@@ -59,7 +44,6 @@ class ShiftType(str, Enum):
 
 
 class SwapMatchStatus(str, Enum):
-    """Status of an automated shift match"""
     pending_notification = "pending_notification"
     notified = "notified"
     accepted = "accepted"
@@ -68,7 +52,6 @@ class SwapMatchStatus(str, Enum):
 
 
 class NotificationType(str, Enum):
-    """Type of shift swap notification"""
     new_match = "new_match"
     match_accepted = "match_accepted"
     match_rejected = "match_rejected"
@@ -83,7 +66,6 @@ class NotificationType(str, Enum):
 # ============================================================================
 
 class ShiftSwapListingCreate(StrictInputSchema):
-    """Schema for creating a shift swap listing"""
     branch_id: int
     listing_type: ShiftSwapListingType
     shift_date: date
@@ -97,7 +79,6 @@ class ShiftSwapListingCreate(StrictInputSchema):
 
 
 class ShiftSwapListingUpdate(StrictInputSchema):
-    """Schema for updating a shift swap listing"""
     description: Optional[str] = None
     shift_date: Optional[date] = None
     shift_start_time: Optional[time] = None
@@ -108,7 +89,6 @@ class ShiftSwapListingUpdate(StrictInputSchema):
 
 
 class ShiftSwapListingResponse(BaseModel):
-    """Schema for returning a shift swap listing"""
     id: int
     user_id: int
     branch_id: int
@@ -129,7 +109,6 @@ class ShiftSwapListingResponse(BaseModel):
 
 
 class ShiftSwapListingDetailResponse(ShiftSwapListingResponse):
-    """Detailed listing response with user and claim info"""
     user_name: Optional[str] = None
     branch_name: Optional[str] = None
     claims_count: int
@@ -142,7 +121,6 @@ class ShiftSwapListingDetailResponse(ShiftSwapListingResponse):
 # ============================================================================
 
 class ShiftSwapClaimCreate(StrictInputSchema):
-    """Schema for creating a shift swap claim"""
     listing_id: int
     swap_shift_date: Optional[date] = None
     swap_shift_start_time: Optional[time] = None
@@ -151,17 +129,14 @@ class ShiftSwapClaimCreate(StrictInputSchema):
 
 
 class ShiftSwapClaimApprove(BaseModel):
-    """Schema for approving a claim"""
     approval_notes: Optional[str] = None
 
 
 class ShiftSwapClaimReject(BaseModel):
-    """Schema for rejecting a claim"""
     rejection_reason: str
 
 
 class ShiftSwapClaimResponse(BaseModel):
-    """Schema for returning a shift swap claim"""
     id: int
     listing_id: int
     claimer_id: int
@@ -185,7 +160,6 @@ class ShiftSwapClaimResponse(BaseModel):
 # ============================================================================
 
 class StaffPreferenceProfileCreate(StrictInputSchema):
-    """Schema for creating a staff preference profile"""
     wants_extra_hours: bool = False
     preferred_shift_types: List[ShiftType] = []
     preferred_branches: List[int] = []
@@ -201,7 +175,6 @@ class StaffPreferenceProfileCreate(StrictInputSchema):
 
 
 class StaffPreferenceProfileUpdate(StrictInputSchema):
-    """Schema for updating a staff preference profile"""
     wants_extra_hours: Optional[bool] = None
     preferred_shift_types: Optional[List[ShiftType]] = None
     preferred_branches: Optional[List[int]] = None
@@ -217,7 +190,6 @@ class StaffPreferenceProfileUpdate(StrictInputSchema):
 
 
 class StaffPreferenceProfileResponse(BaseModel):
-    """Schema for returning a staff preference profile"""
     id: int
     user_id: int
     wants_extra_hours: bool
@@ -243,7 +215,6 @@ class StaffPreferenceProfileResponse(BaseModel):
 # ============================================================================
 
 class SwapperReliabilityScoreResponse(BaseModel):
-    """Schema for returning a swapper reliability score"""
     id: int
     user_id: int
     total_completed_swaps: int
@@ -267,7 +238,6 @@ class SwapperReliabilityScoreResponse(BaseModel):
 # ============================================================================
 
 class ShiftSwapMatchResponse(BaseModel):
-    """Schema for returning a shift swap match"""
     id: int
     giver_listing_id: int
     taker_listing_id: int
@@ -283,7 +253,6 @@ class ShiftSwapMatchResponse(BaseModel):
 
 
 class ShiftSwapMatchDetailResponse(ShiftSwapMatchResponse):
-    """Detailed match response with listing info"""
     giver_listing: ShiftSwapListingResponse
     taker_listing: ShiftSwapListingResponse
 
@@ -293,7 +262,6 @@ class ShiftSwapMatchDetailResponse(ShiftSwapMatchResponse):
 # ============================================================================
 
 class ShiftSwapNotificationResponse(BaseModel):
-    """Schema for returning a shift swap notification"""
     id: int
     user_id: int
     notification_type: NotificationType
@@ -310,7 +278,6 @@ class ShiftSwapNotificationResponse(BaseModel):
 
 
 class ShiftSwapNotificationBatch(BaseModel):
-    """Schema for getting notifications in batch"""
     notifications: List[ShiftSwapNotificationResponse]
     total: int
     unread_count: int
@@ -321,7 +288,6 @@ class ShiftSwapNotificationBatch(BaseModel):
 # ============================================================================
 
 class ShiftSwapListingFilter(StrictInputSchema):
-    """Schema for filtering shift swap listings"""
     branch_id: Optional[int] = None
     listing_type: Optional[ShiftSwapListingType] = None
     shift_type: Optional[ShiftType] = None
@@ -337,7 +303,6 @@ class ShiftSwapListingFilter(StrictInputSchema):
 # ============================================================================
 
 class UserShiftSwapSummary(BaseModel):
-    """Summary of user's shift swap activity"""
     active_listings_count: int
     pending_claims_count: int
     approved_swaps_count: int
@@ -348,7 +313,6 @@ class UserShiftSwapSummary(BaseModel):
 
 
 class ShiftSwapDashboardResponse(BaseModel):
-    """Dashboard response with key metrics"""
     user_summary: UserShiftSwapSummary
     recent_listings: List[ShiftSwapListingResponse]
     recent_notifications: List[ShiftSwapNotificationResponse]

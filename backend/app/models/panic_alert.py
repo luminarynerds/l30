@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Staff Panic Alert System
-
-Discreet panic alert system for staff safety. Allows staff to silently request
-immediate assistance without visible indication to patrons.
-"""
 from enum import Enum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, JSON
@@ -20,7 +14,6 @@ from .mixins import TimestampMixin
 
 
 class PanicAlertStatus(str, Enum):
-    """Status of a panic alert"""
 
     ACTIVE = "active"  # Alert sent, awaiting response
     ACKNOWLEDGED = "acknowledged"  # Staff member acknowledged
@@ -29,7 +22,6 @@ class PanicAlertStatus(str, Enum):
 
 
 class PanicAlertSource(str, Enum):
-    """Source/method of panic alert activation"""
 
     KEYBOARD_SHORTCUT = "keyboard_shortcut"  # Ctrl+Shift+H
     PHYSICAL_BUTTON = "physical_button"  # Desk panic button
@@ -38,7 +30,6 @@ class PanicAlertSource(str, Enum):
 
 
 class PanicAlert(Base, TimestampMixin):
-    """Staff panic alert record"""
 
     __tablename__ = "panic_alerts"
 
@@ -99,7 +90,6 @@ class PanicAlert(Base, TimestampMixin):
 
 
 class PanicAlertNotificationPreferences(Base):
-    """Staff preferences for panic alert notifications"""
 
     __tablename__ = "panic_alert_notification_preferences"
 
@@ -135,7 +125,6 @@ class PanicAlertNotificationPreferences(Base):
 
 
 class PanicAlertHistory(Base, TimestampMixin):
-    """Timeline/audit trail of all state changes for a panic alert"""
 
     __tablename__ = "panic_alert_history"
 

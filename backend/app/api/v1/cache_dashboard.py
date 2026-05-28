@@ -8,7 +8,7 @@ memory usage, and manual eviction for administrators.
 All endpoints require admin role authentication.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -27,7 +27,7 @@ from ...models.user import User
 from .auth import get_current_user
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/cache", tags=["admin", "cache"])
 
@@ -39,7 +39,6 @@ router = APIRouter(prefix="/admin/cache", tags=["admin", "cache"])
 # ---------------------------------------------------------------------------
 
 class CacheStatsResponse(BaseModel):
-    """Response for GET /stats."""
     redis_stats: Dict[str, Any] = Field(
         ..., description="Global Redis statistics (hit rate, memory, eviction)"
     )

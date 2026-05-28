@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Public youth page API endpoints."""
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import List, Optional
 
@@ -15,7 +15,7 @@ from .auth import get_current_user
 from ...models.user import User
 
 router = APIRouter(prefix="/youth", tags=["youth"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ActiveReadingProgram(BaseModel):

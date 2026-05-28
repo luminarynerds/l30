@@ -112,7 +112,6 @@ export const BOARD_AUDIT_ACTIONS: ReadonlyArray<{ value: string; label: string; 
   { value: 'public_comment_read_into_record', label: 'Public comment read into record', group: 'Public comment' },
 ] as const
 
-/** Human-readable label for an action code; falls back to the raw code. */
 export function getBoardAuditActionLabel(action: string): string {
   const match = BOARD_AUDIT_ACTIONS.find((a) => a.value === action)
   return match ? match.label : action
@@ -135,11 +134,6 @@ function buildParams(filters?: BoardAuditLogFilters): URLSearchParams {
   return params
 }
 
-/**
- * Fetch board audit log entries with optional filters.
- *
- * @throws Error with a user-friendly message on API failure.
- */
 export async function getBoardAuditLogs(
   filters?: BoardAuditLogFilters,
 ): Promise<BoardAuditLogEntry[]> {
@@ -155,10 +149,6 @@ export async function getBoardAuditLogs(
   }
 }
 
-/**
- * Download board audit logs as a CSV or JSON file.
- * Triggers a browser download via Blob + anchor click.
- */
 export async function downloadBoardAuditLogExport(
   format: BoardAuditExportFormat,
   filters?: BoardAuditLogFilters,

@@ -8,11 +8,6 @@ import * as Sentry from "@/lib/sentry-lazy"
 const STORAGE_KEY = 'l30:recently-viewed-catalog-items'
 const MAX_ENTRIES = 12
 
-/**
- * localStorage-backed log of catalog items the patron has visited recently.
- * Privacy-friendly (browser-only, no auth required) and capped to MAX_ENTRIES
- * so it can't grow unbounded. Most-recent first, no duplicates.
- */
 export function useRecentlyViewed() {
   const [ids, setIds] = useState<number[]>(() => readIds())
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff Fines - Helper functions for fine operations."""
 
-import logging
+from app.core.logging import get_logger
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -15,16 +15,15 @@ from ....models.audit_log import AuditLog, AuditAction
 from ....models.fine import Fine, PaymentPlanFrequency
 from ....models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:
-    """Track payment/waiver events for reconciliation (#26). Never raises."""
     try:
         from ....core.metrics import increment
         increment("payment_total", {"type": payment_type, "status": "success"})
         increment("payment_amount_cents_total", {"type": payment_type}, int(amount * 100))
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # metric emit best-effort
         logger.warning(
             "Failed to emit payment metrics for %s (amount: %s): %s",
             payment_type,
@@ -40,14 +39,12 @@ def _track_payment(payment_type: str, amount: Decimal, staff_id: int) -> None:
 
 
 def generate_receipt_number() -> str:
-    """Generate a unique receipt number."""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = uuid.uuid4().hex[:6].upper()
     return f"RCP-{timestamp}-{unique_id}"
 
 
 def calculate_next_payment_date(frequency: PaymentPlanFrequency, from_date: datetime = None) -> datetime:
-    """Calculate the next payment date based on frequency."""
     base_date = from_date or datetime.now(timezone.utc)
     if frequency == PaymentPlanFrequency.weekly:
         return base_date + timedelta(weeks=1)
@@ -67,27 +64,6 @@ async def create_fine_audit_log(
     details: Optional[dict] = None,
     request: Optional[Request] = None,
 ) -> AuditLog:
-    """Create an audit log entry for fine operations.
-
-    Logs staff actions on fines to maintain accountability and compliance.
-    Captures who performed the action, on which patron, the details of the change,
-    and network context.
-
-    Args:
-        db: Database session for persisting audit log
-        action: The AuditAction enum indicating what operation was performed
-        staff_user: The staff member who performed the action
-        patron_user: The patron whose fine was affected
-        fine: The fine object involved in the action
-        details: Additional context-specific details (payment method, amount, reason, etc.)
-        request: Optional HTTP request for IP address and user agent extraction
-
-    Returns:
-        The created AuditLog object
-
-    Raises:
-        HTTPException: If audit log creation fails (logged but doesn't block operation)
-    """
     try:
         # Extract IP and user agent from request if available
         ip_address = None
@@ -120,4 +96,4 @@ async def create_fine_audit_log(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to record audit trail for this operation",
-        )
+        ) from e

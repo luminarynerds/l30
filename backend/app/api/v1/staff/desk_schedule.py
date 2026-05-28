@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Desk schedule -- who is on duty, on break, or missing from today's schedule."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
@@ -25,7 +25,7 @@ except ImportError:
     LIBRARY_TZ = pytz.timezone("America/New_York")
 
 router = APIRouter(prefix="/staff/desk-schedule", tags=["staff-desk-schedule"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------

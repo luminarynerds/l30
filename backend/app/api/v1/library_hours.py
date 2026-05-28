@@ -3,7 +3,7 @@
 """Library hours API — public read, staff write."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -27,7 +27,7 @@ from ...schemas.homepage_content import (
 )
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/library-hours", tags=["library-hours"])
 
@@ -107,7 +107,6 @@ _IS_OPEN_TTL_S = 60
 
 
 async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
-    """Pure DB-backed computation of current is-open state."""
     now = datetime.now(_get_library_tz())
     today = now.date()
     current_time = now.time()
@@ -156,12 +155,6 @@ async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
 
 @router.api_route("/is-open", methods=["GET", "HEAD"], response_model=IsOpenResponse)
 async def check_is_open(db: AsyncSession = Depends(get_db)):
-    """Public — is the library open right now?
-
-    Cached in Redis with a short TTL (~1 minute). is_open changes only at
-    open/close boundaries, so up-to-TTL lag is acceptable. Falls through
-    to DB on any Redis error.
-    """
     redis = None
     try:
         redis = await get_redis()

@@ -1,15 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Community Outcomes Report Builder for Unified Reports."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import Any, Dict
 
 from app.services.community_metrics_service import CommunityMetricsService
 from ..base import ReportBuilder, ReportFilters, ReportResult
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CommunityOutcomesReportBuilder(ReportBuilder):

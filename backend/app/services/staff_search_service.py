@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Advanced unified staff search service.
-
-Provides comprehensive search across patrons, items, orders/checkouts, and events
-with fuzzy matching, suggestions, and performance optimization.
-"""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -12,6 +7,7 @@ from typing import Optional
 from difflib import SequenceMatcher
 
 from sqlalchemy import and_, or_, select, func, cast, String
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..api.v1.staff.patrons_schemas import CardStatusFilter
@@ -23,12 +19,6 @@ from ..models.recent_search import RecentSearch
 
 
 def _card_status_clause(card_status: CardStatusFilter, now: Optional[datetime] = None):
-    """Build a SQLAlchemy WHERE clause for a CardStatusFilter value.
-
-    Mirrors the semantics used by the patron list endpoint so unified search and
-    list return the same set when given the same cardStatus value. Returns None
-    for `any`.
-    """
     if card_status == CardStatusFilter.any:
         return None
     anchor = now or datetime.now(timezone.utc)
@@ -58,7 +48,6 @@ def _card_status_clause(card_status: CardStatusFilter, now: Optional[datetime] =
 
 @dataclass
 class StaffSearchResult:
-    """Normalized result item for staff search."""
 
     id: str
     entity_type: str  # 'patron', 'item', 'checkout', 'event'
@@ -86,7 +75,6 @@ class StaffSearchResult:
 
 @dataclass
 class StaffSearchResponse:
-    """Response payload for staff search."""
 
     query: str
     total_results: int
@@ -109,12 +97,10 @@ class StaffSearchResponse:
 
 
 def _escape_ilike(value: str) -> str:
-    """Escape SQL ILIKE special characters to prevent wildcard injection."""
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _normalized_contact_search(column, search_text: str):
-    """Normalize punctuation in phone/card-like text before matching."""
     safe_text = _escape_ilike(search_text)
     return func.replace(
         func.replace(
@@ -145,7 +131,6 @@ _STAFF_ROLES = [
 
 
 class StaffSearchService:
-    """Unified search across patrons, staff, items, checkouts, and events."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -160,20 +145,6 @@ class StaffSearchService:
         entity_types: list[str] | None = None,
         card_status: CardStatusFilter = CardStatusFilter.any,
     ) -> StaffSearchResponse:
-        """Search across all staff-relevant entities.
-
-        Args:
-            query: Search query string
-            user_id: ID of user performing search (for tracking recent searches)
-            page: Page number for pagination
-            per_page: Results per page
-            entity_types: Filter by specific types ('patron', 'staff', 'item', 'checkout', 'event')
-            card_status: Restrict patron results to a card-expiration band
-                (same semantics as the patron list endpoint).
-
-        Returns:
-            StaffSearchResponse with results and suggestions
-        """
         query = query.strip()
         if not query:
             return StaffSearchResponse(
@@ -259,7 +230,6 @@ class StaffSearchService:
         limit: int,
         card_status: CardStatusFilter = CardStatusFilter.any,
     ) -> list[StaffSearchResult]:
-        """Search patrons by name, email, phone, patron ID, and address fields."""
         search_normalized = query.strip().lower()
         safe_search = _escape_ilike(search_normalized)
         search_term = f"%{safe_search}%"
@@ -333,7 +303,6 @@ class StaffSearchService:
         return results
 
     async def _search_staff(self, query: str, *, limit: int) -> list[StaffSearchResult]:
-        """Search staff members by name or email."""
         safe_search = _escape_ilike(query.strip().lower())
         search_term = f"%{safe_search}%"
 
@@ -387,7 +356,6 @@ class StaffSearchService:
         return results
 
     async def _search_items(self, query: str, *, limit: int) -> list[StaffSearchResult]:
-        """Search items by title, author, ISBN, barcode, subjects, or description."""
         safe_search = _escape_ilike(query.strip().lower())
         search_term = f"%{safe_search}%"
 
@@ -449,7 +417,6 @@ class StaffSearchService:
     async def _search_checkouts(
         self, query: str, *, limit: int
     ) -> list[StaffSearchResult]:
-        """Search checkouts/orders by patron name or item title."""
         search_term = f"%{query}%"
 
         stmt = (
@@ -510,7 +477,6 @@ class StaffSearchService:
         return results
 
     async def _search_events(self, query: str, *, limit: int) -> list[StaffSearchResult]:
-        """Search events by title, description, or location."""
         search_term = f"%{query}%"
         now = datetime.now(timezone.utc)
 
@@ -561,7 +527,6 @@ class StaffSearchService:
         return results
 
     async def _track_recent_search(self, user_id: int, query: str) -> None:
-        """Track search query for recent searches."""
         try:
             recent_search = RecentSearch(
                 user_id=user_id,
@@ -571,16 +536,12 @@ class StaffSearchService:
             )
             self.db.add(recent_search)
             await self.db.flush()
-        except Exception:
+        except SQLAlchemyError:
             pass
 
     def _score_match(
         self, query: str, *fields: str
     ) -> float:
-        """Calculate match score using fuzzy matching.
-
-        Returns score between 0.0 and 1.0, with exact matches scoring highest.
-        """
         query_lower = query.lower()
         best_score = 0.0
 
@@ -615,10 +576,6 @@ class StaffSearchService:
     def _get_suggestions(
         self, query: str, results: list[StaffSearchResult]
     ) -> list[str]:
-        """Generate 'Did you mean?' suggestions from results.
-
-        Suggests alternative spellings based on fuzzy matches.
-        """
         suggestions = []
 
         if not results:
@@ -647,7 +604,6 @@ class StaffSearchService:
 
 
 async def get_recent_searches(db: AsyncSession, user_id: int, limit: int = 10) -> list[str]:
-    """Get recent searches for a user."""
     from sqlalchemy import func
     # Use subquery to get latest search per unique query text
     subq = (
@@ -669,12 +625,10 @@ async def get_recent_searches(db: AsyncSession, user_id: int, limit: int = 10) -
 
 
 def get_staff_search_service(db: AsyncSession) -> StaffSearchService:
-    """Factory for staff search service."""
     return StaffSearchService(db)
 
 
 def _truncate(value: str | None, max_len: int = 180) -> str | None:
-    """Truncate text to max length with ellipsis."""
     if not value:
         return None
     compact = " ".join(value.split())

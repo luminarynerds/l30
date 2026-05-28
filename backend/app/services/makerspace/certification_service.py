@@ -1,13 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Certification service for managing patron certifications.
 
-Handles certification types, user certifications, training,
-quiz submissions, and expiration tracking.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import or_, select
@@ -20,11 +14,10 @@ from ...models.makerspace import (
 )
 from .base_service import BaseMakerspaceService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
-    """Service for managing patron certifications."""
 
     model = MakerspaceCertification
 
@@ -33,7 +26,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         db: AsyncSession,
         is_active: bool = True
     ) -> list[MakerspaceCertificationType]:
-        """Get all certification types."""
         result = await db.execute(
             select(MakerspaceCertificationType)
             .where(MakerspaceCertificationType.is_active == is_active)
@@ -46,7 +38,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         db: AsyncSession,
         cert_type_id: int
     ) -> MakerspaceCertificationType | None:
-        """Get a certification type by ID."""
         result = await db.execute(
             select(MakerspaceCertificationType)
             .where(MakerspaceCertificationType.id == cert_type_id)
@@ -58,7 +49,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         db: AsyncSession,
         data: dict
     ) -> MakerspaceCertificationType:
-        """Create a new certification type."""
         cert_type = MakerspaceCertificationType(**data)
         db.add(cert_type)
         await db.commit()
@@ -71,7 +61,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         user_id: int,
         status: CertificationStatus | None = None
     ) -> list[MakerspaceCertification]:
-        """Get all certifications for a user."""
         query = select(MakerspaceCertification).where(
             MakerspaceCertification.user_id == user_id
         )
@@ -88,7 +77,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         db: AsyncSession,
         certification_id: int
     ) -> MakerspaceCertification | None:
-        """Get a certification by ID."""
         result = await db.execute(
             select(MakerspaceCertification)
             .options(selectinload(MakerspaceCertification.certification_type))
@@ -102,7 +90,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         user_id: int,
         certification_type_id: int
     ) -> bool:
-        """Check if a user is certified for a specific type."""
         now = datetime.now(timezone.utc)
         result = await db.execute(
             select(MakerspaceCertification)
@@ -124,7 +111,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         user_id: int,
         certification_type_id: int
     ) -> MakerspaceCertification:
-        """Start a certification process for a user."""
         # Check for existing pending/active certification
         existing = await db.execute(
             select(MakerspaceCertification)
@@ -153,7 +139,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         db: AsyncSession,
         certification: MakerspaceCertification
     ) -> MakerspaceCertification:
-        """Mark training as completed."""
         certification.training_completed_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(certification)
@@ -165,7 +150,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         certification: MakerspaceCertification,
         score: int
     ) -> tuple[MakerspaceCertification, bool]:
-        """Submit quiz results and determine if passed."""
         cert_type = await CertificationService.get_certification_type_by_id(
             db, certification.certification_type_id
         )
@@ -196,7 +180,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         certified_by_id: int,
         notes: str | None = None
     ) -> MakerspaceCertification:
-        """Manually certify a user (staff action)."""
         cert_type = await CertificationService.get_certification_type_by_id(
             db, certification.certification_type_id
         )
@@ -225,7 +208,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         suspended_by_id: int,
         reason: str
     ) -> MakerspaceCertification:
-        """Suspend a certification."""
         certification.status = CertificationStatus.suspended
         certification.suspended_at = datetime.now(timezone.utc)
         certification.suspended_by_id = suspended_by_id
@@ -240,7 +222,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         certification: MakerspaceCertification,
         notes: str | None = None
     ) -> MakerspaceCertification:
-        """Reinstate a suspended certification."""
         certification.status = CertificationStatus.active
         certification.suspended_at = None
         certification.suspended_reason = None
@@ -255,7 +236,6 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
         db: AsyncSession,
         days_before: int = 30
     ) -> list[MakerspaceCertification]:
-        """Get certifications expiring within the specified days."""
         deadline = datetime.now(timezone.utc) + timedelta(days=days_before)
         result = await db.execute(
             select(MakerspaceCertification)

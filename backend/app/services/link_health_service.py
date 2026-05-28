@@ -1,17 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Link Health Monitoring Service.
-
-Provides functionality to:
-- Check health of external URLs (HEAD/GET requests)
-- Track historical check results
-- Generate alerts for broken/degraded links
-- Provide health summaries and reports
-"""
 import asyncio
 import hashlib
-import logging
+from app.core.logging import get_logger
 import ssl
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -32,13 +23,10 @@ from ..models.link_health import (
 )
 from ..models.streaming import StreamingCatalogItem
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LinkHealthService:
-    """
-    Service for monitoring and reporting on external link health.
-    """
 
     DEFAULT_TIMEOUT = 30.0
     DEFAULT_USER_AGENT = "L30Library-LinkChecker/1.0"
@@ -53,7 +41,6 @@ class LinkHealthService:
     # =========================================================================
 
     async def get_config(self) -> LinkHealthConfig:
-        """Get or create the global link health configuration."""
         if self._config:
             return self._config
 
@@ -70,7 +57,6 @@ class LinkHealthService:
         return config
 
     async def update_config(self, **kwargs) -> LinkHealthConfig:
-        """Update link health configuration."""
         config = await self.get_config()
         for key, value in kwargs.items():
             if hasattr(config, key):
@@ -86,7 +72,6 @@ class LinkHealthService:
 
     @staticmethod
     def hash_url(url: str) -> str:
-        """Generate SHA256 hash for URL indexing."""
         return hashlib.sha256(url.encode("utf-8")).hexdigest()
 
     # =========================================================================
@@ -101,19 +86,6 @@ class LinkHealthService:
         source_name: str | None = None,
         timeout: float | None = None,
     ) -> LinkHealthCheck:
-        """
-        Perform a health check on a single URL.
-
-        Args:
-            url: URL to check
-            source: Source category of the link
-            source_id: ID in source table
-            source_name: Human-readable reference
-            timeout: Request timeout in seconds
-
-        Returns:
-            LinkHealthCheck with results
-        """
         config = await self.get_config()
         timeout = timeout or config.default_timeout_seconds
 
@@ -226,7 +198,6 @@ class LinkHealthService:
         return check
 
     async def _check_ssl(self, url: str) -> dict[str, Any]:
-        """Check SSL certificate validity and expiration."""
         try:
             parsed = urlparse(url)
             hostname = parsed.hostname
@@ -256,19 +227,18 @@ class LinkHealthService:
 
             return {"valid": True}
 
-        except Exception as e:
+        except (ssl.SSLError, OSError, ValueError) as e:
             logger.debug(f"SSL check failed for {url}: {e}")
             return {"valid": False, "error": str(e)}
 
     def _get_ssl_cert(self, hostname: str, port: int, context: ssl.SSLContext) -> dict | None:
-        """Get SSL certificate info (runs in thread executor)."""
         import socket
 
         try:
             with socket.create_connection((hostname, port), timeout=10) as sock:
                 with context.wrap_socket(sock, server_hostname=hostname) as ssock:
                     return ssock.getpeercert()
-        except Exception:
+        except (ssl.SSLError, socket.error, OSError):
             return None
 
     # =========================================================================
@@ -276,7 +246,6 @@ class LinkHealthService:
     # =========================================================================
 
     async def _update_summary(self, check: LinkHealthCheck) -> LinkHealthSummary:
-        """Update or create summary record for a URL."""
         result = await self.db.execute(
             select(LinkHealthSummary).where(
                 LinkHealthSummary.url_hash == check.url_hash
@@ -356,7 +325,6 @@ class LinkHealthService:
     async def _create_broken_alert(
         self, summary: LinkHealthSummary, check: LinkHealthCheck
     ) -> LinkHealthAlert:
-        """Create alert for broken link."""
         severity = "critical" if summary.source == LinkSource.palace else "warning"
 
         alert = LinkHealthAlert(
@@ -381,7 +349,6 @@ class LinkHealthService:
         return alert
 
     async def _create_recovery_alert(self, summary: LinkHealthSummary) -> LinkHealthAlert:
-        """Create alert for recovered link."""
         alert = LinkHealthAlert(
             url_hash=summary.url_hash,
             url=summary.url,
@@ -402,7 +369,6 @@ class LinkHealthService:
     async def acknowledge_alert(
         self, alert_id: int, user_id: int, notes: str | None = None
     ) -> LinkHealthAlert | None:
-        """Acknowledge an alert."""
         result = await self.db.execute(
             select(LinkHealthAlert).where(LinkHealthAlert.id == alert_id)
         )
@@ -421,7 +387,6 @@ class LinkHealthService:
     async def resolve_alert(
         self, alert_id: int, notes: str | None = None
     ) -> LinkHealthAlert | None:
-        """Mark an alert as resolved."""
         result = await self.db.execute(
             select(LinkHealthAlert).where(LinkHealthAlert.id == alert_id)
         )
@@ -441,7 +406,6 @@ class LinkHealthService:
     # =========================================================================
 
     async def check_all_external_resources(self) -> dict[str, int]:
-        """Check all external resources in the database."""
         result = await self.db.execute(
             select(ExternalResource).where(ExternalResource.source_url.isnot(None))
         )
@@ -469,14 +433,13 @@ class LinkHealthService:
                 # Rate limiting
                 await asyncio.sleep(config.delay_between_checks_ms / 1000)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-item boundary: link sweep must continue past individual failures
                 logger.error(f"Error checking resource {resource.id}: {e}")
                 stats["errors"] += 1
 
         return stats
 
     async def check_all_lesson_resources(self) -> dict[str, int]:
-        """Check all lesson resource URLs."""
         result = await self.db.execute(
             select(LessonResource).where(
                 LessonResource.resource_type == "link",
@@ -506,16 +469,13 @@ class LinkHealthService:
 
                 await asyncio.sleep(config.delay_between_checks_ms / 1000)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-item boundary: lesson-resource sweep must continue past individual failures
                 logger.error(f"Error checking lesson resource {resource.id}: {e}")
                 stats["errors"] += 1
 
         return stats
 
     async def check_digital_platform_endpoints(self) -> dict[str, Any]:
-        """
-        Check critical digital platform endpoints (Palace Project).
-        """
         endpoints = [
             {
                 "url": "https://circulation.thepalaceproject.org/",
@@ -537,7 +497,7 @@ class LinkHealthService:
                     "response_time_ms": check.response_time_ms,
                     "http_status": check.http_status_code,
                 }
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - per-endpoint boundary: digital-platform sweep must continue past individual failures
                 results[endpoint["name"]] = {
                     "status": "error",
                     "error": str(e),
@@ -555,7 +515,6 @@ class LinkHealthService:
         limit: int = 100,
         offset: int = 0,
     ) -> list[LinkHealthSummary]:
-        """Get all currently broken links."""
         query = select(LinkHealthSummary).where(
             LinkHealthSummary.current_status.in_([
                 LinkStatus.broken,
@@ -580,7 +539,6 @@ class LinkHealthService:
         min_response_time_ms: float | None = None,
         limit: int = 100,
     ) -> list[LinkHealthSummary]:
-        """Get links with degraded performance."""
         config = await self.get_config()
         threshold = min_response_time_ms or config.degraded_response_time_ms
 
@@ -597,7 +555,6 @@ class LinkHealthService:
         return list(result.scalars().all())
 
     async def get_health_summary_stats(self) -> dict[str, Any]:
-        """Get overall health statistics."""
         # Count by status
         status_counts = await self.db.execute(
             select(
@@ -657,7 +614,6 @@ class LinkHealthService:
         severity: str | None = None,
         limit: int = 100,
     ) -> list[LinkHealthAlert]:
-        """Get open alerts."""
         query = select(LinkHealthAlert).where(LinkHealthAlert.status == "open")
 
         if severity:
@@ -674,7 +630,6 @@ class LinkHealthService:
         days: int = 7,
         limit: int = 100,
     ) -> list[LinkHealthCheck]:
-        """Get check history for a specific URL."""
         url_hash = self.hash_url(url)
         since = datetime.now(timezone.utc) - timedelta(days=days)
 
@@ -695,7 +650,6 @@ class LinkHealthService:
     # =========================================================================
 
     async def cleanup_old_checks(self, days: int | None = None) -> int:
-        """Remove old check history records."""
         config = await self.get_config()
         days = days or config.keep_history_days
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)
@@ -710,7 +664,6 @@ class LinkHealthService:
         return deleted
 
     async def remove_stale_summaries(self, days: int = 30) -> int:
-        """Remove summaries for URLs not checked recently."""
         cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
         result = await self.db.execute(
@@ -733,5 +686,4 @@ _link_health_service: LinkHealthService | None = None
 
 
 def get_link_health_service(db: AsyncSession) -> LinkHealthService:
-    """Get link health service instance."""
     return LinkHealthService(db)

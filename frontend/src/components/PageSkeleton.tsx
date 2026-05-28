@@ -3,21 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { t } from '@/i18n'
-/**
- * PageSkeleton Component
- *
- * Full-page loading skeleton shown by StandardPageLayout while data loads.
- * Mimics the typical page structure (title, subtitle, card grid) so patrons
- * see a stable layout before content appears.
- *
- * Uses motion-safe:animate-pulse to respect reduced motion preferences.
- * The global CSS already handles motion-reduce, and Tailwind's animate-pulse
- * is wrapped with motion-safe: for extra safety.
- *
- * @example
- * {isLoading ? <PageSkeleton /> : <ActualContent />}
- */
-
 export default function PageSkeleton(): React.ReactElement {
   return (
     <div role="status" aria-label={t('aria.pageSkeleton.loadingPageContent')}>

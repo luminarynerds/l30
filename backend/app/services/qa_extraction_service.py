@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from app.core.cache_strategies import CacheTTL
 from app.services.ollama_service import OllamaService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 QA_EXTRACTION_PROMPT = """Given this library document excerpt, generate 1-3 question-answer pairs that a library patron might ask about the information contained in it.
 
@@ -58,7 +58,7 @@ class QAExtractionService:
         except json.JSONDecodeError:
             logger.warning("Failed to parse Q&A extraction response as JSON")
             return []
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- LLM extraction boundary: degrade to empty list on any failure, never crash caller
             logger.warning(f"Q&A extraction failed: {e}")
             return []
 

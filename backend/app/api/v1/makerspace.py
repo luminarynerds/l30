@@ -10,7 +10,7 @@ Public endpoints for patrons to:
 - View their certifications
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -59,7 +59,7 @@ from ...services.makerspace_service import (
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import is_staff_or_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/makerspace", tags=["makerspace"])
 
@@ -229,7 +229,7 @@ async def enroll_in_certification(
         )
         return CertificationResponse.model_validate(certification)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.post("/certifications/{certification_id}/complete-training", response_model=CertificationResponse)
@@ -375,13 +375,13 @@ async def create_reservation(
             from ...services.makerspace_notification_service import MakerspaceNotificationService
             reservation.user = current_user
             await MakerspaceNotificationService.notify_reservation_created(db, reservation)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort notification — reservation already created
             logger.warning(f"Failed to send reservation notification: {e}")
 
         return ReservationResponse.model_validate(reservation)
 
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/reservations/{reservation_id}", response_model=ReservationWithDetails)
@@ -434,7 +434,7 @@ async def cancel_reservation(
         logger.info(f"Reservation {reservation_id} cancelled by user {current_user.id}")
         return None
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -517,7 +517,7 @@ async def submit_job(
         from ...services.makerspace_notification_service import MakerspaceNotificationService
         job.user = current_user
         await MakerspaceNotificationService.notify_job_submitted(db, job)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort notification — job already submitted
         logger.warning(f"Failed to send job submission notification: {e}")
 
     return JobResponse.model_validate(job)
@@ -689,7 +689,7 @@ async def cancel_job(
         logger.info(f"Job {job.job_number} cancelled by user {current_user.id}")
         return None
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -717,7 +717,7 @@ async def calculate_cost(  # noqa: role-check -- public cost estimator, rate-lim
         )
         return CostEstimate(**result)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 # =============================================================================
@@ -1548,7 +1548,6 @@ async def enroll_certification(
                     )
         except (json.JSONDecodeError, ValueError) as e:
             logger.warning("Failed to parse certification prerequisites for type %s: %s", type_id, e)
-            pass
 
     # Create certification record
     certification = MakerspaceCertification(

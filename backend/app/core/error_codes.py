@@ -1,31 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Error Codes Registry for L30 API v1
-
-This module defines all standardized error codes used throughout the API.
-Each error code is machine-readable for client-side error handling and paired
-with a human-readable message template.
-
-Error codes follow the pattern:
-- DOMAIN_SPECIFIC_ERROR
-- Examples: USER_NOT_FOUND, CATALOG_ITEM_INVALID, INSUFFICIENT_PERMISSIONS
-
-Error codes are organized by domain:
-- AUTHENTICATION: Auth and token-related errors
-- AUTHORIZATION: Permission and role-based errors
-- VALIDATION: Request validation and input errors
-- RESOURCE: Resource lookup and state errors
-- OPERATION: Business logic and operation errors
-- SYSTEM: System and infrastructure errors
-"""
 
 from enum import Enum
 from typing import Dict
 
 
 class ErrorCode(str, Enum):
-    """All standardized error codes used in the API."""
 
     # =========================================================================
     # AUTHENTICATION (40x - Client responsibility)
@@ -230,16 +210,6 @@ ERROR_MESSAGES: Dict[ErrorCode, str] = {
 
 
 def get_error_message(code: ErrorCode, default: str = None) -> str:
-    """
-    Get the error message for a given error code.
-
-    Args:
-        code: The error code
-        default: Default message if code not found
-
-    Returns:
-        The error message template
-    """
     return ERROR_MESSAGES.get(code, default or code.value)
 
 
@@ -338,14 +308,4 @@ ERROR_CODE_TO_STATUS: Dict[ErrorCode, int] = {
 
 
 def get_status_code(code: ErrorCode, default: int = 500) -> int:
-    """
-    Get the HTTP status code for a given error code.
-
-    Args:
-        code: The error code
-        default: Default status code if code not found (default: 500)
-
-    Returns:
-        The HTTP status code
-    """
     return ERROR_CODE_TO_STATUS.get(code, default)

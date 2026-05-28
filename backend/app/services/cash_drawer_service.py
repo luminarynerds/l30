@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for cash drawer management and reconciliation."""
-import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 
 from sqlalchemy import select, func, and_
@@ -14,7 +13,7 @@ from ..models.cash_drawer import (
 from ..models.user import User
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def get_drawer(db: AsyncSession, drawer_id: int) -> CashDrawer | None:
@@ -84,7 +83,6 @@ async def open_session(
 
 
 async def compute_session_totals(db: AsyncSession, session_id: int) -> dict:
-    """Compute running totals for a session."""
     result = await db.execute(
         select(
             CashTransaction.direction,
@@ -191,11 +189,6 @@ async def log_transaction(
     reference_type: str | None = None,
     reference_id: int | None = None,
 ) -> CashTransaction:
-    """Log a cash transaction against an open session.
-
-    Called directly for manual entries (petty cash, misc fees) and
-    indirectly from fine_service when payment_method='cash'.
-    """
     result = await db.execute(
         select(CashDrawerSession).where(CashDrawerSession.id == session_id)
     )
@@ -244,7 +237,6 @@ async def get_session_transactions(
 
 
 async def find_active_session_for_staff(db: AsyncSession, staff_id: int) -> CashDrawerSession | None:
-    """Find any open session the staff member opened (for auto-logging from fine payments)."""
     result = await db.execute(
         select(CashDrawerSession).where(
             and_(

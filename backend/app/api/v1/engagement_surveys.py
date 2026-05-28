@@ -71,7 +71,6 @@ async def _load_survey(db: AsyncSession, survey_id: int) -> Survey:
 
 
 def _answers_to_jsonb(answers) -> list:
-    """Serialize submitted answers for storage on SurveyResponse.answers."""
     now = datetime.now(timezone.utc).isoformat()
     return [
         {"question_id": a.question_id, "value": a.value, "answered_at": now}
@@ -85,11 +84,6 @@ async def _process_submission(
     response: SurveyResponse,
     submission: SurveyResponseSubmit,
 ) -> SurveyResponseResult:
-    """Common flow: store answers, evaluate branching, dispatch outcomes.
-
-    Caller has already created/loaded ``response`` with the right user_id
-    and survey_id and added it to the session if new.
-    """
     answers_by_qid = {a.question_id: a.value for a in submission.answers}
     rules_by_qid = {q.id: q.branching_rules for q in survey.questions}
 

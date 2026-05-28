@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Public computer management models for library computer reservations and sessions."""
 
 from datetime import datetime
 from enum import Enum
@@ -17,7 +16,6 @@ from ..core.database import Base
 
 
 class ComputerType(str, Enum):
-    """Type of public computer."""
     kids = "kids"  # Ages 5-12
     teen = "teen"  # Ages 13-17
     adult = "adult"  # Ages 18+
@@ -25,7 +23,6 @@ class ComputerType(str, Enum):
 
 
 class ComputerStatus(str, Enum):
-    """Status of a computer."""
     available = "available"  # Available for use
     in_use = "in_use"  # Currently in use
     maintenance = "maintenance"  # Under maintenance
@@ -34,7 +31,6 @@ class ComputerStatus(str, Enum):
 
 
 class ComputerReservationStatus(str, Enum):
-    """Status of a computer reservation."""
     pending = "pending"  # Pending approval (guest passes)
     confirmed = "confirmed"  # Confirmed and approved
     in_session = "in_session"  # Session is currently active
@@ -45,7 +41,6 @@ class ComputerReservationStatus(str, Enum):
 
 
 class ComputerWaitlistStatus(str, Enum):
-    """Status of a computer waitlist entry."""
     pending = "pending"  # Waiting for availability
     notified = "notified"  # Patron notified, awaiting confirmation
     expired = "expired"  # Waitlist entry expired
@@ -53,7 +48,6 @@ class ComputerWaitlistStatus(str, Enum):
 
 
 class ExtensionStatus(str, Enum):
-    """Status of a session extension request."""
     pending = "pending"  # Awaiting approval
     approved = "approved"  # Approved and time extended
     denied = "denied"  # Request was denied
@@ -61,7 +55,6 @@ class ExtensionStatus(str, Enum):
 
 
 class Computer(Base):
-    """Public computer workstation."""
     __tablename__ = "computers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -159,7 +152,6 @@ class Computer(Base):
 
 
 class ComputerReservation(Base):
-    """Reservation for a public computer."""
     __tablename__ = "computer_reservations"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -251,7 +243,6 @@ from .cipa_compliance import ComputerSession  # noqa: F401
 
 
 class ComputerWaitlist(Base):
-    """Waitlist for computers during busy times."""
     __tablename__ = "computer_waitlist"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -309,7 +300,6 @@ class ComputerWaitlist(Base):
 
 
 class GuestPass(Base):
-    """Guest passes for non-cardholders to use public computers."""
     __tablename__ = "guest_passes"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -365,7 +355,6 @@ class GuestPass(Base):
 
 
 class SessionExtensionRequest(Base):
-    """Request to extend a computer session."""
     __tablename__ = "session_extension_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -415,7 +404,6 @@ class SessionExtensionRequest(Base):
 
 
 class ComputerUsageStats(Base):
-    """Aggregated usage statistics for computers (updated periodically)."""
     __tablename__ = "computer_usage_stats"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -466,7 +454,6 @@ class ComputerUsageStats(Base):
 
 
 class ComputerSystemLog(Base):
-    """System-level logs for computer management activities."""
     __tablename__ = "computer_system_logs"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Analytics service for strategic planning data aggregation and reporting."""
 
 from datetime import datetime
 from typing import List, Optional
@@ -18,31 +17,9 @@ from app.schemas.strategic import (
 
 
 class StrategicAnalyticsService:
-    """Service for computing strategic planning analytics."""
 
     @staticmethod
     async def get_analytics(db: AsyncSession) -> AnalyticsResponse:
-        """
-        Get comprehensive strategic planning analytics for active plan.
-
-        Computes:
-        - Overall progress percentage
-        - Goal breakdown by status
-        - Goal breakdown by department
-        - Goal breakdown by category
-        - Recent progress updates
-        - Upcoming deadlines (next 30 days)
-        - At-risk goals (by status or overdue)
-
-        Args:
-            db: Database session
-
-        Returns:
-            AnalyticsResponse with all computed metrics
-
-        Note:
-            If no active plan exists, returns zero-filled response.
-        """
         # Get active plan with goals
         result = await db.execute(
             select(StrategicPlan)
@@ -103,7 +80,6 @@ class StrategicAnalyticsService:
 
     @staticmethod
     def _compute_status_breakdown(goals) -> GoalStatusBreakdown:
-        """Compute breakdown of goals by status."""
         return GoalStatusBreakdown(
             not_started=sum(1 for g in goals if str(g.status) in ["not_started", "GoalStatus.NOT_STARTED"]),
             on_track=sum(1 for g in goals if str(g.status) in ["on_track", "GoalStatus.ON_TRACK"]),
@@ -114,7 +90,6 @@ class StrategicAnalyticsService:
 
     @staticmethod
     def _compute_department_breakdown(goals) -> List[DepartmentBreakdown]:
-        """Compute breakdown of goals by department."""
         dept_map = {}
         for g in goals:
             dept = g.department or "Unassigned"
@@ -134,7 +109,6 @@ class StrategicAnalyticsService:
 
     @staticmethod
     def _compute_category_breakdown(goals) -> List[CategoryBreakdown]:
-        """Compute breakdown of goals by category."""
         cat_map = {}
         for g in goals:
             cat = g.category or "Uncategorized"
@@ -154,7 +128,6 @@ class StrategicAnalyticsService:
 
     @staticmethod
     def _compute_recent_updates(goals, max_updates: int = 10) -> List[RecentProgressUpdate]:
-        """Compute most recent progress updates across all goals."""
         recent_updates = []
         for g in goals:
             if g.updates:
@@ -175,7 +148,6 @@ class StrategicAnalyticsService:
 
     @staticmethod
     def _compute_upcoming_deadlines(goals, days_ahead: int = 30) -> List[UpcomingDeadline]:
-        """Compute upcoming deadlines within specified number of days."""
         now = utc_now()
         upcoming_deadlines = []
 
@@ -199,7 +171,6 @@ class StrategicAnalyticsService:
 
     @staticmethod
     def _compute_at_risk_goals(goals) -> List[AtRiskGoal]:
-        """Compute list of at-risk goals (by status or overdue)."""
         now = utc_now()
         at_risk_goals = []
 

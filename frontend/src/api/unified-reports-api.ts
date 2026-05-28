@@ -68,9 +68,6 @@ function buildQueryString(params?: Record<string, unknown>): string {
   return sp.toString() ? `?${sp}` : ''
 }
 
-/**
- * List all available report types and output formats.
- */
 export async function getReportTypes(): Promise<ReportTypesResponse> {
   const token = getAccessToken()
   try {
@@ -81,10 +78,6 @@ export async function getReportTypes(): Promise<ReportTypesResponse> {
   }
 }
 
-/**
- * Generate a report synchronously. Returns JSON data for json format,
- * or triggers a file download for csv/excel/pdf.
- */
 export async function generateReport(params: GenerateReportParams): Promise<unknown> {
   const token = getAccessToken()
   const { report_type, ...queryParams } = params
@@ -103,11 +96,6 @@ export interface GenerateJsonReportResult {
   bytes: number
 }
 
-/**
- * Generate a JSON report and return both the parsed data and response metadata
- * (cache-hit status + payload size). Used by the unified reports page so it can
- * show "Cached / Fresh" and avoid rendering enormous payloads inline.
- */
 export async function generateJsonReport(params: GenerateReportParams): Promise<GenerateJsonReportResult> {
   const token = getAccessToken()
   const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
@@ -133,9 +121,6 @@ export async function generateJsonReport(params: GenerateReportParams): Promise<
   }
 }
 
-/**
- * Start async report generation and return a tracking ID.
- */
 export async function generateReportAsync(params: GenerateReportParams): Promise<AsyncReportResponse> {
   const token = getAccessToken()
   const { report_type, ...queryParams } = params
@@ -151,9 +136,6 @@ export async function generateReportAsync(params: GenerateReportParams): Promise
   }
 }
 
-/**
- * Get progress for an async report generation.
- */
 export async function getReportProgress(reportId: string): Promise<ReportProgress> {
   const token = getAccessToken()
   try {
@@ -164,9 +146,6 @@ export async function getReportProgress(reportId: string): Promise<ReportProgres
   }
 }
 
-/**
- * Download the completed async report result.
- */
 export async function getReportResult(reportId: string): Promise<Blob> {
   const token = getAccessToken()
   const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
@@ -177,9 +156,6 @@ export async function getReportResult(reportId: string): Promise<Blob> {
   return res.blob()
 }
 
-/**
- * Invalidate cached reports.
- */
 export async function invalidateReportCache(reportType?: ReportType): Promise<CacheInvalidateResponse> {
   const token = getAccessToken()
   const query = reportType ? `?report_type=${reportType}` : ''
@@ -194,10 +170,6 @@ export async function invalidateReportCache(reportType?: ReportType): Promise<Ca
   }
 }
 
-/**
- * Refresh report data by clearing cache for a specific report type, then
- * the next generate call will produce fresh results.
- */
 export async function refreshReportData(reportType: ReportType): Promise<CacheInvalidateResponse> {
   const token = getAccessToken()
   try {
@@ -211,9 +183,6 @@ export async function refreshReportData(reportType: ReportType): Promise<CacheIn
   }
 }
 
-/**
- * Download a report in the specified format (triggers browser download).
- */
 export async function downloadReport(params: GenerateReportParams): Promise<void> {
   const token = getAccessToken()
   const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'

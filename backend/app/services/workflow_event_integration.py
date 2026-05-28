@@ -1,14 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Workflow Event Integration
-
-Hooks into the event store to automatically trigger workflows when
-domain events occur (circulation, patron, catalog events).
-"""
 from __future__ import annotations
 
-import logging
+from app.core.logging import get_logger
 from typing import Dict, Any, Optional
 
 from sqlalchemy import and_, select
@@ -19,7 +13,7 @@ from app.core.domain_events import DomainEvent
 from app.models.workflows import Workflow, TriggerType
 from app.services.workflow_engine import WorkflowEngine
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Map domain event types to workflow trigger event_type values
 EVENT_TYPE_MAP: Dict[str, str] = {
@@ -45,12 +39,6 @@ async def handle_domain_event(
     event: DomainEvent,
     db: AsyncSession,
 ) -> None:
-    """
-    Handle a domain event by finding and executing matching workflows.
-
-    This is registered as a subscriber on the event store so it runs
-    automatically whenever a relevant domain event is persisted.
-    """
     event_type = event.event_type
     workflow_trigger = EVENT_TYPE_MAP.get(event_type)
 
@@ -98,7 +86,6 @@ async def handle_domain_event(
 
 
 def _build_context(event: DomainEvent) -> Dict[str, Any]:
-    """Extract useful context fields from a domain event."""
     data = event.to_dict() if hasattr(event, "to_dict") else {}
     context: Dict[str, Any] = {
         "event_type": event.event_type,
@@ -119,16 +106,6 @@ def _build_context(event: DomainEvent) -> Dict[str, Any]:
 
 
 def register_workflow_subscribers(event_store, db_session_factory) -> None:
-    """
-    Register workflow event handlers on the event store.
-
-    Call this during application startup to wire workflows into the
-    event-driven infrastructure.
-
-    Args:
-        event_store: The EventStore instance.
-        db_session_factory: An async session factory for creating DB sessions.
-    """
     for domain_event_type in EVENT_TYPE_MAP:
         async def _handler(event: DomainEvent, evt_type=domain_event_type) -> None:
             async with db_session_factory() as db:

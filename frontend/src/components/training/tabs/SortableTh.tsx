@@ -14,14 +14,6 @@ export interface SortableThProps {
   onSort: (key: SortField) => void;
 }
 
-/**
- * Sortable column header with proper a11y semantics.
- *
- * The <th> keeps its native column-header role (so screen readers announce
- * "column N of M"), and `aria-sort` is set on it directly. The interactive
- * affordance is a real <button> inside the cell — keyboard-native, no
- * `role="button"` clobbering, no manual tabIndex/onKeyDown plumbing.
- */
 export function SortableTh({
   label,
   sortKey,

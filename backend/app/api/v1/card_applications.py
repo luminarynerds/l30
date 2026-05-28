@@ -59,7 +59,6 @@ DENIED_RESUBMIT_BLOCK_DAYS = 30
 
 
 def generate_card_number() -> str:
-    """Generate a unique library card number."""
     # Format: {CARD_PREFIX}-XXXXXX (6 alphanumeric characters)
     chars = string.ascii_uppercase + string.digits
     random_part = ''.join(secrets.choice(chars) for _ in range(6))
@@ -70,7 +69,6 @@ def _build_application_response(
     application: LibraryCardApplication,
     reviewer: Optional[User] = None
 ) -> CardApplicationResponse:
-    """Build response from application model."""
     reviewer_name = None
     if reviewer:
         reviewer_name = reviewer.full_name
@@ -255,7 +253,7 @@ async def submit_application(  # noqa: role-check -- public library card applica
             first_name=application.first_name,
             check_token=application.check_token,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort email — application already saved
         logger.warning(
             "Failed to send card application received email",
             extra={"application_id": application.id, "error": str(exc)},
@@ -640,7 +638,7 @@ async def review_application(
                 first_name=application.first_name,
                 denial_reason=application.denial_reason,
             )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001  # best-effort email — review already committed
         logger.warning(
             "Failed to send card application review email",
             extra={

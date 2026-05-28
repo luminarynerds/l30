@@ -14,7 +14,8 @@ Privacy constraints:
 """
 
 import asyncio
-import logging
+import contextlib
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -35,7 +36,7 @@ from ....models.board import (
 from ....services.board_pdf import generate_meeting_agenda_pdf, generate_meeting_minutes_pdf
 from ....models.board.member import BoardMember
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/board/public", tags=["board-public"])
 
@@ -120,7 +121,6 @@ _PUBLIC_NOTICE_STATUSES = ("posted", "published")
 
 
 def _base_public_meeting_filter():
-    """Filter for publicly visible meetings (notice posted/published, not cancelled)."""
     return and_(
         BoardMeeting.is_cancelled == False,
         BoardMeeting.notice_status.in_(_PUBLIC_NOTICE_STATUSES),
@@ -412,11 +412,6 @@ async def get_public_vote_tallies(
 
 
 class _LiveMeetingBroadcaster:
-    """Simple in-process pub/sub for live meeting events.
-
-    One instance per meeting_id, created on first connection.
-    Uses asyncio.Queue per connected client.
-    """
 
     _instances: dict[int, "_LiveMeetingBroadcaster"] = {}
 
@@ -440,10 +435,9 @@ class _LiveMeetingBroadcaster:
         return q
 
     def unsubscribe(self, q: asyncio.Queue) -> None:
-        try:
+        # Idempotent: already-removed queues are fine.
+        with contextlib.suppress(ValueError):
             self._subscribers.remove(q)
-        except ValueError:
-            pass
         if not self._subscribers:
             self.cleanup(self.meeting_id)
 
@@ -460,16 +454,6 @@ class _LiveMeetingBroadcaster:
 
 
 async def broadcast_board_event(meeting_id: int, event: dict) -> None:
-    """Public helper for other modules to push events to live subscribers.
-
-    Call this from motion/vote endpoints when state changes occur:
-        await broadcast_board_event(meeting_id, {
-            "type": "vote_closed",
-            "vote_id": 42,
-            "ayes": 5, "nays": 1, "abstentions": 1,
-            "result": "passed",
-        })
-    """
     if meeting_id in _LiveMeetingBroadcaster._instances:
         await _LiveMeetingBroadcaster._instances[meeting_id].broadcast(event)
 
@@ -480,17 +464,6 @@ async def live_meeting_feed(
     meeting_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """WebSocket endpoint for real-time meeting updates.
-
-    Broadcasts event types:
-    - motion_opened: A new motion has been introduced
-    - motion_seconded: A motion received a second
-    - vote_opened: Voting has begun on a motion
-    - vote_closed: Voting completed (includes ayes, nays, abstentions, result)
-    - meeting_adjourned: The meeting has ended
-
-    No private discussion content or individual vote records are sent.
-    """
     # Verify meeting exists and is publicly visible
     result = await db.execute(
         select(BoardMeeting).where(
@@ -525,7 +498,7 @@ async def live_meeting_feed(
                 # Send keepalive ping
                 try:
                     await websocket.send_json({"type": "ping"})
-                except Exception:
+                except Exception:  # noqa: BLE001  # WebSocket send may fail mid-pipe — break to close
                     break
     except WebSocketDisconnect:
         pass

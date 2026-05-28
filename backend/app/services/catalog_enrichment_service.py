@@ -1,23 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Catalog Enrichment Service
 
-Wraps the OllamaService with catalog-specific prompts for generating
-library-quality descriptions and subject headings from item metadata.
-Follows the same pattern as marketing_content_service.py.
-"""
-
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.cache_strategies import CacheTTL
 from .ollama_service import OllamaError, get_ollama_service
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 SYSTEM_PROMPTS = {
@@ -39,7 +33,6 @@ SYSTEM_PROMPTS = {
 
 
 async def _get_item_context(db: AsyncSession, item_id: int) -> Optional[dict]:
-    """Fetch catalog item fields needed for prompt context."""
     try:
         from ..models.catalog import CatalogItem
 
@@ -60,13 +53,12 @@ async def _get_item_context(db: AsyncSession, item_id: int) -> Optional[dict]:
             "publisher": item.publisher if hasattr(item, "publisher") else None,
             "publication_year": item.publication_year if hasattr(item, "publication_year") else None,
         }
-    except Exception as e:
+    except SQLAlchemyError as e:
         logger.warning(f"Failed to fetch item context for id={item_id}: {e}")
         return None
 
 
 def _build_enrichment_prompt(item_context: dict, enrichment_type: str) -> str:
-    """Assemble the user prompt from item metadata."""
     parts = [f"Title: {item_context.get('title', 'Unknown')}"]
 
     if item_context.get("author"):
@@ -94,11 +86,6 @@ def _build_enrichment_prompt(item_context: dict, enrichment_type: str) -> str:
 
 
 async def generate_catalog_description(db: AsyncSession, item_id: int) -> dict:
-    """
-    Generate an AI catalog description for a catalog item.
-
-    Returns dict with generated_text, model, generation_time_ms.
-    """
     ollama = get_ollama_service()
 
     available = await ollama.is_available()
@@ -129,11 +116,6 @@ async def generate_catalog_description(db: AsyncSession, item_id: int) -> dict:
 
 
 async def generate_catalog_subjects(db: AsyncSession, item_id: int) -> dict:
-    """
-    Generate AI-suggested subject headings for a catalog item.
-
-    Returns dict with generated_subjects (list), model, generation_time_ms.
-    """
     ollama = get_ollama_service()
 
     available = await ollama.is_available()

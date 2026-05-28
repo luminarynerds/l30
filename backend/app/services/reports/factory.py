@@ -1,36 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Report Factory with async generation, progress tracking, and Redis caching.
-
-Usage:
-    factory = ReportFactory(db, redis_client)
-
-    # Synchronous generation
-    report_bytes = await factory.generate(
-        ReportType.FINANCIAL,
-        filters=ReportFilters(start_date=..., end_date=...),
-        output=OutputFormat.PDF,
-    )
-
-    # Async generation with progress tracking
-    report_id = await factory.generate_async(
-        ReportType.CIRCULATION,
-        filters=...,
-        output=OutputFormat.EXCEL,
-    )
-    progress = await factory.get_progress(report_id)
-"""
 
 import asyncio
 import hashlib
 import json
-import logging
+from app.core.logging import get_logger
 import uuid
 from enum import Enum
 from typing import Any, Dict, Optional, Type
 
 import redis.asyncio as aioredis
+from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .base import (
@@ -49,7 +29,7 @@ from .builders import (
     CommunityOutcomesReportBuilder,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +37,6 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 class ReportType(str, Enum):
-    """Available report types."""
     CIRCULATION = "circulation"
     FINANCIAL = "financial"
     PATRON_ACTIVITY = "patron_activity"
@@ -95,7 +74,6 @@ DEFAULT_CACHE_TTL: Dict[ReportType, int] = {
 # ---------------------------------------------------------------------------
 
 class ReportFactory:
-    """Instantiates the right builder and orchestrates generation with caching."""
 
     def __init__(
         self,
@@ -109,7 +87,6 @@ class ReportFactory:
     # -- public API --------------------------------------------------------
 
     def get_builder(self, report_type: ReportType) -> ReportBuilder:
-        """Return the builder instance for the given report type."""
         builder_cls = _BUILDER_REGISTRY.get(report_type)
         if builder_cls is None:
             raise ValueError(f"Unknown report type: {report_type}")
@@ -124,18 +101,6 @@ class ReportFactory:
         use_cache: bool = True,
         cache_ttl: Optional[int] = None,
     ) -> bytes:
-        """Generate a report, returning cached result if available.
-
-        Args:
-            report_type: Which report to generate.
-            filters: Query filters.
-            output: Desired output format.
-            use_cache: Whether to check/populate Redis cache.
-            cache_ttl: Override default TTL for this report type.
-
-        Returns:
-            Serialized report bytes (JSON, CSV, Excel, or PDF).
-        """
         data, _ = await self.generate_with_meta(
             report_type, filters, output, use_cache=use_cache, cache_ttl=cache_ttl
         )
@@ -150,7 +115,6 @@ class ReportFactory:
         use_cache: bool = True,
         cache_ttl: Optional[int] = None,
     ) -> tuple[bytes, bool]:
-        """Same as generate() but also returns whether the result came from cache."""
         cache_key = self._cache_key(report_type, filters, output)
 
         if use_cache and self.redis:
@@ -177,11 +141,6 @@ class ReportFactory:
         use_cache: bool = True,
         cache_ttl: Optional[int] = None,
     ) -> str:
-        """Kick off async report generation and return a tracking ID.
-
-        Callers poll ``get_progress(report_id)`` for status and retrieve
-        the finished report with ``get_async_result(report_id)``.
-        """
         report_id = str(uuid.uuid4())
         progress = ReportProgress(report_id=report_id)
         self._progress[report_id] = progress
@@ -201,7 +160,6 @@ class ReportFactory:
         return report_id
 
     async def get_progress(self, report_id: str) -> Optional[Dict[str, Any]]:
-        """Return current progress for an async report."""
         # Check in-memory first
         if report_id in self._progress:
             return self._progress[report_id].to_dict()
@@ -215,7 +173,6 @@ class ReportFactory:
         return None
 
     async def get_async_result(self, report_id: str) -> Optional[bytes]:
-        """Retrieve the finished bytes of an async report."""
         if self.redis:
             data = await self.redis.get(f"lsc:report:result:{report_id}")
             if data is None:
@@ -230,7 +187,6 @@ class ReportFactory:
         self,
         report_type: Optional[ReportType] = None,
     ) -> int:
-        """Clear cached reports. If report_type is None, clear all."""
         if not self.redis:
             return 0
 
@@ -258,7 +214,6 @@ class ReportFactory:
         use_cache: bool,
         cache_ttl: Optional[int],
     ):
-        """Background task for async report generation."""
         progress = self._progress.get(report_id)
         try:
             if progress:
@@ -314,7 +269,6 @@ class ReportFactory:
                 await self._sync_progress(report_id, progress)
 
     async def _sync_progress(self, report_id: str, progress: ReportProgress):
-        """Push progress to Redis so other processes can read it."""
         if self.redis:
             await self.redis.setex(
                 f"lsc:report:progress:{report_id}",
@@ -344,7 +298,7 @@ class ReportFactory:
                 import base64
                 return base64.b64decode(data)
             return data
-        except Exception as exc:
+        except RedisError as exc:
             logger.warning("Redis cache get failed: %s", exc)
             return None
 
@@ -354,5 +308,5 @@ class ReportFactory:
             import base64
             encoded = base64.b64encode(value).decode("ascii")
             await self.redis.setex(key, ttl, encoded)
-        except Exception as exc:
+        except RedisError as exc:
             logger.warning("Redis cache set failed: %s", exc)

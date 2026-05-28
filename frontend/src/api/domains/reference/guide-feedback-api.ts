@@ -32,13 +32,6 @@ export interface GuideFeedbackResponse {
   created_at: string
 }
 
-/**
- * Submit feedback on a legal guide or content
- * @param guideId - The ID of the guide
- * @param helpful - Whether the guide was helpful
- * @param comment - Optional comment from the user
- * @returns The submitted feedback response
- */
 export async function submitGuideFeedback(
   guideId: number,
   helpful: boolean,
@@ -68,11 +61,6 @@ export async function submitGuideFeedback(
   }
 }
 
-/**
- * Record whether a guide was helpful (quick feedback without comments)
- * @param guideId - The ID of the guide
- * @param wasHelpful - Whether the guide was helpful
- */
 export async function recordGuideHelpful(guideId: number, wasHelpful: boolean): Promise<{ status: string }> {
   try {
     const response = await fetchApi<{ status: string }>(`/legal/guides/${guideId}/helpful?was_helpful=${wasHelpful}`, {

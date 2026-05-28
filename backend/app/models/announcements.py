@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Announcements model for library-wide notifications."""
 
 from datetime import datetime, timezone
 from enum import Enum
@@ -14,7 +13,6 @@ from ..core.database import Base
 
 
 class AnnouncementPriority(str, Enum):
-    """Priority levels for announcements."""
 
     LOW = "low"
     NORMAL = "normal"
@@ -24,7 +22,6 @@ class AnnouncementPriority(str, Enum):
 
 
 class AnnouncementStatus(str, Enum):
-    """Status workflow for announcements."""
 
     DRAFT = "draft"
     PUBLISHED = "published"
@@ -32,15 +29,6 @@ class AnnouncementStatus(str, Enum):
 
 
 class Announcement(Base):
-    """
-    Library Announcement - scheduled messages for patrons.
-
-    Examples:
-    - Snow day closures
-    - New program launches
-    - Policy changes
-    - Holiday hours
-    """
 
     __tablename__ = "announcements"
 
@@ -103,7 +91,6 @@ class Announcement(Base):
         return f"<Announcement(title='{self.title}', priority='{self.priority}', status='{self.status}')>"
 
     def is_currently_active(self) -> bool:
-        """Check if announcement should be displayed now."""
         if self.status != AnnouncementStatus.PUBLISHED:
             return False
         if not self.active:

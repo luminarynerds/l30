@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Focus Time Management Models
-
-Comprehensive focus time management system allowing staff to schedule protected
-deep work periods with manager approval workflows, emergency override capabilities,
-and detailed analytics tracking.
-"""
 from enum import Enum
 from typing import Optional
 
@@ -18,7 +11,6 @@ from ..core.database import Base
 
 
 class FocusTimeStatus(str, Enum):
-    """Status of focus time blocks"""
     PENDING_APPROVAL = "pending_approval"
     APPROVED = "approved"
     REJECTED = "rejected"
@@ -29,7 +21,6 @@ class FocusTimeStatus(str, Enum):
 
 
 class FocusWorkType(str, Enum):
-    """Type of work during focus time"""
     DEEP_WORK = "deep_work"
     CATALOGING = "cataloging"
     COLLECTION_DEVELOPMENT = "collection_development"
@@ -44,7 +35,6 @@ class FocusWorkType(str, Enum):
 
 
 class ApprovalStatus(str, Enum):
-    """Manager approval status"""
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
@@ -52,7 +42,6 @@ class ApprovalStatus(str, Enum):
 
 
 class OverrideReason(str, Enum):
-    """Reasons for emergency override"""
     URGENT_PATRON = "urgent_patron"
     SYSTEM_ISSUE = "system_issue"
     STAFFING_EMERGENCY = "staffing_emergency"
@@ -63,12 +52,6 @@ class OverrideReason(str, Enum):
 
 
 class FocusTimeBlock(Base, TimestampMixin):
-    """
-    Focus time blocks for scheduled deep work periods
-
-    Staff can schedule protected time for deep work with optional manager
-    approval requirements and emergency override tracking.
-    """
     __tablename__ = "focus_time_blocks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -120,11 +103,6 @@ class FocusTimeBlock(Base, TimestampMixin):
 
 
 class FocusTimeApproval(Base):
-    """
-    Manager approval workflow for focus time blocks
-
-    Tracks manager approval decisions with comments and expiration.
-    """
     __tablename__ = "focus_time_approvals"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -147,12 +125,6 @@ class FocusTimeApproval(Base):
 
 
 class FocusTimeOverride(Base):
-    """
-    Emergency override records for focus time interruptions
-
-    Tracks when and why focus time was interrupted with categorized reasons
-    and resolution tracking.
-    """
     __tablename__ = "focus_time_overrides"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -183,12 +155,6 @@ class FocusTimeOverride(Base):
 
 
 class FocusTimeTracking(Base):
-    """
-    Analytics and metrics for focus time blocks
-
-    Tracks productivity metrics, interruption counts, work completion,
-    and quality ratings.
-    """
     __tablename__ = "focus_time_tracking"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -219,11 +185,6 @@ class FocusTimeTracking(Base):
 
 
 class FocusTimeSettings(Base):
-    """
-    System-wide and branch-specific configuration for focus time
-
-    Configures policies, defaults, and feature toggles for focus time management.
-    """
     __tablename__ = "focus_time_settings"
 
     id = Column(Integer, primary_key=True, index=True)

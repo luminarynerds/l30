@@ -3,19 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /// <reference types="vite/client" />
-/**
- * Lazy Sentry wrapper.
- *
- * Exposes the four Sentry surface methods used across the L30 codebase
- * (init, captureException, captureMessage, addBreadcrumb) without
- * statically importing @sentry/browser. The real SDK is loaded on
- * first use, and only when VITE_SENTRY_DSN is set. Calls made before
- * the SDK finishes loading are queued and replayed.
- *
- * This shifts ~30-50KB gz of Sentry code out of the main entry chunk
- * into its own async chunk — landing-page LCP/TBT win.
- */
-
 type SentryAPI = {
   init: (opts: Record<string, unknown>) => void
   captureException: (e: unknown, ctx?: unknown) => unknown

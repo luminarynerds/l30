@@ -1,28 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Regret Recovery Service
 
-Maps every destructive action to its recovery timeline:
-- Can they undo within 5 minutes?
-- Can they undo within 1 hour?
-- Can they undo with help within 1 day?
-- Can they undo with IT help within 1 week?
-- Is it truly gone forever after that?
-
-Regret is human. Recovery should be possible.
-"""
-
-import logging
+from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class RecoveryDifficulty(str, Enum):
-    """How hard it is to recover from a destructive action at each time horizon."""
     SELF_SERVICE = "self_service"        # User can undo it themselves
     STAFF_HELP = "staff_help"            # Needs a staff member
     ADMIN_HELP = "admin_help"            # Needs an admin
@@ -31,7 +18,6 @@ class RecoveryDifficulty(str, Enum):
 
 
 class ActionSeverity(str, Enum):
-    """How severe the destructive action is."""
     LOW = "low"              # Removing a favorite, unfollowing
     MEDIUM = "medium"        # Deleting a list, canceling a reservation
     HIGH = "high"            # Deleting a catalog item, removing a patron
@@ -40,7 +26,6 @@ class ActionSeverity(str, Enum):
 
 @dataclass
 class RecoveryWindow:
-    """A single recovery window in the regret timeline."""
     timeframe: str                            # Human-readable: "5 minutes", "1 hour", etc.
     seconds: int                              # Machine-readable duration in seconds
     difficulty: RecoveryDifficulty
@@ -50,7 +35,6 @@ class RecoveryWindow:
 
 @dataclass
 class RegretRecoveryTimeline:
-    """Complete regret recovery timeline for a destructive action."""
     action_key: str                           # e.g. "delete_catalog_item"
     action_label: str                         # e.g. "Delete catalog item"
     severity: ActionSeverity
@@ -738,14 +722,6 @@ _DEFAULT_TIMELINE = RegretRecoveryTimeline(
 
 
 def get_recovery_timeline(action_key: str) -> RegretRecoveryTimeline:
-    """Get the regret recovery timeline for a destructive action.
-
-    Args:
-        action_key: The action identifier (e.g. "delete_catalog_item")
-
-    Returns:
-        RegretRecoveryTimeline with recovery windows and guidance
-    """
     timeline = _RECOVERY_REGISTRY.get(action_key, _DEFAULT_TIMELINE)
     if timeline is _DEFAULT_TIMELINE:
         # Return a copy with the actual action key
@@ -757,12 +733,10 @@ def get_recovery_timeline(action_key: str) -> RegretRecoveryTimeline:
 
 
 def get_all_registered_actions() -> Dict[str, RegretRecoveryTimeline]:
-    """Get all registered destructive actions and their recovery timelines."""
     return dict(_RECOVERY_REGISTRY)
 
 
 def get_actions_by_severity(severity: ActionSeverity) -> List[RegretRecoveryTimeline]:
-    """Get all actions of a given severity level."""
     return [t for t in _RECOVERY_REGISTRY.values() if t.severity == severity]
 
 
@@ -814,13 +788,6 @@ ENDPOINT_TO_ACTION_KEY: Dict[str, str] = {
 
 
 def detect_action_key(method: str, path: str) -> str:
-    """Auto-detect the action key from an HTTP method and path.
-
-    Normalizes path parameters (replaces numeric IDs with {param} placeholders)
-    and looks up the endpoint in the mapping.
-
-    Returns the action key or 'unknown' if not mapped.
-    """
     import re
     # Normalize numeric path segments to {param}
     normalized = re.sub(r'/\d+', '/{id}', path)

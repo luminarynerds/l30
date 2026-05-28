@@ -806,16 +806,6 @@ export async function exportRdf(
 
 // ==================== Utility Functions ====================
 
-/**
- * Get authority URI for display
- *
- * NOTE: These URLs are derived from the backend urls_config.py module.
- * They are cached here for frontend use but should be updated to fetch
- * from backend API when configuration needs to be dynamic.
- *
- * From urls_config.py:
- * - ExternalLibraryURLs for external authorities
- */
 export function getAuthorityUrl(source: AuthoritySource, id: string): string {
   // From backend urls_config.ExternalLibraryURLs
   const baseUrls: Record<AuthoritySource, string> = {
@@ -836,9 +826,6 @@ export function getAuthorityUrl(source: AuthoritySource, id: string): string {
   return `${baseUrls[source]}${id}`
 }
 
-/**
- * Format work type for display
- */
 export function formatWorkType(type: WorkType): string {
   const labels: Record<WorkType, string> = {
     text: 'Text',
@@ -855,9 +842,6 @@ export function formatWorkType(type: WorkType): string {
   return labels[type] || type
 }
 
-/**
- * Format instance type for display
- */
 export function formatInstanceType(type: InstanceType): string {
   const labels: Record<InstanceType, string> = {
     print: 'Print',
@@ -872,9 +856,6 @@ export function formatInstanceType(type: InstanceType): string {
   return labels[type] || type
 }
 
-/**
- * Format carrier type for display
- */
 export function formatCarrierType(type: CarrierType): string {
   const labels: Record<CarrierType, string> = {
     volume: 'Volume',

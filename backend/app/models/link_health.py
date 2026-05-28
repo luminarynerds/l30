@@ -1,12 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Link Health Monitoring Models.
-
-These models track the health status of external digital resource links:
-- LinkHealthCheck: Individual check results for URLs
-- LinkHealthConfig: Configuration for link monitoring behavior
-"""
 from datetime import datetime
 from enum import Enum
 
@@ -30,7 +23,6 @@ from ..core.database import Base
 
 
 class LinkStatus(str, Enum):
-    """Status of a link health check."""
     healthy = "healthy"
     degraded = "degraded"  # Slow response but accessible
     broken = "broken"  # 4xx/5xx errors
@@ -42,7 +34,6 @@ class LinkStatus(str, Enum):
 
 
 class LinkSource(str, Enum):
-    """Source/category of the link being monitored."""
     palace = "palace"
     external_resource = "external_resource"
     catalog_link = "catalog_link"
@@ -53,11 +44,6 @@ class LinkSource(str, Enum):
 
 
 class LinkHealthCheck(Base):
-    """
-    Records individual health check results for monitored URLs.
-
-    Stores historical data for trend analysis and alerting.
-    """
     __tablename__ = "link_health_checks"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -114,12 +100,6 @@ class LinkHealthCheck(Base):
 
 
 class LinkHealthSummary(Base):
-    """
-    Aggregated health summary per URL.
-
-    Updated after each check to provide quick access to current status
-    without querying historical data.
-    """
     __tablename__ = "link_health_summaries"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -187,9 +167,6 @@ class LinkHealthSummary(Base):
 
 
 class LinkHealthConfig(Base):
-    """
-    Global configuration for link health monitoring.
-    """
     __tablename__ = "link_health_config"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -226,9 +203,6 @@ class LinkHealthConfig(Base):
 
 
 class LinkHealthAlert(TimestampMixin, Base):
-    """
-    Tracks alerts generated for broken or degraded links.
-    """
     __tablename__ = "link_health_alerts"
 
     id = Column(Integer, primary_key=True, index=True)

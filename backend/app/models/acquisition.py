@@ -1,10 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Acquisition models.
-
-Models: Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
-"""
 
 import enum
 from datetime import date, datetime
@@ -52,7 +47,6 @@ class SelectionSource(str, enum.Enum):
 
 
 class Fund(Base, TimestampMixin):
-    """Budget funds for acquisitions"""
 
     __tablename__ = "funds"
 
@@ -80,7 +74,6 @@ class Fund(Base, TimestampMixin):
 
     @validates("status")
     def validate_status_transition(self, key, value):
-        """Prevent reopening closed funds."""
         # Only validate on existing objects (not during initial construction)
         if hasattr(self, "_sa_instance_state") and self._sa_instance_state.has_identity:
             if self.status == FundStatus.CLOSED and value != FundStatus.CLOSED:
@@ -91,7 +84,6 @@ class Fund(Base, TimestampMixin):
 
     @validates("encumbered_amount")
     def validate_encumbered_amount(self, key, value):
-        """Prevent modifying encumbered amount on closed funds."""
         if hasattr(self, "_sa_instance_state") and self._sa_instance_state.has_identity:
             if self.status == FundStatus.CLOSED:
                 raise ValueError(
@@ -101,7 +93,6 @@ class Fund(Base, TimestampMixin):
 
     @validates("spent_amount")
     def validate_spent_amount(self, key, value):
-        """Prevent modifying spent amount on closed funds."""
         if hasattr(self, "_sa_instance_state") and self._sa_instance_state.has_identity:
             if self.status == FundStatus.CLOSED:
                 raise ValueError(
@@ -111,7 +102,6 @@ class Fund(Base, TimestampMixin):
 
     @property
     def available_amount(self) -> Decimal:
-        """Amount available for new encumbrances"""
         return (
             Decimal(str(self.allocated_amount or 0))
             - Decimal(str(self.encumbered_amount or 0))
@@ -120,7 +110,6 @@ class Fund(Base, TimestampMixin):
 
 
 class Vendor(Base, TimestampMixin):
-    """Vendors/suppliers for library materials"""
 
     __tablename__ = "vendors"
 
@@ -151,7 +140,6 @@ class SelectionListStatus(str, enum.Enum):
 
 
 class SelectionListItem(Base, TimestampMixin):
-    """Wishlist/selection list for potential purchases"""
 
     __tablename__ = "selection_list_items"
 
@@ -186,7 +174,6 @@ class SelectionListItem(Base, TimestampMixin):
 
 
 class PurchaseOrder(Base, TimestampMixin):
-    """Purchase orders for library materials"""
 
     __tablename__ = "purchase_orders"
 
@@ -254,7 +241,6 @@ class PurchaseOrder(Base, TimestampMixin):
 
 
 class PurchaseOrderItem(Base, TimestampMixin):
-    """Individual items on a purchase order"""
 
     __tablename__ = "purchase_order_items"
 
@@ -294,7 +280,6 @@ class PurchaseOrderItem(Base, TimestampMixin):
 
 
 class OrderTemplate(Base, TimestampMixin):
-    """Reusable order templates for quick purchase order creation"""
 
     __tablename__ = "order_templates"
 

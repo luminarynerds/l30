@@ -124,10 +124,6 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return res.json()
 }
 
-/**
- * Check if the current user is eligible for account deletion.
- * Returns blockers if not eligible (e.g., active checkouts, unpaid fines).
- */
 export async function checkDeletionEligibility(): Promise<DeletionEligibility> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/account/deletion-eligibility`, {
@@ -136,9 +132,6 @@ export async function checkDeletionEligibility(): Promise<DeletionEligibility> {
   return handleResponse<DeletionEligibility>(res)
 }
 
-/**
- * Export all user data (GDPR Article 20 - Right to Data Portability).
- */
 export async function exportUserData(): Promise<DataExport> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/account/export`, {
@@ -147,10 +140,6 @@ export async function exportUserData(): Promise<DataExport> {
   return handleResponse<DataExport>(res)
 }
 
-/**
- * Request account deletion with a 30-day grace period.
- * User must provide password for identity verification.
- */
 export async function requestDeletion(password: string): Promise<DeletionRequestResponse> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/account/request-deletion`, {
@@ -164,9 +153,6 @@ export async function requestDeletion(password: string): Promise<DeletionRequest
   return handleResponse<DeletionRequestResponse>(res)
 }
 
-/**
- * Cancel a pending deletion request during the grace period.
- */
 export async function cancelDeletionRequest(): Promise<DeletionCancelResponse> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/account/cancel-deletion`, {
@@ -176,11 +162,6 @@ export async function cancelDeletionRequest(): Promise<DeletionCancelResponse> {
   return handleResponse<DeletionCancelResponse>(res)
 }
 
-/**
- * Immediately delete the account (no grace period).
- * User must provide password for identity verification.
- * This action is IRREVERSIBLE.
- */
 export async function deleteAccountImmediately(password: string): Promise<ImmediateDeletionResponse> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/account`, {
@@ -202,9 +183,6 @@ export interface StaffDeletionEligibility extends DeletionEligibility {
   patron_name: string
 }
 
-/**
- * Check if a patron is eligible for deletion (staff only).
- */
 export async function checkPatronDeletionEligibility(patronId: number): Promise<StaffDeletionEligibility> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/staff/patron/${patronId}/deletion-eligibility`, {
@@ -213,10 +191,6 @@ export async function checkPatronDeletionEligibility(patronId: number): Promise<
   return handleResponse<StaffDeletionEligibility>(res)
 }
 
-/**
- * Initiate deletion for a patron (staff only).
- * Requires identity_verified flag to confirm in-person verification.
- */
 export async function initiatePatronDeletion(
   patronId: number,
   identityVerified: boolean,
@@ -238,9 +212,6 @@ export async function initiatePatronDeletion(
   return handleResponse<DeletionRequestResponse>(res)
 }
 
-/**
- * Cancel a pending patron deletion (staff only).
- */
 export async function cancelPatronDeletion(patronId: number, reason?: string): Promise<DeletionCancelResponse> {
   const token = getAccessToken()
   const res = await fetch(`${API_BASE}/privacy/staff/patron/${patronId}/cancel-deletion`, {
@@ -290,10 +261,6 @@ export interface ResendConsentResponse {
   consent_request_sent: boolean
 }
 
-/**
- * Register a child account (requires parental consent - COPPA compliance).
- * Sends a consent request email to the parent.
- */
 export async function registerChild(data: ChildRegistrationRequest): Promise<ChildRegistrationResponse> {
   const token = getAccessToken()
   return fetchApi<ChildRegistrationResponse>('/privacy/child/register', {
@@ -303,10 +270,6 @@ export async function registerChild(data: ChildRegistrationRequest): Promise<Chi
   })
 }
 
-/**
- * Submit parental consent for a child account (COPPA compliance).
- * Parent must provide signature after clicking consent link in email.
- */
 export async function giveChildConsent(data: ChildConsentRequest): Promise<ChildConsentResponse> {
   const token = getAccessToken()
   return fetchApi<ChildConsentResponse>('/privacy/child/consent', {
@@ -316,10 +279,6 @@ export async function giveChildConsent(data: ChildConsentRequest): Promise<Child
   })
 }
 
-/**
- * Resend the parental consent email for a pending child account.
- * Optionally update the parent email address.
- */
 export async function resendChildConsent(data: ResendConsentRequest): Promise<ResendConsentResponse> {
   const token = getAccessToken()
   return fetchApi<ResendConsentResponse>('/privacy/child/resend-consent', {
@@ -344,10 +303,6 @@ export interface ParentalConsentDecision {
   consent_given: boolean
 }
 
-/**
- * Look up a parental consent request by token. Public, no auth required.
- * Returns minimal info about the child so the parent can preview before deciding.
- */
 export async function getParentalConsentInfo(consentToken: string): Promise<ConsentTokenInfo> {
   return fetchApi<ConsentTokenInfo>(
     `/privacy/child/consent?token=${encodeURIComponent(consentToken)}`,
@@ -355,10 +310,6 @@ export async function getParentalConsentInfo(consentToken: string): Promise<Cons
   )
 }
 
-/**
- * Submit a parent's grant or denial of consent. Public, no auth required.
- * On grant the child account is activated; on deny it is removed.
- */
 export async function submitParentalConsent(
   consentToken: string,
   consentGiven: boolean,

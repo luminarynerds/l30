@@ -1,13 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Review Response Models for authors and staff to respond to reviews.
-
-Supports responses on:
-- Event reviews (EventReviewResponse)
-
-Only the original reviewer's author/creator or library staff can create responses.
-Responses are moderated before display.
-"""
 
 from enum import Enum
 from sqlalchemy import Column, DateTime, Integer, String, Text, Boolean, ForeignKey, CheckConstraint
@@ -19,19 +11,12 @@ from ..core.database import Base
 
 
 class ResponseModerationStatus(str, Enum):
-    """Status of review response moderation."""
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
 
 
 class EventReviewResponse(Base):
-    """
-    Author or staff response to an event review.
-
-    Only the event author or library staff can create responses.
-    Responses require moderation before being displayed.
-    """
 
     __tablename__ = "event_review_responses"
 

@@ -25,7 +25,7 @@ from app.models.onboarding import (
     StaffOnboarding,
     OnboardingStatus,
     PreArrivalChecklistItem,
-    ChecklistItemStatus,
+    OnboardingChecklistItemStatus,
     TrainingModule,
     TrainingModuleAssignment,
     TrainingModuleStatus,
@@ -47,8 +47,8 @@ from app.services.onboarding_service import (
     PolicyService,
     SystemAccessService,
     CheckInMeetingService,
-    OnboardingFeedbackService,
     ProbationService,
+    create_feedback as create_onboarding_feedback,
 )
 
 
@@ -190,7 +190,7 @@ class TestPreArrivalChecklist:
 
         assert item.title == "Set up workspace"
         assert item.category == "office"
-        assert item.status == ChecklistItemStatus.not_started
+        assert item.status == OnboardingChecklistItemStatus.not_started
 
     async def test_update_checklist_item_status(self, db_session: AsyncSession):
         """Test updating checklist item status."""
@@ -223,11 +223,11 @@ class TestPreArrivalChecklist:
         updated = await PreArrivalChecklistService.update_item(
             db=db_session,
             item_id=item.id,
-            status=ChecklistItemStatus.completed,
+            status=OnboardingChecklistItemStatus.completed,
             notes="All equipment ordered",
         )
 
-        assert updated.status == ChecklistItemStatus.completed
+        assert updated.status == OnboardingChecklistItemStatus.completed
         assert updated.completed_at is not None
 
 
@@ -552,7 +552,7 @@ class TestFeedback:
             expected_completion_date=date.today() + timedelta(days=30),
         )
 
-        feedback = await OnboardingFeedbackService.create_feedback(
+        feedback = await create_onboarding_feedback(
             db=db_session,
             onboarding_id=onboarding.id,
             feedback_type=FeedbackType.training,

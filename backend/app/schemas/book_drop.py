@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Pydantic schemas for Book Drop and Batch Check-in operations.
-
-This module provides request/response schemas for:
-- Book drop configuration
-- Batch check-in sessions
-- Check-in statistics
-- SIP2 device management
-- Exception handling
-"""
 
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -31,7 +21,6 @@ from ..models.book_drop import (
 # =============================================================================
 
 class BookDropCreate(StrictInputSchema):
-    """Schema for creating a new book drop"""
     name: str = Field(..., min_length=1, max_length=100)
     code: str = Field(..., min_length=1, max_length=20, pattern=r"^[A-Z0-9_-]+$")
     description: Optional[str] = None
@@ -62,7 +51,6 @@ class BookDropCreate(StrictInputSchema):
 
 
 class BookDropUpdate(StrictInputSchema):
-    """Schema for updating a book drop"""
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = None
     physical_location: Optional[str] = Field(None, max_length=255)
@@ -83,7 +71,6 @@ class BookDropUpdate(StrictInputSchema):
 
 
 class BookDropResponse(BaseModel):
-    """Response schema for book drop"""
     id: int
     name: str
     code: str
@@ -118,7 +105,6 @@ class BookDropResponse(BaseModel):
 # =============================================================================
 
 class SIP2DeviceCreate(StrictInputSchema):
-    """Schema for creating a SIP2 device"""
     name: str = Field(..., min_length=1, max_length=100)
     device_id: str = Field(..., min_length=1, max_length=50)
 
@@ -138,7 +124,6 @@ class SIP2DeviceCreate(StrictInputSchema):
 
 
 class SIP2DeviceUpdate(StrictInputSchema):
-    """Schema for updating a SIP2 device"""
     name: Optional[str] = Field(None, min_length=1, max_length=100)
 
     host: Optional[str] = Field(None, min_length=1, max_length=255)
@@ -159,7 +144,6 @@ class SIP2DeviceUpdate(StrictInputSchema):
 
 
 class SIP2DeviceResponse(BaseModel):
-    """Response schema for SIP2 device"""
     id: int
     name: str
     device_id: str
@@ -193,7 +177,6 @@ class SIP2DeviceResponse(BaseModel):
 # =============================================================================
 
 class CheckInSessionCreate(StrictInputSchema):
-    """Schema for starting a batch check-in session"""
     book_drop_id: Optional[int] = None
     branch_location: str = Field(..., min_length=1, max_length=100)
     workstation_id: Optional[str] = Field(None, max_length=50)
@@ -203,7 +186,6 @@ class CheckInSessionCreate(StrictInputSchema):
 
 
 class CheckInSessionResponse(BaseModel):
-    """Response schema for check-in session"""
     id: int
     session_code: str
 
@@ -235,7 +217,6 @@ class CheckInSessionResponse(BaseModel):
 
 
 class CheckInSessionSummary(BaseModel):
-    """Summary response for check-in session list"""
     id: int
     session_code: str
     branch_id: Optional[int] = None
@@ -255,14 +236,12 @@ class CheckInSessionSummary(BaseModel):
 # =============================================================================
 
 class BatchCheckInItem(BaseModel):
-    """Single item in a batch check-in request"""
     barcode: str = Field(..., min_length=1, max_length=50)
     condition_status: Optional[str] = Field(None, max_length=50)
     condition_notes: Optional[str] = None
 
 
 class BatchCheckInRequest(StrictInputSchema):
-    """Request for batch check-in operation"""
     session_id: int
     items: list[BatchCheckInItem] = Field(..., min_length=1, max_length=100)
 
@@ -272,7 +251,6 @@ class BatchCheckInRequest(StrictInputSchema):
 
 
 class SingleCheckInRequest(StrictInputSchema):
-    """Request for single item check-in (within a session)"""
     session_id: int
     barcode: str = Field(..., min_length=1, max_length=50)
 
@@ -283,7 +261,6 @@ class SingleCheckInRequest(StrictInputSchema):
 
 
 class CheckInResultResponse(BaseModel):
-    """Response for a single check-in result"""
     id: int
     barcode: str
     status: CheckInResultStatus
@@ -331,7 +308,6 @@ class CheckInResultResponse(BaseModel):
 
 
 class BatchCheckInResponse(BaseModel):
-    """Response for batch check-in operation"""
     session_id: int
     processed_count: int
     successful_count: int
@@ -352,7 +328,6 @@ class BatchCheckInResponse(BaseModel):
 # =============================================================================
 
 class CheckInExceptionResponse(BaseModel):
-    """Response for check-in exception"""
     id: int
     check_in_result_id: int
     exception_type: ExceptionType
@@ -381,7 +356,6 @@ class CheckInExceptionResponse(BaseModel):
 
 
 class ResolveExceptionRequest(StrictInputSchema):
-    """Request to resolve a check-in exception"""
     action_taken: str = Field(..., min_length=1, max_length=500)
 
 
@@ -390,7 +364,6 @@ class ResolveExceptionRequest(StrictInputSchema):
 # =============================================================================
 
 class CheckInStatisticResponse(BaseModel):
-    """Response for check-in statistics"""
     id: int
     date: date
     hour: int
@@ -420,7 +393,6 @@ class CheckInStatisticResponse(BaseModel):
 
 
 class StatisticsQuery(BaseModel):
-    """Query parameters for statistics"""
     start_date: date
     end_date: date
     branch_location: Optional[str] = None
@@ -429,7 +401,6 @@ class StatisticsQuery(BaseModel):
 
 
 class StatisticsSummary(BaseModel):
-    """Summary statistics for a period"""
     period_start: date
     period_end: date
     branch_location: Optional[str]
@@ -453,14 +424,12 @@ class StatisticsSummary(BaseModel):
 
 
 class HourlyVolume(BaseModel):
-    """Hourly check-in volume"""
     hour: int
     count: int
     avg_count: float
 
 
 class DailyVolume(BaseModel):
-    """Daily check-in volume"""
     date: date
     day_of_week: int
     total_checkins: int
@@ -474,7 +443,6 @@ class DailyVolume(BaseModel):
 # =============================================================================
 
 class BookDropCheckInRequest(StrictInputSchema):
-    """Request to process a book drop"""
     book_drop_id: int
     items: list[BatchCheckInItem]
 
@@ -484,7 +452,6 @@ class BookDropCheckInRequest(StrictInputSchema):
 
 
 class BookDropCheckInResponse(BaseModel):
-    """Response from book drop processing"""
     book_drop_id: int
     book_drop_name: str
     session_id: int
@@ -507,7 +474,6 @@ class BookDropCheckInResponse(BaseModel):
 # =============================================================================
 
 class ConditionCheckRequest(StrictInputSchema):
-    """Request to record condition check during check-in"""
     check_in_result_id: int
     condition_status: str = Field(..., pattern=r"^(new|good|fair|poor|damaged)$")
     condition_notes: Optional[str] = None
@@ -516,7 +482,6 @@ class ConditionCheckRequest(StrictInputSchema):
 
 
 class ConditionCheckResponse(BaseModel):
-    """Response from condition check"""
     check_in_result_id: int
     condition_status: str
     condition_notes: Optional[str]
@@ -530,7 +495,6 @@ class ConditionCheckResponse(BaseModel):
 # =============================================================================
 
 class DestinationSummary(BaseModel):
-    """Running count of items by destination"""
     total: int
     shelve: int
     holds: int
@@ -539,7 +503,6 @@ class DestinationSummary(BaseModel):
 
 
 class DamageCheckRequirement(BaseModel):
-    """Information about whether damage check is required"""
     check_in_result_id: int
     barcode: str
     requires_check: bool
@@ -548,13 +511,11 @@ class DamageCheckRequirement(BaseModel):
 
 
 class ClaimsReturnedResolution(BaseModel):
-    """Request to resolve claims returned exception inline"""
     check_in_result_id: int
     resolution_notes: str = Field(..., min_length=1, max_length=500)
 
 
 class FastProcessingScanRequest(StrictInputSchema):
-    """Request for fast continuous scanning without stopping"""
     session_id: int
     barcode: str
     check_damage: Optional[bool] = False  # Only if flagged items
@@ -562,7 +523,6 @@ class FastProcessingScanRequest(StrictInputSchema):
 
 
 class FastProcessingResponse(BaseModel):
-    """Response with sorting cue information"""
     check_in_result_id: int
     barcode: str
     status: CheckInResultStatus

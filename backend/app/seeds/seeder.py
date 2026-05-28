@@ -1,17 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Centralized seeding orchestrator for database initialization.
 
-This module provides a unified interface to run all seed scripts in the correct order.
-It handles:
-- Idempotent operations (safe to run multiple times)
-- Proper sequencing of seed dependencies
-- Error handling and logging
-- Integration with application startup
-"""
-
-import logging
+from app.core.logging import get_logger
 from enum import Enum
 from typing import Callable, List, Tuple
 
@@ -50,18 +40,16 @@ from app.seeds.seed_search_indexes import seed_search_indexes
 from app.seeds.seed_acquisitions_data import seed_acquisitions_data
 from app.seeds.seed_catalog_covers import seed_catalog_covers
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SeedPriority(int, Enum):
-    """Priority levels for seed execution order."""
     CRITICAL = 1  # Must run first (system bootstrap)
     IMPORTANT = 2  # Core data structures
     NORMAL = 3  # Standard data
 
 
 class SeedTask:
-    """Represents a single seed task."""
 
     def __init__(
         self,
@@ -71,16 +59,6 @@ class SeedTask:
         description: str = "",
         required: bool = True,
     ):
-        """
-        Initialize a seed task.
-
-        Args:
-            name: Unique identifier for this seed task
-            priority: Execution order (lower numbers run first)
-            func: Async function to execute
-            description: Human-readable description
-            required: If True, failure stops all subsequent seeds
-        """
         self.name = name
         self.priority = priority
         self.func = func
@@ -89,17 +67,8 @@ class SeedTask:
 
 
 class DatabaseSeeder:
-    """Orchestrates database seeding operations."""
 
     def __init__(self, session: AsyncSession, dry_run: bool = False, verbose: bool = False):
-        """
-        Initialize the seeder.
-
-        Args:
-            session: AsyncSession for database operations
-            dry_run: If True, log operations but don't commit
-            verbose: If True, log detailed information
-        """
         self.session = session
         self.dry_run = dry_run
         self.verbose = verbose
@@ -114,26 +83,10 @@ class DatabaseSeeder:
         description: str = "",
         required: bool = True,
     ) -> None:
-        """
-        Register a seed task.
-
-        Args:
-            name: Unique identifier
-            priority: Execution priority
-            func: Async function to execute
-            description: Task description
-            required: Whether task failure stops seeding
-        """
         task = SeedTask(name, priority, func, description, required)
         self.tasks.append(task)
 
     async def run(self) -> bool:
-        """
-        Execute all registered seed tasks in priority order.
-
-        Returns:
-            True if all required tasks succeed, False otherwise
-        """
         if not self.tasks:
             logger.info("No seed tasks registered")
             return True
@@ -176,7 +129,7 @@ class DatabaseSeeder:
                         logger.error(f"  {task.name} is required - stopping seed execution")
                         break
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001  # task orchestrator — any task failure must be captured and recorded, not crash the run
                 logger.error(f"  Status: ERROR - {e}")
                 self.results[task.name] = {"success": False, "error": str(e)}
                 failed += 1
@@ -211,17 +164,6 @@ async def seed_bootstrap_library_system(
     dry_run: bool = False,
     verbose: bool = False
 ) -> bool:
-    """
-    Seed the bootstrap library system.
-
-    Args:
-        session: Database session
-        dry_run: If True, don't commit changes
-        verbose: If True, log detailed information
-
-    Returns:
-        True if successful, False otherwise
-    """
     seeder = LibrarySystemBootstrap(session, dry_run=dry_run, verbose=verbose)
     return await seeder.run()
 
@@ -231,20 +173,6 @@ async def initialize_database(
     dry_run: bool = False,
     verbose: bool = False
 ) -> bool:
-    """
-    Initialize the database with all required seed data.
-
-    This is the main entry point for database seeding. It ensures all data is
-    created in the correct order with proper error handling.
-
-    Args:
-        session: Database session
-        dry_run: If True, simulate but don't commit
-        verbose: If True, enable detailed logging
-
-    Returns:
-        True if successful, False otherwise
-    """
     seeder = DatabaseSeeder(session, dry_run=dry_run, verbose=verbose)
 
     # Register all seed tasks in order of priority

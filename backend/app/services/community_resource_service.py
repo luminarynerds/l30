@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for community resource link management and AI discovery."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 
 from sqlalchemy import select, delete
@@ -18,7 +17,7 @@ from ..schemas.community_resource import (
 from ..core.cache_strategies import CacheTTL
 from ..services.ollama_service import OllamaService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 COMMUNITY_CATEGORIES = {
     "food_nutrition", "health_wellness", "housing",

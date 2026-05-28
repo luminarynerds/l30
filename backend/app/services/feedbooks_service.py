@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service layer for Feedbooks integration."""
 
 import json
-import logging
+from app.core.logging import get_logger
 from typing import Any
 
 from sqlalchemy import delete, func, select
@@ -21,7 +20,7 @@ from ..schemas.feedbooks import (
 )
 from app.core.datetime_utils import utc_now
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class FeedbooksServiceError(Exception):
@@ -29,7 +28,6 @@ class FeedbooksServiceError(Exception):
 
 
 class FeedbooksService:
-    """Service for managing Feedbooks integration."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -46,7 +44,6 @@ class FeedbooksService:
             self._client = None
 
     async def search_api(self, query: str, page: int = 1) -> FeedbooksSearchResponse:
-        """Search Feedbooks catalog."""
         client = await self._get_client()
         try:
             result = await client.search(query, page=page)
@@ -67,7 +64,7 @@ class FeedbooksService:
                 books=books, has_next=result.next_url is not None, has_previous=page > 1,
             )
         except FeedbooksClientError as e:
-            raise FeedbooksServiceError(f"Search failed: {e.message}")
+            raise FeedbooksServiceError(f"Search failed: {e.message}") from e
 
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> FeedbooksSearchResponse:
         stmt = select(FeedbooksBook)
@@ -288,7 +285,7 @@ class FeedbooksService:
                 ingested = await ingestion._ingest_feedbooks()
                 await self.db.commit()
                 logger.info(f"Auto-ingested {ingested} Feedbooks into catalog")
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- auto-ingestion non-fatal: sync success not blocked by catalog ingest failure
                 logger.warning(f"Auto-ingestion failed (non-fatal): {e}")
 
             return {"success": True, "books_synced": synced_count, "catalog_ingested": ingested}
@@ -298,7 +295,7 @@ class FeedbooksService:
             status.is_syncing = False
             status.sync_error = str(e)
             await self.db.commit()
-            raise FeedbooksServiceError(f"Sync failed: {e}")
+            raise FeedbooksServiceError(f"Sync failed: {e}") from e
 
     async def get_statistics(self) -> FeedbooksStatsResponse:
         book_count = (await self.db.execute(select(func.count(FeedbooksBook.id)))).scalar() or 0

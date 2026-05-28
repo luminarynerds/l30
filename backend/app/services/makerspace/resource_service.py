@@ -1,12 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Makerspace resource/equipment service.
 
-Handles CRUD operations and availability checking for makerspace resources.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, date, timedelta, timezone
 
 from sqlalchemy import func, select
@@ -19,11 +14,10 @@ from ...models.makerspace import (
 )
 from .base_service import BaseMakerspaceService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
-    """Service for managing makerspace resources/equipment."""
 
     model = MakerspaceResource
 
@@ -37,7 +31,6 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[MakerspaceResource], int]:
-        """Get all resources with optional filtering."""
         query = select(MakerspaceResource)
         count_query = select(func.count(MakerspaceResource.id))
 
@@ -66,7 +59,6 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
 
     @staticmethod
     async def get_by_id(db: AsyncSession, resource_id: int) -> MakerspaceResource | None:
-        """Get a resource by ID."""
         result = await db.execute(
             select(MakerspaceResource)
             .options(selectinload(MakerspaceResource.certification_type))
@@ -80,7 +72,6 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
         data: dict,
         created_by_id: int | None = None
     ) -> MakerspaceResource:
-        """Create a new resource."""
         resource = MakerspaceResource(**data, created_by_id=created_by_id)
         db.add(resource)
         await db.commit()
@@ -93,7 +84,6 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
         resource: MakerspaceResource,
         data: dict
     ) -> MakerspaceResource:
-        """Update a resource."""
         for key, value in data.items():
             if value is not None:
                 setattr(resource, key, value)
@@ -108,7 +98,6 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
         target_date: date,
         slot_duration_minutes: int = 60
     ) -> list[dict]:
-        """Get available time slots for a resource on a given date."""
         resource = await MakerspaceResourceService.get_by_id(db, resource_id)
         if not resource:
             return []
@@ -176,7 +165,6 @@ class MakerspaceResourceService(BaseMakerspaceService[MakerspaceResource]):
         status: ResourceStatus,
         notes: str | None = None
     ) -> MakerspaceResource:
-        """Update resource status."""
         resource.status = status
         if notes:
             resource.status_notes = notes

@@ -337,14 +337,6 @@ export interface BuildHubRegistryOptions {
   role?: UserRole
 }
 
-/**
- * Build the cross-hub item registry, optionally filtered by feature flags
- * and the current user's role.
- *
- * Items with an undefined `roleAllowList` are visible to any role (caller is
- * expected to gate the palette entirely behind staff-ness; this function
- * only enforces the per-item allow-list when one is set).
- */
 export function buildHubRegistry(opts: BuildHubRegistryOptions = {}): HubItemEntry[] {
   const { isFeatureEnabled, role } = opts
   const out: HubItemEntry[] = []
@@ -372,16 +364,6 @@ export function buildHubRegistry(opts: BuildHubRegistryOptions = {}): HubItemEnt
 
 // ---------- fuzzy scoring (no external dep) ----------
 
-/**
- * Score an entry against a query. Higher is better. Returns 0 for no match.
- *
- * Heuristic:
- *  - Build a search corpus from itemLabel + itemDescription + hubLabel + categoryTitle.
- *  - Each query token must hit somewhere in the corpus or score is 0.
- *  - Per token: base = longest contiguous substring length;
- *    word-start match bonus (+5); itemLabel match bonus (+10);
- *    exact itemLabel match bonus (+25).
- */
 export function scoreHubEntry(query: string, entry: HubItemEntry): number {
   const q = query.trim().toLowerCase()
   if (!q) return 0

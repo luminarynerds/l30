@@ -115,10 +115,6 @@ export interface PaymentPlan {
 
 // ==================== Fine Management Functions ====================
 
-/**
- * Create a new fine for a patron
- * POST /staff/fines
- */
 export async function createFine(data: FineCreateRequest): Promise<Fine> {
   const token = getAccessToken()
   try {
@@ -138,10 +134,6 @@ export async function createFine(data: FineCreateRequest): Promise<Fine> {
   }
 }
 
-/**
- * Waive a fine
- * POST /staff/fines/{fine_id}/waive
- */
 export async function waiveFine(fineId: number, data: FineWaiveRequest): Promise<Fine> {
   const token = getAccessToken()
   try {
@@ -164,10 +156,6 @@ export async function waiveFine(fineId: number, data: FineWaiveRequest): Promise
   }
 }
 
-/**
- * Record a payment toward a fine
- * POST /staff/fines/{fine_id}/pay
- */
 export async function payFine(fineId: number, data: FinePaymentRequest): Promise<Fine> {
   const token = getAccessToken()
   try {
@@ -190,10 +178,6 @@ export async function payFine(fineId: number, data: FinePaymentRequest): Promise
   }
 }
 
-/**
- * Make a partial payment on a fine with payment tracking and receipt generation
- * POST /staff/fines/{fine_id}/partial-payment
- */
 export async function makePartialPayment(
   fineId: number,
   data: PartialPaymentRequest
@@ -219,10 +203,6 @@ export async function makePartialPayment(
   }
 }
 
-/**
- * Create a payment plan for a patron with outstanding fines
- * POST /staff/patrons/{patron_id}/payment-plan
- */
 export async function createPaymentPlan(
   patronId: number,
   data: PaymentPlanCreateRequest
@@ -248,10 +228,6 @@ export async function createPaymentPlan(
   }
 }
 
-/**
- * Record a payment toward a patron's payment plan
- * POST /staff/patrons/{patron_id}/payment-plan/payment
- */
 export async function makePaymentPlanPayment(
   patronId: number,
   data: PartialPaymentRequest

@@ -1,42 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Redis-backed distributed rate limiting middleware with fallback.
 
-Uses a sliding-window counter stored in Redis sorted sets to enforce
-per-category, per-IP rate limits.  Every incoming request is classified
-into an :class:`~app.core.rate_limit_config.EndpointCategory` and checked
-against that category's configured limit.
-
-Algorithm
----------
-For each ``(category, ip)`` pair a Redis sorted set (ZSET) is maintained:
-
-* **Member**: a monotonically increasing request counter (within the window).
-* **Score**: the request timestamp in milliseconds.
-
-On each request:
-
-1. Remove all members whose score is older than ``now - window``.
-2. Count remaining members.
-3. If the count exceeds the limit, return **429 Too Many Requests** with a
-   ``Retry-After`` header.
-4. Otherwise, add a new member and set a TTL on the key equal to the window
-   size so stale keys are garbage-collected.
-
-This gives true sliding-window semantics and works correctly across
-multiple application instances sharing the same Redis.
-
-Fallback behavior
------------------
-If Redis is unavailable and fallback is enabled, the middleware switches to
-an in-memory token bucket rate limiter. The in-memory limiter applies stricter
-limits (configurable, default 50% of normal) since state isn't shared across
-workers. This prevents a Redis outage from disabling all rate limiting.
-
-If fallback is disabled, requests are allowed through (legacy behavior).
-"""
-
-import logging
+from app.core.logging import get_logger
 import time
 from typing import Optional
 
@@ -55,7 +20,7 @@ from ..core.rate_limit_config import (
 from ..core.in_memory_rate_limiter import InMemoryRateLimiter
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Sliding window size in seconds.
 WINDOW_SECONDS = 60
@@ -82,25 +47,10 @@ _in_memory_fallback = InMemoryRateLimiter(
 
 
 def _redis_key(category: EndpointCategory, client_ip: str) -> str:
-    """Build the Redis key for a sliding-window counter."""
     return f"{_KEY_PREFIX}:{category.value}:{client_ip}"
 
 
 class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
-    """Middleware that enforces per-category, per-IP rate limits via Redis.
-
-    Falls back to in-memory rate limiting if Redis is unavailable.
-
-    Parameters
-    ----------
-    app:
-        The ASGI application.
-    redis_getter:
-        An async callable that returns a ``redis.asyncio.Redis`` instance.
-        Typically ``app.core.cache.get_redis``.
-    enabled:
-        Master switch.  When ``False`` the middleware is a no-op.
-    """
 
     def __init__(self, app, redis_getter=None, enabled: bool = True):
         super().__init__(app)
@@ -214,7 +164,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                 try:
                     from ..core.metrics import increment
                     increment("rate_limit_bypassed_total", {"reason": "redis_unavailable"})
-                except Exception:
+                except Exception:  # noqa: BLE001  # observability metric emit must not break request
                     logger.debug("Failed to emit rate_limit_bypassed metric")
                 return await call_next(request)
 
@@ -231,32 +181,6 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
         limit: int,
         redis_exc: Exception,
     ) -> Response:
-        """Handle rate limiting using in-memory fallback.
-
-        Uses stricter limits than Redis to account for lack of shared state
-        across workers.
-
-        Parameters
-        ----------
-        request:
-            The incoming HTTP request
-        call_next:
-            The next middleware/handler in the chain
-        category:
-            The classified endpoint category
-        client_ip:
-            The client's IP address
-        limit:
-            The per-minute limit from config
-        redis_exc:
-            The exception that triggered fallback
-
-        Returns
-        -------
-        Response
-            Either a 429 if over limit, or the processed response with
-            ``X-RateLimit-Backend: memory`` header.
-        """
         # Log warning once per minute to avoid spam
         now = time.time()
         if _in_memory_fallback.warn_once(now, interval_seconds=60.0):
@@ -316,7 +240,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                     "category": category.value,
                     "backend": "memory",
                 })
-            except Exception:
+            except Exception:  # noqa: BLE001  # observability metric emit must not break request
                 logger.debug("Failed to emit rate_limit_exceeded metric")
 
             return response
@@ -336,7 +260,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                 "category": category.value,
                 "backend": "memory",
             })
-        except Exception:
+        except Exception:  # noqa: BLE001  # observability metric emit must not break request
             logger.debug("Failed to emit rate_limit_allowed metric")
 
         return response
@@ -347,7 +271,6 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _get_client_ip(request: Request) -> str:
-        """Extract the client IP, respecting ``X-Forwarded-For``."""
         forwarded = request.headers.get("x-forwarded-for")
         if forwarded:
             # The first address in the chain is the original client
@@ -360,10 +283,4 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
     def _compute_retry_after(
         now_ms: int, window_ms: int, redis, key: str
     ) -> int:
-        """Best-effort Retry-After in seconds.
-
-        Returns the full window size as a safe default; a more precise
-        value would require an extra ``ZRANGEBYSCORE`` call which isn't
-        worth the latency on a rejected request.
-        """
         return WINDOW_SECONDS

@@ -10,7 +10,7 @@ module. Deletion is an ops-team operation, requested via support after a
 successful export has been verified. The frontend surfaces this clearly.
 """
 
-import logging
+from app.core.logging import get_logger
 import re
 from datetime import datetime, timezone
 from typing import Optional
@@ -27,7 +27,7 @@ from ...services import operations_audit_service as ops_audit
 from ...models.operations_audit_log import OperationType
 from .dependencies import require_admin
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/data-export", tags=["admin-data-export"])
 
@@ -59,12 +59,6 @@ class LibrarySystemSummary(BaseModel):
 
 
 class LibrarySystemExport(BaseModel):
-    """Top-level JSON dump for a single library system.
-
-    This is the scaffold shape. Collection-heavy sections (items, patrons,
-    circulation) are returned as row counts with follow-up endpoints that
-    stream CSV/NDJSON — too large for one JSON response.
-    """
     generated_at: datetime
     schema_version: str
     library_system: LibrarySystemSummary
@@ -126,12 +120,6 @@ _known_tables_cache: Optional[frozenset[str]] = None
 
 
 async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
-    """Return the set of real table names in the connected database.
-
-    Cached per process. The schema does not change at runtime, so a single
-    lookup is sufficient. Forcing a refresh requires a process restart, which
-    matches our deploy model.
-    """
     global _known_tables_cache
     if _known_tables_cache is None:
         names = await db.run_sync(
@@ -142,11 +130,6 @@ async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
 
 
 async def _safe_table_identifier(db: AsyncSession, table: str) -> str:
-    """Validate ``table`` against the live schema and return a quoted identifier.
-
-    Raises HTTPException(400) if the value fails any check. The returned
-    string is safe to interpolate into a SQL statement.
-    """
     if not isinstance(table, str) or not _TABLE_NAME_PATTERN.match(table):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -193,7 +176,7 @@ async def _build_manifest(db: AsyncSession, system: LibrarySystem) -> ExportMani
             # problem -- surface it in the manifest as -1 like other failures.
             logger.warning("manifest count refused unsafe table %s", table)
             counts.append(TableCount(table=label, rows=-1))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001  # manifest count — record -1 on any failure
             logger.warning("manifest count failed for %s: %s", table, exc)
             counts.append(TableCount(table=label, rows=-1))
 
@@ -318,14 +301,6 @@ async def trigger_retention_run_now(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-    """Run the daily data-retention sweep synchronously and return its summary.
-
-    Restricted to admins. The job is idempotent — re-running won't
-    re-anonymize rows that already carry the @anonymized.invalid marker.
-
-    The retention sweep runs in its own database session so it can manage
-    its own commit/rollback lifecycle (each sub-job commits independently).
-    """
     from ...core.database import AsyncSessionLocal
     from ...services.data_retention_service import run_all_retention_jobs
 
@@ -355,7 +330,7 @@ async def trigger_retention_run_now(
             staff=current_user,
         )
         await db.flush()
-    except Exception as exc:  # pragma: no cover - audit is best-effort here
+    except Exception as exc:  # pragma: no cover - audit is best-effort here  # noqa: BLE001  # audit log best-effort
         logger.warning("Manual retention audit log failed: %s", exc)
 
     return RetentionRunResponse(

@@ -1,17 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Parent Onboarding Export Log model.
-
-One row per successful weekly-summary export request. The report contains
-patron-derived data (even though redacted to initials), so we keep a
-who-downloaded-what-when log so privacy concerns can be answered after
-the fact.
-
-The log does NOT record what specific patrons appeared in the export;
-that would defeat the redaction. It records the scope of the export
-(date range, coordinator scope, row count) plus the requester.
-"""
 
 import uuid
 
@@ -33,7 +21,6 @@ from ..core.database import Base
 
 
 class ParentOnboardingExportLog(Base):
-    """Audit row written on every successful parent onboarding weekly export."""
 
     __tablename__ = "parent_onboarding_export_log"
 

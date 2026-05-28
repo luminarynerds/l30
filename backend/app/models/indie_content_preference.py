@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Indie content warning preferences per user."""
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, func
 from sqlalchemy.dialects.postgresql import JSON
@@ -10,7 +9,6 @@ from app.core.database import Base
 
 
 class IndieContentPreference(Base):
-    """Stores a user's content warning filter preferences."""
     __tablename__ = "indie_content_preferences"
 
     id = Column(Integer, primary_key=True, index=True)

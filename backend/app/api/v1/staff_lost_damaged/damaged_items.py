@@ -7,7 +7,7 @@ Handles reporting damage, completing assessments, mending queue management,
 repair completion, withdrawals, bulk operations, and related info endpoints.
 """
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -38,7 +38,7 @@ from ..auth import get_current_user
 from ..dependencies import require_staff
 from .utils import convert_damaged_record, convert_mending_entry, handle_enum_validation, handle_service_error
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -48,14 +48,12 @@ router = APIRouter()
 # ============================================================================
 
 class BulkMendingAssignRequest(BaseModel):
-    """Request to bulk assign mending queue items."""
     mending_entry_ids: List[int] = Field(..., min_length=1, max_length=100)
     assigned_to_id: int = Field(..., description="Staff member to assign")
     priority: Optional[int] = Field(None, ge=1, le=5, description="Optional priority override")
 
 
 class BulkMendingAssignResponse(BaseModel):
-    """Response from bulk mending assignment."""
     success_count: int
     failure_count: int
     results: List[dict]
@@ -382,7 +380,7 @@ async def bulk_assign_mending(
                 "success": True,
                 "message": "Assignment updated"
             })
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-entry batch — record failure and continue
             failure_count += 1
             results.append({
                 "entry_id": entry_id,

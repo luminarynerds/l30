@@ -1,28 +1,16 @@
-"""Seed all remaining SLC fee schedule data into L30.
-
-Covers:
-- Card fees (non-resident cards, replacement)
-- Room rates and equipment
-- Makerspace/Create Space pricing
-- Library of Things replacement costs (equipment updates)
-- Print pricing
-- Supplies for sale
-
-Run: docker compose exec backend python /tmp/seed_slc_fees_full.py
-"""
 
 import asyncio
 import logging
+from app.core.logging import get_logger
 from decimal import Decimal
 from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 
 async def seed_equipment_replacement_costs(db):
-    """Update equipment with SLC Library of Things replacement costs."""
     logger.info("Updating equipment replacement costs...")
 
     # Fix sequence first
@@ -152,7 +140,6 @@ async def seed_equipment_replacement_costs(db):
 
 
 async def seed_room_equipment(db):
-    """Seed room equipment and rental rates based on SLC schedule."""
     logger.info("Seeding room equipment rates...")
 
     equipment_items = [
@@ -191,7 +178,6 @@ async def seed_room_equipment(db):
 
 
 async def seed_rooms(db):
-    """Update room hourly rates. SLC: $125/hr standard, $50/hr non-profit."""
     logger.info("Updating rooms with SLC rates...")
 
     # Fix sequence
@@ -220,7 +206,6 @@ async def seed_rooms(db):
 
 
 async def seed_makerspace_pricing(db):
-    """Seed makerspace consumables with SLC Create Space pricing."""
     logger.info("Seeding makerspace consumable pricing...")
 
     consumables = [
@@ -274,7 +259,6 @@ async def seed_makerspace_pricing(db):
 
 
 async def seed_print_pricing(db):
-    """Update print pricing to match SLC large format rates."""
     logger.info("Updating print pricing...")
 
     # Deactivate old pricing, create SLC-based
@@ -293,7 +277,6 @@ async def seed_print_pricing(db):
 
 
 async def seed_card_fees(db):
-    """Store card fee schedule. Uses fee_waiver_eligibility or a config approach."""
     logger.info("Noting card fee schedule...")
     # Card fees are typically configuration, not table data.
     # Check if there's a settings/config table
@@ -315,7 +298,6 @@ async def seed_card_fees(db):
 
 
 async def seed_supplies_for_sale(db):
-    """Seed supplies available for purchase (book bags, flash drives, etc.)."""
     logger.info("Seeding supplies for sale...")
 
     # These could go in makerspace_consumables or a generic supplies table

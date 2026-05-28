@@ -1,16 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Consortium billing service for cost sharing between consortium members.
-
-Handles:
-- Transaction recording for billing
-- Billing generation and invoice creation
-- Payment tracking
-- Dispute handling
-- Cost sharing calculations
-- Financial reporting
-"""
 
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -34,7 +23,6 @@ from app.models.multi_branch import (
 
 
 class ConsortiumBillingService:
-    """Service for managing consortium billing and cost sharing."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -52,7 +40,6 @@ class ConsortiumBillingService:
         patron_user_id: int,
         reference_id: int,  # ILL request ID
     ) -> ConsortiumTransaction:
-        """Record an interlibrary loan transaction."""
         # Get the ILL fee from consortium settings
         fee = await self._get_ill_fee(consortium_id)
 
@@ -77,7 +64,6 @@ class ConsortiumBillingService:
         patron_user_id: int,
         checkout_id: int,
     ) -> ConsortiumTransaction:
-        """Record a reciprocal borrowing checkout."""
         return await self._create_transaction(
             consortium_id=consortium_id,
             transaction_type="reciprocal_checkout",
@@ -98,7 +84,6 @@ class ConsortiumBillingService:
         item_copy_id: int,
         transit_request_id: int,
     ) -> ConsortiumTransaction:
-        """Record a cross-system transit transaction."""
         # Get the transit fee from consortium settings
         fee = await self._get_transit_fee(consortium_id)
 
@@ -124,7 +109,6 @@ class ConsortiumBillingService:
         reference_id: int,
         notes: str | None = None,
     ) -> ConsortiumTransaction:
-        """Record a lost item reimbursement transaction."""
         return await self._create_transaction(
             consortium_id=consortium_id,
             transaction_type="lost_item_reimbursement",
@@ -150,7 +134,6 @@ class ConsortiumBillingService:
         reference_id: int | None = None,
         notes: str | None = None,
     ) -> ConsortiumTransaction:
-        """Create a consortium transaction."""
         transaction = ConsortiumTransaction(
             consortium_id=consortium_id,
             transaction_type=transaction_type,
@@ -169,7 +152,6 @@ class ConsortiumBillingService:
         return transaction
 
     async def _get_ill_fee(self, consortium_id: int) -> Decimal:
-        """Get the ILL fee from consortium settings."""
         result = await self.db.execute(
             select(ConsortiumSettings).where(
                 ConsortiumSettings.consortium_id == consortium_id
@@ -179,7 +161,6 @@ class ConsortiumBillingService:
         return settings.ill_fee_per_item if settings else Decimal("0.00")
 
     async def _get_transit_fee(self, consortium_id: int) -> Decimal:
-        """Get the transit fee from consortium settings."""
         result = await self.db.execute(
             select(ConsortiumSettings).where(
                 ConsortiumSettings.consortium_id == consortium_id
@@ -198,7 +179,6 @@ class ConsortiumBillingService:
         period_start: date,
         period_end: date,
     ) -> list[ConsortiumBilling]:
-        """Generate billing records for all members for a period."""
         # Get all active members
         result = await self.db.execute(
             select(ConsortiumMember).where(
@@ -238,7 +218,6 @@ class ConsortiumBillingService:
         period_start: date,
         period_end: date,
     ) -> list[ConsortiumBilling]:
-        """Generate billing from one member to another."""
         # Get transactions where billing_member lent to billed_member
         result = await self.db.execute(
             select(ConsortiumTransaction).where(
@@ -323,7 +302,6 @@ class ConsortiumBillingService:
         period_end: date,
         amount: Decimal,
     ) -> ConsortiumBilling:
-        """Create a membership fee billing record."""
         billing = ConsortiumBilling(
             consortium_id=consortium_id,
             billing_member_id=0,  # Consortium itself
@@ -351,7 +329,6 @@ class ConsortiumBillingService:
         billing_ids: list[int],
         due_days: int = 30,
     ) -> list[ConsortiumBilling]:
-        """Create an invoice for multiple billing records."""
         invoice_number = f"INV-{uuid.uuid4().hex[:8].upper()}"
         now = datetime.now(timezone.utc)
         due_date = date.today() + timedelta(days=due_days)
@@ -375,7 +352,6 @@ class ConsortiumBillingService:
         return records
 
     async def get_billing_record(self, billing_id: int) -> ConsortiumBilling | None:
-        """Get a billing record by ID."""
         result = await self.db.execute(
             select(ConsortiumBilling)
             .options(
@@ -396,7 +372,6 @@ class ConsortiumBillingService:
         limit: int = 100,
         offset: int = 0,
     ) -> list[ConsortiumBilling]:
-        """List billing records with filters."""
         query = select(ConsortiumBilling).where(
             ConsortiumBilling.consortium_id == consortium_id
         )
@@ -426,7 +401,6 @@ class ConsortiumBillingService:
         self,
         invoice_number: str
     ) -> list[ConsortiumBilling]:
-        """Get all billing records for an invoice."""
         result = await self.db.execute(
             select(ConsortiumBilling).where(
                 ConsortiumBilling.invoice_number == invoice_number
@@ -443,7 +417,6 @@ class ConsortiumBillingService:
         billing_id: int,
         payment_reference: str | None = None,
     ) -> ConsortiumBilling | None:
-        """Record payment for a billing record."""
         record = await self.get_billing_record(billing_id)
         if not record:
             return None
@@ -461,7 +434,6 @@ class ConsortiumBillingService:
         invoice_number: str,
         payment_reference: str | None = None,
     ) -> list[ConsortiumBilling]:
-        """Record payment for all records in an invoice."""
         records = await self.get_invoice_records(invoice_number)
         now = datetime.now(timezone.utc)
 
@@ -481,7 +453,6 @@ class ConsortiumBillingService:
         self,
         consortium_id: int | None = None
     ) -> int:
-        """Mark unpaid invoices past due date as overdue."""
         today = date.today()
 
         query = select(ConsortiumBilling).where(
@@ -512,7 +483,6 @@ class ConsortiumBillingService:
         billing_id: int,
         reason: str,
     ) -> ConsortiumBilling | None:
-        """Mark a billing record as disputed."""
         record = await self.get_billing_record(billing_id)
         if not record:
             return None
@@ -531,7 +501,6 @@ class ConsortiumBillingService:
         resolution: str,  # "paid", "written_off", "adjusted"
         adjustment_amount: Decimal | None = None,
     ) -> ConsortiumBilling | None:
-        """Resolve a disputed billing record."""
         record = await self.get_billing_record(billing_id)
         if not record:
             return None
@@ -575,7 +544,6 @@ class ConsortiumBillingService:
         consortium_id: int,
         member_id: int,
     ) -> dict[str, Decimal]:
-        """Get the current balance for a member (owed vs owes)."""
         # Amount owed TO this member (they are billing_member)
         owed_to_query = select(func.coalesce(func.sum(ConsortiumBilling.total_amount), 0)).where(
             and_(
@@ -610,7 +578,6 @@ class ConsortiumBillingService:
         from_date: date | None = None,
         to_date: date | None = None,
     ) -> dict[str, Any]:
-        """Get financial summary for the entire consortium."""
         conditions = [ConsortiumBilling.consortium_id == consortium_id]
         if from_date:
             conditions.append(ConsortiumBilling.billing_period_start >= from_date)
@@ -672,7 +639,6 @@ class ConsortiumBillingService:
         from_date: date | None = None,
         to_date: date | None = None,
     ) -> dict[str, Any]:
-        """Get transaction summary for a specific member."""
         conditions = [
             ConsortiumTransaction.consortium_id == consortium_id,
             or_(

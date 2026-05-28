@@ -16,13 +16,6 @@
 
 import type { AccessibilitySettings, AccessibilityProfile } from '../types/accessibility.types';
 
-/**
- * Culture-aware accessibility defaults
- *
- * Returns empty defaults for all locales. Culture-specific suggestions
- * (e.g. CJK readability) are offered via CultureSuggestionBanner instead
- * of being applied silently.
- */
 function getCultureAwareDefaults(locale: string = 'en'): Partial<AccessibilitySettings> {
   // Culture-specific defaults are now offered via prompt, not applied silently
   const cultureDefaults: Record<string, Partial<AccessibilitySettings>> = {
@@ -92,9 +85,6 @@ export const BUILT_IN_PROFILES: AccessibilityProfile[] = [
   },
 ];
 
-/**
- * Get default accessibility settings with culture-aware adjustments
- */
 function createDefaultSettings(): AccessibilitySettings {
   // Get current language (fallback to 'en' if not available)
   const currentLanguage = typeof navigator !== 'undefined'

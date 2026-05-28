@@ -29,7 +29,6 @@ _RFC2606_RESERVED_TLDS = (".test", ".example", ".invalid", ".localhost")
 
 
 def validate_email_allow_test(value: str) -> str:
-    """Validate email but allow RFC 2606 reserved TLDs (.test, .example, .invalid, .localhost)."""
     import re
     from email_validator import validate_email, EmailNotValidError
 
@@ -102,11 +101,6 @@ class UserLogin(StrictInputSchema):
 
 
 class LoginRequest(StrictInputSchema):
-    """Login request schema supporting both email and username fields.
-
-    Accepts either 'email' or 'username' for flexibility and backwards compatibility.
-    When both are provided, 'email' takes precedence.
-    """
     email: str | None = Field(None, description="Email address for login")
     username: str | None = Field(None, description="Username (alias for email, for backwards compatibility)")
     password: str = Field(..., description="User password")
@@ -115,7 +109,6 @@ class LoginRequest(StrictInputSchema):
     @field_validator("email", "username", mode="before")
     @classmethod
     def validate_email_or_username(cls, v: str | None) -> str | None:
-        """Validate that email/username is not empty if provided."""
         if v is not None and isinstance(v, str):
             v = v.strip()
             if not v:
@@ -123,11 +116,6 @@ class LoginRequest(StrictInputSchema):
         return v
 
     def get_login_identifier(self) -> str:
-        """Get the email/username to use for login.
-
-        Returns email if provided, otherwise returns username.
-        Raises ValueError if neither is provided.
-        """
         identifier = self.email or self.username
         if not identifier:
             raise ValueError("Either email or username must be provided")
@@ -180,11 +168,6 @@ class UserResponse(BaseModel):
 
 
 class UserAdminResponse(UserResponse):
-    """Extended user response for admin views only.
-
-    Contains sensitive fields that should never be exposed to non-admin users:
-    account security state, PII (emergency contacts), and raw custom fields.
-    """
     # Account security fields (admin-only)
     failed_login_attempts: int = 0
     locked_until: datetime | None = None
@@ -202,10 +185,6 @@ class Token(BaseModel):
 
 
 class TokenWithCookie(BaseModel):
-    """Token response when refresh token is sent via httpOnly cookie.
-
-    The refresh_token is set as an httpOnly cookie and not included in body.
-    """
     access_token: str
     token_type: str = "bearer"
 

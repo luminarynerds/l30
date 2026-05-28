@@ -1,15 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Payroll Integration Service
-
-Connects scheduling data to payroll processing:
-- Generates payroll records from completed shifts
-- Calculates regular, overtime, holiday, and differential pay hours
-- Exports payroll data in standard formats (CSV, JSON, ADP, Paychex)
-- Tracks discrepancies between scheduled and actual hours
-- Provides approval workflow for payroll submissions
-"""
 
 import csv
 import io
@@ -20,7 +10,7 @@ from decimal import Decimal
 from typing import Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func
-import logging
+from app.core.logging import get_logger
 
 from app.models.fair_scheduling import (
     PayrollRecord, PayrollExportBatch, PayrollExportStatus,
@@ -32,11 +22,10 @@ from app.models.staff_schedule_fairness import (
 from app.models.user import User
 from app.services.pay_rate_service import PayRateService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class PayrollIntegrationService:
-    """Manages payroll data generation and export."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -47,11 +36,6 @@ class PayrollIntegrationService:
         pay_period_start: date,
         pay_period_end: date,
     ) -> List[PayrollRecord]:
-        """
-        Generate payroll records for all completed shifts in a pay period.
-
-        Calculates hours breakdowns with differential rates.
-        """
         query = self.db.query(StaffShift).filter(
             and_(
                 StaffShift.shift_date >= pay_period_start,
@@ -180,11 +164,6 @@ class PayrollIntegrationService:
         export_format: str = "csv",
         exported_by_id: Optional[int] = None,
     ) -> Tuple[PayrollExportBatch, str]:
-        """
-        Export payroll data in the specified format.
-
-        Returns (batch record, export data string).
-        """
         # Generate records if not already done
         records = await self.generate_payroll_records(branch_id, pay_period_start, pay_period_end)
 
@@ -219,7 +198,7 @@ class PayrollIntegrationService:
                 record.exported_at = datetime.now()
                 record.export_batch_id = batch.batch_id
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- export job boundary: any failure marks batch as ERROR for retry, must not crash route
             batch.export_status = PayrollExportStatus.ERROR
             batch.error_message = str(e)
             data = ""
@@ -235,7 +214,6 @@ class PayrollIntegrationService:
         pay_period_start: date,
         pay_period_end: date,
     ) -> Dict:
-        """Get payroll summary for a pay period."""
         query = self.db.query(PayrollRecord).filter(
             and_(
                 PayrollRecord.pay_period_start == pay_period_start,
@@ -294,7 +272,6 @@ class PayrollIntegrationService:
         approved_by_id: int,
         staff_id: Optional[int] = None,
     ) -> int:
-        """Approve payroll records. Returns count of approved records."""
         query = self.db.query(PayrollRecord).filter(
             and_(
                 PayrollRecord.pay_period_start == pay_period_start,
@@ -315,7 +292,6 @@ class PayrollIntegrationService:
         return len(records)
 
     def _export_csv(self, records: List[PayrollRecord]) -> str:
-        """Export payroll records as CSV."""
         output = io.StringIO()
         writer = csv.writer(output)
         writer.writerow([
@@ -340,7 +316,6 @@ class PayrollIntegrationService:
         return output.getvalue()
 
     def _export_json(self, records: List[PayrollRecord], batch: PayrollExportBatch) -> str:
-        """Export payroll records as JSON."""
         data = {
             "batch_id": batch.batch_id,
             "pay_period_start": str(batch.pay_period_start),

@@ -369,10 +369,6 @@ interface AllProvidersProps {
   _routerProps?: MemoryRouterProps
 }
 
-/**
- * Wrapper component that provides all necessary providers for testing
- * NOTE: MemoryRouter is NOT included here to avoid nested routers
- */
 function AllProviders({ children }: AllProvidersProps) {
   const queryClient = createTestQueryClient()
 
@@ -405,15 +401,6 @@ interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
   routerProps?: MemoryRouterProps
 }
 
-/**
- * Returns true if the given React element tree already contains a Router
- * (MemoryRouter, BrowserRouter, HashRouter, etc.) anywhere near the top.
- * Used to avoid double-wrapping with MemoryRouter in customRender, which
- * causes the "cannot render a <Router> inside another <Router>" error.
- *
- * We only crawl a few levels deep (tests usually wrap with a Provider or
- * BrowserRouter near the root).
- */
 function hasRouter(node: unknown, depth = 0): boolean {
   if (depth > 6 || node == null || typeof node !== "object") return false
   const element = node as { type?: unknown; props?: { children?: unknown } }
@@ -433,12 +420,6 @@ function hasRouter(node: unknown, depth = 0): boolean {
   return hasRouter(children, depth + 1)
 }
 
-/**
- * Custom render function that wraps components with all providers.
- * Auto-wraps with MemoryRouter unless the element already contains one.
- * Falls back to rendering without the MemoryRouter if React Router
- * complains about nested routers (tests that provide their own).
- */
 function customRender(ui: ReactElement, options?: CustomRenderOptions) {
   const { routerProps, ...renderOptions } = options || {}
   const alreadyRouted = hasRouter(ui)
@@ -477,9 +458,6 @@ export { default as userEvent } from "@testing-library/user-event"
 export { screen, waitFor, within } from "@testing-library/react"
 export { customRender as render }
 
-/**
- * Setup common mocks for page testing
- */
 export function setupPageMocks() {
   // Mock API module
   vi.mock("../../api/api", () => ({

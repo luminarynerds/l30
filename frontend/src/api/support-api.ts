@@ -128,9 +128,6 @@ export interface TriageFilters {
 // API Functions
 // ============================================================
 
-/**
- * Create a new support ticket/escalation
- */
 export async function createSupportTicket(
   data: SupportTicketCreateData
 ): Promise<SupportTicketResponse> {
@@ -157,11 +154,6 @@ export async function createSupportTicket(
   })
 }
 
-/**
- * Submit a patron-contact-page message. Wraps the same POST /support/tickets
- * endpoint as createSupportTicket() but with the contact-form payload shape
- * (camelCase categories, optional identifiers for anonymous paths).
- */
 export async function submitContactMessage(
   data: ContactSubmissionData
 ): Promise<SupportTicketResponse> {

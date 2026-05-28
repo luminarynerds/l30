@@ -1,16 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Document Processing Service for Library Document Ingestion
-
-Handles:
-- PDF text extraction (using PyMuPDF/fitz if available, fallback to basic extraction)
-- Text chunking with overlap for embedding generation
-- Document lifecycle management (create, list, delete)
-"""
 
 import hashlib
-import logging
+from app.core.logging import get_logger
 import re
 from typing import Optional
 
@@ -20,7 +12,7 @@ from sqlalchemy.orm import selectinload
 
 from ..models.library_document import LibraryDocument, LibraryDocumentChunk
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Target ~500 words per chunk with ~50 word overlap
 CHUNK_TARGET_WORDS = 500
@@ -28,17 +20,13 @@ CHUNK_OVERLAP_WORDS = 50
 
 
 def extract_text_from_pdf(file_bytes: bytes) -> dict:
-    """Extract text from a PDF file.
-
-    Returns dict with 'text' (full text) and 'pages' (list of page texts).
-    """
     try:
         import fitz  # PyMuPDF
     except ImportError:
         raise ImportError(
             "PyMuPDF (pymupdf) is required for PDF text extraction. "
             "Install it with: pip install pymupdf"
-        )
+        ) from None
 
     doc = fitz.open(stream=file_bytes, filetype="pdf")
     pages = []
@@ -59,14 +47,6 @@ def chunk_text(
     target_words: int = CHUNK_TARGET_WORDS,
     overlap_words: int = CHUNK_OVERLAP_WORDS,
 ) -> list[dict]:
-    """Split text into overlapping chunks for embedding.
-
-    Each chunk targets ~500 words with ~50 word overlap to preserve
-    context at chunk boundaries. Respects paragraph boundaries where
-    possible.
-
-    Returns list of dicts with 'text', 'word_count', 'chunk_index'.
-    """
     if not text or not text.strip():
         return []
 
@@ -119,7 +99,6 @@ def chunk_text(
 
 
 def detect_section_title(chunk_text: str) -> Optional[str]:
-    """Try to detect a section heading at the start of a chunk."""
     lines = chunk_text.strip().split('\n')
     if not lines:
         return None
@@ -134,7 +113,6 @@ def detect_section_title(chunk_text: str) -> Optional[str]:
 
 
 class DocumentProcessingService:
-    """Service for ingesting and managing library documents."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -151,7 +129,6 @@ class DocumentProcessingService:
         tags: Optional[list[str]] = None,
         file_path: Optional[str] = None,
     ) -> LibraryDocument:
-        """Ingest a PDF document: extract text, chunk it, store everything."""
         extracted = extract_text_from_pdf(file_bytes)
 
         if not extracted["text"]:
@@ -184,7 +161,6 @@ class DocumentProcessingService:
         publish_date=None,
         tags: Optional[list[str]] = None,
     ) -> LibraryDocument:
-        """Ingest pasted text content: chunk it and store."""
         if not text or not text.strip():
             raise ValueError("Text content cannot be empty.")
 
@@ -215,7 +191,6 @@ class DocumentProcessingService:
         mime_type: Optional[str] = None,
         page_count: Optional[int] = None,
     ) -> LibraryDocument:
-        """Create a document and its chunks."""
         # Chunk the text
         chunks_data = chunk_text(full_text)
 
@@ -262,7 +237,6 @@ class DocumentProcessingService:
 
 
     async def _generate_chunk_embeddings(self, db, document_id: int) -> None:
-        """Generate and store embeddings for all chunks of a document."""
         from ..models.embeddings import TextEmbedding
         from .semantic_search_service import SemanticSearchService
 
@@ -320,7 +294,6 @@ class DocumentProcessingService:
         limit: int = 50,
         offset: int = 0,
     ) -> dict:
-        """List library documents with pagination."""
         stmt = select(LibraryDocument).order_by(LibraryDocument.created_at.desc())
 
         if document_type:
@@ -344,7 +317,6 @@ class DocumentProcessingService:
         }
 
     async def get_document(self, document_id: int) -> Optional[LibraryDocument]:
-        """Get a single document with its chunks."""
         stmt = (
             select(LibraryDocument)
             .options(selectinload(LibraryDocument.chunks))
@@ -354,7 +326,6 @@ class DocumentProcessingService:
         return result.scalar_one_or_none()
 
     async def delete_document(self, document_id: int) -> bool:
-        """Delete a document and its chunks (cascading)."""
         from ..models.embeddings import TextEmbedding
 
         doc = await self.get_document(document_id)
@@ -378,7 +349,6 @@ class DocumentProcessingService:
         return True
 
     async def get_document_stats(self) -> dict:
-        """Get summary statistics about ingested documents."""
         total_docs = (await self.db.execute(
             select(func.count(LibraryDocument.id))
         )).scalar() or 0
@@ -406,5 +376,4 @@ class DocumentProcessingService:
 
 
 def get_document_processing_service(db: AsyncSession) -> DocumentProcessingService:
-    """Get document processing service instance."""
     return DocumentProcessingService(db)

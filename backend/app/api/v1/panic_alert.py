@@ -100,7 +100,7 @@ async def trigger_panic_alert(
             error_message=str(e),
             user_id=current_user.id,
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
         # Log API error
         panic_logger.log_api_error(
@@ -109,7 +109,7 @@ async def trigger_panic_alert(
             user_id=current_user.id,
             status_code=status.HTTP_400_BAD_REQUEST,
         )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
 @router.get("/{alert_id}", response_model=PanicAlertResponse)
@@ -187,7 +187,7 @@ async def acknowledge_panic_alert(
         )
         return alert
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 @router.patch("/{alert_id}/resolve", response_model=PanicAlertResponse)
@@ -210,7 +210,7 @@ async def resolve_panic_alert(
         )
         return alert
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e)) from e
 
 
 # ============================================================================

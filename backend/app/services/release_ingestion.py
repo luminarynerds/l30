@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Release Ingestion Service.
-Handles fetching, deduplication, and storage of book releases.
-"""
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
@@ -18,37 +14,20 @@ from ..models.release_tracker import ReleaseStatus, TrackerAuthor, TrackerBook
 from ..schemas.release_tracker import ExternalBookResult, IngestionStats
 from .google_books_fetcher import GoogleBooksFetcher
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class ReleaseIngestionService:
-    """Service for ingesting and deduplicating book releases"""
 
     # Deduplication thresholds
     TITLE_SIMILARITY_THRESHOLD = 90  # Minimum % match
     DATE_WINDOW_DAYS = 60  # Days within which titles are considered duplicates
 
     def __init__(self, db: AsyncSession, api_key: str | None = None):
-        """
-        Initialize ingestion service.
-
-        Args:
-            db: Database session
-            api_key: Optional Google Books API key
-        """
         self.db = db
         self.fetcher = GoogleBooksFetcher(api_key=api_key)
 
     async def process_all_authors(self, force: bool = False) -> IngestionStats:
-        """
-        Process all active authors for new releases.
-
-        Args:
-            force: Force refresh even if recently scanned
-
-        Returns:
-            Statistics about the ingestion run
-        """
         stats = IngestionStats(
             authors_scanned=0,
             books_found=0,
@@ -84,7 +63,7 @@ class ReleaseIngestionService:
                 stats.books_updated += author_stats.books_updated
                 stats.duplicates_skipped += author_stats.duplicates_skipped
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one author failure must not crash full release scan
                 logger.error(f"Error processing author {author.name}: {e}")
                 stats.errors += 1
 
@@ -92,15 +71,6 @@ class ReleaseIngestionService:
         return stats
 
     async def process_author(self, author_id: UUID) -> IngestionStats:
-        """
-        Process a single author for new releases.
-
-        Args:
-            author_id: Author UUID
-
-        Returns:
-            Statistics for this author
-        """
         stats = IngestionStats(
             authors_scanned=1,
             books_found=0,
@@ -149,7 +119,7 @@ class ReleaseIngestionService:
                     )  # Add to list for future dedup checks
                     stats.books_added += 1
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- per-iteration boundary: one book failure must not crash author book sweep
                 logger.error(f"Error processing book '{ext_book.title}': {e}")
                 stats.errors += 1
 
@@ -163,18 +133,6 @@ class ReleaseIngestionService:
         new_book: ExternalBookResult,
         existing_books: list[TrackerBook],
     ) -> TrackerBook | None:
-        """
-        Find a duplicate book in existing list.
-
-        Uses fuzzy title matching + date window.
-
-        Args:
-            new_book: New book to check
-            existing_books: List of existing books
-
-        Returns:
-            Duplicate book if found, None otherwise
-        """
         new_title = new_book.title.lower().strip()
         new_date = new_book.release_date
 
@@ -203,16 +161,6 @@ class ReleaseIngestionService:
         return None
 
     def _dates_within_window(self, date1: date | None, date2: date | None) -> bool:
-        """
-        Check if two dates are within the dedup window.
-
-        Args:
-            date1: First date
-            date2: Second date
-
-        Returns:
-            True if dates are within window or either is None
-        """
         if not date1 or not date2:
             return True  # Be conservative if dates unknown
 
@@ -224,16 +172,6 @@ class ReleaseIngestionService:
         existing: TrackerBook,
         new_data: ExternalBookResult,
     ) -> bool:
-        """
-        Update existing book if new data is better.
-
-        Args:
-            existing: Existing book record
-            new_data: New external data
-
-        Returns:
-            True if updated, False otherwise
-        """
         updated = False
 
         # Update if we now have an exact date
@@ -273,16 +211,6 @@ class ReleaseIngestionService:
         author_id: UUID,
         ext_book: ExternalBookResult,
     ) -> TrackerBook:
-        """
-        Create a TrackerBook from external data.
-
-        Args:
-            author_id: Author UUID
-            ext_book: External book data
-
-        Returns:
-            New TrackerBook instance
-        """
         # Determine status based on release date
         status = ReleaseStatus.UPCOMING
         if ext_book.release_date:
@@ -315,15 +243,5 @@ class ReleaseIngestionService:
 
 
 async def process_new_releases(db: AsyncSession, force: bool = False) -> IngestionStats:
-    """
-    Convenience function to process all authors.
-
-    Args:
-        db: Database session
-        force: Force refresh
-
-    Returns:
-        Ingestion statistics
-    """
     service = ReleaseIngestionService(db)
     return await service.process_all_authors(force=force)

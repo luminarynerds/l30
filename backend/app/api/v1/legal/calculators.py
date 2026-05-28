@@ -193,7 +193,6 @@ async def check_expungement_check(
 # ============================================================================
 
 def _deadline_rule_to_response(rule) -> dict:
-    """Convert deadline rule to response dict."""
     return {
         "id": rule.id,
         "name": rule.name,

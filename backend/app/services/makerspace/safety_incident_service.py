@@ -1,13 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Safety incident service.
 
-Handles reporting, tracking, and resolving safety incidents
-in the makerspace.
-"""
-
-import logging
+from app.core.logging import get_logger
 import secrets
 from datetime import datetime, date, timedelta, timezone
 
@@ -21,17 +15,15 @@ from ...models.makerspace import (
 )
 from .base_service import BaseMakerspaceService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
-    """Service for managing safety incidents."""
 
     model = SafetyIncident
 
     @staticmethod
     def _generate_incident_number() -> str:
-        """Generate a unique incident number."""
         return f"INC-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(3).upper()}"
 
     @staticmethod
@@ -46,7 +38,6 @@ class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
         page: int = 1,
         per_page: int = 20
     ) -> tuple[list[SafetyIncident], int]:
-        """Get incidents with filtering."""
         query = select(SafetyIncident)
         count_query = select(func.count(SafetyIncident.id))
 
@@ -94,7 +85,6 @@ class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
         db: AsyncSession,
         incident_id: int
     ) -> SafetyIncident | None:
-        """Get an incident by ID."""
         result = await db.execute(
             select(SafetyIncident)
             .options(selectinload(SafetyIncident.resource))
@@ -108,7 +98,6 @@ class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
         reported_by_id: int,
         data: dict
     ) -> SafetyIncident:
-        """Create a new safety incident report."""
         incident = SafetyIncident(
             incident_number=SafetyIncidentService._generate_incident_number(),
             reported_by_id=reported_by_id,
@@ -130,7 +119,6 @@ class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
         incident: SafetyIncident,
         data: dict
     ) -> SafetyIncident:
-        """Update an incident."""
         for key, value in data.items():
             if value is not None:
                 setattr(incident, key, value)
@@ -145,7 +133,6 @@ class SafetyIncidentService(BaseMakerspaceService[SafetyIncident]):
         resolved_by_id: int,
         notes: str | None = None
     ) -> SafetyIncident:
-        """Mark an incident as resolved."""
         incident.is_resolved = True
         incident.resolved_at = datetime.now(timezone.utc)
         incident.resolved_by_id = resolved_by_id

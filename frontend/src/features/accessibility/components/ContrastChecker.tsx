@@ -33,9 +33,6 @@ interface ContrastCheckerProps {
   className?: string;
 }
 
-/**
- * Get icon and color for WCAG level
- */
 function getLevelDisplay(level: WCAGLevel) {
   switch (level) {
     case 'AAA':

@@ -168,7 +168,7 @@ async def generate_schedule(
         )
         return ScheduleGenerationResponse.model_validate(generation)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/generations", response_model=list, dependencies=[Depends(require_staff)])
@@ -343,7 +343,7 @@ async def learn_staff_preferences(
         )
         return [LearnedPreferenceResponse.model_validate(p) for p in prefs]
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/preferences/learned/{staff_id}", response_model=list, dependencies=[Depends(require_staff)])
@@ -402,7 +402,7 @@ async def create_callout(
         )
         return CalloutCoverageResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/callout/open", response_model=list, dependencies=[Depends(require_staff)])
@@ -431,7 +431,7 @@ async def get_coverage_candidates(
         candidates = await service.get_coverage_candidates(request_id)
         return [CoverageCandidate(**c) for c in candidates]
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.post("/callout/{request_id}/assign", response_model=CalloutCoverageResponse, dependencies=[Depends(require_staff)])
@@ -452,7 +452,7 @@ async def assign_callout_coverage(
         )
         return CalloutCoverageResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/callout/{request_id}/respond", response_model=CalloutCoverageResponse, dependencies=[Depends(require_staff)])
@@ -474,7 +474,7 @@ async def respond_to_callout(
         )
         return CalloutCoverageResponse.model_validate(result)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -494,7 +494,7 @@ async def get_staff_fatigue(
         record = await service.calculate_fatigue(staff_id)
         return FatigueRecordResponse.model_validate(record)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/fatigue/{staff_id}/history", response_model=list, dependencies=[Depends(require_staff)])
@@ -560,7 +560,7 @@ async def generate_payroll(
         records = await service.generate_payroll_records(branch_id, pay_period_start, pay_period_end)
         return [PayrollRecordResponse.model_validate(r) for r in records]
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/payroll/export", response_model=PayrollExportResponse, dependencies=[Depends(require_staff)])
@@ -592,7 +592,7 @@ async def export_payroll(
             error_message=batch.error_message,
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/payroll/summary", response_model=PayrollSummaryResponse, dependencies=[Depends(require_staff)])
@@ -759,7 +759,7 @@ async def get_fair_scheduling_dashboard(
             ),
             "alerts": [r for r in fatigue_results if r.get("alert")],
         }
-    except Exception:
+    except Exception:  # noqa: BLE001  # fatigue summary best-effort — return empty on any failure
         fatigue_summary = {"total_staff": 0, "levels": {}, "average_score": 0, "alerts": []}
 
     # Open callouts

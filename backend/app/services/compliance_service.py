@@ -1,14 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Compliance Tracking Service
-
-Handles all business logic for compliance management including:
-- Deadline calculations and tracking
-- Reminder notifications
-- Compliance status updates
-- Audit trail logging
-"""
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict, Any
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,18 +17,12 @@ from ..models.user import User
 
 
 class ComplianceService:
-    """Service for managing compliance tracking and deadlines."""
 
     @staticmethod
     async def get_compliance_dashboard(
         db: AsyncSession,
         organization_id: int
     ) -> Dict[str, Any]:
-        """
-        Get comprehensive compliance dashboard overview.
-
-        Returns high-level view of all compliance status and upcoming deadlines.
-        """
         dashboard = {
             "organization_id": organization_id,
             "generated_at": datetime.now().__str__(),
@@ -270,10 +255,6 @@ class ComplianceService:
         db: AsyncSession,
         organization_id: int
     ) -> List[ComplianceDeadlineAlert]:
-        """
-        Check all compliance items for upcoming deadlines and create alerts.
-        Called periodically by a scheduled task.
-        """
         alerts_created = []
         today = date.today()
 
@@ -534,7 +515,6 @@ class ComplianceService:
         db: AsyncSession,
         certification_id: int
     ) -> StaffCertification:
-        """Calculate and update next renewal date for a certification."""
         result = await db.execute(
             select(StaffCertification).where(StaffCertification.id == certification_id)
         )
@@ -561,7 +541,6 @@ class ComplianceService:
         organization_id: int,
         days_until: int = 30
     ) -> List[StaffCertification]:
-        """Get list of staff certifications expiring within X days."""
         today = date.today()
         deadline = today + timedelta(days=days_until)
 
@@ -583,7 +562,6 @@ class ComplianceService:
         db: AsyncSession,
         organization_id: int
     ) -> List[PolicyReview]:
-        """Get list of policies overdue for review."""
         today = date.today()
 
         result = await db.execute(
@@ -605,7 +583,6 @@ class ComplianceService:
         db: AsyncSession,
         organization_id: int
     ) -> List[SafetyInspection]:
-        """Get list of safety inspections overdue."""
         today = date.today()
 
         result = await db.execute(
@@ -624,7 +601,6 @@ class ComplianceService:
         organization_id: int,
         days_until: int = 60
     ) -> List[InsurancePolicy]:
-        """Get list of insurance policies expiring within X days."""
         today = date.today()
         deadline = today + timedelta(days=days_until)
 
@@ -645,7 +621,6 @@ class ComplianceService:
         organization_id: int,
         audit_type: str
     ) -> Optional[AuditReadinessChecklist]:
-        """Get audit readiness checklist for a specific audit type."""
         result = await db.execute(
             select(AuditReadinessChecklist).where(
                 and_(
@@ -664,7 +639,6 @@ class ComplianceService:
         status: str,
         notes: Optional[str] = None
     ) -> AuditReadinessChecklist:
-        """Update status of an audit checklist item."""
         result = await db.execute(
             select(AuditReadinessChecklist).where(
                 AuditReadinessChecklist.id == checklist_id
@@ -703,7 +677,6 @@ class ComplianceService:
         location: str,
         **kwargs
     ) -> LiabilityIncident:
-        """Create a new liability incident record."""
         incident = LiabilityIncident(
             organization_id=organization_id,
             incident_date=incident_date,
@@ -722,7 +695,6 @@ class ComplianceService:
 # Helper functions
 
 def _calculate_ada_score(ada: ADACompliance) -> float:
-    """Calculate ADA compliance score (0-100)."""
     if ada.status == ADAStatus.compliant:
         return 100.0
     elif ada.status == ADAStatus.partial:
@@ -756,7 +728,6 @@ async def _create_or_update_alert(
     deadline_date: date,
     recipient_emails: List[str]
 ) -> ComplianceDeadlineAlert:
-    """Create or update a compliance deadline alert."""
     # Check if alert already exists
     result = await db.execute(
         select(ComplianceDeadlineAlert).where(

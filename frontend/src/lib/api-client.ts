@@ -13,14 +13,12 @@ type TokenRefresher = () => Promise<string | null>
 let _tokenRefresher: TokenRefresher | null = null
 let _refreshPromise: Promise<string | null> | null = null
 
-/** Called by AuthContext to register the token refresh callback */
 export function setTokenRefresher(fn: TokenRefresher | null): void {
   _tokenRefresher = fn
 }
 
 const REFRESH_TIMEOUT_MS = 10_000
 
-/** Coalesce concurrent refresh attempts into a single request */
 function doRefresh(): Promise<string | null> {
   if (!_tokenRefresher) return Promise.resolve(null)
   if (_refreshPromise) return _refreshPromise
@@ -43,7 +41,6 @@ export class ApiError extends Error {
   body?: unknown
   isAuthError: boolean
   userMessage?: string
-  /** Structured error context (problem-resolution / hold-override blocks) from the response body. */
   details?: unknown[]
 
   constructor(message: string, status: number, detail: string, details?: unknown[], body?: unknown) {
@@ -143,7 +140,6 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
   return res.json()
 }
 
-/** Parse error body and throw ApiError */
 async function parseAndThrow(res: Response): Promise<never> {
   let detail: string = res.statusText || 'Unknown error'
   let details: unknown[] | undefined

@@ -15,9 +15,6 @@ import { getAccessToken } from '../../../utils/tokenStore'
 
 // ==================== Types ====================
 
-/**
- * Z39.50 source configuration
- */
 export interface Z3950Source {
   id: string
   name: string
@@ -28,9 +25,6 @@ export interface Z3950Source {
   available: boolean
 }
 
-/**
- * MARC record search result from Z39.50 query
- */
 export interface Z3950SearchResult {
   title: string | null
   author: string | null
@@ -47,9 +41,6 @@ export interface Z3950SearchResult {
   source: string
 }
 
-/**
- * Search parameters for Z39.50 query
- */
 export interface Z3950SearchParams {
   isbn?: string
   title?: string
@@ -58,9 +49,6 @@ export interface Z3950SearchParams {
   max_results?: number
 }
 
-/**
- * Response from Z39.50 search endpoint
- */
 export interface Z3950SearchResponse {
   ok: boolean
   source: string
@@ -74,18 +62,12 @@ export interface Z3950SearchResponse {
   hint?: string
 }
 
-/**
- * Response from Z39.50 sources endpoint
- */
 export interface Z3950SourcesResponse {
   ok: boolean
   available: boolean
   sources: Z3950Source[]
 }
 
-/**
- * Response from Z39.50 record retrieval endpoint
- */
 export interface Z3950RecordResponse {
   ok: boolean
   source: string
@@ -95,16 +77,6 @@ export interface Z3950RecordResponse {
 
 // ==================== API Functions ====================
 
-/**
- * Search Z39.50 sources for MARC records (copy cataloging).
- *
- * Searches external bibliographic sources like Library of Congress or OCLC WorldCat.
- * At least one search criterion (ISBN, title, or author) must be provided.
- *
- * @param params - Search parameters
- * @returns Search results with matching MARC records
- * @throws Error if service is unavailable or search fails
- */
 export async function searchZ3950Records(
   params: Z3950SearchParams
 ): Promise<Z3950SearchResponse> {
@@ -141,15 +113,6 @@ export async function searchZ3950Records(
   }
 }
 
-/**
- * Get available Z39.50 sources and their configuration.
- *
- * Returns information about configured Z39.50 servers including
- * Library of Congress and OCLC WorldCat.
- *
- * @returns List of available Z39.50 sources
- * @throws Error if service is unavailable
- */
 export async function getZ3950Sources(): Promise<Z3950SourcesResponse> {
   const token = getAccessToken()
 
@@ -171,17 +134,6 @@ export async function getZ3950Sources(): Promise<Z3950SourcesResponse> {
   }
 }
 
-/**
- * Retrieve full MARC record details by control number.
- *
- * Fetches complete bibliographic record from the specified Z39.50 source
- * using the record's control number.
- *
- * @param controlNumber - The MARC control number (e.g., LCCN or OCLC number)
- * @param source - Z39.50 source to query ('loc' or 'oclc')
- * @returns Full MARC record details
- * @throws Error if record not found or service unavailable
- */
 export async function getZ3950RecordByControlNumber(
   controlNumber: string,
   source: 'loc' | 'oclc' = 'loc'
@@ -217,13 +169,6 @@ export async function getZ3950RecordByControlNumber(
 
 // ==================== Helper Functions ====================
 
-/**
- * Calculate a match confidence score based on the completeness of the record.
- * Returns a percentage (0-100) indicating how complete/reliable the record is.
- *
- * @param record - Z39.50 search result to evaluate
- * @returns Confidence score from 0 to 100
- */
 export function calculateZ3950MatchConfidence(record: Z3950SearchResult): number {
   let score = 0
   const weights = {
@@ -251,12 +196,6 @@ export function calculateZ3950MatchConfidence(record: Z3950SearchResult): number
   return score
 }
 
-/**
- * Get a quality label based on confidence score.
- *
- * @param confidence - Confidence score (0-100)
- * @returns Label and color for display
- */
 export function getZ3950MatchQualityLabel(confidence: number): {
   label: string
   color: 'green' | 'yellow' | 'orange' | 'red'
@@ -280,9 +219,6 @@ export const Z3950_SOURCES = [
   { value: 'oclc', label: 'OCLC WorldCat', description: 'Global library catalog (requires auth)' },
 ] as const
 
-/**
- * Format Z39.50 source name for display
- */
 export function formatZ3950SourceName(sourceId: string): string {
   const source = Z3950_SOURCES.find((s) => s.value === sourceId)
   return source?.label || sourceId.toUpperCase()

@@ -11,7 +11,7 @@ Provides REST API for:
 - Viewing reliability scores
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, date
 from typing import Optional
 
@@ -39,7 +39,7 @@ from ...schemas.shift_swap import (
 )
 from ...models import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/shift-swap", tags=["shift-swap"])
 
@@ -75,7 +75,7 @@ async def create_listing(
         return ShiftSwapListingResponse.model_validate(created_listing)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/listings", response_model=dict)
@@ -142,7 +142,7 @@ async def get_listings(
             "offset": offset,
         }
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/listings/{listing_id}", response_model=ShiftSwapListingDetailResponse)
@@ -186,7 +186,7 @@ async def get_listing(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.put("/listings/{listing_id}", response_model=ShiftSwapListingResponse)
@@ -220,7 +220,7 @@ async def update_listing(
         raise
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/listings/{listing_id}/withdraw", response_model=ShiftSwapListingResponse)
@@ -237,10 +237,10 @@ async def withdraw_listing(
 
         return ShiftSwapListingResponse.model_validate(listing)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -270,10 +270,10 @@ async def claim_shift(
         result.claimer_name = current_user.first_name + " " + current_user.last_name
         return result
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/listings/{listing_id}/claims", response_model=list)
@@ -305,7 +305,7 @@ async def get_listing_claims(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/claims/{claim_id}/approve", response_model=ShiftSwapClaimResponse)
@@ -329,10 +329,10 @@ async def approve_claim(
         result.claimer_name = claim.claimer.first_name + " " + claim.claimer.last_name
         return result
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/claims/{claim_id}/reject", response_model=ShiftSwapClaimResponse)
@@ -356,10 +356,10 @@ async def reject_claim(
         result.claimer_name = claim.claimer.first_name + " " + claim.claimer.last_name
         return result
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -377,7 +377,7 @@ async def get_preference_profile(
         profile = await service.get_or_create_preference_profile(current_user.id)
         return StaffPreferenceProfileResponse.model_validate(profile)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/preferences", response_model=StaffPreferenceProfileResponse)
@@ -397,7 +397,7 @@ async def create_preference_profile(
         return StaffPreferenceProfileResponse.model_validate(profile)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.put("/preferences", response_model=StaffPreferenceProfileResponse)
@@ -417,7 +417,7 @@ async def update_preference_profile(
         return StaffPreferenceProfileResponse.model_validate(profile)
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -436,7 +436,7 @@ async def get_reliability_score(
         score = await service.get_or_create_reliability_score(user_id)
         return SwapperReliabilityScoreResponse.model_validate(score)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.get("/reliability", response_model=SwapperReliabilityScoreResponse)
@@ -450,7 +450,7 @@ async def get_my_reliability_score(
         score = await service.get_or_create_reliability_score(current_user.id)
         return SwapperReliabilityScoreResponse.model_validate(score)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -481,7 +481,7 @@ async def get_notifications(
             unread_count=unread,
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.put("/notifications/{notification_id}/read")
@@ -497,10 +497,10 @@ async def mark_notification_read(
         await db.commit()
         return ShiftSwapNotificationResponse.model_validate(notification)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -530,7 +530,7 @@ async def get_my_matches(
             "total": len(matches),
         }
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/matches/{match_id}/accept")
@@ -546,10 +546,10 @@ async def accept_match(
         await db.commit()
         return ShiftSwapMatchResponse.model_validate(match)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/matches/{match_id}/reject")
@@ -565,10 +565,10 @@ async def reject_match(
         await db.commit()
         return ShiftSwapMatchResponse.model_validate(match)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @router.post("/matches/run")
@@ -588,7 +588,7 @@ async def run_matching(
         }
     except Exception as e:
         await db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 # ============================================================================
@@ -617,7 +617,7 @@ async def get_dashboard(
         try:
             preferences = await service.get_or_create_preference_profile(current_user.id)
             pref_response = StaffPreferenceProfileResponse.model_validate(preferences)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # preference profile best-effort — degrade dashboard gracefully
             logger.warning(
                 f"Failed to load preference profile for user {current_user.id}: {e}",
                 exc_info=True,
@@ -642,4 +642,4 @@ async def get_dashboard(
             preference_profile=pref_response,
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e

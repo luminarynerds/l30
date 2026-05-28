@@ -18,11 +18,6 @@ FEATURE_REGISTRY: list[dict[str, str]] = []
 
 
 def _make_feature_guard(feature_name: str, label: str):
-    """Factory to create a feature guard dependency.
-
-    Side effect: appends the `{key, label}` pair to FEATURE_REGISTRY so the
-    admin UI can render one toggle per declared guard without hardcoding.
-    """
     FEATURE_REGISTRY.append({"key": feature_name, "label": label})
 
     async def _guard(db: AsyncSession = Depends(get_db)) -> None:

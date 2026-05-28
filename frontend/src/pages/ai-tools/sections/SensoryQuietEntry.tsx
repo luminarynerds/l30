@@ -6,11 +6,6 @@ import { Moon } from 'lucide-react'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useTranslation } from '@/i18n'
 
-/**
- * Entry link to the calm/Sensory Quiet Mode version of the page.
- * Rendered as the first interactive element on AIToolsPage so it
- * lands right after the global skip-to-content link in tab order.
- */
 export default function SensoryQuietEntry(): React.ReactElement | null {
   const { t } = useTranslation()
   const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()

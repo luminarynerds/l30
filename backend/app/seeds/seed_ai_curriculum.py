@@ -1,29 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Seed script for AI Training Curriculum.
-Creates 4 courses, learning path, all modules/lessons/quizzes.
-Idempotent: skips if 'AI for the Exhausted' course already exists.
-
-Usage:
-    docker exec l30-backend python -c "
-    import asyncio
-    from app.core.database import async_session_maker
-    exec(open('/app/seeds/seed_ai_curriculum.py').read())
-    asyncio.run(seed_ai_curriculum())
-    "
-"""
 import asyncio
 import json
-import logging
+from app.core.logging import get_logger
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 async def seed_ai_curriculum(session: AsyncSession = None):
-    """Seed AI training curriculum. Idempotent."""
     from app.core.database import async_session_maker
 
     if session is None:

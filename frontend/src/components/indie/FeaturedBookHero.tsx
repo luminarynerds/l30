@@ -21,14 +21,12 @@ interface FeaturedBookHeroProps {
   onBookClick: (slug: string) => void
 }
 
-/** Convert snake_case genre to Title Case: "literary_fiction" -> "Literary Fiction" */
 function formatGenre(genre: string): string {
   return genre
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
-/** Render filled/empty stars for a rating out of 5 */
 function StarRating({ rating }: { rating: number }): React.ReactElement {
   const rounded = Math.round(rating * 2) / 2
   return (

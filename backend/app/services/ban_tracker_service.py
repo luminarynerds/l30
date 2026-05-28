@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Services for the Book Ban Tracker & Advocacy Hub feature."""
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -14,7 +13,7 @@ from ..models.catalog import CatalogItem
 from ..models.user import User, UserRole
 from ..core.cache import get_cached, set_cached, invalidate_cache
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Redis cache for the public ban-tracker stats card. Stats are library-scoped
 # and public, single key suffices. TTL of 1 hour bounds staleness; the weekly
@@ -25,7 +24,6 @@ _STATS_CACHE_TTL = 3600  # 1 hour
 
 
 async def _invalidate_stats_cache() -> None:
-    """Drop the ban_tracker stats cache. Best-effort; never raises."""
     try:
         await invalidate_cache("ban_tracker:stats*")
     except Exception as exc:  # noqa: BLE001
@@ -33,7 +31,6 @@ async def _invalidate_stats_cache() -> None:
 
 
 class BanTrackerService:
-    """CRUD and matching for ban reports."""
 
     @staticmethod
     async def list_reports(
@@ -46,7 +43,6 @@ class BanTrackerService:
         page: int = 1,
         per_page: int = 20,
     ) -> tuple[list[BanReport], int]:
-        """Return paginated, filterable list of ban reports and total count."""
         base_query = select(BanReport)
 
         if state:
@@ -81,7 +77,6 @@ class BanTrackerService:
 
     @staticmethod
     async def get_report(db: AsyncSession, report_id: int) -> Optional[BanReport]:
-        """Return a single report by ID with alerts eager-loaded."""
         result = await db.execute(
             select(BanReport)
             .options(selectinload(BanReport.alerts))
@@ -91,7 +86,6 @@ class BanTrackerService:
 
     @staticmethod
     async def create_report(db: AsyncSession, data_dict: dict) -> BanReport:
-        """Create a BanReport and attempt catalog auto-matching."""
         report = BanReport(**data_dict)
         db.add(report)
         await db.commit()
@@ -105,7 +99,6 @@ class BanTrackerService:
     async def update_report(
         db: AsyncSession, report_id: int, data_dict: dict
     ) -> Optional[BanReport]:
-        """Update fields from dict, excluding keys not supplied by the caller."""
         result = await db.execute(
             select(BanReport).where(BanReport.id == report_id)
         )
@@ -123,7 +116,6 @@ class BanTrackerService:
 
     @staticmethod
     async def delete_report(db: AsyncSession, report_id: int) -> bool:
-        """Delete a report; returns True if it existed, False otherwise."""
         result = await db.execute(
             select(BanReport).where(BanReport.id == report_id)
         )
@@ -138,14 +130,6 @@ class BanTrackerService:
 
     @staticmethod
     async def get_statistics(db: AsyncSession) -> dict:
-        """Return aggregate statistics for ban reports.
-
-        Cached in Redis for 1 hour. Six DB queries collapse to a single
-        Redis read on cache hit. The PEN America weekly sync wrapper
-        invalidates this key so new sync output surfaces immediately;
-        manual sync triggers (POST /ban-tracker/sync) do the same via
-        ``trigger_pen_america_sync``.
-        """
         cached = await get_cached(_STATS_CACHE_KEY)
         if cached is not None:
             return cached
@@ -156,7 +140,6 @@ class BanTrackerService:
 
     @staticmethod
     async def _compute_statistics(db: AsyncSession) -> dict:
-        """Uncached: 6 sequential DB queries for the ban-report aggregates."""
         total_result = await db.execute(select(func.count(BanReport.id)))
         total_reports = total_result.scalar_one()
 
@@ -205,7 +188,6 @@ class BanTrackerService:
 
     @staticmethod
     async def get_all_catalog_matches(db: AsyncSession) -> list[BanReport]:
-        """Return all reports matched to a catalog item (no pagination)."""
         result = await db.execute(
             select(BanReport)
             .options(selectinload(BanReport.catalog_match))
@@ -218,7 +200,6 @@ class BanTrackerService:
     async def get_catalog_matches(
         db: AsyncSession, page: int = 1, per_page: int = 20
     ) -> tuple[list[BanReport], int]:
-        """Return paginated reports that have been matched to a catalog item."""
         base_query = select(BanReport).where(
             BanReport.catalog_match_id.is_not(None)
         )
@@ -240,7 +221,6 @@ class BanTrackerService:
 
     @staticmethod
     async def get_most_banned(db: AsyncSession, limit: int = 10) -> list[dict]:
-        """Return top banned books by report count."""
         result = await db.execute(
             select(
                 BanReport.title,
@@ -266,13 +246,6 @@ class BanTrackerService:
 
     @staticmethod
     async def _check_catalog_match(db: AsyncSession, report: BanReport) -> None:
-        """
-        Attempt to match a BanReport to a CatalogItem.
-
-        Tries ISBN first; falls back to title + author comparison.
-        On match, updates the report and creates BanAlertNotifications for
-        all staff and admin users.
-        """
         catalog_item: Optional[CatalogItem] = None
 
         if report.isbn:
@@ -330,12 +303,6 @@ class BanTrackerService:
 
     @staticmethod
     async def trigger_pen_america_sync(db: AsyncSession) -> dict:
-        """Manually trigger a PEN America data sync.
-
-        Invalidates the cached stats so the freshly-imported BanReports show
-        up on the public banned-books stats card immediately rather than
-        waiting up to an hour for the Redis TTL to lapse.
-        """
         from .pen_america_sync_service import PenAmericaSyncService
         result = await PenAmericaSyncService.sync(db)
         await _invalidate_stats_cache()
@@ -343,18 +310,15 @@ class BanTrackerService:
 
     @staticmethod
     async def get_sync_status(db: AsyncSession) -> dict:
-        """Get the status of the last PEN America sync."""
         from .pen_america_sync_service import PenAmericaSyncService
         return await PenAmericaSyncService.get_sync_status(db)
 
 class BanAlertService:
-    """Notification management for ban alert notifications."""
 
     @staticmethod
     async def get_unseen_alerts(
         db: AsyncSession, user_id: int
     ) -> list[BanAlertNotification]:
-        """Return all unseen alerts for a user, with ban_report eager-loaded."""
         result = await db.execute(
             select(BanAlertNotification)
             .options(selectinload(BanAlertNotification.ban_report))
@@ -368,7 +332,6 @@ class BanAlertService:
 
     @staticmethod
     async def get_unseen_count(db: AsyncSession, user_id: int) -> int:
-        """Return the count of unseen alerts for a user."""
         result = await db.execute(
             select(func.count(BanAlertNotification.id)).where(
                 BanAlertNotification.user_id == user_id,
@@ -381,7 +344,6 @@ class BanAlertService:
     async def mark_seen(
         db: AsyncSession, alert_id: int, user_id: int
     ) -> Optional[BanAlertNotification]:
-        """Mark a single alert as seen; verifies it belongs to the given user."""
         result = await db.execute(
             select(BanAlertNotification).where(
                 BanAlertNotification.id == alert_id,
@@ -399,11 +361,6 @@ class BanAlertService:
 
     @staticmethod
     async def mark_all_seen(db: AsyncSession, user_id: int) -> int:
-        """
-        Mark all unseen alerts for a user as seen.
-
-        Returns the number of alerts updated.
-        """
         result = await db.execute(
             select(BanAlertNotification).where(
                 BanAlertNotification.user_id == user_id,

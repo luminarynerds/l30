@@ -1,6 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Daily version check against GitHub releases. Notification only."""
 import httpx
 from packaging.version import Version, InvalidVersion
 from app.core.config import get_settings
@@ -12,7 +11,6 @@ _cached_update: dict | None = None
 
 
 async def check_for_updates() -> dict | None:
-    """Check GitHub for a newer version. Returns info dict or None."""
     settings = get_settings()
     if not settings.update_check:
         return None
@@ -45,18 +43,16 @@ async def check_for_updates() -> dict | None:
                     "release_url": data.get("html_url", ""),
                     "update_commands": "docker compose pull && docker compose up -d",
                 }
-    except (httpx.HTTPError, InvalidVersion, Exception):
+    except (httpx.HTTPError, InvalidVersion, ValueError, KeyError):
         return None  # Never crash on update check failure
 
     return None
 
 
 async def run_scheduled_check():
-    """Called by APScheduler daily."""
     global _cached_update
     _cached_update = await check_for_updates()
 
 
 def get_cached_update_info() -> dict | None:
-    """Get the last check result (may be None if no update or not checked yet)."""
     return _cached_update

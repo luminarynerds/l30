@@ -1,11 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Per-format / per-audience / per-binding / per-collection circulation rules.
-
-Sparse matrix: NULL columns mean "fall through to next level." Resolution is
-per-field, not per-row, so a (juvenile, dvd) row can override only fine_free
-while inheriting loan_period_days from the format-only default.
-"""
 
 from sqlalchemy import (
     Boolean,
@@ -27,11 +21,6 @@ from .user import UserRole
 
 
 class CirculationPolicy(Base):
-    """Row in the (role x item_type x binding x collection) sparse matrix.
-
-    Lookup precedence (most specific wins) is implemented in
-    app.services.circulation_policy.resolve.
-    """
 
     __tablename__ = "circulation_policy"
 

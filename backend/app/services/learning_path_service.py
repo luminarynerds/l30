@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for managing learning paths."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -14,11 +13,10 @@ from ..models.learning import Course, Enrollment
 from ..models.learning_path import LearningPath, PathCourse, PathEnrollment
 from ..models.user import User
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class LearningPathService:
-    """Service for learning path management."""
 
     # ===== Learning Path CRUD =====
 
@@ -26,7 +24,6 @@ class LearningPathService:
     async def create_path(
         db: AsyncSession, data: Dict[str, Any], created_by: User
     ) -> LearningPath:
-        """Create a new learning path."""
         courses_data = data.pop("courses", [])
 
         path = LearningPath(**data, created_by_id=created_by.id)
@@ -48,14 +45,6 @@ class LearningPathService:
     async def get_path(
         db: AsyncSession, path_id: int, load_courses: bool = False, load_course_details: bool = False
     ) -> Optional[LearningPath]:
-        """Get a learning path by ID.
-
-        Args:
-            db: Database session
-            path_id: ID of the learning path
-            load_courses: If True, eagerly load path_courses relationship
-            load_course_details: If True, also eagerly load the Course for each PathCourse
-        """
         query = select(LearningPath).where(LearningPath.id == path_id)
 
         if load_courses:
@@ -77,7 +66,6 @@ class LearningPathService:
         skip: int = 0,
         limit: int = 100,
     ) -> List[LearningPath]:
-        """List learning paths with filters."""
         query = select(LearningPath)
 
         if status:
@@ -95,7 +83,6 @@ class LearningPathService:
     async def update_path(
         db: AsyncSession, path_id: int, data: Dict[str, Any]
     ) -> Optional[LearningPath]:
-        """Update a learning path."""
         path = await LearningPathService.get_path(db, path_id)
         if not path:
             return None
@@ -112,7 +99,6 @@ class LearningPathService:
 
     @staticmethod
     async def delete_path(db: AsyncSession, path_id: int) -> bool:
-        """Delete a learning path."""
         path = await LearningPathService.get_path(db, path_id)
         if not path:
             return False
@@ -127,7 +113,6 @@ class LearningPathService:
     async def add_course_to_path(
         db: AsyncSession, path_id: int, course_data: Dict[str, Any]
     ) -> PathCourse:
-        """Add a course to a learning path."""
         path_course = PathCourse(learning_path_id=path_id, **course_data)
         db.add(path_course)
         await db.commit()
@@ -137,7 +122,6 @@ class LearningPathService:
 
     @staticmethod
     async def remove_course_from_path(db: AsyncSession, path_course_id: int) -> bool:
-        """Remove a course from a path."""
         result = await db.execute(
             select(PathCourse).where(PathCourse.id == path_course_id)
         )
@@ -154,7 +138,6 @@ class LearningPathService:
     async def update_path_course(
         db: AsyncSession, path_course_id: int, data: Dict[str, Any]
     ) -> Optional[PathCourse]:
-        """Update a course in a path."""
         result = await db.execute(
             select(PathCourse).where(PathCourse.id == path_course_id)
         )
@@ -175,7 +158,6 @@ class LearningPathService:
     async def get_path_course(
         db: AsyncSession, path_course_id: int
     ) -> Optional[PathCourse]:
-        """Get a course in a path by ID."""
         result = await db.execute(
             select(PathCourse).where(PathCourse.id == path_course_id)
         )
@@ -187,7 +169,6 @@ class LearningPathService:
     async def enroll_user(
         db: AsyncSession, user_id: int, path_id: int
     ) -> PathEnrollment:
-        """Enroll a user in a learning path."""
         # Check if already enrolled
         result = await db.execute(
             select(PathEnrollment).where(
@@ -214,7 +195,6 @@ class LearningPathService:
     async def get_enrollment(
         db: AsyncSession, user_id: int, path_id: int
     ) -> Optional[PathEnrollment]:
-        """Get user enrollment for a path."""
         result = await db.execute(
             select(PathEnrollment).where(
                 and_(
@@ -229,7 +209,6 @@ class LearningPathService:
     async def get_user_enrollments(
         db: AsyncSession, user_id: int, status: Optional[str] = None
     ) -> List[PathEnrollment]:
-        """Get all enrollments for a user."""
         query = select(PathEnrollment).where(PathEnrollment.user_id == user_id)
 
         if status:
@@ -248,7 +227,6 @@ class LearningPathService:
         course_id: int,
         completed: bool = True,
     ) -> Optional[PathEnrollment]:
-        """Update progress for a course in a path."""
         enrollment = await LearningPathService.get_enrollment(db, user_id, path_id)
         if not enrollment:
             return None
@@ -279,7 +257,6 @@ class LearningPathService:
 
     @staticmethod
     async def _calculate_progress(db: AsyncSession, enrollment: PathEnrollment):
-        """Calculate and update enrollment progress percentage."""
         # Get all courses in the path
         result = await db.execute(
             select(PathCourse).where(
@@ -325,7 +302,6 @@ class LearningPathService:
     async def can_access_course(
         db: AsyncSession, user_id: int, path_id: int, course_id: int
     ) -> bool:
-        """Check if user can access a course based on prerequisites."""
         # Get the path
         path = await LearningPathService.get_path(db, path_id, load_courses=True)
         if not path:
@@ -366,7 +342,6 @@ class LearningPathService:
     async def get_next_course(
         db: AsyncSession, user_id: int, path_id: int
     ) -> Optional[int]:
-        """Get the next available course for a user in a path."""
         path = await LearningPathService.get_path(db, path_id, load_courses=True)
         if not path:
             return None

@@ -7,7 +7,7 @@ catalog browse can offer see-also, broader, and narrower navigation across
 controlled headings (subjects, authors, series, genres). The schema is
 populated by import jobs / catalogers and is read-only here.
 """
-import logging
+from app.core.logging import get_logger
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -25,7 +25,7 @@ from ....models.catalog_authority import (
     AuthorityTermRelation,
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -66,11 +66,6 @@ def _normalize(term: str) -> str:
 async def _load_relations_grouped(
     db: AsyncSession, term_ids: list[int]
 ) -> dict[int, dict[str, list[RelatedTerm]]]:
-    """Load all relations for the given term IDs in a single query.
-
-    Returns {term_id: {relation_type: [RelatedTerm, ...]}}. Avoids N+1 across
-    the four relation_type buckets per term.
-    """
     if not term_ids:
         return {}
 

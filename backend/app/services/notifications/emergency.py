@@ -1,14 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Emergency Notification Service.
 
-Handles notifications for emergency situations:
-911 dispatch, security company alerts, building staff alerts,
-fire alerts, medical alerts, and panic alerts.
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -19,16 +12,10 @@ from ...models.user import User, UserRole
 from .base import BaseNotificationService
 from .types import NotificationType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class EmergencyNotificationService(BaseNotificationService):
-    """
-    Service for emergency and panic alert notifications.
-
-    Handles 911 dispatch, security company, building staff,
-    and other emergency notifications.
-    """
 
     async def notify_police_911(
         self,
@@ -37,7 +24,6 @@ class EmergencyNotificationService(BaseNotificationService):
         emergency_type: str = "security_emergency",
         location_details: Optional[str] = None,
     ):
-        """Notify police/911 dispatch of emergency."""
         from ...models.panic_alert import (
             EmergencyNotification, EmergencyNotificationType,
             EmergencyNotificationStatus
@@ -61,7 +47,7 @@ class EmergencyNotificationService(BaseNotificationService):
             logger.warning(f"911 dispatch notified for alert {panic_alert.alert_number}")
             return notification
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # emergency dispatch boundary - record failure, other channels must still fire
             logger.error(f"Failed to notify 911: {str(e)}")
             return None
 
@@ -72,7 +58,6 @@ class EmergencyNotificationService(BaseNotificationService):
         company_name: str = "Building Security Company",
         phone: Optional[str] = None,
     ):
-        """Notify security company of emergency."""
         from ...models.panic_alert import (
             EmergencyNotification, EmergencyNotificationType,
             EmergencyNotificationStatus
@@ -99,12 +84,11 @@ class EmergencyNotificationService(BaseNotificationService):
             logger.info(f"Security company {company_name} notified for alert {panic_alert.alert_number}")
             return notification
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # emergency dispatch boundary - record failure, other channels must still fire
             logger.error(f"Failed to notify security company: {str(e)}")
             return None
 
     async def notify_building_staff(self, panic_alert, db: AsyncSession) -> List:
-        """Notify building staff members of emergency."""
         from ...models.panic_alert import (
             EmergencyNotification, EmergencyNotificationType,
             EmergencyNotificationStatus
@@ -149,7 +133,7 @@ class EmergencyNotificationService(BaseNotificationService):
             logger.info(f"Notified {len(notifications)} staff members for alert {panic_alert.alert_number}")
             return notifications
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # emergency dispatch boundary - record failure, other channels must still fire
             logger.error(f"Failed to notify building staff: {str(e)}")
             return notifications
 

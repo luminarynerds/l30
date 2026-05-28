@@ -1,18 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Public Records Request Models for handling FOIA and state open records requests.
-
-This module provides tracking for Freedom of Information Act (FOIA) requests,
-state public records requests, and media inquiries regarding library operations.
-
-Key differences from Law Enforcement requests:
-- Requesters are typically citizens, journalists, or organizations (not agencies)
-- Response deadlines are jurisdiction-specific and legally mandated
-- Redaction workflows are common for exempt information
-- Fee assessment and collection may be required
-- Public disclosure logs may be required for transparency
-"""
 
 from datetime import date, datetime, timedelta
 from enum import Enum
@@ -40,7 +27,6 @@ from ..core.database import Base
 
 
 class PublicRecordsRequestType(str, Enum):
-    """Types of public records requests."""
     FOIA_FEDERAL = "foia_federal"  # Federal Freedom of Information Act
     STATE_OPEN_RECORDS = "state_open_records"  # State-level open records law
     MUNICIPAL_RECORDS = "municipal_records"  # Local/municipal records request
@@ -50,7 +36,6 @@ class PublicRecordsRequestType(str, Enum):
 
 
 class PublicRecordsRequestStatus(str, Enum):
-    """Status of a public records request."""
     RECEIVED = "received"
     ACKNOWLEDGED = "acknowledged"
     IN_PROGRESS = "in_progress"
@@ -68,7 +53,6 @@ class PublicRecordsRequestStatus(str, Enum):
 
 
 class ExemptionType(str, Enum):
-    """Common exemptions for withholding records."""
     PERSONAL_PRIVACY = "personal_privacy"  # Patron privacy, SSN, etc.
     LAW_ENFORCEMENT = "law_enforcement"  # Active investigation
     ATTORNEY_CLIENT = "attorney_client"  # Legal privilege
@@ -84,7 +68,6 @@ class ExemptionType(str, Enum):
 
 
 class JurisdictionType(str, Enum):
-    """Jurisdictions with different response deadlines."""
     FEDERAL = "federal"  # FOIA - 20 business days
     CALIFORNIA = "california"  # CA PRA - 10 days
     TEXAS = "texas"  # TX PIA - 10 business days
@@ -115,7 +98,6 @@ JURISDICTION_DEADLINES = {
 
 
 class PublicRecordsAuditAction(str, Enum):
-    """Types of audit actions for public records requests."""
     REQUEST_RECEIVED = "request_received"
     REQUEST_ACKNOWLEDGED = "request_acknowledged"
     STATUS_CHANGED = "status_changed"
@@ -142,13 +124,6 @@ class PublicRecordsAuditAction(str, Enum):
 
 
 class PublicRecordsRequest(Base):
-    """
-    Model for tracking public records requests (FOIA, state open records, etc.).
-
-    This model tracks the full lifecycle of public records requests from
-    initial receipt through response or denial, including fee assessment,
-    redaction tracking, and appeal handling.
-    """
     __tablename__ = "public_records_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -293,7 +268,6 @@ class PublicRecordsRequest(Base):
 
     @property
     def is_overdue(self) -> bool:
-        """Check if the request is past its deadline."""
         if self.status in [
             PublicRecordsRequestStatus.COMPLETED,
             PublicRecordsRequestStatus.DENIED,
@@ -305,13 +279,11 @@ class PublicRecordsRequest(Base):
 
     @property
     def days_until_deadline(self) -> int:
-        """Calculate business days until deadline (negative if overdue)."""
         effective_deadline = self.extended_deadline or self.response_deadline
         return (effective_deadline - date.today()).days
 
     @property
     def effective_deadline(self) -> date:
-        """Get the effective deadline (extended if applicable)."""
         return self.extended_deadline or self.response_deadline
 
     def __repr__(self) -> str:
@@ -319,12 +291,6 @@ class PublicRecordsRequest(Base):
 
 
 class PublicRecordsAuditLog(Base):
-    """
-    Audit log for public records request actions.
-
-    Tracks all actions taken on public records requests for transparency
-    and compliance with disclosure log requirements.
-    """
     __tablename__ = "public_records_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -368,12 +334,6 @@ class PublicRecordsAuditLog(Base):
 
 
 class PublicRecordsRedaction(Base):
-    """
-    Tracks redactions made to records before release.
-
-    Documents what was redacted and the exemption basis for each redaction,
-    supporting transparency and appeal processes.
-    """
     __tablename__ = "public_records_redactions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -427,16 +387,6 @@ def calculate_response_deadline(
     date_received: datetime,
     jurisdiction: JurisdictionType,
 ) -> date:
-    """
-    Calculate the response deadline based on jurisdiction.
-
-    Args:
-        date_received: When the request was received
-        jurisdiction: The applicable jurisdiction
-
-    Returns:
-        The calculated deadline date (business days from receipt)
-    """
     business_days = JURISDICTION_DEADLINES.get(jurisdiction, 10)
 
     current_date = date_received.date()

@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Time entry service -- records status transitions and syncs to StaffShift."""
-import logging
+from app.core.logging import get_logger
 from datetime import date, datetime, time, timezone
 
 from sqlalchemy import select, and_
@@ -10,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.staff_time_entry import StaffTimeEntry, TimeEntryType
 from ..models.staff_schedule_fairness import StaffShift, ShiftStatus
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 try:
     from zoneinfo import ZoneInfo
@@ -27,7 +26,6 @@ async def record_transition(
     new_status: str,
     now: datetime,
 ) -> StaffTimeEntry | None:
-    """Record a time entry based on presence status transition."""
     try:
         shift_date = now.astimezone(LIBRARY_TZ).date()
 
@@ -169,7 +167,6 @@ async def sync_shift_actuals(
     staff_id: int,
     shift_date: date,
 ) -> None:
-    """Populate StaffShift actual_start/actual_end/actual_hours from time entries."""
     try:
         result = await db.execute(
             select(StaffShift).where(
@@ -229,7 +226,6 @@ async def get_day_summary(
     staff_id: int,
     target_date: date,
 ) -> dict:
-    """Return structured summary of time entries for a given date."""
     result = await db.execute(
         select(StaffTimeEntry)
         .where(

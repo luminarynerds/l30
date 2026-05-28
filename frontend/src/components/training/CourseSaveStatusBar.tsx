@@ -36,23 +36,6 @@ function formatAbsolute(date: Date): string {
   return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 }
 
-/**
- * Save-status bar for course-form autosave.
- *
- * Surfaces five states to a single role=status region:
- *   - "Writing..."                     (2s debounce in flight)
- *   - "Saving..."                      (PUT in flight)
- *   - "Saved <abs> - <rel> ago"        (success; relative ticker rerenders every 30s)
- *   - "Last save failed - retrying"    (5xx; transient, not a toast)
- *   - "<detail> - fix to continue"     (4xx; autosave pauses until field changes)
- *
- * Explicit Save button and Pause/Resume autosave toggle live alongside the
- * status to preserve user agency (ND/a11y; autosave-only feels acted-upon).
- *
- * Absolute clock time stays visible even after the relative ticks — clock-
- * blindness mitigation. The 30s ticker is intentionally coarse to avoid
- * announcing to screen readers on every keystroke.
- */
 export default function CourseSaveStatusBar({
   status,
   lastSavedAt,

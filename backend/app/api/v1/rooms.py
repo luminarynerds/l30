@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Public room browser and reservation routes."""
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -24,7 +24,7 @@ from ...schemas.room import (EquipmentResponse, ReservationBriefResponse,
 from ...services import room_service
 from .auth import get_current_user, get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
 
@@ -62,7 +62,7 @@ async def list_rooms(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid room_type. Valid values: {[t.value for t in RoomType]}"
-            )
+            ) from None
 
     if branch_id:
         query = query.where(Room.branch_id == branch_id)
@@ -179,7 +179,7 @@ async def get_multi_room_availability(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     if end <= start:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date")
@@ -188,7 +188,7 @@ async def get_multi_room_availability(
     try:
         room_id_list = [int(rid.strip()) for rid in room_ids.split(",")]
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room IDs format")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid room IDs format") from None
 
     # Validate limit on number of rooms
     if len(room_id_list) > 20:
@@ -338,7 +338,7 @@ async def get_my_reservations(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid status. Valid values: {[s.value for s in ReservationStatus]}"
-            )
+            ) from None
 
     if upcoming_only:
         now = datetime.now(timezone.utc)
@@ -564,7 +564,7 @@ async def cancel_my_reservation(
             await room_service.send_cancellation_notification(
                 reservation, room, cancelled_by_staff=False, reason=reason, patron=current_user
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # best-effort cancellation email — reservation already cancelled
             logger.error(f"Failed to send cancellation email: {e}")
 
     logger.info(
@@ -602,7 +602,7 @@ async def check_in_to_reservation(
     try:
         await room_service.check_in_reservation(db, reservation)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
     await db.commit()
     await db.refresh(reservation)
@@ -801,7 +801,7 @@ async def get_room_availability(
     try:
         check_date = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     # Check date is not in the past
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -886,7 +886,7 @@ async def get_room_availability_week(
     try:
         check_date = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     if check_date < today:
@@ -1076,7 +1076,7 @@ async def create_reservation(
         await room_service.send_reservation_confirmation(reservation, room, current_user)
         reservation.confirmation_sent_at = datetime.now(timezone.utc)
         await db.commit()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001  # best-effort confirmation email — reservation already created
         logger.error(f"Failed to send confirmation email: {e}")
 
     logger.info(
@@ -1113,7 +1113,7 @@ async def get_room_availability_range(
         start = datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         end = datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid date format. Use YYYY-MM-DD") from None
 
     if end <= start:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="end_date must be after start_date")

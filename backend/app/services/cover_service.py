@@ -1,15 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Service for fetching cover images from various APIs.
 
-Supports:
-- Books: Open Library, Google Books
-- Music (CDs/Vinyl): iTunes Search, MusicBrainz Cover Art Archive
-- Movies/DVDs: iTunes Search, OMDb (if API key configured)
-- Games: RAWG (if API key configured)
-"""
-
-import logging
+from app.core.logging import get_logger
 from typing import Optional
 from enum import Enum
 
@@ -17,7 +9,7 @@ import httpx
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Open Library API (books)
@@ -39,7 +31,6 @@ OMDB_API = "https://www.omdbapi.com"
 
 
 class MediaType(str, Enum):
-    """Media type for cover lookup"""
     book = "book"
     music = "music"
     movie = "movie"
@@ -47,18 +38,10 @@ class MediaType(str, Enum):
 
 
 def get_open_library_cover_url(isbn: str, size: str = "M") -> str:
-    """
-    Generate Open Library cover URL directly from ISBN.
-    Sizes: S (small ~40px), M (medium ~180px), L (large ~480px)
-    """
     return f"{OPEN_LIBRARY_COVERS_BASE}/{isbn}-{size}.jpg"
 
 
 async def check_open_library_cover_exists(isbn: str) -> Optional[str]:
-    """
-    Check if Open Library has a cover for this ISBN.
-    Returns the cover URL if it exists, None otherwise.
-    """
     if not isbn:
         return None
 
@@ -84,7 +67,6 @@ async def check_open_library_cover_exists(isbn: str) -> Optional[str]:
         logger.debug(f"Error checking Open Library cover for ISBN {isbn}: {e}")
     except ValueError as e:
         logger.warning("Failed to parse Open Library cover response for ISBN %s: %s", isbn, e)
-        pass
 
     return None
 
@@ -94,11 +76,6 @@ async def fetch_google_books_cover(
     title: Optional[str] = None,
     author: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Fetch a book cover URL from Google Books API.
-    Tries ISBN first, then falls back to title/author search.
-    Returns None if not found or on error.
-    """
     if not isbn and not title:
         return None
 
@@ -157,22 +134,6 @@ async def get_cover_url(
     title: Optional[str] = None,
     author: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Try to fetch a cover URL from multiple sources.
-
-    Priority:
-    1. Open Library (by ISBN) - fastest, direct URL
-    2. Google Books (by ISBN) - good quality images
-    3. Google Books (by title/author) - fallback when no ISBN
-
-    Args:
-        isbn: Book ISBN (10 or 13 digit)
-        title: Book title for fallback search
-        author: Book author for better search accuracy
-
-    Returns:
-        Cover image URL or None if not found
-    """
     # Try Open Library first (fastest - direct URL check)
     if isbn:
         cover = await check_open_library_cover_exists(isbn)
@@ -200,15 +161,6 @@ async def get_cover_url(
 async def batch_fetch_covers(
     items: list[dict],
 ) -> dict[int, Optional[str]]:
-    """
-    Fetch covers for multiple items efficiently.
-
-    Args:
-        items: List of dicts with 'id', 'isbn', 'title', 'author' keys
-
-    Returns:
-        Dict mapping item ID to cover URL (or None if not found)
-    """
     results = {}
 
     for item in items:
@@ -235,17 +187,6 @@ async def fetch_itunes_music_cover(
     artist: Optional[str] = None,
     album: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Fetch album cover from iTunes Search API.
-    No API key required.
-
-    Args:
-        artist: Artist name
-        album: Album title
-
-    Returns:
-        High-resolution cover URL or None
-    """
     if not album:
         return None
 
@@ -289,17 +230,6 @@ async def fetch_musicbrainz_cover(
     artist: Optional[str] = None,
     album: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Fetch album cover from MusicBrainz Cover Art Archive.
-    No API key required. Rate limited to 1 request/second.
-
-    Args:
-        artist: Artist name
-        album: Album title
-
-    Returns:
-        Cover image URL or None
-    """
     if not album:
         return None
 
@@ -353,20 +283,6 @@ async def get_music_cover_url(
     artist: Optional[str] = None,
     album: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Fetch music album cover from multiple sources.
-
-    Priority:
-    1. iTunes Search API (fast, high quality)
-    2. MusicBrainz Cover Art Archive (comprehensive)
-
-    Args:
-        artist: Artist/performer name
-        album: Album/release title
-
-    Returns:
-        Cover image URL or None
-    """
     # Try iTunes first (fastest)
     cover = await fetch_itunes_music_cover(artist=artist, album=album)
     if cover:
@@ -392,18 +308,6 @@ async def fetch_itunes_movie_cover(
     director: Optional[str] = None,
     year: Optional[int] = None,
 ) -> Optional[str]:
-    """
-    Fetch movie cover from iTunes Search API.
-    No API key required.
-
-    Args:
-        title: Movie title
-        director: Director name (for disambiguation)
-        year: Release year (for disambiguation)
-
-    Returns:
-        High-resolution cover URL or None
-    """
     if not title:
         return None
 
@@ -456,18 +360,6 @@ async def fetch_omdb_cover(
     year: Optional[int] = None,
     api_key: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Fetch movie poster from OMDb API.
-    Requires a free API key from https://www.omdbapi.com/
-
-    Args:
-        title: Movie title
-        year: Release year
-        api_key: OMDb API key
-
-    Returns:
-        Poster URL or None
-    """
     if not title or not api_key:
         return None
 
@@ -505,22 +397,6 @@ async def get_movie_cover_url(
     year: Optional[int] = None,
     omdb_api_key: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Fetch movie/DVD cover from multiple sources.
-
-    Priority:
-    1. iTunes Search API (no key required)
-    2. OMDb API (if API key provided)
-
-    Args:
-        title: Movie title
-        director: Director name
-        year: Release year
-        omdb_api_key: Optional OMDb API key
-
-    Returns:
-        Cover/poster image URL or None
-    """
     # Try iTunes first (no API key required)
     cover = await fetch_itunes_movie_cover(title=title, director=director, year=year)
     if cover:
@@ -557,23 +433,6 @@ async def get_multimedia_cover_url(
     # API keys (optional)
     omdb_api_key: Optional[str] = None,
 ) -> Optional[str]:
-    """
-    Unified cover lookup for all media types.
-
-    Args:
-        media_type: Type of media (book, music, movie, game)
-        title: Item title
-        isbn: ISBN for books
-        author: Author for books
-        artist: Artist for music
-        album: Album name for music (defaults to title)
-        director: Director for movies
-        year: Release year for movies
-        omdb_api_key: Optional OMDb API key for movie lookups
-
-    Returns:
-        Cover image URL or None
-    """
     if media_type == MediaType.book:
         return await get_cover_url(isbn=isbn, title=title, author=author)
 

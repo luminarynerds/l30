@@ -1,15 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Settings Reversion Service
 
-Provides functionality for:
-- Reverting system settings changes
-- Tracking setting change history
-- Point-in-time restoration
-"""
-
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -20,11 +12,10 @@ from ..models.audit_log import AuditLog, AuditAction
 from ..models.user import User
 from ..models.version_history import VersionHistory, EntityType, ChangeType
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SettingsReversalResult:
-    """Result of settings reversal operation."""
 
     def __init__(
         self,
@@ -51,7 +42,6 @@ class SettingsReversalResult:
 
 
 class SettingsReversalService:
-    """Service for reverting system settings changes."""
 
     def __init__(self, db: AsyncSession):
         self.db = db
@@ -66,21 +56,6 @@ class SettingsReversalService:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> VersionHistory:
-        """
-        Record a system settings change.
-
-        Args:
-            setting_key: Key of the setting (e.g., "circulation.undo_window_minutes")
-            old_value: Previous value
-            new_value: New value
-            changed_by_user_id: User who changed it
-            change_reason: Why it was changed
-            ip_address: IP address
-            user_agent: User agent string
-
-        Returns:
-            VersionHistory record
-        """
         # Record in version history
         history = VersionHistory(
             entity_type=EntityType.SETTINGS,
@@ -118,17 +93,6 @@ class SettingsReversalService:
         performer: User,
         reason: str = "Settings reversion",
     ) -> SettingsReversalResult:
-        """
-        Revert a system setting to its previous value.
-
-        Args:
-            setting_key: Key of the setting to revert
-            performer: User performing reversion
-            reason: Reason for reversion
-
-        Returns:
-            SettingsReversalResult
-        """
         # Get the most recent change for this setting
         setting_hash = hash(setting_key) % (2**31)
         result = await self.db.execute(
@@ -215,17 +179,6 @@ class SettingsReversalService:
         limit: int = 50,
         offset: int = 0,
     ) -> tuple[List[Dict[str, Any]], int]:
-        """
-        Get change history for a specific setting.
-
-        Args:
-            setting_key: Key of setting
-            limit: Maximum records to return
-            offset: Pagination offset
-
-        Returns:
-            Tuple of (history records, total count)
-        """
         setting_hash = hash(setting_key) % (2**31)
 
         result = await self.db.execute(
@@ -250,17 +203,6 @@ class SettingsReversalService:
         performer: User,
         reason: str = "Batch settings reversion",
     ) -> SettingsReversalResult:
-        """
-        Revert multiple settings at once.
-
-        Args:
-            settings: Dict of {setting_key: new_value}
-            performer: User performing reversion
-            reason: Reason for reversion
-
-        Returns:
-            SettingsReversalResult
-        """
         reverted_count = 0
         reverted_settings = {}
         warnings = []

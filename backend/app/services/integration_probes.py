@@ -1,18 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Integration probe service.
-
-One async probe per external integration. Probes are read-only, time-capped,
-and never raise. Results are cached in-process; the cache is lost on restart
-(documented and accepted for v1 -- see spec
-docs/superpowers/specs/2026-05-14-l30-system-integrations-status-spec.md).
-"""
 
 from __future__ import annotations
 
 import asyncio
-import logging
+from app.core.logging import get_logger
 import time
 import re
 from dataclasses import dataclass, asdict, field
@@ -24,7 +16,7 @@ import httpx
 
 from ..core.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 PROBE_TIMEOUT_S = 5
 DETAIL_MAX_CHARS = 200
@@ -62,7 +54,6 @@ def _now() -> datetime:
 
 
 def _rate_limit_check(admin_id: Optional[int], integration_id: str) -> bool:
-    """Return True if call is allowed, False if rate-limited. In-memory, soft cap."""
     key = (admin_id, integration_id)
     now = time.monotonic()
     cutoff = now - RATE_LIMIT_WINDOW_S
@@ -295,11 +286,6 @@ _PROBES: dict[str, Callable[[object], Awaitable[ProbeResult]]] = {
 
 
 def _unconfigured_placeholder(integration_id: str, settings) -> ProbeResult:
-    """Return a 'never tested' / 'unconfigured' row without running the probe.
-
-    Used by snapshot_all so the page can render every integration on first
-    load with no network calls.
-    """
     # Cheap labelling -- re-derive from the probe function by calling with a
     # minimal stub is not safe (could trigger network). Hard-code labels here.
     labels = {
@@ -325,10 +311,6 @@ def _unconfigured_placeholder(integration_id: str, settings) -> ProbeResult:
 # --- public API -------------------------------------------------------------
 
 async def snapshot_all() -> list[ProbeResult]:
-    """One row per registered probe; cached result if present, otherwise placeholder.
-
-    Never makes network calls -- staff click Test deliberately to run a probe.
-    """
     settings = get_settings()
     rows: list[ProbeResult] = []
     for integration_id in _PROBES.keys():
@@ -341,12 +323,6 @@ async def snapshot_all() -> list[ProbeResult]:
 
 
 async def run(integration_id: str, admin_user_id: Optional[int] = None) -> ProbeResult:
-    """Run a single probe, update cache, write audit-log row, return result.
-
-    Honours an in-memory rate limit of RATE_LIMIT_MAX_CALLS per
-    RATE_LIMIT_WINDOW_S seconds per (admin_id, integration_id). Returns a
-    synthetic error ProbeResult on rate-limit hit; does not write audit log.
-    """
     if integration_id not in _PROBES:
         return ProbeResult(
             integration_id=integration_id,
@@ -405,7 +381,6 @@ async def run(integration_id: str, admin_user_id: Optional[int] = None) -> Probe
 
 
 async def _write_audit_log(admin_user_id: Optional[int], result: ProbeResult) -> None:
-    """Best-effort audit log write. Never raises into the probe path."""
     try:
         from ..core.database import get_async_session
         from ..models.audit_log import AuditLog, AuditAction
@@ -425,11 +400,6 @@ async def _write_audit_log(admin_user_id: Optional[int], result: ProbeResult) ->
 
 
 async def send_test_email(admin_user, admin_email: str) -> tuple[bool, str]:
-    """Send a test email to admin_email (hard-coded server-side).
-
-    Returns (ok, detail). Caller MUST pass current_admin.email; this function
-    ignores any external override on principle.
-    """
     if not admin_email:
         return False, "no admin email on file"
     try:

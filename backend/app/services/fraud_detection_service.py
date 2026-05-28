@@ -1,16 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Fraud Detection Service — Patron fine-avoidance exploit countermeasures.
 
-Provides:
-1. Stolen card report workflow with timestamped fraud flagging
-2. Waiver frequency alerts for unusual patron waiver counts
-3. Claims-returned escalation for high denial rates
-4. Check payment clearance tracking (delegates to suspension_service)
-"""
-
-import logging
+from app.core.logging import get_logger
 import secrets
 import string
 from datetime import datetime, timedelta, timezone
@@ -30,7 +21,7 @@ from ..models.user import PatronStatus, User
 from app.core.datetime_utils import utc_now
 from app.core.branding import branding
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Configurable thresholds
 WAIVER_ALERT_THRESHOLD = 5  # Alert when a patron has 5+ waivers in a year
@@ -49,24 +40,6 @@ async def report_card_stolen(
     notes: str = "",
     issue_replacement: bool = True,
 ) -> dict:
-    """
-    Process a stolen card report.
-
-    - Deactivates the current library card
-    - Records the timestamp so charges can be split pre/post report
-    - Optionally issues a replacement card
-    - Creates an audit trail entry
-
-    Args:
-        patron_id: Patron reporting the card stolen
-        db: Database session
-        staff_id: Staff member processing the report
-        notes: Additional context about the report
-        issue_replacement: Whether to generate a new card number
-
-    Returns:
-        Dict with old_card, new_card, report_timestamp, and flagged_charges
-    """
     patron_result = await db.execute(
         select(User).where(User.id == patron_id).with_for_update()
     )
@@ -175,20 +148,6 @@ async def check_waiver_frequency(
     staff_id: Optional[int] = None,
     threshold: int = WAIVER_ALERT_THRESHOLD,
 ) -> Optional[AuditLog]:
-    """
-    Check if a patron has had an unusual number of fines waived this year.
-
-    Should be called after every waiver to detect waiver-shopping patterns.
-
-    Args:
-        patron_id: Patron to check
-        db: Database session
-        staff_id: Staff member who performed the latest waiver (for context)
-        threshold: Number of waivers per year that triggers an alert
-
-    Returns:
-        AuditLog if an alert was created, None otherwise
-    """
     current_year = utc_now().year
     year_start = datetime(current_year, 1, 1, tzinfo=timezone.utc)
 
@@ -284,20 +243,6 @@ async def check_claims_returned_escalation(
     staff_id: Optional[int] = None,
     threshold: int = CLAIMS_DENIED_ESCALATION_THRESHOLD,
 ) -> Optional[AuditLog]:
-    """
-    Check if a patron has an excessive number of denied claims-returned disputes.
-
-    Should be called after each claims-returned resolution to detect repeat abusers.
-
-    Args:
-        patron_id: Patron to check
-        db: Database session
-        staff_id: Staff member who resolved the latest claim (for context)
-        threshold: Number of denied claims that triggers an escalation
-
-    Returns:
-        AuditLog if an escalation was created, None otherwise
-    """
     # Count denied claims for this patron (all time)
     denied_count_result = await db.execute(
         select(func.count(ClaimsReturnedDispute.id)).where(

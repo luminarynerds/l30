@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """EZproxy stanza import endpoints."""
-import logging
+from app.core.logging import get_logger
 from datetime import date
 from typing import Optional
 
@@ -20,7 +20,7 @@ from ...services.stanza_importer import parse_stanza_file
 from .auth import get_current_user
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/databases/import", tags=["database-import"])
 
 
@@ -49,7 +49,6 @@ class StanzaParseResponse(BaseModel):
 
 
 class StanzaImportRequest(BaseModel):
-    """Request to import specific stanzas from a previous parse."""
     stanzas: list[StanzaPreviewItem]
     proxy_config_id: Optional[int] = None
     set_active: bool = True
@@ -212,7 +211,6 @@ async def commit_stanza_import(
 
 
 def _build_import_notes(stanza: StanzaPreviewItem) -> str:
-    """Build notes field from stanza metadata."""
     parts = [f"Imported from EZproxy config (line {stanza.line_number})"]
     if stanza.hosts:
         parts.append(f"Hosts: {", ".join(stanza.hosts)}")

@@ -271,10 +271,6 @@ export interface GlobalDNDResponse {
 
 // ==================== Phone Verification Functions ====================
 
-/**
- * Initiate phone verification by sending a verification code via SMS.
- * The user must verify their phone before SMS notifications can be enabled.
- */
 export async function initiatePhoneVerification(
   token: string,
   data: PhoneVerificationRequest
@@ -293,10 +289,6 @@ export async function initiatePhoneVerification(
   }
 }
 
-/**
- * Confirm phone verification with the code received via SMS.
- * On success, SMS notifications will be enabled for this phone number.
- */
 export async function confirmPhoneVerification(
   token: string,
   data: VerifyCodeRequest
@@ -315,9 +307,6 @@ export async function confirmPhoneVerification(
   }
 }
 
-/**
- * Resend a phone verification code.
- */
 export async function resendVerificationCode(
   token: string,
   data: PhoneVerificationRequest
@@ -338,9 +327,6 @@ export async function resendVerificationCode(
 
 // ==================== SMS Preferences Functions ====================
 
-/**
- * Get current user's SMS notification preferences.
- */
 export async function getSMSPreferences(token: string): Promise<SMSPreferencesResponse> {
   try {
     return await fetchApi<SMSPreferencesResponse>('/sms/preferences', { token })
@@ -352,10 +338,6 @@ export async function getSMSPreferences(token: string): Promise<SMSPreferencesRe
   }
 }
 
-/**
- * Update SMS notification preferences.
- * Phone must be verified before enabling SMS notifications.
- */
 export async function updateSMSPreferences(
   token: string,
   data: SMSPreferencesUpdate
@@ -374,9 +356,6 @@ export async function updateSMSPreferences(
   }
 }
 
-/**
- * Remove verified phone and disable SMS notifications.
- */
 export async function removeVerifiedPhone(token: string): Promise<SimpleResponse> {
   try {
     return await fetchApi<SimpleResponse>('/sms/phone', {
@@ -393,9 +372,6 @@ export async function removeVerifiedPhone(token: string): Promise<SimpleResponse
 
 // ==================== Do Not Disturb Functions ====================
 
-/**
- * Update Do Not Disturb hours for the current user.
- */
 export async function updateDNDHours(
   token: string,
   data: DNDHoursRequest
@@ -414,9 +390,6 @@ export async function updateDNDHours(
   }
 }
 
-/**
- * Disable Do Not Disturb hours for the current user.
- */
 export async function disableDNDHours(token: string): Promise<SimpleResponse> {
   try {
     return await fetchApi<SimpleResponse>('/sms/dnd', {
@@ -433,10 +406,6 @@ export async function disableDNDHours(token: string): Promise<SimpleResponse> {
 
 // ==================== Staff Functions ====================
 
-/**
- * Send an ad-hoc SMS to a patron (staff only).
- * The patron must have SMS enabled and a verified phone number.
- */
 export async function staffSendSMS(
   token: string,
   data: SendAdHocSMSRequest
@@ -455,10 +424,6 @@ export async function staffSendSMS(
   }
 }
 
-/**
- * Send SMS to multiple patrons (staff only).
- * Only sends to patrons with verified phone numbers who haven't opted out.
- */
 export async function staffBulkSMS(
   token: string,
   data: BulkSMSRequest
@@ -477,9 +442,6 @@ export async function staffBulkSMS(
   }
 }
 
-/**
- * Get SMS queue status (staff only).
- */
 export async function getSMSQueue(
   token: string,
   options?: {
@@ -505,9 +467,6 @@ export async function getSMSQueue(
   }
 }
 
-/**
- * Get SMS statistics (staff only).
- */
 export async function getSMSStats(
   token: string,
   options?: {
@@ -529,9 +488,6 @@ export async function getSMSStats(
   }
 }
 
-/**
- * Get SMS history for a specific patron (staff only).
- */
 export async function getPatronSMSHistory(
   token: string,
   patronId: number,
@@ -559,9 +515,6 @@ export async function getPatronSMSHistory(
 
 // ==================== Admin Template Functions ====================
 
-/**
- * Get all SMS templates (staff only).
- */
 export async function getSMSTemplates(token: string): Promise<SMSTemplatesResponse> {
   try {
     return await fetchApi<SMSTemplatesResponse>('/sms/admin/templates', { token })
@@ -573,9 +526,6 @@ export async function getSMSTemplates(token: string): Promise<SMSTemplatesRespon
   }
 }
 
-/**
- * Update an SMS template (admin only).
- */
 export async function updateSMSTemplate(
   token: string,
   notificationType: SMSNotificationType,
@@ -600,9 +550,6 @@ export async function updateSMSTemplate(
 
 // ==================== Admin Global DND Functions ====================
 
-/**
- * Get global Do Not Disturb configuration.
- */
 export async function getGlobalDND(token: string): Promise<GlobalDNDResponse> {
   try {
     return await fetchApi<GlobalDNDResponse>('/sms/admin/dnd/global', { token })
@@ -614,9 +561,6 @@ export async function getGlobalDND(token: string): Promise<GlobalDNDResponse> {
   }
 }
 
-/**
- * Set global Do Not Disturb configuration (admin only).
- */
 export async function setGlobalDND(
   token: string,
   data: DNDHoursRequest
@@ -637,9 +581,6 @@ export async function setGlobalDND(
 
 // ==================== Helper Functions ====================
 
-/**
- * Get display label for SMS notification type.
- */
 export function getSMSNotificationTypeLabel(type: SMSNotificationType): string {
   switch (type) {
     case 'checkout_receipt':
@@ -667,9 +608,6 @@ export function getSMSNotificationTypeLabel(type: SMSNotificationType): string {
   }
 }
 
-/**
- * Get display label for SMS delivery status.
- */
 export function getSMSDeliveryStatusLabel(status: SMSDeliveryStatus): string {
   switch (status) {
     case 'pending':
@@ -693,9 +631,6 @@ export function getSMSDeliveryStatusLabel(status: SMSDeliveryStatus): string {
   }
 }
 
-/**
- * Get color classes for SMS delivery status badge.
- */
 export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
   switch (status) {
     case 'pending':
@@ -717,9 +652,6 @@ export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
   }
 }
 
-/**
- * Get all available SMS notification types.
- */
 export function getSMSNotificationTypes(): Array<{
   value: SMSNotificationType
   label: string
@@ -738,9 +670,6 @@ export function getSMSNotificationTypes(): Array<{
   ]
 }
 
-/**
- * Get weekday labels for DND active days configuration.
- */
 export function getDNDWeekdayLabels(): Array<{ value: number; label: string; short: string }> {
   return [
     { value: 0, label: 'Monday', short: 'Mon' },
@@ -753,9 +682,6 @@ export function getDNDWeekdayLabels(): Array<{ value: number; label: string; sho
   ]
 }
 
-/**
- * Format cost in cents to dollars string.
- */
 export function formatSMSCost(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`
 }

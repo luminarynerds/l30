@@ -16,9 +16,6 @@
 
 import type { Language } from '../types/accessibility.types';
 
-/**
- * Language metadata interface
- */
 export interface LanguageMetadata {
   /** Language code (ISO 639-1) */
   code: Language;
@@ -114,43 +111,19 @@ export const LANGUAGE_METADATA: Record<Language, LanguageMetadata> = {
   },
 } as const;
 
-/**
- * Get language metadata by code
- *
- * @param code - Language code
- * @returns Language metadata or undefined if not found
- */
 export function getLanguageMetadata(code: string): LanguageMetadata | undefined {
   return LANGUAGE_METADATA[code as Language];
 }
 
-/**
- * Check if a language uses RTL (right-to-left) text direction
- *
- * @param code - Language code
- * @returns true if RTL, false if LTR or unknown
- */
 export function isRTLLanguage(code: string): boolean {
   const metadata = getLanguageMetadata(code);
   return metadata?.direction === 'rtl';
 }
 
-/**
- * Get all available language codes
- *
- * @returns Array of language codes
- */
 export function getAvailableLanguages(): Language[] {
   return Object.keys(LANGUAGE_METADATA) as Language[];
 }
 
-/**
- * Get language display name
- *
- * @param code - Language code
- * @param useNative - If true, returns native name; otherwise English name
- * @returns Display name or the code itself if not found
- */
 export function getLanguageName(code: string, useNative = false): string {
   const metadata = getLanguageMetadata(code);
   if (!metadata) return code;

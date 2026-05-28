@@ -32,10 +32,6 @@ async def create_lifecycle_event(
     related_audit_id: int | None = None,
     related_weeding_id: int | None = None,
 ) -> ItemLifecycleEvent:
-    """
-    Helper function to create a lifecycle event.
-    Can be called from other API endpoints to automatically track lifecycle.
-    """
     event = ItemLifecycleEvent(
         item_copy_id=item_copy_id,
         event_type=event_type,
@@ -377,7 +373,7 @@ async def create_batch_lifecycle_events(
                 )
             )
             total_success += 1
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001  # per-item batch — record failure and continue
             results.append(
                 BatchResultItem(
                     item_copy_id=item.item_copy_id,

@@ -1,34 +1,23 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-TOTP (Time-based One-Time Password) utilities for two-factor authentication.
-
-Uses pyotp for TOTP generation/verification and provides:
-- Secret generation and encryption
-- QR code URI generation
-- Code verification with time window tolerance
-- Recovery code generation and verification
-- Device hash computation for known-device tracking
-- User-Agent parsing for friendly device names
-"""
 
 import hashlib
 import ipaddress
 import json
-import logging
+from app.core.logging import get_logger
 import secrets
 import string
 import base64
 from base64 import b64decode, b64encode
 
 import pyotp
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 import bcrypt
 
 from .config import get_settings
 from .branding import branding
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 settings = get_settings()
 
 # Recovery code hashing (bcrypt, same as passwords)
@@ -44,13 +33,10 @@ MAX_2FA_ATTEMPTS = 5  # Max attempts per pending token
 
 
 def generate_totp_secret() -> str:
-    """Generate a new TOTP secret (base32 encoded, 32 chars)."""
     return pyotp.random_base32(length=32)
 
 
 def _get_totp_fernet() -> Fernet:
-    """Derive a separate Fernet key from the app secret for TOTP encryption.
-    Uses key derivation so compromising this key doesn't compromise JWT signing."""
     key_material = f"totp-encryption-{settings.secret_key}".encode()
     key = hashlib.sha256(key_material).digest()
     fernet_key = base64.urlsafe_b64encode(key)
@@ -58,17 +44,15 @@ def _get_totp_fernet() -> Fernet:
 
 
 def encrypt_totp_secret(secret: str) -> str:
-    """Encrypt TOTP secret using Fernet (AES-128-CBC + HMAC)."""
     f = _get_totp_fernet()
     return f.encrypt(secret.encode()).decode()
 
 
 def decrypt_totp_secret(encrypted: str) -> str:
-    """Decrypt TOTP secret using Fernet, with legacy XOR fallback."""
     f = _get_totp_fernet()
     try:
         return f.decrypt(encrypted.encode()).decode()
-    except Exception:
+    except (InvalidToken, ValueError):
         # Fallback: try legacy XOR decryption for existing secrets
         try:
             key = settings.secret_key.encode()
@@ -77,23 +61,16 @@ def decrypt_totp_secret(encrypted: str) -> str:
                 e ^ key[i % len(key)] for i, e in enumerate(encrypted_bytes)
             )
             return decrypted.decode()
-        except Exception:
-            raise ValueError("Failed to decrypt TOTP secret")
+        except (ValueError, UnicodeDecodeError, TypeError):
+            raise ValueError("Failed to decrypt TOTP secret") from None
 
 
 def get_totp_uri(secret: str, email: str) -> str:
-    """Generate otpauth:// URI for QR code scanning."""
     totp = pyotp.TOTP(secret, digits=TOTP_DIGITS, interval=TOTP_INTERVAL)
     return totp.provisioning_uri(name=email, issuer_name=TOTP_ISSUER)
 
 
 def verify_totp_code(secret: str, code: str) -> bool:
-    """
-    Verify a TOTP code against a secret.
-
-    Allows 1 time period tolerance in each direction (+-30 seconds)
-    to account for clock drift between server and authenticator app.
-    """
     if not code or not code.isdigit() or len(code) != TOTP_DIGITS:
         return False
     totp = pyotp.TOTP(secret, digits=TOTP_DIGITS, interval=TOTP_INTERVAL)
@@ -101,7 +78,6 @@ def verify_totp_code(secret: str, code: str) -> bool:
 
 
 async def verify_totp_code_once(secret: str, code: str, user_id: int) -> bool:
-    """Verify TOTP code and reject replays within the validity window."""
     if not verify_totp_code(secret, code):
         return False
     # Check replay via Redis
@@ -114,18 +90,12 @@ async def verify_totp_code_once(secret: str, code: str, user_id: int) -> bool:
         if not was_set:
             return False  # Code already used
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001  # fail-open boundary — Redis outage must not block 2FA verification
         # If Redis is down, allow the code (fail-open for availability)
         return True
 
 
 def generate_recovery_codes() -> tuple[list[str], list[str]]:
-    """
-    Generate recovery codes.
-
-    Returns:
-        (plain_codes, hashed_codes) -- show plain to user, store hashed in DB
-    """
     # Remove ambiguous characters (0/O, 1/I/L)
     alphabet = string.ascii_uppercase + string.digits
     for ch in "0O1IL":
@@ -145,11 +115,6 @@ def generate_recovery_codes() -> tuple[list[str], list[str]]:
 
 
 def verify_recovery_code(code: str, hashed_codes: list[str]) -> int | None:
-    """
-    Verify a recovery code against stored hashes.
-
-    Returns the index of the matched code (so it can be burned), or None.
-    """
     # Strip dashes and whitespace, uppercase
     clean_code = code.replace("-", "").replace(" ", "").upper()
 
@@ -160,12 +125,6 @@ def verify_recovery_code(code: str, hashed_codes: list[str]) -> int | None:
 
 
 def compute_device_hash(user_agent: str, ip_address: str) -> str:
-    """
-    Compute a device hash from User-Agent and IP /24 subnet.
-
-    Uses /24 subnet so that minor IP changes within the same network
-    don't trigger new-device alerts (e.g., DHCP lease renewal).
-    """
     try:
         ip = ipaddress.ip_address(ip_address)
         if isinstance(ip, ipaddress.IPv4Address):
@@ -183,13 +142,6 @@ def compute_device_hash(user_agent: str, ip_address: str) -> str:
 
 
 def parse_user_agent(ua_string: str) -> str:
-    """
-    Parse User-Agent string into a human-friendly device name.
-
-    Examples:
-    - "Mozilla/5.0 (Windows NT 10.0; ...) Chrome/120.0" -> "Chrome on Windows"
-    - "Mozilla/5.0 (iPhone; ...) Safari/605.1" -> "Safari on iPhone"
-    """
     if not ua_string:
         return "Unknown Device"
 

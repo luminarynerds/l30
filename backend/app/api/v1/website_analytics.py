@@ -7,7 +7,7 @@ Proxies requests to Umami analytics API so the L30 admin dashboard
 can display website traffic data without exposing Umami credentials.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -18,7 +18,7 @@ from ...models.user import User
 from ...services.umami_client import UmamiUnavailable, umami_get
 from .dependencies import require_staff
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/admin/website-analytics", tags=["website-analytics"])
 
@@ -29,8 +29,8 @@ async def _umami_get(path: str, params: Optional[dict] = None) -> dict:
     except UmamiUnavailable as exc:
         msg = str(exc)
         if "not configured" in msg:
-            raise HTTPException(status_code=503, detail=msg)
-        raise HTTPException(status_code=502, detail=msg)
+            raise HTTPException(status_code=503, detail=msg) from exc
+        raise HTTPException(status_code=502, detail=msg) from exc
 
 
 @router.get("/stats")

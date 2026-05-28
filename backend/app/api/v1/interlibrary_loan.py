@@ -8,7 +8,7 @@ Provides:
 - Dashboard: reciprocal lending statistics, fill rates
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -50,7 +50,7 @@ from .auth import get_current_user
 from .dependencies import require_staff
 from fastapi import Depends
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 router = APIRouter(prefix="/ill", tags=["interlibrary-loan"])
 
@@ -532,7 +532,6 @@ async def update_partner_library(
 # ===========================================================================
 
 def _to_response(ill_request) -> dict:
-    """Convert ILLRequest ORM to response dict."""
     partner_name = None
     if ill_request.partner_library:
         partner_name = ill_request.partner_library.name
@@ -576,7 +575,6 @@ def _to_response(ill_request) -> dict:
 
 
 def _to_patron_view(ill_request, tracking_updates) -> dict:
-    """Convert to patron-friendly view."""
     return {
         "id": ill_request.id,
         "title": ill_request.title,

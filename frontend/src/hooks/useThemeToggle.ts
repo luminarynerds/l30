@@ -10,12 +10,6 @@ interface UseThemeToggleReturn {
   toggleTheme: () => void
 }
 
-/**
- * Hook to manage theme toggling
- * Uses UnifiedAccessibilityProvider which controls the .dark CSS class on the DOM.
- *
- * @returns Object with isDark flag and toggleTheme function
- */
 export function useThemeToggle(): UseThemeToggleReturn {
   const { settings, updateSetting } = useAccessibility()
 

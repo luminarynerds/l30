@@ -101,9 +101,6 @@ export interface IndieRecommendation {
 
 // ==================== Admin Settings API ====================
 
-/**
- * Get recommendation system settings (admin only)
- */
 export async function getRecommendationSettings(): Promise<RecommendationSettings> {
   const token = getAccessToken()
   try {
@@ -118,9 +115,6 @@ export async function getRecommendationSettings(): Promise<RecommendationSetting
   }
 }
 
-/**
- * Update recommendation system settings (admin only)
- */
 export async function updateRecommendationSettings(
   settings: Partial<RecommendationSettings>
 ): Promise<RecommendationSettings> {
@@ -139,9 +133,6 @@ export async function updateRecommendationSettings(
   }
 }
 
-/**
- * Get all similarity algorithms (admin only)
- */
 export async function getSimilarityAlgorithms(): Promise<SimilarityAlgorithm[]> {
   const token = getAccessToken()
   try {
@@ -156,9 +147,6 @@ export async function getSimilarityAlgorithms(): Promise<SimilarityAlgorithm[]> 
   }
 }
 
-/**
- * Update a similarity algorithm (admin only)
- */
 export async function updateSimilarityAlgorithm(
   algorithmId: string,
   updates: Partial<SimilarityAlgorithm>
@@ -178,9 +166,6 @@ export async function updateSimilarityAlgorithm(
   }
 }
 
-/**
- * Get recommendation statistics (admin only)
- */
 export async function getRecommendationStats(
   days: number = 30
 ): Promise<RecommendationStats> {
@@ -197,9 +182,6 @@ export async function getRecommendationStats(
   }
 }
 
-/**
- * Clear recommendation cache (admin only)
- */
 export async function clearRecommendationCache(): Promise<{ cleared: number; message: string }> {
   const token = getAccessToken()
   try {
@@ -215,9 +197,6 @@ export async function clearRecommendationCache(): Promise<{ cleared: number; mes
   }
 }
 
-/**
- * Rebuild recommendation index (admin only)
- */
 export async function rebuildRecommendationIndex(): Promise<{ status: string; message: string }> {
   const token = getAccessToken()
   try {
@@ -235,9 +214,6 @@ export async function rebuildRecommendationIndex(): Promise<{ status: string; me
 
 // ==================== Public Recommendation API ====================
 
-/**
- * Get personalized recommendations for the current user
- */
 export async function getPersonalizedRecommendations(
   limit: number = 10,
   source: RecommendationSource = 'all'
@@ -256,9 +232,6 @@ export async function getPersonalizedRecommendations(
   }
 }
 
-/**
- * Get trending items
- */
 export async function getTrendingItems(limit: number = 20): Promise<IndieRecommendation[]> {
   try {
     return await fetchApi<IndieRecommendation[]>(`/indie/trending?limit=${limit}`)
@@ -270,9 +243,6 @@ export async function getTrendingItems(limit: number = 20): Promise<IndieRecomme
   }
 }
 
-/**
- * Get top-rated items
- */
 export async function getTopRatedItems(
   limit: number = 20,
   minRatings: number = 5
@@ -289,9 +259,6 @@ export async function getTopRatedItems(
   }
 }
 
-/**
- * Get similar items to a specific item
- */
 export async function getSimilarItems(
   itemId: number,
   limit: number = 10,
@@ -309,9 +276,6 @@ export async function getSimilarItems(
   }
 }
 
-/**
- * Get items by genre
- */
 export async function getItemsByGenre(
   genre: string,
   limit: number = 20,
@@ -331,9 +295,6 @@ export async function getItemsByGenre(
 
 // ==================== User Preferences API ====================
 
-/**
- * Get user's similar items preferences from local storage
- */
 export function getUserSimilarItemsPreferences(): SimilarItemsPreferences {
   const defaultPrefs: SimilarItemsPreferences = {
     enabled: true,
@@ -353,9 +314,6 @@ export function getUserSimilarItemsPreferences(): SimilarItemsPreferences {
   return defaultPrefs
 }
 
-/**
- * Save user's similar items preferences to local storage
- */
 export function saveUserSimilarItemsPreferences(prefs: SimilarItemsPreferences): void {
   try {
     localStorage.setItem('similarItemsPreferences', JSON.stringify(prefs))
@@ -366,9 +324,6 @@ export function saveUserSimilarItemsPreferences(prefs: SimilarItemsPreferences):
 
 // ==================== Helper Functions ====================
 
-/**
- * Get display name for similarity strategy
- */
 export function getStrategyDisplayName(strategy: SimilarityStrategy): string {
   const names: Record<SimilarityStrategy, string> = {
     subject: 'Subject-Based',
@@ -381,9 +336,6 @@ export function getStrategyDisplayName(strategy: SimilarityStrategy): string {
   return names[strategy] || strategy
 }
 
-/**
- * Get description for similarity strategy
- */
 export function getStrategyDescription(strategy: SimilarityStrategy): string {
   const descriptions: Record<SimilarityStrategy, string> = {
     subject: 'Finds items with similar subjects and topics',

@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Base class for streaming service API clients."""
 
-import logging
+from app.core.logging import get_logger
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
@@ -12,11 +11,10 @@ import httpx
 
 from ..models.streaming import StreamingContentType, StreamingService
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class StreamingClientError(Exception):
-    """Base exception for streaming client errors."""
 
     def __init__(self, message: str, status_code: int | None = None, response_data: dict | None = None):
         self.message = message
@@ -26,23 +24,19 @@ class StreamingClientError(Exception):
 
 
 class StreamingAuthError(StreamingClientError):
-    """Authentication error with streaming service."""
     pass
 
 
 class StreamingRateLimitError(StreamingClientError):
-    """Rate limit exceeded on streaming service."""
     pass
 
 
 class StreamingNotFoundError(StreamingClientError):
-    """Resource not found on streaming service."""
     pass
 
 
 @dataclass
 class StreamingContent:
-    """Standardized content item from a streaming service."""
     external_id: str
     title: str
     content_type: StreamingContentType
@@ -61,7 +55,6 @@ class StreamingContent:
 
 @dataclass
 class StreamingCheckoutResult:
-    """Result of a checkout operation."""
     success: bool
     external_checkout_id: str | None = None
     expires_at: datetime | None = None
@@ -71,7 +64,6 @@ class StreamingCheckoutResult:
 
 @dataclass
 class StreamingPatronInfo:
-    """Patron information from streaming service."""
     external_patron_id: str
     checkouts_this_month: int
     checkout_limit: int
@@ -79,11 +71,6 @@ class StreamingPatronInfo:
 
 
 class BaseStreamingClient(ABC):
-    """Abstract base class for streaming service API clients.
-
-    All streaming service clients should inherit from this class and implement
-    the abstract methods to provide a unified interface.
-    """
 
     def __init__(
         self,
@@ -103,17 +90,14 @@ class BaseStreamingClient(ABC):
     @property
     @abstractmethod
     def service(self) -> StreamingService:
-        """Return the streaming service identifier."""
         pass
 
     @property
     @abstractmethod
     def service_name(self) -> str:
-        """Return the human-readable service name."""
         pass
 
     async def _get_client(self) -> httpx.AsyncClient:
-        """Get or create the HTTP client."""
         if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(
                 base_url=self.base_url,
@@ -124,11 +108,9 @@ class BaseStreamingClient(ABC):
 
     @abstractmethod
     def _get_default_headers(self) -> dict[str, str]:
-        """Return default headers for API requests."""
         pass
 
     async def close(self) -> None:
-        """Close the HTTP client."""
         if self._client and not self._client.is_closed:
             await self._client.aclose()
             self._client = None
@@ -141,21 +123,6 @@ class BaseStreamingClient(ABC):
         json_data: dict | None = None,
         headers: dict | None = None,
     ) -> dict[str, Any]:
-        """Make an HTTP request to the streaming service API.
-
-        Args:
-            method: HTTP method (GET, POST, PUT, DELETE)
-            endpoint: API endpoint path
-            params: Query parameters
-            json_data: JSON body data
-            headers: Additional headers
-
-        Returns:
-            Parsed JSON response
-
-        Raises:
-            StreamingClientError: On API errors
-        """
         client = await self._get_client()
         request_headers = headers or {}
 
@@ -190,9 +157,8 @@ class BaseStreamingClient(ABC):
                 error_data = None
                 try:
                     error_data = response.json()
-                except Exception:
+                except (ValueError, TypeError):
                     logger.debug("Could not parse error response body as JSON for status %s", response.status_code)
-                    pass
                 raise StreamingClientError(
                     f"API error: {response.status_code}",
                     status_code=response.status_code,
@@ -206,11 +172,11 @@ class BaseStreamingClient(ABC):
 
         except httpx.TimeoutException as e:
             logger.error(f"Timeout calling {self.service_name} API: {e}")
-            raise StreamingClientError(f"Request timeout: {e}")
+            raise StreamingClientError(f"Request timeout: {e}") from e
 
         except httpx.RequestError as e:
             logger.error(f"Error calling {self.service_name} API: {e}")
-            raise StreamingClientError(f"Request failed: {e}")
+            raise StreamingClientError(f"Request failed: {e}") from e
 
     @abstractmethod
     async def search(
@@ -220,29 +186,10 @@ class BaseStreamingClient(ABC):
         page: int = 1,
         page_size: int = 20,
     ) -> tuple[list[StreamingContent], int]:
-        """Search for content in the streaming catalog.
-
-        Args:
-            query: Search query string
-            content_types: Filter by content types
-            page: Page number (1-indexed)
-            page_size: Number of results per page
-
-        Returns:
-            Tuple of (list of content items, total count)
-        """
         pass
 
     @abstractmethod
     async def get_content(self, external_id: str) -> StreamingContent | None:
-        """Get details for a specific content item.
-
-        Args:
-            external_id: The content ID in the streaming service
-
-        Returns:
-            Content item or None if not found
-        """
         pass
 
     @abstractmethod
@@ -251,15 +198,6 @@ class BaseStreamingClient(ABC):
         external_id: str,
         patron_barcode: str,
     ) -> StreamingCheckoutResult:
-        """Check out content for a patron.
-
-        Args:
-            external_id: The content ID to check out
-            patron_barcode: The patron's library card number
-
-        Returns:
-            Checkout result with success status and details
-        """
         pass
 
     @abstractmethod
@@ -268,15 +206,6 @@ class BaseStreamingClient(ABC):
         external_checkout_id: str,
         patron_barcode: str,
     ) -> bool:
-        """Return checked out content early.
-
-        Args:
-            external_checkout_id: The checkout ID from the streaming service
-            patron_barcode: The patron's library card number
-
-        Returns:
-            True if return was successful
-        """
         pass
 
     @abstractmethod
@@ -284,14 +213,6 @@ class BaseStreamingClient(ABC):
         self,
         patron_barcode: str,
     ) -> list[StreamingContent]:
-        """Get a patron's current checkouts.
-
-        Args:
-            patron_barcode: The patron's library card number
-
-        Returns:
-            List of currently checked out content
-        """
         pass
 
     @abstractmethod
@@ -299,61 +220,21 @@ class BaseStreamingClient(ABC):
         self,
         patron_barcode: str,
     ) -> StreamingPatronInfo | None:
-        """Get patron account information from the streaming service.
-
-        Args:
-            patron_barcode: The patron's library card number
-
-        Returns:
-            Patron info or None if not found
-        """
         pass
 
     @abstractmethod
     def get_app_deep_link(self, external_id: str) -> str | None:
-        """Generate a deep link to open content in the mobile app.
-
-        Args:
-            external_id: The content ID
-
-        Returns:
-            Deep link URL or None if not supported
-        """
         pass
 
     @abstractmethod
     def get_web_deep_link(self, external_id: str) -> str | None:
-        """Generate a deep link to open content in web browser.
-
-        Args:
-            external_id: The content ID
-
-        Returns:
-            Web URL or None if not supported
-        """
         pass
 
     @abstractmethod
     def _map_content_type(self, raw_type: str) -> StreamingContentType:
-        """Map service-specific content type to standard type.
-
-        Args:
-            raw_type: The content type string from the API
-
-        Returns:
-            Standardized StreamingContentType
-        """
         pass
 
     def _parse_genres(self, genres_data: Any) -> list[str] | None:
-        """Parse genres from API response.
-
-        Args:
-            genres_data: Genres data from API (could be list, string, etc.)
-
-        Returns:
-            List of genre strings or None
-        """
         if not genres_data:
             return None
         if isinstance(genres_data, list):

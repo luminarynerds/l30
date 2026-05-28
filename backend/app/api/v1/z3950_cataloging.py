@@ -3,7 +3,7 @@
 """
 Z39.50 Copy Cataloging API endpoints
 """
-import logging
+from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,7 @@ from ...services.z3950_service import z3950_service
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/cataloging/z3950", tags=["cataloging", "z3950"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @router.post("/search")
@@ -95,7 +95,7 @@ async def search_z3950(
         raise HTTPException(
             status_code=500,
             detail="Z39.50 search failed",
-        )
+        ) from e
 
 
 @router.post("/import-to-bibframe")
@@ -202,7 +202,7 @@ async def import_z3950_to_bibframe(
         raise
     except Exception as e:
         logger.error("BIBFRAME import error: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail="BIBFRAME import failed")
+        raise HTTPException(status_code=500, detail="BIBFRAME import failed") from e
 
 
 @router.get("/sources")
@@ -289,4 +289,4 @@ async def get_z3950_record(
         raise HTTPException(
             status_code=500,
             detail="Failed to retrieve record",
-        )
+        ) from e

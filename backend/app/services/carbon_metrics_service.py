@@ -1,17 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Carbon metrics service: parses nginx logs and aggregates into carbon_metrics table.
-
-Constants (Sustainable Web Design model v4):
-- Energy per byte: 0.81 kWh/GB = 0.81e-9 kWh/byte
-- Carbon intensity (US grid): 0.494 kgCO2/kWh
-- Combined factor: 0.81e-9 * 0.494 * 1000 = 0.00040014 grams CO2 per byte
-- Simplified: ~0.4g CO2 per MB
-"""
 
 import re
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -22,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.carbon_metrics import CarbonMetric
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 CO2_GRAMS_PER_BYTE = Decimal("0.00000040014")
 

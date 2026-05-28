@@ -1,8 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-Schemas for Ebook Access Card API endpoints.
-"""
 from datetime import datetime
 from typing import Optional
 
@@ -12,7 +9,6 @@ from ._base import StrictInputSchema
 
 
 class EbookCardPurchaseRequest(StrictInputSchema):
-    """Request to purchase an ebook access card."""
     tier: str = Field(default="standard", description="Subscription tier: basic, standard, or unlimited")
     home_state: Optional[str] = Field(None, description="Applicant's home state")
     home_zip: Optional[str] = Field(None, description="Applicant's home ZIP code")
@@ -20,7 +16,6 @@ class EbookCardPurchaseRequest(StrictInputSchema):
 
 
 class EbookCardResponse(BaseModel):
-    """Response with ebook access card details."""
     id: int
     card_number: str
     tier: str
@@ -40,7 +35,6 @@ class EbookCardResponse(BaseModel):
 
 
 class EbookCardTierInfo(BaseModel):
-    """Public-facing tier information for purchase decisions."""
     tier: str
     display_name: str
     description: Optional[str] = None
@@ -51,7 +45,6 @@ class EbookCardTierInfo(BaseModel):
 
 
 class EbookCardStatsResponse(BaseModel):
-    """Admin stats for the ebook access card program."""
     total_cards_issued: int
     active_cards: int
     expired_cards: int
@@ -63,5 +56,4 @@ class EbookCardStatsResponse(BaseModel):
 
 
 class EbookCardRenewRequest(StrictInputSchema):
-    """Request to renew an ebook access card."""
     tier: Optional[str] = Field(None, description="Change tier on renewal (optional)")

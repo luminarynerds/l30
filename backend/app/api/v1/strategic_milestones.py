@@ -72,7 +72,6 @@ class MilestoneResponse(MilestoneBase):
 
 
 class PaginatedMilestoneResponse(BaseModel):
-    """Paginated list of milestones."""
     items: List[MilestoneResponse]
     total: int
     page: int

@@ -5,7 +5,7 @@
 Mounted under /unified-reports/schedules on the existing unified_reports router.
 """
 
-import logging
+from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import List, Optional
 
@@ -21,7 +21,7 @@ from .auth import get_current_user
 from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/unified-reports/schedules", tags=["report-schedules"])
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -132,7 +132,7 @@ async def create_report_schedule(
         scheduler = get_report_scheduler()
         if scheduler.scheduler and scheduler.scheduler.running:
             await scheduler.add_schedule(sched)
-    except Exception:
+    except Exception:  # noqa: BLE001  # scheduler may not be running — picked up on next restart
         logger.debug("Scheduler not running; schedule will be picked up on next restart")
 
     logger.info("Created report schedule %d: %s", sched.id, sched.name)
@@ -169,7 +169,7 @@ async def update_report_schedule(
                 await scheduler.update_schedule(sched)
             else:
                 await scheduler.remove_schedule(sched.id)
-    except Exception:
+    except Exception:  # noqa: BLE001  # scheduler may not be running
         logger.debug("Scheduler not running")
 
     return sched
@@ -194,7 +194,7 @@ async def delete_report_schedule(
         scheduler = get_report_scheduler()
         if scheduler.scheduler and scheduler.scheduler.running:
             await scheduler.remove_schedule(sched.id)
-    except Exception:
+    except Exception:  # noqa: BLE001  # scheduler may not be running
         pass
 
     await db.delete(sched)

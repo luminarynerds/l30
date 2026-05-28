@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """API endpoints for learning paths."""
 
-import logging
+from app.core.logging import get_logger
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -26,12 +26,11 @@ from ...schemas.learning_path import (BulkAddCoursesRequest,
 from ...services.learning_path_service import LearningPathService
 from .auth import get_current_user, get_current_user_optional
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 router = APIRouter(prefix="/learning-paths", tags=["learning-paths"])
 
 
 def _ensure_admin(current_user: User) -> None:
-    """Ensure user has admin role."""
     if current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

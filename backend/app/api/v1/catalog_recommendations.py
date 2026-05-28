@@ -30,7 +30,6 @@ router = APIRouter(prefix="/catalog", tags=["catalog-recommendations"])
 
 
 def _is_visible_to(item: CatalogItem, user: User | None) -> bool:
-    """Same visibility predicate as ``GET /catalog/items/{id}``."""
     if item.cataloging_status != CatalogingStatus.CATALOGED and not (
         user is not None and is_staff_or_admin(user)
     ):
@@ -159,7 +158,7 @@ async def get_recommendations(
                     ))
                     if len(algorithmic_items) >= remaining_slots:
                         break
-        except Exception:
+        except Exception:  # noqa: BLE001  # recommendation algorithm fallback — use fallback list
             algorithm_used = "fallback"
 
     # 4. Merge: pins first, then algorithmic.
