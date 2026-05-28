@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.authorization import require_role
+from .dependencies import require_admin, require_authenticated, require_staff
 from ...models.user import User, UserRole
 from ...models.multi_branch import (
     BillingStatus,
@@ -104,6 +105,7 @@ async def create_consortium(
 @router.get("", response_model=list[ConsortiumResponse])
 async def list_consortiums(
     active_only: bool = Query(True, description="Only return active consortiums"),
+    current_user: User = Depends(require_authenticated),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """List all consortiums."""
@@ -113,6 +115,7 @@ async def list_consortiums(
 @router.get("/{consortium_id}", response_model=ConsortiumDetailResponse)
 async def get_consortium(
     consortium_id: int,
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get a consortium by ID with members and settings."""
@@ -148,6 +151,7 @@ async def update_consortium(
 @router.get("/{consortium_id}/settings", response_model=ConsortiumSettingsResponse)
 async def get_consortium_settings(
     consortium_id: int,
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get consortium settings."""
@@ -211,6 +215,7 @@ async def list_members(
     consortium_id: int,
     status: ConsortiumMemberStatus | None = Query(None),
     active_only: bool = Query(True),
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """List consortium members."""
@@ -224,6 +229,7 @@ async def list_members(
 @router.get("/members/{member_id}", response_model=ConsortiumMemberDetailResponse)
 async def get_member(
     member_id: int,
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get a consortium member by ID."""
@@ -299,6 +305,7 @@ async def activate_member(
 @router.get("/members/{member_id}/reciprocal-settings", response_model=ReciprocalBorrowingSettingsResponse)
 async def get_reciprocal_settings(
     member_id: int,
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get reciprocal borrowing settings for a member."""
@@ -335,6 +342,7 @@ async def update_reciprocal_settings(
 async def check_can_borrow(
     member_id: int,
     patron_id: int,
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Check if a patron can borrow at a consortium member."""
@@ -381,6 +389,7 @@ async def create_patron_link(
 async def list_patron_links(
     patron_id: int,
     active_only: bool = Query(True),
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get all consortium links for a patron."""
@@ -390,6 +399,7 @@ async def list_patron_links(
 @router.get("/patron-links/{link_id}", response_model=ConsortiumPatronLinkResponse)
 async def get_patron_link(
     link_id: int,
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get a patron link by ID."""
@@ -451,6 +461,7 @@ async def list_billing_records(
     to_date: date | None = Query(None),
     limit: int = Query(100, le=500),
     offset: int = Query(0, ge=0),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """List billing records."""
@@ -468,6 +479,7 @@ async def list_billing_records(
 @router.get("/billing/{billing_id}", response_model=ConsortiumBillingResponse)
 async def get_billing_record(
     billing_id: int,
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Get a billing record by ID."""
@@ -596,6 +608,7 @@ async def dispute_billing(
 async def get_member_balance(
     consortium_id: int,
     member_id: int,
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Get the current balance for a member."""
@@ -607,6 +620,7 @@ async def get_financial_summary(
     consortium_id: int,
     from_date: date | None = Query(None),
     to_date: date | None = Query(None),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Get financial summary for the consortium."""
@@ -622,6 +636,7 @@ async def get_financial_summary(
 @router.get("/members/{member_id}/white-label", response_model=ConsortiumWhiteLabelResponse | None)
 async def get_white_label(
     member_id: int,
+    current_user: User = Depends(require_authenticated),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get white label configuration for a member."""
@@ -645,6 +660,7 @@ async def update_white_label(
 @router.get("/white-label/by-domain")
 async def get_white_label_by_domain(
     domain: str,
+    current_user: User = Depends(require_authenticated),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get white label configuration by domain (for frontend routing)."""
@@ -665,6 +681,7 @@ async def get_white_label_by_domain(
 async def get_searchable_systems(
     consortium_id: int,
     requesting_system_id: int | None = Query(None),
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Get list of library systems to include in catalog search."""
@@ -681,6 +698,7 @@ async def get_searchable_systems(
 @router.get("/billing/{billing_id}/export/pdf")
 async def export_invoice_pdf(
     billing_id: int,
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
     export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
 ):
@@ -707,6 +725,7 @@ async def export_invoice_pdf(
 @router.get("/billing/{billing_id}/export/csv")
 async def export_invoice_csv(
     billing_id: int,
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
     export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
 ):
