@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Dependabot configuration for L30.
+# Surfaces security and version updates for:
+#   - Backend Python deps (pyproject.toml + uv.lock at /backend)
+#   - Frontend npm deps (package.json + package-lock.json at /frontend)
+#   - GitHub Actions workflows at /.github/workflows
+#
+# Without this file, Dependabot auto-discovers only the npm lockfile and
+# leaves all backend Python findings invisible to GitHub security alerts.
+
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "backend"
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "frontend"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
