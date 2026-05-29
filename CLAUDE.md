@@ -29,8 +29,8 @@
 | l30-backend | container | 127.0.0.1:8804->8000 |
 | l30-frontend | container | 80 (internal) |
 | l30-nginx | container | 127.0.0.1:8081->80, 443 |
-| l30-database | container | 127.0.0.1:5435->5432 |
-| l30-redis | container | 127.0.0.1:6381->6379 |
+| l30-database | container | 127.0.0.1:5434->5432 |
+| l30-redis | container | 127.0.0.1:6379->6379 |
 | l30_postgres_data | volume | — |
 | l30_redis_data | volume | — |
 | l30_nginx_cache | volume | — |
@@ -45,6 +45,8 @@ Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:80
 - **Backend recreate drops the `l30-db` DNS alias** on the database container. Before restarting backend after a `db` recreate, run `docker network connect --alias l30-db l30_l30_network l30-database` — that's the alias the backend resolves.
 - **Compose service name = container name.** Both are `l30-backend` (renamed from compose service `backend` in 2026-05; the unified name eliminates the cross-project DNS collision with MetisLib's `backend` service on `metislib_default`). Use `l30-backend` for both `docker compose <verb>` and `docker exec`/`docker logs`/`docker network connect`.
 - **Never `docker compose down` on prod.** It tears down volumes/networks. Use `docker compose stop`/`start`, or recreate individual services with `docker compose up -d --build <service>`.
+- **Two nginx containers coexist.** `l30-nginx` (serves l30.org, `127.0.0.1:8081->80`) vs MetisLib's container literally named `nginx` (`127.0.0.1:8803->80`). `docker exec nginx ...` hits MetisLib, NOT l30. Host nginx proxies l30.org -> `127.0.0.1:8081`; if a manual compose op recreates the stack but omits/fails the `nginx` service, l30.org silently 502s (backend healthy, nothing on 8081). Fix: `docker compose up -d --no-deps nginx`.
+- **No automatic deploy.** There is no post-merge auto-deploy hook, cron, systemd timer, or push-triggered CI on this host; `deploy-production.yml` is `workflow_dispatch` (manual) only. Container churn = a human/agent ran compose by hand.
 - **Worktree bind-mount shadow.** `docker-compose.prod.yml` uses RELATIVE paths for some bind mounts. Running `docker compose` from a worktree (`/opt/l30-wt-*`) silently swaps the prod container's mount path for the worktree's. Always run compose from `/opt/l30`.
 - **Backend image bakes `app/`, no bind mount.** Editing `/opt/l30/backend/` does not affect the running container — that's the #1 mistake. Use `docker cp` for hot-fix iteration, or rebuild for the durable change.
 - **`docker run l30-backend` (no compose) ignores CMD overrides** and always runs the bootstrap seeder. Don't spin up parallel backend containers against the prod DB — they create duplicate `library_system` rows.
