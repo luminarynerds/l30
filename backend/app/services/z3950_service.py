@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import asyncio
 import json
 from app.core.logging import get_logger
 import os
@@ -12,7 +13,18 @@ from urllib.parse import urlencode
 
 import httpx
 import pymarc
+import redis.asyncio as aioredis
 from pymarc import Record
+from sqlalchemy import select
+
+from app.core.config import get_settings
+from app.core.database import get_async_session
+from app.core.datetime_utils import utc_now
+from app.models.system_status import (
+    IssueComponent,
+    SystemStatus,
+    SystemStatusLog,
+)
 
 logger = get_logger(__name__)
 
@@ -71,6 +83,98 @@ Z3950_SOURCES = _load_z3950_sources()
 # SRU XML namespaces
 _SRU_NS = "http://www.loc.gov/zing/srw/"
 _MARC_NS = "http://www.loc.gov/MARC21/slim"
+
+# Retry transient upstream errors from SRU sources (LOC's lx2 proxy intermittently
+# returns 5xx or drops TCP mid-response when its backend pool is degraded).
+# Idempotent search → safe to retry.
+_SRU_RETRYABLE_STATUS = {502, 503, 504}
+_SRU_MAX_ATTEMPTS = 3
+_SRU_BACKOFF_BASE_SECONDS = 0.5
+
+# Status-page integration: a Redis flag prevents duplicate SystemStatusLog rows
+# when the upstream is flapping. TTL is a safety net for missed recovery writes.
+_SRU_STATUS_KEY_PREFIX = "sru:degraded:"
+_SRU_STATUS_KEY_TTL_SECONDS = 60 * 60 * 6
+
+
+async def _report_sru_degraded(source_name: str, last_error: str) -> None:
+    """Mark an external SRU source DEGRADED on the status page. Idempotent."""
+    try:
+        settings = get_settings()
+        client = aioredis.from_url(settings.redis_url, decode_responses=True)
+        try:
+            key = f"{_SRU_STATUS_KEY_PREFIX}{source_name}"
+            # Atomic claim: only the first of N concurrent failures writes a row.
+            if not await client.set(
+                key, "pending", nx=True, ex=_SRU_STATUS_KEY_TTL_SECONDS
+            ):
+                return
+            async with get_async_session() as db:
+                log = SystemStatusLog(
+                    organization_id=1,
+                    status=SystemStatus.DEGRADED.value,
+                    component=IssueComponent.CATALOG.value,
+                    title=f"External catalog source unavailable: {source_name}",
+                    description=(
+                        f"Z39.50/SRU lookups against {source_name} are failing "
+                        f"after {_SRU_MAX_ATTEMPTS} attempts. Local catalog and "
+                        f"manual cataloging are unaffected."
+                    ),
+                    patron_message=(
+                        f"{source_name} catalog search is temporarily unavailable. "
+                        f"Local search and holds are unaffected."
+                    ),
+                    technical_details=f"Last error: {last_error}",
+                    degraded_features=[
+                        f"z3950-{source_name.lower().replace(' ', '-')}"
+                    ],
+                    is_public=True,
+                )
+                db.add(log)
+                await db.flush()
+                log_id = log.id
+            await client.set(key, str(log_id), ex=_SRU_STATUS_KEY_TTL_SECONDS)
+            logger.warning(
+                f"Reported SRU source {source_name} DEGRADED (log id={log_id})"
+            )
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("Failed to report SRU degradation to system_status")
+
+
+async def _report_sru_recovered(source_name: str) -> None:
+    """Resolve any open DEGRADED log for this source. Cheap on the happy path."""
+    try:
+        settings = get_settings()
+        client = aioredis.from_url(settings.redis_url, decode_responses=True)
+        try:
+            key = f"{_SRU_STATUS_KEY_PREFIX}{source_name}"
+            log_id_str = await client.get(key)
+            if not log_id_str:
+                return
+            if not log_id_str.isdigit():
+                # Placeholder claim with no committed row; clear and bail.
+                await client.delete(key)
+                return
+            log_id = int(log_id_str)
+            async with get_async_session() as db:
+                result = await db.execute(
+                    select(SystemStatusLog).where(SystemStatusLog.id == log_id)
+                )
+                log = result.scalar_one_or_none()
+                if log and log.resolved_at is None:
+                    log.resolved_at = utc_now()
+                    log.resolution_notes = (
+                        f"Auto-resolved: {source_name} responding again."
+                    )
+                    await db.flush()
+            await client.delete(key)
+            logger.info(f"Resolved SRU source {source_name} (log id={log_id})")
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("Failed to resolve SRU status")
 
 
 class Z3950Service:
@@ -295,7 +399,42 @@ class Z3950Service:
 
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.get(url)
+                response: Optional[httpx.Response] = None
+                for attempt in range(_SRU_MAX_ATTEMPTS):
+                    try:
+                        response = await client.get(url)
+                    except httpx.TransportError as e:
+                        if attempt < _SRU_MAX_ATTEMPTS - 1:
+                            wait = _SRU_BACKOFF_BASE_SECONDS * (2 ** attempt)
+                            logger.warning(
+                                f"SRU {source_name} transport error "
+                                f"{type(e).__name__}; retrying in {wait:.1f}s "
+                                f"(attempt {attempt + 2}/{_SRU_MAX_ATTEMPTS})"
+                            )
+                            await asyncio.sleep(wait)
+                            continue
+                        await _report_sru_degraded(
+                            source_name, f"{type(e).__name__}: {e}"
+                        )
+                        raise
+                    if (
+                        response.status_code in _SRU_RETRYABLE_STATUS
+                        and attempt < _SRU_MAX_ATTEMPTS - 1
+                    ):
+                        wait = _SRU_BACKOFF_BASE_SECONDS * (2 ** attempt)
+                        logger.warning(
+                            f"SRU {source_name} returned {response.status_code}; "
+                            f"retrying in {wait:.1f}s "
+                            f"(attempt {attempt + 2}/{_SRU_MAX_ATTEMPTS})"
+                        )
+                        await asyncio.sleep(wait)
+                        continue
+                    break
+                assert response is not None  # loop runs ≥ 1 iteration
+                if response.status_code in _SRU_RETRYABLE_STATUS:
+                    await _report_sru_degraded(
+                        source_name, f"HTTP {response.status_code}"
+                    )
                 response.raise_for_status()
                 xml_text = response.text
 
@@ -368,6 +507,7 @@ class Z3950Service:
             logger.error(f"SRU XML parse error: {e}", exc_info=True)
             raise Z3950Error(f"Failed to parse SRU response: {e}") from e
 
+        await _report_sru_recovered(source_name)
         return results
 
     # =========================================================================
