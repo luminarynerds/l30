@@ -130,6 +130,7 @@ _SRU_FALLBACK_SOURCES = [
     },
 ]
 
+
 async def _report_sru_degraded(source_name: str, last_error: str) -> None:
     """Mark an external SRU source DEGRADED on the status page. Idempotent."""
     try:
@@ -446,7 +447,9 @@ class Z3950Service:
     # =========================================================================
 
     async def _sru_search(
-        self, sru_url: str, cql_query: str, max_results: int, source_name: str
+        self, sru_url: str, cql_query: str, max_results: int, source_name: str,
+        *, report_status: bool = True, is_fallback: bool = False,
+        timeout: float = _SRU_TIMEOUT_SECONDS, max_attempts: int = _SRU_MAX_ATTEMPTS,
     ) -> List[Dict]:
         params = {
             "operation": "searchRetrieve",
@@ -463,24 +466,25 @@ class Z3950Service:
             served_from_cache = False
             cached_xml: Optional[str] = None
             xml_text: Optional[str] = None
-            async with httpx.AsyncClient(timeout=_SRU_TIMEOUT_SECONDS) as client:
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 response: Optional[httpx.Response] = None
-                for attempt in range(_SRU_MAX_ATTEMPTS):
+                for attempt in range(max_attempts):
                     try:
                         response = await client.get(url)
                     except httpx.TransportError as e:
-                        if attempt < _SRU_MAX_ATTEMPTS - 1:
+                        if attempt < max_attempts - 1:
                             wait = _SRU_BACKOFF_BASE_SECONDS * (2 ** attempt)
                             logger.warning(
                                 f"SRU {source_name} transport error "
                                 f"{type(e).__name__}; retrying in {wait:.1f}s "
-                                f"(attempt {attempt + 2}/{_SRU_MAX_ATTEMPTS})"
+                                f"(attempt {attempt + 2}/{max_attempts})"
                             )
                             await asyncio.sleep(wait)
                             continue
-                        await _report_sru_degraded(
-                            source_name, f"{type(e).__name__}: {e}"
-                        )
+                        if report_status:
+                            await _report_sru_degraded(
+                                source_name, f"{type(e).__name__}: {e}"
+                            )
                         cached_xml = await _sru_cache_get(url)
                         if cached_xml is None:
                             raise
@@ -488,13 +492,13 @@ class Z3950Service:
                         break
                     if (
                         response.status_code in _SRU_RETRYABLE_STATUS
-                        and attempt < _SRU_MAX_ATTEMPTS - 1
+                        and attempt < max_attempts - 1
                     ):
                         wait = _SRU_BACKOFF_BASE_SECONDS * (2 ** attempt)
                         logger.warning(
                             f"SRU {source_name} returned {response.status_code}; "
                             f"retrying in {wait:.1f}s "
-                            f"(attempt {attempt + 2}/{_SRU_MAX_ATTEMPTS})"
+                            f"(attempt {attempt + 2}/{max_attempts})"
                         )
                         await asyncio.sleep(wait)
                         continue
@@ -502,9 +506,10 @@ class Z3950Service:
                 if not served_from_cache:
                     assert response is not None  # loop runs ≥ 1 iteration
                     if response.status_code in _SRU_RETRYABLE_STATUS:
-                        await _report_sru_degraded(
-                            source_name, f"HTTP {response.status_code}"
-                        )
+                        if report_status:
+                            await _report_sru_degraded(
+                                source_name, f"HTTP {response.status_code}"
+                            )
                         cached_xml = await _sru_cache_get(url)
                         if cached_xml is None:
                             response.raise_for_status()
@@ -571,6 +576,7 @@ class Z3950Service:
                         marc_record = parsed_records[0]
                         record_dict = self._extract_marc_fields(marc_record)
                         record_dict["source"] = source_name
+                        record_dict["is_fallback"] = is_fallback
                         record_dict["raw_marc"] = marc_record.as_marc()
                         results.append(record_dict)
 
