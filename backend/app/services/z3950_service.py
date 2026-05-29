@@ -389,12 +389,36 @@ class Z3950Service:
                     f"No SRU URL configured for {config['name']} and PyZ3950 unavailable"
                 )
                 return []
-            cql_query = _build_cql_query(_LOC_CQL, isbn=isbn, title=title, author=author)
-            if not cql_query:
-                return []
-            return await self._sru_search(
-                sru_url, cql_query, max_results, config["name"]
+            deadline = time.monotonic() + _SRU_TOTAL_BUDGET_SECONDS
+            primary_query = _build_cql_query(
+                _LOC_CQL, isbn=isbn, title=title, author=author
             )
+            if not primary_query:
+                return []
+            primary: List[Dict] = []
+            primary_error: Optional[Z3950Error] = None
+            try:
+                primary = await self._sru_search(
+                    sru_url, primary_query, max_results, config["name"]
+                )
+                if primary:
+                    return primary
+            except Z3950Error as exc:
+                primary_error = exc
+            # Failover only for the default LOC source, and only with budget left.
+            if source == "loc":
+                remaining = deadline - time.monotonic()
+                if remaining >= _SRU_MIN_FALLBACK_BUDGET:
+                    fallback = await self._failover_search(
+                        isbn, title, author, max_results, remaining
+                    )
+                    if fallback:
+                        return fallback
+            # Nothing from LOC or failover: preserve today's contract
+            # (empty list on no-results, re-raise on LOC error).
+            if primary_error is not None:
+                raise primary_error
+            return primary
 
     async def _failover_search(
         self, isbn, title, author, max_results: int, budget: float
