@@ -319,16 +319,6 @@ export default function TermsOfServicePage(): React.ReactElement {
         <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-4">
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
-            DMCA takedown requests can be submitted through our{' '}
-            <Link
-              to="/indie/dmca"
-              className="text-lsc-rose dark:text-lsc-rose-light underline decoration-2 underline-offset-2 hover:decoration-lsc-rose/50"
-            >
-              DMCA Notice form
-            </Link>
-          </li>
-          <li className="flex items-start gap-2">
-            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
             Our designated DMCA agent can be reached at {branding.contact_email}
           </li>
           <li className="flex items-start gap-2">

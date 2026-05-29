@@ -53,7 +53,6 @@ export default function Footer() {
     { to: '/accessibility', label: t('footer.accessibility') },
     { to: '/security', label: t('footer.security', 'Security') },
     { to: '/status', label: t('footer.status') },
-    ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie/dmca', label: t('footer.dmcaNotice') }] : []),
   ]
 
   const linkColumns = [
