@@ -73,7 +73,7 @@ async def send_staff_reply_notification(
     patron_display = (patron.first_name if patron and patron.first_name else "Patron")
 
     library_name = getattr(settings, "library_name", None) or "your library"
-    public_base = (getattr(settings, "frontend_url", None) or "https://l30.org").rstrip("/")
+    public_base = (getattr(settings, "frontend_url", None) or "").rstrip("/")
     chat_url = f"{public_base}/account/conversations/{staff_reply.session_id}"
 
     # 3. In-app notification (logged-in patrons only) — idempotent.
