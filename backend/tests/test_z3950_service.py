@@ -512,3 +512,37 @@ class TestPerSourceCQL:
         lib = next(s for s in _SRU_FALLBACK_SOURCES if s["name"] == "Libris")
         q = _build_cql_query(lib["cql"], author="cormen")
         assert q == 'bath.personalName = "cormen"'
+
+
+class TestSruSearchParams:
+    @pytest.mark.asyncio
+    async def test_is_fallback_stamped_on_records(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        xml = _build_sru_xml_response([_create_sample_marc_record(title="T", isbn="9780262033848")])
+        resp = MagicMock(); resp.text = xml; resp.raise_for_status = MagicMock()
+        with patch("app.services.z3950_service.httpx.AsyncClient") as cc, \
+             patch("app.services.z3950_service._sru_cache_set", new=AsyncMock()), \
+             patch("app.services.z3950_service._report_sru_recovered", new=AsyncMock()):
+            c = AsyncMock(); c.get.return_value = resp
+            c.__aenter__ = AsyncMock(return_value=c); c.__aexit__ = AsyncMock(return_value=False)
+            cc.return_value = c
+            res = await svc._sru_search("https://x/sru", 'bath.isbn = "9780262033848"', 1, "K10plus", is_fallback=True)
+        assert res and res[0]["is_fallback"] is True
+        assert res[0]["source"] == "K10plus"
+
+    @pytest.mark.asyncio
+    async def test_report_status_false_suppresses_degraded(self):
+        from app.services import z3950_service as z3
+        from app.services.z3950_service import Z3950Service, Z3950Error
+        svc = Z3950Service()
+        with patch("app.services.z3950_service.httpx.AsyncClient") as cc, \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()) as rep, \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()):
+            c = AsyncMock(); c.get.side_effect = z3.httpx.ConnectError("down")
+            c.__aenter__ = AsyncMock(return_value=c); c.__aexit__ = AsyncMock(return_value=False)
+            cc.return_value = c
+            with pytest.raises(Z3950Error):
+                await svc._sru_search("https://x/sru", "q", 1, "K10plus", report_status=False, max_attempts=1)
+            rep.assert_not_awaited()
