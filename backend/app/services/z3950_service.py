@@ -396,6 +396,32 @@ class Z3950Service:
                 sru_url, cql_query, max_results, config["name"]
             )
 
+    async def _failover_search(
+        self, isbn, title, author, max_results: int, budget: float
+    ) -> List[Dict]:
+        timeout = min(budget, _SRU_FALLBACK_TIMEOUT)
+
+        async def _one(src):
+            query = _build_cql_query(src["cql"], isbn=isbn, title=title, author=author)
+            if not query:
+                return []
+            return await self._sru_search(
+                src["sru_url"], query, max_results, src["name"],
+                report_status=False, is_fallback=True,
+                timeout=timeout, max_attempts=_SRU_FALLBACK_MAX_ATTEMPTS,
+            )
+
+        outcomes = await asyncio.gather(
+            *[_one(s) for s in _SRU_FALLBACK_SOURCES], return_exceptions=True
+        )
+        for src, res in zip(_SRU_FALLBACK_SOURCES, outcomes):
+            if isinstance(res, list) and res:
+                logger.info(f"SRU failover served result from {src['name']}")
+                return res
+            if isinstance(res, Exception):
+                logger.warning(f"SRU failover source {src['name']} failed: {res}")
+        return []
+
     # =========================================================================
     # Z39.50 Protocol Search (requires PyZ3950)
     # =========================================================================
