@@ -326,7 +326,7 @@ class Z3950Service:
             sru_url = config.get("sru_url")
             if not sru_url:
                 return None
-            cql_query = f'bath.controlNumber = "{_escape_cql(control_number)}"'
+            cql_query = f'rec.id = "{_escape_cql(control_number)}"'
             results = await self._sru_search(sru_url, cql_query, 1, config["name"])
 
         return results[0] if results else None
