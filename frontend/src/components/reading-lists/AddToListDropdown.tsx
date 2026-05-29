@@ -21,13 +21,17 @@ interface AddToListDropdownProps {
 
 export function AddToListDropdown({ catalogItemId, className }: AddToListDropdownProps) {
   const { user } = useAuth()
+  const [open, setOpen] = useState(false)
+
   const { data: myLists } = useMyReadingLists()
-  const { data: containingListIds } = useListsContainingItem(catalogItemId)
+  // Defer the per-item membership lookup until the dropdown is opened. On a
+  // catalog grid this component renders once per card (up to 100 per page), so
+  // fetching eagerly fanned out one request per item and tripped rate limiting.
+  const { data: containingListIds } = useListsContainingItem(catalogItemId, open)
   const addToList = useAddToList()
   const removeFromList = useRemoveFromList()
   const createList = useCreateReadingList()
 
-  const [open, setOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const [newListName, setNewListName] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
