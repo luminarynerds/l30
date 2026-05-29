@@ -45,6 +45,18 @@ When you find a new failing test that's not a real bug:
 - `app_tests/test_card_access.py` — patron card access; PII encryption setup
 - `services/test_autocomplete_service.py` — search autocomplete; needs index build
 
+### Code-drift (test references code that was moved/deleted) — added 2026-05-29
+
+Enumerated via a Postgres-backed run (the env the earlier followup called for).
+Each fails deterministically in isolation; all are DB-independent (import /
+attribute / signature / missing-file), not harness artifacts.
+
+- `unit/test_auth_error_handling.py` — imports `register` from `app.api.v1.auth`, which was removed
+- `unit/test_indie_notifications.py` — calls `app.core.email.send_indie_*`, functions no longer exist
+- `unit/api/test_agent_interaction_capture.py` — `chat_with_agent()` signature changed (missing `request` arg)
+- `unit/services/test_overflow_purchase_service.py` — `app.services.overflow_purchase_service` module removed
+- `analysis/test_endpoint_coverage.py` — reads a one-off dev audit JSON (`PHASE_2_ORPHANED_ENDPOINTS_AUDIT.json`) absent from a clean tree
+
 ## Followup
 
 The destyle resume checklist (P3) tracks ~225 known failures as of 2026-05-27.
