@@ -443,25 +443,25 @@ class TestQueryBuilding:
 
     def test_cql_single_criterion(self):
         """Test CQL query with single criterion."""
-        from app.services.z3950_service import _build_cql_query
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
 
-        query = _build_cql_query(isbn="9780123456789")
+        query = _build_cql_query(_LOC_CQL, isbn="9780123456789")
         assert query == 'bath.isbn = "9780123456789"'
 
     def test_cql_combined_criteria(self):
         """Test CQL query with combined criteria."""
-        from app.services.z3950_service import _build_cql_query
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
 
-        query = _build_cql_query(title="Gatsby", author="Fitzgerald")
+        query = _build_cql_query(_LOC_CQL, title="Gatsby", author="Fitzgerald")
         assert 'dc.title = "Gatsby"' in query
         assert 'dc.creator = "Fitzgerald"' in query
         assert " AND " in query
 
     def test_cql_no_criteria_returns_none(self):
         """Test CQL query with no criteria returns None."""
-        from app.services.z3950_service import _build_cql_query
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
 
-        assert _build_cql_query() is None
+        assert _build_cql_query(_LOC_CQL) is None
 
 
 class TestZ3950StaleOnError:
@@ -493,3 +493,22 @@ class TestZ3950StaleOnError:
 
         assert len(results) == 1
         assert results[0]["title"] is not None
+
+
+class TestPerSourceCQL:
+    def test_loc_indexes(self):
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
+        q = _build_cql_query(_LOC_CQL, isbn="9780262033848")
+        assert q == 'bath.isbn = "9780262033848"'
+
+    def test_k10plus_indexes(self):
+        from app.services.z3950_service import _build_cql_query, _SRU_FALLBACK_SOURCES
+        k10 = next(s for s in _SRU_FALLBACK_SOURCES if s["name"] == "K10plus")
+        q = _build_cql_query(k10["cql"], title="algorithms")
+        assert q == 'pica.tit = "algorithms"'
+
+    def test_libris_author_index(self):
+        from app.services.z3950_service import _build_cql_query, _SRU_FALLBACK_SOURCES
+        lib = next(s for s in _SRU_FALLBACK_SOURCES if s["name"] == "Libris")
+        q = _build_cql_query(lib["cql"], author="cormen")
+        assert q == 'bath.personalName = "cormen"'

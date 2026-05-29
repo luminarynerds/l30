@@ -6,6 +6,7 @@ import json
 from app.core.logging import get_logger
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from io import BytesIO
@@ -107,6 +108,27 @@ _SRU_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
 _SRU_STATUS_KEY_PREFIX = "sru:degraded:"
 _SRU_STATUS_KEY_TTL_SECONDS = 60 * 60 * 6
 
+
+# Cross-source failover (see specs/2026-05-29-l30-z3950-cross-source-failover-design.md)
+_SRU_TOTAL_BUDGET_SECONDS = 55.0      # under nginx /api/ proxy_read_timeout (60s)
+_SRU_MIN_FALLBACK_BUDGET = 10.0       # skip fallbacks if less than this remains
+_SRU_FALLBACK_TIMEOUT = 18.0          # per fallback source
+_SRU_FALLBACK_MAX_ATTEMPTS = 1
+
+# CQL index maps (verified live 2026-05-29; all return recordSchema=marcxml)
+_LOC_CQL = {"isbn": "bath.isbn", "title": "dc.title", "author": "dc.creator"}
+_SRU_FALLBACK_SOURCES = [
+    {
+        "name": "K10plus",
+        "sru_url": os.getenv("Z3950_K10PLUS_SRU_URL", "https://sru.k10plus.de/opac-de-627"),
+        "cql": {"isbn": "pica.isb", "title": "pica.tit", "author": "pica.per"},
+    },
+    {
+        "name": "Libris",
+        "sru_url": os.getenv("Z3950_LIBRIS_SRU_URL", "https://libris.kb.se/sru/libris"),
+        "cql": {"isbn": "bath.isbn", "title": "bath.title", "author": "bath.personalName"},
+    },
+]
 
 async def _report_sru_degraded(source_name: str, last_error: str) -> None:
     """Mark an external SRU source DEGRADED on the status page. Idempotent."""
@@ -366,7 +388,7 @@ class Z3950Service:
                     f"No SRU URL configured for {config['name']} and PyZ3950 unavailable"
                 )
                 return []
-            cql_query = _build_cql_query(isbn=isbn, title=title, author=author)
+            cql_query = _build_cql_query(_LOC_CQL, isbn=isbn, title=title, author=author)
             if not cql_query:
                 return []
             return await self._sru_search(
@@ -733,22 +755,20 @@ def _escape_cql(text: str) -> str:
 
 
 def _build_cql_query(
+    indexes: Dict[str, str],
     isbn: Optional[str] = None,
     title: Optional[str] = None,
     author: Optional[str] = None,
 ) -> Optional[str]:
     clauses = []
-
     if isbn:
-        clauses.append(f'bath.isbn = "{_escape_cql(isbn)}"')
+        clauses.append(f'{indexes["isbn"]} = "{_escape_cql(isbn)}"')
     if title:
-        clauses.append(f'dc.title = "{_escape_cql(title)}"')
+        clauses.append(f'{indexes["title"]} = "{_escape_cql(title)}"')
     if author:
-        clauses.append(f'dc.creator = "{_escape_cql(author)}"')
-
+        clauses.append(f'{indexes["author"]} = "{_escape_cql(author)}"')
     if not clauses:
         return None
-
     return " AND ".join(clauses)
 
 
