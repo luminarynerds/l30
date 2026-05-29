@@ -9,7 +9,7 @@ settings = get_settings()
 
 async def send_beta_welcome_email(to_email: str, invite_code: str, user_name: str = "there") -> bool:
 
-    base_url = settings.frontend_url if hasattr(settings, 'frontend_url') else "https://l30.org"
+    base_url = settings.frontend_url if hasattr(settings, 'frontend_url') else "http://localhost:5173"
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">

@@ -9,6 +9,7 @@ intentional and may be pruned in a follow-up.
 """
 
 from app.core.logging import get_logger
+from app.core.branding import branding
 from datetime import datetime, timezone
 
 logger = get_logger(__name__)
@@ -1010,7 +1011,7 @@ async def download_ambassador_certificate(
     elements = [
         Spacer(1, 0.5 * inch),
         Paragraph("Reading Ambassador Certificate", title_style),
-        Paragraph("Little Schitt Creek Public Library", subtitle_style),
+        Paragraph(branding.library_name, subtitle_style),
         Spacer(1, 0.3 * inch),
         Paragraph("This certifies that", body_style),
         Paragraph(teacher_name, name_style),

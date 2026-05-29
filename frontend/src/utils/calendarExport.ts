@@ -56,7 +56,7 @@ export function generateICalEvent(event: Event, options: ICalEventOptions = {}):
     ? new Date(event.end_time)
     : new Date(startDate.getTime() + 60 * 60 * 1000) // Default 1 hour duration
 
-  const uid = `event-${event.id}@lsclib.org`
+  const uid = `event-${event.id}@example.com`
   const created = new Date().toISOString().replace(/-|:|\.\d{3}/g, '')
 
   const lines = [
@@ -105,7 +105,7 @@ export function generateICalFeed(events: Event[], title = 'Library Events'): str
 
     const lines = [
       'BEGIN:VEVENT',
-      `UID:event-${event.id}@lsclib.org`,
+      `UID:event-${event.id}@example.com`,
       `DTSTAMP:${now}`,
       `DTSTART:${formatICalDate(startDate)}`,
       `DTEND:${formatICalDate(endDate)}`,

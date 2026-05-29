@@ -15,6 +15,7 @@ from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.branding import branding
 from ...schemas.book_club_patron import (
     BookClubListResponse,
     BookClubDetail,
@@ -60,7 +61,7 @@ def _format_utc(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def _build_meetings_ics(club, meetings, base_url: str = "https://l30.org") -> str:
+def _build_meetings_ics(club, meetings, base_url: str = "") -> str:
     from datetime import timedelta
 
     crlf = "\r\n"
@@ -68,7 +69,7 @@ def _build_meetings_ics(club, meetings, base_url: str = "https://l30.org") -> st
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Little Schitt Creek Library//Book Club Meetings//EN",
+        f"PRODID:-//{branding.library_name}//Book Club Meetings//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{_ical_escape(club.name)} Meetings",
@@ -82,7 +83,7 @@ def _build_meetings_ics(club, meetings, base_url: str = "https://l30.org") -> st
         summary = _ical_escape(f"{club.name}: {mtg.title}")
         lines.extend([
             "BEGIN:VEVENT",
-            f"UID:book-club-meeting-{mtg.id}@l30.org",
+            f"UID:book-club-meeting-{mtg.id}@example.com",
             f"DTSTAMP:{now}",
             f"DTSTART:{dtstart}",
             f"DTEND:{dtend}",
