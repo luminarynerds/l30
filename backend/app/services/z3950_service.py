@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio
+import hashlib
 import json
 from app.core.logging import get_logger
 import os
@@ -88,8 +89,18 @@ _MARC_NS = "http://www.loc.gov/MARC21/slim"
 # returns 5xx or drops TCP mid-response when its backend pool is degraded).
 # Idempotent search → safe to retry.
 _SRU_RETRYABLE_STATUS = {502, 503, 504}
-_SRU_MAX_ATTEMPTS = 3
+# Per-attempt timeout stays 30s: LOC's lx2 returns slow-but-OK at ~16-27s.
+# Total work is bounded under nginx's /api/ proxy_read_timeout (60s): 2 x 30s,
+# instead of 3 x 30s = 90s that overran the edge and hammered a dead upstream.
+_SRU_TIMEOUT_SECONDS = 30.0
+_SRU_MAX_ATTEMPTS = 2
 _SRU_BACKOFF_BASE_SECONDS = 0.5
+
+# Stale-on-error cache: keep the last good SRU response per exact query so a
+# repeat lookup still works while the live source is down. Bib records are
+# stable, so a long TTL is fine. Best-effort; never breaks the search path.
+_SRU_CACHE_KEY_PREFIX = "sru:cache:"
+_SRU_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
 
 # Status-page integration: a Redis flag prevents duplicate SystemStatusLog rows
 # when the upstream is flapping. TTL is a safety net for missed recovery writes.
@@ -175,6 +186,35 @@ async def _report_sru_recovered(source_name: str) -> None:
             await client.aclose()
     except Exception:
         logger.exception("Failed to resolve SRU status")
+
+
+def _sru_cache_key(url: str) -> str:
+    return f"{_SRU_CACHE_KEY_PREFIX}{hashlib.md5(url.encode()).hexdigest()}"
+
+
+async def _sru_cache_get(url: str) -> Optional[str]:
+    """Return the last good SRU response body for this query, or None."""
+    try:
+        client = aioredis.from_url(get_settings().redis_url, decode_responses=True)
+        try:
+            return await client.get(_sru_cache_key(url))
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("SRU cache read failed")
+        return None
+
+
+async def _sru_cache_set(url: str, xml_text: str) -> None:
+    """Cache a good SRU response body. Best-effort; never raises."""
+    try:
+        client = aioredis.from_url(get_settings().redis_url, decode_responses=True)
+        try:
+            await client.set(_sru_cache_key(url), xml_text, ex=_SRU_CACHE_TTL_SECONDS)
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("SRU cache write failed")
 
 
 class Z3950Service:
@@ -398,7 +438,10 @@ class Z3950Service:
         results = []
 
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            served_from_cache = False
+            cached_xml: Optional[str] = None
+            xml_text: Optional[str] = None
+            async with httpx.AsyncClient(timeout=_SRU_TIMEOUT_SECONDS) as client:
                 response: Optional[httpx.Response] = None
                 for attempt in range(_SRU_MAX_ATTEMPTS):
                     try:
@@ -416,7 +459,11 @@ class Z3950Service:
                         await _report_sru_degraded(
                             source_name, f"{type(e).__name__}: {e}"
                         )
-                        raise
+                        cached_xml = await _sru_cache_get(url)
+                        if cached_xml is None:
+                            raise
+                        served_from_cache = True
+                        break
                     if (
                         response.status_code in _SRU_RETRYABLE_STATUS
                         and attempt < _SRU_MAX_ATTEMPTS - 1
@@ -430,13 +477,25 @@ class Z3950Service:
                         await asyncio.sleep(wait)
                         continue
                     break
-                assert response is not None  # loop runs ≥ 1 iteration
-                if response.status_code in _SRU_RETRYABLE_STATUS:
-                    await _report_sru_degraded(
-                        source_name, f"HTTP {response.status_code}"
-                    )
-                response.raise_for_status()
-                xml_text = response.text
+                if not served_from_cache:
+                    assert response is not None  # loop runs ≥ 1 iteration
+                    if response.status_code in _SRU_RETRYABLE_STATUS:
+                        await _report_sru_degraded(
+                            source_name, f"HTTP {response.status_code}"
+                        )
+                        cached_xml = await _sru_cache_get(url)
+                        if cached_xml is None:
+                            response.raise_for_status()
+                        served_from_cache = True
+                    else:
+                        response.raise_for_status()
+                        xml_text = response.text
+
+            if served_from_cache:
+                xml_text = cached_xml
+                logger.warning(
+                    f"SRU {source_name} unavailable; served cached result for query"
+                )
 
             root = ET.fromstring(xml_text)
 
@@ -507,7 +566,10 @@ class Z3950Service:
             logger.error(f"SRU XML parse error: {e}", exc_info=True)
             raise Z3950Error(f"Failed to parse SRU response: {e}") from e
 
-        await _report_sru_recovered(source_name)
+        if not served_from_cache:
+            await _report_sru_recovered(source_name)
+            if results:
+                await _sru_cache_set(url, xml_text)
         return results
 
     # =========================================================================

@@ -462,3 +462,34 @@ class TestQueryBuilding:
         from app.services.z3950_service import _build_cql_query
 
         assert _build_cql_query() is None
+
+
+class TestZ3950StaleOnError:
+    """SRU cache fallback: serve the last good result when the source is down."""
+
+    @pytest.mark.asyncio
+    async def test_serves_cached_result_when_source_down(self):
+        from app.services import z3950_service as z3
+        from app.services.z3950_service import Z3950Service
+
+        service = Z3950Service()
+        marc_record = _create_sample_marc_record(
+            title="Cached Book", isbn="9780123456789"
+        )
+        cached_xml = _build_sru_xml_response([marc_record])
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls, \
+             patch("app.services.z3950_service._sru_cache_get",
+                   new=AsyncMock(return_value=cached_xml)), \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()):
+            mock_client = AsyncMock()
+            mock_client.get.side_effect = z3.httpx.ConnectError("LOC down")
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
+
+            results = await service.search_by_isbn("9780123456789", source="loc")
+
+        assert len(results) == 1
+        assert results[0]["title"] is not None
