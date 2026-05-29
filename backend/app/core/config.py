@@ -9,12 +9,12 @@ class Settings(BaseSettings):
     # App
     app_name: str = "L30 Library"
     debug: bool = Field(default=False, alias="DEBUG")
-    frontend_url: str = Field(default="https://l30.org", alias="FRONTEND_URL")
+    frontend_url: str = Field(default="http://localhost:5173", alias="FRONTEND_URL")
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
 
     # Security
-    trusted_hosts: str = Field(default="l30.org,localhost", alias="TRUSTED_HOSTS")
+    trusted_hosts: str = Field(default="localhost", alias="TRUSTED_HOSTS")
     api_docs_enabled: bool = Field(default=False, alias="API_DOCS_ENABLED")
 
     # Database (REQUIRED - no default for security)
@@ -57,7 +57,7 @@ class Settings(BaseSettings):
 
     # Email (Resend)
     resend_api_key: str = Field(default="", alias="RESEND_API_KEY")
-    from_email: str = Field(default="noreply@l30.org", alias="FROM_EMAIL")
+    from_email: str = Field(default="noreply@example.com", alias="FROM_EMAIL")
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
     # Minimum seconds between consecutive Resend API calls from this worker.
     # Resend's docs publish 5 req/s; 0.25s keeps us at 4 req/s with headroom.
@@ -81,7 +81,7 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: str = Field(
-        default="http://localhost:5173,http://localhost:3000,https://l30.org",
+        default="http://localhost:5173,http://localhost:3000",
         alias="CORS_ORIGINS"
     )
 
@@ -280,15 +280,15 @@ class Settings(BaseSettings):
     library_name: str = Field(default="My Library", alias="LIBRARY_NAME")
 
     # Library identity & contact (used by services that emit URLs/emails/RDF)
-    library_website: str = Field(default="https://l30.org", alias="LIBRARY_WEBSITE")
-    library_email: str = Field(default="library@l30.org", alias="LIBRARY_EMAIL")
-    board_email: str = Field(default="board@l30.org", alias="BOARD_EMAIL")
-    support_email: str = Field(default="support@l30.org", alias="SUPPORT_EMAIL")
-    genealogy_email: str = Field(default="genealogy@l30.org", alias="GENEALOGY_EMAIL")
-    bibframe_base_uri: str = Field(default="https://l30.org", alias="BIBFRAME_BASE_URI")
-    schema_org_base_url: str = Field(default="https://l30.org", alias="SCHEMA_ORG_BASE_URL")
-    library_user_agent: str = Field(default="L30Library/1.0 (library@l30.org)", alias="LIBRARY_USER_AGENT")
-    docs_url: str = Field(default="https://l30.org/docs", alias="DOCS_URL")
+    library_website: str = Field(default="", alias="LIBRARY_WEBSITE")
+    library_email: str = Field(default="library@example.com", alias="LIBRARY_EMAIL")
+    board_email: str = Field(default="board@example.com", alias="BOARD_EMAIL")
+    support_email: str = Field(default="support@example.com", alias="SUPPORT_EMAIL")
+    genealogy_email: str = Field(default="genealogy@example.com", alias="GENEALOGY_EMAIL")
+    bibframe_base_uri: str = Field(default="https://example.com", alias="BIBFRAME_BASE_URI")
+    schema_org_base_url: str = Field(default="https://example.com", alias="SCHEMA_ORG_BASE_URL")
+    library_user_agent: str = Field(default="L30Library/1.0 (library@example.com)", alias="LIBRARY_USER_AGENT")
+    docs_url: str = Field(default="https://example.com/docs", alias="DOCS_URL")
     twitter_handle: str = Field(default="", alias="TWITTER_HANDLE")
     facebook_handle: str = Field(default="", alias="FACEBOOK_HANDLE")
     library_address: str = Field(default="", alias="LIBRARY_ADDRESS")
@@ -297,8 +297,8 @@ class Settings(BaseSettings):
     library_service_area: str = Field(default="", alias="LIBRARY_SERVICE_AREA")
     library_latitude: float = Field(default=0.0, alias="LIBRARY_LATITUDE")
     library_longitude: float = Field(default=0.0, alias="LIBRARY_LONGITUDE")
-    letsencrypt_cert_path: str = Field(default="/etc/letsencrypt/live/l30.org/fullchain.pem", alias="LETSENCRYPT_CERT_PATH")
-    external_cert_domain: str = Field(default="l30.org", alias="EXTERNAL_CERT_DOMAIN")
+    letsencrypt_cert_path: str = Field(default="", alias="LETSENCRYPT_CERT_PATH")
+    external_cert_domain: str = Field(default="", alias="EXTERNAL_CERT_DOMAIN")
 
     # Print-on-Demand (Lulu Direct)
     lulu_sandbox: bool = Field(default=True, alias="LULU_SANDBOX")

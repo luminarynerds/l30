@@ -56,7 +56,7 @@ a { color: #B85C2E; text-decoration: underline; }
 <p>If that was a valid ban-tracker unsubscribe link, the matching subscription
 has been turned off. You won't receive further digest emails for it.</p>
 <p>Changed your mind? You can re-subscribe any time from your account on
-<a href="https://l30.org/account">l30.org</a>.</p>
+<a href="/account">account</a>.</p>
 </div>
 </body>
 </html>

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from app.core.logging import get_logger
+from app.core.branding import branding
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -94,7 +95,7 @@ class OpenLibraryClient:
                 timeout=self.timeout,
                 headers={
                     "Accept": "application/json",
-                    "User-Agent": "L30-Library/1.0 (Library System Catalog; mailto:admin@l30.org)",
+                    "User-Agent": f"L30-Library/1.0 (Library System Catalog; mailto:{branding.contact_email})",
                 },
             )
         return self._client
