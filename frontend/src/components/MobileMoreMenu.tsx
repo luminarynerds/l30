@@ -20,7 +20,6 @@ import {
   CreditCard,
   ShoppingCart,
   Feather,
-  Scale,
   Bookmark,
   BookOpen,
   GraduationCap,
@@ -45,6 +44,7 @@ import {
   Calendar,
   Loader2,
   MapPin,
+  Scale,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -532,7 +532,6 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
                       { to: '/staff/circulation', label: t('navigation.circulation', 'Circulation'), icon: ArrowRightLeft },
                       ...(isFeatureEnabled('acquisition_enabled') ? [{ to: '/staff/acquisition', label: t('navigation.acquisitions', 'Acquisitions'), icon: ShoppingCart }] : []),
                       ...(isFeatureEnabled('indie_platform_enabled') ? [
-                        { to: '/staff/indie-dmca', label: t('navigation.dmcaReview', 'DMCA Review'), icon: Scale },
                         { to: '/staff/indie-verification', label: t('navigation.verificationQueue', 'Verification Queue'), icon: Feather },
                         { to: '/staff/indie-downloads', label: t('navigation.downloadMonitor', 'Download Monitor'), icon: Monitor },
                       ] : []),

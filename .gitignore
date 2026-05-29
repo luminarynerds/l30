@@ -147,5 +147,10 @@ bundle-stats.html
 # Refactor backups (never commit)
 *.bak
 
+# Internal Claude tooling - not for public repo
+.claude/
+CLAUDE.md
+MEMORY.md
+
 # Internal Claude plans/specs/reports - not for public repo
 docs/superpowers/
