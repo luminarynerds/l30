@@ -36,9 +36,13 @@ _tables_created = False
 def _get_engine():
     global _engine
     if _engine is None:
+        # NullPool: pytest-asyncio uses a fresh event loop per test; a pooled
+        # connection binds to the loop that opened it, so reuse on a later test
+        # raises "Event loop is closed". NullPool opens a fresh connection per
+        # checkout. Mirrors the fix in tests/conftest.py.
+        from sqlalchemy.pool import NullPool
         _engine = create_async_engine(
-            _test_db_url, echo=False, future=True,
-            pool_pre_ping=True, pool_size=10, max_overflow=20,
+            _test_db_url, echo=False, future=True, poolclass=NullPool,
         )
     return _engine
 
