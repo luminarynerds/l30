@@ -99,7 +99,6 @@ const STATIC_COMMANDS: StaticCommand[] = [
   { id: 'nav-audiobooks-review', label: 'Audiobook Review', description: 'Review and curate audiobook titles', url: '/staff/audiobooks/review', keywords: ['audiobook', 'review', 'audio', 'listen'] },
   { id: 'nav-reference-chat', label: 'Reference Chat', description: 'Virtual reference chat with patrons', url: '/staff/reference-chat', keywords: ['reference', 'chat', 'virtual', 'patron'] },
   // Indie platform
-  { id: 'nav-indie-dmca', label: 'Indie DMCA', description: 'DMCA requests for indie content', url: '/staff/indie-dmca', keywords: ['dmca', 'copyright', 'takedown', 'indie'], featureFlag: 'indie_platform_enabled' },
   { id: 'nav-indie-verification', label: 'Indie Verification', description: 'Verify indie author identities', url: '/staff/indie-verification', keywords: ['indie', 'verify', 'author', 'identity'], featureFlag: 'indie_platform_enabled' },
   { id: 'nav-indie-downloads', label: 'Indie Downloads', description: 'Track indie content downloads', url: '/staff/indie-downloads', keywords: ['indie', 'download', 'stats'], featureFlag: 'indie_platform_enabled' },
   { id: 'nav-indie-curation', label: 'Indie Curation', description: 'Curate indie content collections', url: '/staff/indie-curation', keywords: ['indie', 'curation', 'collection', 'featured'], featureFlag: 'indie_platform_enabled' },
