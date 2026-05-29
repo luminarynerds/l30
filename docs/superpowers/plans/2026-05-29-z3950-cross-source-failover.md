@@ -397,7 +397,8 @@ class TestDispatchFailover:
              patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()), \
              patch.object(z3, "_SRU_TOTAL_BUDGET_SECONDS", 0.0), \
              patch.object(Z3950Service, "_failover_search", new=spy):
-            res = await svc.search_by_isbn("9780262033848", source="loc")
+            with pytest.raises(z3.Z3950Error):
+                await svc.search_by_isbn("9780262033848", source="loc")
         assert called["failover"] is False
 ```
 
@@ -424,30 +425,35 @@ Replace the existing `else:` (SRU) branch of `_search_dispatch` with:
             if not primary_query:
                 return []
             primary: List[Dict] = []
+            primary_error: Optional[Z3950Error] = None
             try:
                 primary = await self._sru_search(
                     sru_url, primary_query, max_results, config["name"]
                 )
                 if primary:
                     return primary
-            except Z3950Error:
-                primary = []
+            except Z3950Error as exc:
+                primary_error = exc
             # Failover only for the default LOC source, and only with budget left.
-            if source != "loc":
-                return primary
-            remaining = deadline - time.monotonic()
-            if remaining < _SRU_MIN_FALLBACK_BUDGET:
-                return primary
-            fallback = await self._failover_search(
-                isbn, title, author, max_results, remaining
-            )
-            return fallback or primary
+            if source == "loc":
+                remaining = deadline - time.monotonic()
+                if remaining >= _SRU_MIN_FALLBACK_BUDGET:
+                    fallback = await self._failover_search(
+                        isbn, title, author, max_results, remaining
+                    )
+                    if fallback:
+                        return fallback
+            # Nothing from LOC or failover: preserve today's contract
+            # (empty list on no-results, re-raise on LOC error).
+            if primary_error is not None:
+                raise primary_error
+            return primary
 ```
 
 - [ ] **Step 4: Run full suite, verify pass**
 
 Run: `PII_ENCRYPTION_ENABLED=false /opt/l30/backend/.venv/bin/python -m pytest backend/tests/test_z3950_service.py -p no:cacheprovider`
-Expected: PASS (all classes, including existing LOC tests — note existing tests use `source="loc"` and LOC mock returns results, so failover never triggers).
+Expected: PASS (all classes). Existing `test_handles_connection_errors` STAYS GREEN: LOC's `Z3950Error` is caught, failover (mocked to also fail) returns nothing, so the original `Z3950Error` is re-raised — same contract as before. Existing `TestZ3950Search` tests mock LOC returning results, so failover never triggers.
 
 - [ ] **Step 5: Commit**
 ```bash
