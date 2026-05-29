@@ -27,13 +27,19 @@ export function useMyReadingLists() {
   })
 }
 
-export function useListsContainingItem(catalogItemId: number) {
+export function useListsContainingItem(
+  catalogItemId: number,
+  enabled = true,
+) {
   const { token } = useAuth()
 
   return useQuery<number[]>({
     queryKey: ["lists-containing", catalogItemId],
     queryFn: () => getListsContainingItem(token!, catalogItemId),
-    enabled: !!token,
+    // Gated on `enabled` so catalog grids don't fan out one request per card
+    // on mount. Callers pass `open` to defer the lookup until the dropdown is
+    // actually opened, avoiding a rate-limit-tripping request burst.
+    enabled: !!token && enabled,
     staleTime: 30_000,
   })
 }
