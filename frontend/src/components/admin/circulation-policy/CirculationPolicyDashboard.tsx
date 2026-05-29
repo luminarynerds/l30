@@ -4,13 +4,13 @@
  */
 import { useEffect, useState } from 'react'
 import {
-  RefreshCcw, DollarSign, Users, UserCog, Gauge, Package,
+  RefreshCcw, DollarSign, Users, UserCog, Gauge,
 } from 'lucide-react'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { DashboardCard } from '../shared/DashboardCard'
 import { DashboardGrid } from '../shared/DashboardGrid'
 
-export type SectionId = 'circulation-rules' | 'financial' | 'patron-settings' | 'staff-settings' | 'system-limits' | 'material-costs'
+export type SectionId = 'circulation-rules' | 'financial' | 'patron-settings' | 'staff-settings' | 'system-limits'
 
 interface DashboardData {
   materialTypesConfigured: number
@@ -27,8 +27,6 @@ interface DashboardData {
   coppaThreshold: number
   ageTransition: number
   cardGracePeriod: number
-  costEntries: number
-  costCategories: number
 }
 
 const EMPTY: DashboardData = {
@@ -46,8 +44,6 @@ const EMPTY: DashboardData = {
   coppaThreshold: 13,
   ageTransition: 18,
   cardGracePeriod: 30,
-  costEntries: 0,
-  costCategories: 0,
 }
 
 interface CirculationPolicyDashboardProps {
@@ -163,16 +159,6 @@ export function CirculationPolicyDashboard({ onSelectSection }: CirculationPolic
         { label: 'COPPA', value: `${data.coppaThreshold}yr` },
         { label: 'Age transition', value: `${data.ageTransition}yr` },
         { label: 'Card grace', value: `${data.cardGracePeriod}d` },
-      ],
-    },
-    {
-      id: 'material-costs',
-      icon: <Package className="w-5 h-5 text-lsc-rose" />,
-      title: 'Material Costs',
-      description: 'Replacement costs and processing fees for the public transparency tool.',
-      statusItems: [
-        { label: 'Cost entries', value: data.costEntries },
-        { label: 'Categories', value: data.costCategories },
       ],
     },
   ]
