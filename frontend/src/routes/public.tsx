@@ -124,6 +124,7 @@ const EmergencyOperationsCommunityHubPage = lazyWithRetry(() => import('../pages
 const PurchaseRequestPage = lazyWithRetry(() => import('../pages/PurchaseRequestPage'), 'purchase-request-page')
 const ForgotPasswordPage = lazyWithRetry(() => import('../pages/ForgotPasswordPage'), 'forgot-password-page')
 const ResetPasswordPage = lazyWithRetry(() => import('../pages/ResetPasswordPage'), 'reset-password-page')
+const AcceptInvitePage = lazyWithRetry(() => import('../pages/AcceptInvitePage'), 'accept-invite-page')
 const VerifyEmailPage = lazyWithRetry(() => import('../pages/VerifyEmailPage'), 'verify-email-page')
 const MagicLinkVerifyPage = lazyWithRetry(() => import('../pages/MagicLinkVerifyPage'), 'magic-link-verify-page')
 const ConsentPage = lazyWithRetry(() => import('../pages/ConsentPage'), 'consent-page')
@@ -157,6 +158,7 @@ export const publicAuthRoutes: React.ReactElement = (
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/staff/accept-invite" element={<AcceptInvitePage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/auth/magic-link" element={<MagicLinkVerifyPage />} />
       <Route path="/consent" element={<ConsentPage />} />
