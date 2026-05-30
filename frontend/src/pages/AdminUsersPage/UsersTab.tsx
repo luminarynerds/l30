@@ -54,6 +54,8 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin, onInviteStaff }) => {
     handleNextPage,
     handlePrevPage,
     handleExport,
+    handleResendInvite,
+    setRevokeConfirm,
   } = usersAdmin
 
   return (
@@ -156,6 +158,8 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin, onInviteStaff }) => {
         onPrevPage={handlePrevPage}
         onClearSearch={() => setSearchQuery('')}
         onAddUser={() => setShowAddModal(true)}
+        onResendInvite={handleResendInvite}
+        onRevokeInvite={(userId, userName) => setRevokeConfirm({ userId, userName })}
       />
     </>
   )

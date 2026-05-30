@@ -13,6 +13,8 @@ import {
   getUserStats,
   exportUsersCSV,
   sendPasswordReset,
+  resendStaffInvite,
+  revokeStaffInvite,
   type AdminUser,
   type UserStats,
   type UserSearchFilters,
@@ -37,6 +39,11 @@ export interface PasswordResetConfirm {
   userEmail: string
 }
 
+export interface RevokeConfirm {
+  userId: number
+  userName: string
+}
+
 export function useUsersAdmin() {
   const { token } = useAuth()
 
@@ -55,6 +62,7 @@ export function useUsersAdmin() {
   const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirm | null>(null)
   const [lockConfirm, setLockConfirm] = useState<LockConfirm | null>(null)
   const [passwordResetConfirm, setPasswordResetConfirm] = useState<PasswordResetConfirm | null>(null)
+  const [revokeConfirm, setRevokeConfirm] = useState<RevokeConfirm | null>(null)
 
   // Bulk selection state (dead state, kept for export compatibility)
   const [selectedUserIds] = useState<Set<number>>(new Set())
@@ -202,6 +210,32 @@ export function useUsersAdmin() {
     }
   }
 
+  // Handle resend invite
+  const handleResendInvite = async (userId: number) => {
+    if (!token) return
+    try {
+      await resendStaffInvite(userId)
+      toast.success('Invitation resent')
+    } catch (_err) {
+      const message = _err instanceof Error ? _err.message : 'Failed to resend invitation'
+      toast.error(message)
+    }
+  }
+
+  // Handle revoke invite
+  const handleRevokeInvite = async () => {
+    if (!revokeConfirm || !token) return
+    try {
+      await revokeStaffInvite(revokeConfirm.userId)
+      toast.success('Invitation revoked')
+      setRevokeConfirm(null)
+      fetchUsers(currentPage, searchQuery)
+    } catch (_err) {
+      const message = _err instanceof Error ? _err.message : 'Failed to revoke invitation'
+      toast.error(message)
+    }
+  }
+
   // Handle user creation success
   const handleUserAdded = () => {
     setShowAddModal(false)
@@ -283,8 +317,13 @@ export function useUsersAdmin() {
     handleDeleteUser,
     handleLockToggle,
     handlePasswordReset,
+    handleResendInvite,
+    handleRevokeInvite,
     handleUserAdded,
     handleUserUpdated,
     handleExport,
+    // Revoke invite
+    revokeConfirm,
+    setRevokeConfirm,
   }
 }
