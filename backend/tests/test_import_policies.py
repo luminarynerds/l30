@@ -120,3 +120,37 @@ async def test_validate_policies_non_integer_knob(test_db):
     # Should flag the field specifically
     fields = [e["field"] for e in row1_errors]
     assert "loan_period_days" in fields, f"Expected error on loan_period_days, got fields: {fields}"
+
+
+import pytest
+from sqlalchemy import select, func
+from app.services.import_service.service import ImportService
+from app.models.multi_branch import LibrarySystem
+from app.models.circulation_policy import CirculationPolicy
+from app.models.user import UserRole
+from app.models.catalog import ItemType
+
+
+@pytest.mark.asyncio
+async def test_create_policy_persists_with_org_and_fields(db):
+    db.add(LibrarySystem(code="X", name="X Lib"))
+    await db.flush()
+    await ImportService._create_policy(db, {"role": "patron", "item_type": "book", "loan_period_days": "14"})
+    await db.flush()
+    pol = (await db.execute(select(CirculationPolicy))).scalars().all()[-1]
+    assert pol.role == UserRole.PATRON and pol.item_type == ItemType.book
+    assert pol.loan_period_days == 14 and pol.library_system_id is not None
+
+
+@pytest.mark.asyncio
+async def test_create_policy_skips_identical(db):
+    db.add(LibrarySystem(code="Y", name="Y Lib"))
+    await db.flush()
+    row = {"role": "patron", "item_type": "book", "loan_period_days": "14"}
+    await ImportService._create_policy(db, row)
+    await db.flush()
+    n1 = (await db.execute(select(func.count()).select_from(CirculationPolicy))).scalar()
+    await ImportService._create_policy(db, row)
+    await db.flush()
+    n2 = (await db.execute(select(func.count()).select_from(CirculationPolicy))).scalar()
+    assert n2 == n1  # identical dimensions -> no duplicate

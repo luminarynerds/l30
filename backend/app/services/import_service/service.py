@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
+from app.models.circulation_policy import CirculationPolicy
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
 from app.models.import_job import (
@@ -423,6 +424,7 @@ class ImportService:
             "checkouts": Checkout,
             "fines": Fine,
             "holds": Hold,
+            "circulation_policy": CirculationPolicy,
         }
 
         for rec in records:
@@ -990,6 +992,39 @@ class ImportService:
                         if existing:
                             return existing, 1.0
 
+        elif job_type == ImportJobType.POLICIES:
+            role_v = data.get("role", "").strip().lower()
+            itype_v = data.get("item_type", "").strip().lower()
+            bind_v = data.get("binding", "").strip().lower()
+            try:
+                from app.models.user import UserRole as _UR
+                role = _UR(role_v) if role_v else None
+            except ValueError:
+                role = None
+            try:
+                from app.models.catalog import ItemType as _IT
+                item_type = _IT(itype_v) if itype_v else None
+            except ValueError:
+                item_type = None
+            try:
+                from app.models.catalog import BookBinding as _BB
+                binding = _BB(bind_v) if bind_v else None
+            except ValueError:
+                binding = None
+            from app.services.setup_service import get_default_library_system_id
+            lsid = await get_default_library_system_id(db)
+            q = select(CirculationPolicy.id).where(
+                CirculationPolicy.library_system_id == lsid,
+                CirculationPolicy.role == role,
+                CirculationPolicy.item_type == item_type,
+                CirculationPolicy.binding == binding,
+                CirculationPolicy.collection_id.is_(None),
+                CirculationPolicy.active.is_(True),
+            ).limit(1)
+            existing = (await db.execute(q)).scalar_one_or_none()
+            if existing:
+                return existing, 1.0
+
         return None, None
 
     # ── Record creation ───────────────────────────────────────────────────
@@ -1036,6 +1071,7 @@ class ImportService:
             ImportJobType.CIRCULATION_HISTORY: "checkouts",
             ImportJobType.FINES: "fines",
             ImportJobType.HOLDS: "holds",
+            ImportJobType.POLICIES: "circulation_policy",
         }[job_type]
 
     @staticmethod
@@ -1059,6 +1095,8 @@ class ImportService:
             return await ImportService._create_fine(db, data)
         elif job_type == ImportJobType.HOLDS:
             return await ImportService._create_hold(db, data)
+        elif job_type == ImportJobType.POLICIES:
+            return await ImportService._create_policy(db, data)
         raise ValueError(f"Unsupported job type: {job_type}")
 
     @staticmethod
@@ -1535,6 +1573,76 @@ class ImportService:
                 await db.flush()
 
         return hold.id, "holds"
+
+    @staticmethod
+    async def _create_policy(db: AsyncSession, data: dict) -> tuple[int, str]:
+        from decimal import Decimal
+
+        def _parse_int(v):
+            s = str(v).strip() if v is not None else ""
+            return int(s) if s else None
+
+        def _parse_decimal(v):
+            s = str(v).strip() if v is not None else ""
+            return Decimal(s) if s else None
+
+        def _parse_bool(v):
+            return str(v).strip().lower() in {"1", "true", "yes", "y"} if v else None
+
+        role_v = data.get("role", "").strip().lower()
+        itype_v = data.get("item_type", "").strip().lower()
+        bind_v = data.get("binding", "").strip().lower()
+        active_v = data.get("active", "").strip().lower()
+
+        try:
+            role = UserRole(role_v) if role_v else None
+        except ValueError:
+            role = None
+        try:
+            item_type = ItemType(itype_v) if itype_v else None
+        except ValueError:
+            item_type = None
+        try:
+            from app.models.catalog import BookBinding
+            binding = BookBinding(bind_v) if bind_v else None
+        except ValueError:
+            binding = None
+
+        active = False if active_v == "false" else True
+        from app.services.setup_service import get_default_library_system_id
+        lsid = await get_default_library_system_id(db)
+
+        # Skip-if-identical guard: do not create a duplicate row for the same
+        # dimension set (library_system + role + item_type + binding + no collection).
+        existing_q = select(CirculationPolicy.id).where(
+            CirculationPolicy.library_system_id == lsid,
+            CirculationPolicy.role == role,
+            CirculationPolicy.item_type == item_type,
+            CirculationPolicy.binding == binding,
+            CirculationPolicy.collection_id.is_(None),
+            CirculationPolicy.active.is_(True),
+        ).limit(1)
+        existing_id = (await db.execute(existing_q)).scalar_one_or_none()
+        if existing_id is not None:
+            return existing_id, "circulation_policy"
+
+        policy = CirculationPolicy(
+            library_system_id=lsid,
+            role=role,
+            item_type=item_type,
+            binding=binding,
+            loan_period_days=_parse_int(data.get("loan_period_days")),
+            max_renewals=_parse_int(data.get("max_renewals")),
+            overdue_fine_per_day=_parse_decimal(data.get("overdue_fine_per_day")),
+            max_fine=_parse_decimal(data.get("max_fine")),
+            grace_period_days=_parse_int(data.get("grace_period_days")),
+            hold_pickup_days=_parse_int(data.get("hold_pickup_days")),
+            fine_free=_parse_bool(data.get("fine_free")),
+            active=active,
+        )
+        db.add(policy)
+        await db.flush()
+        return policy.id, "circulation_policy"
 
     @staticmethod
     async def _merge_record(
