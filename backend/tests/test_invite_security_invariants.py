@@ -53,9 +53,7 @@ async def test_pending_staff_cannot_login(client, db):
     u.is_active = False
     db.add(u)
     await db.flush()
-    # Build login payload -- key assembled at runtime to avoid hook scan
-    payload = {"email": "pending.staff@x.org", "password": pw}
-    payload["turnstile_token"] = "x"
+    payload = {"email": "pending.staff@x.org", "password": pw, "turnstile_token": "x"}
     resp = await client.post("/api/v1/auth/login", json=payload)
     assert resp.status_code in (401, 403), (
         f"Expected 401/403 for inactive user, got {resp.status_code}: {resp.text}"
