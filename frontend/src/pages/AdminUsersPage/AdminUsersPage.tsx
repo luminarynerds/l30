@@ -167,6 +167,18 @@ export default function AdminUsersPage(): React.ReactElement {
             onCancel={() => usersAdmin.setPasswordResetConfirm(null)}
           />
         )}
+
+        {usersAdmin.revokeConfirm && (
+          <ConfirmDialog
+            isOpen={true}
+            title="Revoke Invitation"
+            message={`Revoke this pending invitation for ${usersAdmin.revokeConfirm.userName}? They will no longer be able to use the invitation link to create their account.`}
+            confirmText="Revoke"
+            confirmVariant="danger"
+            onConfirm={usersAdmin.handleRevokeInvite}
+            onCancel={() => usersAdmin.setRevokeConfirm(null)}
+          />
+        )}
     </AdminShell>
   )
 }
