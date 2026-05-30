@@ -175,6 +175,20 @@ export async function resetPassword(token: string, newPassword: string): Promise
   }
 }
 
+export async function acceptInvite(token: string, newPassword: string): Promise<MessageResponse> {
+  try {
+    return await fetchApi<MessageResponse>('/auth/accept-invite', {
+      method: 'POST',
+      body: { token, new_password: newPassword },
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to activate account')
+    }
+    throw error
+  }
+}
+
 export async function verifyEmail(token: string): Promise<MessageResponse> {
   try {
     return await fetchApi<MessageResponse>('/auth/verify-email', {

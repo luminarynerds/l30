@@ -891,7 +891,11 @@
     "yourLibraryCardNumber": "Votre numéro de carte de bibliothèque :",
     "yourName": "Votre nom",
     "youreAllSet": "Tout est prêt !",
-    "youreSignedIn": "Vous êtes connecté !"
+    "youreSignedIn": "Vous êtes connecté !",
+    "activateYourAccount": "Activer votre compte",
+    "setUpYourAccount": "Configurez votre mot de passe ci-dessous.",
+    "activating": "Activation...",
+    "activateAccount": "Activer le compte"
   },
   "business": {
     "title": "Ressources pour entreprises",
