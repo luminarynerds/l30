@@ -487,6 +487,7 @@ async def create_user(
         library_card=library_card,
         is_active=user_data.is_active,
         email_verified=True,
+        home_library_system_id=admin_user.home_library_system_id,
     )
 
     if user_data.phone:

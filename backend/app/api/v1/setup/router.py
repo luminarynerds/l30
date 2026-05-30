@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -155,6 +155,14 @@ async def save_library_info(
             zip_code=payload.zip_code,
         )
         db.add(branch)
+
+        # Backfill: founding admin(s) created before the library system existed
+        # have home_library_system_id=NULL. Assign them to the new system now.
+        await db.execute(
+            update(User)
+            .where(User.home_library_system_id.is_(None))
+            .values(home_library_system_id=lib_sys.id)
+        )
 
         settings_row = SystemSettings(
             library_system_id=lib_sys.id,
