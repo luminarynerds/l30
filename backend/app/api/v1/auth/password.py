@@ -32,6 +32,7 @@ from ....schemas.user import (
     ResetPasswordRequest,
     VerifyEmailRequest,
 )
+from pydantic import BaseModel
 from .helpers import add_deprecated_get_headers, get_current_user, log_security_event
 
 logger = get_logger(__name__)
@@ -425,3 +426,37 @@ async def get_forgot_password(
     """
     add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}
+
+
+class AcceptInviteRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+@router.post("/accept-invite", response_model=MessageResponse)
+@limiter.limit("10/hour")
+async def accept_invite(request: Request, body: AcceptInviteRequest, db: AsyncSession = Depends(get_db)):
+    """Redeem an invite token: activate the pre-created user and set their password."""
+    hashed = hash_reset_token(body.token)
+    result = await db.execute(select(User).where(User.invite_token == hashed).with_for_update())
+    user = result.scalar_one_or_none()
+    if user is None or user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This invitation link is no longer valid.")
+    expires = user.invite_token_expires
+    if expires is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This invitation link is no longer valid.")
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) > expires:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This invitation link is no longer valid.")
+    try:
+        validate_password(body.new_password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+    user.password_hash = await hash_password_async(body.new_password)
+    user.is_active = True
+    user.email_verified = True
+    user.invite_token = None
+    user.invite_token_expires = None
+    await db.commit()
+    return MessageResponse(message="Your account is ready. You can now sign in.")
