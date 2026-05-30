@@ -882,7 +882,11 @@
     "yourLibraryCardNumber": "Your Library Card Number:",
     "yourName": "Your Name",
     "youreAllSet": "You're all set!",
-    "youreSignedIn": "You're signed in!"
+    "youreSignedIn": "You're signed in!",
+    "activateYourAccount": "激活您的账户",
+    "setUpYourAccount": "在下方设置您的账户密码。",
+    "activating": "激活中...",
+    "activateAccount": "激活账户"
   },
   "business": {
     "title": "Business Resources",
