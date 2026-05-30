@@ -687,17 +687,17 @@ async def seed_missing_data(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding newsletter subscriptions...")
         subscribers = [
-            (p1, "elena.vasquez@l30.org", "Elena", "Vasquez", "active", "weekly"),
-            (p2, "marcus.chen@l30.org", "Marcus", "Chen", "active", "monthly"),
-            (p3, "priya.sharma@l30.org", "Priya", "Sharma", "active", "weekly"),
+            (p1, "elena.vasquez@example.org", "Elena", "Vasquez", "active", "weekly"),
+            (p2, "marcus.chen@example.org", "Marcus", "Chen", "active", "monthly"),
+            (p3, "priya.sharma@example.org", "Priya", "Sharma", "active", "weekly"),
             (None, "sarah.jones@email.com", "Sarah", "Jones", "active", "biweekly"),
             (None, "mike.wilson@email.com", "Mike", "Wilson", "active", "weekly"),
             (None, "jennifer.lee@email.com", "Jennifer", "Lee", "active", "monthly"),
-            (p4, "jamal.washington@l30.org", "Jamal", "Washington", "paused", "weekly"),
+            (p4, "jamal.washington@example.org", "Jamal", "Washington", "paused", "weekly"),
             (None, "amy.chen@email.com", "Amy", "Chen", "active", "weekly"),
             (None, "robert.kim@email.com", "Robert", "Kim", "active", "biweekly"),
             (None, "lisa.garcia@email.com", "Lisa", "Garcia", "active", "monthly"),
-            (p5, "sophie.dubois@l30.org", "Sophie", "Dubois", "active", "weekly"),
+            (p5, "sophie.dubois@example.org", "Sophie", "Dubois", "active", "weekly"),
             (None, "david.patel@email.com", "David", "Patel", "unsubscribed", "weekly"),
             (None, "maria.santos@email.com", "Maria", "Santos", "active", "weekly"),
             (None, "chris.brown@email.com", "Chris", "Brown", "active", "biweekly"),

@@ -64,6 +64,14 @@ def _get_working_database_url():
     # Try PostgreSQL first
     if _check_database_availability_sync(_postgres_url):
         return _postgres_url
+    # Refuse to silently fall back when a real Postgres run is required. A silent
+    # SQLite fallback yields a misleading inventory (SQLite != Postgres behavior).
+    if os.environ.get("TEST_REQUIRE_POSTGRES"):
+        target = _postgres_url.rsplit("@", 1)[-1]
+        raise RuntimeError(
+            "TEST_REQUIRE_POSTGRES is set but PostgreSQL is unreachable at "
+            f"{target}. Refusing to fall back to SQLite."
+        )
     # Fall back to SQLite with file-based storage
     sqlite_url = "sqlite+aiosqlite:////tmp/lsc_test.db"
     print("\n⚠️  PostgreSQL unavailable, falling back to SQLite file-based database")
@@ -114,14 +122,12 @@ def get_engine():
             engine_kwargs["connect_args"] = {"check_same_thread": False}
             engine_kwargs["poolclass"] = NullPool
         else:
-            # PostgreSQL-specific configuration
-            # Scaled up from 5/10 to 20/30 to support 195+ parallel test files
-            # Total available connections = pool_size + max_overflow = 50
-            # Note: For async engines, SQLAlchemy automatically uses AsyncAdaptedQueuePool
-            # which is the async-compatible version of QueuePool
-            engine_kwargs["pool_pre_ping"] = True
-            engine_kwargs["pool_size"] = 20  # Increased from 5
-            engine_kwargs["max_overflow"] = 30  # Increased from 10
+            # PostgreSQL: use NullPool so each operation gets a fresh connection.
+            # pytest-asyncio uses a fresh event loop per test, but a
+            # pooled connection binds to the loop that opened it. Reusing it on a
+            # later test raises "Event loop is closed". NullPool opens a fresh
+            # connection per checkout, mirroring the SQLite branch above.
+            engine_kwargs["poolclass"] = NullPool
 
         _engine = create_async_engine(_actual_database_url, **engine_kwargs)
     return _engine

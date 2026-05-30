@@ -455,7 +455,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/recommendations" element={<Navigate to="/staff/admin/ai#recommendations" replace />} />
       <Route path="admin/semantic-search" element={<Navigate to="/staff/admin/ai#search" replace />} />
       <Route path="admin/system-limits" element={<Navigate to="/staff/admin/circulation-policy#limits" replace />} />
-      <Route path="admin/material-costs" element={<Navigate to="/staff/admin/circulation-policy#material-costs" replace />} />
       <Route path="admin/patron-settings" element={<Navigate to="/staff/admin/circulation-policy#patron-settings" replace />} />
       <Route path="admin/staff-settings" element={<Navigate to="/staff/admin/circulation-policy#staff-settings" replace />} />
       <Route path="admin/circulation-rules" element={<Navigate to="/staff/admin/circulation-policy#circulation-rules" replace />} />

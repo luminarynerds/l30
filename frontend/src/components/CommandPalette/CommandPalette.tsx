@@ -98,15 +98,6 @@ const STATIC_COMMANDS: StaticCommand[] = [
   { id: 'nav-book-challenges', label: 'Book Challenges', description: 'Manage book challenge requests', url: '/staff/book-challenges', keywords: ['challenge', 'ban', 'reconsideration', 'intellectual freedom'], featureFlag: 'banned_books_tracking_enabled' },
   { id: 'nav-audiobooks-review', label: 'Audiobook Review', description: 'Review and curate audiobook titles', url: '/staff/audiobooks/review', keywords: ['audiobook', 'review', 'audio', 'listen'] },
   { id: 'nav-reference-chat', label: 'Reference Chat', description: 'Virtual reference chat with patrons', url: '/staff/reference-chat', keywords: ['reference', 'chat', 'virtual', 'patron'] },
-  // Indie platform
-  { id: 'nav-indie-dmca', label: 'Indie DMCA', description: 'DMCA requests for indie content', url: '/staff/indie-dmca', keywords: ['dmca', 'copyright', 'takedown', 'indie'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-indie-verification', label: 'Indie Verification', description: 'Verify indie author identities', url: '/staff/indie-verification', keywords: ['indie', 'verify', 'author', 'identity'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-indie-downloads', label: 'Indie Downloads', description: 'Track indie content downloads', url: '/staff/indie-downloads', keywords: ['indie', 'download', 'stats'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-indie-curation', label: 'Indie Curation', description: 'Curate indie content collections', url: '/staff/indie-curation', keywords: ['indie', 'curation', 'collection', 'featured'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-indie-editorial', label: 'Indie Editorial', description: 'Indie editorial reviews and highlights', url: '/staff/indie-editorial', keywords: ['indie', 'editorial', 'review', 'highlight'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-indie-platform-settings', label: 'Indie Platform Settings', description: 'Configure the indie author platform', url: '/staff/indie-platform-settings', keywords: ['indie', 'settings', 'platform'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-indie-updates-queue', label: 'Indie Updates Queue', description: 'Queue of pending indie content updates', url: '/staff/indie-updates-queue', keywords: ['indie', 'queue', 'updates'], featureFlag: 'indie_platform_enabled' },
-  { id: 'nav-author-applications', label: 'Author Applications', description: 'Review indie author applications', url: '/staff/author-applications', keywords: ['author', 'application', 'indie', 'signup'], featureFlag: 'indie_platform_enabled' },
   { id: 'nav-amas-public', label: 'AMAs (Public)', description: 'Browse live author Q&A sessions', url: '/amas', keywords: ['ama', 'ask', 'author', 'qa', 'live'], featureFlag: 'ama_enabled' },
   // Equipment & tech
   { id: 'nav-rfid', label: 'RFID Management', description: 'RFID operations', url: '/staff/rfid' },

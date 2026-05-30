@@ -67,7 +67,7 @@ def _rfc822(dt):
 
 
 def _event_url(event_id: int) -> str:
-    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
+    base = (getattr(get_settings(), "frontend_url", None) or "").rstrip("/")
     return f"{base}/events/{event_id}"
 
 
@@ -105,7 +105,7 @@ async def events_ical_feed(request: Request, db: AsyncSession = Depends(get_db))
         dtend = _fmt_dt(event.end_time) if event.end_time else None
         if not dtstart:
             continue
-        uid = f"event-{event.id}@l30.org"
+        uid = f"event-{event.id}@example.com"
 
         lines.append("BEGIN:VEVENT")
         lines.append(f"UID:{uid}")
@@ -133,7 +133,7 @@ async def events_rss_feed(request: Request, db: AsyncSession = Depends(get_db)):
     """RSS feed of upcoming published events (capped at 500)."""
     now, events = await _fetch_upcoming_events(db)
 
-    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
+    base = (getattr(get_settings(), "frontend_url", None) or "").rstrip("/")
     channel_link = f"{base}/events"
 
     items_xml = ""
@@ -146,7 +146,7 @@ async def events_rss_feed(request: Request, db: AsyncSession = Depends(get_db)):
             "    <item>\n"
             f"      <title>{_escape_xml(event.title)}</title>\n"
             f"      <link>{_escape_xml(_event_url(event.id))}</link>\n"
-            f'      <guid isPermaLink="false">event-{event.id}@l30.org</guid>\n'
+            f'      <guid isPermaLink="false">event-{event.id}@example.com</guid>\n'
             f"      <pubDate>{_rfc822(event.start_time)}</pubDate>\n"
             f"      <description>{desc}</description>\n"
             "    </item>\n"

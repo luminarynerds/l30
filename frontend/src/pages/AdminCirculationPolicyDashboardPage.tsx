@@ -24,11 +24,8 @@ const StaffSettingsSection = lazy(() =>
 const SystemLimitsSection = lazy(() =>
   import('../components/admin/circulation-policy/SystemLimitsSection').then(m => ({ default: m.SystemLimitsSection }))
 )
-const MaterialCostsSection = lazy(() =>
-  import('../components/admin/circulation-policy/MaterialCostsSection').then(m => ({ default: m.MaterialCostsSection }))
-)
 
-const VALID_SECTIONS: SectionId[] = ['circulation-rules', 'financial', 'patron-settings', 'staff-settings', 'system-limits', 'material-costs']
+const VALID_SECTIONS: SectionId[] = ['circulation-rules', 'financial', 'patron-settings', 'staff-settings', 'system-limits']
 
 function parseSectionFromHash(hash: string): SectionId | null {
   const id = hash.replace('#', '') as SectionId
@@ -75,7 +72,6 @@ export default function AdminCirculationPolicyDashboardPage() {
     'patron-settings': <PatronSettingsSection onBack={handleBack} />,
     'staff-settings': <StaffSettingsSection onBack={handleBack} />,
     'system-limits': <SystemLimitsSection onBack={handleBack} />,
-    'material-costs': <MaterialCostsSection onBack={handleBack} />,
   }
 
   return (

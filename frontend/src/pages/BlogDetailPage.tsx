@@ -585,9 +585,6 @@ export default function BlogDetailPage(): React.ReactElement {
           <div>
             <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{post.author_name}</p>
             {(() => { const r = displayRole(post.author_name, post.author_role); return r ? <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{r}</p> : null })()}
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-              Director of the Little Schitt Creek Library. Writing about library technology, digital literacy, and building better community spaces.
-            </p>
           </div>
         </div>
 

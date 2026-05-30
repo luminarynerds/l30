@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from app.core.logging import get_logger
+from app.core.branding import branding
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -2609,7 +2610,7 @@ async def event_ical(
     if loc:
         lines.append(f"LOCATION:{_ical_escape(loc)}")
     lines.append(
-        f"ORGANIZER;CN={_ical_escape('l/30 Community Library')}:mailto:noreply@l30.org"
+        f"ORGANIZER;CN={_ical_escape(branding.library_name)}:mailto:{branding.contact_email}"
     )
     lines.append("END:VEVENT")
     lines.append("END:VCALENDAR")

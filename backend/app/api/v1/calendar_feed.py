@@ -26,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 from app.core.logging import get_logger
+from app.core.branding import branding
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -160,7 +161,7 @@ def _build_ics(
     lines: list[str] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Little Schitt Creek Library//Patron Calendar//EN",
+        f"PRODID:-//{branding.library_name}//Patron Calendar//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "X-WR-CALNAME:Library: due dates & holds",
@@ -173,7 +174,7 @@ def _build_ics(
         title = _item_title(co.item)
         lines.extend([
             "BEGIN:VEVENT",
-            f"UID:l30-checkout-{co.id}@l30.org",
+            f"UID:l30-checkout-{co.id}@example.com",
             f"DTSTAMP:{dtstamp}",
             f"DTSTART;VALUE=DATE:{date}",
             f"SUMMARY:Library item due: {_ical_escape(title)}",
@@ -193,7 +194,7 @@ def _build_ics(
         )
         lines.extend([
             "BEGIN:VEVENT",
-            f"UID:l30-hold-{h.id}@l30.org",
+            f"UID:l30-hold-{h.id}@example.com",
             f"DTSTAMP:{dtstamp}",
             f"DTSTART;VALUE=DATE:{start_date}",
         ])
