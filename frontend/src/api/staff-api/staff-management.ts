@@ -944,3 +944,54 @@ export async function listSchoolPartnersForTeacherCard(
     throw error
   }
 }
+
+// ==================== Staff Invite ====================
+
+export interface InviteStaffData {
+  email: string
+  first_name: string
+  last_name: string
+  role: string
+  staff_role?: string
+}
+
+export async function inviteStaff(data: InviteStaffData): Promise<void> {
+  try {
+    await fetchApi<void>('/staff-invites', {
+      method: 'POST',
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send invitation')
+    }
+    throw error
+  }
+}
+
+export async function resendStaffInvite(userId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff-invites/${userId}/resend`, {
+      method: 'POST',
+      body: {},
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to resend invitation')
+    }
+    throw error
+  }
+}
+
+export async function revokeStaffInvite(userId: number): Promise<void> {
+  try {
+    await fetchApi<void>(`/staff-invites/${userId}`, {
+      method: 'DELETE',
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to revoke invitation')
+    }
+    throw error
+  }
+}

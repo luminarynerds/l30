@@ -32,7 +32,9 @@ from ....schemas.user import (
     ResetPasswordRequest,
     VerifyEmailRequest,
 )
+from pydantic import BaseModel
 from .helpers import add_deprecated_get_headers, get_current_user, log_security_event
+from ....models.audit_log import AuditAction, AuditLog
 
 logger = get_logger(__name__)
 
@@ -425,3 +427,75 @@ async def get_forgot_password(
     """
     add_deprecated_get_headers(response, replacement_method="POST")
     return {"status": "ok"}
+
+
+def _get_client_ip(request: Request) -> str | None:
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    real_ip = request.headers.get("X-Real-IP")
+    if real_ip:
+        return real_ip
+    if request.client:
+        return request.client.host
+    return None
+
+
+async def _create_audit_log(
+    db: AsyncSession,
+    admin_id: int,
+    action: AuditAction,
+    target_user_id: int | None = None,
+    details: dict | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+) -> AuditLog:
+    audit_log = AuditLog(
+        admin_id=admin_id,
+        target_user_id=target_user_id,
+        action=action,
+        details=details,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    db.add(audit_log)
+    return audit_log
+
+
+class AcceptInviteRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+@router.post("/accept-invite", response_model=MessageResponse)
+@limiter.limit("10/hour")
+async def accept_invite(request: Request, body: AcceptInviteRequest, db: AsyncSession = Depends(get_db)):
+    """Redeem an invite token: activate the pre-created user and set their password."""
+    hashed = hash_reset_token(body.token)
+    result = await db.execute(select(User).where(User.invite_token == hashed).with_for_update())
+    user = result.scalar_one_or_none()
+    if user is None or user.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This invitation link is no longer valid.")
+    expires = user.invite_token_expires
+    if expires is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This invitation link is no longer valid.")
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) > expires:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This invitation link is no longer valid.")
+    try:
+        validate_password(body.new_password)
+    except PasswordValidationError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
+    user.password_hash = await hash_password_async(body.new_password)
+    user.is_active = True
+    user.email_verified = True
+    user.invite_token = None
+    user.invite_token_expires = None
+    await _create_audit_log(
+        db=db, admin_id=user.id, action=AuditAction.UPDATE_USER,
+        target_user_id=user.id, details={"email": user.email, "invite_accepted": True},
+        ip_address=_get_client_ip(request), user_agent=request.headers.get("User-Agent"),
+    )
+    await db.commit()
+    return MessageResponse(message="Your account is ready. You can now sign in.")

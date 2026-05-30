@@ -977,7 +977,11 @@
     "yourLibraryCardNumber": "Your Library Card Number:",
     "yourName": "Your Name",
     "youreAllSet": "You're all set!",
-    "youreSignedIn": "You're signed in!"
+    "youreSignedIn": "You're signed in!",
+    "activateYourAccount": "Activate Your Account",
+    "setUpYourAccount": "Set up your account password below.",
+    "activating": "Activating...",
+    "activateAccount": "Activate Account"
   },
   "business": {
     "title": "Business Resources",

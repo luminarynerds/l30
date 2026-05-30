@@ -1147,6 +1147,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(staff_ebook_curation.router, prefix="/api/v1")
     staff_marc_authority = _lazy_import('app.api.v1.staff.marc_authority')
     app.include_router(staff_marc_authority.router, prefix="/api/v1")
+    staff_invites = _lazy_import('app.api.v1.staff_invites')
+    app.include_router(staff_invites.router, prefix="/api/v1")
 
     # =====================================================================
     # Secondary routers from already-registered modules

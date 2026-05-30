@@ -16,6 +16,8 @@ import {
   UserX,
   Plus,
   KeyRound,
+  MailCheck,
+  MailX,
 } from 'lucide-react'
 import type { AdminUser } from '../../api/staff-api'
 import RoleBadge from './RoleBadge'
@@ -43,6 +45,8 @@ interface UserTableProps {
   onPrevPage: () => void
   onClearSearch: () => void
   onAddUser: () => void
+  onResendInvite: (userId: number) => void
+  onRevokeInvite: (userId: number, userName: string) => void
 }
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -64,6 +68,8 @@ const UserTable: React.FC<UserTableProps> = ({
   onPrevPage,
   onClearSearch,
   onAddUser,
+  onResendInvite,
+  onRevokeInvite,
 }) => {
   // Loading State
   if (loading) {
@@ -201,6 +207,11 @@ const UserTable: React.FC<UserTableProps> = ({
                           ? 'Active'
                           : 'Inactive'}
                       </span>
+                      {!user.is_active && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 border border-status-warning-300 dark:border-status-warning-700">
+                          Pending invite
+                        </span>
+                      )}
                       {user.is_locked && (
                         <span className="text-status-warning-600 dark:text-status-warning-400 text-xs">
                           (Locked)
@@ -213,6 +224,26 @@ const UserTable: React.FC<UserTableProps> = ({
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
+                      {!user.is_active && (
+                        <>
+                          <button
+                            onClick={() => onResendInvite(user.id)}
+                            className="p-2 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 rounded-lg transition-colors text-status-success-600 dark:text-status-success-400"
+                            aria-label={`Resend invitation to ${user.email}`}
+                            title="Resend invitation"
+                          >
+                            <MailCheck className="w-5 h-5" aria-hidden="true" />
+                          </button>
+                          <button
+                            onClick={() => onRevokeInvite(user.id, `${user.first_name} ${user.last_name}`.trim() || user.email)}
+                            className="p-2 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors text-status-danger-600 dark:text-status-danger-400"
+                            aria-label={`Revoke invitation for ${user.email}`}
+                            title="Revoke invitation"
+                          >
+                            <MailX className="w-5 h-5" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
                       <button
                         onClick={() => onEdit(user)}
                         className="p-2 hover:bg-lsc-rose/20 rounded-lg transition-colors text-lsc-rose"
@@ -330,6 +361,11 @@ const UserTable: React.FC<UserTableProps> = ({
                     {user.is_active ? 'Active' : 'Inactive'}
                     {user.is_locked && ' (Locked)'}
                   </span>
+                  {!user.is_active && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400 border border-status-warning-300 dark:border-status-warning-700">
+                      Pending invite
+                    </span>
+                  )}
                 </div>
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
                   {new Date(user.created_at).toLocaleDateString()}
@@ -337,6 +373,24 @@ const UserTable: React.FC<UserTableProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2 pt-2 border-t border-lsc-border dark:border-earth-700">
+                {!user.is_active && (
+                  <>
+                    <button
+                      onClick={() => onResendInvite(user.id)}
+                      className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 rounded-lg transition-colors text-status-success-600 dark:text-status-success-400 text-sm font-medium flex items-center justify-center gap-2"
+                    >
+                      <MailCheck className="w-4 h-4" />
+                      Resend
+                    </button>
+                    <button
+                      onClick={() => onRevokeInvite(user.id, `${user.first_name} ${user.last_name}`.trim() || user.email)}
+                      className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30 rounded-lg transition-colors text-status-danger-600 dark:text-status-danger-400 text-sm font-medium flex items-center justify-center gap-2"
+                    >
+                      <MailX className="w-4 h-4" />
+                      Revoke
+                    </button>
+                  </>
+                )}
                 <button
                   onClick={() => onEdit(user)}
                   className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-rose/20 rounded-lg transition-colors text-lsc-rose text-sm font-medium flex items-center justify-center gap-2"

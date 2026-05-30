@@ -69,6 +69,7 @@ async def compute_setup_progress(db: AsyncSession, library_system_id: int) -> li
         .where(
             User.role.in_(_STAFF_ROLES),
             User.home_library_system_id == library_system_id,
+            User.is_active.is_(True),
         )
     ) or 0
 

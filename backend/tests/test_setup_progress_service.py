@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import pytest
+from sqlalchemy import select
 from app.models.user import User, UserRole
 from app.models.multi_branch import LibrarySystem
 from app.models.circulation_policy import CirculationPolicy
@@ -13,9 +14,10 @@ async def _mk_system(db, code: str) -> int:
     return sys.id
 
 
-def _add_user(db, lsid, role, email):
+def _add_user(db, lsid, role, email, is_active=True):
     u = User(email=email, role=role, home_library_system_id=lsid,
              first_name="Test", last_name="User")
+    u.is_active = is_active
     db.add(u)
     return u
 
@@ -78,3 +80,19 @@ async def test_org_scoping_isolates_team_and_patrons(db):
     assert steps_b["add_team"]["completed"] is False
     assert steps_b["add_patrons"]["completed"] is False
     assert steps_b["set_policies"]["completed"] is False
+
+@pytest.mark.asyncio
+async def test_add_team_counts_active_staff_only(db):
+    lsid = await _mk_system(db, "ACTIVE")
+    _add_user(db, lsid, UserRole.ADMIN, "admin@x.org")            # active founding admin (count 1)
+    _add_user(db, lsid, UserRole.STAFF, "pending@x.org", is_active=False)  # pending invite, must NOT count
+    await db.flush()
+    steps = {s["id"]: s for s in await compute_setup_progress(db, lsid)}
+    assert steps["add_team"]["completed"] is False   # only 1 ACTIVE staff
+
+    # activate the pending user -> now 2 active staff -> complete
+    u = (await db.execute(select(User).where(User.email == "pending@x.org"))).scalar_one()
+    u.is_active = True
+    await db.flush()
+    steps = {s["id"]: s for s in await compute_setup_progress(db, lsid)}
+    assert steps["add_team"]["completed"] is True
