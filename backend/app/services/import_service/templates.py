@@ -107,4 +107,23 @@ TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
             "hold_type": "pending",
         },
     },
+    ImportJobType.POLICIES: {
+        "filename": "circulation_policies_template.csv",
+        "description": (
+            "Import circulation policies (per role / item type / binding). "
+            "loan_period_days is enforced today; overdue_fine_per_day, max_fine and "
+            "max_renewals are stored but NOT yet enforced (the library is fine-free)."
+        ),
+        "columns": [
+            "role", "item_type", "binding",
+            "loan_period_days", "max_renewals", "overdue_fine_per_day",
+            "max_fine", "grace_period_days", "hold_pickup_days", "fine_free", "active",
+        ],
+        "sample_row": {
+            "role": "patron", "item_type": "book", "binding": "",
+            "loan_period_days": "21", "max_renewals": "2", "overdue_fine_per_day": "",
+            "max_fine": "", "grace_period_days": "0", "hold_pickup_days": "7",
+            "fine_free": "true", "active": "true",
+        },
+    },
 }
