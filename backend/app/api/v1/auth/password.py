@@ -34,6 +34,7 @@ from ....schemas.user import (
 )
 from pydantic import BaseModel
 from .helpers import add_deprecated_get_headers, get_current_user, log_security_event
+from ....models.audit_log import AuditAction, AuditLog
 
 logger = get_logger(__name__)
 
@@ -428,6 +429,39 @@ async def get_forgot_password(
     return {"status": "ok"}
 
 
+def _get_client_ip(request: Request) -> str | None:
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        return forwarded_for.split(",")[0].strip()
+    real_ip = request.headers.get("X-Real-IP")
+    if real_ip:
+        return real_ip
+    if request.client:
+        return request.client.host
+    return None
+
+
+async def _create_audit_log(
+    db: AsyncSession,
+    admin_id: int,
+    action: AuditAction,
+    target_user_id: int | None = None,
+    details: dict | None = None,
+    ip_address: str | None = None,
+    user_agent: str | None = None,
+) -> AuditLog:
+    audit_log = AuditLog(
+        admin_id=admin_id,
+        target_user_id=target_user_id,
+        action=action,
+        details=details,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+    db.add(audit_log)
+    return audit_log
+
+
 class AcceptInviteRequest(BaseModel):
     token: str
     new_password: str
@@ -458,5 +492,10 @@ async def accept_invite(request: Request, body: AcceptInviteRequest, db: AsyncSe
     user.email_verified = True
     user.invite_token = None
     user.invite_token_expires = None
+    await _create_audit_log(
+        db=db, admin_id=user.id, action=AuditAction.UPDATE_USER,
+        target_user_id=user.id, details={"email": user.email, "invite_accepted": True},
+        ip_address=_get_client_ip(request), user_agent=request.headers.get("User-Agent"),
+    )
     await db.commit()
     return MessageResponse(message="Your account is ready. You can now sign in.")
