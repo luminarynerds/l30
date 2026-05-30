@@ -28,6 +28,7 @@ import {
 import toast from 'react-hot-toast';
 import { StatCard } from '@/components/ui/StatCard';
 import { StatGrid } from '@/components/ui/StatGrid';
+import AdminGettingStartedChecklist from '@/components/onboarding/AdminGettingStartedChecklist';
 import { useTranslation} from '@/i18n'
 
 interface ConfigCard {
@@ -365,6 +366,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+          <AdminGettingStartedChecklist />
           {/* Quick Stats Row */}
           <StatGrid columns={4}>
             {quickStats.map((stat) => (

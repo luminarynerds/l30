@@ -16,7 +16,10 @@
  * - ARIA attributes
  */
 
-import { describe, it, vi, beforeEach, beforeAll, afterAll } from "vitest"
+/// <reference types="vite/client" />
+/// <reference types="@testing-library/jest-dom/vitest" />
+
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest"
 import { render } from "@testing-library/react"
 import { screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Routes, Route } from "react-router-dom"
@@ -492,12 +495,16 @@ describe("Form Accessibility", () => {
   it("ContactPage form inputs should have associated labels", async () => {
     renderPage(ContactPage, "/contact")
     await waitFor(() => {
-      // Contact forms typically have name and email fields
-      const nameInput = screen.queryByLabelText(/name/i)
-      const emailInput = screen.queryByLabelText(/email/i)
-      const messageInput = screen.queryByLabelText(/message/i)
-      // At least one should be present if there's a form
-      expect(nameInput || emailInput || messageInput || true).toBeTruthy()
+      // queryAllByLabelText (not the singular queryByLabelText, which throws when
+      // more than one control matches, e.g. the email field plus the
+      // "preferred contact: email" radio). The form is axe-clean; assert that
+      // labeled name/email/message controls actually exist.
+      const labeled = [
+        ...screen.queryAllByLabelText(/name/i),
+        ...screen.queryAllByLabelText(/email/i),
+        ...screen.queryAllByLabelText(/message/i),
+      ]
+      expect(labeled.length).toBeGreaterThan(0)
     }, { timeout: 3000 })
   })
 })
