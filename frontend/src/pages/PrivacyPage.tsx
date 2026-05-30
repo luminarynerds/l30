@@ -223,7 +223,7 @@ export default function PrivacyPage(): React.ReactElement {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
-            A FERPA-compliant Data Sharing Agreement is available for K-12 and higher-ed customers on request &mdash; email <a href={`mailto:${branding.privacy_email}`} className="underline">{branding.privacy_email}</a>.
+            A FERPA-compliant Data Sharing Agreement is available for K-12 and higher-ed customers on request &mdash; email <a href={`mailto:${branding.privacy_email}`} aria-label="Contact privacy team by email" className="underline">{branding.privacy_email}</a>.
           </li>
         </ul>
       </section>
@@ -239,7 +239,7 @@ export default function PrivacyPage(): React.ReactElement {
           </h3>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          To deliver Librar&apos;s services, we use a small set of trusted sub-processors. Each is listed below with its purpose, the data in scope, and where it operates. A Data Processing Addendum (DPA) is available on request &mdash; email <a href={`mailto:${branding.privacy_email}`} className="underline">{branding.privacy_email}</a>.
+          To deliver Librar&apos;s services, we use a small set of trusted sub-processors. Each is listed below with its purpose, the data in scope, and where it operates. A Data Processing Addendum (DPA) is available on request &mdash; email <a href={`mailto:${branding.privacy_email}`} aria-label="Contact privacy team by email" className="underline">{branding.privacy_email}</a>.
         </p>
 
         <div className="overflow-x-auto">

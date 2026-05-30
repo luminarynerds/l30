@@ -25,10 +25,10 @@ export function useChallengedItemIds(featureEnabled: boolean): Set<number> {
     ]).then(([challenges, matches]) => {
       if (cancelled) return
       const result = new Set<number>()
-      for (const c of challenges) {
+      for (const c of Array.isArray(challenges) ? challenges : []) {
         if (c.catalog_item_id) result.add(c.catalog_item_id)
       }
-      for (const m of matches) {
+      for (const m of Array.isArray(matches) ? matches : []) {
         if (m.catalog_item_id) result.add(m.catalog_item_id)
       }
       setIds(result)

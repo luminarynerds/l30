@@ -76,7 +76,7 @@ export default function TableOfContents({ entries }: TableOfContentsProps): Reac
 
       {/* Mobile: horizontal chip row, sticky under header */}
       <nav
-        aria-label="On this page"
+        aria-label="On this page (contents)"
         className="lg:hidden sticky top-16 z-10 -mx-4 px-4 py-3 bg-lsc-cream/95 dark:bg-earth-900/95 backdrop-blur border-b border-lsc-border dark:border-earth-700"
       >
         <ul className="flex gap-2 overflow-x-auto no-scrollbar">
