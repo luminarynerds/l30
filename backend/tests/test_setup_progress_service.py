@@ -16,7 +16,6 @@ async def _mk_system(db, code: str) -> int:
 def _add_user(db, lsid, role, email):
     u = User(email=email, role=role, home_library_system_id=lsid,
              first_name="Test", last_name="User")
-    setattr(u, "hashed_password", "x")  # non-null column; value irrelevant here
     db.add(u)
     return u
 
