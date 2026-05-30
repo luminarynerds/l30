@@ -213,6 +213,10 @@ class User(Base):
     verification_token = Column(String(255), nullable=True)
     verification_token_expires = Column(DateTime(timezone=True), nullable=True)
 
+    # Staff email invite
+    invite_token = Column(String(255), nullable=True, index=True)
+    invite_token_expires = Column(DateTime(timezone=True), nullable=True)
+
     # Magic link passwordless login
     magic_link_token = Column(String(255), nullable=True, index=True)
     magic_link_token_expires = Column(DateTime(timezone=True), nullable=True)
