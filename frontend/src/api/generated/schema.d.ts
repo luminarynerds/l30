@@ -108477,7 +108477,7 @@ export interface components {
          * @description Types of data that can be bulk imported.
          * @enum {string}
          */
-        ImportJobType: "patrons" | "catalog_items" | "holdings" | "marc_records" | "circulation_history" | "fines" | "holds";
+        ImportJobType: "patrons" | "catalog_items" | "holdings" | "marc_records" | "circulation_history" | "fines" | "holds" | "policies";
         /** ImportPlanData */
         ImportPlanData: {
             /** Title */
