@@ -142,6 +142,10 @@ class ImportService:
                 row_errors, row_warnings = ImportService._validate_holds_row(
                     row, idx, row_errors, row_warnings
                 )
+            elif job.job_type == ImportJobType.POLICIES:
+                row_errors, row_warnings = ImportService._validate_policies_row(
+                    row, idx, row_errors, row_warnings
+                )
 
             status = ImportRecordStatus.VALID
             if row_errors:
@@ -798,6 +802,51 @@ class ImportService:
                     "field": "hold_type",
                     "message": f"Unknown hold type '{hold_type}', will default to 'pending'",
                 })
+
+        return errors, warnings
+
+    @staticmethod
+    def _validate_policies_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        from decimal import Decimal, InvalidOperation
+        from app.models.catalog import BookBinding
+
+        enum_cols = {"role": UserRole, "item_type": ItemType, "binding": BookBinding}
+        int_cols = {"loan_period_days", "max_renewals", "grace_period_days", "hold_pickup_days"}
+        dec_cols = {"overdue_fine_per_day", "max_fine"}
+        knob_cols = int_cols | dec_cols | {"fine_free"}
+
+        for col, enum_cls in enum_cols.items():
+            val = (row.get(col) or "").strip()
+            if val:
+                try:
+                    enum_cls(val)
+                except ValueError:
+                    errors.append({"field": col, "message": f"invalid {col}: {val!r}"})
+
+        for col in int_cols:
+            val = (row.get(col) or "").strip()
+            if val:
+                try:
+                    int(val)
+                except ValueError:
+                    errors.append({"field": col, "message": f"{col} must be an integer"})
+
+        for col in dec_cols:
+            val = (row.get(col) or "").strip()
+            if val:
+                try:
+                    Decimal(val)
+                except (InvalidOperation, ValueError):
+                    errors.append({"field": col, "message": f"{col} must be a number"})
+
+        if not any((row.get(c) or "").strip() for c in knob_cols):
+            errors.append({
+                "field": "loan_period_days",
+                "message": "row has no policy values (at least one knob required)",
+            })
 
         return errors, warnings
 
