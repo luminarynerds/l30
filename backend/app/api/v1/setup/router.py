@@ -17,12 +17,15 @@ from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySys
 from app.models.user import User, UserRole
 from app.services.setup_service import is_demo_mode, is_setup_required, require_setup_not_complete
 
+from app.api.v1.dependencies import require_admin
+from app.services.setup_progress_service import compute_setup_progress
 from .schemas import (
     AdminAccountCreate,
     BrandingCreate,
     DomainUpdate,
     LibraryInfoCreate,
     PoliciesCreate,
+    SetupProgressResponse,
     SetupResponse,
     SetupStatusResponse,
 )
@@ -54,6 +57,28 @@ def _seed_file_path() -> Path | None:
         if p.exists():
             return p
     return None
+
+
+@router.get("/progress", response_model=SetupProgressResponse)
+async def get_setup_progress(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+) -> SetupProgressResponse:
+    library_system_id = current_user.home_library_system_id
+    if library_system_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Current user is not attached to a library system",
+        )
+    steps = await compute_setup_progress(db, library_system_id)
+    completed = sum(1 for s in steps if s["completed"])
+    return SetupProgressResponse(
+        library_system_id=library_system_id,
+        completed_count=completed,
+        total=len(steps),
+        all_complete=completed == len(steps),
+        steps=steps,
+    )
 
 
 @router.get("/status", response_model=SetupStatusResponse)
