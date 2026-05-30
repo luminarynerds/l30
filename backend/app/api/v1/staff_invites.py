@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -74,5 +75,10 @@ async def create_staff_invite(
     )
 
     await db.commit()
-    await send_staff_invite_email(payload.email, raw, payload.first_name)
+    try:
+        await send_staff_invite_email(payload.email, raw, payload.first_name)
+    except Exception:  # invite is created; email is best-effort and recoverable via resend
+        logging.getLogger("staff_invites").exception(
+            "Failed to send staff invite email to %s", payload.email
+        )
     return {"status": "invited", "user_id": user.id}
