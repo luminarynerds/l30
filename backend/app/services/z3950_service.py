@@ -1,9 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import asyncio
+import hashlib
 import json
 from app.core.logging import get_logger
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from io import BytesIO
@@ -12,7 +15,18 @@ from urllib.parse import urlencode
 
 import httpx
 import pymarc
+import redis.asyncio as aioredis
 from pymarc import Record
+from sqlalchemy import select
+
+from app.core.config import get_settings
+from app.core.database import get_async_session
+from app.core.datetime_utils import utc_now
+from app.models.system_status import (
+    IssueComponent,
+    SystemStatus,
+    SystemStatusLog,
+)
 
 logger = get_logger(__name__)
 
@@ -71,6 +85,159 @@ Z3950_SOURCES = _load_z3950_sources()
 # SRU XML namespaces
 _SRU_NS = "http://www.loc.gov/zing/srw/"
 _MARC_NS = "http://www.loc.gov/MARC21/slim"
+
+# Retry transient upstream errors from SRU sources (LOC's lx2 proxy intermittently
+# returns 5xx or drops TCP mid-response when its backend pool is degraded).
+# Idempotent search → safe to retry.
+_SRU_RETRYABLE_STATUS = {502, 503, 504}
+# Per-attempt timeout stays 30s: LOC's lx2 returns slow-but-OK at ~16-27s.
+# Total work is bounded under nginx's /api/ proxy_read_timeout (60s): 2 x 30s,
+# instead of 3 x 30s = 90s that overran the edge and hammered a dead upstream.
+_SRU_TIMEOUT_SECONDS = 30.0
+_SRU_MAX_ATTEMPTS = 2
+_SRU_BACKOFF_BASE_SECONDS = 0.5
+
+# Stale-on-error cache: keep the last good SRU response per exact query so a
+# repeat lookup still works while the live source is down. Bib records are
+# stable, so a long TTL is fine. Best-effort; never breaks the search path.
+_SRU_CACHE_KEY_PREFIX = "sru:cache:"
+_SRU_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
+
+# Status-page integration: a Redis flag prevents duplicate SystemStatusLog rows
+# when the upstream is flapping. TTL is a safety net for missed recovery writes.
+_SRU_STATUS_KEY_PREFIX = "sru:degraded:"
+_SRU_STATUS_KEY_TTL_SECONDS = 60 * 60 * 6
+
+
+# Cross-source failover (see specs/2026-05-29-l30-z3950-cross-source-failover-design.md)
+_SRU_TOTAL_BUDGET_SECONDS = 55.0      # under nginx /api/ proxy_read_timeout (60s)
+_SRU_MIN_FALLBACK_BUDGET = 10.0       # skip fallbacks if less than this remains
+_SRU_FALLBACK_TIMEOUT = 18.0          # per fallback source
+_SRU_FALLBACK_MAX_ATTEMPTS = 1
+
+# CQL index maps (verified live 2026-05-29; all return recordSchema=marcxml)
+_LOC_CQL = {"isbn": "bath.isbn", "title": "dc.title", "author": "dc.creator"}
+_SRU_FALLBACK_SOURCES = [
+    {
+        "name": "K10plus",
+        "sru_url": os.getenv("Z3950_K10PLUS_SRU_URL", "https://sru.k10plus.de/opac-de-627"),
+        "cql": {"isbn": "pica.isb", "title": "pica.tit", "author": "pica.per"},
+    },
+    {
+        "name": "Libris",
+        "sru_url": os.getenv("Z3950_LIBRIS_SRU_URL", "https://libris.kb.se/sru/libris"),
+        "cql": {"isbn": "bath.isbn", "title": "bath.title", "author": "bath.personalName"},
+    },
+]
+
+
+async def _report_sru_degraded(source_name: str, last_error: str) -> None:
+    """Mark an external SRU source DEGRADED on the status page. Idempotent."""
+    try:
+        settings = get_settings()
+        client = aioredis.from_url(settings.redis_url, decode_responses=True)
+        try:
+            key = f"{_SRU_STATUS_KEY_PREFIX}{source_name}"
+            # Atomic claim: only the first of N concurrent failures writes a row.
+            if not await client.set(
+                key, "pending", nx=True, ex=_SRU_STATUS_KEY_TTL_SECONDS
+            ):
+                return
+            async with get_async_session() as db:
+                log = SystemStatusLog(
+                    organization_id=1,
+                    status=SystemStatus.DEGRADED.value,
+                    component=IssueComponent.CATALOG.value,
+                    title=f"External catalog source unavailable: {source_name}",
+                    description=(
+                        f"Z39.50/SRU lookups against {source_name} are failing "
+                        f"after {_SRU_MAX_ATTEMPTS} attempts. Local catalog and "
+                        f"manual cataloging are unaffected."
+                    ),
+                    patron_message=(
+                        f"{source_name} catalog search is temporarily unavailable. "
+                        f"Local search and holds are unaffected."
+                    ),
+                    technical_details=f"Last error: {last_error}",
+                    degraded_features=[
+                        f"z3950-{source_name.lower().replace(' ', '-')}"
+                    ],
+                    is_public=True,
+                )
+                db.add(log)
+                await db.flush()
+                log_id = log.id
+            await client.set(key, str(log_id), ex=_SRU_STATUS_KEY_TTL_SECONDS)
+            logger.warning(
+                f"Reported SRU source {source_name} DEGRADED (log id={log_id})"
+            )
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("Failed to report SRU degradation to system_status")
+
+
+async def _report_sru_recovered(source_name: str) -> None:
+    """Resolve any open DEGRADED log for this source. Cheap on the happy path."""
+    try:
+        settings = get_settings()
+        client = aioredis.from_url(settings.redis_url, decode_responses=True)
+        try:
+            key = f"{_SRU_STATUS_KEY_PREFIX}{source_name}"
+            log_id_str = await client.get(key)
+            if not log_id_str:
+                return
+            if not log_id_str.isdigit():
+                # Placeholder claim with no committed row; clear and bail.
+                await client.delete(key)
+                return
+            log_id = int(log_id_str)
+            async with get_async_session() as db:
+                result = await db.execute(
+                    select(SystemStatusLog).where(SystemStatusLog.id == log_id)
+                )
+                log = result.scalar_one_or_none()
+                if log and log.resolved_at is None:
+                    log.resolved_at = utc_now()
+                    log.resolution_notes = (
+                        f"Auto-resolved: {source_name} responding again."
+                    )
+                    await db.flush()
+            await client.delete(key)
+            logger.info(f"Resolved SRU source {source_name} (log id={log_id})")
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("Failed to resolve SRU status")
+
+
+def _sru_cache_key(url: str) -> str:
+    return f"{_SRU_CACHE_KEY_PREFIX}{hashlib.md5(url.encode()).hexdigest()}"
+
+
+async def _sru_cache_get(url: str) -> Optional[str]:
+    """Return the last good SRU response body for this query, or None."""
+    try:
+        client = aioredis.from_url(get_settings().redis_url, decode_responses=True)
+        try:
+            return await client.get(_sru_cache_key(url))
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("SRU cache read failed")
+        return None
+
+
+async def _sru_cache_set(url: str, xml_text: str) -> None:
+    """Cache a good SRU response body. Best-effort; never raises."""
+    try:
+        client = aioredis.from_url(get_settings().redis_url, decode_responses=True)
+        try:
+            await client.set(_sru_cache_key(url), xml_text, ex=_SRU_CACHE_TTL_SECONDS)
+        finally:
+            await client.aclose()
+    except Exception:
+        logger.exception("SRU cache write failed")
 
 
 class Z3950Service:
@@ -182,7 +349,7 @@ class Z3950Service:
             sru_url = config.get("sru_url")
             if not sru_url:
                 return None
-            cql_query = f'bath.controlNumber = "{_escape_cql(control_number)}"'
+            cql_query = f'rec.id = "{_escape_cql(control_number)}"'
             results = await self._sru_search(sru_url, cql_query, 1, config["name"])
 
         return results[0] if results else None
@@ -222,12 +389,62 @@ class Z3950Service:
                     f"No SRU URL configured for {config['name']} and PyZ3950 unavailable"
                 )
                 return []
-            cql_query = _build_cql_query(isbn=isbn, title=title, author=author)
-            if not cql_query:
+            deadline = time.monotonic() + _SRU_TOTAL_BUDGET_SECONDS
+            primary_query = _build_cql_query(
+                _LOC_CQL, isbn=isbn, title=title, author=author
+            )
+            if not primary_query:
+                return []
+            primary: List[Dict] = []
+            primary_error: Optional[Z3950Error] = None
+            try:
+                primary = await self._sru_search(
+                    sru_url, primary_query, max_results, config["name"]
+                )
+                if primary:
+                    return primary
+            except Z3950Error as exc:
+                primary_error = exc
+            # Failover only for the default LOC source, and only with budget left.
+            if source == "loc":
+                remaining = deadline - time.monotonic()
+                if remaining >= _SRU_MIN_FALLBACK_BUDGET:
+                    fallback = await self._failover_search(
+                        isbn, title, author, max_results, remaining
+                    )
+                    if fallback:
+                        return fallback
+            # Nothing from LOC or failover: preserve today's contract
+            # (empty list on no-results, re-raise on LOC error).
+            if primary_error is not None:
+                raise primary_error
+            return primary
+
+    async def _failover_search(
+        self, isbn, title, author, max_results: int, budget: float
+    ) -> List[Dict]:
+        timeout = min(budget, _SRU_FALLBACK_TIMEOUT)
+
+        async def _one(src):
+            query = _build_cql_query(src["cql"], isbn=isbn, title=title, author=author)
+            if not query:
                 return []
             return await self._sru_search(
-                sru_url, cql_query, max_results, config["name"]
+                src["sru_url"], query, max_results, src["name"],
+                report_status=False, is_fallback=True,
+                timeout=timeout, max_attempts=_SRU_FALLBACK_MAX_ATTEMPTS,
             )
+
+        outcomes = await asyncio.gather(
+            *[_one(s) for s in _SRU_FALLBACK_SOURCES], return_exceptions=True
+        )
+        for src, res in zip(_SRU_FALLBACK_SOURCES, outcomes):
+            if isinstance(res, list) and res:
+                logger.info(f"SRU failover served result from {src['name']}")
+                return res
+            if isinstance(res, Exception):
+                logger.warning(f"SRU failover source {src['name']} failed: {res}")
+        return []
 
     # =========================================================================
     # Z39.50 Protocol Search (requires PyZ3950)
@@ -280,7 +497,9 @@ class Z3950Service:
     # =========================================================================
 
     async def _sru_search(
-        self, sru_url: str, cql_query: str, max_results: int, source_name: str
+        self, sru_url: str, cql_query: str, max_results: int, source_name: str,
+        *, report_status: bool = True, is_fallback: bool = False,
+        timeout: float = _SRU_TIMEOUT_SECONDS, max_attempts: int = _SRU_MAX_ATTEMPTS,
     ) -> List[Dict]:
         params = {
             "operation": "searchRetrieve",
@@ -294,10 +513,66 @@ class Z3950Service:
         results = []
 
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.get(url)
-                response.raise_for_status()
-                xml_text = response.text
+            served_from_cache = False
+            cached_xml: Optional[str] = None
+            xml_text: Optional[str] = None
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                response: Optional[httpx.Response] = None
+                for attempt in range(max_attempts):
+                    try:
+                        response = await client.get(url)
+                    except httpx.TransportError as e:
+                        if attempt < max_attempts - 1:
+                            wait = _SRU_BACKOFF_BASE_SECONDS * (2 ** attempt)
+                            logger.warning(
+                                f"SRU {source_name} transport error "
+                                f"{type(e).__name__}; retrying in {wait:.1f}s "
+                                f"(attempt {attempt + 2}/{max_attempts})"
+                            )
+                            await asyncio.sleep(wait)
+                            continue
+                        if report_status:
+                            await _report_sru_degraded(
+                                source_name, f"{type(e).__name__}: {e}"
+                            )
+                        cached_xml = await _sru_cache_get(url)
+                        if cached_xml is None:
+                            raise
+                        served_from_cache = True
+                        break
+                    if (
+                        response.status_code in _SRU_RETRYABLE_STATUS
+                        and attempt < max_attempts - 1
+                    ):
+                        wait = _SRU_BACKOFF_BASE_SECONDS * (2 ** attempt)
+                        logger.warning(
+                            f"SRU {source_name} returned {response.status_code}; "
+                            f"retrying in {wait:.1f}s "
+                            f"(attempt {attempt + 2}/{max_attempts})"
+                        )
+                        await asyncio.sleep(wait)
+                        continue
+                    break
+                if not served_from_cache:
+                    assert response is not None  # loop runs ≥ 1 iteration
+                    if response.status_code in _SRU_RETRYABLE_STATUS:
+                        if report_status:
+                            await _report_sru_degraded(
+                                source_name, f"HTTP {response.status_code}"
+                            )
+                        cached_xml = await _sru_cache_get(url)
+                        if cached_xml is None:
+                            response.raise_for_status()
+                        served_from_cache = True
+                    else:
+                        response.raise_for_status()
+                        xml_text = response.text
+
+            if served_from_cache:
+                xml_text = cached_xml
+                logger.warning(
+                    f"SRU {source_name} unavailable; served cached result for query"
+                )
 
             root = ET.fromstring(xml_text)
 
@@ -351,6 +626,7 @@ class Z3950Service:
                         marc_record = parsed_records[0]
                         record_dict = self._extract_marc_fields(marc_record)
                         record_dict["source"] = source_name
+                        record_dict["is_fallback"] = is_fallback
                         record_dict["raw_marc"] = marc_record.as_marc()
                         results.append(record_dict)
 
@@ -368,6 +644,10 @@ class Z3950Service:
             logger.error(f"SRU XML parse error: {e}", exc_info=True)
             raise Z3950Error(f"Failed to parse SRU response: {e}") from e
 
+        if not served_from_cache:
+            await _report_sru_recovered(source_name)
+            if results:
+                await _sru_cache_set(url, xml_text)
         return results
 
     # =========================================================================
@@ -531,22 +811,20 @@ def _escape_cql(text: str) -> str:
 
 
 def _build_cql_query(
+    indexes: Dict[str, str],
     isbn: Optional[str] = None,
     title: Optional[str] = None,
     author: Optional[str] = None,
 ) -> Optional[str]:
     clauses = []
-
     if isbn:
-        clauses.append(f'bath.isbn = "{_escape_cql(isbn)}"')
+        clauses.append(f'{indexes["isbn"]} = "{_escape_cql(isbn)}"')
     if title:
-        clauses.append(f'dc.title = "{_escape_cql(title)}"')
+        clauses.append(f'{indexes["title"]} = "{_escape_cql(title)}"')
     if author:
-        clauses.append(f'dc.creator = "{_escape_cql(author)}"')
-
+        clauses.append(f'{indexes["author"]} = "{_escape_cql(author)}"')
     if not clauses:
         return None
-
     return " AND ".join(clauses)
 
 

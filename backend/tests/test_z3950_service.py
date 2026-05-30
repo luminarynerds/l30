@@ -443,22 +443,229 @@ class TestQueryBuilding:
 
     def test_cql_single_criterion(self):
         """Test CQL query with single criterion."""
-        from app.services.z3950_service import _build_cql_query
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
 
-        query = _build_cql_query(isbn="9780123456789")
+        query = _build_cql_query(_LOC_CQL, isbn="9780123456789")
         assert query == 'bath.isbn = "9780123456789"'
 
     def test_cql_combined_criteria(self):
         """Test CQL query with combined criteria."""
-        from app.services.z3950_service import _build_cql_query
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
 
-        query = _build_cql_query(title="Gatsby", author="Fitzgerald")
+        query = _build_cql_query(_LOC_CQL, title="Gatsby", author="Fitzgerald")
         assert 'dc.title = "Gatsby"' in query
         assert 'dc.creator = "Fitzgerald"' in query
         assert " AND " in query
 
     def test_cql_no_criteria_returns_none(self):
         """Test CQL query with no criteria returns None."""
-        from app.services.z3950_service import _build_cql_query
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
 
-        assert _build_cql_query() is None
+        assert _build_cql_query(_LOC_CQL) is None
+
+
+class TestZ3950StaleOnError:
+    """SRU cache fallback: serve the last good result when the source is down."""
+
+    @pytest.mark.asyncio
+    async def test_serves_cached_result_when_source_down(self):
+        from app.services import z3950_service as z3
+        from app.services.z3950_service import Z3950Service
+
+        service = Z3950Service()
+        marc_record = _create_sample_marc_record(
+            title="Cached Book", isbn="9780123456789"
+        )
+        cached_xml = _build_sru_xml_response([marc_record])
+
+        with patch("app.services.z3950_service.httpx.AsyncClient") as mock_client_cls, \
+             patch("app.services.z3950_service._sru_cache_get",
+                   new=AsyncMock(return_value=cached_xml)), \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()):
+            mock_client = AsyncMock()
+            mock_client.get.side_effect = z3.httpx.ConnectError("LOC down")
+            mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+            mock_client.__aexit__ = AsyncMock(return_value=False)
+            mock_client_cls.return_value = mock_client
+
+            results = await service.search_by_isbn("9780123456789", source="loc")
+
+        assert len(results) == 1
+        assert results[0]["title"] is not None
+
+
+class TestPerSourceCQL:
+    def test_loc_indexes(self):
+        from app.services.z3950_service import _build_cql_query, _LOC_CQL
+        q = _build_cql_query(_LOC_CQL, isbn="9780262033848")
+        assert q == 'bath.isbn = "9780262033848"'
+
+    def test_k10plus_indexes(self):
+        from app.services.z3950_service import _build_cql_query, _SRU_FALLBACK_SOURCES
+        k10 = next(s for s in _SRU_FALLBACK_SOURCES if s["name"] == "K10plus")
+        q = _build_cql_query(k10["cql"], title="algorithms")
+        assert q == 'pica.tit = "algorithms"'
+
+    def test_libris_author_index(self):
+        from app.services.z3950_service import _build_cql_query, _SRU_FALLBACK_SOURCES
+        lib = next(s for s in _SRU_FALLBACK_SOURCES if s["name"] == "Libris")
+        q = _build_cql_query(lib["cql"], author="cormen")
+        assert q == 'bath.personalName = "cormen"'
+
+
+class TestSruSearchParams:
+    @pytest.mark.asyncio
+    async def test_is_fallback_stamped_on_records(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        xml = _build_sru_xml_response([_create_sample_marc_record(title="T", isbn="9780262033848")])
+        resp = MagicMock(); resp.text = xml; resp.raise_for_status = MagicMock()
+        with patch("app.services.z3950_service.httpx.AsyncClient") as cc, \
+             patch("app.services.z3950_service._sru_cache_set", new=AsyncMock()), \
+             patch("app.services.z3950_service._report_sru_recovered", new=AsyncMock()):
+            c = AsyncMock(); c.get.return_value = resp
+            c.__aenter__ = AsyncMock(return_value=c); c.__aexit__ = AsyncMock(return_value=False)
+            cc.return_value = c
+            res = await svc._sru_search("https://x/sru", 'bath.isbn = "9780262033848"', 1, "K10plus", is_fallback=True)
+        assert res and res[0]["is_fallback"] is True
+        assert res[0]["source"] == "K10plus"
+
+    @pytest.mark.asyncio
+    async def test_report_status_false_suppresses_degraded(self):
+        from app.services import z3950_service as z3
+        from app.services.z3950_service import Z3950Service, Z3950Error
+        svc = Z3950Service()
+        with patch("app.services.z3950_service.httpx.AsyncClient") as cc, \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()) as rep, \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()):
+            c = AsyncMock(); c.get.side_effect = z3.httpx.ConnectError("down")
+            c.__aenter__ = AsyncMock(return_value=c); c.__aexit__ = AsyncMock(return_value=False)
+            cc.return_value = c
+            with pytest.raises(Z3950Error):
+                await svc._sru_search("https://x/sru", "q", 1, "K10plus", report_status=False, max_attempts=1)
+            rep.assert_not_awaited()
+
+
+class TestFailoverHelper:
+    def _resp(self, xml):
+        r = MagicMock(); r.text = xml; r.raise_for_status = MagicMock(); return r
+
+    def _client_by_url(self, mapping):
+        import app.services.z3950_service as z3
+        def getter(url, *a, **k):
+            for sub, beh in mapping.items():
+                if sub in url:
+                    if beh[0] == "err":
+                        raise z3.httpx.ConnectError("down")
+                    return self._resp(beh[1])
+            raise z3.httpx.ConnectError("unmapped")
+        c = AsyncMock(); c.get.side_effect = getter
+        c.__aenter__ = AsyncMock(return_value=c); c.__aexit__ = AsyncMock(return_value=False)
+        return c
+
+    @pytest.mark.asyncio
+    async def test_prefers_k10plus_when_both_return(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        k = _build_sru_xml_response([_create_sample_marc_record(title="K", isbn="9780262033848")])
+        l = _build_sru_xml_response([_create_sample_marc_record(title="L", isbn="9780262033848")])
+        client = self._client_by_url({"k10plus": ("xml", k), "libris": ("xml", l)})
+        with patch("app.services.z3950_service.httpx.AsyncClient", return_value=client), \
+             patch("app.services.z3950_service._sru_cache_set", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service._report_sru_recovered", new=AsyncMock()):
+            res = await svc._failover_search(isbn="9780262033848", title=None, author=None,
+                                             max_results=1, budget=18.0)
+        assert res and res[0]["source"] == "K10plus" and res[0]["is_fallback"] is True
+
+    @pytest.mark.asyncio
+    async def test_falls_through_to_libris_when_k10plus_empty(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        empty = _build_sru_xml_response([])
+        l = _build_sru_xml_response([_create_sample_marc_record(title="L", isbn="9780262033848")])
+        client = self._client_by_url({"k10plus": ("xml", empty), "libris": ("xml", l)})
+        with patch("app.services.z3950_service.httpx.AsyncClient", return_value=client), \
+             patch("app.services.z3950_service._sru_cache_set", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service._report_sru_recovered", new=AsyncMock()):
+            res = await svc._failover_search(isbn="9780262033848", title=None, author=None,
+                                             max_results=1, budget=18.0)
+        assert res and res[0]["source"] == "Libris"
+
+    @pytest.mark.asyncio
+    async def test_returns_empty_when_all_fail(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        client = self._client_by_url({"k10plus": ("err",), "libris": ("err",)})
+        with patch("app.services.z3950_service.httpx.AsyncClient", return_value=client), \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()):
+            res = await svc._failover_search(isbn="9780262033848", title=None, author=None,
+                                             max_results=1, budget=18.0)
+        assert res == []
+
+
+class TestDispatchFailover:
+    def _client_by_url(self, mapping):
+        import app.services.z3950_service as z3
+        def getter(url, *a, **k):
+            for sub, beh in mapping.items():
+                if sub in url:
+                    if beh[0] == "err":
+                        raise z3.httpx.ConnectError("down")
+                    r = MagicMock(); r.text = beh[1]; r.raise_for_status = MagicMock(); return r
+            raise z3.httpx.ConnectError("unmapped")
+        c = AsyncMock(); c.get.side_effect = getter
+        c.__aenter__ = AsyncMock(return_value=c); c.__aexit__ = AsyncMock(return_value=False)
+        return c
+
+    @pytest.mark.asyncio
+    async def test_loc_success_no_failover(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        loc = _build_sru_xml_response([_create_sample_marc_record(title="LOC", isbn="9780262033848")])
+        client = self._client_by_url({"loc.gov": ("xml", loc), "k10plus": ("err",), "libris": ("err",)})
+        with patch("app.services.z3950_service.httpx.AsyncClient", return_value=client), \
+             patch("app.services.z3950_service._sru_cache_set", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service._report_sru_recovered", new=AsyncMock()):
+            res = await svc.search_by_isbn("9780262033848", source="loc")
+        assert res and res[0]["source"] != "K10plus" and res[0].get("is_fallback") is False
+
+    @pytest.mark.asyncio
+    async def test_loc_down_fails_over(self):
+        from app.services.z3950_service import Z3950Service
+        svc = Z3950Service()
+        k = _build_sru_xml_response([_create_sample_marc_record(title="K", isbn="9780262033848")])
+        client = self._client_by_url({"loc.gov": ("err",), "k10plus": ("xml", k), "libris": ("err",)})
+        with patch("app.services.z3950_service.httpx.AsyncClient", return_value=client), \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_set", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service._report_sru_recovered", new=AsyncMock()), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()):
+            res = await svc.search_by_isbn("9780262033848", source="loc")
+        assert res and res[0]["source"] == "K10plus" and res[0]["is_fallback"] is True
+
+    @pytest.mark.asyncio
+    async def test_budget_exhausted_skips_failover(self):
+        from app.services.z3950_service import Z3950Service
+        import app.services.z3950_service as z3
+        svc = Z3950Service()
+        client = self._client_by_url({"loc.gov": ("err",), "k10plus": ("xml", "X"), "libris": ("err",)})
+        called = {"failover": False}
+        async def spy(*a, **k):
+            called["failover"] = True; return []
+        with patch("app.services.z3950_service.httpx.AsyncClient", return_value=client), \
+             patch("app.services.z3950_service._report_sru_degraded", new=AsyncMock()), \
+             patch("app.services.z3950_service._sru_cache_get", new=AsyncMock(return_value=None)), \
+             patch("app.services.z3950_service.asyncio.sleep", new=AsyncMock()), \
+             patch.object(z3, "_SRU_TOTAL_BUDGET_SECONDS", 0.0), \
+             patch.object(Z3950Service, "_failover_search", new=spy):
+            with pytest.raises(z3.Z3950Error):
+                await svc.search_by_isbn("9780262033848", source="loc")
+        assert called["failover"] is False
