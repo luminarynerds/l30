@@ -45,3 +45,13 @@ async def test_accept_is_single_use(client, db):
     r1 = await client.post(ACCEPT, json=body)
     r2 = await client.post(ACCEPT, json=body)
     assert r1.status_code == 200 and r2.status_code == 400
+
+@pytest.mark.asyncio
+async def test_accept_writes_audit_log(client, db):
+    from sqlalchemy import select
+    from app.models.audit_log import AuditLog
+    u = await _pending(db, "audit@x.org", raw="auditraw-eeeeeeeeeeeeeeeeeeeeeeeeeeee")
+    resp = await client.post(ACCEPT, json={"token": "auditraw-eeeeeeeeeeeeeeeeeeeeeeeeeeee", "new_password": STRONG})
+    assert resp.status_code == 200
+    rows = (await db.execute(select(AuditLog).where(AuditLog.target_user_id == u.id))).scalars().all()
+    assert any((r.details or {}).get("invite_accepted") for r in rows)
