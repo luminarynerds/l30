@@ -82,3 +82,58 @@ async def create_staff_invite(
             "Failed to send staff invite email to %s", payload.email
         )
     return {"status": "invited", "user_id": user.id}
+
+
+@router.post("/{user_id}/resend", status_code=status.HTTP_200_OK)
+async def resend_staff_invite(
+    user_id: int,
+    request: Request,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+    if user is None or user.is_active or user.invite_token is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No pending invite for this user")
+    raw = create_reset_token()
+    user.invite_token = hash_reset_token(raw)
+    user.invite_token_expires = datetime.now(timezone.utc) + _INVITE_TTL
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.UPDATE_USER,
+        target_user_id=user.id,
+        details={"email": user.email, "invite_resent": True},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await db.commit()
+    try:
+        await send_staff_invite_email(user.email, raw, user.first_name)
+    except Exception:
+        logging.getLogger("staff_invites").exception("Failed to resend staff invite email to %s", user.email)
+    return {"status": "resent"}
+
+
+@router.delete("/{user_id}", status_code=status.HTTP_200_OK)
+async def revoke_staff_invite(
+    user_id: int,
+    request: Request,
+    admin_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+    if user is None or user.is_active or user.invite_token is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No pending invite for this user")
+    await create_audit_log(
+        db=db,
+        admin_id=admin_user.id,
+        action=AuditAction.DELETE_USER,
+        target_user_id=user.id,
+        details={"email": user.email, "invite_revoked": True},
+        ip_address=get_client_ip(request),
+        user_agent=request.headers.get("User-Agent"),
+    )
+    await db.flush()  # persist audit log row before deleting the referenced user
+    await db.delete(user)
+    await db.commit()
+    return {"status": "revoked"}
