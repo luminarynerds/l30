@@ -147,5 +147,10 @@ bundle-stats.html
 # Refactor backups (never commit)
 *.bak
 
-# Per-library Claude Code config — not part of L30 itself
-.claude/library-context.md
+# Internal Claude tooling - not for public repo
+.claude/
+CLAUDE.md
+MEMORY.md
+
+# Internal Claude plans/specs/reports - not for public repo
+docs/superpowers/

@@ -231,7 +231,7 @@ async def meetings_ical_feed(db: AsyncSession = Depends(get_db)):
     from ....core.config import get_settings
 
     now = datetime.now(timezone.utc)
-    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
+    base = (getattr(get_settings(), "frontend_url", None) or "").rstrip("/")
 
     query = (
         select(BoardMeeting)
@@ -294,7 +294,7 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
     from ....core.config import get_settings
 
     now = datetime.now(timezone.utc)
-    base = (getattr(get_settings(), "frontend_url", None) or "https://l30.org").rstrip("/")
+    base = (getattr(get_settings(), "frontend_url", None) or "").rstrip("/")
 
     query = (
         select(BoardMeeting)

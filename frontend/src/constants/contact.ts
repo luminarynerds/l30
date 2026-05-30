@@ -9,15 +9,15 @@
  */
 
 // Primary contact email
-export const CONTACT_EMAIL = 'howdy@l30.org'
+export const CONTACT_EMAIL = 'hello@example.com'
 
 // Department-specific emails
-export const PRIVACY_EMAIL = 'privacy@l30.org'
-export const GIVING_EMAIL = 'giving@l30.org'
-export const PRINT_EMAIL = 'print@l30.org'
-export const MAKERSPACE_EMAIL = 'makerspace@l30.org'
-export const INDIE_EMAIL = 'indie@l30.org'
-export const EVENTS_EMAIL = 'events@l30.org'
+export const PRIVACY_EMAIL = 'privacy@example.com'
+export const GIVING_EMAIL = 'giving@example.com'
+export const PRINT_EMAIL = 'print@example.com'
+export const MAKERSPACE_EMAIL = 'makerspace@example.com'
+export const INDIE_EMAIL = 'indie@example.com'
+export const EVENTS_EMAIL = 'events@example.com'
 
 // Phone (display format and tel: link format)
 export const LIBRARY_PHONE = '(555) 123-4567'

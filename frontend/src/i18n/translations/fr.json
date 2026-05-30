@@ -12661,7 +12661,7 @@
       "successTitle": "Request received",
       "successBody": "Your tracking number is {{trackingNumber}}. We've emailed a confirmation to you. Expected response by {{deadline}}.",
       "errorTitle": "Submission failed",
-      "errorBody": "{{error}}. Please retry; if the problem continues, email records@l30.org directly."
+      "errorBody": "{{error}}. Please retry; if the problem continues, email records@example.com directly."
     },
     "log": {
       "heading": "Disclosure log",

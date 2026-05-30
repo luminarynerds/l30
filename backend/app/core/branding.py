@@ -26,25 +26,25 @@ def _find_branding_json() -> dict:
 class BrandingSettings(BaseSettings):
 
     # --- Public-facing identity ---
-    library_name: str = "l/30 Community Library"
-    library_short_name: str = "l/30"
-    domain: str = "https://l30.org"
+    library_name: str = "Anytown Public Library"
+    library_short_name: str = "APL"
+    domain: str = "https://anytown.example"
 
     # Contact info
-    contact_email: str = "howdy@l30.org"
-    privacy_email: str = "privacy@l30.org"
-    indie_email: str = "indie@l30.org"
-    giving_email: str = "giving@l30.org"
-    events_email: str = "events@l30.org"
-    print_email: str = "print@l30.org"
-    makerspace_email: str = "makerspace@l30.org"
+    contact_email: str = "hello@example.com"
+    privacy_email: str = "privacy@example.com"
+    indie_email: str = "indie@example.com"
+    giving_email: str = "giving@example.com"
+    events_email: str = "events@example.com"
+    print_email: str = "print@example.com"
+    makerspace_email: str = "makerspace@example.com"
     phone: str = "(555) 123-4567"
     address_line1: str = "123 Main Street"
-    address_line2: str = "Somewhere Up North"
-    city: str = "Somewhere Up North"
-    state: str = "ON"
-    zip_code: str = "L1R 1R3"
-    country: str = "Canada"
+    address_line2: str = ""
+    city: str = "Anytown"
+    state: str = "OH"
+    zip_code: str = "44101"
+    country: str = "USA"
     fax: str = ""
 
     # Legal / institutional
@@ -53,7 +53,7 @@ class BrandingSettings(BaseSettings):
     state_library_id: str = ""
     governance_type: str = "municipal"
     fiscal_year_start_month: int = 1
-    timezone: str = "America/Toronto"
+    timezone: str = "America/New_York"
 
     # Visual identity
     primary_color: str = "#E89B44"

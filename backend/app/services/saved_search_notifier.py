@@ -159,7 +159,7 @@ async def _deliver_email(
 
     library_name = getattr(settings, "library_name", None) or "your library"
     public_base = (
-        getattr(settings, "frontend_url", None) or "https://l30.org"
+        getattr(settings, "frontend_url", None) or ""
     ).rstrip("/")
     catalog_url = f"{public_base}/catalog?saved={saved.id}"
 

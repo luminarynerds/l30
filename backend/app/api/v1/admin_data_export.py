@@ -11,6 +11,7 @@ successful export has been verified. The frontend surfaces this clearly.
 """
 
 from app.core.logging import get_logger
+from app.core.config import get_settings
 import re
 from datetime import datetime, timezone
 from typing import Optional
@@ -81,12 +82,17 @@ _SCOPED_TABLES: list[tuple[str, str]] = [
     ("billing_records", "billing_records"),
 ]
 
-_WIPE_INSTRUCTIONS = (
-    "To permanently delete this library system's data from L30 after a "
-    "verified export: email support@l30.org from an admin account with "
-    "the downloaded archive's manifest hash. Deletion is irreversible and "
-    "is scheduled for a 7-day cooling-off period."
-)
+def _wipe_instructions() -> str:
+    support_email = get_settings().support_email
+    return (
+        "To permanently delete this library system's data from L30 after a "
+        f"verified export: email {support_email} from an admin account with "
+        "the downloaded archive's manifest hash. Deletion is irreversible and "
+        "is scheduled for a 7-day cooling-off period."
+    )
+
+
+_WIPE_INSTRUCTIONS = _wipe_instructions()
 
 
 # --- SQL identifier safety -----------------------------------------------

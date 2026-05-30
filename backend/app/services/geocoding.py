@@ -10,7 +10,7 @@ import httpx
 logger = get_logger(__name__)
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = "l30-library/1.0 (contact@l30.org)"
+USER_AGENT = "L30-Library/1.0"
 
 _last_request_time: float = 0.0
 _lock = asyncio.Lock()
