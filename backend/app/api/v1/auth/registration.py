@@ -86,6 +86,10 @@ async def register(
     )
     if user_in.phone:
         user.set_phone(user_in.phone)
+    # Assign home_library_system_id so this patron counts toward the onboarding
+    # checklist add_patrons step (which filters by this column).
+    from app.services.setup_service import get_default_library_system_id
+    user.home_library_system_id = await get_default_library_system_id(db)
     db.add(user)
     # Flush so user.id is assigned before we link any orphan card applications;
     # both writes share the same transaction so the linkage is atomic with the

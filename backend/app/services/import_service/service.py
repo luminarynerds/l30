@@ -1095,6 +1095,15 @@ class ImportService:
                     "leaving patron_category_id=None for user %r",
                     category_code, data.get("email"),
                 )
+        # Set home_library_system_id to the sole LibrarySystem in the
+        # deployment. The import job carries no library_system field, and
+        # threading created_by_id down through _create_record is a
+        # non-minimal change; since L30 is one-system-per-deployment both
+        # are equivalent.
+        if user.home_library_system_id is None:
+            from app.services.setup_service import get_default_library_system_id
+            user.home_library_system_id = await get_default_library_system_id(db)
+
         db.add(user)
         await db.flush()
         return user.id, "users", reset_token

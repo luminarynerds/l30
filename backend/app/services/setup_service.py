@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.models.user import User, UserRole
-from app.models.multi_branch import SystemSettings
+from app.models.multi_branch import SystemSettings, LibrarySystem
 
 
 async def is_setup_required(db: AsyncSession) -> bool:
@@ -47,3 +47,7 @@ async def require_setup_not_complete(db: AsyncSession = Depends(get_db)) -> None
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Not Found",
         )
+
+async def get_default_library_system_id(db: AsyncSession) -> int | None:
+    """Return the id of the first (and normally only) LibrarySystem row, or None."""
+    return await db.scalar(select(LibrarySystem.id).order_by(LibrarySystem.id).limit(1))
