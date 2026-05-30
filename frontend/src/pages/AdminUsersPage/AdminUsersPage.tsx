@@ -11,6 +11,7 @@ import {
   Key,
 } from 'lucide-react'
 import AddUserModal from '../../components/AddUserModal'
+import InviteStaffModal from '../../components/InviteStaffModal'
 import EditUserModal from '../../components/EditUserModal'
 import AddRoleModal from '../../components/AddRoleModal'
 import EditRoleModal from '../../components/EditRoleModal'
@@ -28,6 +29,7 @@ export default function AdminUsersPage(): React.ReactElement {
 
   // Active tab state
   const [activeTab, setActiveTab] = useState<AdminTab>('users')
+  const [showInviteModal, setShowInviteModal] = useState(false)
 
   // Hooks
   const usersAdmin = useUsersAdmin()
@@ -84,7 +86,7 @@ export default function AdminUsersPage(): React.ReactElement {
 
         {/* Users Tab Content */}
         {activeTab === 'users' && (
-          <UsersTab usersAdmin={usersAdmin} />
+          <UsersTab usersAdmin={usersAdmin} onInviteStaff={() => setShowInviteModal(true)} />
         )}
 
         {/* Roles & Permissions Tab Content */}
@@ -96,6 +98,12 @@ export default function AdminUsersPage(): React.ReactElement {
         <AddUserModal
           isOpen={usersAdmin.showAddModal}
           onClose={() => usersAdmin.setShowAddModal(false)}
+          onSuccess={usersAdmin.handleUserAdded}
+        />
+
+        <InviteStaffModal
+          isOpen={showInviteModal}
+          onClose={() => setShowInviteModal(false)}
           onSuccess={usersAdmin.handleUserAdded}
         />
 

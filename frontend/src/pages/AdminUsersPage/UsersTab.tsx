@@ -9,6 +9,7 @@ import {
   Download,
   Loader2,
   AlertCircle,
+  Mail,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import UserStatsCards from './UserStatsCards'
@@ -19,9 +20,10 @@ type UsersAdminReturn = ReturnType<typeof useUsersAdmin>
 
 interface UsersTabProps {
   usersAdmin: UsersAdminReturn
+  onInviteStaff: () => void
 }
 
-const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
+const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin, onInviteStaff }) => {
   const { t } = useTranslation()
   const {
     users,
@@ -93,6 +95,15 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
                 ? `Export (${selectedUserIds.size})`
                 : 'Export'}
           </span>
+        </button>
+
+        {/* Invite Staff Button */}
+        <button
+          onClick={onInviteStaff}
+          className="flex items-center gap-2 px-6 py-3 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
+        >
+          <Mail className="w-5 h-5" />
+          <span className="hidden sm:inline">Invite Staff</span>
         </button>
 
         {/* Add User Button */}
