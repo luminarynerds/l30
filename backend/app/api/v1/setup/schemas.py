@@ -56,3 +56,21 @@ class DemoWipeRequest(BaseModel):
 class SetupResponse(BaseModel):
     success: bool
     message: str
+
+
+class SetupProgressStep(BaseModel):
+    id: str
+    title: str
+    description: str
+    action: str
+    icon: str
+    completed: bool
+    count: int | None = None
+
+
+class SetupProgressResponse(BaseModel):
+    library_system_id: int
+    completed_count: int
+    total: int
+    all_complete: bool
+    steps: list[SetupProgressStep]
