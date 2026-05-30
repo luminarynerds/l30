@@ -77,3 +77,12 @@ async def test_invite_rejects_non_staff_role_422(client, test_admin_with_org):
     body = {"email": "p@x.org", "first_name": "P", "last_name": "Q", "role": "patron"}
     resp = await client.post(INVITE, json=body, headers=admin_headers(test_admin_with_org))
     assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_invite_succeeds_even_if_email_send_fails(client, db, test_admin_with_org):
+    body = {"email": "evenif@x.org", "first_name": "E", "last_name": "F", "role": "staff"}
+    with patch("app.api.v1.staff_invites.send_staff_invite_email", new=AsyncMock(side_effect=RuntimeError("smtp down"))):
+        resp = await client.post(INVITE, json=body, headers=admin_headers(test_admin_with_org))
+    assert resp.status_code == 201
+    assert (await db.execute(select(User).where(User.email == "evenif@x.org"))).scalar_one_or_none() is not None
