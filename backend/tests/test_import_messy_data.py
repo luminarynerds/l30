@@ -133,3 +133,134 @@ async def test_messy_catalog(test_db):
         manifest=manifest,
     )
     _assert_known_good_survived(results)
+
+
+async def _seed_patron(db, barcode: str):
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    user = User(
+        email=f"{barcode.lower()}@seed.example.com",
+        password_hash=hash_password("SeedPassword123!"),
+        first_name="Seed", last_name="Patron",
+        role=UserRole.PATRON, is_active=True, email_verified=True,
+        library_card=barcode,
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return user
+
+
+async def _seed_catalog_item(db, *, title="Seed Book", isbn=None):
+    from app.models.catalog import CatalogItem, ItemStatus, CatalogingStatus
+
+    item = CatalogItem(
+        title=title, author="Seed Author", isbn=isbn,
+        status=ItemStatus.available,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return item
+
+
+async def _seed_item_copy(db, *, catalog_item_id, barcode):
+    from app.models.inventory import ItemCopy
+
+    copy = ItemCopy(
+        catalog_item_id=catalog_item_id, barcode=barcode,
+        condition="good", status="available",
+    )
+    db.add(copy)
+    await db.commit()
+    await db.refresh(copy)
+    return copy
+
+
+@pytest.mark.asyncio
+async def test_messy_holdings(test_db):
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    parent = await _seed_catalog_item(test_db, title="Holdings Parent")
+    raw = _read("messy_holdings.csv").decode("utf-8")
+    content = raw.replace("__CATALOG_ID__", str(parent.id)).encode("utf-8")
+
+    manifest = load_manifest(os.path.join(MESSY_DIR, "messy_holdings.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=content,
+        filename="messy_holdings.csv",
+        job_type=ImportJobType.HOLDINGS,
+        manifest=manifest,
+    )
+    _assert_known_good_survived(results)
+
+
+@pytest.mark.asyncio
+async def test_messy_holdings_orphan_crash(test_db):
+    """Holdings with a numeric-but-nonexistent catalog_id: characterize whether
+    the job crashes (uncaught IntegrityError) or fails the row gracefully."""
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    manifest = load_manifest(
+        os.path.join(MESSY_DIR, "messy_holdings_orphan.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_holdings_orphan.csv"),
+        filename="messy_holdings_orphan.csv",
+        job_type=ImportJobType.HOLDINGS,
+        manifest=manifest,
+        expect_crash=True,
+    )
+    # Document whichever happened; both are valuable signal.
+    assert results[0].observed in {"orphan_fk", "valid", "error"}
+
+
+@pytest.mark.asyncio
+async def test_messy_circulation(test_db):
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    await _seed_patron(test_db, "L30-CIRC-0001")
+    parent = await _seed_catalog_item(test_db, title="Circ Parent")
+    await _seed_item_copy(test_db, catalog_item_id=parent.id, barcode="COPY-CIRC-001")
+
+    manifest = load_manifest(
+        os.path.join(MESSY_DIR, "messy_circulation.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_circulation.csv"),
+        filename="messy_circulation.csv",
+        job_type=ImportJobType.CIRCULATION_HISTORY,
+        manifest=manifest,
+    )
+    _assert_known_good_survived(results)
+
+
+@pytest.mark.asyncio
+async def test_messy_circulation_orphan(test_db):
+    """Circ orphans raise ValueError -> caught -> FAILED (graceful, no crash)."""
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    await _seed_patron(test_db, "L30-CIRC-0001")
+    parent = await _seed_catalog_item(test_db, title="Circ Parent")
+    await _seed_item_copy(test_db, catalog_item_id=parent.id, barcode="COPY-CIRC-001")
+
+    manifest = load_manifest(
+        os.path.join(MESSY_DIR, "messy_circulation_orphan.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_circulation_orphan.csv"),
+        filename="messy_circulation_orphan.csv",
+        job_type=ImportJobType.CIRCULATION_HISTORY,
+        manifest=manifest,
+    )
+    # Orphan rows should be FAILED (observed "error"), not crash the job.
+    for r in results:
+        assert r.observed in {"error", "orphan_fk"}, (
+            f"circ orphan row {r.row} unexpectedly observed {r.observed}")
