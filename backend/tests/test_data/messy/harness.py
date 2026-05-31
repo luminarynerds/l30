@@ -30,7 +30,6 @@ _STATUS_TO_OUTCOME = {
     ImportRecordStatus.UPDATED: "valid",
     ImportRecordStatus.WARNING: "valid",   # warning rows still import
     ImportRecordStatus.VALID: "valid",
-    ImportRecordStatus.PROCESSED: "valid",
     ImportRecordStatus.SKIPPED: "duplicate",
     ImportRecordStatus.INVALID: "error",   # validation rejected the row
     ImportRecordStatus.FAILED: "error",    # creation raised during execute
