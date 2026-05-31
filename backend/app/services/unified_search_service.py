@@ -486,18 +486,19 @@ class UnifiedSearchService:
         year_min: int | None = None,
         year_max: int | None = None,
         language: list[str] | None = None,
-    ) -> list[UnifiedSearchResult]:
+    ) -> tuple[list[UnifiedSearchResult], int]:
         if formats and ContentFormat.EBOOK not in formats:
-            return []
+            return [], 0
         try:
             from ..services.metislib_client import get_metislib_client
             client = get_metislib_client()
             is_browse = query in ("", "*")
             data = await client.search_catalog(
                 query=None if is_browse else query,
-                per_page=min(limit, 50),
+                per_page=min(limit, MAX_MERGE_WINDOW),
             )
             items = data.get("items", []) if isinstance(data, dict) else []
+            total = int(data.get("total", len(items))) if isinstance(data, dict) else len(items)
 
             results = []
             for item in items:
@@ -543,10 +544,10 @@ class UnifiedSearchService:
                 results = [r for r in results
                            if r.publication_year is not None
                            and r.publication_year <= year_max]
-            return results
+            return results, total
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)
-            return []
+            return [], 0
 
 
 def get_unified_search_service(db):

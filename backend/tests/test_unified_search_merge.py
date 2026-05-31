@@ -88,3 +88,36 @@ def test_has_more_false_at_window_edge():
     )
     assert total == 5000
     assert has_more is False
+
+
+import pytest
+from unittest.mock import AsyncMock, patch
+
+
+@pytest.mark.asyncio
+async def test_indie_returns_results_and_true_total():
+    from app.services.unified_search_service import UnifiedSearchService
+    svc = UnifiedSearchService(db=None)  # indie path does not touch self.db
+    fake = AsyncMock(return_value={
+        "items": [{"id": 7, "title": "Indie One", "author_name": "A",
+                   "isbn": "999", "publication_year": 2024}],
+        "total": 178, "page": 1, "per_page": 100, "total_pages": 2,
+    })
+    # _search_indie_ebooks does `from ..services.metislib_client import
+    # get_metislib_client` INSIDE the method, so patch it at the source module.
+    with patch("app.services.metislib_client.get_metislib_client",
+               return_value=AsyncMock(search_catalog=fake)):
+        results, total = await svc._search_indie_ebooks("*", None, 100)
+    assert total == 178
+    assert len(results) == 1 and results[0].title == "Indie One"
+
+
+@pytest.mark.asyncio
+async def test_indie_failure_returns_empty_zero():
+    from app.services.unified_search_service import UnifiedSearchService
+    svc = UnifiedSearchService(db=None)
+    boom = AsyncMock(side_effect=RuntimeError("metislib down"))
+    with patch("app.services.metislib_client.get_metislib_client",
+               return_value=AsyncMock(search_catalog=boom)):
+        results, total = await svc._search_indie_ebooks("*", None, 100)
+    assert results == [] and total == 0
