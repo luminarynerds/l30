@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Messy-data import stress harness.
+
+Drives realistic legacy-ILS dirty data through the real ImportService pipeline
+and records where it breaks. See
+docs/superpowers/plans/2026-05-31-l30-messy-data-import-stress-harness.md
+"""
+
+import os
+
+from tests.test_data.messy.manifest import load_manifest, RowSpec
+
+MESSY_DIR = os.path.dirname(__file__) + "/test_data/messy"
+
+
+def test_manifest_loader_roundtrip(tmp_path):
+    import json
+
+    p = tmp_path / "m.manifest.json"
+    p.write_text(json.dumps({
+        "job_type": "patrons",
+        "rows": [
+            {"row": 1, "defect_class": "valid", "expected_outcome": "valid"},
+            {"row": 2, "defect_class": "empty_required_email",
+             "expected_outcome": "error"},
+        ],
+    }))
+    m = load_manifest(str(p))
+    assert m.job_type == "patrons"
+    assert len(m.rows) == 2
+    assert isinstance(m.rows[0], RowSpec)
+    assert m.rows[0].expected_outcome == "valid"
+    assert m.rows[1].defect_class == "empty_required_email"
+    assert m.expected_for(2) == "error"
