@@ -44,7 +44,7 @@ class ContentFormat(str, Enum):
     OTHER = "other"
 
 
-MAX_MERGE_WINDOW = 1000  # bound cross-source pagination depth (offset+limit)
+MAX_MERGE_WINDOW = 5000  # bound cross-source pagination depth (offset+limit); high enough to cover the full local+indie catalog so browse totals stay reachable
 
 
 def _dedup_key(r: "UnifiedSearchResult") -> str:
