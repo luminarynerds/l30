@@ -44,6 +44,74 @@ class ContentFormat(str, Enum):
     OTHER = "other"
 
 
+MAX_MERGE_WINDOW = 1000  # bound cross-source pagination depth (offset+limit)
+
+
+def _dedup_key(r: "UnifiedSearchResult") -> str:
+    if r.isbn:
+        return r.isbn.strip().lower()
+    return f"{(r.title or '').strip().lower()}:{(r.author or '').strip().lower()}"
+
+
+def _result_sort_key(sort_by: str | None):
+    """Return (key_func, reverse_default) for the requested browse sort.
+
+    relevance (or unset) -> sort by relevance_score descending (search behavior).
+    """
+    if sort_by == "title":
+        return (lambda r: (r.title or "").lower(), False)
+    if sort_by == "author":
+        return (lambda r: (r.author or "").lower(), False)
+    if sort_by == "year":
+        return (lambda r: r.publication_year if r.publication_year is not None else -1, False)
+    return (lambda r: r.relevance_score, True)
+
+
+def _merge_and_paginate(
+    sources: "list[tuple[list[UnifiedSearchResult], int]]",
+    *,
+    offset: int,
+    limit: int,
+    sort_by: str | None,
+    sort_direction: str | None,
+    deduplicate: bool,
+) -> "tuple[list[UnifiedSearchResult], int, bool]":
+    """Merge per-source (results, total) into one sorted, paginated page.
+
+    - merged total = sum of per-source totals (dedup overcount accepted).
+    - results deduped by ISBN/title+author when deduplicate=True.
+    - sorted by the requested key; relevance path preserved for search.
+    - has_more bounded by MAX_MERGE_WINDOW.
+    """
+    merged_total = sum(total for _results, total in sources)
+
+    merged: list = []
+    for results, _total in sources:
+        merged.extend(results)
+
+    key_func, reverse_default = _result_sort_key(sort_by)
+    reverse = reverse_default
+    if sort_by in ("title", "author", "year"):
+        reverse = (sort_direction == "desc")
+    merged.sort(key=key_func, reverse=reverse)
+
+    if deduplicate:
+        seen: set = set()
+        deduped: list = []
+        for r in merged:
+            k = _dedup_key(r)
+            if k in seen:
+                continue
+            seen.add(k)
+            deduped.append(r)
+        merged = deduped
+
+    page = merged[offset:offset + limit]
+    reachable = min(merged_total, MAX_MERGE_WINDOW)
+    has_more = (offset + limit) < reachable
+    return page, merged_total, has_more
+
+
 @dataclass
 class UnifiedSearchResult:
     # Identification
