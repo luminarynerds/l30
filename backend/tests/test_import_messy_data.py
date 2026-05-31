@@ -264,3 +264,40 @@ async def test_messy_circulation_orphan(test_db):
     for r in results:
         assert r.observed in {"error", "orphan_fk"}, (
             f"circ orphan row {r.row} unexpectedly observed {r.observed}")
+
+
+@pytest.mark.asyncio
+async def test_messy_fines(test_db):
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    await _seed_patron(test_db, "L30-FINE-0001")
+
+    manifest = load_manifest(os.path.join(MESSY_DIR, "messy_fines.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_fines.csv"),
+        filename="messy_fines.csv",
+        job_type=ImportJobType.FINES,
+        manifest=manifest,
+    )
+    _assert_known_good_survived(results)
+
+
+@pytest.mark.asyncio
+async def test_messy_holds(test_db):
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    await _seed_patron(test_db, "L30-HOLD-0001")
+    await _seed_catalog_item(test_db, title="The Great Gatsby", isbn="9780743273565")
+
+    manifest = load_manifest(os.path.join(MESSY_DIR, "messy_holds.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_holds.csv"),
+        filename="messy_holds.csv",
+        job_type=ImportJobType.HOLDS,
+        manifest=manifest,
+    )
+    _assert_known_good_survived(results)
