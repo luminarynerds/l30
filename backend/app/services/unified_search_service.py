@@ -44,7 +44,7 @@ class ContentFormat(str, Enum):
     OTHER = "other"
 
 
-MAX_MERGE_WINDOW = 1000  # bound cross-source pagination depth (offset+limit)
+MAX_MERGE_WINDOW = 5000  # bound cross-source pagination depth (offset+limit); high enough to cover the full local+indie catalog so browse totals stay reachable
 
 
 def _dedup_key(r: "UnifiedSearchResult") -> str:
@@ -494,12 +494,34 @@ class UnifiedSearchService:
             from ..services.metislib_client import get_metislib_client
             client = get_metislib_client()
             is_browse = query in ("", "*")
-            data = await client.search_catalog(
-                query=None if is_browse else query,
-                per_page=min(limit, MAX_MERGE_WINDOW),
-            )
-            items = data.get("items", []) if isinstance(data, dict) else []
-            total = int(data.get("total", len(items))) if isinstance(data, dict) else len(items)
+            # MetisLib hard-caps per_page at 100, so page through it to gather
+            # all indie candidates (the indie collection is small). Bound the
+            # number fetched so a future large indie corpus can't blow up the
+            # merge; `total` always reflects MetisLib's reported true count.
+            INDIE_PAGE_SIZE = 100
+            indie_fetch_cap = min(limit, MAX_MERGE_WINDOW)
+            items: list = []
+            total = 0
+            page = 1
+            while len(items) < indie_fetch_cap:
+                data = await client.search_catalog(
+                    query=None if is_browse else query,
+                    page=page,
+                    per_page=INDIE_PAGE_SIZE,
+                )
+                if not isinstance(data, dict):
+                    break
+                total = int(data.get("total", total))
+                batch = data.get("items", [])
+                if not batch:
+                    break
+                items.extend(batch)
+                if len(items) >= total or len(batch) < INDIE_PAGE_SIZE:
+                    break
+                page += 1
+            items = items[:indie_fetch_cap]
+            if not total:
+                total = len(items)
 
             results = []
             for item in items:

@@ -158,3 +158,26 @@ async def test_search_merges_true_totals_and_paginates():
     assert resp.has_more is True
     assert [r.title for r in resp.results] == ["Apple", "Mango"]
     assert resp.source_counts == {"local": 1949, "indie": 178}
+
+
+@pytest.mark.asyncio
+async def test_indie_pages_through_metislib_100_cap():
+    """MetisLib hard-caps per_page at 100; indie must page to gather all 178."""
+    from app.services.unified_search_service import UnifiedSearchService
+    svc = UnifiedSearchService(db=None)
+
+    def page_resp(*args, **kwargs):
+        p = kwargs.get("page", 1)
+        if p == 1:
+            return {"items": [{"id": i, "title": f"E{i}"} for i in range(100)],
+                    "total": 178, "page": 1, "per_page": 100}
+        return {"items": [{"id": i, "title": f"E{i}"} for i in range(100, 178)],
+                "total": 178, "page": 2, "per_page": 100}
+
+    fake = AsyncMock(side_effect=page_resp)
+    with patch("app.services.metislib_client.get_metislib_client",
+               return_value=AsyncMock(search_catalog=fake)):
+        results, total = await svc._search_indie_ebooks("*", None, 1000)
+    assert total == 178
+    assert len(results) == 178
+    assert fake.await_count == 2
