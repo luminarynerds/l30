@@ -1,0 +1,17 @@
+{
+  "job_type": "holds",
+  "rows": [
+    {
+      "row": 1,
+      "defect_class": "valid",
+      "expected_outcome": "valid",
+      "note": "hold referencing seeded ISBN"
+    },
+    {
+      "row": 2,
+      "defect_class": "eu_date_and_bad_position",
+      "expected_outcome": "warning",
+      "note": "DD/MM date + non-numeric queue position; record actual handling"
+    }
+  ]
+}
