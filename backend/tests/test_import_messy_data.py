@@ -9,7 +9,10 @@ docs/superpowers/plans/2026-05-31-l30-messy-data-import-stress-harness.md
 
 import os
 
+import pytest
+
 from tests.test_data.messy.manifest import load_manifest, RowSpec
+from app.services.import_service import ImportJobType
 
 MESSY_DIR = os.path.dirname(__file__) + "/test_data/messy"
 
@@ -80,3 +83,53 @@ def test_generator_is_deterministic():
             assert filecmp.cmp(committed_path, fresh_path, shallow=False), (
                 f"{name} differs from committed copy — regenerate and commit"
             )
+
+
+def _read(name: str) -> bytes:
+    with open(os.path.join(MESSY_DIR, name), "rb") as f:
+        return f.read()
+
+
+def _assert_known_good_survived(results):
+    """Every manifest row whose expected outcome is 'valid' must be observed
+    as 'valid' (created/updated). This is the harness's hard guarantee: it can
+    tell good rows from bad. Mismatches on non-'valid' rows are findings, not
+    harness failures, and are captured in the report."""
+    for r in results:
+        if r.expected == "valid":
+            assert r.observed == "valid", (
+                f"known-good row {r.row} of {r.file} did not survive: "
+                f"observed={r.observed} status={r.record_status} detail={r.detail}"
+            )
+
+
+@pytest.mark.asyncio
+async def test_messy_patrons(test_db):
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    manifest = load_manifest(os.path.join(MESSY_DIR, "messy_patrons.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_patrons.csv"),
+        filename="messy_patrons.csv",
+        job_type=ImportJobType.PATRONS,
+        manifest=manifest,
+    )
+    _assert_known_good_survived(results)
+
+
+@pytest.mark.asyncio
+async def test_messy_catalog(test_db):
+    from tests.test_data.messy.harness import drive_pipeline
+    from tests.test_data.messy.manifest import load_manifest
+
+    manifest = load_manifest(os.path.join(MESSY_DIR, "messy_catalog.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_catalog.csv"),
+        filename="messy_catalog.csv",
+        job_type=ImportJobType.CATALOG_ITEMS,
+        manifest=manifest,
+    )
+    _assert_known_good_survived(results)
