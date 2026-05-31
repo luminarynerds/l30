@@ -181,17 +181,31 @@ async def _seed_item_copy(db, *, catalog_item_id, barcode):
 
 
 async def _ensure_system_settings(db):
-    """Seed the singleton LibrarySystem + its SystemSettings row.
+    """Seed a LibrarySystem + its SystemSettings row.
 
     circulation_policy.resolve() (reached when a circ row has no explicit
     due_date) raises RuntimeError if no system_settings row exists. Prod always
     has one; the empty test DB does not. This is harness setup, not a bug.
+
+    get_default_library_system_id returns None on an empty DB (it does NOT
+    auto-create), so we create the LibrarySystem first when absent.
     """
     from app.services.setup_service import get_default_library_system_id
-    from app.models.multi_branch import SystemSettings
+    from app.models.multi_branch import LibrarySystem, SystemSettings
     from sqlalchemy import select
 
     sys_id = await get_default_library_system_id(db)
+    if sys_id is None:
+        ls = LibrarySystem(
+            name="Harness Test Library",
+            code="HARN",
+            is_active=True,
+        )
+        db.add(ls)
+        await db.commit()
+        await db.refresh(ls)
+        sys_id = ls.id
+
     existing = await db.execute(
         select(SystemSettings.library_system_id).where(
             SystemSettings.library_system_id == sys_id)
@@ -244,6 +258,7 @@ async def test_messy_holdings_orphan_crash(test_db):
     assert results[0].observed in {"orphan_fk", "valid", "error"}
 
 
+@pytest.mark.xfail(strict=True, reason="BUG: circ rows with no return_date create active checkouts; the messy file has 3 open checkouts on one item_copy, and partial unique index ix_active_item_copy_checkout allows only one active checkout per copy -> uncaught UniqueViolationError crashes the whole job (same narrow-except class as holdings copy_number)")
 @pytest.mark.asyncio
 async def test_messy_circulation(test_db):
     from tests.test_data.messy.harness import drive_pipeline
@@ -310,7 +325,7 @@ async def test_messy_fines(test_db):
     _assert_known_good_survived(results)
 
 
-@pytest.mark.xfail(strict=True, reason='BUG: _resolve_catalog_reference does int(catalog_ref) on a 13-digit ISBN -> OverflowError value out of int32 range')
+@pytest.mark.xfail(strict=True, reason="BUG: _resolve_catalog_reference passes int(isbn)=9780743273565 to asyncpg, which overflows Postgres int4 (CatalogItem.id); OverflowError is not in execute()'s narrow except tuple -> whole job crashes")
 @pytest.mark.asyncio
 async def test_messy_holds(test_db):
     from tests.test_data.messy.harness import drive_pipeline
