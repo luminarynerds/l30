@@ -301,3 +301,95 @@ async def test_messy_holds(test_db):
         manifest=manifest,
     )
     _assert_known_good_survived(results)
+
+
+# -- Characterization tests for the three headline hypotheses --------------
+# These encode CURRENT behavior (confirmed empirically). Green now; turn RED
+# if the pipeline's handling changes -- at which point update the report
+# narrative.
+
+
+def test_hypothesis_ambiguous_date_parses_us_style():
+    """02/03/2024 is ambiguous. _parse_date tries %m/%d/%Y before %d/%m/%Y,
+    so it silently resolves to Feb 3 (US), never Mar 2 (EU). Documents the
+    silent-coercion risk for any library whose legacy data is DD/MM/YYYY."""
+    from app.services.import_service import _parse_date
+    from tests.test_data.messy.harness import OUTCOMES
+
+    result = _parse_date("02/03/2024")
+    assert result is not None
+    is_us = (result.month == 2 and result.day == 3)
+    OUTCOMES.append({
+        "job_type": "circulation_history", "file": "(unit)", "row": 0,
+        "defect_class": "ambiguous_date", "expected": "us_or_flagged",
+        "observed": "us_silent" if is_us else "other",
+        "record_status": None, "matched": False,
+        "detail": f"02/03/2024 -> {result.date().isoformat()} (US-style, no warning)",
+    })
+    assert is_us, "behavior changed -- update the report narrative"
+
+
+@pytest.mark.asyncio
+async def test_hypothesis_near_duplicate_catalog_detected(test_db):
+    """Row 7 of messy_catalog (same title, author missing a period) -- record
+    whether the title-exact + fuzzy-author check catches it as a duplicate."""
+    from tests.test_data.messy.harness import drive_pipeline, OUTCOMES
+    from tests.test_data.messy.manifest import load_manifest
+
+    manifest = load_manifest(os.path.join(MESSY_DIR, "messy_catalog.manifest.json"))
+    results = await drive_pipeline(
+        test_db,
+        file_content=_read("messy_catalog.csv"),
+        filename="messy_catalog.csv",
+        job_type=ImportJobType.CATALOG_ITEMS,
+        manifest=manifest,
+    )
+    near_dup = next(r for r in results if r.row == 7)
+    OUTCOMES.append({
+        "job_type": "catalog_items", "file": "(hypothesis)", "row": 7,
+        "defect_class": "near_duplicate_title_author",
+        "expected": "duplicate", "observed": near_dup.observed,
+        "record_status": near_dup.record_status,
+        "matched": near_dup.observed == "duplicate",
+        "detail": "near-dup detection verdict",
+    })
+    # Record-only: whether caught or not is a headline finding, not a hard fail.
+    assert near_dup.observed in {"duplicate", "valid"}
+
+
+@pytest.mark.asyncio
+async def test_hypothesis_holdings_orphan_crashes(test_db):
+    """Confirm the holdings orphan path raises an uncaught IntegrityError
+    rather than landing the row in FAILED. Encodes the spec's central
+    'narrow-except' constraint (confirmed empirically)."""
+    import sqlalchemy.exc
+    from app.models.import_job import ImportJobType as JT
+    from app.services.import_service import ImportService, DuplicateAction
+    from tests.test_data.messy.harness import OUTCOMES, _ensure_creator
+
+    content = _read("messy_holdings_orphan.csv")
+    creator_id = await _ensure_creator(test_db)
+    job = await ImportService.upload(
+        db=test_db, file_content=content, filename="messy_holdings_orphan.csv",
+        job_type=JT.HOLDINGS, duplicate_action=DuplicateAction.SKIP,
+        error_threshold=100.0, created_by_id=creator_id,
+    )
+    job = await ImportService.validate(test_db, job)
+    crashed = False
+    detail = ""
+    try:
+        await ImportService.execute(test_db, job)
+    except sqlalchemy.exc.IntegrityError as exc:
+        crashed = True
+        detail = f"IntegrityError: {str(exc).splitlines()[0]}"
+        await test_db.rollback()
+    except Exception as exc:  # noqa: BLE001
+        detail = f"unexpected {type(exc).__name__}: {exc}"
+        await test_db.rollback()
+    OUTCOMES.append({
+        "job_type": "holdings", "file": "(hypothesis)", "row": 1,
+        "defect_class": "orphan_catalog_id",
+        "expected": "orphan_fk", "observed": "crash" if crashed else "graceful",
+        "record_status": None, "matched": crashed, "detail": detail,
+    })
+    assert crashed, "holdings orphan no longer crashes -- update report narrative"
