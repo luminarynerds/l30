@@ -49,3 +49,34 @@ def test_manifest_loader_rejects_invalid_outcome(tmp_path):
         assert "NOPE" in str(e)
     else:
         raise AssertionError("expected load_manifest to reject invalid outcome")
+
+
+def test_generator_is_deterministic():
+    """Re-running the generator must produce byte-identical committed files."""
+    import glob
+    import filecmp
+    import tempfile
+
+    from tests.test_data.messy import generate as gen
+
+    committed = {
+        os.path.basename(p): p
+        for p in glob.glob(os.path.join(MESSY_DIR, "messy_*"))
+        if p.endswith((".csv", ".manifest.json"))
+    }
+    assert committed, "no committed fixtures found; run the generator first"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        orig_here = gen.HERE
+        try:
+            gen.HERE = tmp
+            gen.generate_all()
+        finally:
+            gen.HERE = orig_here
+
+        for name, committed_path in committed.items():
+            fresh_path = os.path.join(tmp, name)
+            assert os.path.exists(fresh_path), f"generator did not emit {name}"
+            assert filecmp.cmp(committed_path, fresh_path, shallow=False), (
+                f"{name} differs from committed copy — regenerate and commit"
+            )
