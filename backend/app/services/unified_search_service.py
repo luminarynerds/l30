@@ -317,40 +317,40 @@ class UnifiedSearchService:
             with tracer.start_as_current_span("unified_search.parallel_sources"):
                 results_lists = await asyncio.gather(*search_tasks)
 
-            # Collect results
-            all_results: list[UnifiedSearchResult] = []
-            source_counts: dict[str, int] = {}
-            sources_searched: list[str] = []
-
-            # Build list of which sources were actually searched (in task order)
+            # Same order tasks were appended to search_tasks above: local then indie.
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
             if ContentSource.INDIE in sources:
                 searched_sources.append(ContentSource.INDIE)
 
-            for source, results in zip(searched_sources, results_lists):
-                source_key = source.value
-                sources_searched.append(source_key)
-                source_counts[source_key] = len(results)
-                all_results.extend(results)
+            # results_lists is now a list of (results, total) tuples, in task order
+            per_source: list[tuple[list[UnifiedSearchResult], int]] = list(results_lists)
 
-            # Sort by relevance
-            all_results.sort(key=lambda r: r.relevance_score, reverse=True)
+            sources_searched: list[str] = [s.value for s in searched_sources]
+            source_counts: dict[str, int] = {
+                s.value: total for s, (_results, total) in zip(searched_sources, per_source)
+            }
 
-            # Apply pagination
-            paginated = all_results[offset:offset + limit]
+            paginated, total_results, has_more = _merge_and_paginate(
+                per_source,
+                offset=offset,
+                limit=limit,
+                sort_by=sort_by,
+                sort_direction=sort_direction,
+                deduplicate=deduplicate,
+            )
 
             elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
 
             return UnifiedSearchResponse(
                 query=query,
-                total_results=len(all_results),
+                total_results=total_results,
                 results=paginated,
                 sources_searched=sources_searched,
                 source_counts=source_counts,
                 search_time_ms=round(elapsed_ms, 1),
-                has_more=len(all_results) > offset + limit,
+                has_more=has_more,
             )
 
     # =========================================================================

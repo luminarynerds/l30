@@ -140,3 +140,21 @@ async def test_local_returns_results_and_true_total():
     assert len(results) == 1 and results[0].title == "Local A"
     _args, kwargs = fake_exec.call_args
     assert kwargs["per_page"] == min(100, MAX_MERGE_WINDOW)
+
+
+@pytest.mark.asyncio
+async def test_search_merges_true_totals_and_paginates():
+    from app.services.unified_search_service import UnifiedSearchService
+    svc = UnifiedSearchService(db=None)
+    local = ([_mk("Apple", year=1990), _mk("Zed", year=2000)], 1949)
+    indie = ([_mk("Mango", year=1995, source=ContentSource.INDIE)], 178)
+    with patch.object(svc, "_search_local_catalog", AsyncMock(return_value=local)), \
+         patch.object(svc, "_search_indie_ebooks", AsyncMock(return_value=indie)):
+        resp = await svc.search(
+            "*", limit=2, offset=0,
+            sort_by="title", sort_direction="asc",
+        )
+    assert resp.total_results == 1949 + 178
+    assert resp.has_more is True
+    assert [r.title for r in resp.results] == ["Apple", "Mango"]
+    assert resp.source_counts == {"local": 1949, "indie": 178}
