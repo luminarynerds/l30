@@ -121,3 +121,22 @@ async def test_indie_failure_returns_empty_zero():
                return_value=AsyncMock(search_catalog=boom)):
         results, total = await svc._search_indie_ebooks("*", None, 100)
     assert results == [] and total == 0
+
+
+@pytest.mark.asyncio
+async def test_local_returns_results_and_true_total():
+    from app.services.unified_search_service import UnifiedSearchService
+    svc = UnifiedSearchService(db=None)
+    fake_exec = AsyncMock(return_value={
+        "items": [
+            {"id": 1, "title": "Local A", "author": "Z", "item_type": "book",
+             "isbn": "111", "publication_year": 2020, "status": "available"},
+        ],
+        "total": 1949,
+    })
+    with patch("app.api.v1.catalog.helpers._execute_catalog_search", fake_exec):
+        results, total = await svc._search_local_catalog("*", None, 100)
+    assert total == 1949
+    assert len(results) == 1 and results[0].title == "Local A"
+    _args, kwargs = fake_exec.call_args
+    assert kwargs["per_page"] == min(100, MAX_MERGE_WINDOW)

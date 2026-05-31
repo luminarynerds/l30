@@ -377,7 +377,7 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
-    ) -> list[UnifiedSearchResult]:
+    ) -> tuple[list[UnifiedSearchResult], int]:
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
             from ..api.v1.catalog.helpers import _execute_catalog_search
@@ -412,10 +412,11 @@ class UnifiedSearchService:
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,
                 page=1,
-                per_page=min(limit, 200),  # cap; cross-source pagination drift is a documented known limitation
+                per_page=min(limit, MAX_MERGE_WINDOW),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
             )
             items = result.get("items", [])
+            total = int(result.get("total", len(items)))
 
             results: list[UnifiedSearchResult] = []
             for item in items:
@@ -467,10 +468,10 @@ class UnifiedSearchService:
                     relevance_score=1.0,
                     dedup_key=dedup_key,
                 ))
-            return results
+            return results, total
         except Exception:
             logger.exception("Local catalog search failed for query: %s", query)
-            return []
+            return [], 0
 
 
     # =========================================================================
