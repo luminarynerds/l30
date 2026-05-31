@@ -989,7 +989,12 @@ class ImportService:
         db: AsyncSession, job_type: ImportJobType, data: dict
     ) -> tuple[int, str]:
         if job_type == ImportJobType.PATRONS:
-            return await ImportService._create_patron(db, data)
+            # _create_patron returns (id, table, reset_token); the bulk-import
+            # path does not email patrons (the go-live runbook sends welcome
+            # links as a separate step), so the plaintext token is discarded
+            # here and the 3-tuple is normalized to the (id, table) contract.
+            user_id, table, _reset_token = await ImportService._create_patron(db, data)
+            return user_id, table
         elif job_type in (ImportJobType.CATALOG_ITEMS, ImportJobType.MARC_RECORDS):
             return await ImportService._create_catalog_item(db, data)
         elif job_type == ImportJobType.HOLDINGS:
@@ -1159,12 +1164,24 @@ class ImportService:
         except ValueError:
             condition = ItemCondition.GOOD
 
-        copy_number = 1
+        catalog_id = int(data["catalog_id"])
+
+        copy_number = None
         if data.get("copy_number"):
             try:
                 copy_number = int(data["copy_number"])
             except ValueError:
                 logger.warning("Invalid copy_number value: %s", data["copy_number"])
+        if copy_number is None:
+            # No copy_number given: assign the next free one for this title so
+            # multiple imported copies don't collide on the
+            # (catalog_item_id, copy_number) unique constraint.
+            result = await db.execute(
+                select(func.max(ItemCopy.copy_number)).where(
+                    ItemCopy.catalog_item_id == catalog_id
+                )
+            )
+            copy_number = (result.scalar_one_or_none() or 0) + 1
 
         replacement_cost = None
         if data.get("replacement_cost"):
@@ -1174,7 +1191,7 @@ class ImportService:
                 logger.warning("Invalid replacement_cost value: %s", data["replacement_cost"])
 
         copy = ItemCopy(
-            catalog_item_id=int(data["catalog_id"]),
+            catalog_item_id=catalog_id,
             barcode=data.get("item_barcode", "").strip(),
             condition=condition,
             copy_number=copy_number,
@@ -1270,15 +1287,19 @@ class ImportService:
         if not catalog_ref:
             return None
 
-        # Try as numeric ID first
+        # Try as numeric ID first. Only treat it as an id when it fits a
+        # Postgres int4 (CatalogItem.id); a 13-digit ISBN parses as int but
+        # overflows int4, so binding it to the id column raises before the
+        # query runs. Out-of-range numerics fall through to the ISBN lookup.
         try:
             item_id = int(catalog_ref)
-            result = await db.execute(
-                select(CatalogItem.id).where(CatalogItem.id == item_id)
-            )
-            existing = result.scalar_one_or_none()
-            if existing:
-                return existing
+            if 1 <= item_id <= 2147483647:
+                result = await db.execute(
+                    select(CatalogItem.id).where(CatalogItem.id == item_id)
+                )
+                existing = result.scalar_one_or_none()
+                if existing:
+                    return existing
         except ValueError:
             pass
 

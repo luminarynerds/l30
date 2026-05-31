@@ -5,7 +5,7 @@
       "row": 1,
       "defect_class": "valid",
       "expected_outcome": "valid",
-      "note": "ISO checkout date"
+      "note": "ISO checkout date, completed loan"
     },
     {
       "row": 2,

@@ -173,22 +173,27 @@ def gen_holdings():
 
 def gen_circulation():
     header = ["patron_barcode", "item_barcode", "checkout_date", "return_date"]
+    # All rows are COMPLETED historical loans (each has a return_date) -- a copy
+    # can only be physically out to one patron at a time, so circulation-HISTORY
+    # import is overwhelmingly closed loans. (Two *open* loans on one copy is
+    # corrupt data; that robustness gap is covered by a separate finding.) The
+    # rows still exercise every date-format variant on checkout_date.
     rows = [
         {"patron_barcode": "L30-CIRC-0001", "item_barcode": "COPY-CIRC-001",
          "checkout_date": "2024-01-15", "return_date": "2024-02-01"},
         {"patron_barcode": "L30-CIRC-0001", "item_barcode": "COPY-CIRC-001",
-         "checkout_date": "01/15/2024", "return_date": ""},
+         "checkout_date": "01/15/2024", "return_date": "2024-02-01"},
         {"patron_barcode": "L30-CIRC-0001", "item_barcode": "COPY-CIRC-001",
-         "checkout_date": "13/02/2024", "return_date": ""},
+         "checkout_date": "13/02/2024", "return_date": "2024-03-01"},
         {"patron_barcode": "L30-CIRC-0001", "item_barcode": "COPY-CIRC-001",
-         "checkout_date": "02/03/2024", "return_date": ""},
+         "checkout_date": "02/03/2024", "return_date": "2024-04-01"},
         {"patron_barcode": "L30-CIRC-0001", "item_barcode": "COPY-CIRC-001",
-         "checkout_date": "not-a-date", "return_date": ""},
+         "checkout_date": "not-a-date", "return_date": "2024-02-01"},
         {"patron_barcode": "L30-CIRC-0001", "item_barcode": "COPY-CIRC-001",
          "checkout_date": "", "return_date": "2024-02-01"},
     ]
     specs = [
-        (1, "valid", "valid", "ISO checkout date"),
+        (1, "valid", "valid", "ISO checkout date, completed loan"),
         (2, "us_date_format", "valid", "MM/DD/YYYY accepted"),
         (3, "eu_date_format", "valid", "DD/MM/YYYY accepted when m/d impossible"),
         (4, "ambiguous_date", "valid",

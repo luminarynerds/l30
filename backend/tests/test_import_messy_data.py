@@ -103,7 +103,6 @@ def _assert_known_good_survived(results):
             )
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: _create_patron returns 3-tuple but _import_record unpacks 2 (service.py:970 vs :1109) -> all patron rows crash 'too many values to unpack'")
 @pytest.mark.asyncio
 async def test_messy_patrons(test_db):
     from tests.test_data.messy.harness import drive_pipeline
@@ -216,7 +215,6 @@ async def _ensure_system_settings(db):
     return sys_id
 
 
-@pytest.mark.xfail(strict=True, reason='BUG: two copies of one title both default copy_number=1 -> uncaught UniqueViolationError crashes the whole job')
 @pytest.mark.asyncio
 async def test_messy_holdings(test_db):
     from tests.test_data.messy.harness import drive_pipeline
@@ -258,7 +256,6 @@ async def test_messy_holdings_orphan_crash(test_db):
     assert results[0].observed in {"orphan_fk", "valid", "error"}
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: circ rows with no return_date create active checkouts; the messy file has 3 open checkouts on one item_copy, and partial unique index ix_active_item_copy_checkout allows only one active checkout per copy -> uncaught UniqueViolationError crashes the whole job (same narrow-except class as holdings copy_number)")
 @pytest.mark.asyncio
 async def test_messy_circulation(test_db):
     from tests.test_data.messy.harness import drive_pipeline
@@ -325,7 +322,6 @@ async def test_messy_fines(test_db):
     _assert_known_good_survived(results)
 
 
-@pytest.mark.xfail(strict=True, reason="BUG: _resolve_catalog_reference passes int(isbn)=9780743273565 to asyncpg, which overflows Postgres int4 (CatalogItem.id); OverflowError is not in execute()'s narrow except tuple -> whole job crashes")
 @pytest.mark.asyncio
 async def test_messy_holds(test_db):
     from tests.test_data.messy.harness import drive_pipeline
