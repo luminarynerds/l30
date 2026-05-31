@@ -33,3 +33,19 @@ def test_manifest_loader_roundtrip(tmp_path):
     assert m.rows[0].expected_outcome == "valid"
     assert m.rows[1].defect_class == "empty_required_email"
     assert m.expected_for(2) == "error"
+
+
+def test_manifest_loader_rejects_invalid_outcome(tmp_path):
+    import json
+
+    p = tmp_path / "bad.manifest.json"
+    p.write_text(json.dumps({
+        "job_type": "patrons",
+        "rows": [{"row": 1, "defect_class": "x", "expected_outcome": "NOPE"}],
+    }))
+    try:
+        load_manifest(str(p))
+    except AssertionError as e:
+        assert "NOPE" in str(e)
+    else:
+        raise AssertionError("expected load_manifest to reject invalid outcome")

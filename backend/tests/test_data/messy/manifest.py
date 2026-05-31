@@ -46,7 +46,7 @@ def load_manifest(path: str) -> Manifest:
     rows = []
     for entry in raw["rows"]:
         assert entry["expected_outcome"] in VALID_OUTCOMES, (
-            f"bad expected_outcome {entry[expected_outcome]!r} in {path}"
+            f"bad expected_outcome {entry["expected_outcome"]!r} in {path}"
         )
         rows.append(RowSpec(
             row=entry["row"],
