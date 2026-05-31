@@ -459,13 +459,28 @@ def _write_messy_report():
         exp, obs = o["expected"], o["observed"]
         if o.get("matched"):
             return "ok"
+        # An orphan-FK row that lands in "error" (row FAILED gracefully) is the
+        # DESIRED outcome, not a divergence — contrast the holdings orphan which
+        # crashes the whole job. Treat graceful orphan handling as ok.
+        if exp == "orphan_fk" and obs == "error":
+            return "ok"
         if obs == "valid" and exp in {"error", "duplicate", "orphan_fk"}:
             return "SILENT"
         if obs in {"crash", "orphan_fk"} and exp not in {"orphan_fk"}:
             return "CRASH"
         return "MISMATCH"
 
-    rows = list(OUTCOMES)
+    # Dedup: some hypothesis tests re-drive a file already covered by a job-type
+    # test, so identical row verdicts can appear twice in OUTCOMES.
+    seen = set()
+    rows = []
+    for o in OUTCOMES:
+        key = (o["job_type"], o["file"], o["row"], o["defect_class"],
+               o["expected"], o["observed"])
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(o)
     for o in rows:
         o["classification"] = classify(o)
 
