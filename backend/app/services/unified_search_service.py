@@ -44,6 +44,74 @@ class ContentFormat(str, Enum):
     OTHER = "other"
 
 
+MAX_MERGE_WINDOW = 1000  # bound cross-source pagination depth (offset+limit)
+
+
+def _dedup_key(r: "UnifiedSearchResult") -> str:
+    if r.isbn:
+        return r.isbn.strip().lower()
+    return f"{(r.title or '').strip().lower()}:{(r.author or '').strip().lower()}"
+
+
+def _result_sort_key(sort_by: str | None):
+    """Return (key_func, reverse_default) for the requested browse sort.
+
+    relevance (or unset) -> sort by relevance_score descending (search behavior).
+    """
+    if sort_by == "title":
+        return (lambda r: (r.title or "").lower(), False)
+    if sort_by == "author":
+        return (lambda r: (r.author or "").lower(), False)
+    if sort_by == "year":
+        return (lambda r: r.publication_year if r.publication_year is not None else -1, False)
+    return (lambda r: r.relevance_score, True)
+
+
+def _merge_and_paginate(
+    sources: "list[tuple[list[UnifiedSearchResult], int]]",
+    *,
+    offset: int,
+    limit: int,
+    sort_by: str | None,
+    sort_direction: str | None,
+    deduplicate: bool,
+) -> "tuple[list[UnifiedSearchResult], int, bool]":
+    """Merge per-source (results, total) into one sorted, paginated page.
+
+    - merged total = sum of per-source totals (dedup overcount accepted).
+    - results deduped by ISBN/title+author when deduplicate=True.
+    - sorted by the requested key; relevance path preserved for search.
+    - has_more bounded by MAX_MERGE_WINDOW.
+    """
+    merged_total = sum(total for _results, total in sources)
+
+    merged: list = []
+    for results, _total in sources:
+        merged.extend(results)
+
+    key_func, reverse_default = _result_sort_key(sort_by)
+    reverse = reverse_default
+    if sort_by in ("title", "author", "year"):
+        reverse = (sort_direction == "desc")
+    merged.sort(key=key_func, reverse=reverse)
+
+    if deduplicate:
+        seen: set = set()
+        deduped: list = []
+        for r in merged:
+            k = _dedup_key(r)
+            if k in seen:
+                continue
+            seen.add(k)
+            deduped.append(r)
+        merged = deduped
+
+    page = merged[offset:offset + limit]
+    reachable = min(merged_total, MAX_MERGE_WINDOW)
+    has_more = (offset + limit) < reachable
+    return page, merged_total, has_more
+
+
 @dataclass
 class UnifiedSearchResult:
     # Identification
@@ -249,40 +317,40 @@ class UnifiedSearchService:
             with tracer.start_as_current_span("unified_search.parallel_sources"):
                 results_lists = await asyncio.gather(*search_tasks)
 
-            # Collect results
-            all_results: list[UnifiedSearchResult] = []
-            source_counts: dict[str, int] = {}
-            sources_searched: list[str] = []
-
-            # Build list of which sources were actually searched (in task order)
+            # Same order tasks were appended to search_tasks above: local then indie.
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
             if ContentSource.INDIE in sources:
                 searched_sources.append(ContentSource.INDIE)
 
-            for source, results in zip(searched_sources, results_lists):
-                source_key = source.value
-                sources_searched.append(source_key)
-                source_counts[source_key] = len(results)
-                all_results.extend(results)
+            # results_lists is now a list of (results, total) tuples, in task order
+            per_source: list[tuple[list[UnifiedSearchResult], int]] = list(results_lists)
 
-            # Sort by relevance
-            all_results.sort(key=lambda r: r.relevance_score, reverse=True)
+            sources_searched: list[str] = [s.value for s in searched_sources]
+            source_counts: dict[str, int] = {
+                s.value: total for s, (_results, total) in zip(searched_sources, per_source)
+            }
 
-            # Apply pagination
-            paginated = all_results[offset:offset + limit]
+            paginated, total_results, has_more = _merge_and_paginate(
+                per_source,
+                offset=offset,
+                limit=limit,
+                sort_by=sort_by,
+                sort_direction=sort_direction,
+                deduplicate=deduplicate,
+            )
 
             elapsed_ms = (utc_now() - start_time).total_seconds() * 1000
 
             return UnifiedSearchResponse(
                 query=query,
-                total_results=len(all_results),
+                total_results=total_results,
                 results=paginated,
                 sources_searched=sources_searched,
                 source_counts=source_counts,
                 search_time_ms=round(elapsed_ms, 1),
-                has_more=len(all_results) > offset + limit,
+                has_more=has_more,
             )
 
     # =========================================================================
@@ -309,7 +377,7 @@ class UnifiedSearchService:
         subject_facets: list[str] | None = None,
         author_facets: list[str] | None = None,
         series_facets: list[str] | None = None,
-    ) -> list[UnifiedSearchResult]:
+    ) -> tuple[list[UnifiedSearchResult], int]:
         try:
             # Imported inside the method to avoid a circular import (catalog.helpers imports back into services).
             from ..api.v1.catalog.helpers import _execute_catalog_search
@@ -344,10 +412,11 @@ class UnifiedSearchService:
                 sort_direction=sort_direction,
                 is_large_print=is_large_print,
                 page=1,
-                per_page=min(limit, 200),  # cap; cross-source pagination drift is a documented known limitation
+                per_page=min(limit, MAX_MERGE_WINDOW),  # cap; cross-source pagination drift is a documented known limitation
                 current_user=None,  # anonymous: PUBLIC + CATALOGED only
             )
             items = result.get("items", [])
+            total = int(result.get("total", len(items)))
 
             results: list[UnifiedSearchResult] = []
             for item in items:
@@ -399,10 +468,10 @@ class UnifiedSearchService:
                     relevance_score=1.0,
                     dedup_key=dedup_key,
                 ))
-            return results
+            return results, total
         except Exception:
             logger.exception("Local catalog search failed for query: %s", query)
-            return []
+            return [], 0
 
 
     # =========================================================================
@@ -418,18 +487,19 @@ class UnifiedSearchService:
         year_min: int | None = None,
         year_max: int | None = None,
         language: list[str] | None = None,
-    ) -> list[UnifiedSearchResult]:
+    ) -> tuple[list[UnifiedSearchResult], int]:
         if formats and ContentFormat.EBOOK not in formats:
-            return []
+            return [], 0
         try:
             from ..services.metislib_client import get_metislib_client
             client = get_metislib_client()
             is_browse = query in ("", "*")
             data = await client.search_catalog(
                 query=None if is_browse else query,
-                per_page=min(limit, 50),
+                per_page=min(limit, MAX_MERGE_WINDOW),
             )
             items = data.get("items", []) if isinstance(data, dict) else []
+            total = int(data.get("total", len(items))) if isinstance(data, dict) else len(items)
 
             results = []
             for item in items:
@@ -475,10 +545,10 @@ class UnifiedSearchService:
                 results = [r for r in results
                            if r.publication_year is not None
                            and r.publication_year <= year_max]
-            return results
+            return results, total
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)
-            return []
+            return [], 0
 
 
 def get_unified_search_service(db):
