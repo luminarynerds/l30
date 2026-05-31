@@ -258,8 +258,9 @@ def gen_holds():
     ]
     specs = [
         (1, "valid", "valid", "hold referencing seeded ISBN"),
-        (2, "eu_date_and_bad_position", "warning",
-         "DD/MM date + non-numeric queue position; record actual handling"),
+        (2, "eu_date_and_bad_position", "error",
+         "non-numeric queue position 'two' is correctly rejected (a malformed "
+         "position is an error, not a silently-defaulted warning)"),
     ]
     _write_csv("messy_holds.csv", header, rows)
     _write_manifest("messy_holds.manifest.json", "holds", specs)

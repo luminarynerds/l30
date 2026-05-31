@@ -813,8 +813,13 @@ class ImportService:
             barcode = data.get("barcode", "").strip()
 
             if email:
+                # Email is a case-insensitive identity (ALICE@x == alice@x); the
+                # rest of the codebase compares with func.lower(), so dedup must
+                # too or the same person gets a second account on import.
                 result = await db.execute(
-                    select(User.id).where(User.email == email)
+                    select(User.id).where(
+                        func.lower(User.email) == email.lower()
+                    )
                 )
                 existing = result.scalar_one_or_none()
                 if existing:
