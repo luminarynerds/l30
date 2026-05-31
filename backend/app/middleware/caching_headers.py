@@ -15,7 +15,6 @@ class CacheStrategy:
     # Immutable/Reference data - cache aggressively (24 hours)
     # These endpoints return stable data that rarely changes
     IMMUTABLE_PATTERNS = [
-        re.compile(r"^/api/v\d+/catalog(?:/|$)"),  # Catalog items (slowly changing)
         re.compile(r"^/api/v\d+/categories(?:/|$)"),  # Categories
         re.compile(r"^/api/v\d+/subjects(?:/|$)"),  # Subject lists
         re.compile(r"^/api/v\d+/item-types(?:/|$)"),  # Item types
@@ -36,6 +35,14 @@ class CacheStrategy:
     CATALOG_DYNAMIC_PATTERNS = [
         re.compile(r"^/api/v\d+/catalog/special/"),  # new-arrivals, random
         re.compile(r"^/api/v\d+/staff/picks/public"),  # staff picks
+    ]
+
+    # Catalog browse/search/detail - short cache, must-revalidate. Inventory
+    # changes (new items, status flips) must surface promptly. These were
+    # previously marked `immutable`, which made browsers serve a stale catalog
+    # for 24h even on hard refresh.
+    CATALOG_BROWSE_PATTERNS = [
+        re.compile(r"^/api/v\d+/catalog(?:/|$)"),
     ]
 
     # Dynamic/Frequently-changing data - cache briefly (5-10 minutes)
@@ -73,6 +80,11 @@ def _get_cache_header(path: str, method: str) -> str | None:
     for pattern in CacheStrategy.CATALOG_DYNAMIC_PATTERNS:
         if pattern.search(path):
             return "private, max-age=300"
+
+    # Catalog browse/search/detail - short cache, revalidate (inventory changes)
+    for pattern in CacheStrategy.CATALOG_BROWSE_PATTERNS:
+        if pattern.search(path):
+            return "public, max-age=60, must-revalidate"
 
     # Immutable content - cache for 24 hours, can be cached by public CDNs
     for pattern in CacheStrategy.IMMUTABLE_PATTERNS:
