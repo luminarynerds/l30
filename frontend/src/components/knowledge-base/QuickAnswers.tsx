@@ -40,18 +40,29 @@ export default function QuickAnswers() {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
-  const [selectedAnswer, setSelectedAnswer] = useState<QuickAnswer | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const answerHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // The search endpoint returns lightweight results (no content/helpful_count),
+  // so on drill-in we re-fetch the full article by id (mirrors ArticleViewer).
+  const { data: selectedAnswer, isLoading: isLoadingAnswer } = useQuery({
+    queryKey: ['quick-answer', selectedId],
+    queryFn: async () => {
+      return await api.get<QuickAnswer>(`/staff-knowledge/articles/${selectedId}`);
+    },
+    enabled: selectedId != null,
+  });
 
   // On drill-in to an answer, move focus to its heading and announce the swap.
   // Gated so it neither steals focus on the list view nor announces on drill-out.
+  // Fires once the full article resolves (keyed on the fetched id).
   useFocusAndAnnounce(
     answerHeadingRef,
     selectedAnswer
       ? `${t('components.knowledgeBase.quickAnswers.opened', 'Opened answer')}: ${selectedAnswer.title}`
       : '',
     selectedAnswer?.id,
-    !!selectedAnswer,
+    selectedId != null,
   );
 
   const { data: results, isLoading } = useQuery({
@@ -69,26 +80,41 @@ export default function QuickAnswers() {
     e.preventDefault();
     if (searchQuery.trim().length >= 2) {
       setActiveQuery(searchQuery.trim());
-      setSelectedAnswer(null);
+      setSelectedId(null);
     }
   };
 
   const handleQuickQuestion = (query: string) => {
     setSearchQuery(query);
     setActiveQuery(query);
-    setSelectedAnswer(null);
+    setSelectedId(null);
   };
 
-  if (selectedAnswer) {
+  if (selectedId != null) {
     return (
       <div>
         <button
-          onClick={() => setSelectedAnswer(null)}
+          onClick={() => setSelectedId(null)}
           className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:opacity-80 mb-4 font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
           {t('components.knowledgeBase.quickAnswers.backToResults', 'Back to results')}
         </button>
+
+        {isLoadingAnswer && (
+          <div className="text-center py-8" role="status">
+            <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-status-warning-500"></div>
+            <p className="mt-2 text-earth-600 dark:text-earth-400 text-sm">{t('components.knowledgeBase.quickAnswers.searching', 'Searching...')}</p>
+          </div>
+        )}
+
+        {!isLoadingAnswer && !selectedAnswer && (
+          <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-4 text-status-danger-800 dark:text-status-danger-300">
+            {t('components.knowledgeBase.quickAnswers.answerNotFound', 'Answer not found.')}
+          </div>
+        )}
+
+        {selectedAnswer && (
 
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
           <div className="flex items-center gap-2 mb-3">
@@ -118,6 +144,7 @@ export default function QuickAnswers() {
             </span>
           </div>
         </div>
+        )}
       </div>
     );
   }
@@ -202,7 +229,7 @@ export default function QuickAnswers() {
               {results.map(result => (
                 <button
                   key={result.id}
-                  onClick={() => setSelectedAnswer(result)}
+                  onClick={() => setSelectedId(result.id)}
                   className="w-full text-left bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-4 hover:shadow-md hover:border-status-warning-300 dark:hover:border-status-warning-700 transition"
                 >
                   <div className="flex items-start justify-between gap-3">

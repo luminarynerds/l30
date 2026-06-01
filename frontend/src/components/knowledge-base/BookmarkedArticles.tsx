@@ -103,19 +103,7 @@ export default function BookmarkedArticles() {
           className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition"
         >
           <div className="flex items-start justify-between gap-4">
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => openArticle(article.id)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  openArticle(article.id);
-                }
-              }}
-              aria-label={`${t('components.knowledgeBase.bookmarkedArticles.openArticle', 'Open article')}: ${article.title}`}
-              className="flex-1 min-w-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light rounded"
-            >
+            <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-2">
                 <span className="px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-rose-light text-xs font-medium rounded">
                   {article.content_type.replace('_', ' ')}
@@ -124,8 +112,16 @@ export default function BookmarkedArticles() {
                   {article.category}
                 </span>
               </div>
-              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1 hover:text-lsc-rose truncate" title={article.title}>
-                {article.title}
+              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                <button
+                  type="button"
+                  onClick={() => openArticle(article.id)}
+                  aria-label={`${t('components.knowledgeBase.bookmarkedArticles.openArticle', 'Open article')}: ${article.title}`}
+                  className="block w-full text-left truncate hover:text-lsc-rose cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light rounded"
+                  title={article.title}
+                >
+                  {article.title}
+                </button>
               </h3>
               {article.description && (
                 <p className="text-earth-600 dark:text-earth-400 text-sm line-clamp-2" title={article.description}>

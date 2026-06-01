@@ -207,17 +207,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
           {articles?.map((article: Article) => (
             <div
               key={article.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => openArticle(article.id)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  openArticle(article.id);
-                }
-              }}
-              aria-label={`${t('components.knowledgeBase.articleList.openArticle', 'Open article')}: ${article.title}`}
-              className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light"
+              className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-5 hover:shadow-lg transition"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
@@ -229,8 +219,16 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                       {article.category}
                     </span>
                   </div>
-                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1 truncate" title={article.title}>
-                    {article.title}
+                  <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                    <button
+                      type="button"
+                      onClick={() => openArticle(article.id)}
+                      aria-label={`${t('components.knowledgeBase.articleList.openArticle', 'Open article')}: ${article.title}`}
+                      className="block w-full text-left truncate hover:text-lsc-rose cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose dark:focus-visible:ring-lsc-rose-light rounded"
+                      title={article.title}
+                    >
+                      {article.title}
+                    </button>
                   </h2>
                   {article.description && (
                     <p className="text-earth-600 dark:text-earth-400 text-sm line-clamp-2" title={article.description}>
