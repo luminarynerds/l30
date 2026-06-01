@@ -360,7 +360,7 @@ export default function CsvImportExportPanel({
                   </tbody>
                 </table>
                 {parsedRows.length > 10 && (
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2 px-3">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 px-3">
                     ...and {parsedRows.length - 10} more rows
                   </p>
                 )}

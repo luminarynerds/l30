@@ -69,6 +69,12 @@ interface CatalogItemFormModalProps {
   // Acquisition rationale
   hasRationale: boolean
   setHasRationale: (v: boolean) => void
+
+  // Recently-used suggestions (E4)
+  recentItems: CatalogItem[]
+
+  // Save & add another (E1) — returns true on a successful keep-open create
+  onSaveAndAddAnother: (e: React.SyntheticEvent) => Promise<boolean>
 }
 
 const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
@@ -108,6 +114,8 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
   onCancelConflict,
   hasRationale,
   setHasRationale,
+  recentItems,
+  onSaveAndAddAnother,
 // eslint-disable-next-line complexity
 }) => {
   const { t: tt } = useTranslation()
@@ -134,13 +142,35 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
     }
   }
 
+  // Derived filled-state for collapsible section badges and header count (E3)
+  const physicalFilled = [formData.location, formData.barcode, formData.publication_year, formData.publisher].filter(v => v.trim()).length
+  const descriptionFilled = [formData.subjects, formData.lexile_measure ?? '', formData.description].filter(v => v.trim()).length
+  // Count only meaningfully-filled fields (exclude defaulted item_type/status selects)
+  const filledFieldCount = [
+    formData.title, formData.author, formData.isbn, formData.cover_url,
+    formData.location, formData.barcode, formData.publication_year, formData.publisher,
+    formData.subjects, formData.lexile_measure ?? '', formData.description,
+  ].filter(v => v.trim()).length
+
+  // Recently-used suggestions from current page results (E4)
+  const distinct = (vals: (string | null | undefined)[]) =>
+    Array.from(new Set(vals.map(v => (v ?? '').trim()).filter(Boolean)))
+  const locationSuggestions = distinct(recentItems.map(i => i.location))
+  const publisherSuggestions = distinct(recentItems.map(i => i.publisher))
+  const subjectSuggestions = distinct(recentItems.map(i => i.subjects))
+
   if (!isOpen) return null
 
   return (
     <ModalBackdrop onClose={onClose} title="Dialog" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between z-10">
-          <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingItem ? "Edit Item" : "Add New Item"}</h2>
+          <div className="flex items-baseline gap-3">
+            <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingItem ? "Edit Item" : "Add New Item"}</h2>
+            {filledFieldCount > 0 && (
+              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{filledFieldCount} {t('staff.cataloging.fieldsEnteredShort', 'fields entered')}</span>
+            )}
+          </div>
           <button onClick={onClose} aria-label="Close" className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-rose">
             <X aria-hidden="true" className="w-5 h-5" />
           </button>
@@ -172,6 +202,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                   }
                 }}
                 placeholder={t('placeholder.catalogItemFormModal.enterIsbnEg9780123456789')}
+                aria-label={t('staff.cataloging.locImportSearchLabel', 'ISBN or title to import from Library of Congress')}
                 className="flex-1 px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:outline-none"
                 autoFocus
               />
@@ -181,6 +212,13 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 Search
               </button>
             </div>
+            <p aria-live="polite" className="text-xs text-lsc-rose dark:text-lsc-rose-light mb-3 min-h-[1rem]">
+              {formData.isbn
+                ? t('staff.cataloging.searchingByIsbn', 'Searching by ISBN')
+                : formData.title
+                  ? t('staff.cataloging.searchingByTitle', 'Searching by title')
+                  : ''}
+            </p>
 
             {z3950Results.length > 0 && (
               <div className="space-y-2 max-h-48 overflow-y-auto mb-3">
@@ -228,7 +266,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
 
         {/* Duplicate Warning */}
         {duplicates.length > 0 && (
-          <div className="px-6 py-4 bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800">
+          <div role="alert" className="px-6 py-4 bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
@@ -318,8 +356,8 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 </div>
               )}
               <div className="flex-1">
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Cover Image URL</label>
-                <input type="url" name="cover_url" value={formData.cover_url} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="cover_url">Cover Image URL</label>
+                <input id="cover_url" type="url" name="cover_url" value={formData.cover_url} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose text-sm"
                   placeholder={t('placeholder.catalogItemFormModal.httpsexamplecomcoverjpg')} />
                 {editingItem && (
@@ -350,19 +388,20 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
             <legend className="text-sm font-semibold text-lsc-rose px-2">Essential</legend>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Title *</label>
-                <input type="text" name="title" value={formData.title} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="title">Title *</label>
+                <input id="title" type="text" name="title" value={formData.title} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" required />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Author</label>
-                <input type="text" name="author" value={formData.author} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="author">Author</label>
+                <input id="author" type="text" name="author" value={formData.author} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">ISBN</label>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="isbn">ISBN</label>
                 <div className="relative">
-                  <input ref={isbnRef} type="text" name="isbn" value={formData.isbn} onChange={onFormChange} onKeyDown={handleIsbnKeyDown}
+                  <input id="isbn" ref={isbnRef} type="text" name="isbn" value={formData.isbn} onChange={onFormChange} onKeyDown={handleIsbnKeyDown}
+                    aria-describedby="isbn-hint"
                     className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                     placeholder={t('placeholder.catalogItemFormModal.9780123456789')} />
                   {isCheckingDuplicates && (
@@ -371,17 +410,18 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                     </div>
                   )}
                 </div>
+                <p id="isbn-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('staff.cataloging.isbnHint', '10 or 13 digits, no dashes — triggers auto-lookup')}</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Type</label>
-                <select name="item_type" value={formData.item_type} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="item_type">Type</label>
+                <select id="item_type" name="item_type" value={formData.item_type} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose">
                   {ITEM_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Status</label>
-                <select name="status" value={formData.status} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="status">Status</label>
+                <select id="status" name="status" value={formData.status} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose">
                   {["Available", "Circulation", "Acquisitions", "Lost", "Damaged", "Collection"].map(group => (
                     <optgroup key={group} label={group}>
@@ -397,18 +437,26 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
 
           {/* Physical / Location Details */}
           <details className="border border-lsc-border dark:border-earth-700 rounded-xl" open={!!editingItem || !!formData.barcode || !!formData.location}>
-            <summary className="text-sm font-semibold text-lsc-rose px-4 py-3 cursor-pointer hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 rounded-xl select-none">
-              Physical &amp; Location Details
+            <summary className="text-sm font-semibold text-lsc-rose px-4 py-3 cursor-pointer hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 rounded-xl select-none flex items-center gap-2">
+              <span>Physical &amp; Location Details</span>
+              {physicalFilled > 0 && (
+                <span className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('staff.cataloging.fieldsEntered', `${physicalFilled} fields entered`)}>
+                  <span aria-hidden="true">• </span>{physicalFilled} {t('staff.cataloging.entered', 'entered')}
+                </span>
+              )}
             </summary>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-4 pb-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Location</label>
-                <input type="text" name="location" value={formData.location} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="location">Location</label>
+                <input id="location" list="location-suggestions" type="text" name="location" value={formData.location} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" placeholder={t('placeholder.catalogItemFormModal.egShelfA3')} />
+                <datalist id="location-suggestions">
+                  {locationSuggestions.map(v => <option key={v} value={v} />)}
+                </datalist>
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Barcode</label>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80" htmlFor="barcode">Barcode</label>
                   <button
                     type="button"
                     onClick={onGenerateBarcode}
@@ -417,8 +465,10 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                     Auto-generate
                   </button>
                 </div>
-                <input type="text" name="barcode" value={formData.barcode} onChange={onFormChange}
+                <input id="barcode" type="text" name="barcode" value={formData.barcode} onChange={onFormChange}
+                  aria-describedby="barcode-hint"
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
+                <p id="barcode-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('staff.cataloging.barcodeHint', 'Auto-generate creates an LSC- code')}</p>
                 {formData.barcode.trim() && (
                   <div className="mt-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30 p-3">
                     <p className="mb-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Print preview</p>
@@ -427,34 +477,48 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Year</label>
-                <input type="number" name="publication_year" value={formData.publication_year} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="publication_year">Year</label>
+                <input id="publication_year" type="number" name="publication_year" value={formData.publication_year} onChange={onFormChange}
+                  aria-describedby="year-hint"
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" placeholder={t('placeholder.catalogItemFormModal.2024')} />
+                <p id="year-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('staff.cataloging.yearHint', '4-digit year')}</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Publisher</label>
-                <input type="text" name="publisher" value={formData.publisher} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="publisher">Publisher</label>
+                <input id="publisher" list="publisher-suggestions" type="text" name="publisher" value={formData.publisher} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
+                <datalist id="publisher-suggestions">
+                  {publisherSuggestions.map(v => <option key={v} value={v} />)}
+                </datalist>
               </div>
             </div>
           </details>
 
           {/* Description & Subjects */}
           <details className="border border-lsc-border dark:border-earth-700 rounded-xl" open={!!editingItem || !!formData.description || !!formData.subjects}>
-            <summary className="text-sm font-semibold text-lsc-rose px-4 py-3 cursor-pointer hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 rounded-xl select-none">
-              Description &amp; Subjects
+            <summary className="text-sm font-semibold text-lsc-rose px-4 py-3 cursor-pointer hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 rounded-xl select-none flex items-center gap-2">
+              <span>Description &amp; Subjects</span>
+              {descriptionFilled > 0 && (
+                <span className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('staff.cataloging.fieldsEntered', `${descriptionFilled} fields entered`)}>
+                  <span aria-hidden="true">• </span>{descriptionFilled} {t('staff.cataloging.entered', 'entered')}
+                </span>
+              )}
             </summary>
             <div className="grid grid-cols-1 gap-4 px-4 pb-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Subjects</label>
-                <input type="text" name="subjects" value={formData.subjects} onChange={onFormChange}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="subjects">Subjects</label>
+                <input id="subjects" list="subject-suggestions" type="text" name="subjects" value={formData.subjects} onChange={onFormChange}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                   placeholder={t('placeholder.catalogItemFormModal.fictionMysteryThrillerCommaseparated')} />
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40 mt-1">Mood browse tips: quiet (nature, gardening, poetry, cooking) · funny (humor, comedy) · feel good (romance, community, family, friendship) · gripping (mystery, thriller, suspense, noir) · surprising (science fiction, fantasy, cyberpunk) · understood (memoir, identity, immigration, mental health, neurodivergence)</p>
+                <datalist id="subject-suggestions">
+                  {subjectSuggestions.map(v => <option key={v} value={v} />)}
+                </datalist>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">Mood browse tips: quiet (nature, gardening, poetry, cooking) · funny (humor, comedy) · feel good (romance, community, family, friendship) · gripping (mystery, thriller, suspense, noir) · surprising (science fiction, fantasy, cyberpunk) · understood (memoir, identity, immigration, mental health, neurodivergence)</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('staff_form_lexile_label')}</label>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="lexile_measure">{t('staff_form_lexile_label')}</label>
                 <input
+                  id="lexile_measure"
                   type="text"
                   name="lexile_measure"
                   value={formData.lexile_measure ?? ''}
@@ -467,8 +531,8 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
                 <LexileParsePreview raw={formData.lexile_measure} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Description</label>
-                <textarea name="description" value={formData.description} onChange={onFormChange} rows={3}
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="description">Description</label>
+                <textarea id="description" name="description" value={formData.description} onChange={onFormChange} rows={3}
                   className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose" />
               </div>
             </div>
@@ -480,55 +544,55 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
             {/* Multimedia fields - DVD/Blu-ray */}
             {(formData.item_type === "dvd" || formData.item_type === "bluray") && (<>
               <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-rose">DVD/Blu-ray Details</p></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Director</label><input type="text" name="director" value={formData.director} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Studio</label><input type="text" name="studio" value={formData.studio} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Cast</label><input type="text" name="actors" value={formData.actors} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" placeholder={t('placeholder.catalogItemFormModal.commaseparated')} /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Runtime (min)</label><input type="number" name="runtime_minutes" value={formData.runtime_minutes} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Rating</label><select name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="G">G</option><option value="PG">PG</option><option value="PG-13">PG-13</option><option value="R">R</option><option value="NC-17">NC-17</option><option value="Unrated">Unrated</option></select></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="director">Director</label><input id="director" type="text" name="director" value={formData.director} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="studio">Studio</label><input id="studio" type="text" name="studio" value={formData.studio} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="actors">Cast</label><input id="actors" type="text" name="actors" value={formData.actors} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" placeholder={t('placeholder.catalogItemFormModal.commaseparated')} /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="runtime_minutes">Runtime (min)</label><input id="runtime_minutes" type="number" name="runtime_minutes" value={formData.runtime_minutes} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="content_rating_dvd">Rating</label><select id="content_rating_dvd" name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="G">G</option><option value="PG">PG</option><option value="PG-13">PG-13</option><option value="R">R</option><option value="NC-17">NC-17</option><option value="Unrated">Unrated</option></select></div>
             </>)}
 
             {/* Multimedia fields - CD/Vinyl */}
             {(formData.item_type === "cd" || formData.item_type === "vinyl") && (<>
               <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-rose">Music Details</p></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Artist</label><input type="text" name="artist" value={formData.artist} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Genre</label><input type="text" name="music_genre" value={formData.music_genre} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.rockJazzEtc')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Tracks</label><input type="number" name="track_count" value={formData.track_count} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Content</label><select name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="Explicit">Explicit</option><option value="Clean">Clean</option></select></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="artist">Artist</label><input id="artist" type="text" name="artist" value={formData.artist} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="music_genre">Genre</label><input id="music_genre" type="text" name="music_genre" value={formData.music_genre} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.rockJazzEtc')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="track_count">Tracks</label><input id="track_count" type="number" name="track_count" value={formData.track_count} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="content_rating_music">Content</label><select id="content_rating_music" name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="Explicit">Explicit</option><option value="Clean">Clean</option></select></div>
             </>)}
 
             {/* Multimedia fields - Games */}
             {formData.item_type === "game" && (<>
               <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-rose">Game Details</p></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Platform</label><input type="text" name="platform" value={formData.platform} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.ps5SwitchEtc')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Genre</label><input type="text" name="game_genre" value={formData.game_genre} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.actionRpgEtc')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Players</label><input type="text" name="player_count" value={formData.player_count} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.14Players')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">ESRB</label><select name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="E">E - Everyone</option><option value="E10+">E10+</option><option value="T">T - Teen</option><option value="M">M - Mature</option></select></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="platform">Platform</label><input id="platform" type="text" name="platform" value={formData.platform} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.ps5SwitchEtc')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="game_genre">Genre</label><input id="game_genre" type="text" name="game_genre" value={formData.game_genre} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.actionRpgEtc')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="player_count">Players</label><input id="player_count" type="text" name="player_count" value={formData.player_count} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.14Players')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="content_rating_game">ESRB</label><select id="content_rating_game" name="content_rating" value={formData.content_rating} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="E">E - Everyone</option><option value="E10+">E10+</option><option value="T">T - Teen</option><option value="M">M - Mature</option></select></div>
             </>)}
 
             {/* Multimedia fields - Equipment/Kits */}
             {(formData.item_type === "equipment" || formData.item_type === "kit" || formData.item_type === "tool") && (<>
               <div className="md:col-span-2 pt-4 border-t border-lsc-border dark:border-earth-700"><p className="text-sm font-semibold text-lsc-rose">{formData.item_type === "kit" ? "Kit" : formData.item_type === "tool" ? "Tool" : "Equipment"} Details</p></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Brand</label><input type="text" name="brand" value={formData.brand} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Model</label><input type="text" name="model_number" value={formData.model_number} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Dimensions</label><input type="text" name="dimensions" value={formData.dimensions} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.eg12x9x3In')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Material</label><input type="text" name="material" value={formData.material} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Weight (lbs)</label><input type="text" name="weight_lbs" value={formData.weight_lbs} onChange={onFormChange} placeholder="e.g. 2.5" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Replacement Cost</label><input type="text" name="replacement_cost" value={formData.replacement_cost} onChange={onFormChange} placeholder="e.g. 149.99" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="brand">Brand</label><input id="brand" type="text" name="brand" value={formData.brand} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="model_number">Model</label><input id="model_number" type="text" name="model_number" value={formData.model_number} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="dimensions">Dimensions</label><input id="dimensions" type="text" name="dimensions" value={formData.dimensions} onChange={onFormChange} placeholder={t('placeholder.catalogItemFormModal.eg12x9x3In')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="material">Material</label><input id="material" type="text" name="material" value={formData.material} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="weight_lbs">Weight (lbs)</label><input id="weight_lbs" type="text" name="weight_lbs" value={formData.weight_lbs} onChange={onFormChange} placeholder="e.g. 2.5" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+              <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="replacement_cost">Replacement Cost</label><input id="replacement_cost" type="text" name="replacement_cost" value={formData.replacement_cost} onChange={onFormChange} placeholder="e.g. 149.99" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
               {(formData.item_type === "tool" || formData.item_type === "equipment") && (<>
                 <div className="md:col-span-2 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50"><p className="text-sm font-semibold text-lsc-rose">Safety & Power</p></div>
-                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Power Source</label><select name="power_source" value={formData.power_source} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="manual">Manual</option><option value="battery">Battery</option><option value="corded">Corded Electric</option><option value="pneumatic">Pneumatic</option><option value="gas">Gas</option></select></div>
-                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Voltage</label><input type="text" name="voltage" value={formData.voltage} onChange={onFormChange} placeholder="e.g. 120V, 20V battery" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
-                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Safety Category</label><select name="safety_category" value={formData.safety_category} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="hand_tool">Hand Tool</option><option value="power_tool">Power Tool</option><option value="precision">Precision</option><option value="hazardous">Hazardous</option></select></div>
-                <div className="flex items-center gap-2"><input type="checkbox" name="safety_certification_required" checked={formData.safety_certification_required} onChange={onFormChange} className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose" /><label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">Safety certification required</label></div>
+                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="power_source">Power Source</label><select id="power_source" name="power_source" value={formData.power_source} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="manual">Manual</option><option value="battery">Battery</option><option value="corded">Corded Electric</option><option value="pneumatic">Pneumatic</option><option value="gas">Gas</option></select></div>
+                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="voltage">Voltage</label><input id="voltage" type="text" name="voltage" value={formData.voltage} onChange={onFormChange} placeholder="e.g. 120V, 20V battery" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+                <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="safety_category">Safety Category</label><select id="safety_category" name="safety_category" value={formData.safety_category} onChange={onFormChange} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"><option value="">Select...</option><option value="hand_tool">Hand Tool</option><option value="power_tool">Power Tool</option><option value="precision">Precision</option><option value="hazardous">Hazardous</option></select></div>
+                <div className="flex items-center gap-2"><input id="safety_certification_required" type="checkbox" name="safety_certification_required" checked={formData.safety_certification_required} onChange={onFormChange} className="w-4 h-4 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose" /><label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80" htmlFor="safety_certification_required">Safety certification required</label></div>
                 {formData.safety_certification_required && (
-                  <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Certification Name</label><input type="text" name="certification_name" value={formData.certification_name} onChange={onFormChange} placeholder="e.g. Table Saw Safety" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+                  <div><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="certification_name">Certification Name</label><input id="certification_name" type="text" name="certification_name" value={formData.certification_name} onChange={onFormChange} placeholder="e.g. Table Saw Safety" className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
                 )}
-                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Accessories Included</label><textarea name="accessories_included" value={formData.accessories_included} onChange={onFormChange} rows={2} placeholder="Case, spare blade, wrench..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none" /></div>
-                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Consumables Needed</label><textarea name="consumables_needed" value={formData.consumables_needed} onChange={onFormChange} rows={2} placeholder="Blades, bits, batteries..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none" /></div>
-                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Condition Notes</label><textarea name="condition_notes" value={formData.condition_notes} onChange={onFormChange} rows={2} placeholder="Current condition, wear notes..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none" /></div>
+                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="accessories_included">Accessories Included</label><textarea id="accessories_included" name="accessories_included" value={formData.accessories_included} onChange={onFormChange} rows={2} placeholder="Case, spare blade, wrench..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none" /></div>
+                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="consumables_needed">Consumables Needed</label><textarea id="consumables_needed" name="consumables_needed" value={formData.consumables_needed} onChange={onFormChange} rows={2} placeholder="Blades, bits, batteries..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none" /></div>
+                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="condition_notes">Condition Notes</label><textarea id="condition_notes" name="condition_notes" value={formData.condition_notes} onChange={onFormChange} rows={2} placeholder="Current condition, wear notes..." className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none" /></div>
               </>)}
               {formData.item_type === "kit" && (
-                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Kit Contents</label><textarea name="kit_contents" value={formData.kit_contents} onChange={onFormChange} rows={3} placeholder={t('placeholder.catalogItemFormModal.listItemsInKit')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
+                <div className="md:col-span-2"><label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1" htmlFor="kit_contents">Kit Contents</label><textarea id="kit_contents" name="kit_contents" value={formData.kit_contents} onChange={onFormChange} rows={3} placeholder={t('placeholder.catalogItemFormModal.listItemsInKit')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-rose" /></div>
               )}
             </>)}
           </div>
@@ -573,6 +637,17 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
               className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium transition-colors">
               Cancel
             </button>
+            {!editingItem && (
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={async (e) => { if (await onSaveAndAddAnother(e)) isbnRef.current?.focus() }}
+                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-earth-700 disabled:opacity-50 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium flex items-center gap-2 transition-colors"
+              >
+                {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : null}
+                {t('staff.cataloging.saveAndAddAnother', 'Save & add another')}
+              </button>
+            )}
             <button type="submit" disabled={isSaving || (!!editingItem && formData.cataloging_status === "cataloged" && !hasRationale)}
               className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 transition-colors">
               {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="w-4 h-4" />}
