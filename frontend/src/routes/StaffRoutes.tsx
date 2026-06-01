@@ -138,6 +138,7 @@ const AiSupportTicketsPage = lazyWithRetry(() => import("../pages/AiSupportTicke
 const StaffSupportTriagePage = lazyWithRetry(() => import("../pages/staff/StaffSupportTriagePage"), 'staff-staff-support-triage-page')
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazyWithRetry(() => import('../pages/AdminDashboardPage'), 'staff-admin-dashboard-page')
+const AdminDataExportPage = lazyWithRetry(() => import('../pages/AdminDataExportPage'), 'staff-admin-data-export-page')
 const AdminAISettingsPage = lazyWithRetry(() => import('../pages/AdminAISettingsPage'), 'staff-admin-ai-settings-page')
 const AdminIntegrationsPage = lazyWithRetry(() => import('../pages/AdminIntegrationsPage'), 'staff-admin-integrations-page')
 const AdminComplianceDashboardPage = lazyWithRetry(() => import("../pages/AdminComplianceDashboardPage"), 'staff-admin-compliance-dashboard-page')
@@ -369,6 +370,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="admin/dashboard" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
       <Route path="admin/settings" element={<AdminAuth><AdminSettingsHubPage /></AdminAuth>} />
+      <Route path="admin/data-export" element={<AdminAuth><AdminDataExportPage /></AdminAuth>} />
       <Route path="board-hub" element={<RequireFeature feature="board_features_enabled"><Auth><BoardHubPage /></Auth></RequireFeature>} />
       <Route path="library-hub" element={<Auth><LibraryHubPage /></Auth>} />
       <Route path="collection-hub" element={<RequireFeature feature="collection_management_enabled"><Auth><CollectionHubPage /></Auth></RequireFeature>} />
