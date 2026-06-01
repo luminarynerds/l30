@@ -377,6 +377,19 @@ export function useStaffCataloging() {
     getRationale(item.id).then(r => setHasRationale(r !== null)).catch(() => setHasRationale(false))
   }
 
+  // Work next (E2): open the first item of the given cataloging status on the
+  // current page; if none is loaded here, fall back to filtering the table.
+  const handleWorkNext = (status: string) => {
+    const next = searchResults?.items.find(
+      (item) => (item as unknown as Record<string, unknown>).cataloging_status === status
+    )
+    if (next) {
+      openEditForm(next)
+    } else {
+      setCatalogingStatusFilter(status)
+    }
+  }
+
   const reloadEditingItem = useCallback(async () => {
     if (!editingItem?.id) return
     try {
@@ -425,28 +438,28 @@ export function useStaffCataloging() {
   }
 
   // eslint-disable-next-line complexity
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent, keepOpen = false): Promise<boolean> => {
     e.preventDefault()
-    if (!token) return
+    if (!token) return false
     if (!formData.title.trim()) {
       toast.error(t('toast.acquisition.titleIsRequired'))
-      return
+      return false
     }
     if (editingItem && formData.cataloging_status === 'cataloged' && !hasRationale) {
       toast.error(t('acquisitionRationale.requiredBeforeCataloged'))
-      return
+      return false
     }
 
     if (duplicates.length > 0 && !showDuplicateWarning) {
       setShowDuplicateWarning(true)
-      return
+      return false
     }
 
 
     // Check for concurrent edits before saving
     if (editingItem) {
       const hasConflict = await optimisticLock.checkForConflict()
-      if (hasConflict) return
+      if (hasConflict) return false
     }
 
     setIsSaving(true)
@@ -495,15 +508,34 @@ export function useStaffCataloging() {
         await createCatalogItem(token, payload)
         toast.success(t('toast.useStaffCataloging.itemCreated'))
       }
-      closeForm()
+      // Save & add another: keep the modal open on a successful CREATE, clearing
+      // only the per-item identity fields while preserving shelf/vendor context.
+      if (keepOpen && !editingItem) {
+        setFormData((prev) => ({
+          ...prev,
+          title: "", author: "", isbn: "", barcode: "", cover_url: "",
+        }))
+        setDuplicates([])
+        setShowDuplicateWarning(false)
+        setShowZ3950Search(false)
+        setSelectedZ3950Record(null)
+        setDraftRestored(false)
+        localStorage.removeItem(CATALOGING_DRAFT_KEY)
+      } else {
+        closeForm()
+      }
       handleSearch(currentPage)
       setStatsRefreshKey((k) => k + 1)
+      return true
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : t('toast.useStaffCataloging.unableToSavePleaseTry'))
+      return false
     } finally {
       setIsSaving(false)
     }
   }
+
+  const handleSubmitKeepOpen = (e: React.SyntheticEvent): Promise<boolean> => handleSubmit(e, true)
 
   const handleDelete = async () => {
     if (!token || !deleteConfirm) return
@@ -602,6 +634,8 @@ export function useStaffCataloging() {
     handleFormChange,
     handleGenerateBarcode,
     handleSubmit,
+    handleSubmitKeepOpen,
+    handleWorkNext,
     openAddForm,
     openEditForm,
     closeForm,
