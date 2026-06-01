@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react"
 import { Plus, Trash2, Pencil, X, Wand2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { AdminShell } from "../../components/shells/AdminShell"
+import { Modal } from "../../components/ui/Modal"
 import {
   createMarcMacro,
   deleteMarcMacro,
@@ -73,6 +74,7 @@ function StepRow({
   return (
     <div className="grid grid-cols-12 gap-2 items-start bg-lsc-cream/40 dark:bg-earth-900/40 rounded-lg p-3">
       <select
+        aria-label="Operation"
         className="col-span-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         value={step.op}
         onChange={(e) => onChange({ ...step, op: e.target.value as MarcMacroOp })}
@@ -84,6 +86,7 @@ function StepRow({
         ))}
       </select>
       <select
+        aria-label="Target field"
         className="col-span-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         value={knownTargets.includes(target) ? target : ""}
         onChange={(e) => {
@@ -101,12 +104,14 @@ function StepRow({
       {step.op === "find_replace" ? (
         <>
           <input
+            aria-label="Find text"
             className="col-span-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder="find"
             value={step.find ?? ""}
             onChange={(e) => onChange({ ...step, find: e.target.value })}
           />
           <input
+            aria-label="Replace with"
             className="col-span-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             placeholder="replace"
             value={step.replace ?? ""}
@@ -119,6 +124,7 @@ function StepRow({
         </div>
       ) : (
         <input
+          aria-label="Value"
           className="col-span-4 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-2 py-1.5 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           placeholder="value"
           value={step.value ?? ""}
@@ -150,9 +156,11 @@ function MacroEditor({
 }) {
   const [draft, setDraft] = useState(state.draft)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   useEffect(() => {
     setDraft(state.draft)
+    setSaveError(null)
   }, [state.draft])
 
   if (!state.open) return null
@@ -184,6 +192,7 @@ function MacroEditor({
       return
     }
     setSaving(true)
+    setSaveError(null)
     try {
       const payload = {
         name: draft.name.trim(),
@@ -201,6 +210,7 @@ function MacroEditor({
       onSaved()
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Save failed"
+      setSaveError(msg)
       toast.error(msg)
     } finally {
       setSaving(false)
@@ -208,22 +218,41 @@ function MacroEditor({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-lsc-border dark:border-earth-700 p-4">
-          <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            {isEdit ? "Edit macro" : "New macro"}
-          </h2>
+    <Modal
+      isOpen={state.open}
+      onClose={onClose}
+      title={isEdit ? "Edit macro" : "New macro"}
+      size="2xl"
+      footer={
+        <div className="flex items-center justify-end gap-2 w-full">
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
-            aria-label="Close"
+            disabled={saving}
+            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
           >
-            <X className="w-5 h-5" />
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saving}
+            className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
+          >
+            {saving ? "Saving…" : "Save"}
           </button>
         </div>
-
-        <div className="p-4 space-y-4">
+      }
+    >
+      <div className="space-y-4">
+        {saveError && (
+          <div
+            role="alert"
+            className="rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm p-3"
+          >
+            {saveError}
+          </div>
+        )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
@@ -299,27 +328,7 @@ function MacroEditor({
             </div>
           </div>
         </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-lsc-border dark:border-earth-700 p-4">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={saving}
-            className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
