@@ -59,7 +59,7 @@ class StaffPicksItemResponse(BaseModel):
     staff_notes: Optional[str] = None
     display_order: int
     added_at: datetime
-    added_by_id: int
+    added_by_id: Optional[int] = None
 
     class Config:
         from_attributes = True
@@ -71,7 +71,7 @@ class StaffPicksListResponse(BaseModel):
     description: Optional[str] = None
     is_active: bool
     display_order: int
-    created_by_id: int
+    created_by_id: Optional[int] = None
     items_count: int = 0
     created_at: Optional[datetime] = None
 
