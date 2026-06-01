@@ -83,17 +83,21 @@ async def _subscriber_loop() -> None:
     while True:
         try:
             redis_client = await _get_redis()
-            pubsub = redis_client.pubsub()
-            await pubsub.subscribe(FLOOR_EVENT_CHANNEL)
-            logger.info("floor_bus subscriber connected channel=%s", FLOOR_EVENT_CHANNEL)
-            backoff = 1.0
-            async for message in pubsub.listen():
-                if message.get("type") != "message":
-                    continue
-                data = message.get("data")
-                if not isinstance(data, str):
-                    continue
-                await _broadcast_local(data)
+            # ``async with`` guarantees the pubsub connection is returned to
+            # the pool on every exit (including errors). Without it, each retry
+            # leaked a connection and eventually exhausted the client pool
+            # (redis.asyncio default max_connections=100), wedging the loop.
+            async with redis_client.pubsub() as pubsub:
+                await pubsub.subscribe(FLOOR_EVENT_CHANNEL)
+                logger.info("floor_bus subscriber connected channel=%s", FLOOR_EVENT_CHANNEL)
+                backoff = 1.0
+                async for message in pubsub.listen():
+                    if message.get("type") != "message":
+                        continue
+                    data = message.get("data")
+                    if not isinstance(data, str):
+                        continue
+                    await _broadcast_local(data)
         except asyncio.CancelledError:
             logger.info("floor_bus subscriber cancelled")
             raise
