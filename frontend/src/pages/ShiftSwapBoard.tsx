@@ -17,7 +17,7 @@ import * as Sentry from "@/lib/sentry-lazy"
  * - Karma/reliability score for swappers
  */
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef, type KeyboardEvent } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { shiftSwapApi } from '../api/shift-swap-api'
 import ShiftSwapBoardView from '../components/shift-swap/ShiftSwapBoardView'
@@ -92,6 +92,26 @@ export const ShiftSwapBoard: React.FC = () => {
   const [matchesLoading, setMatchesLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<'board' | 'my-swaps' | 'matches'>('board')
+
+  const TAB_IDS: Array<'board' | 'my-swaps' | 'matches'> = ['board', 'my-swaps', 'matches']
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const onTablistKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const idx = TAB_IDS.indexOf(tab)
+    if (idx < 0) return
+    let nextIdx: number | null = null
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % TAB_IDS.length
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + TAB_IDS.length) % TAB_IDS.length
+    else if (e.key === 'Home') nextIdx = 0
+    else if (e.key === 'End') nextIdx = TAB_IDS.length - 1
+    if (nextIdx === null) return
+    e.preventDefault()
+    const nextId = TAB_IDS[nextIdx]
+    if (!nextId) return
+    setTab(nextId)
+    requestAnimationFrame(() => {
+      tabRefs.current[nextId]?.focus()
+    })
+  }
 
   // Filter states
   const [filterBranch, setFilterBranch] = useState<number | null>(null)
@@ -295,20 +315,38 @@ export const ShiftSwapBoard: React.FC = () => {
 
       {showPreferences && <PreferencesPanel onClose={() => setShowPreferences(false)} />}
 
-      <div className="board-tabs">
+      <div className="board-tabs" role="tablist" aria-label="Shift swap views" onKeyDown={onTablistKeyDown}>
         <button
+          ref={(el) => { tabRefs.current['board'] = el }}
+          role="tab"
+          id="shift-swap-tab-board"
+          aria-selected={tab === 'board'}
+          aria-controls="shift-swap-panel-board"
+          tabIndex={tab === 'board' ? 0 : -1}
           className={`tab ${tab === 'board' ? 'active' : ''}`}
           onClick={() => setTab('board')}
         >
           All Shifts
         </button>
         <button
+          ref={(el) => { tabRefs.current['my-swaps'] = el }}
+          role="tab"
+          id="shift-swap-tab-my-swaps"
+          aria-selected={tab === 'my-swaps'}
+          aria-controls="shift-swap-panel-my-swaps"
+          tabIndex={tab === 'my-swaps' ? 0 : -1}
           className={`tab ${tab === 'my-swaps' ? 'active' : ''}`}
           onClick={() => setTab('my-swaps')}
         >
           My Swaps ({myListings.length})
         </button>
         <button
+          ref={(el) => { tabRefs.current['matches'] = el }}
+          role="tab"
+          id="shift-swap-tab-matches"
+          aria-selected={tab === 'matches'}
+          aria-controls="shift-swap-panel-matches"
+          tabIndex={tab === 'matches' ? 0 : -1}
           className={`tab ${tab === 'matches' ? 'active' : ''}`}
           onClick={() => setTab('matches')}
         >
@@ -319,7 +357,7 @@ export const ShiftSwapBoard: React.FC = () => {
       </div>
 
       {tab === 'board' && (
-        <>
+        <div role="tabpanel" id="shift-swap-panel-board" aria-labelledby="shift-swap-tab-board">
           <div className="filters">
             <div className="filter-group">
               <label htmlFor="filter-type">Listing Type:</label>
@@ -411,11 +449,11 @@ export const ShiftSwapBoard: React.FC = () => {
               isLoading={loading}
             />
           )}
-        </>
+        </div>
       )}
 
       {tab === 'my-swaps' && (
-        <div className="my-swaps-section">
+        <div role="tabpanel" id="shift-swap-panel-my-swaps" aria-labelledby="shift-swap-tab-my-swaps" className="my-swaps-section">
           {myListings.length === 0 ? (
             <div className="empty-state">
               <p>{t('shiftSwapBoard.youHavenTPostedAny')}</p>
@@ -439,14 +477,16 @@ export const ShiftSwapBoard: React.FC = () => {
       )}
 
       {tab === 'matches' && (
-        <MatchesPanel
-          matches={matches}
-          loading={matchesLoading}
-          onAccept={handleAcceptMatch}
-          onReject={handleRejectMatch}
-          onRunMatching={handleRunMatching}
-          onRefresh={loadMatches}
-        />
+        <div role="tabpanel" id="shift-swap-panel-matches" aria-labelledby="shift-swap-tab-matches">
+          <MatchesPanel
+            matches={matches}
+            loading={matchesLoading}
+            onAccept={handleAcceptMatch}
+            onReject={handleRejectMatch}
+            onRunMatching={handleRunMatching}
+            onRefresh={loadMatches}
+          />
+        </div>
       )}
 
       {showCreateModal && (

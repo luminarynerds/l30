@@ -164,12 +164,21 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
                   {teamRecords.map((r) => (
                     <tr
                       key={r.id}
-                      onClick={() => loadStaffDetail(r.staff_id)}
-                      className={`border-b border-lsc-border dark:border-earth-700 cursor-pointer hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors ${
+                      className={`border-b border-lsc-border dark:border-earth-700 transition-colors ${
                         selectedStaffId === r.staff_id ? 'bg-lsc-cream/70 dark:bg-earth-700/70' : ''
                       }`}
                     >
-                      <td className="px-4 py-2 text-lsc-dark dark:text-lsc-cream font-medium">#{r.staff_id}</td>
+                      <td className="px-4 py-2 font-medium">
+                        <button
+                          type="button"
+                          onClick={() => loadStaffDetail(r.staff_id)}
+                          aria-pressed={selectedStaffId === r.staff_id}
+                          aria-label={`View fatigue details for staff #${r.staff_id}`}
+                          className="text-lsc-rose hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded px-1 -mx-1"
+                        >
+                          #{r.staff_id}
+                        </button>
+                      </td>
                       <td className="px-4 py-2">
                         <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${FATIGUE_BADGE[r.fatigue_level]}`}>
                           {r.fatigue_level}
