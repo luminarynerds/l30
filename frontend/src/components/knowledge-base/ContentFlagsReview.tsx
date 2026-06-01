@@ -241,8 +241,6 @@ export default function ContentFlagsReview() {
                 {flag.status === 'pending' && resolvingId !== flag.id && (
                   <button
                     onClick={() => { setResolvingId(flag.id); setReviewerNotes(''); setResolveStatus('resolved'); }}
-                    aria-expanded={false}
-                    aria-controls={`content-flag-resolve-form-${flag.id}`}
                     className="px-4 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300 rounded-lg font-medium text-sm transition flex items-center gap-2"
                   >
                     <AlertTriangle className="w-4 h-4" />

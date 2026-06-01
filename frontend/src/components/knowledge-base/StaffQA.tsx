@@ -357,8 +357,6 @@ export default function StaffQA() {
               {!q.is_answered && isStaff && answeringId !== q.id && (
                 <button
                   onClick={() => { setAnsweringId(q.id); setAnswerText(''); }}
-                  aria-expanded={false}
-                  aria-controls={`staff-qa-answer-form-${q.id}`}
                   className="w-full py-3 bg-status-success-50 dark:bg-status-success-900/20 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 border border-status-success-200 dark:border-status-success-800 rounded-lg text-status-success-700 dark:text-status-success-300 font-medium text-sm transition flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
