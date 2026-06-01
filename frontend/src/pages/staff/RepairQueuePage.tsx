@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { AdminShell } from '../../components/shells/AdminShell'
 import {
@@ -33,11 +33,35 @@ interface ItemDecision {
   repairNotes: string
 }
 
+const DRAFTS_KEY = "l30_repair_queue_drafts"
+
+function loadDrafts(): Record<number, ItemDecision> {
+  try {
+    return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "{}")
+  } catch {
+    return {}
+  }
+}
+
 export default function RepairQueuePage() {
   const queryClient = useQueryClient()
-  const [decisions, setDecisions] = useState<Record<number, ItemDecision>>({})
+  const [decisions, setDecisions] = useState<Record<number, ItemDecision>>(loadDrafts)
   const [dismissed, setDismissed] = useState<Set<number>>(new Set())
   const [conditionFilter, setConditionFilter] = useState<"all" | "damaged" | "poor">("all")
+
+  // Persist triage drafts so they survive an interrupted session.
+  useEffect(() => {
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify(decisions))
+  }, [decisions])
+
+  const clearDraft = (id: number) => {
+    setDecisions((prev) => {
+      if (!(id in prev)) return prev
+      const next = { ...prev }
+      delete next[id]
+      return next
+    })
+  }
 
   // Fetch damaged items
   const damagedQuery = useQuery({
@@ -95,6 +119,7 @@ export default function RepairQueuePage() {
       withdrawCopy(copyId, reason),
     onSuccess: (_data, vars) => {
       toast.success("Item withdrawn")
+      clearDraft(vars.copyId)
       setDismissed((prev) => new Set(prev).add(vars.copyId))
       queryClient.invalidateQueries({ queryKey: ["repair-queue"] })
     },
@@ -113,6 +138,7 @@ export default function RepairQueuePage() {
       }),
     onSuccess: (_data, vars) => {
       toast.success("Item sent to repair")
+      clearDraft(vars.copyId)
       setDismissed((prev) => new Set(prev).add(vars.copyId))
       queryClient.invalidateQueries({ queryKey: ["repair-queue"] })
     },
@@ -156,6 +182,7 @@ export default function RepairQueuePage() {
         })
         break
       case "keep":
+        clearDraft(item.id)
         setDismissed((prev) => new Set(prev).add(item.id))
         toast.success("Item dismissed from queue")
         break
