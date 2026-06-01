@@ -4,7 +4,7 @@
  *
  * Manager-only view: list staff, pick a date, edit/add/delete time entries.
  */
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { listStaff, type StaffMember } from "@/api/staff-api/staff-management"
 import {
@@ -54,6 +54,28 @@ export default function StaffTimesheetEditorPage() {
     recorded_local: "",
     notes: "",
   })
+  const [dirtyIds, setDirtyIds] = useState<Set<number>>(new Set())
+  const hasUnsaved = dirtyIds.size > 0
+
+  const setRowDirty = useCallback((entryId: number, isDirty: boolean) => {
+    setDirtyIds(prev => {
+      if (isDirty === prev.has(entryId)) return prev
+      const next = new Set(prev)
+      if (isDirty) next.add(entryId)
+      else next.delete(entryId)
+      return next
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!hasUnsaved) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ""
+    }
+    window.addEventListener("beforeunload", onBeforeUnload)
+    return () => window.removeEventListener("beforeunload", onBeforeUnload)
+  }, [hasUnsaved])
 
   useEffect(() => {
     if (!token) return
@@ -129,6 +151,7 @@ export default function StaffTimesheetEditorPage() {
     try {
       await adminDeleteEntry(entry.id)
       setEntries(prev => prev.filter(e => e.id !== entry.id))
+      setRowDirty(entry.id, false)
     } catch (e) {
       setErr(`Delete failed: ${String((e as Error).message ?? e)}`)
     } finally {
@@ -233,6 +256,7 @@ export default function StaffTimesheetEditorPage() {
                 busy={busy}
                 onSaveTime={newLocal => handleSaveTime(e, newLocal)}
                 onDelete={() => handleDelete(e)}
+                onDirtyChange={setRowDirty}
               />
             ))}
             {!loadingEntries && entries.length === 0 && (
@@ -291,11 +315,13 @@ function EntryRow({
   busy,
   onSaveTime,
   onDelete,
+  onDirtyChange,
 }: {
   entry: TimeEntry
   busy: boolean
   onSaveTime: (newLocal: string) => void
   onDelete: () => void
+  onDirtyChange: (entryId: number, isDirty: boolean) => void
 }) {
   const [local, setLocal] = useState(isoToLocalInput(entry.recorded_at))
   const dirty = local !== isoToLocalInput(entry.recorded_at)
@@ -303,6 +329,15 @@ function EntryRow({
   useEffect(() => {
     setLocal(isoToLocalInput(entry.recorded_at))
   }, [entry.recorded_at])
+
+  useEffect(() => {
+    onDirtyChange(entry.id, dirty)
+  }, [dirty, entry.id, onDirtyChange])
+
+  useEffect(() => {
+    const id = entry.id
+    return () => onDirtyChange(id, false)
+  }, [entry.id, onDirtyChange])
 
   return (
     <div className="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
