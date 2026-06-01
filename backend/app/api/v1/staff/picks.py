@@ -12,7 +12,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -117,15 +117,22 @@ async def get_staff_picks_lists(
     db: AsyncSession = Depends(get_db),
 ) -> List[StaffPicksListResponse]:
     """Get all staff picks lists (staff only)."""
-    query = select(StaffPicksList)
+    items_count_subq = (
+        select(func.count(StaffPicksItem.id))
+        .where(StaffPicksItem.list_id == StaffPicksList.id)
+        .correlate(StaffPicksList)
+        .scalar_subquery()
+    )
+    query = select(StaffPicksList, items_count_subq.label("items_count"))
     if active_only:
         query = query.where(StaffPicksList.is_active == True)
     query = query.order_by(StaffPicksList.display_order).offset(skip).limit(limit)
     result = await db.execute(query)
-    lists = result.scalars().all()
+    rows = result.all()
     return [StaffPicksListResponse(id=l.id, title=l.title, description=l.description,
                                     is_active=l.is_active, display_order=l.display_order,
-                                    created_by_id=l.created_by_id, items_count=0) for l in lists]
+                                    created_by_id=l.created_by_id, items_count=items_count)
+            for l, items_count in rows]
 
 
 @router.get("/{list_id}", response_model=StaffPicksListDetailResponse)
@@ -365,15 +372,21 @@ async def get_public_staff_picks_lists(
     db: AsyncSession = Depends(get_db),
 ) -> List[StaffPicksListResponse]:
     """Get all active staff picks lists (public)."""
+    items_count_subq = (
+        select(func.count(StaffPicksItem.id))
+        .where(StaffPicksItem.list_id == StaffPicksList.id)
+        .correlate(StaffPicksList)
+        .scalar_subquery()
+    )
     query = (
-        select(StaffPicksList)
+        select(StaffPicksList, items_count_subq.label("items_count"))
         .where(StaffPicksList.is_active == True)
         .order_by(StaffPicksList.display_order)
         .offset(skip)
         .limit(limit)
     )
     result = await db.execute(query)
-    lists = result.scalars().all()
+    rows = result.all()
     return [
         StaffPicksListResponse(
             id=l.id,
@@ -382,9 +395,9 @@ async def get_public_staff_picks_lists(
             is_active=l.is_active,
             display_order=l.display_order,
             created_by_id=l.created_by_id,
-            items_count=0,
+            items_count=items_count,
         )
-        for l in lists
+        for l, items_count in rows
     ]
 
 
