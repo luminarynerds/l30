@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../contexts/AuthContext'
 import { AdminShell } from '../components/shells/AdminShell'
 import { fairSchedulingApi } from '../api/fair-scheduling-api'
+import { useBranchOptions } from '@/hooks/useBranchOptions'
 
 interface Generation {
   id: number
@@ -61,6 +62,13 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
   const [confirmPublishId, setConfirmPublishId] = useState<number | null>(null)
 
   const [branchId, setBranchId] = useState(1)
+  const { branches, loading: branchesLoading } = useBranchOptions()
+
+  useEffect(() => {
+    if (branches.length > 0 && !branches.some(b => b.id === branchId)) {
+      setBranchId(branches[0]!.id)
+    }
+  }, [branches, branchId])
   const [periodStart, setPeriodStart] = useState('')
   const [periodEnd, setPeriodEnd] = useState('')
 
@@ -138,16 +146,21 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-              Branch ID
+            <label htmlFor="generate-branch" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              Branch
             </label>
-            <input
-              type="number"
-              min={1}
+            <select
+              id="generate-branch"
               value={branchId}
               onChange={(e) => setBranchId(Number(e.target.value))}
+              disabled={branchesLoading}
               className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm"
-            />
+            >
+              {branchesLoading && <option value={branchId}>Loading branches...</option>}
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">

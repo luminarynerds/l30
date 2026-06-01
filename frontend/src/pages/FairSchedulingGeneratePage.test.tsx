@@ -20,6 +20,17 @@ vi.mock('../components/shells/AdminShell', () => ({
   AdminShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 
+vi.mock('@/hooks/useBranchOptions', () => ({
+  useBranchOptions: () => ({
+    branches: [
+      { id: 1, name: 'Main Library' },
+      { id: 2, name: 'Downtown Branch' },
+    ],
+    loading: false,
+    error: null,
+  }),
+}))
+
 import FairSchedulingGeneratePage from './FairSchedulingGeneratePage'
 
 const baseGen = {
@@ -45,5 +56,14 @@ describe('FairSchedulingGeneratePage published status label', () => {
     getGenerations.mockResolvedValue([{ ...baseGen, id: 2, is_published: false }])
     render(<FairSchedulingGeneratePage />)
     expect(await screen.findByText('Not published')).toBeInTheDocument()
+  })
+
+  it('offers a name-based branch picker instead of a numeric ID input', async () => {
+    getGenerations.mockResolvedValue([])
+    render(<FairSchedulingGeneratePage />)
+    const select = await screen.findByLabelText('Branch')
+    expect(select.tagName).toBe('SELECT')
+    expect(screen.getByRole('option', { name: 'Main Library' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Downtown Branch' })).toBeInTheDocument()
   })
 })

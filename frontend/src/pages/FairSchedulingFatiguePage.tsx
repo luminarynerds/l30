@@ -2,9 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AdminShell } from '../components/shells/AdminShell'
 import { fairSchedulingApi } from '../api/fair-scheduling-api'
+import { useBranchOptions } from '@/hooks/useBranchOptions'
 import { AlertTriangle, Activity, Clock, TrendingUp, TrendingDown, Loader2 } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import toast from 'react-hot-toast'
@@ -39,6 +40,13 @@ const FATIGUE_BADGE: Record<FatigueRecord['fatigue_level'], string> = {
 export default function FairSchedulingFatiguePage(): React.ReactElement {
 
   const [branchId, setBranchId] = useState(1)
+  const { branches, loading: branchesLoading } = useBranchOptions()
+
+  useEffect(() => {
+    if (branches.length > 0 && !branches.some((b) => b.id === branchId)) {
+      setBranchId(branches[0]!.id)
+    }
+  }, [branches, branchId])
   const [loading, setLoading] = useState(false)
   const [teamRecords, setTeamRecords] = useState<FatigueRecord[]>([])
 
@@ -100,14 +108,19 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
       <div className="space-y-6">
         {/* Branch Selector */}
         <div className="flex items-center gap-3">
-          <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Branch ID</label>
-          <input
-            type="number"
-            min={1}
+          <label htmlFor="fatigue-branch" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Branch</label>
+          <select
+            id="fatigue-branch"
             value={branchId}
             onChange={(e) => setBranchId(Number(e.target.value))}
-            className="w-24 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
-          />
+            disabled={branchesLoading}
+            className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+          >
+            {branchesLoading && <option value={branchId}>Loading branches...</option>}
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
           <button
             onClick={loadTeamFatigue}
             disabled={loading}
@@ -202,7 +215,7 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
 
         {!loading && teamRecords.length === 0 && (
           <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
-            Enter a branch ID and click Load to view fatigue data.
+            Choose a branch and click Load to view fatigue data.
           </div>
         )}
 

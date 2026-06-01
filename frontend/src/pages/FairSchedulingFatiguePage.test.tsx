@@ -28,6 +28,14 @@ vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 
+vi.mock('@/hooks/useBranchOptions', () => ({
+  useBranchOptions: () => ({
+    branches: [{ id: 1, name: 'Main Library' }, { id: 2, name: 'Downtown Branch' }],
+    loading: false,
+    error: null,
+  }),
+}))
+
 import FairSchedulingFatiguePage from './FairSchedulingFatiguePage'
 
 const REC = {
@@ -60,5 +68,13 @@ describe('FairSchedulingFatiguePage keyboard access', () => {
     fireEvent.click(staffBtn)
     await waitFor(() => expect(getStaffFatigue).toHaveBeenCalledWith(7))
     expect(staffBtn).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('offers a name-based branch picker', async () => {
+    render(<FairSchedulingFatiguePage />)
+    const branchSelect = await screen.findByLabelText('Branch')
+    expect(branchSelect.tagName).toBe('SELECT')
+    expect(screen.getByRole('option', { name: 'Main Library' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Downtown Branch' })).toBeInTheDocument()
   })
 })
