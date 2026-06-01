@@ -2,9 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueries } from '@tanstack/react-query'
 import { BookOpen } from 'lucide-react'
 import { getNewArrivals } from '@/api/domains/catalog/catalog-api'
 import {
@@ -12,7 +12,6 @@ import {
   getPublicStaffPicksList,
 } from '@/api/domains/content/staff-picks-api'
 import { useTranslation } from '@/i18n/I18nContext'
-import { clsx } from '@/utils/helpers'
 
 interface ShelfCardItem {
   id: number
@@ -101,113 +100,6 @@ function Shelf({ title, subtitle, items, ariaLabel, fullWidth = false }: ShelfPr
   )
 }
 
-const FAN_TINTS = [
-  'bg-lsc-rose/20',
-  'bg-lsc-gold/15',
-  'bg-lsc-gold/20',
-  'bg-lsc-rose-light/30',
-  'bg-lsc-green/20',
-  'bg-lsc-green/15',
-]
-
-function FanShelf({ title, subtitle, items, ariaLabel }: ShelfProps): React.ReactElement {
-  const [hovered, setHovered] = useState<number | null>(null)
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
-  )
-
-  useEffect(() => {
-    const mql = window.matchMedia('(min-width: 1024px)')
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
-  }, [])
-
-  const shown = items.slice(0, 6)
-  const count = shown.length
-  const center = (count - 1) / 2
-
-  return (
-    <section aria-label={ariaLabel} className="space-y-7">
-      <div className="space-y-1.5">
-        <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl text-lsc-dark dark:text-lsc-cream leading-tight">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="text-base text-earth-700 dark:text-earth-400">{subtitle}</p>
-        )}
-      </div>
-
-      <ul
-        className="list-none flex flex-col items-center gap-6 lg:flex-row lg:items-end lg:justify-center lg:gap-0 lg:pt-16 lg:pb-10"
-        onMouseLeave={() => setHovered(null)}
-      >
-        {shown.map((item, idx) => {
-          const offset = idx - center
-          const baseRotation = offset * 5
-          const isHovered = hovered === idx
-          const anyHovered = hovered !== null
-
-          let neighborShift = 0
-          if (isDesktop && anyHovered && !isHovered) {
-            neighborShift = idx < (hovered as number) ? -60 : 60
-          }
-
-          const rotation = isDesktop ? (isHovered ? 0 : baseRotation) : 0
-          const yLift = isDesktop && isHovered ? -36 : 0
-          const scale = isDesktop && isHovered ? 1.08 : 1
-
-          return (
-            <li
-              key={item.id}
-              className="lg:-ml-14 lg:first:ml-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
-              style={
-                isDesktop
-                  ? {
-                      transform: `translate(${neighborShift}px, ${yLift}px) rotate(${rotation}deg) scale(${scale})`,
-                      zIndex: isHovered ? 20 : 10 - Math.abs(offset),
-                    }
-                  : undefined
-              }
-              onMouseEnter={() => setHovered(idx)}
-              onFocus={() => setHovered(idx)}
-              onBlur={() => setHovered(null)}
-            >
-              <Link
-                to={`/catalog/${item.id}`}
-                className={clsx(
-                  'block w-56 md:w-60 p-3 rounded-xl shadow-soft-lg',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
-                  FAN_TINTS[idx % FAN_TINTS.length],
-                )}
-              >
-                <div className="aspect-[2/3] rounded-xl overflow-hidden bg-lsc-cream border-4 border-white">
-                  <ShelfCover src={item.cover_url} />
-                </div>
-                <div className="mt-3 space-y-0.5">
-                  <p className="font-serif text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2">
-                    {item.title}
-                  </p>
-                  {item.author && (
-                    <p className="text-xs italic text-lsc-dark dark:text-lsc-cream/85 line-clamp-1">
-                      {item.author}
-                    </p>
-                  )}
-                  {item.note && (
-                    <p className="text-xs text-lsc-dark/85 dark:text-lsc-cream/80 line-clamp-2 italic leading-relaxed pt-1">
-                      &ldquo;{item.note}&rdquo;
-                    </p>
-                  )}
-                </div>
-              </Link>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
 export default function HomeBookShelves(): React.ReactElement | null {
   const { t } = useTranslation()
 
@@ -219,16 +111,17 @@ export default function HomeBookShelves(): React.ReactElement | null {
 
   const { data: picksLists } = useQuery({
     queryKey: ['home-staff-picks-lists'],
-    queryFn: () => getPublicStaffPicksLists(1),
+    queryFn: () => getPublicStaffPicksLists(10),
     staleTime: 600_000,
   })
-  const firstList = picksLists?.[0]
 
-  const { data: picksDetail } = useQuery({
-    queryKey: ['home-staff-picks-list', firstList?.id],
-    queryFn: () => getPublicStaffPicksList(firstList!.id),
-    staleTime: 600_000,
-    enabled: !!firstList?.id,
+  const lists = picksLists ?? []
+  const detailQueries = useQueries({
+    queries: lists.map((list) => ({
+      queryKey: ['home-staff-picks-list', list.id],
+      queryFn: () => getPublicStaffPicksList(list.id),
+      staleTime: 600_000,
+    })),
   })
 
   const arrivalItems: ShelfCardItem[] =
@@ -240,48 +133,52 @@ export default function HomeBookShelves(): React.ReactElement | null {
       note: null,
     })) ?? []
 
-  const pickItems: ShelfCardItem[] =
-    picksDetail?.items?.map((i) => ({
-      id: i.catalog_item.id,
-      title: i.catalog_item.title,
-      author: i.catalog_item.author ?? null,
-      cover_url: i.catalog_item.cover_url ?? null,
-      note: i.staff_notes ?? null,
-    })) ?? []
+  const pickShelves = detailQueries
+    .map((q) => q.data)
+    .filter((detail): detail is NonNullable<typeof detail> => !!detail)
+    .map((detail) => ({
+      id: detail.id,
+      title: detail.title,
+      subtitle: detail.description,
+      items: detail.items.map((i) => ({
+        id: i.catalog_item.id,
+        title: i.catalog_item.title,
+        author: i.catalog_item.author ?? null,
+        cover_url: i.catalog_item.cover_url ?? null,
+        note: i.staff_notes ?? null,
+      })),
+    }))
+    .filter((shelf) => shelf.items.length > 0)
 
   const hasArrivals = arrivalItems.length > 0
-  const hasPicks = pickItems.length > 0
+  const hasPicks = pickShelves.length > 0
   if (!hasArrivals && !hasPicks) return null
-
-  const bothActive = hasArrivals && hasPicks
-  const parentGrid = bothActive
-    ? 'grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-14'
-    : 'grid grid-cols-1 gap-12'
 
   return (
     <section
       aria-label={t('catalog.newArrivals.ariaLabel')}
       className="max-w-6xl mx-auto px-6"
     >
-      <div className={parentGrid}>
+      <div className="grid grid-cols-1 gap-12 lg:gap-14">
         {hasArrivals && (
           <Shelf
             title={t('catalog.newArrivals.titleMonth')}
             subtitle={t('catalog.newArrivals.subtitle')}
             items={arrivalItems}
             ariaLabel={t('catalog.newArrivals.ariaLabel')}
-            fullWidth={!bothActive}
+            fullWidth
           />
         )}
-        {hasPicks && picksDetail && (
-          <FanShelf
-            title={picksDetail.title}
-            subtitle={picksDetail.description}
-            items={pickItems}
-            ariaLabel={picksDetail.title}
-            fullWidth={!bothActive}
+        {pickShelves.map((shelf) => (
+          <Shelf
+            key={shelf.id}
+            title={shelf.title}
+            subtitle={shelf.subtitle}
+            items={shelf.items}
+            ariaLabel={shelf.title}
+            fullWidth
           />
-        )}
+        ))}
       </div>
     </section>
   )
