@@ -82,7 +82,7 @@ describe('StaffMarcMacrosPage a11y', () => {
       target: { value: 'clear' },
     })
     // Name field is the first textbox in the dialog body
-    const nameInput = within(dialog).getAllByRole('textbox')[0]
+    const nameInput = within(dialog).getAllByRole('textbox')[0]!
     fireEvent.change(nameInput, { target: { value: 'My macro' } })
     fireEvent.click(within(dialog).getByRole('button', { name: /^save$/i }))
     await waitFor(() =>
