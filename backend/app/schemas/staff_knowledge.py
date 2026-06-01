@@ -29,6 +29,9 @@ class StaffKnowledgeArticleCreate(StrictInputSchema):
     category: str = Field(..., max_length=100)
     subcategory: Optional[str] = Field(None, max_length=100)
     tags: Optional[str] = Field(None, max_length=500)
+    summary: Optional[str] = Field(None, max_length=500, description="Plain-language TL;DR")
+    transcript: Optional[str] = Field(None, description="Text transcript / alternate format of the article")
+    audio_url: Optional[str] = Field(None, max_length=500, description="Optional TTS/audio version")
     is_published: bool = True
 
 
@@ -39,6 +42,9 @@ class StaffKnowledgeArticleUpdate(StrictInputSchema):
     category: Optional[str] = Field(None, max_length=100)
     subcategory: Optional[str] = Field(None, max_length=100)
     tags: Optional[str] = Field(None, max_length=500)
+    summary: Optional[str] = Field(None, max_length=500, description="Plain-language TL;DR")
+    transcript: Optional[str] = Field(None, description="Text transcript / alternate format of the article")
+    audio_url: Optional[str] = Field(None, max_length=500, description="Optional TTS/audio version")
     is_published: Optional[bool] = None
     change_notes: Optional[str] = Field(None, description="Notes about this change for version history")
 
@@ -52,6 +58,9 @@ class StaffKnowledgeArticleResponse(BaseModel):
     category: str
     subcategory: Optional[str] = None
     tags: Optional[str] = None
+    summary: Optional[str] = None
+    transcript: Optional[str] = None
+    audio_url: Optional[str] = None
     is_published: bool
     current_version: int
     view_count: int
@@ -261,6 +270,7 @@ class ArticleSearchResult(BaseModel):
     id: int
     title: str
     description: Optional[str] = None
+    summary: Optional[str] = None
     content_type: str
     category: str
     view_count: int
