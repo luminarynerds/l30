@@ -48,6 +48,26 @@ function getTypeBadgeClasses(type: string): string {
   return 'bg-earth-600 text-white'
 }
 
+// Human-readable labels for the contributing-factor keys emitted by the
+// constraint solver (backend constraint_schedule_solver.py). Unknown keys fall
+// back to a humanized version of the raw key so new factors stay readable.
+const FACTOR_LABELS: Record<string, string> = {
+  preference_match: 'Matched their preferences',
+  fairness_balance: 'Balanced their workload',
+  skill_coverage: 'Covered a needed skill',
+  fatigue_prevention: 'Avoided overworking them',
+}
+
+function humanizeFactorKey(key: string): string {
+  const cleaned = key.replace(/[_-]+/g, ' ').trim()
+  if (!cleaned) return 'Factor'
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+}
+
+function factorLabel(key: string): string {
+  return FACTOR_LABELS[key] ?? humanizeFactorKey(key)
+}
+
 function ExplanationTable({ explanations }: { explanations: ScheduleExplanation[] }) {
   if (explanations.length === 0) {
     return (
@@ -89,11 +109,19 @@ function ExplanationTable({ explanations }: { explanations: ScheduleExplanation[
               </td>
               <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-1">
-                  {exp.contributing_factors.slice(0, 3).map((factor, i) => (
-                    <span key={i} className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
-                      {Object.keys(factor)[0] || 'factor'}
-                    </span>
-                  ))}
+                  {exp.contributing_factors.slice(0, 3).map((factor, i) => {
+                    const key = typeof factor.factor === 'string' ? factor.factor : (Object.keys(factor)[0] ?? '')
+                    const detail = typeof factor.detail === 'string' ? factor.detail : undefined
+                    return (
+                      <span
+                        key={i}
+                        title={detail}
+                        className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      >
+                        {factorLabel(key)}
+                      </span>
+                    )
+                  })}
                   {exp.contributing_factors.length > 3 && (
                     <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       +{exp.contributing_factors.length - 3} more
@@ -317,7 +345,7 @@ export default function FairSchedulingExplanationsPage(): React.ReactElement {
                     <div className="flex flex-wrap gap-2">
                       {staffExplanation.top_factors.map((factor, i) => (
                         <span key={i} className="rounded-full px-2.5 py-1 text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
-                          {factor}
+                          {factorLabel(factor)}
                         </span>
                       ))}
                     </div>

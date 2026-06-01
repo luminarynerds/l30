@@ -71,9 +71,9 @@ export default function ProgramPlanningPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <ClipboardCheck className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
               Program Planning Tools
-            </h1>
+            </h2>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Your program planning toolkit. Reuse what worked, track what you need, and see what made a difference.

@@ -2,10 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AdminShell } from '../components/shells/AdminShell';
 import { fairSchedulingApi } from '../api/fair-scheduling-api';
+import { listStaff, type StaffMember } from '@/api/staff-api/staff-management';
+import { useBranchOptions } from '@/hooks/useBranchOptions';
 import { Brain, CheckCircle, HelpCircle, XCircle, Loader2, Search, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -56,7 +58,7 @@ function ConfirmedStatus({ value }: { value: boolean | null }) {
 }
 
 export default function FairSchedulingPreferencesPage(): React.ReactElement {
-  const { } = useAuth();
+  const { token } = useAuth();
 
   const [staffId, setStaffId] = useState<string>('');
   const [branchId, setBranchId] = useState<string>('');
@@ -65,6 +67,38 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
   const [learning, setLearning] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [staffOptions, setStaffOptions] = useState<StaffMember[]>([]);
+  const [staffOptionsLoading, setStaffOptionsLoading] = useState(true);
+  const { branches, loading: branchesLoading } = useBranchOptions();
+
+  // NOTE: name source for the staff picker mirrors the timesheet editor's
+  // role="staff" filter. Staff scheduled under non-"staff" roles (e.g. admin,
+  // director, teacher) won't appear here -- there is no list-schedulable-staff
+  // endpoint (GET /fair-scheduling/profiles is not implemented). See report.
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    setStaffOptionsLoading(true);
+    (async () => {
+      try {
+        const first = await listStaff(token, 1, 100, { role: 'staff' });
+        const pages = Math.max(1, Math.ceil((first.total || first.staff.length) / 100));
+        const rest = pages > 1
+          ? await Promise.all(
+              Array.from({ length: pages - 1 }, (_, i) => listStaff(token, i + 2, 100, { role: 'staff' })),
+            )
+          : [];
+        if (cancelled) return;
+        const all = [first, ...rest].flatMap(r => r.staff).filter(s => s.is_active);
+        setStaffOptions(all);
+      } catch {
+        if (!cancelled) toast.error('Failed to load staff list');
+      } finally {
+        if (!cancelled) setStaffOptionsLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [token]);
 
   const loadPreferences = useCallback(async () => {
     const id = Number(staffId);
@@ -136,17 +170,22 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
                 htmlFor="staff-id"
                 className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
               >
-                Staff ID
+                Staff member
               </label>
-              <input
+              <select
                 id="staff-id"
-                type="number"
-                min="1"
                 value={staffId}
                 onChange={e => setStaffId(e.target.value)}
-                placeholder="e.g. 1"
-                className="w-32 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm"
-              />
+                disabled={staffOptionsLoading}
+                className="w-64 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm"
+              >
+                <option value="">{staffOptionsLoading ? 'Loading staff...' : 'Select a staff member'}</option>
+                {staffOptions.map(s => (
+                  <option key={s.id} value={s.id}>
+                    {s.first_name} {s.last_name} ({s.email})
+                  </option>
+                ))}
+              </select>
             </div>
             <button
               onClick={loadPreferences}
@@ -177,15 +216,18 @@ export default function FairSchedulingPreferencesPage(): React.ReactElement {
               >
                 Branch ID (optional)
               </label>
-              <input
+              <select
                 id="branch-id"
-                type="number"
-                min="1"
                 value={branchId}
                 onChange={e => setBranchId(e.target.value)}
-                placeholder="All branches"
-                className="w-40 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm"
-              />
+                disabled={branchesLoading}
+                className="w-56 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm"
+              >
+                <option value="">All branches</option>
+                {branches.map(b => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
             </div>
             <button
               onClick={runLearning}
