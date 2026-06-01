@@ -39,6 +39,7 @@ export default function StaffCatalogingPage(): React.ReactElement {
           <CatalogQueuePanel
             activeStatus={cataloging.catalogingStatusFilter}
             onStatusClick={cataloging.setCatalogingStatusFilter}
+            onWorkNext={cataloging.handleWorkNext}
             statsRefreshKey={cataloging.statsRefreshKey}
           />
 
@@ -93,6 +94,8 @@ export default function StaffCatalogingPage(): React.ReactElement {
         setFormData={cataloging.setFormData}
         onFormChange={cataloging.handleFormChange}
         onSubmit={cataloging.handleSubmit}
+        onSaveAndAddAnother={cataloging.handleSubmitKeepOpen}
+        recentItems={cataloging.searchResults?.items ?? []}
         onClose={cataloging.closeForm}
         isSaving={cataloging.isSaving}
         onGenerateBarcode={cataloging.handleGenerateBarcode}
