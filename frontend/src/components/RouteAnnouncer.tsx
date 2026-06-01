@@ -17,6 +17,14 @@ export default function RouteAnnouncer(): React.ReactElement {
       return
     }
 
+    // Move focus to the main content region so keyboard/SR users land on the
+    // new page instead of staying on a now-stale control. preventScroll avoids
+    // scroll-jank (main is tabIndex=-1 and would otherwise be scrolled into view).
+    const main = document.getElementById('main-content')
+    if (main) {
+      main.focus({ preventScroll: true })
+    }
+
     // Small delay to let the new page render and set document.title
     const timeoutId = setTimeout(() => {
       // Prefer document.title with site suffix stripped
