@@ -129,7 +129,7 @@ async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
     global _known_tables_cache
     if _known_tables_cache is None:
         names = await db.run_sync(
-            lambda conn: sa_inspect(conn).get_table_names()
+            lambda sync_session: sa_inspect(sync_session.connection()).get_table_names()
         )
         _known_tables_cache = frozenset(names)
     return _known_tables_cache
@@ -208,12 +208,12 @@ async def get_export_manifest(
     current_user: User = Depends(require_admin),
 ):
     """Preview what a full export of the caller's library system will contain."""
-    if current_user.library_system_id is None:
+    if current_user.home_library_system_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current user is not attached to a library system",
         )
-    system = await _load_system(db, current_user.library_system_id)
+    system = await _load_system(db, current_user.home_library_system_id)
     return await _build_manifest(db, system)
 
 
@@ -228,13 +228,13 @@ async def export_library_system(
     Heavy sections (items, patrons, circulation) are exposed via follow-up
     streaming endpoints (to be added).
     """
-    if current_user.library_system_id is None:
+    if current_user.home_library_system_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Current user is not attached to a library system",
         )
 
-    system = await _load_system(db, current_user.library_system_id)
+    system = await _load_system(db, current_user.home_library_system_id)
 
     regions = (await db.execute(
         select(Region).where(Region.library_system_id == system.id)
