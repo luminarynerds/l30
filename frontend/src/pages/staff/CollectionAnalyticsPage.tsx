@@ -314,10 +314,10 @@ function CirculationTable({ items }: { items: CollectionDetailsData['topCirculat
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-lsc-border dark:border-earth-700">
-            <th className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Title</th>
-            <th className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Author</th>
-            <th className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</th>
-            <th className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Last Checkout</th>
+            <th scope="col" className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Title</th>
+            <th scope="col" className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Author</th>
+            <th scope="col" className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</th>
+            <th scope="col" className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Last Checkout</th>
           </tr>
         </thead>
         <tbody>

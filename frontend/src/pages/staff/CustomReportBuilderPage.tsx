@@ -234,13 +234,24 @@ function ResultsTable({ data }: { data: unknown }) {
             {columns.map((col) => (
               <th
                 key={col}
-                className="px-4 py-2 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer select-none hover:bg-earth-100 dark:hover:bg-earth-800"
-                onClick={() => handleSort(col)}
+                scope="col"
+                aria-sort={
+                  sortCol === col
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+                className="px-4 py-2 text-left font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
               >
-                <span className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleSort(col)}
+                  className="inline-flex w-full items-center gap-1 select-none rounded px-1 py-0.5 text-left hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                >
                   {col.replace(/_/g, " ")}
                   <ArrowUpDown className="w-3 h-3 text-earth-400" aria-hidden="true" />
-                </span>
+                </button>
               </th>
             ))}
           </tr>

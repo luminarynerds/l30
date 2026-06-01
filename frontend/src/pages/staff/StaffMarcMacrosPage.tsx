@@ -412,10 +412,10 @@ export default function StaffMarcMacrosPage(): React.ReactElement {
           <table className="w-full text-left">
             <thead className="bg-lsc-cream dark:bg-earth-900 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               <tr>
-                <th className="px-4 py-2">Name</th>
-                <th className="px-4 py-2">Visibility</th>
-                <th className="px-4 py-2">Steps</th>
-                <th className="px-4 py-2 text-right">Actions</th>
+                <th scope="col" className="px-4 py-2">Name</th>
+                <th scope="col" className="px-4 py-2">Visibility</th>
+                <th scope="col" className="px-4 py-2">Steps</th>
+                <th scope="col" className="px-4 py-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>

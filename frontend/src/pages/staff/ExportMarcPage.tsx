@@ -233,11 +233,11 @@ export default function ExportMarcPage(): React.ReactElement {
             <table className="w-full text-left">
               <thead className="bg-lsc-cream dark:bg-earth-900 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 <tr>
-                  <th className="px-4 py-2">Created</th>
-                  <th className="px-4 py-2">Format</th>
-                  <th className="px-4 py-2">Records</th>
-                  <th className="px-4 py-2">Status</th>
-                  <th className="px-4 py-2 text-right">Download</th>
+                  <th scope="col" className="px-4 py-2">Created</th>
+                  <th scope="col" className="px-4 py-2">Format</th>
+                  <th scope="col" className="px-4 py-2">Records</th>
+                  <th scope="col" className="px-4 py-2">Status</th>
+                  <th scope="col" className="px-4 py-2 text-right">Download</th>
                 </tr>
               </thead>
               <tbody>
