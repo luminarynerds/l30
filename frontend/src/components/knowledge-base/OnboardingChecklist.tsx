@@ -7,6 +7,7 @@ import { Check, Clock, AlertCircle } from 'lucide-react';
 import api from '../../api/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from '@/i18n'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 
 interface ChecklistItem {
   id: string;
@@ -34,6 +35,7 @@ export default function OnboardingChecklist() {
   const { t } = useTranslation()
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { announceToScreenReader } = useUnifiedAccessibility();
   const userId = user?.id;
 
   const { data: checklists, isLoading } = useQuery({
@@ -67,12 +69,19 @@ export default function OnboardingChecklist() {
         : item
     );
     updateMutation.mutate({ checklist_id: checklist.id, items: newItems });
+    // Announce the new progress optimistically; the query invalidation that
+    // refreshes the bar is async, so derive the count from newItems, not state.
+    const completed = newItems.filter(item => item.completed).length;
+    announceToScreenReader(
+      `${completed} ${t('components.knowledgeBase.onboardingChecklist.of', 'of')} ${newItems.length} ${t('components.knowledgeBase.onboardingChecklist.complete', 'complete')}`
+    );
   };
 
   if (isLoading) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-12" role="status">
         <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-rose"></div>
+        <span className="sr-only">{t('components.knowledgeBase.onboardingChecklist.loading', 'Loading checklists...')}</span>
       </div>
     );
   }
@@ -80,7 +89,7 @@ export default function OnboardingChecklist() {
   if (!checklists || checklists.length === 0) {
     return (
       <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.knowledgeBase.onboardingChecklist.noOnboardingChecklistsAssignedYet')}</p>
+        <p className="text-earth-600 dark:text-earth-400">{t('components.knowledgeBase.onboardingChecklist.noOnboardingChecklistsAssignedYet')}</p>
       </div>
     );
   }
@@ -91,6 +100,7 @@ export default function OnboardingChecklist() {
         const completedItems = checklist.checklist_items.filter(item => item.completed).length;
         const totalItems = checklist.checklist_items.length;
         const progressPercent = (completedItems / totalItems) * 100;
+        const progressLabel = `${checklist.title}: ${completedItems} ${t('components.knowledgeBase.onboardingChecklist.of', 'of')} ${totalItems} ${t('components.knowledgeBase.onboardingChecklist.complete', 'complete')}`;
         return (
           <div
             key={checklist.id}
@@ -102,12 +112,12 @@ export default function OnboardingChecklist() {
                   {checklist.title}
                 </h3>
                 {checklist.description && (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">{checklist.description}</p>
+                  <p className="text-earth-600 dark:text-earth-400 text-sm">{checklist.description}</p>
                 )}
               </div>
               {checklist.is_completed && (
                 <div className="bg-status-success-100 dark:bg-status-success-900/30 border border-status-success-300 dark:border-status-success-700 rounded-full p-3">
-                  <Check className="w-6 h-6 text-status-success-600" />
+                  <Check className="w-6 h-6 text-status-success-600" aria-hidden="true" />
                 </div>
               )}
             </div>
@@ -115,14 +125,21 @@ export default function OnboardingChecklist() {
             {/* Progress Bar */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
-                  Progress: {completedItems}/{totalItems}
+                <span className="text-sm font-medium text-earth-600 dark:text-earth-400">
+                  {`${t('components.knowledgeBase.onboardingChecklist.progress', 'Progress')}: ${completedItems}/${totalItems}`}
                 </span>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-earth-600 dark:text-earth-400">
                   {Math.round(progressPercent)}%
                 </span>
               </div>
-              <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
+              <div
+                className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2"
+                role="progressbar"
+                aria-valuenow={completedItems}
+                aria-valuemin={0}
+                aria-valuemax={totalItems}
+                aria-label={progressLabel}
+              >
                 <div
                   className={`h-2 rounded-full transition-all ${
                     progressPercent === 100 ? 'bg-status-success-600' : 'bg-lsc-rose'
@@ -152,8 +169,12 @@ export default function OnboardingChecklist() {
                     }`}
                   >
                     <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={item.completed}
+                      aria-label={item.title}
                       onClick={() => toggleItem(checklist, item.id)}
-                      className={`mt-1 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition ${
+                      className={`mt-1 flex-shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose ${
                         item.completed
                           ? 'bg-status-success-600 border-status-success-600'
                           : isOverdue
@@ -162,36 +183,36 @@ export default function OnboardingChecklist() {
                       }`}
                     >
                       {item.completed && (
-                        <Check className="w-3 h-3 text-white" />
+                        <Check className="w-3 h-3 text-white" aria-hidden="true" />
                       )}
                     </button>
                     <div className="flex-1 min-w-0">
                       <p
                         className={`font-medium ${
                           item.completed
-                            ? 'text-lsc-dark/70 dark:text-lsc-cream/70 line-through'
+                            ? 'text-earth-600 dark:text-earth-400 line-through'
                             : 'text-lsc-dark dark:text-lsc-cream'
                         }`}
                       >
                         {item.title}
                       </p>
                       {item.description && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                           {item.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-2 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                        <Clock className="w-3 h-3" />
-                        Due in {item.due_days} days
+                      <div className="flex items-center gap-2 mt-2 text-xs text-earth-600 dark:text-earth-400">
+                        <Clock className="w-3 h-3" aria-hidden="true" />
+                        {`${t('components.knowledgeBase.onboardingChecklist.dueIn', 'Due in')} ${item.due_days} ${t('components.knowledgeBase.onboardingChecklist.days', 'days')}`}
                         {item.completed && (
                           <span className="ml-2 text-status-success-700 dark:text-status-success-300 font-medium">
-                            Completed
+                            {t('components.knowledgeBase.onboardingChecklist.completed', 'Completed')}
                           </span>
                         )}
                         {isOverdue && (
                           <span className="ml-2 text-status-danger-700 dark:text-status-danger-300 font-medium flex items-center gap-1">
-                            <AlertCircle className="w-3 h-3" />
-                            Overdue
+                            <AlertCircle className="w-3 h-3" aria-hidden="true" />
+                            {t('components.knowledgeBase.onboardingChecklist.overdue', 'Overdue')}
                           </span>
                         )}
                       </div>

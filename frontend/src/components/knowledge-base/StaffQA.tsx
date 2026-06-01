@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ThumbsUp, MessageSquare, X, Send, Search } from 'lucide-react';
 import api from '../../api/api';
@@ -36,6 +36,17 @@ export default function StaffQA() {
   const [searchQuery, setSearchQuery] = useState('');
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const newQuestionRef = useRef<HTMLTextAreaElement>(null);
+  const answerRef = useRef<HTMLTextAreaElement>(null);
+
+  // Move focus into the reveal so keyboard/SR users land on the form, not stay
+  // on a now-expanded toggle with no visible focus change.
+  useEffect(() => {
+    if (showNewQuestion) newQuestionRef.current?.focus();
+  }, [showNewQuestion]);
+  useEffect(() => {
+    if (answeringId !== null) answerRef.current?.focus();
+  }, [answeringId]);
 
   const isStaff = user?.role === 'staff' || user?.role === 'admin' || user?.role === 'super_admin';
 
@@ -116,8 +127,9 @@ export default function StaffQA() {
 
   if (isLoading) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-12" role="status">
         <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-rose"></div>
+        <span className="sr-only">{t('common.loading', 'Loading...')}</span>
       </div>
     );
   }
@@ -128,10 +140,12 @@ export default function StaffQA() {
       <div className="mb-6 flex flex-col sm:flex-row gap-4">
         <button
           onClick={() => setShowNewQuestion(!showNewQuestion)}
+          aria-expanded={showNewQuestion}
+          aria-controls="staff-qa-new-question-form"
           className="px-6 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-lg font-medium transition flex items-center gap-2"
         >
           <MessageSquare className="w-4 h-4" />
-          Ask a Question
+          {t('components.knowledgeBase.staffQA.askAQuestion', 'Ask a Question')}
         </button>
 
         <div className="flex-1 relative">
@@ -149,35 +163,38 @@ export default function StaffQA() {
         <div className="flex gap-2">
           <button
             onClick={() => setFilterAnswered(false)}
+            aria-pressed={!filterAnswered}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               !filterAnswered
                 ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light border border-lsc-border dark:border-earth-700'
-                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 border border-lsc-border dark:border-earth-700'
             }`}
           >
-            All
+            {t('components.knowledgeBase.staffQA.filterAll', 'All')}
           </button>
           <button
             onClick={() => setFilterAnswered(true)}
+            aria-pressed={filterAnswered}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               filterAnswered
                 ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300 border border-status-success-200 dark:border-status-success-800'
-                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 border border-lsc-border dark:border-earth-700'
             }`}
           >
-            Answered
+            {t('components.knowledgeBase.staffQA.filterAnswered', 'Answered')}
           </button>
         </div>
       </div>
 
       {/* New Question Form */}
       {showNewQuestion && (
-        <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6 mb-6">
+        <div id="staff-qa-new-question-form" className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Ask a Question</h3>
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('components.knowledgeBase.staffQA.askAQuestion', 'Ask a Question')}</h3>
             <button
               onClick={() => setShowNewQuestion(false)}
-              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-600 dark:hover:text-earth-300"
+              aria-label={t('components.knowledgeBase.staffQA.closeForm', 'Close form')}
+              className="text-earth-600 dark:text-earth-400 hover:text-earth-800 dark:hover:text-earth-300"
             >
               <X className="w-5 h-5" />
             </button>
@@ -185,10 +202,11 @@ export default function StaffQA() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                Category
+              <label htmlFor="staff-qa-category" className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">
+                {t('components.knowledgeBase.staffQA.category', 'Category')}
               </label>
               <select
+                id="staff-qa-category"
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value)}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
@@ -199,16 +217,22 @@ export default function StaffQA() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                Question
+              <label htmlFor="staff-qa-question" className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">
+                {t('components.knowledgeBase.staffQA.question', 'Question')}
               </label>
               <textarea
+                id="staff-qa-question"
+                ref={newQuestionRef}
                 value={newQuestion}
                 onChange={e => setNewQuestion(e.target.value)}
                 placeholder={t('components.knowledgeBase.staffQA.whatDoYouNeedHelp')}
                 rows={4}
+                aria-describedby="staff-qa-question-help"
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose dark:focus:ring-lsc-rose-light bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
+              <p id="staff-qa-question-help" className="mt-1 text-xs text-earth-600 dark:text-earth-400">
+                {t('components.knowledgeBase.staffQA.minLengthHelp', 'Please enter at least 10 characters before posting.')}
+              </p>
             </div>
             <div className="flex gap-3">
               <button
@@ -216,13 +240,13 @@ export default function StaffQA() {
                 disabled={!newQuestion.trim() || newQuestion.trim().length < 10 || createMutation.isPending}
                 className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
               >
-                Post Question
+                {t('components.knowledgeBase.staffQA.postQuestion', 'Post Question')}
               </button>
               <button
                 onClick={() => setShowNewQuestion(false)}
-                className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium transition"
+                className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-600 dark:text-earth-400 rounded-lg font-medium transition"
               >
-                Cancel
+                {t('components.knowledgeBase.staffQA.cancel', 'Cancel')}
               </button>
             </div>
           </div>
@@ -233,13 +257,13 @@ export default function StaffQA() {
       <div className="space-y-4">
         {!filteredQuestions || filteredQuestions.length === 0 ? (
           <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-            <MessageSquare className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <MessageSquare className="w-12 h-12 text-earth-600 dark:text-earth-400 mx-auto mb-3" />
+            <p className="text-earth-600 dark:text-earth-400">
               {searchQuery
-                ? 'No questions matching your search.'
+                ? t('components.knowledgeBase.staffQA.noQuestionsMatchingSearch', 'No questions matching your search.')
                 : filterAnswered
-                  ? 'No answered questions yet.'
-                  : 'No questions yet. Be the first to ask!'}
+                  ? t('components.knowledgeBase.staffQA.noAnsweredQuestionsYet', 'No answered questions yet.')
+                  : t('components.knowledgeBase.staffQA.noQuestionsYet', 'No questions yet. Be the first to ask!')}
             </p>
           </div>
         ) : (
@@ -259,11 +283,11 @@ export default function StaffQA() {
                   </h4>
                   {q.is_answered && (
                     <span className="px-3 py-1 bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300 text-xs font-medium rounded-full flex-shrink-0 ml-2">
-                      Answered
+                      {t('components.knowledgeBase.staffQA.answered', 'Answered')}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="flex items-center gap-3 text-sm text-earth-600 dark:text-earth-400">
                   <span className="bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">
                     {q.category}
                   </span>
@@ -275,37 +299,42 @@ export default function StaffQA() {
 
               {q.is_answered && q.answer && (
                 <div className="bg-lsc-white dark:bg-earth-800 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 mb-4">
-                  <h5 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Answer:</h5>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 whitespace-pre-wrap">{q.answer}</p>
+                  <h5 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('components.knowledgeBase.staffQA.answerLabel', 'Answer:')}</h5>
+                  <p className="text-earth-600 dark:text-earth-400 mb-3 whitespace-pre-wrap">{q.answer}</p>
                   {q.answered_at && (
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-                      Answered on {new Date(q.answered_at).toLocaleDateString()}
+                    <p className="text-xs text-earth-600 dark:text-earth-400 mb-3">
+                      {`${t('components.knowledgeBase.staffQA.answeredOn', 'Answered on')} ${new Date(q.answered_at).toLocaleDateString()}`}
                     </p>
                   )}
                   <button
                     onClick={() => upvoteMutation.mutate(q.id)}
-                    className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light font-medium text-sm"
+                    className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:opacity-80 font-medium text-sm"
                   >
                     <ThumbsUp className="w-4 h-4" />
-                    Helpful ({q.answer_upvotes})
+                    {`${t('components.knowledgeBase.staffQA.helpful', 'Helpful')} (${q.answer_upvotes})`}
                   </button>
                 </div>
               )}
 
               {/* Answer form for unanswered questions (staff only) */}
               {!q.is_answered && isStaff && answeringId === q.id && (
-                <div className="bg-status-success-50 dark:bg-status-success-900/10 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 mb-4">
+                <div id={`staff-qa-answer-form-${q.id}`} className="bg-status-success-50 dark:bg-status-success-900/10 border border-status-success-200 dark:border-status-success-800 rounded-lg p-4 mb-4">
                   <h5 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
                     <Send className="w-4 h-4 text-status-success-600" />
-                    Write Your Answer
+                    {t('components.knowledgeBase.staffQA.writeYourAnswer', 'Write Your Answer')}
                   </h5>
                   <textarea
+                    ref={answerRef}
                     value={answerText}
                     onChange={e => setAnswerText(e.target.value)}
                     placeholder={t('components.knowledgeBase.staffQA.shareYourKnowledgeWithYour')}
                     rows={4}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-success-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream mb-3"
+                    aria-describedby={`staff-qa-answer-help-${q.id}`}
+                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-success-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream mb-1"
                   />
+                  <p id={`staff-qa-answer-help-${q.id}`} className="mb-3 text-xs text-earth-600 dark:text-earth-400">
+                    {t('components.knowledgeBase.staffQA.minLengthHelp', 'Please enter at least 10 characters before posting.')}
+                  </p>
                   <div className="flex gap-3">
                     <button
                       onClick={() => answerMutation.mutate({ qaId: q.id, answer: answerText })}
@@ -313,13 +342,13 @@ export default function StaffQA() {
                       className="px-4 py-2 bg-status-success-600 hover:bg-status-success-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition flex items-center gap-2"
                     >
                       <Send className="w-4 h-4" />
-                      Submit Answer
+                      {t('components.knowledgeBase.staffQA.submitAnswer', 'Submit Answer')}
                     </button>
                     <button
                       onClick={() => { setAnsweringId(null); setAnswerText(''); }}
-                      className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium transition"
+                      className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-600 dark:text-earth-400 rounded-lg font-medium transition"
                     >
-                      Cancel
+                      {t('components.knowledgeBase.staffQA.cancel', 'Cancel')}
                     </button>
                   </div>
                 </div>
@@ -328,10 +357,12 @@ export default function StaffQA() {
               {!q.is_answered && isStaff && answeringId !== q.id && (
                 <button
                   onClick={() => { setAnsweringId(q.id); setAnswerText(''); }}
+                  aria-expanded={false}
+                  aria-controls={`staff-qa-answer-form-${q.id}`}
                   className="w-full py-3 bg-status-success-50 dark:bg-status-success-900/20 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 border border-status-success-200 dark:border-status-success-800 rounded-lg text-status-success-700 dark:text-status-success-300 font-medium text-sm transition flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
-                  Answer This Question
+                  {t('components.knowledgeBase.staffQA.answerThisQuestion', 'Answer This Question')}
                 </button>
               )}
 
