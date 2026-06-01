@@ -4,7 +4,7 @@
  */
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Library, RefreshCw, DollarSign, BookOpen, Calendar, TrendingUp, TrendingDown } from 'lucide-react'
+import { Library, RefreshCw, DollarSign, BookOpen, Calendar, TrendingUp, TrendingDown, Save, Check } from 'lucide-react'
 import { AdminShell } from '../../components/shells'
 import { useAuth } from '../../contexts/AuthContext'
 import {
@@ -56,6 +56,29 @@ function presetToDates(key: PresetKey): { start: string; end: string } {
   }
 }
 
+// --- Saved view (localStorage) ---
+
+const SAVED_VIEW_KEY = 'l30:collection-analytics-view'
+
+interface SavedView {
+  preset: PresetKey
+  customStart: string
+  customEnd: string
+}
+
+function loadSavedView(): SavedView | null {
+  try {
+    const raw = localStorage.getItem(SAVED_VIEW_KEY)
+    return raw ? (JSON.parse(raw) as SavedView) : null
+  } catch {
+    return null
+  }
+}
+
+function saveView(view: SavedView) {
+  localStorage.setItem(SAVED_VIEW_KEY, JSON.stringify(view))
+}
+
 // --- Condition colors ---
 
 const CONDITION_COLORS: Record<string, string> = {
@@ -72,9 +95,17 @@ const CONDITION_ORDER = ['new', 'good', 'fair', 'poor', 'damaged']
 
 export default function CollectionAnalyticsPage() {
   const { token } = useAuth()
-  const [preset, setPreset] = useState<PresetKey>('30d')
-  const [customStart, setCustomStart] = useState('')
-  const [customEnd, setCustomEnd] = useState('')
+  const saved = useState<SavedView | null>(loadSavedView)[0]
+  const [preset, setPreset] = useState<PresetKey>(saved?.preset ?? '30d')
+  const [customStart, setCustomStart] = useState(saved?.customStart ?? '')
+  const [customEnd, setCustomEnd] = useState(saved?.customEnd ?? '')
+  const [viewSaved, setViewSaved] = useState(false)
+
+  const handleSaveView = () => {
+    saveView({ preset, customStart, customEnd })
+    setViewSaved(true)
+    setTimeout(() => setViewSaved(false), 2000)
+  }
 
   const { start: startDate, end: endDate } = useMemo(() => {
     if (preset === 'custom' && customStart && customEnd) {
@@ -156,6 +187,19 @@ export default function CollectionAnalyticsPage() {
             />
           </div>
         )}
+        <button
+          type="button"
+          onClick={handleSaveView}
+          aria-label="Save current date range as the default view"
+          className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose transition-colors"
+        >
+          {viewSaved ? (
+            <Check className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Save className="w-4 h-4" aria-hidden="true" />
+          )}
+          {viewSaved ? 'Saved' : 'Save this view'}
+        </button>
       </div>
 
       {/* Stats Cards */}
@@ -314,10 +358,10 @@ function CirculationTable({ items }: { items: CollectionDetailsData['topCirculat
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-lsc-border dark:border-earth-700">
-            <th className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Title</th>
-            <th className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Author</th>
-            <th className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</th>
-            <th className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Last Checkout</th>
+            <th scope="col" className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Title</th>
+            <th scope="col" className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Author</th>
+            <th scope="col" className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</th>
+            <th scope="col" className="text-right p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Last Checkout</th>
           </tr>
         </thead>
         <tbody>
