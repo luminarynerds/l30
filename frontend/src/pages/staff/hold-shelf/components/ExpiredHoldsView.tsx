@@ -40,21 +40,22 @@ export function ExpiredHoldsSectionView({
       </div>
       <div className="overflow-x-auto">
         <table className="w-full">
+              <caption className="sr-only">Expired holds past their pickup deadline</caption>
           <thead>
             <tr className="border-b border-lsc-border dark:border-earth-700 bg-status-danger-50/50 dark:bg-status-danger-900/10">
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                 Slot
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                 Patron
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                 Item Title
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                 Expired
               </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+              <th scope="col" className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                 Actions
               </th>
             </tr>

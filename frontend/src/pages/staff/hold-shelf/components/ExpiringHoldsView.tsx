@@ -46,24 +46,25 @@ export function ExpiringHoldsView({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
+              <caption className="sr-only">Holds expiring within the next 48 hours</caption>
             <thead>
               <tr className="border-b border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900">
-                <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Slot
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Patron
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Item
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Expires In
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
                   Actions
                 </th>
               </tr>

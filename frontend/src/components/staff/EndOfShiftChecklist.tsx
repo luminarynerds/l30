@@ -326,6 +326,8 @@ export function EndOfShiftChecklist() {
                               item.status === 'completed' ? 'pending' : 'completed'
                             )
                           }
+                          aria-label={item.title}
+                          aria-pressed={item.status === 'completed'}
                           className="flex-shrink-0"
                         >
                           {item.status === 'completed' ? (
