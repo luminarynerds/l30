@@ -4,15 +4,19 @@
 Staff Knowledge Base API Endpoints
 Comprehensive knowledge base for staff policies, procedures, how-tos, and Q&A
 """
+import hashlib
 from typing import List, Optional
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select, func, or_, and_, delete, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ....core.database import get_db
+from ....core.database import AsyncSessionLocal, get_db
+from ....core.datetime_utils import utc_now
 from ....core.shortcuts import get_or_404
+from ....models.embeddings import TextEmbedding
+from ....services.semantic_search_service import SemanticSearchService
 from ....models.user import User
 from ....models.knowledge_base import (
     StaffKnowledgeArticle,
@@ -63,80 +67,91 @@ router = APIRouter(prefix="/staff-knowledge", tags=["Staff Knowledge Base"])
 
 STAFF_ARTICLE_ENTITY_TYPE = "staff_knowledge_article"
 
+# Cosine-similarity floor for staff-article semantic search, matching the shared
+# SemanticSearchService default (min_similarity = 0.3, i.e. cosine_distance <= 0.7)
+# so a query with nothing close returns no semantic matches instead of the
+# nearest-N. 1 - cosine_distance >= 0.3  <=>  cosine_distance <= 0.7.
+STAFF_SEMANTIC_MIN_SIMILARITY = 0.3
 
-async def _refresh_article_embedding(
-    db: AsyncSession, article: StaffKnowledgeArticle
-) -> None:
+
+async def _refresh_article_embedding(article_id: int) -> None:
     """Best-effort generate/refresh the pgvector embedding for a staff article.
 
-    Reuses the shared SemanticSearchService embedding generator and upserts a
-    single TextEmbedding row keyed by (entity_type, entity_id). Updates the
-    existing row in place on content change so stale vectors are not orphaned.
-    Failures (e.g. embedding API timeout) are swallowed so create/update of the
-    article itself is never blocked.
+    Runs OFF the request path as a FastAPI BackgroundTask: by the time it runs
+    the request's session is closed, so it opens its OWN AsyncSessionLocal and
+    re-loads the article by primitive id (never reuse the request's session or a
+    detached ORM instance). Skips the embedding API entirely when the embeddable
+    text is unchanged (text_hash match). Upserts a single TextEmbedding row keyed
+    by (entity_type, entity_id). Failures are swallowed so the worker never
+    crashes on an embedding API timeout.
     """
-    import hashlib
-    from ....models.embeddings import TextEmbedding
-    from ....services.semantic_search_service import SemanticSearchService
-    from app.core.datetime_utils import utc_now
     try:
-        parts = [article.title]
-        if article.summary:
-            parts.append(article.summary)
-        if article.description:
-            parts.append(article.description)
-        if article.content:
-            parts.append(article.content)
-        text_content = " ".join(part for part in parts if part).strip()
-        if not text_content:
-            return
+        async with AsyncSessionLocal() as db:
+            article = await db.get(StaffKnowledgeArticle, article_id)
+            if article is None:
+                # Deleted between the response and this background task.
+                return
 
-        svc = SemanticSearchService(db)
-        vector = await svc.generate_embedding(text_content)
-        if vector is None:
-            return
+            parts = [article.title]
+            if article.summary:
+                parts.append(article.summary)
+            if article.description:
+                parts.append(article.description)
+            if article.content:
+                parts.append(article.content)
+            text_content = " ".join(part for part in parts if part).strip()
+            if not text_content:
+                return
 
-        text_hash = hashlib.sha256(text_content.encode()).hexdigest()
+            text_hash = hashlib.sha256(text_content.encode()).hexdigest()
 
-        existing = (
-            await db.execute(
-                select(TextEmbedding).where(
-                    and_(
-                        TextEmbedding.entity_type == STAFF_ARTICLE_ENTITY_TYPE,
-                        TextEmbedding.entity_id == article.id,
+            existing = (
+                await db.execute(
+                    select(TextEmbedding).where(
+                        and_(
+                            TextEmbedding.entity_type == STAFF_ARTICLE_ENTITY_TYPE,
+                            TextEmbedding.entity_id == article_id,
+                        )
                     )
                 )
-            )
-        ).scalar_one_or_none()
+            ).scalar_one_or_none()
 
-        if existing:
-            existing.text_content = text_content
-            existing.text_hash = text_hash
-            existing.embedding = vector
-            existing.embedding_model = svc.embedding_model
-            existing.embedding_dimension = len(vector)
-            existing.is_generated = True
-            existing.generated_at = utc_now()
-        else:
-            db.add(
-                TextEmbedding(
-                    entity_type=STAFF_ARTICLE_ENTITY_TYPE,
-                    entity_id=article.id,
-                    text_content=text_content,
-                    text_hash=text_hash,
-                    embedding=vector,
-                    embedding_model=svc.embedding_model,
-                    embedding_dimension=len(vector),
-                    is_generated=True,
-                    generated_at=utc_now(),
+            # Unchanged text -> embedding is current; skip the external call entirely.
+            if existing is not None and existing.text_hash == text_hash:
+                return
+
+            svc = SemanticSearchService(db)
+            vector = await svc.generate_embedding(text_content)
+            if vector is None:
+                return
+
+            if existing is not None:
+                existing.text_content = text_content
+                existing.text_hash = text_hash
+                existing.embedding = vector
+                existing.embedding_model = svc.embedding_model
+                existing.embedding_dimension = len(vector)
+                existing.is_generated = True
+                existing.generated_at = utc_now()
+            else:
+                db.add(
+                    TextEmbedding(
+                        entity_type=STAFF_ARTICLE_ENTITY_TYPE,
+                        entity_id=article_id,
+                        text_content=text_content,
+                        text_hash=text_hash,
+                        embedding=vector,
+                        embedding_model=svc.embedding_model,
+                        embedding_dimension=len(vector),
+                        is_generated=True,
+                        generated_at=utc_now(),
+                    )
                 )
-            )
-        await db.commit()
-    except Exception:  # noqa: BLE001 - embedding best-effort; never block article write
-        await db.rollback()
+            await db.commit()
+    except Exception:  # noqa: BLE001 - embedding best-effort; never crash the worker
         logger.exception(
             "Failed to refresh staff-article embedding for article %s",
-            getattr(article, "id", None),
+            article_id,
         )
 
 
@@ -147,11 +162,11 @@ async def _semantic_search_articles(
 
     Mirrors faq_chatbot_service._semantic_search: reuse the shared embedding
     generator, then a direct join TextEmbedding -> StaffKnowledgeArticle ordered
-    by cosine distance. Returns (articles, total) on success, or None on
-    empty/failure so the caller can fall back to the ILIKE path.
+    by cosine distance. Applies the same cosine-similarity floor as the shared
+    SemanticSearchService so an off-topic query returns no semantic matches
+    (total 0) and the caller falls back to the ILIKE path. Returns
+    (articles, total) on success, or None on empty/failure.
     """
-    from ....models.embeddings import TextEmbedding
-    from ....services.semantic_search_service import SemanticSearchService
     try:
         svc = SemanticSearchService(db)
         vector = await svc.generate_embedding(query)
@@ -163,10 +178,14 @@ async def _semantic_search_articles(
             TextEmbedding.entity_id == StaffKnowledgeArticle.id,
             TextEmbedding.entity_type == STAFF_ARTICLE_ENTITY_TYPE,
         )
+        # Similarity floor: 1 - cosine_distance >= 0.3  <=>  cosine_distance <= 0.7.
+        # Appended to the shared where_cond so the count and ranked queries below
+        # carry IDENTICAL predicates and stay consistent.
         where_cond = (
             StaffKnowledgeArticle.is_published == True,
             TextEmbedding.is_generated == True,
             TextEmbedding.embedding.isnot(None),
+            distance <= (1 - STAFF_SEMANTIC_MIN_SIMILARITY),
         )
 
         count_result = await db.execute(
@@ -205,6 +224,7 @@ async def _semantic_search_articles(
 @router.post("/articles", response_model=StaffKnowledgeArticleResponse)
 async def create_knowledge_article(
     article: StaffKnowledgeArticleCreate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -239,8 +259,10 @@ async def create_knowledge_article(
     db.add(initial_version)
     await db.commit()
 
-    # Best-effort: generate semantic embedding for the new article
-    await _refresh_article_embedding(db, new_article)
+    # Best-effort: generate semantic embedding off the request path. The task
+    # opens its own session, so pass the primitive id (the ORM instance would be
+    # detached/closed by the time the task runs).
+    background_tasks.add_task(_refresh_article_embedding, new_article.id)
 
     return new_article
 
@@ -368,6 +390,7 @@ async def get_article(article_id: int, current_user: User = Depends(require_staf
 async def update_article(
     article_id: int,
     article_update: StaffKnowledgeArticleUpdate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -413,8 +436,9 @@ async def update_article(
     await db.commit()
     await db.refresh(article)
 
-    # Best-effort: refresh semantic embedding so search stays current
-    await _refresh_article_embedding(db, article)
+    # Best-effort: refresh semantic embedding off the request path (own session;
+    # pass the primitive id, not the soon-detached ORM instance).
+    background_tasks.add_task(_refresh_article_embedding, article.id)
 
     return article
 
