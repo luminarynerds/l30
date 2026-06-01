@@ -54,6 +54,7 @@ function InlineSlotEditor({
         disabled={disabled}
         className="group"
         title="Click to edit shelf slot"
+        aria-label={currentSlot ? `Edit shelf slot ${currentSlot}` : "Add shelf slot"}
       >
         {currentSlot ? (
           <span className="inline-block bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-200 px-2 py-1 rounded font-mono font-bold text-sm group-hover:ring-2 group-hover:ring-status-success-400 transition-all">
@@ -89,13 +90,14 @@ function InlineSlotEditor({
           if (e.key === "Escape") handleCancel()
         }}
         placeholder="A-03"
+        aria-label="Shelf slot"
         autoFocus
         className="w-16 px-1.5 py-0.5 text-sm font-mono border border-lsc-border dark:border-earth-600 rounded bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:outline-none"
       />
-      <button onClick={handleSave} className="text-status-success-600 hover:text-status-success-700" title="Save">
+      <button onClick={handleSave} className="text-status-success-600 hover:text-status-success-700" title="Save" aria-label="Save shelf slot">
         <Check className="h-3.5 w-3.5" />
       </button>
-      <button onClick={handleCancel} className="text-status-danger-500 hover:text-status-danger-600" title="Cancel">
+      <button onClick={handleCancel} className="text-status-danger-500 hover:text-status-danger-600" title="Cancel" aria-label="Cancel editing shelf slot">
         <X className="h-3.5 w-3.5" />
       </button>
     </div>
