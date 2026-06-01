@@ -18,7 +18,7 @@ export default function KnowledgeBaseSearch({
   return (
     <div className="relative">
       <div className="relative">
-        <Search className="absolute left-3 top-3 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Search className="absolute left-3 top-3 w-5 h-5 text-earth-600 dark:text-earth-400" aria-hidden="true" />
         <input
           type="text"
           value={query}
@@ -29,10 +29,12 @@ export default function KnowledgeBaseSearch({
         />
         {query && (
           <button
+            type="button"
             onClick={() => onQueryChange('')}
-            className="absolute right-3 top-3 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-600 dark:hover:text-earth-300"
+            aria-label={t('components.knowledgeBase.knowledgeBaseSearch.clearSearch', 'Clear search')}
+            className="absolute right-3 top-3 text-earth-600 dark:text-earth-400 hover:text-earth-800 dark:hover:text-earth-200"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         )}
       </div>

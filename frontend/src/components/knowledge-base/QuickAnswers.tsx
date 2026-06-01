@@ -2,11 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Zap, Search, ChevronRight, ArrowLeft, ThumbsUp, Clock } from 'lucide-react';
 import api from '../../api/api';
 import { useTranslation } from '@/i18n'
+import { useFocusAndAnnounce } from '@/hooks/useFocusAndAnnounce'
+import { MarkdownContent } from '../learning/MarkdownContent'
 
 interface QuickAnswer {
   id: number;
@@ -39,6 +41,18 @@ export default function QuickAnswers() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
   const [selectedAnswer, setSelectedAnswer] = useState<QuickAnswer | null>(null);
+  const answerHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // On drill-in to an answer, move focus to its heading and announce the swap.
+  // Gated so it neither steals focus on the list view nor announces on drill-out.
+  useFocusAndAnnounce(
+    answerHeadingRef,
+    selectedAnswer
+      ? `${t('components.knowledgeBase.quickAnswers.opened', 'Opened answer')}: ${selectedAnswer.title}`
+      : '',
+    selectedAnswer?.id,
+    !!selectedAnswer,
+  );
 
   const { data: results, isLoading } = useQuery({
     queryKey: ['quick-answers', activeQuery],
@@ -70,10 +84,10 @@ export default function QuickAnswers() {
       <div>
         <button
           onClick={() => setSelectedAnswer(null)}
-          className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:text-lsc-rose dark:text-lsc-rose-light dark:hover:text-lsc-rose mb-4 font-medium"
+          className="flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:opacity-80 mb-4 font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to results
+          {t('components.knowledgeBase.quickAnswers.backToResults', 'Back to results')}
         </button>
 
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6">
@@ -85,25 +99,22 @@ export default function QuickAnswers() {
               {selectedAnswer.category}
             </span>
           </div>
-          <h3 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 ref={answerHeadingRef} tabIndex={-1} className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 outline-none">
             {selectedAnswer.title}
           </h3>
           {selectedAnswer.description && (
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 italic">{selectedAnswer.description}</p>
+            <p className="text-earth-600 dark:text-earth-400 mb-4 italic">{selectedAnswer.description}</p>
           )}
-          <div className="prose prose-sm max-w-none">
-            {selectedAnswer.content.split('\n').map((paragraph, index) => (
-              <p key={index} className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 whitespace-pre-wrap">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <MarkdownContent
+            content={selectedAnswer.content}
+            className="prose prose-sm max-w-none text-lsc-dark dark:text-lsc-cream dark:prose-invert"
+          />
+          <div className="flex items-center gap-4 mt-6 pt-4 border-t border-lsc-border dark:border-earth-700 text-sm text-earth-600 dark:text-earth-400">
             <span className="flex items-center gap-1">
-              <ThumbsUp className="w-4 h-4" /> {selectedAnswer.helpful_count} found helpful
+              <ThumbsUp className="w-4 h-4" /> {`${selectedAnswer.helpful_count} ${t('components.knowledgeBase.quickAnswers.foundHelpful', 'found helpful')}`}
             </span>
             <span className="flex items-center gap-1">
-              <Clock className="w-4 h-4" /> {selectedAnswer.view_count} views
+              <Clock className="w-4 h-4" /> {`${selectedAnswer.view_count} ${t('components.knowledgeBase.quickAnswers.views', 'views')}`}
             </span>
           </div>
         </div>
@@ -121,7 +132,7 @@ export default function QuickAnswers() {
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder='Type your question... e.g. "How do I waive a fine?"'
+            placeholder={t('components.knowledgeBase.quickAnswers.questionPlaceholder', 'Type your question... e.g. "How do I waive a fine?"')}
             aria-label={t('components.knowledgeBase.quickAnswers.searchForQuickAnswers')}
             className="w-full pl-10 pr-28 py-3 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-status-warning-500 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-lg"
           />
@@ -130,7 +141,7 @@ export default function QuickAnswers() {
             className="absolute right-2 top-1.5 px-4 py-2 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-lg font-medium transition"
           >
             <Search className="w-4 h-4 inline mr-1" />
-            Find Answer
+            {t('components.knowledgeBase.quickAnswers.findAnswer', 'Find Answer')}
           </button>
         </div>
       </form>
@@ -138,15 +149,15 @@ export default function QuickAnswers() {
       {/* Common Questions Grid */}
       {!activeQuery && (
         <div>
-          <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-3">
-            Common Questions
+          <h3 className="text-sm font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wide mb-3">
+            {t('components.knowledgeBase.quickAnswers.commonQuestions', 'Common Questions')}
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
             {COMMON_QUESTIONS.map(q => (
               <button
                 key={q.query}
                 onClick={() => handleQuickQuestion(q.query)}
-                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-status-warning-50 hover:border-status-warning-300 dark:hover:bg-status-warning-900/20 dark:hover:border-status-warning-700 transition flex items-center gap-2"
+                className="text-left px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-earth-600 dark:text-earth-400 hover:bg-status-warning-50 hover:border-status-warning-300 dark:hover:bg-status-warning-900/20 dark:hover:border-status-warning-700 transition flex items-center gap-2"
               >
                 <ChevronRight className="w-3 h-3 text-status-warning-500 flex-shrink-0" />
                 {q.label}
@@ -160,28 +171,28 @@ export default function QuickAnswers() {
       {activeQuery && (
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
-              Results for &ldquo;{activeQuery}&rdquo;
+            <h3 className="text-sm font-semibold text-earth-600 dark:text-earth-400">
+              {`${t('components.knowledgeBase.quickAnswers.resultsFor', 'Results for')} “${activeQuery}”`}
             </h3>
             <button
               onClick={() => { setActiveQuery(''); setSearchQuery(''); }}
               className="text-sm text-lsc-rose dark:text-lsc-rose-light hover:underline"
             >
-              Clear
+              {t('components.knowledgeBase.quickAnswers.clear', 'Clear')}
             </button>
           </div>
 
           {isLoading && (
-            <div className="text-center py-8">
+            <div className="text-center py-8" role="status">
               <div className="inline-block motion-safe:animate-spin rounded-full h-6 w-6 border-b-2 border-status-warning-500"></div>
-              <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">Searching...</p>
+              <p className="mt-2 text-earth-600 dark:text-earth-400 text-sm">{t('components.knowledgeBase.quickAnswers.searching', 'Searching...')}</p>
             </div>
           )}
 
           {results && results.length === 0 && (
             <div className="text-center py-8 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                No quick answers found. Try the Articles tab for a broader search, or ask a colleague in the Q&A tab.
+              <p className="text-earth-600 dark:text-earth-400">
+                {t('components.knowledgeBase.quickAnswers.noQuickAnswersFound', 'No quick answers found. Try the Articles tab for a broader search, or ask a colleague in the Q&A tab.')}
               </p>
             </div>
           )}
@@ -200,13 +211,13 @@ export default function QuickAnswers() {
                         <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300 text-xs font-medium rounded">
                           {result.content_type.replace('_', ' ')}
                         </span>
-                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{result.category}</span>
+                        <span className="text-xs text-earth-600 dark:text-earth-400">{result.category}</span>
                       </div>
                       <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={result.title}>
                         {result.title}
                       </h4>
                       {result.description && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-1 mt-1" title={result.description}>
+                        <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-1 mt-1" title={result.description}>
                           {result.description}
                         </p>
                       )}
