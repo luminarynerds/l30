@@ -9,6 +9,7 @@ import { useScrollLock } from '../../hooks/useScrollLock'
 import { useAuth } from '../../contexts/AuthContext'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
+import { QuickAccessibilityWidget } from '../../features/accessibility/components/QuickAccessibilityWidget'
 
 interface StaffLayoutProps {
   children: React.ReactNode
@@ -34,6 +35,11 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
   }
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [a11yOpen, setA11yOpen] = useState(false)
+  const openAccessibility = () => {
+    setSidebarOpen(false)
+    setA11yOpen(true)
+  }
 
   useScrollLock(sidebarOpen)
 
@@ -60,12 +66,13 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
         <UnifiedStaffSidebar
           collapsed={sidebarCollapsed}
           onToggleCollapse={toggleSidebarCollapse}
+          onOpenAccessibility={openAccessibility}
         />
       </div>
 
       {/* Collapsed rail at md (768-1023px): icons only, no toggle (tap a row to navigate, hamburger still opens overlay below md) */}
       <div className="hidden md:flex lg:hidden md:flex-col md:sticky md:top-0 md:z-10 md:self-start md:max-h-screen md:overflow-y-auto md:overflow-x-hidden md:w-20 transition-all duration-200">
-        <UnifiedStaffSidebar collapsed={true} />
+        <UnifiedStaffSidebar collapsed={true} onOpenAccessibility={openAccessibility} />
       </div>
 
       {/* Mobile sidebar - modal overlay (<md) */}
@@ -91,6 +98,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
               isOpen={sidebarOpen}
               onClose={() => setSidebarOpen(false)}
               isMobile={true}
+              onOpenAccessibility={openAccessibility}
             />
           </div>
         </FocusTrap>
@@ -156,6 +164,15 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
           )}
         </div>
       </div>
+
+      {/* Accessibility quick-settings panel for the staff shell. Controlled by
+          the sidebar trigger; floats fixed regardless of DOM position. */}
+      <QuickAccessibilityWidget
+        open={a11yOpen}
+        onOpenChange={setA11yOpen}
+        showCalmSession
+        onOpenSettings={() => { window.location.href = '/accessibility' }}
+      />
     </div>
   )
 }

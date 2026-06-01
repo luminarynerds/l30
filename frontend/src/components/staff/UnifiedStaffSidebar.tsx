@@ -6,7 +6,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   ChevronDown, ChevronUp, ChevronRight, ChevronsLeft, ChevronsRight, X,
-  Search, Star, Shield, Clock,
+  Search, Star, Shield, Clock, Accessibility,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -25,6 +25,8 @@ interface UnifiedStaffSidebarProps {
   isMobile?: boolean
   collapsed?: boolean
   onToggleCollapse?: () => void
+  /** Opens the accessibility quick-settings panel (staff shell trigger). */
+  onOpenAccessibility?: () => void
 }
 
 // ---------------------------------------------------------------------------
@@ -37,6 +39,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   isMobile = false,
   collapsed = false,
   onToggleCollapse,
+  onOpenAccessibility,
 }) => {
   const searchInputRef = React.useRef<HTMLInputElement>(null)
   const location = useLocation()
@@ -373,6 +376,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         <Link
           to={item.path}
           onClick={isMobile && onClose ? () => setTimeout(onClose, 0) : undefined}
+          aria-current={active ? 'page' : undefined}
           className={clsx(
             'flex-1 flex items-center rounded-xl text-sm font-medium transition-colors',
             collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
@@ -657,6 +661,24 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         </>
         )}
       </nav>
+
+      {/* Accessibility quick-settings trigger — reachable from the staff shell */}
+      {onOpenAccessibility && (
+        <div className="p-2 border-t border-lsc-border dark:border-earth-700">
+          <button
+            onClick={onOpenAccessibility}
+            className={clsx(
+              'w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors',
+              collapsed ? 'justify-center' : 'gap-2',
+            )}
+            aria-label="Accessibility settings"
+            title="Accessibility settings"
+          >
+            <Accessibility className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            {!collapsed && <span>Accessibility</span>}
+          </button>
+        </div>
+      )}
 
       {/* Collapse toggle — desktop only */}
       {!isMobile && onToggleCollapse && (

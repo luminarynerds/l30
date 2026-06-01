@@ -30,6 +30,7 @@ import {
   Check,
 } from 'lucide-react';
 import type { AccessibilityProfile, AccessibilitySettings } from '../types/accessibility.types';
+import { LOW_ANXIETY_PRESET } from '../config/presets.config';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
 import FocusTrap from 'focus-trap-react'
@@ -227,14 +228,41 @@ interface QuickAccessibilityWidgetProps {
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
   /** Callback to open full settings */
   onOpenSettings?: () => void;
+  /**
+   * Controlled open state. When provided, the widget renders no floating
+   * launcher button (the host supplies its own trigger) and reports open/close
+   * via onOpenChange. Leaving this undefined keeps the original self-managed
+   * floating-widget behaviour.
+   */
+  open?: boolean;
+  /** Open-state change callback for controlled usage. */
+  onOpenChange?: (open: boolean) => void;
+  /** Show a one-click "Calm work session" preset button inside the panel. */
+  showCalmSession?: boolean;
 }
 
 export function QuickAccessibilityWidget({
   position = 'bottom-right',
   onOpenSettings,
+  open,
+  onOpenChange,
+  showCalmSession = false,
 }: QuickAccessibilityWidgetProps) {
   const { settings, updateSetting } = useUnifiedAccessibility();
-  const [isOpen, setIsOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = isControlled ? open : internalOpen;
+  const setIsOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const resolved = typeof next === 'function' ? next(isOpen) : next;
+      if (isControlled) {
+        onOpenChange?.(resolved);
+      } else {
+        setInternalOpen(resolved);
+      }
+    },
+    [isControlled, isOpen, onOpenChange],
+  );
   const [isMinimized, setIsMinimized] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -256,6 +284,15 @@ export function QuickAccessibilityWidget({
         (updateSetting as (k: string, v: unknown) => void)(key as string, value);
       }
     }
+  }, [updateSetting]);
+
+  // One-click "Calm work session": applies the existing Calm Mode (low-anxiety)
+  // preset — reduce motion + muted colors + quiet mode and friends — via the
+  // same updateSetting path the preset selector uses. Invents no new keys.
+  const applyCalmSession = useCallback(() => {
+    Object.entries(LOW_ANXIETY_PRESET.settings).forEach(([key, value]) => {
+      (updateSetting as (k: string, v: unknown) => void)(key, value);
+    });
   }, [updateSetting]);
 
   const saveCurrentProfile = useCallback(() => {
@@ -484,8 +521,9 @@ export function QuickAccessibilityWidget({
     updateSetting(toggle.settingKey, !currentVal);
   };
 
-  // Don't show if disabled in settings
-  if (!settings.showQuickSettings) return null;
+  // Don't show if disabled in settings — but a controlled host (e.g. the
+  // staff shell) supplies its own trigger, so always honour its open state.
+  if (!isControlled && !settings.showQuickSettings) return null;
 
   return (
     <div
@@ -497,8 +535,9 @@ export function QuickAccessibilityWidget({
         {announcement}
       </div>
 
-      {/* Floating button when closed */}
-      {!isOpen && (
+      {/* Floating button when closed (uncontrolled mode only — a controlled
+          host renders its own trigger) */}
+      {!isOpen && !isControlled && (
         <button
           onClick={() => setIsOpen(true)}
           className={`p-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-full shadow-lg hover:shadow-lg ${settings.reduceMotion ? '' : 'transition-all'}`}
@@ -567,6 +606,26 @@ export function QuickAccessibilityWidget({
             {/* Quick toggles */}
             {!isMinimized && !isCustomizing && (
               <div className="p-2 space-y-1 max-h-[calc(70vh-8rem)] lg:max-h-96 overflow-y-auto">
+                {/* One-click Calm work session preset */}
+                {showCalmSession && (
+                  <div className="pb-2 mb-1 border-b border-earth-200 dark:border-earth-700">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyCalmSession();
+                        announce('Calm work session enabled');
+                      }}
+                      className="flex items-center gap-2 w-full p-2.5 rounded-lg text-left text-sm font-medium transition-colors bg-lsc-rose/10 dark:bg-lsc-rose/15 text-lsc-rose dark:text-lsc-cream hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                    >
+                      <Sparkles className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                      <span>Calm work session</span>
+                    </button>
+                    <p className="px-1 pt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      Reduces motion, mutes colors, and quiets the interface.
+                    </p>
+                  </div>
+                )}
+
                 {/* Profiles section */}
                 {allProfiles.length > 0 && (
                   <div className="pb-2 mb-1 border-b border-earth-200 dark:border-earth-700">
