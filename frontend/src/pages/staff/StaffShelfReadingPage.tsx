@@ -71,7 +71,10 @@ function ProgressStats({ progress }: { progress: ShelfReadingProgress }) {
   const accuracyColor = accuracy >= 90 ? "text-status-success-600 dark:text-status-success-400" : accuracy >= 70 ? "text-status-warning-600 dark:text-status-warning-400" : "text-status-danger-600 dark:text-status-danger-400"
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div aria-live="polite" className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <p className="sr-only">
+        {`${progress.total_items_scanned} items scanned, ${progress.items_in_order} in order, ${progress.items_out_of_order} out of order, ${accuracy.toFixed(1)}% accuracy.`}
+      </p>
       <div className="bg-lsc-white dark:bg-earth-700 rounded-xl p-4 text-center">
         <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{progress.total_items_scanned}</div>
         <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Scanned</div>
@@ -341,16 +344,20 @@ const StaffShelfReadingPage: React.FC = () => {
               </button>
             </form>
 
-            {scanSuccess && (
-              <div className="mt-3 p-3 rounded-xl bg-status-success-50 dark:bg-status-success-900/20 text-status-success-800 dark:text-status-success-300 text-sm flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 flex-shrink-0" /> {scanSuccess}
-              </div>
-            )}
-            {scanError && (
-              <div className="mt-3 p-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 flex-shrink-0" /> {scanError}
-              </div>
-            )}
+            <div aria-live="polite">
+              {scanSuccess && (
+                <div className="mt-3 p-3 rounded-xl bg-status-success-50 dark:bg-status-success-900/20 text-status-success-800 dark:text-status-success-300 text-sm flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 flex-shrink-0" /> {scanSuccess}
+                </div>
+              )}
+            </div>
+            <div role="alert">
+              {scanError && (
+                <div className="mt-3 p-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0" /> {scanError}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -441,9 +448,11 @@ const StaffShelfReadingPage: React.FC = () => {
               <label htmlFor="session-desc" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
               <textarea id="session-desc" rows={2} value={newSession.description} onChange={(e) => setNewSession((s) => ({ ...s, description: e.target.value }))} placeholder="Optional notes..." className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream" />
             </div>
-            {createError && (
-              <div className="p-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm">{createError}</div>
-            )}
+            <div role="alert">
+              {createError && (
+                <div className="p-3 rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 text-status-danger-800 dark:text-status-danger-300 text-sm">{createError}</div>
+              )}
+            </div>
             <div className="flex gap-3 justify-end">
               <button type="button" onClick={() => setShowNewForm(false)} className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors min-h-[44px]">
                 Cancel
