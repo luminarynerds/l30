@@ -242,9 +242,15 @@ export default function FairSchedulingGeneratePage(): React.ReactElement {
                     </td>
                     <td className="px-4 py-3">
                       {gen.is_published ? (
-                        <CheckCircle className="h-4 w-4 text-lsc-green" />
+                        <span className="inline-flex items-center gap-1 text-lsc-green">
+                          <CheckCircle aria-hidden="true" className="h-4 w-4" />
+                          Published
+                        </span>
                       ) : (
-                        <span className="text-lsc-dark/70 dark:text-lsc-cream/40">-</span>
+                        <span className="text-lsc-dark/70 dark:text-lsc-cream/40">
+                          <span aria-hidden="true">-</span>
+                          <span className="sr-only">Not published</span>
+                        </span>
                       )}
                     </td>
                     <td className="px-4 py-3">
