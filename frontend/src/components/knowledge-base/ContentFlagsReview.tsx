@@ -2,12 +2,12 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Flag, CheckCircle, XCircle, AlertTriangle, Clock, Eye } from 'lucide-react';
 import api from '../../api/api';
 import toast from 'react-hot-toast';
-import { useTranslation} from '@/i18n'
+import { useTranslation } from '@/i18n'
 
 interface ContentFlag {
   id: number;
@@ -29,21 +29,29 @@ const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.Elem
   dismissed: { bg: 'bg-earth-100 dark:bg-earth-700', text: 'text-earth-800 dark:text-earth-300', icon: XCircle },
 };
 
-const REASON_LABELS: Record<string, string> = {
-  outdated: 'Outdated Information',
-  incorrect: 'Incorrect Information',
-  unclear: 'Unclear or Confusing',
-  incomplete: 'Incomplete',
-  other: 'Other',
-};
-
 export default function ContentFlagsReview() {
   const { t } = useTranslation()
+
+  // Built inside the component so reason labels react to runtime language switches.
+  const REASON_LABELS: Record<string, string> = {
+    outdated: t('components.knowledgeBase.contentFlagsReview.reasonOutdated', 'Outdated Information'),
+    incorrect: t('components.knowledgeBase.contentFlagsReview.reasonIncorrect', 'Incorrect Information'),
+    unclear: t('components.knowledgeBase.contentFlagsReview.reasonUnclear', 'Unclear or Confusing'),
+    incomplete: t('components.knowledgeBase.contentFlagsReview.reasonIncomplete', 'Incomplete'),
+    other: t('components.knowledgeBase.contentFlagsReview.reasonOther', 'Other'),
+  };
   const [statusFilter, setStatusFilter] = useState<string>('pending');
   const [resolvingId, setResolvingId] = useState<number | null>(null);
   const [resolveStatus, setResolveStatus] = useState<string>('resolved');
   const [reviewerNotes, setReviewerNotes] = useState('');
   const queryClient = useQueryClient();
+  const resolveSelectRef = useRef<HTMLSelectElement>(null);
+
+  // Move focus into the resolve form when it opens so keyboard/SR users land
+  // on the first field rather than staying on the toggle.
+  useEffect(() => {
+    if (resolvingId !== null) resolveSelectRef.current?.focus();
+  }, [resolvingId]);
 
   const { data: flags, isLoading } = useQuery({
     queryKey: ['content-flags', statusFilter],
@@ -73,17 +81,18 @@ export default function ContentFlagsReview() {
   });
 
   const statuses = [
-    { value: 'pending', label: 'Pending', count: 0 },
-    { value: 'under_review', label: 'Under Review', count: 0 },
-    { value: 'resolved', label: 'Resolved', count: 0 },
-    { value: 'dismissed', label: 'Dismissed', count: 0 },
-    { value: '', label: 'All', count: 0 },
+    { value: 'pending', label: t('components.knowledgeBase.contentFlagsReview.statusPending', 'Pending'), count: 0 },
+    { value: 'under_review', label: t('components.knowledgeBase.contentFlagsReview.statusUnderReview', 'Under Review'), count: 0 },
+    { value: 'resolved', label: t('components.knowledgeBase.contentFlagsReview.statusResolved', 'Resolved'), count: 0 },
+    { value: 'dismissed', label: t('components.knowledgeBase.contentFlagsReview.statusDismissed', 'Dismissed'), count: 0 },
+    { value: '', label: t('components.knowledgeBase.contentFlagsReview.statusAll', 'All'), count: 0 },
   ];
 
   if (isLoading) {
     return (
-      <div className="text-center py-12">
+      <div className="text-center py-12" role="status">
         <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-status-warning-600"></div>
+        <span className="sr-only">{t('common.loading', 'Loading...')}</span>
       </div>
     );
   }
@@ -102,10 +111,11 @@ export default function ContentFlagsReview() {
           <button
             key={s.value}
             onClick={() => setStatusFilter(s.value)}
+            aria-pressed={statusFilter === s.value}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               statusFilter === s.value
                 ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 border border-status-warning-200 dark:border-status-warning-800'
-                : 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
+                : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 border border-lsc-border dark:border-earth-700 hover:bg-earth-200 dark:hover:bg-earth-600'
             }`}
           >
             {s.label}
@@ -117,8 +127,10 @@ export default function ContentFlagsReview() {
       {!flags || flags.length === 0 ? (
         <div className="text-center py-12 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
           <Flag className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            {statusFilter === 'pending' ? 'No pending flags. Content is up to date!' : 'No flags matching this filter.'}
+          <p className="text-earth-600 dark:text-earth-400">
+            {statusFilter === 'pending'
+              ? t('components.knowledgeBase.contentFlagsReview.noPendingFlags', 'No pending flags. Content is up to date!')
+              : t('components.knowledgeBase.contentFlagsReview.noFlagsMatchingFilter', 'No flags matching this filter.')}
           </p>
         </div>
       ) : (
@@ -146,25 +158,25 @@ export default function ContentFlagsReview() {
                       {REASON_LABELS[flag.reason] || flag.reason}
                     </div>
                   </div>
-                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
+                  <span className="text-xs text-earth-600 dark:text-earth-400 flex-shrink-0">
                     {new Date(flag.created_at).toLocaleDateString()}
                   </span>
                 </div>
 
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{flag.description}</p>
+                <p className="text-earth-600 dark:text-earth-400 mb-3">{flag.description}</p>
 
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                  Article ID: #{flag.article_id}
+                <p className="text-sm text-earth-600 dark:text-earth-400 mb-4">
+                  {`${t('components.knowledgeBase.contentFlagsReview.flaggedArticle', 'Flagged article')}: #${flag.article_id}`}
                 </p>
 
                 {/* Reviewer notes (if resolved) */}
                 {flag.reviewer_notes && (
                   <div className="bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg p-3 mb-4">
-                    <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Reviewer Notes:</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{flag.reviewer_notes}</p>
+                    <p className="text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">{t('components.knowledgeBase.contentFlagsReview.reviewerNotes', 'Reviewer Notes:')}</p>
+                    <p className="text-sm text-earth-600 dark:text-earth-400">{flag.reviewer_notes}</p>
                     {flag.reviewed_at && (
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-                        Reviewed on {new Date(flag.reviewed_at).toLocaleDateString()}
+                      <p className="text-xs text-earth-600 dark:text-earth-400 mt-2">
+                        {`${t('components.knowledgeBase.contentFlagsReview.reviewedOn', 'Reviewed on')} ${new Date(flag.reviewed_at).toLocaleDateString()}`}
                       </p>
                     )}
                   </div>
@@ -172,27 +184,30 @@ export default function ContentFlagsReview() {
 
                 {/* Resolve form */}
                 {flag.status === 'pending' && resolvingId === flag.id && (
-                  <div className="border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 bg-status-warning-50 dark:bg-status-warning-900/10">
+                  <div id={`content-flag-resolve-form-${flag.id}`} className="border border-status-warning-200 dark:border-status-warning-800 rounded-lg p-4 bg-status-warning-50 dark:bg-status-warning-900/10">
                     <div className="space-y-3">
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                          Resolution
+                        <label htmlFor={`content-flag-resolution-${flag.id}`} className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">
+                          {t('components.knowledgeBase.contentFlagsReview.resolution', 'Resolution')}
                         </label>
                         <select
+                          id={`content-flag-resolution-${flag.id}`}
+                          ref={resolveSelectRef}
                           value={resolveStatus}
                           onChange={e => setResolveStatus(e.target.value)}
                           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-status-warning-500"
                         >
-                          <option value="resolved">Resolved - Content Updated</option>
+                          <option value="resolved">{t('components.knowledgeBase.contentFlagsReview.resolvedContentUpdated', 'Resolved - Content Updated')}</option>
                           <option value="dismissed">{t('components.knowledgeBase.contentFlagsReview.dismissedNoActionNeeded')}</option>
                           <option value="under_review">{t('components.knowledgeBase.contentFlagsReview.underReviewNeedsMoreInvestigation')}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
-                          Notes
+                        <label htmlFor={`content-flag-notes-${flag.id}`} className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-1">
+                          {t('components.knowledgeBase.contentFlagsReview.notes', 'Notes')}
                         </label>
                         <textarea
+                          id={`content-flag-notes-${flag.id}`}
                           value={reviewerNotes}
                           onChange={e => setReviewerNotes(e.target.value)}
                           placeholder={t('components.knowledgeBase.contentFlagsReview.describeWhatActionWasTaken')}
@@ -210,13 +225,13 @@ export default function ContentFlagsReview() {
                           disabled={resolveMutation.isPending}
                           className="px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
                         >
-                          Submit Resolution
+                          {t('components.knowledgeBase.contentFlagsReview.submitResolution', 'Submit Resolution')}
                         </button>
                         <button
                           onClick={() => { setResolvingId(null); setReviewerNotes(''); }}
-                          className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium transition"
+                          className="px-4 py-2 bg-earth-200 dark:bg-earth-600 hover:bg-earth-300 dark:hover:bg-earth-500 text-earth-600 dark:text-earth-400 rounded-lg font-medium transition"
                         >
-                          Cancel
+                          {t('components.knowledgeBase.contentFlagsReview.cancel', 'Cancel')}
                         </button>
                       </div>
                     </div>
@@ -226,10 +241,12 @@ export default function ContentFlagsReview() {
                 {flag.status === 'pending' && resolvingId !== flag.id && (
                   <button
                     onClick={() => { setResolvingId(flag.id); setReviewerNotes(''); setResolveStatus('resolved'); }}
+                    aria-expanded={false}
+                    aria-controls={`content-flag-resolve-form-${flag.id}`}
                     className="px-4 py-2 bg-status-warning-100 dark:bg-status-warning-900/30 hover:bg-status-warning-200 dark:hover:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300 rounded-lg font-medium text-sm transition flex items-center gap-2"
                   >
                     <AlertTriangle className="w-4 h-4" />
-                    Review &amp; Resolve
+                    {t('components.knowledgeBase.contentFlagsReview.reviewAndResolve', 'Review & Resolve')}
                   </button>
                 )}
               </div>

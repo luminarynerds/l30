@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
@@ -24,6 +24,7 @@ import BookmarkedArticles from '../components/knowledge-base/BookmarkedArticles'
 import QuickAnswers from '../components/knowledge-base/QuickAnswers';
 import ContentFlagsReview from '../components/knowledge-base/ContentFlagsReview';
 import { useAuth } from '../contexts/AuthContext';
+import { useEssentialsMode } from '../contexts/EssentialsModeContext';
 import api from '../api/api';
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
@@ -42,6 +43,8 @@ export default function StaffKnowledgeBase() {
   const [activeTab, setActiveTab] = useState<Tab>('quick-answers');
   const [searchQuery, setSearchQuery] = useState('');
   const { user } = useAuth();
+  const { isEssentialsMode } = useEssentialsMode();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const isStaff =
     user?.role === 'staff' ||
@@ -70,18 +73,66 @@ export default function StaffKnowledgeBase() {
     },
   });
 
-  const tabs = [
-    { id: 'quick-answers' as const, label: 'How Do I...?', icon: Zap },
-    { id: 'articles' as const, label: 'Articles & Policies', icon: BookOpen },
-    { id: 'decision-trees' as const, label: 'Decision Trees', icon: HelpCircle },
-    { id: 'videos' as const, label: 'Videos', icon: Video },
-    { id: 'onboarding' as const, label: 'Onboarding', icon: CheckSquare2 },
-    { id: 'qa' as const, label: 'Ask a Colleague', icon: MessageSquare, badge: stats?.unansweredQuestions },
-    { id: 'bookmarks' as const, label: 'Bookmarks', icon: Bookmark },
-    ...(isStaff
-      ? [{ id: 'flags' as const, label: 'Flagged Content', icon: Flag, badge: stats?.pendingFlags }]
-      : []),
-  ];
+  // `lowPriority` tabs are de-emphasized (not removed) in EssentialsMode so the
+  // high-value path (How Do I / Articles) leads while every panel stays reachable.
+  const tabs = useMemo(() => {
+    const all = [
+      { id: 'quick-answers' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.howDoI', 'How Do I...?'), icon: Zap, lowPriority: false },
+      { id: 'articles' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.articles', 'Articles & Policies'), icon: BookOpen, lowPriority: false },
+      { id: 'decision-trees' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.decisionTrees', 'Decision Trees'), icon: HelpCircle, lowPriority: true },
+      { id: 'videos' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.videos', 'Videos'), icon: Video, lowPriority: true },
+      { id: 'onboarding' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.onboarding', 'Onboarding'), icon: CheckSquare2, lowPriority: true },
+      { id: 'qa' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.askColleague', 'Ask a Colleague'), icon: MessageSquare, badge: stats?.unansweredQuestions, lowPriority: false },
+      { id: 'bookmarks' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.bookmarks', 'Bookmarks'), icon: Bookmark, lowPriority: true },
+      ...(isStaff
+        ? [{ id: 'flags' as const, label: t('components.knowledgeBase.staffKnowledgeBase.tabs.flaggedContent', 'Flagged Content'), icon: Flag, badge: stats?.pendingFlags, lowPriority: true }]
+        : []),
+    ];
+    // In EssentialsMode, surface the high-value tabs first (stable order otherwise).
+    return isEssentialsMode
+      ? [...all].sort((a, b) => Number(a.lowPriority) - Number(b.lowPriority))
+      : all;
+  }, [stats?.unansweredQuestions, stats?.pendingFlags, isStaff, isEssentialsMode]);
+
+  const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === activeTab));
+
+  const selectTab = (id: Tab) => {
+    setActiveTab(id);
+    setSearchQuery('');
+  };
+
+  // Roving tabindex with automatic activation: arrow/Home/End move focus and
+  // switch the panel in one step (panels are react-query backed and cheap).
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    let next = activeIndex;
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+        next = (activeIndex + 1) % tabs.length;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+        next = (activeIndex - 1 + tabs.length) % tabs.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    const nextTab = tabs[next];
+    if (nextTab) {
+      selectTab(nextTab.id);
+      tabRefs.current[next]?.focus();
+    }
+  };
+
+  const panelId = 'staff-kb-panel';
+  const tabId = (id: Tab) => `staff-kb-tab-${id}`;
 
   return (
     <AdminShell title="Staff Knowledge Base">
@@ -95,33 +146,33 @@ export default function StaffKnowledgeBase() {
               <div>
                 {/* StaffLayout (via AdminShell title) already emits the page <h1>; this is a styled visual title only, demoted to avoid a duplicate h1. */}
                 <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  Staff Knowledge Base
+                  {t('components.knowledgeBase.staffKnowledgeBase.title', 'Staff Knowledge Base')}
                 </p>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
-                  Policies, procedures, how-tos, and answers all in one place
+                <p className="text-earth-600 dark:text-earth-400 text-sm mt-1">
+                  {t('components.knowledgeBase.staffKnowledgeBase.subtitle', 'Policies, procedures, how-tos, and answers all in one place')}
                 </p>
               </div>
             </div>
 
-            {/* Quick Stats */}
-            {stats && (stats.pendingFlags > 0 || stats.unansweredQuestions > 0) && (
+            {/* Quick Stats — hidden in EssentialsMode to reduce density (the badges and tabs still convey the same counts). */}
+            {!isEssentialsMode && stats && (stats.pendingFlags > 0 || stats.unansweredQuestions > 0) && (
               <div className="hidden md:flex items-center gap-4">
                 {stats.unansweredQuestions > 0 && (
                   <button
-                    onClick={() => setActiveTab('qa')}
+                    onClick={() => selectTab('qa')}
                     className="flex items-center gap-2 px-3 py-1.5 bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-rose dark:text-lsc-rose-light hover:bg-earth-100 dark:hover:bg-earth-800/30 transition"
                   >
                     <MessageSquare className="w-4 h-4" />
-                    {stats.unansweredQuestions} unanswered
+                    {`${stats.unansweredQuestions} ${t('components.knowledgeBase.staffKnowledgeBase.unanswered', 'unanswered')}`}
                   </button>
                 )}
                 {stats.pendingFlags > 0 && isStaff && (
                   <button
-                    onClick={() => setActiveTab('flags')}
+                    onClick={() => selectTab('flags')}
                     className="flex items-center gap-2 px-3 py-1.5 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-800 rounded-lg text-sm text-status-warning-700 dark:text-status-warning-300 hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30 transition"
                   >
                     <Flag className="w-4 h-4" />
-                    {stats.pendingFlags} flags pending
+                    {`${stats.pendingFlags} ${t('components.knowledgeBase.staffKnowledgeBase.flagsPending', 'flags pending')}`}
                   </button>
                 )}
               </div>
@@ -142,27 +193,39 @@ export default function StaffKnowledgeBase() {
       {/* Navigation Tabs */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4">
-          <nav className="flex overflow-x-auto gap-1" aria-label={t('aria.staffKnowledgeBase.knowledgeBaseSections')}>
-            {tabs.map(tab => {
+          <div
+            role="tablist"
+            aria-label={t('aria.staffKnowledgeBase.knowledgeBaseSections')}
+            className="flex overflow-x-auto gap-1"
+          >
+            {tabs.map((tab, index) => {
               const Icon = tab.icon;
               const badge = 'badge' in tab ? tab.badge : undefined;
+              const isActive = activeTab === tab.id;
+              // De-emphasize low-priority tabs in EssentialsMode (still rendered + reachable).
+              const deemphasized = isEssentialsMode && tab.lowPriority && !isActive;
               return (
                 <button
                   key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setSearchQuery('');
-                  }}
+                  ref={el => { tabRefs.current[index] = el; }}
+                  id={tabId(tab.id)}
+                  role="tab"
+                  type="button"
+                  aria-selected={isActive}
+                  aria-controls={panelId}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => selectTab(tab.id)}
+                  onKeyDown={handleTabKeyDown}
                   className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
-                    activeTab === tab.id
+                    isActive
                       ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
                       : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100 hover:border-lsc-border dark:hover:border-earth-600'
-                  }`}
-                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  } ${deemphasized ? 'opacity-60' : ''}`}
                 >
                   <Icon className="w-4 h-4" />
                   {tab.label}
-                  {badge !== undefined && badge > 0 && (
+                  {/* Badge counts are decluttered in EssentialsMode. */}
+                  {!isEssentialsMode && badge !== undefined && badge > 0 && (
                     <span className="ml-1 px-1.5 py-0.5 bg-status-danger-500 text-white text-xs font-bold rounded-full min-w-[20px] text-center">
                       {badge}
                     </span>
@@ -170,12 +233,18 @@ export default function StaffKnowledgeBase() {
                 </button>
               );
             })}
-          </nav>
+          </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div
+        id={panelId}
+        role="tabpanel"
+        aria-labelledby={tabId(activeTab)}
+        tabIndex={0}
+        className="max-w-7xl mx-auto px-4 py-8 outline-none"
+      >
         {activeTab === 'quick-answers' && <QuickAnswers />}
         {activeTab === 'articles' && <ArticleList searchQuery={searchQuery} />}
         {activeTab === 'decision-trees' && <DecisionTreeBrowser />}
