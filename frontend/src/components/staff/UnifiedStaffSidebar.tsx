@@ -373,6 +373,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         <Link
           to={item.path}
           onClick={isMobile && onClose ? () => setTimeout(onClose, 0) : undefined}
+          aria-current={active ? 'page' : undefined}
           className={clsx(
             'flex-1 flex items-center rounded-xl text-sm font-medium transition-colors',
             collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
