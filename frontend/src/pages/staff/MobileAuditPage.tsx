@@ -66,6 +66,7 @@ export default function MobileAuditPage(): React.ReactElement {
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [offlineQueue, setOfflineQueue] = useState<QueuedScan[]>(loadQueue)
   const [syncing, setSyncing] = useState(false)
+  const [manualEntry, setManualEntry] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -300,6 +301,17 @@ export default function MobileAuditPage(): React.ReactElement {
 
         {/* Status display */}
         <div className="flex-shrink-0">
+          <span className="sr-only" role="status" aria-live="assertive">
+            {lastStatus === 'idle'
+              ? ''
+              : lastStatus === 'in_order'
+                ? `In order: ${lastTitle}`
+                : lastStatus === 'out_of_order'
+                  ? `Misplaced: ${lastTitle}`
+                  : lastStatus === 'not_found'
+                    ? `Not found: ${lastTitle}`
+                    : `Duplicate: ${lastTitle}`}
+          </span>
           {lastStatus === 'idle' ? (
             <div className="rounded-2xl bg-lsc-white dark:bg-earth-800 border-2 border-lsc-border dark:border-earth-700 p-6 text-center">
               <p className="text-lg text-lsc-dark/50 dark:text-lsc-cream/50">
@@ -359,7 +371,7 @@ export default function MobileAuditPage(): React.ReactElement {
             <input
               ref={inputRef}
               type="text"
-              inputMode="none"
+              inputMode={manualEntry ? 'text' : 'none'}
               value={barcode}
               onChange={(e) => setBarcode(e.target.value)}
               placeholder="Scan barcode..."
@@ -380,6 +392,14 @@ export default function MobileAuditPage(): React.ReactElement {
               )}
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => setManualEntry((v) => !v)}
+            aria-pressed={manualEntry}
+            className="mt-2 text-sm text-lsc-rose dark:text-lsc-rose-light underline"
+          >
+            {manualEntry ? 'Disable manual keyboard entry' : 'Enable manual keyboard entry'}
+          </button>
         </form>
 
         {/* Offline queue banner */}
