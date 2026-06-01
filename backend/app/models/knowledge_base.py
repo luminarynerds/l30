@@ -96,6 +96,11 @@ class StaffKnowledgeArticle(Base):
     subcategory = Column(String(100), nullable=True)
     tags = Column(String(500), nullable=True)  # comma-separated for search
 
+    # Accessibility / alternate formats
+    summary = Column(String(500), nullable=True)  # plain-language TL;DR
+    transcript = Column(Text, nullable=True)  # text transcript / alt format of the article
+    audio_url = Column(String, nullable=True)  # optional TTS/audio version
+
     # Metadata
     is_published = Column(Boolean, default=True, nullable=False)
     current_version = Column(Integer, default=1, nullable=False)

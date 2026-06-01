@@ -7,7 +7,7 @@ Comprehensive knowledge base for staff policies, procedures, how-tos, and Q&A
 from typing import List, Optional
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select, func, or_, and_, delete
+from sqlalchemy import select, func, or_, and_, delete, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -54,7 +54,150 @@ from ....schemas.staff_knowledge import (
     SearchResponse,
 )
 
+from ....core.logging import get_logger
+
+logger = get_logger(__name__)
+
+
 router = APIRouter(prefix="/staff-knowledge", tags=["Staff Knowledge Base"])
+
+STAFF_ARTICLE_ENTITY_TYPE = "staff_knowledge_article"
+
+
+async def _refresh_article_embedding(
+    db: AsyncSession, article: StaffKnowledgeArticle
+) -> None:
+    """Best-effort generate/refresh the pgvector embedding for a staff article.
+
+    Reuses the shared SemanticSearchService embedding generator and upserts a
+    single TextEmbedding row keyed by (entity_type, entity_id). Updates the
+    existing row in place on content change so stale vectors are not orphaned.
+    Failures (e.g. embedding API timeout) are swallowed so create/update of the
+    article itself is never blocked.
+    """
+    import hashlib
+    from ....models.embeddings import TextEmbedding
+    from ....services.semantic_search_service import SemanticSearchService
+    from app.core.datetime_utils import utc_now
+    try:
+        parts = [article.title]
+        if article.summary:
+            parts.append(article.summary)
+        if article.description:
+            parts.append(article.description)
+        if article.content:
+            parts.append(article.content)
+        text_content = " ".join(part for part in parts if part).strip()
+        if not text_content:
+            return
+
+        svc = SemanticSearchService(db)
+        vector = await svc.generate_embedding(text_content)
+        if vector is None:
+            return
+
+        text_hash = hashlib.sha256(text_content.encode()).hexdigest()
+
+        existing = (
+            await db.execute(
+                select(TextEmbedding).where(
+                    and_(
+                        TextEmbedding.entity_type == STAFF_ARTICLE_ENTITY_TYPE,
+                        TextEmbedding.entity_id == article.id,
+                    )
+                )
+            )
+        ).scalar_one_or_none()
+
+        if existing:
+            existing.text_content = text_content
+            existing.text_hash = text_hash
+            existing.embedding = vector
+            existing.embedding_model = svc.embedding_model
+            existing.embedding_dimension = len(vector)
+            existing.is_generated = True
+            existing.generated_at = utc_now()
+        else:
+            db.add(
+                TextEmbedding(
+                    entity_type=STAFF_ARTICLE_ENTITY_TYPE,
+                    entity_id=article.id,
+                    text_content=text_content,
+                    text_hash=text_hash,
+                    embedding=vector,
+                    embedding_model=svc.embedding_model,
+                    embedding_dimension=len(vector),
+                    is_generated=True,
+                    generated_at=utc_now(),
+                )
+            )
+        await db.commit()
+    except Exception:  # noqa: BLE001 - embedding best-effort; never block article write
+        await db.rollback()
+        logger.exception(
+            "Failed to refresh staff-article embedding for article %s",
+            getattr(article, "id", None),
+        )
+
+
+async def _semantic_search_articles(
+    db: AsyncSession, query: str, limit: int, offset: int
+):
+    """Semantic search over staff-article embeddings (pgvector cosine distance).
+
+    Mirrors faq_chatbot_service._semantic_search: reuse the shared embedding
+    generator, then a direct join TextEmbedding -> StaffKnowledgeArticle ordered
+    by cosine distance. Returns (articles, total) on success, or None on
+    empty/failure so the caller can fall back to the ILIKE path.
+    """
+    from ....models.embeddings import TextEmbedding
+    from ....services.semantic_search_service import SemanticSearchService
+    try:
+        svc = SemanticSearchService(db)
+        vector = await svc.generate_embedding(query)
+        if vector is None:
+            return None
+
+        distance = TextEmbedding.embedding.cosine_distance(vector)
+        join_cond = and_(
+            TextEmbedding.entity_id == StaffKnowledgeArticle.id,
+            TextEmbedding.entity_type == STAFF_ARTICLE_ENTITY_TYPE,
+        )
+        where_cond = (
+            StaffKnowledgeArticle.is_published == True,
+            TextEmbedding.is_generated == True,
+            TextEmbedding.embedding.isnot(None),
+        )
+
+        count_result = await db.execute(
+            select(func.count())
+            .select_from(StaffKnowledgeArticle)
+            .join(TextEmbedding, join_cond)
+            .where(*where_cond)
+        )
+        total = count_result.scalar() or 0
+        if total == 0:
+            return None
+
+        rows = (
+            await db.execute(
+                select(StaffKnowledgeArticle, distance.label("distance"))
+                .join(TextEmbedding, join_cond)
+                .where(*where_cond)
+                .order_by("distance")
+                .offset(offset)
+                .limit(limit)
+            )
+        ).unique().all()
+        articles = [row[0] for row in rows]
+        return articles, total
+    except Exception:  # noqa: BLE001 - semantic optional; caller falls back to ILIKE
+        logger.warning(
+            "Staff-article semantic search unavailable; falling back to ILIKE",
+            exc_info=True,
+        )
+        return None
+
 
 
 # ==================== Staff Knowledge Articles ====================
@@ -74,6 +217,9 @@ async def create_knowledge_article(
         category=article.category,
         subcategory=article.subcategory,
         tags=article.tags,
+        summary=article.summary,
+        transcript=article.transcript,
+        audio_url=article.audio_url,
         is_published=article.is_published,
         created_by_id=current_user.id,
     )
@@ -92,6 +238,9 @@ async def create_knowledge_article(
     )
     db.add(initial_version)
     await db.commit()
+
+    # Best-effort: generate semantic embedding for the new article
+    await _refresh_article_embedding(db, new_article)
 
     return new_article
 
@@ -124,32 +273,64 @@ async def get_knowledge_articles(
 @router.get("/articles/search", response_model=SearchResponse)
 async def search_articles(
     q: str = Query(..., min_length=2),
+    semantic: bool = Query(False, description="Use pgvector semantic search (falls back to keyword on empty/failure)"),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
-    """Full-text search across articles"""
-    # Simple text search on title, description, and tags
+    """Full-text search across articles (title, summary, description, tags, body).
+
+    With ``semantic=true`` runs pgvector semantic search over staff-article
+    embeddings, falling back to the case-insensitive keyword path on empty or
+    failed results. Results are ordered by relevance (title > summary/description
+    > body) in the keyword path.
+    """
+    if semantic:
+        semantic_hit = await _semantic_search_articles(db, q, limit=limit, offset=skip)
+        if semantic_hit is not None:
+            articles, total = semantic_hit
+            return SearchResponse(
+                total=total,
+                results=[ArticleSearchResult.model_validate(a) for a in articles],
+            )
+        # fall through to keyword search on empty/failure
+
+    # Case-insensitive keyword search across title, summary, description, tags, body
     search_pattern = f"%{q}%"
-    query = select(StaffKnowledgeArticle).where(
-        or_(
-            StaffKnowledgeArticle.title.ilike(search_pattern),
-            StaffKnowledgeArticle.description.ilike(search_pattern),
-            StaffKnowledgeArticle.tags.ilike(search_pattern),
-        )
-    ).where(
-        StaffKnowledgeArticle.is_published == True
+    match_clause = or_(
+        StaffKnowledgeArticle.title.ilike(search_pattern),
+        StaffKnowledgeArticle.summary.ilike(search_pattern),
+        StaffKnowledgeArticle.description.ilike(search_pattern),
+        StaffKnowledgeArticle.tags.ilike(search_pattern),
+        StaffKnowledgeArticle.content.ilike(search_pattern),
+    )
+
+    # Relevance: title match (3) > summary/description (2) > body/tags (1)
+    relevance = case(
+        (StaffKnowledgeArticle.title.ilike(search_pattern), 3),
+        (
+            or_(
+                StaffKnowledgeArticle.summary.ilike(search_pattern),
+                StaffKnowledgeArticle.description.ilike(search_pattern),
+            ),
+            2,
+        ),
+        else_=1,
+    )
+
+    query = (
+        select(StaffKnowledgeArticle)
+        .where(match_clause)
+        .where(StaffKnowledgeArticle.is_published == True)
+        .order_by(relevance.desc(), StaffKnowledgeArticle.view_count.desc())
     )
 
     count_result = await db.execute(
-        select(func.count()).select_from(StaffKnowledgeArticle).where(
-            or_(
-                StaffKnowledgeArticle.title.ilike(search_pattern),
-                StaffKnowledgeArticle.description.ilike(search_pattern),
-                StaffKnowledgeArticle.tags.ilike(search_pattern),
-            )
-        ).where(StaffKnowledgeArticle.is_published == True)
+        select(func.count())
+        .select_from(StaffKnowledgeArticle)
+        .where(match_clause)
+        .where(StaffKnowledgeArticle.is_published == True)
     )
     total = count_result.scalar() or 0
 
@@ -206,6 +387,12 @@ async def update_article(
         article.subcategory = article_update.subcategory
     if article_update.tags is not None:
         article.tags = article_update.tags
+    if article_update.summary is not None:
+        article.summary = article_update.summary
+    if article_update.transcript is not None:
+        article.transcript = article_update.transcript
+    if article_update.audio_url is not None:
+        article.audio_url = article_update.audio_url
     if article_update.is_published is not None:
         article.is_published = article_update.is_published
 
@@ -225,6 +412,9 @@ async def update_article(
     article.updated_by_id = current_user.id
     await db.commit()
     await db.refresh(article)
+
+    # Best-effort: refresh semantic embedding so search stays current
+    await _refresh_article_embedding(db, article)
 
     return article
 
