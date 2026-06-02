@@ -339,7 +339,6 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         items: [
           { label: 'Support Tickets', path: '/staff/support/tickets', icon: Ticket, featureFlag: 'ai_tools_enabled' },
           { label: 'Support Triage', path: '/staff/support/triage', icon: MessageSquare },
-          { label: 'AI Tickets', path: '/staff/support/ai-tickets', icon: Bot, featureFlag: 'ai_tools_enabled' },
         ],
       },
       {
