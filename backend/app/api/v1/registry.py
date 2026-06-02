@@ -250,10 +250,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(ai_tools.router, prefix="/api/v1", dependencies=_ai_deps)
     app.include_router(library_agents.router, prefix="/api/v1", dependencies=_ai_deps)
 
-    # --- Support agent (AI-powered, staff only) ---
-    support_agent = _lazy_import('app.api.v1.support_agent')
-    app.include_router(support_agent.router, prefix="/api/v1", dependencies=_ai_deps)
-
     # --- Reading programs ---
     reading = _lazy_import('app.api.v1.reading')
     reading_programs = _lazy_import('app.api.v1.reading_programs')
