@@ -4,16 +4,18 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Download, Database, Loader2, Trash2, Mail } from 'lucide-react'
+import { Download, Database, Loader2, Trash2, Mail, ShieldCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import {
   getDataExportManifest,
-  exportLibrarySystem,
+  exportDataBundle,
   type ExportManifest,
   type TableCount,
 } from '../api/domains/admin/admin-data-export-api'
 import { useBranding } from '@/contexts/BrandingContext'
+
+const MIN_PASSPHRASE_LENGTH = 12
 
 function estimateExportSize(counts: TableCount[]): string {
   const totalRows = counts.reduce((sum, c) => sum + Math.max(0, c.rows), 0)
@@ -33,6 +35,11 @@ export default function AdminDataExportPage(): React.ReactElement {
   const [loadingManifest, setLoadingManifest] = useState(true)
   const [exporting, setExporting] = useState(false)
   const [ackWipe, setAckWipe] = useState(false)
+
+  // Encrypted-bundle download controls
+  const [showPassphrase, setShowPassphrase] = useState(false)
+  const [passphrase, setPassphrase] = useState('')
+  const [exportHash, setExportHash] = useState<string | null>(null)
 
   // Manifest display controls (client-side)
   const [tableFilter, setTableFilter] = useState('')
@@ -66,31 +73,32 @@ export default function AdminDataExportPage(): React.ReactElement {
     return counts
   }, [manifest, tableFilter, sortByRows, showEmpty])
 
+  const passphraseValid = passphrase.length >= MIN_PASSPHRASE_LENGTH
+
   const handleExport = useCallback(async () => {
+    if (!passphraseValid) return
     setExporting(true)
     try {
-      const bundle = await exportLibrarySystem()
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
-        type: 'application/json',
-      })
+      const { blob, sha256, filename } = await exportDataBundle(passphrase)
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      const code = bundle.library_system.code || 'library-system'
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-      link.download = `l30-export-${code}-${stamp}.json`
+      link.download = filename || 'l30-export.zip'
       document.body.appendChild(link)
       link.click()
       link.remove()
       URL.revokeObjectURL(url)
-      toast.success('Export downloaded')
+      setExportHash(sha256)
+      setShowPassphrase(false)
+      setPassphrase('')
+      toast.success('Encrypted export downloaded')
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error('Export failed')
     } finally {
       setExporting(false)
     }
-  }, [])
+  }, [passphrase, passphraseValid])
 
   return (
     <AdminShell
@@ -186,15 +194,78 @@ export default function AdminDataExportPage(): React.ReactElement {
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 mb-6">
         {manifest && (
           <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
-            Downloads a complete JSON archive of your library system &middot; estimated ~{estimateExportSize(manifest.counts)} &middot; {formatRowCount(manifest.counts)} total rows
+            Downloads a passphrase-encrypted ZIP archive of your library system &middot; estimated ~{estimateExportSize(manifest.counts)} &middot; {formatRowCount(manifest.counts)} total rows
           </p>
         )}
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={handleExport} disabled={exporting} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-            {exporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
-            {exporting ? 'Exporting…' : 'Download export'}
-          </button>
-        </div>
+
+        {!showPassphrase ? (
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPassphrase(true)}
+              disabled={exporting}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              Download export
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div>
+              <label htmlFor="export-passphrase" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                Encryption passphrase
+              </label>
+              <input
+                id="export-passphrase"
+                type="password"
+                value={passphrase}
+                onChange={(e) => setPassphrase(e.target.value)}
+                autoComplete="new-password"
+                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
+                aria-describedby="export-passphrase-help"
+              />
+              <p id="export-passphrase-help" className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                At least 12 characters. You&rsquo;ll need this to open the archive.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleExport}
+                disabled={exporting || !passphraseValid}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {exporting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Download className="w-4 h-4" />}
+                {exporting ? 'Encrypting…' : 'Encrypt & download'}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowPassphrase(false); setPassphrase('') }}
+                disabled={exporting}
+                className="px-4 py-2 rounded-xl text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {exportHash && (
+          <div className="mt-4 rounded-xl border border-lsc-rose/40 bg-lsc-cream dark:bg-earth-700/50 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <ShieldCheck className="w-5 h-5 text-lsc-rose" aria-hidden="true" />
+              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Save this passphrase and hash</h3>
+            </div>
+            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3">
+              Save this passphrase and SHA-256 hash. The passphrase is required to open the archive (use Keka or 7-Zip on macOS). The hash is required to request a data wipe.
+            </p>
+            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">SHA-256</div>
+            <code className="block break-all font-mono text-xs text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 rounded-lg px-3 py-2">
+              {exportHash}
+            </code>
+          </div>
+        )}
       </section>
 
       {/* Wipe section -- collapsed */}
