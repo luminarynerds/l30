@@ -16,7 +16,9 @@ import hashlib
 import io
 import json as _json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from enum import Enum
 from typing import Optional
 
 import pyzipper
@@ -156,6 +158,16 @@ _BUNDLE_FILE_ORDER = [
 ]
 
 
+def _json_default(obj):
+    if isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, Decimal):
+        return str(obj)
+    return str(obj)
+
+
 def _row_to_dict(row) -> dict:
     return {
         c.name: getattr(row, c.name)
@@ -165,6 +177,9 @@ def _row_to_dict(row) -> dict:
 
 
 def _canonical_sha256(files: dict[str, bytes]) -> str:
+    unknown = set(files) - {"manifest.json"} - set(_BUNDLE_FILE_ORDER)
+    if unknown:
+        raise ValueError(f"files not in _BUNDLE_FILE_ORDER (excluded from hash): {sorted(unknown)}")
     h = hashlib.sha256()
     for name in _BUNDLE_FILE_ORDER:
         if name in files:
@@ -175,7 +190,7 @@ def _canonical_sha256(files: dict[str, bytes]) -> str:
 
 def _serialize_rows(rows) -> bytes:
     return _json.dumps(
-        [_row_to_dict(r) for r in rows], default=str, ensure_ascii=False
+        [_row_to_dict(r) for r in rows], default=_json_default, ensure_ascii=False
     ).encode("utf-8")
 
 
@@ -384,7 +399,7 @@ async def export_bundle(
     sha = _canonical_sha256(files)
     manifest = await _build_manifest(db, system)
     files["manifest.json"] = _json.dumps(
-        {**manifest.model_dump(mode="json"), "sha256": sha}, default=str
+        {**manifest.model_dump(mode="json"), "sha256": sha}, default=_json_default
     ).encode("utf-8")
 
     await ops_audit.log_system_operation(

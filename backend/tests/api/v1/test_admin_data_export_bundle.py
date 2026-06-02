@@ -294,3 +294,5 @@ async def test_bundle_response_headers_and_zip_contents(test_db, seeded_system):
             assert "password_hash" not in u
             assert "totp_secret" not in u
             assert not any(k.endswith("_token") for k in u)
+        # Enum fields must serialize to bare values, not "UserRole.DIRECTOR".
+        assert any(u.get("role") == "director" for u in users)
