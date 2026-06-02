@@ -132,9 +132,7 @@ const SerialsDashboardPage = lazyWithRetry(() => import('../pages/SerialsDashboa
 const SerialTitlesPage = lazyWithRetry(() => import('../pages/SerialTitlesPage'), 'staff-serial-titles-page')
 const SerialIssuesPage = lazyWithRetry(() => import('../pages/SerialIssuesPage'), 'staff-serial-issues-page')
 
-const StaffSupportAgentPage = lazyWithRetry(() => import('../pages/StaffSupportAgentPage'), 'staff-staff-support-agent-page')
 const SupportTicketsPage = lazyWithRetry(() => import("../pages/SupportTicketsPage"), 'staff-support-tickets-page')
-const AiSupportTicketsPage = lazyWithRetry(() => import("../pages/AiSupportTicketsPage"), 'staff-ai-support-tickets-page')
 const StaffSupportTriagePage = lazyWithRetry(() => import("../pages/staff/StaffSupportTriagePage"), 'staff-staff-support-triage-page')
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazyWithRetry(() => import('../pages/AdminDashboardPage'), 'staff-admin-dashboard-page')
@@ -360,10 +358,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="custom-reports" element={<Auth><CustomReportBuilderPage /></Auth>} />
       <Route path="reports/audit-log" element={<Auth><ReportAuditLogPage /></Auth>} />
       <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
-      <Route path="support" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffSupportAgentPage /></Auth></RequireFeature>} />
       <Route path="support/triage" element={<Auth><StaffSupportTriagePage /></Auth>} />
       <Route path="support/tickets" element={<RequireFeature feature="ai_tools_enabled"><Auth><SupportTicketsPage /></Auth></RequireFeature>} />
-      <Route path="support/ai-tickets" element={<RequireFeature feature="ai_tools_enabled"><Auth><AiSupportTicketsPage /></Auth></RequireFeature>} />
       <Route path="homepage" element={<Auth><StaffHomepageManagerPage /></Auth>} />
 
       {/* ─── Admin routes (moved from /admin/*) ─── */}
