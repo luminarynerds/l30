@@ -296,3 +296,47 @@ async def test_bundle_response_headers_and_zip_contents(test_db, seeded_system):
             assert not any(k.endswith("_token") for k in u)
         # Enum fields must serialize to bare values, not "UserRole.DIRECTOR".
         assert any(u.get("role") == "director" for u in users)
+
+
+# ============================================================================
+# Task 4 — manifest reconciliation: whole-DB counts + sha256 field
+# ============================================================================
+
+_EXPECTED_MANIFEST_TABLES = {
+    "users",
+    "regions",
+    "branches",
+    "catalog_items",
+    "item_copies",
+    "branch_item_copies",
+    "checkouts",
+    "holds",
+    "fines",
+    "fine_payment_history",
+}
+
+
+@pytest.mark.asyncio
+async def test_manifest_whole_table_counts_and_sha256_field(test_db, seeded_system):
+    from app.api.v1.admin_data_export import ExportManifest, _build_manifest
+
+    # Seed one user so the users count is verifiably >= 1.
+    director = await _make_db_user(test_db, UserRole.DIRECTOR)
+
+    manifest = await _build_manifest(test_db, seeded_system)
+
+    # Correct set of 10 dataset table names.
+    assert {c.table for c in manifest.counts} == _EXPECTED_MANIFEST_TABLES
+
+    # Whole-table count: the seeded director must be visible (no WHERE scoping).
+    users_count = next(c for c in manifest.counts if c.table == "users")
+    assert users_count.rows >= 1
+
+    # sha256 field exists on ExportManifest and defaults to None when not set
+    # by _build_manifest (it is set externally by the /bundle endpoint).
+    assert manifest.sha256 is None
+
+    # Notes reflect whole-DB wording, not old scoped wording.
+    combined_notes = " ".join(manifest.notes)
+    assert "whole-table" in combined_notes
+    assert "not yet implemented" not in combined_notes
