@@ -123,3 +123,174 @@ def test_build_encrypted_zip_reads_only_with_correct_passphrase():
     with pyzipper.AESZipFile(buf, "r") as zf:
         with pytest.raises(RuntimeError):
             zf.read("users.json")
+
+
+# ============================================================================
+# Task 3 — /bundle endpoint integration tests
+# ============================================================================
+
+import json
+
+from app.api.v1.auth import get_current_user
+from app.api.v1.admin_data_export import _BUNDLE_FILE_ORDER
+from app.api.v1.feature_guards import require_tech_services_enabled
+from app.core.security import hash_password
+from app.main import app
+from app.models.multi_branch import LibrarySystem
+
+_BUNDLE_URL = "/api/v1/admin/data-export/bundle"
+_VALID_PASSPHRASE = "correct-horse-battery-staple"
+
+
+@pytest.fixture
+async def seeded_system(test_db):
+    """Seed exactly one active LibrarySystem so _resolve_system resolves it."""
+    system = LibrarySystem(code="LSC", name="Little Schitt Creek Library", is_active=True)
+    test_db.add(system)
+    await test_db.commit()
+    await test_db.refresh(system)
+    return system
+
+
+async def _make_db_user(test_db, role: UserRole) -> User:
+    user = User(
+        email=f"{role.value}-bundle@example.com",
+        password_hash=hash_password("Sup3rSecret!pass"),
+        first_name="Bundle",
+        last_name=role.value.title(),
+        role=role,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+@pytest.fixture
+def _bypass_tech_guard():
+    """Disable the router-level tech_services feature guard for the endpoint."""
+    app.dependency_overrides[require_tech_services_enabled] = lambda: None
+    yield
+    app.dependency_overrides.pop(require_tech_services_enabled, None)
+
+
+def _auth_as(user: User):
+    app.dependency_overrides[get_current_user] = lambda: user
+
+
+@pytest.mark.asyncio
+async def test_bundle_short_passphrase_returns_422(
+    client, test_db, _bypass_tech_guard
+):
+    user = await _make_db_user(test_db, UserRole.DIRECTOR)
+    _auth_as(user)
+    try:
+        resp = await client.post(_BUNDLE_URL, json={"passphrase": "short"})
+        assert resp.status_code == 422
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.mark.asyncio
+async def test_bundle_empty_body_returns_422(
+    client, test_db, _bypass_tech_guard
+):
+    user = await _make_db_user(test_db, UserRole.DIRECTOR)
+    _auth_as(user)
+    try:
+        resp = await client.post(_BUNDLE_URL, json={})
+        assert resp.status_code == 422
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.mark.asyncio
+async def test_bundle_admin_role_forbidden(
+    client, test_db, seeded_system, _bypass_tech_guard
+):
+    user = await _make_db_user(test_db, UserRole.ADMIN)
+    _auth_as(user)
+    try:
+        resp = await client.post(_BUNDLE_URL, json={"passphrase": _VALID_PASSPHRASE})
+        assert resp.status_code == 403
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
+
+
+# --- 200-path tests ---------------------------------------------------------
+# The success path streams a StreamingResponse. Routing it through httpx's
+# ASGITransport trips the known Starlette BaseHTTPMiddleware + StreamingResponse
+# incompatibility ("Unexpected message received: http.request"), which is a
+# test-transport limitation, not an endpoint bug. So the streaming path is
+# exercised by invoking the endpoint handler directly with a real test_db
+# session and consuming response.body_iterator.
+
+
+async def _collect_body(response) -> bytes:
+    return b"".join([chunk async for chunk in response.body_iterator])
+
+
+@pytest.mark.asyncio
+async def test_bundle_director_role_ok(test_db, seeded_system):
+    from app.api.v1.admin_data_export import BundleRequest, export_bundle
+
+    director = await _make_db_user(test_db, UserRole.DIRECTOR)
+    response = await export_bundle(
+        body=BundleRequest(passphrase=_VALID_PASSPHRASE),
+        db=test_db,
+        current_user=director,
+    )
+    assert response.status_code == 200
+    assert response.media_type == "application/zip"
+
+
+@pytest.mark.asyncio
+async def test_bundle_super_admin_role_ok(test_db, seeded_system):
+    from app.api.v1.admin_data_export import BundleRequest, export_bundle
+
+    admin = await _make_db_user(test_db, UserRole.SUPER_ADMIN)
+    response = await export_bundle(
+        body=BundleRequest(passphrase=_VALID_PASSPHRASE),
+        db=test_db,
+        current_user=admin,
+    )
+    assert response.status_code == 200
+    assert response.media_type == "application/zip"
+
+
+@pytest.mark.asyncio
+async def test_bundle_response_headers_and_zip_contents(test_db, seeded_system):
+    import io
+
+    from app.api.v1.admin_data_export import BundleRequest, export_bundle
+
+    # Persist a user row so users.json is non-empty and the exclusion bites.
+    director = await _make_db_user(test_db, UserRole.DIRECTOR)
+    response = await export_bundle(
+        body=BundleRequest(passphrase=_VALID_PASSPHRASE),
+        db=test_db,
+        current_user=director,
+    )
+    assert response.status_code == 200
+    assert response.media_type == "application/zip"
+
+    sha = response.headers["X-Export-SHA256"]
+    assert len(sha) == 64
+    assert all(c in "0123456789abcdef" for c in sha)
+
+    body = await _collect_body(response)
+    with pyzipper.AESZipFile(io.BytesIO(body), "r") as zf:
+        names = set(zf.namelist())
+        for expected in _BUNDLE_FILE_ORDER:
+            assert expected in names, f"missing {expected}"
+        assert "manifest.json" in names
+
+        zf.setpassword(_VALID_PASSPHRASE.encode("utf-8"))
+        users = json.loads(zf.read("users.json"))
+        assert len(users) >= 1
+        for u in users:
+            assert "password_hash" not in u
+            assert "totp_secret" not in u
+            assert not any(k.endswith("_token") for k in u)

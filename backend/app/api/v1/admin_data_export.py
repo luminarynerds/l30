@@ -21,16 +21,21 @@ from typing import Optional
 
 import pyzipper
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 from sqlalchemy import inspect as sa_inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.multi_branch import Branch, LibrarySystem, Region
+from ...models.catalog import CatalogItem
+from ...models.circulation import Checkout, Hold
+from ...models.fine import Fine, FinePaymentHistory
+from ...models.inventory import ItemCopy
+from ...models.multi_branch import Branch, BranchItemCopy, LibrarySystem, Region
 from ...models.user import User
 from ...services import operations_audit_service as ops_audit
 from ...models.operations_audit_log import OperationType
-from .dependencies import require_admin
+from .dependencies import require_admin, require_director_or_super_admin
 
 logger = get_logger(__name__)
 
@@ -71,6 +76,10 @@ class LibrarySystemExport(BaseModel):
     branches: list[dict]
     manifest: ExportManifest
     wipe_instructions: str
+
+
+class BundleRequest(BaseModel):
+    passphrase: str = Field(min_length=12)
 
 
 # --- Helpers ---
@@ -344,6 +353,64 @@ async def export_library_system(
         branches=[_row_to_dict(b) for b in branches],
         manifest=manifest,
         wipe_instructions=_WIPE_INSTRUCTIONS,
+    )
+
+
+@router.post("/bundle")
+async def export_bundle(
+    body: BundleRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_director_or_super_admin),
+):
+    """Stream an AES-encrypted ZIP of the library's full data (whole-DB)."""
+    system = await _resolve_system(db, current_user)
+
+    async def _all(model):
+        return (await db.execute(select(model))).scalars().all()
+
+    files: dict[str, bytes] = {
+        "library_system.json": _serialize_rows([system]),
+        "regions.json": _serialize_rows(await _all(Region)),
+        "branches.json": _serialize_rows(await _all(Branch)),
+        "catalog_items.json": _serialize_rows(await _all(CatalogItem)),
+        "item_copies.json": _serialize_rows(await _all(ItemCopy)),
+        "branch_item_copies.json": _serialize_rows(await _all(BranchItemCopy)),
+        "users.json": _serialize_rows(await _all(User)),
+        "checkouts.json": _serialize_rows(await _all(Checkout)),
+        "holds.json": _serialize_rows(await _all(Hold)),
+        "fines.json": _serialize_rows(await _all(Fine)),
+        "fine_payment_history.json": _serialize_rows(await _all(FinePaymentHistory)),
+    }
+    sha = _canonical_sha256(files)
+    manifest = await _build_manifest(db, system)
+    files["manifest.json"] = _json.dumps(
+        {**manifest.model_dump(mode="json"), "sha256": sha}, default=str
+    ).encode("utf-8")
+
+    await ops_audit.log_system_operation(
+        db,
+        operation_type=OperationType.SYSTEM_BULK_OPERATION,
+        reason="library_system_data_export_bundle",
+        details={
+            "initiated_by_user_id": current_user.id,
+            "sha256": sha,
+            "encrypted": True,
+            "datasets": list(files.keys()),
+        },
+    )
+    await db.flush()
+
+    buf = _build_encrypted_zip(files, body.passphrase)
+    code = system.code or "library-system"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return StreamingResponse(
+        buf,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="l30-export-{code}-{stamp}.zip"',
+            "X-Export-SHA256": sha,
+            "Access-Control-Expose-Headers": "X-Export-SHA256, Content-Disposition",
+        },
     )
 
 
