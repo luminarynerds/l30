@@ -12,10 +12,14 @@ successful export has been verified. The frontend surfaces this clearly.
 
 from app.core.logging import get_logger
 from app.core.config import get_settings
+import hashlib
+import io
+import json as _json
 import re
 from datetime import datetime, timezone
 from typing import Optional
 
+import pyzipper
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import inspect as sa_inspect, select, text
@@ -117,12 +121,65 @@ _EXCLUDE_FIELDS: frozenset[str] = frozenset({
     "secret",
     "api_key",
     "refresh_token",
+    "totp_secret",
+    "recovery_codes",
+    "reset_token",
+    "verification_token",
+    "invite_token",
+    "magic_link_token",
+    "parental_consent_token",
+    "recovery_email_token",
 })
 
 _TABLE_NAME_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 # Lazily populated cache of valid table names from the live DB schema.
 _known_tables_cache: Optional[frozenset[str]] = None
+
+
+# Stable file ordering for the bundle, used to compute a deterministic content
+# hash regardless of dict insertion order.
+_BUNDLE_FILE_ORDER = [
+    "library_system.json", "regions.json", "branches.json",
+    "catalog_items.json", "item_copies.json", "branch_item_copies.json",
+    "users.json", "checkouts.json", "holds.json", "fines.json",
+    "fine_payment_history.json",
+]
+
+
+def _row_to_dict(row) -> dict:
+    return {
+        c.name: getattr(row, c.name)
+        for c in row.__table__.columns
+        if c.name not in _EXCLUDE_FIELDS
+    }
+
+
+def _canonical_sha256(files: dict[str, bytes]) -> str:
+    h = hashlib.sha256()
+    for name in _BUNDLE_FILE_ORDER:
+        if name in files:
+            h.update(name.encode())
+            h.update(files[name])
+    return h.hexdigest()
+
+
+def _serialize_rows(rows) -> bytes:
+    return _json.dumps(
+        [_row_to_dict(r) for r in rows], default=str, ensure_ascii=False
+    ).encode("utf-8")
+
+
+def _build_encrypted_zip(files: dict[str, bytes], passphrase: str) -> io.BytesIO:
+    buf = io.BytesIO()
+    with pyzipper.AESZipFile(
+        buf, "w", compression=pyzipper.ZIP_DEFLATED, encryption=pyzipper.WZ_AES
+    ) as zf:
+        zf.setpassword(passphrase.encode("utf-8"))
+        for name, data in files.items():
+            zf.writestr(name, data)
+    buf.seek(0)
+    return buf
 
 
 async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
@@ -270,13 +327,6 @@ async def export_library_system(
         },
     )
     await db.flush()
-
-    def _row_to_dict(row) -> dict:
-        return {
-            c.name: getattr(row, c.name)
-            for c in row.__table__.columns
-            if c.name not in _EXCLUDE_FIELDS
-        }
 
     return LibrarySystemExport(
         generated_at=datetime.now(timezone.utc),
