@@ -45,7 +45,6 @@ dependencies = [
     "pillow>=12.2.0",  # Security: Fix GZIP decompression bomb (CVE-2026-25990 also covered)
     "pypdf>=6.10.1",  # Security: Fix XMP entity expansion + XRef/ObjStream size DoS (Dependabot #50, #53)
     "pikepdf>=10.0.0",  # PDF accessibility tagging (structure tags, MarkInfo, StructTreeRoot)
-    "anthropic>=0.40.0",
     # OpenTelemetry moved to [project.optional-dependencies] tracing group (25MB+ with grpc)
     # Install with: pip install ".[tracing]" when collector is configured
     "pyotp>=2.9.0",

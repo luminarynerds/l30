@@ -1539,8 +1539,6 @@ from .indie_ebook_borrow import IndieEbook, IndieEbookBorrow, IndieEbookWaitlist
 from .indie_reading_progress import IndieReadingProgress  # noqa: F401
 from .royalty_transaction import RoyaltyTransaction, RoyaltyTransactionStatus  # noqa: F401
 
-from .support_agent import DocChunk, AgentSupportTicket, AgentSupportTicketReply  # noqa: F401
-
 from .carbon_metrics import CarbonMetric  # noqa: F401
 
 from .offline_sync import OfflineSyncSession, ProcessedOfflineOp  # noqa: F401
