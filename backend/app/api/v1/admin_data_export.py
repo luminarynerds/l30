@@ -129,7 +129,7 @@ async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
     global _known_tables_cache
     if _known_tables_cache is None:
         names = await db.run_sync(
-            lambda conn: sa_inspect(conn).get_table_names()
+            lambda sync_session: sa_inspect(sync_session.connection()).get_table_names()
         )
         _known_tables_cache = frozenset(names)
     return _known_tables_cache
@@ -151,17 +151,32 @@ async def _safe_table_identifier(db: AsyncSession, table: str) -> str:
     return f'"{table}"'
 
 
-async def _load_system(db: AsyncSession, library_system_id: int) -> LibrarySystem:
-    result = await db.execute(
-        select(LibrarySystem).where(LibrarySystem.id == library_system_id)
+async def _resolve_system(db: AsyncSession, current_user: User) -> LibrarySystem:
+    """Resolve the caller's library system for export.
+
+    Prefer the user's attached system when it still exists. Otherwise, in a
+    single-system deployment, fall back to the sole active system. This
+    tolerates legacy accounts whose home_library_system_id points at a system
+    that was reseeded under a new id (the surviving row, not the stale id).
+    """
+    sid = current_user.home_library_system_id
+    if sid is not None:
+        attached = (await db.execute(
+            select(LibrarySystem).where(LibrarySystem.id == sid)
+        )).scalar_one_or_none()
+        if attached is not None:
+            return attached
+
+    actives = (await db.execute(
+        select(LibrarySystem).where(LibrarySystem.is_active.is_(True))
+    )).scalars().all()
+    if len(actives) == 1:
+        return actives[0]
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Library system not found",
     )
-    system = result.scalar_one_or_none()
-    if system is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Library system not found",
-        )
-    return system
 
 
 async def _build_manifest(db: AsyncSession, system: LibrarySystem) -> ExportManifest:
@@ -208,12 +223,7 @@ async def get_export_manifest(
     current_user: User = Depends(require_admin),
 ):
     """Preview what a full export of the caller's library system will contain."""
-    if current_user.library_system_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Current user is not attached to a library system",
-        )
-    system = await _load_system(db, current_user.library_system_id)
+    system = await _resolve_system(db, current_user)
     return await _build_manifest(db, system)
 
 
@@ -228,13 +238,7 @@ async def export_library_system(
     Heavy sections (items, patrons, circulation) are exposed via follow-up
     streaming endpoints (to be added).
     """
-    if current_user.library_system_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Current user is not attached to a library system",
-        )
-
-    system = await _load_system(db, current_user.library_system_id)
+    system = await _resolve_system(db, current_user)
 
     regions = (await db.execute(
         select(Region).where(Region.library_system_id == system.id)
