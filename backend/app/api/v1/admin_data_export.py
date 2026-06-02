@@ -12,21 +12,32 @@ successful export has been verified. The frontend surfaces this clearly.
 
 from app.core.logging import get_logger
 from app.core.config import get_settings
+import hashlib
+import io
+import json as _json
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal
+from enum import Enum
 from typing import Optional
 
+import pyzipper
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
 from sqlalchemy import inspect as sa_inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.multi_branch import Branch, LibrarySystem, Region
+from ...models.catalog import CatalogItem
+from ...models.circulation import Checkout, Hold
+from ...models.fine import Fine, FinePaymentHistory
+from ...models.inventory import ItemCopy
+from ...models.multi_branch import Branch, BranchItemCopy, LibrarySystem, Region
 from ...models.user import User
 from ...services import operations_audit_service as ops_audit
 from ...models.operations_audit_log import OperationType
-from .dependencies import require_admin
+from .dependencies import require_admin, require_director_or_super_admin
 
 logger = get_logger(__name__)
 
@@ -47,6 +58,7 @@ class ExportManifest(BaseModel):
     generated_at: datetime
     counts: list[TableCount]
     notes: list[str]
+    sha256: Optional[str] = None
 
 
 class LibrarySystemSummary(BaseModel):
@@ -69,17 +81,26 @@ class LibrarySystemExport(BaseModel):
     wipe_instructions: str
 
 
+class BundleRequest(BaseModel):
+    passphrase: str = Field(min_length=12)
+
+
 # --- Helpers ---
 
-# Tables a leaving library would expect in its export, with the column each is
-# scoped by (not every table uses library_system_id -- users link via
-# home_library_system_id). Kept explicit so the manifest is predictable and
-# reviewable. Extend as more tables gain a system-scoping column.
-_SCOPED_TABLES: list[tuple[str, str, str]] = [
-    ("users", "users", "home_library_system_id"),
-    ("regions", "regions", "library_system_id"),
-    ("branches", "branches", "library_system_id"),
-    ("consortium_members", "consortium_members", "library_system_id"),
+# The 10 data tables the bundle exports (whole-table, no WHERE scoping).
+# Matches _BUNDLE_FILE_ORDER minus library_system.json and manifest.json.
+# Order here determines manifest order.
+_EXPORT_TABLES: list[str] = [
+    "users",
+    "regions",
+    "branches",
+    "catalog_items",
+    "item_copies",
+    "branch_item_copies",
+    "checkouts",
+    "holds",
+    "fines",
+    "fine_payment_history",
 ]
 
 def _wipe_instructions() -> str:
@@ -117,12 +138,78 @@ _EXCLUDE_FIELDS: frozenset[str] = frozenset({
     "secret",
     "api_key",
     "refresh_token",
+    "totp_secret",
+    "recovery_codes",
+    "reset_token",
+    "verification_token",
+    "invite_token",
+    "magic_link_token",
+    "parental_consent_token",
+    "recovery_email_token",
 })
 
 _TABLE_NAME_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 # Lazily populated cache of valid table names from the live DB schema.
 _known_tables_cache: Optional[frozenset[str]] = None
+
+
+# Stable file ordering for the bundle, used to compute a deterministic content
+# hash regardless of dict insertion order.
+_BUNDLE_FILE_ORDER = [
+    "library_system.json", "regions.json", "branches.json",
+    "catalog_items.json", "item_copies.json", "branch_item_copies.json",
+    "users.json", "checkouts.json", "holds.json", "fines.json",
+    "fine_payment_history.json",
+]
+
+
+def _json_default(obj):
+    if isinstance(obj, (datetime, date)):
+        return obj.isoformat()
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, Decimal):
+        return str(obj)
+    return str(obj)
+
+
+def _row_to_dict(row) -> dict:
+    return {
+        c.name: getattr(row, c.name)
+        for c in row.__table__.columns
+        if c.name not in _EXCLUDE_FIELDS
+    }
+
+
+def _canonical_sha256(files: dict[str, bytes]) -> str:
+    unknown = set(files) - {"manifest.json"} - set(_BUNDLE_FILE_ORDER)
+    if unknown:
+        raise ValueError(f"files not in _BUNDLE_FILE_ORDER (excluded from hash): {sorted(unknown)}")
+    h = hashlib.sha256()
+    for name in _BUNDLE_FILE_ORDER:
+        if name in files:
+            h.update(name.encode())
+            h.update(files[name])
+    return h.hexdigest()
+
+
+def _serialize_rows(rows) -> bytes:
+    return _json.dumps(
+        [_row_to_dict(r) for r in rows], default=_json_default, ensure_ascii=False
+    ).encode("utf-8")
+
+
+def _build_encrypted_zip(files: dict[str, bytes], passphrase: str) -> io.BytesIO:
+    buf = io.BytesIO()
+    with pyzipper.AESZipFile(
+        buf, "w", compression=pyzipper.ZIP_DEFLATED, encryption=pyzipper.WZ_AES
+    ) as zf:
+        zf.setpassword(passphrase.encode("utf-8"))
+        for name, data in files.items():
+            zf.writestr(name, data)
+    buf.seek(0)
+    return buf
 
 
 async def _get_known_tables(db: AsyncSession) -> frozenset[str]:
@@ -181,38 +268,28 @@ async def _resolve_system(db: AsyncSession, current_user: User) -> LibrarySystem
 
 async def _build_manifest(db: AsyncSession, system: LibrarySystem) -> ExportManifest:
     counts: list[TableCount] = []
-    for label, table, column in _SCOPED_TABLES:
+    for table in _EXPORT_TABLES:
         try:
             quoted = await _safe_table_identifier(db, table)
-            if not _TABLE_NAME_PATTERN.match(column):
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Invalid column identifier",
-                )
             # Run each count inside a SAVEPOINT so a failure on one table
-            # (e.g. a missing column) cannot abort the surrounding transaction
-            # and poison every later count.
+            # cannot abort the surrounding transaction and poison every later count.
             async with db.begin_nested():
                 row = await db.execute(
-                    text(
-                        f'SELECT COUNT(*) FROM {quoted} '
-                        f'WHERE "{column}" = :lsid'
-                    ),
-                    {"lsid": system.id},
+                    text(f'SELECT COUNT(*) FROM {quoted}')
                 )
-                counts.append(TableCount(table=label, rows=int(row.scalar() or 0)))
+                counts.append(TableCount(table=table, rows=int(row.scalar() or 0)))
         except HTTPException:
             # A bad identifier is a programmer error, not a runtime data
             # problem -- surface it in the manifest as -1 like other failures.
-            logger.warning("manifest count refused unsafe table/column %s", table)
-            counts.append(TableCount(table=label, rows=-1))
+            logger.warning("manifest count refused unsafe table %s", table)
+            counts.append(TableCount(table=table, rows=-1))
         except Exception as exc:  # noqa: BLE001  # manifest count — record -1 on any failure
             logger.warning("manifest count failed for %s: %s", table, exc)
-            counts.append(TableCount(table=label, rows=-1))
+            counts.append(TableCount(table=table, rows=-1))
 
     notes = [
-        "Counts reflect rows scoped to this library system only.",
-        "Items, catalog records, and circulation history stream via /bundle (not yet implemented).",
+        "Counts are whole-table totals for this single-system deployment.",
+        "Full data (with PII) is exported via POST /admin/data-export/bundle as an encrypted ZIP.",
     ]
     return ExportManifest(
         library_system_id=system.id,
@@ -271,13 +348,6 @@ async def export_library_system(
     )
     await db.flush()
 
-    def _row_to_dict(row) -> dict:
-        return {
-            c.name: getattr(row, c.name)
-            for c in row.__table__.columns
-            if c.name not in _EXCLUDE_FIELDS
-        }
-
     return LibrarySystemExport(
         generated_at=datetime.now(timezone.utc),
         schema_version="1.0",
@@ -294,6 +364,68 @@ async def export_library_system(
         branches=[_row_to_dict(b) for b in branches],
         manifest=manifest,
         wipe_instructions=_WIPE_INSTRUCTIONS,
+    )
+
+
+@router.post("/bundle")
+async def export_bundle(
+    body: BundleRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_director_or_super_admin),
+):
+    """Stream an AES-encrypted ZIP of the library's full data (whole-DB)."""
+    system = await _resolve_system(db, current_user)
+
+    async def _all(model):
+        return (await db.execute(select(model))).scalars().all()
+
+    files: dict[str, bytes] = {
+        "library_system.json": _serialize_rows([system]),
+        "regions.json": _serialize_rows(await _all(Region)),
+        "branches.json": _serialize_rows(await _all(Branch)),
+        "catalog_items.json": _serialize_rows(await _all(CatalogItem)),
+        "item_copies.json": _serialize_rows(await _all(ItemCopy)),
+        "branch_item_copies.json": _serialize_rows(await _all(BranchItemCopy)),
+        "users.json": _serialize_rows(await _all(User)),
+        "checkouts.json": _serialize_rows(await _all(Checkout)),
+        "holds.json": _serialize_rows(await _all(Hold)),
+        "fines.json": _serialize_rows(await _all(Fine)),
+        "fine_payment_history.json": _serialize_rows(await _all(FinePaymentHistory)),
+    }
+    sha = _canonical_sha256(files)
+    manifest = await _build_manifest(db, system)
+    files["manifest.json"] = _json.dumps(
+        {**manifest.model_dump(mode="json"), "sha256": sha}, default=_json_default
+    ).encode("utf-8")
+
+    await ops_audit.log_system_operation(
+        db,
+        operation_type=OperationType.SYSTEM_BULK_OPERATION,
+        reason="library_system_data_export_bundle",
+        details={
+            "initiated_by_user_id": current_user.id,
+            "sha256": sha,
+            "encrypted": True,
+            "datasets": list(files.keys()),
+        },
+    )
+    await db.flush()
+
+    buf = _build_encrypted_zip(files, body.passphrase)
+    code = system.code or "library-system"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    # Return the full in-memory archive as a plain Response rather than a
+    # StreamingResponse: the bundle is built entirely in memory, and streaming
+    # a BytesIO through L30's BaseHTTPMiddleware stack drops the body (empty
+    # response in prod). getvalue() ships the bytes intact.
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="l30-export-{code}-{stamp}.zip"',
+            "X-Export-SHA256": sha,
+            "Access-Control-Expose-Headers": "X-Export-SHA256, Content-Disposition",
+        },
     )
 
 

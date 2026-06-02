@@ -96,6 +96,17 @@ async def require_super_admin(
     return current_user
 
 
+async def require_director_or_super_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role not in [UserRole.DIRECTOR, UserRole.SUPER_ADMIN]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Director or super admin access required",
+        )
+    return current_user
+
+
 async def require_library_admin(
     current_user: User = Depends(get_current_user),
 ) -> User:
