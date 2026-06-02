@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react'
 import { Ticket, Clock } from 'lucide-react'
 import { AdminShell } from '../components/shells/AdminShell'
 import api from '@/lib/api-client'
-import { Link } from 'react-router-dom'
 
 interface SupportTicket {
   id: number
@@ -71,14 +70,6 @@ export default function SupportTicketsPage() {
       title="Support Tickets"
       subtitle="Tickets submitted from guided walkthroughs and patron support requests"
       icon={<Ticket className="w-6 h-6" />}
-      actions={
-        <Link
-          to="/staff/support"
-          className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition text-sm font-medium"
-        >
-          Open Support Agent
-        </Link>
-      }
     >
       {/* Filter */}
       <div className="flex items-center gap-4 mb-6">
