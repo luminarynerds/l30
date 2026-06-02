@@ -220,16 +220,18 @@ async def test_bundle_admin_role_forbidden(
 
 
 # --- 200-path tests ---------------------------------------------------------
-# The success path streams a StreamingResponse. Routing it through httpx's
-# ASGITransport trips the known Starlette BaseHTTPMiddleware + StreamingResponse
-# incompatibility ("Unexpected message received: http.request"), which is a
-# test-transport limitation, not an endpoint bug. So the streaming path is
-# exercised by invoking the endpoint handler directly with a real test_db
-# session and consuming response.body_iterator.
+# Routing the bundle response through httpx's ASGITransport trips the known
+# Starlette BaseHTTPMiddleware incompatibility ("Unexpected message received:
+# http.request"), a test-transport limitation, not an endpoint bug. So the
+# success path is exercised by invoking the endpoint handler directly with a
+# real test_db session and reading the returned Response body. The endpoint
+# returns a plain Response (full in-memory archive), so the bytes are on
+# response.body.
 
 
 async def _collect_body(response) -> bytes:
-    return b"".join([chunk async for chunk in response.body_iterator])
+    body = response.body
+    return bytes(body) if not isinstance(body, (bytes, bytearray)) else bytes(body)
 
 
 @pytest.mark.asyncio

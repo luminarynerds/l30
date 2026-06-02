@@ -23,7 +23,7 @@ from typing import Optional
 
 import pyzipper
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy import inspect as sa_inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -414,8 +414,12 @@ async def export_bundle(
     buf = _build_encrypted_zip(files, body.passphrase)
     code = system.code or "library-system"
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    return StreamingResponse(
-        buf,
+    # Return the full in-memory archive as a plain Response rather than a
+    # StreamingResponse: the bundle is built entirely in memory, and streaming
+    # a BytesIO through L30's BaseHTTPMiddleware stack drops the body (empty
+    # response in prod). getvalue() ships the bytes intact.
+    return Response(
+        content=buf.getvalue(),
         media_type="application/zip",
         headers={
             "Content-Disposition": f'attachment; filename="l30-export-{code}-{stamp}.zip"',
