@@ -820,6 +820,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           <div className="text-center md:text-left">
             <p className="text-lsc-rose text-sm font-semibold uppercase tracking-wider mb-1">
               L30 Collector Series
+              <span className="ml-2 inline-block px-2 py-0.5 rounded-full bg-lsc-cream/15 text-lsc-cream/90 text-[0.65rem] font-semibold tracking-normal align-middle normal-case">Coming Soon</span>
             </p>
             <h2 className="text-2xl font-serif font-bold text-lsc-cream mb-3">
               Your Story Deserves a Card
