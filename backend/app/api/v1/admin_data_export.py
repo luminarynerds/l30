@@ -71,15 +71,15 @@ class LibrarySystemExport(BaseModel):
 
 # --- Helpers ---
 
-# Tables scoped by library_system_id that a leaving library would expect
-# to receive. Kept explicit so the manifest is predictable and reviewable.
-# Extend as more tables gain library_system_id.
-_SCOPED_TABLES: list[tuple[str, str]] = [
-    ("users", "users"),
-    ("regions", "regions"),
-    ("branches", "branches"),
-    ("consortium_members", "consortium_members"),
-    ("billing_records", "billing_records"),
+# Tables a leaving library would expect in its export, with the column each is
+# scoped by (not every table uses library_system_id -- users link via
+# home_library_system_id). Kept explicit so the manifest is predictable and
+# reviewable. Extend as more tables gain a system-scoping column.
+_SCOPED_TABLES: list[tuple[str, str, str]] = [
+    ("users", "users", "home_library_system_id"),
+    ("regions", "regions", "library_system_id"),
+    ("branches", "branches", "library_system_id"),
+    ("consortium_members", "consortium_members", "library_system_id"),
 ]
 
 def _wipe_instructions() -> str:
@@ -181,28 +181,37 @@ async def _resolve_system(db: AsyncSession, current_user: User) -> LibrarySystem
 
 async def _build_manifest(db: AsyncSession, system: LibrarySystem) -> ExportManifest:
     counts: list[TableCount] = []
-    for label, table in _SCOPED_TABLES:
+    for label, table, column in _SCOPED_TABLES:
         try:
             quoted = await _safe_table_identifier(db, table)
-            row = await db.execute(
-                text(
-                    f"SELECT COUNT(*) FROM {quoted} "
-                    "WHERE library_system_id = :lsid"
-                ),
-                {"lsid": system.id},
-            )
-            counts.append(TableCount(table=label, rows=int(row.scalar() or 0)))
+            if not _TABLE_NAME_PATTERN.match(column):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid column identifier",
+                )
+            # Run each count inside a SAVEPOINT so a failure on one table
+            # (e.g. a missing column) cannot abort the surrounding transaction
+            # and poison every later count.
+            async with db.begin_nested():
+                row = await db.execute(
+                    text(
+                        f'SELECT COUNT(*) FROM {quoted} '
+                        f'WHERE "{column}" = :lsid'
+                    ),
+                    {"lsid": system.id},
+                )
+                counts.append(TableCount(table=label, rows=int(row.scalar() or 0)))
         except HTTPException:
             # A bad identifier is a programmer error, not a runtime data
             # problem -- surface it in the manifest as -1 like other failures.
-            logger.warning("manifest count refused unsafe table %s", table)
+            logger.warning("manifest count refused unsafe table/column %s", table)
             counts.append(TableCount(table=label, rows=-1))
         except Exception as exc:  # noqa: BLE001  # manifest count — record -1 on any failure
             logger.warning("manifest count failed for %s: %s", table, exc)
             counts.append(TableCount(table=label, rows=-1))
 
     notes = [
-        "Counts reflect rows scoped by library_system_id only.",
+        "Counts reflect rows scoped to this library system only.",
         "Items, catalog records, and circulation history stream via /bundle (not yet implemented).",
     ]
     return ExportManifest(
