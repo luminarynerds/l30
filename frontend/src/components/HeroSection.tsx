@@ -54,8 +54,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     ...(isFeatureEnabled('makerspace_enabled') ? [{ key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' }] : []),
   ]
 
+  const searchPrompts = [
+    t('home.hero.searchPrompts.0', 'What are you in the mood for?'),
+    t('home.hero.searchPrompts.1', 'Looking for something for the kids?'),
+    t('home.hero.searchPrompts.2', "We probably have it. Let's look."),
+    t('home.hero.searchPrompts.3', "Tell us a vibe — we'll find the book."),
+  ]
+  const searchPrompt = searchPrompts[new Date().getDate() % searchPrompts.length]
+
   return (
-    <section className="relative max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-2xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
+    <section className="relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-2xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60">
+      <div className="l30-grain" aria-hidden="true" />
 
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
@@ -99,7 +108,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Search */}
       <div className="max-w-2xl mb-12 motion-safe:animate-hero-fade-up-3">
         <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
-          {t('home.hero.searchLabel') || 'Explore our collection'}
+          {searchPrompt}
         </h2>
         <div className="relative">
           <label htmlFor="search" className="sr-only">
