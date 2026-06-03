@@ -60,3 +60,72 @@ async def test_financial_fields_not_fabricated(db_session):
         f"collection_expenditure must be None (manual entry required), "
         f"got {result.get('collection_expenditure')}"
     )
+
+
+@pytest.mark.asyncio
+async def test_circulation_section_runs_on_postgres(db_session):
+    """_get_circulation_data must not raise on Postgres due to COALESCE enum/varchar mismatch.
+
+    Seeds a CatalogItem with a non-null item_type so COALESCE(enum, varchar) is
+    actually evaluated by Postgres.  Without the cast(item_type, String) fix,
+    Postgres raises "COALESCE types itemtype and character varying cannot be matched".
+    """
+    from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
+    from app.models.inventory import ItemCopy
+    from app.models.circulation import Checkout, CheckoutStatus
+    from app.models.user import User, UserRole
+    from app.core.security import hash_password
+    from datetime import datetime, timezone
+
+    # Minimal user
+    user = User(
+        email="circ_test_user@example.com",
+        password_hash=hash_password("TestPass123!"),
+        first_name="Circ",
+        last_name="Test",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+
+    # CatalogItem with a non-null item_type (triggers the COALESCE type check on Postgres)
+    item = CatalogItem(
+        title="COALESCE Test Book",
+        author="Test Author",
+        status=ItemStatus.checked_out,
+        item_type=ItemType.book,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    db_session.add(item)
+    await db_session.flush()
+
+    copy = ItemCopy(
+        catalog_item_id=item.id,
+        barcode="COALESCE-TEST-001",
+        copy_number=1,
+        condition="good",
+    )
+    db_session.add(copy)
+    await db_session.flush()
+
+    checkout = Checkout(
+        user_id=user.id,
+        item_id=item.id,          # legacy NOT NULL FK to catalog_items
+        item_copy_id=copy.id,
+        status=CheckoutStatus.active,
+        checked_out_at=datetime(2025, 6, 1, tzinfo=timezone.utc),
+        due_date=datetime(2025, 6, 22, tzinfo=timezone.utc),
+    )
+    db_session.add(checkout)
+    await db_session.commit()
+
+    svc = AnnualReportService(db_session)
+    data = await svc._get_circulation_data(date(2025, 1, 1), date(2025, 12, 31))
+    # Without the cast fix the COALESCE error is swallowed and {} is returned.
+    # Verify the section actually ran — the key is present in a successful run.
+    assert "total_checkouts" in data, (
+        f"_get_circulation_data returned {{}} — likely COALESCE enum/varchar error "
+        f"was swallowed. Got: {data!r}"
+    )
