@@ -16,6 +16,50 @@ const CSV_COLUMNS = [
 
 type CsvColumn = typeof CSV_COLUMNS[number]
 
+// Valid catalog enums (must match backend ItemType / ItemStatus). The staff
+// "Add Item" form uses dropdowns, but CSV import takes free text — so normalize
+// case + common aliases here and reject anything unmappable with a clear reason,
+// rather than letting the backend 422 every row opaquely.
+const ITEM_TYPES = new Set([
+  "book", "audiobook", "ebook", "dvd", "bluray", "cd", "vinyl",
+  "magazine", "game", "equipment", "kit", "tool", "other",
+])
+const ITEM_TYPE_LABEL =
+  "book, audiobook, ebook, dvd, bluray, cd, vinyl, magazine, game, equipment, kit, tool, other"
+const ITEM_TYPE_ALIASES: Record<string, string> = {
+  "e-book": "ebook", "e book": "ebook",
+  "audio book": "audiobook",
+  "blu-ray": "bluray", "blu ray": "bluray", "blueray": "bluray",
+  "video game": "game", "videogame": "game", "board game": "game", "boardgame": "game",
+  "lp": "vinyl", "record": "vinyl",
+  "compact disc": "cd", "audio cd": "cd",
+  "periodical": "magazine",
+  "hardcover": "book", "hardback": "book", "paperback": "book", "boardbook": "book",
+  "movie": "dvd", "film": "dvd",
+}
+const ITEM_STATUSES = new Set([
+  "available", "checked_out", "on_hold", "in_transit", "on_order", "in_processing",
+  "missing", "lost", "damaged", "withdrawn", "reference", "restricted",
+  "lost_by_patron", "lost_in_transit", "claims_returned", "damaged_repairable",
+  "damaged_withdrawn", "in_mending",
+])
+
+// Canonical enum value, "" for blank (caller defaults), or null if unmappable.
+export function normalizeItemType(raw: string): string | null {
+  const v = raw.trim().toLowerCase()
+  if (!v) return ""
+  if (ITEM_TYPES.has(v)) return v
+  return ITEM_TYPE_ALIASES[v] ?? null
+}
+
+// Canonical enum value, "" for blank, or null if unmappable. Spaces/hyphens
+// collapse to underscores so "On Hold" and "checked-out" resolve.
+export function normalizeStatus(raw: string): string | null {
+  const v = raw.trim().toLowerCase().replace(/[\s-]+/g, "_")
+  if (!v) return ""
+  return ITEM_STATUSES.has(v) ? v : null
+}
+
 interface ParsedRow {
   data: Record<CsvColumn, string>
   errors: string[]
@@ -109,6 +153,26 @@ function exportToCsv(items: CatalogItem[], filename: string) {
   URL.revokeObjectURL(url)
 }
 
+// A correct-by-construction starter file: right headers + one example row.
+// Prevents the common mistakes (no header row, genre in item_type, capitalized
+// status) that make the backend reject every row.
+function downloadCsvTemplate() {
+  const example: Record<CsvColumn, string> = {
+    title: "The Great Gatsby", author: "F. Scott Fitzgerald", isbn: "9780743273565",
+    barcode: "", item_type: "book", status: "available", location: "",
+    publisher: "Scribner", publication_year: "1925", subjects: "Fiction", description: "",
+  }
+  const header = CSV_COLUMNS.map(escapeCsvField).join(",")
+  const row = CSV_COLUMNS.map((c) => escapeCsvField(example[c])).join(",")
+  const blob = new Blob([[header, row].join("\n")], { type: "text/csv;charset=utf-8;" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = "catalog-import-template.csv"
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function CsvImportExportPanel({
   searchResults,
   token,
@@ -158,6 +222,20 @@ export default function CsvImportExportPanel({
 
         if (!data.title.trim()) {
           errors.push("Missing title")
+        }
+
+        const normalizedType = normalizeItemType(data.item_type)
+        if (normalizedType === null) {
+          errors.push(`Invalid item_type "${data.item_type.trim()}" (use: ${ITEM_TYPE_LABEL})`)
+        } else {
+          data.item_type = normalizedType
+        }
+
+        const normalizedStatus = normalizeStatus(data.status)
+        if (normalizedStatus === null) {
+          errors.push(`Invalid status "${data.status.trim()}" (use: available, checked_out, on_hold, in_transit, ...)`)
+        } else {
+          data.status = normalizedStatus
         }
 
         let isDuplicate = false
@@ -256,6 +334,13 @@ export default function CsvImportExportPanel({
         >
           <Upload aria-hidden="true" className="w-4 h-4" />
           Import CSV
+        </button>
+        <button
+          onClick={downloadCsvTemplate}
+          className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"
+        >
+          <Download aria-hidden="true" className="w-4 h-4" />
+          Template
         </button>
         <input
           ref={fileInputRef}
