@@ -127,6 +127,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
           : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
         + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
+        + `, ${FORMAT_LABELS[item.item_type] || item.item_type}`
+        + (item.is_large_print ? `, ${t('catalog.card.largePrint', 'Large print')}` : '')
       }
     >
       {/* Visually-hidden status text used for the link's accessible name. */}
