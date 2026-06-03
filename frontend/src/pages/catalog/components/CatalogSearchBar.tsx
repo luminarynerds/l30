@@ -306,18 +306,9 @@ export default function CatalogSearchBar({
         </div>
       )}
       </div>
-      <div className="max-w-[720px] mx-auto flex items-center justify-center gap-2 pt-[6px] mt-1">
-        <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-          {t('catalog.tipPrefix')}{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
-          {t('catalog.tipSearch')}{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
-          {t('catalog.tipFilters')}{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
-          {t('catalog.tipQuietMode')}{' '}
-          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">?</kbd>{' '}
-          {t('catalog.keyboardShortcutHelp', 'help')}
-        </span>
+      {/* Keyboard shortcuts (/ f q s) and search syntax live in these two help
+          popovers; the verbose inline tip line was removed to declutter. */}
+      <div className="max-w-[720px] mx-auto flex items-center justify-end gap-1 pt-[6px] mt-1">
         <SearchSyntaxHelp />
         <KeyboardShortcutHelp />
       </div>
