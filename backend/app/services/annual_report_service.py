@@ -653,21 +653,22 @@ class AnnualReportService:
             )
             personnel_expenditure = personnel_q.scalar() or Decimal("0")
 
+            # GL-sourced fields require manual entry from the audited financial
+            # statements — they must NOT be fabricated from budget ratios.
+            # Only genuinely transactional values (fines) are kept.
             return {
-                "total_operating_revenue": total_budget,
-                "total_operating_expenditure": total_budget,
-                "revenue_by_source": {"municipal_appropriation": float(total_budget - fines_revenue), "fines": float(fines_revenue)} or None,
-                "expenditure_by_category": {
-                    "personnel": float(personnel_expenditure),
-                    "collections": float(total_budget * Decimal("0.20")),
-                    "technology": float(total_budget * Decimal("0.10")),
-                    "facility": float(total_budget * Decimal("0.10")),
-                    "other": float(total_budget * Decimal("0.05")),
-                },
-                "personnel_expenditure": personnel_expenditure,
-                "collection_expenditure": Decimal("0"),
-                "technology_expenditure": Decimal("0"),
-                "facility_expenditure": Decimal("0"),
+                "total_operating_revenue": None,
+                "total_operating_expenditure": None,
+                # Keep only the real fines figure; drop the fabricated municipal_appropriation
+                # (which was nonsensically set to budget - fines).
+                "revenue_by_source": {"fines": float(fines_revenue)} if fines_revenue else None,
+                "expenditure_by_category": None,
+                "personnel_expenditure": personnel_expenditure if personnel_expenditure else None,
+                "collection_expenditure": None,
+                "technology_expenditure": None,
+                "facility_expenditure": None,
+                "other_expenditure": None,
+                "data_source_financial": "manual_entry_required",
             }
         except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting financial data: {str(e)}")
