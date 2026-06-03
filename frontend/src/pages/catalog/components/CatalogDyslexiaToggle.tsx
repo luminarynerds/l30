@@ -22,7 +22,13 @@ export function CatalogDyslexiaToggle(): JSX.Element {
 
   useEffect(() => {
     try {
-      document.documentElement.setAttribute(ROOT_ATTR, on ? 'on' : 'off')
+      // CSS (styles/dyslexia-friendly.css) matches [data-dyslexia-mode="true"];
+      // set the literal "true" when on and remove the attribute when off.
+      if (on) {
+        document.documentElement.setAttribute(ROOT_ATTR, 'true')
+      } else {
+        document.documentElement.removeAttribute(ROOT_ATTR)
+      }
     } catch {
       // noop in non-DOM env
     }
