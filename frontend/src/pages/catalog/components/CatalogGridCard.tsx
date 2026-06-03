@@ -5,7 +5,7 @@
 import { useState, useId, useCallback, memo } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield, MapPin, Award } from 'lucide-react'
+import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem, getCatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
@@ -23,7 +23,6 @@ import {
 import { getMoodTags } from '../utils/catalogItemUtils'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
-import { LexileBadge } from '@/components/LexileBadge'
 import { PlaceHoldModal } from './PlaceHoldModal'
 import { useAuth } from '@/contexts/AuthContext'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
@@ -112,7 +111,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       onMouseEnter={prefetchItem}
       onFocus={prefetchItem}
       className={clsx(
-        'block rounded-xl motion-safe:transition-all motion-safe:duration-150',
+        'group block rounded-xl motion-safe:transition-all motion-safe:duration-150',
         'hover:shadow-lg motion-safe:hover:-translate-y-0.5',
         'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
         'dark:focus:ring-offset-lsc-dark',
@@ -128,6 +127,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
           : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
         + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
+        + `, ${FORMAT_LABELS[item.item_type] || item.item_type}`
+        + (item.is_large_print ? `, ${t('catalog.card.largePrint', 'Large print')}` : '')
       }
     >
       {/* Visually-hidden status text used for the link's accessible name. */}
@@ -198,49 +199,27 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
       </div>
 
       {/* Title & author */}
-      <h3 id={titleId} className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2" title={item.title}>
+      <h3 id={titleId} className="font-serif text-lg text-lsc-dark dark:text-lsc-cream leading-[1.15] mb-1 line-clamp-2" title={item.title}>
         {item.title}
       </h3>
       {item.author && (
-        <p id={authorId} className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate" title={item.author}>
+        <p id={authorId} className="text-sm text-earth-600 dark:text-lsc-cream/70 mb-1.5 truncate" title={item.author}>
           {item.author}
         </p>
       )}
-      <div className="flex items-center gap-1 mt-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true">
+      {/* One quiet meta line: format, large-print flag, and the first mood.
+          Staff-pick, Lexile, call number and location live on the item detail
+          page so the browse grid stays scannable. */}
+      <div className="flex items-center gap-1 text-xs text-earth-500 dark:text-lsc-cream/55 truncate" aria-hidden="true">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
-        {item.is_large_print && <span className="text-[10px] font-medium text-status-warning-600 dark:text-status-warning-400">(LP)</span>}
+        {item.is_large_print && <span className="ml-0.5 text-[10px] font-semibold text-status-warning-600 dark:text-status-warning-400">{t('catalog.card.largePrintShort', 'LP')}</span>}
+        {moods.length > 0 && <span className="text-earth-400 dark:text-lsc-cream/40 truncate">· {moods[0]}</span>}
       </div>
-      {item.staff_pick && (
-        <span
-          className="inline-flex items-center gap-1 mt-1 px-2 py-[2px] rounded-full text-[10px] font-semibold bg-category-50 text-category-700 dark:bg-category-900/30 dark:text-category-300 border border-category-200 dark:border-category-800/30"
-          title={t('catalog.card.staffPick', 'Staff Pick')}
-          aria-hidden="true"
-        >
-          <Award className="w-3 h-3" aria-hidden="true" />
-          {t('catalog.card.staffPick', 'Staff Pick')}
-        </span>
-      )}
-      {moods.length > 0 && (
-        <p className="text-[10px] text-category-600 dark:text-category-400 truncate mt-0.5" title={moods.join(' · ')}>
-          {moods.join(' · ')}
-        </p>
-      )}
-      {item.lexile_measure && (
-        <div className="mt-0.5" aria-hidden="true">
-          <LexileBadge measure={item.lexile_measure} compact />
-        </div>
-      )}
-      {(item.call_number || item.location) && (
-        <p aria-hidden="true" className="flex items-center gap-1 text-[10px] text-earth-600 dark:text-earth-400 truncate mt-0.5" title={[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}>
-          <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
-          {[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}
-        </p>
-      )}
       {canPlaceHold && (
         <button
           type="button"
-          className="mt-2 w-full h-8 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+          className="mt-2 w-full h-9 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white motion-safe:transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100"
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
