@@ -45,6 +45,7 @@ interface Pill {
   key: string
   icon: React.ReactNode
   text: string
+  serif?: boolean
 }
 
 export default function TodayStrip({
@@ -69,13 +70,15 @@ export default function TodayStrip({
     pills.push({
       key: 'open',
       icon: <Clock className="w-4 h-4" aria-hidden="true" />,
-      text: t('home.today.openUntil', { time: formatTo12Hour(openStatus.closes_at) }),
+      text: t('home.today.comeOnIn', 'Come on in'),
+      serif: true,
     })
   } else if (openStatus && !openStatus.is_open && openStatus.opens_at) {
     pills.push({
       key: 'opens-at',
       icon: <Clock className="w-4 h-4" aria-hidden="true" />,
-      text: t('home.today.opensAt', { time: formatTo12Hour(openStatus.opens_at) }),
+      text: t('home.today.backAt', { time: formatTo12Hour(openStatus.opens_at) }),
+      serif: true,
     })
   } else if (todayHoursLabel) {
     pills.push({
@@ -149,7 +152,7 @@ export default function TodayStrip({
               className="inline-flex items-center gap-2 rounded-full bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream"
             >
               <span className="text-sage-700 dark:text-lsc-rose">{pill.icon}</span>
-              <span>{pill.text}</span>
+              <span className={pill.serif ? 'font-serif italic' : undefined}>{pill.text}</span>
             </li>
           ))}
         </ul>

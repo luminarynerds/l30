@@ -2300,7 +2300,13 @@
       },
       "tagline": "Free for everyone. Open to all.",
       "title": "The Best Things in <br/>The Creek are <em>Free</em>",
-      "tryLabel": "Quick Links:"
+      "tryLabel": "Quick Links:",
+      "searchPrompts": {
+        "0": "Что бы вы хотели почитать?",
+        "1": "Ищете что-то для детей?",
+        "2": "Скорее всего, у нас это есть. Давайте посмотрим.",
+        "3": "Скажите, что вы ищете — мы найдём."
+      }
     },
     "hours": {
       "closed": "Closed",
@@ -2521,7 +2527,13 @@
       "computersFree": "{{count}} компьютеров свободно",
       "computersAllBusy": "Все компьютеры заняты",
       "eventAt": "{{title}} в {{time}}",
-      "walkInPlaceholder": "Помощь с техникой без записи после обеда"
+      "walkInPlaceholder": "Помощь с техникой без записи после обеда",
+      "comeOnIn": "Заходите",
+      "backAt": "Откроемся в {{time}}"
+    },
+    "mostRequested": {
+      "label": "Самое востребованное",
+      "waiting": "{{count}} читателей в очереди"
     }
   },
   "getStarted": {

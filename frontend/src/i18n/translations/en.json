@@ -2596,7 +2596,7 @@
       },
       "searchButton": "Search",
       "searchLabel": "Search catalog",
-      "searchPlaceholder": "Search for a book, author, movie, or just a vibe...",
+      "searchPlaceholder": "Search for a book, author, or movie...",
       "subtitle": {
         "closing": "Where librarians know your name and the catalog knows your vibe.",
         "opening": "Come in. Stay as long as you want."
@@ -2608,6 +2608,12 @@
         "title": "Summer Reading Challenge",
         "subtitle": "Sign up for our summer reading program and earn prizes all season long.",
         "cta": "Sign Up"
+      },
+      "searchPrompts": {
+        "0": "What are you in the mood for?",
+        "1": "Looking for something for the kids?",
+        "2": "We probably have it. Let's look.",
+        "3": "Tell us what you're after — we'll find it."
       }
     },
     "hours": {
@@ -2742,7 +2748,7 @@
         "description": "Summer reading, challenges, goals",
         "title": "Reading Programs"
       },
-      "subtitle": "Your most-visited library resources, all in one place.",
+      "subtitle": "Where folks head first.",
       "title": "Popular Destinations"
     },
     "resourceCenters": {
@@ -2751,7 +2757,7 @@
         "title": "Business Resources"
       },
       "community": {
-        "description": "Local services, all in one place",
+        "description": "Help from people who live here too",
         "title": "Community Resources"
       },
       "learnMore": "Learn more",
@@ -2759,7 +2765,7 @@
         "description": "Court forms, legal aid connections",
         "title": "Legal Help"
       },
-      "subtitle": "More than books. We connect you to services that help.",
+      "subtitle": "More than books — we'll help you find your way.",
       "tech": {
         "description": "Patient help with computers",
         "title": "Tech Support"
@@ -2780,7 +2786,7 @@
     },
     "actionGrid": {
       "title": "What Can You Do Here?",
-      "subtitle": "Quick links to our most popular services",
+      "subtitle": "Places to go, things to borrow, people to ask.",
       "browseCatalog": "Browse Catalog",
       "digitalResources": "Digital Resources",
       "eventsPrograms": "Events & Programs",
@@ -2855,7 +2861,13 @@
       "computersFree": "{{count}} computers free",
       "computersAllBusy": "All computers in use",
       "eventAt": "{{title}} at {{time}}",
-      "walkInPlaceholder": "Walk-in tech help this afternoon"
+      "walkInPlaceholder": "Walk-in tech help this afternoon",
+      "comeOnIn": "Come on in",
+      "backAt": "Back at {{time}}"
+    },
+    "mostRequested": {
+      "label": "Most requested",
+      "waiting": "{{count}} readers waiting"
     }
   },
   "getStarted": {

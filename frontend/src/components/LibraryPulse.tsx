@@ -102,7 +102,7 @@ export default function LibraryPulse({
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label={t('home.communityPulse.label')}>
       {/* 1. Visit Us Card (now dominant) */}
       <div className="lg:col-span-2">
-        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col motion-safe:hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-soft-sm hover:shadow-soft-md">
+        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col shadow-soft-sm">
           <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             {t('home.visitUs.title')}
           </h2>
@@ -178,7 +178,7 @@ export default function LibraryPulse({
         ))}
 
         {/* Main Status Hub */}
-        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden motion-safe:hover:scale-[1.01] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-soft-sm hover:shadow-soft-md">
+        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden shadow-soft-sm">
           <div className="p-5 sm:p-6">
             <div className="flex items-center gap-4 mb-4">
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-status-warning-50 dark:bg-status-warning-900/20'} transition-colors duration-500`}>

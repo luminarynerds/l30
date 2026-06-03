@@ -46,31 +46,28 @@ const ITEM_TYPE_ICONS: Record<string, LucideIcon> = {
 }
 
 const THEME_KEYWORDS: [string[], { from: string; to: string }][] = [
-  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-blue-500', to: 'to-category-600' }],
-  [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-pink-400', to: 'to-rose-500' }],
-  [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-lsc-rose', to: 'to-cyan-500' }],
-  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-status-warning-400', to: 'to-orange-500' }],
-  [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-green-400', to: 'to-emerald-500' }],
-  [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-sky-400', to: 'to-violet-500' }],
-  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-category-400', to: 'to-lsc-rose/70' }],
-  [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-slate-600', to: 'to-gray-800' }],
-  [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-emerald-400', to: 'to-teal-600' }],
-  [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-fuchsia-400', to: 'to-pink-500' }],
-  [['technology', 'computer', 'digital', 'program', 'code'], { from: 'from-cyan-400', to: 'to-blue-600' }],
-  [['art', 'painting', 'drawing', 'creative'], { from: 'from-rose-400', to: 'to-orange-500' }],
-  [['health', 'wellness', 'fitness', 'exercise', 'yoga'], { from: 'from-lime-400', to: 'to-green-500' }],
-  [['travel', 'adventure', 'journey', 'explore'], { from: 'from-teal-400', to: 'to-cyan-600' }],
-  [['business', 'finance', 'money', 'market'], { from: 'from-slate-500', to: 'to-blue-700' }],
+  [['mystery', 'detective', 'crime', 'thriller', 'suspense'], { from: 'from-earth-700', to: 'to-earth-900' }],
+  [['romance', 'love', 'heart', 'wedding', 'kiss'], { from: 'from-lsc-rose', to: 'to-earth-800' }],
+  [['science', 'space', 'cosmos', 'physics', 'quantum'], { from: 'from-forest-600', to: 'to-forest-900' }],
+  [['history', 'war', 'ancient', 'empire', 'civil'], { from: 'from-earth-600', to: 'to-earth-800' }],
+  [['cooking', 'recipe', 'food', 'kitchen', 'baking'], { from: 'from-sage-600', to: 'to-sage-800' }],
+  [['children', 'kids', 'baby', 'toddler', 'young'], { from: 'from-lsc-rose', to: 'to-sage-700' }],
+  [['fantasy', 'magic', 'dragon', 'wizard', 'quest'], { from: 'from-forest-600', to: 'to-earth-800' }],
+  [['horror', 'ghost', 'dark', 'haunted', 'zombie'], { from: 'from-earth-800', to: 'to-lsc-dark' }],
+  [['nature', 'garden', 'animal', 'wildlife', 'plant'], { from: 'from-forest-600', to: 'to-forest-900' }],
+  [['music', 'song', 'band', 'guitar', 'piano'], { from: 'from-lsc-rose', to: 'to-lsc-600' }],
+  [['technology', 'computer', 'digital', 'program', 'code'], { from: 'from-earth-700', to: 'to-forest-900' }],
+  [['art', 'painting', 'drawing', 'creative'], { from: 'from-lsc-rose', to: 'to-earth-700' }],
+  [['health', 'wellness', 'fitness', 'exercise', 'yoga'], { from: 'from-sage-600', to: 'to-forest-900' }],
+  [['travel', 'adventure', 'journey', 'explore'], { from: 'from-forest-600', to: 'to-sage-800' }],
+  [['business', 'finance', 'money', 'market'], { from: 'from-earth-700', to: 'to-earth-900' }],
 ]
 
 const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
-  { from: 'from-orange-400', to: 'to-status-warning-500' },
-  { from: 'from-lsc-rose', to: 'to-violet-500' },
-  { from: 'from-teal-400', to: 'to-emerald-500' },
-  { from: 'from-rose-400', to: 'to-pink-500' },
-  { from: 'from-sky-400', to: 'to-blue-500' },
-  { from: 'from-status-warning-400', to: 'to-orange-500' },
-  { from: 'from-violet-400', to: 'to-category-500' },
+  { from: 'from-earth-600', to: 'to-earth-800' },
+  { from: 'from-forest-600', to: 'to-forest-900' },
+  { from: 'from-lsc-rose', to: 'to-earth-800' },
+  { from: 'from-sage-600', to: 'to-sage-800' },
 ]
 
 function getTheme(title: string, itemType?: string, subjects?: string | null): ThemeMatch {

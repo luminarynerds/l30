@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronUp, Heart } from 'lucide-react'
+import { ChevronUp } from 'lucide-react'
 import { FooterCarbonBadge } from './FooterCarbonBadge'
 import LanguageSwitcher from './LanguageSwitcher'
 import { FooterAddress } from './footer/FooterAddress'
@@ -55,12 +55,6 @@ export default function Footer() {
     { to: '/status', label: t('footer.status') },
   ]
 
-  const linkColumns = [
-    { heading: t('footer.services'), links: mainLinks },
-    { heading: t('footer.about'), links: aboutLinks },
-    { heading: t('footer.legal'), links: legalLinks },
-  ]
-
   return (
     <>
       <footer
@@ -70,45 +64,25 @@ export default function Footer() {
         aria-label={t('footer.footerNavigation')}
       >
         <JsonLdLibrary />
-        <div className="max-w-7xl mx-auto px-4 py-10 sm:py-12">
-          <div className="flex flex-wrap items-start justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 sm:gap-6 mb-6">
             <FooterAddress />
             <FooterSocialLinks />
           </div>
 
-          <nav aria-label={t('footer.footerNavigation')}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-10">
-              {linkColumns.map(({ heading, links }) => (
-                <div key={heading}>
-                  <h2 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{heading}</h2>
-                  <ul className="space-y-2">
-                    {links.map(({ to, label }) => (
-                      <li key={to}>
-                        <Link to={to} className="text-sm text-[#A8A8A2] hover:text-white transition-colors min-h-[44px] inline-flex items-center">
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+          <nav aria-label={t('footer.footerNavigation')} className="mb-6">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {[...mainLinks, ...aboutLinks, ...legalLinks, { to: '/donate', label: t('footer.donate') }].map(({ to, label }) => (
+                <li key={to}>
+                  <Link to={to} className="text-sm text-[#A8A8A2] hover:text-white transition-colors min-h-[44px] inline-flex items-center">
+                    {label}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </nav>
 
           <FooterNewsletterForm />
-
-          <div className="border-t border-[#2A2A28] pt-6 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Heart aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" />
-              <p className="text-sm text-[#A8A8A2]">{t('footer.donateMessage')}</p>
-            </div>
-            <Link
-              to="/donate"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose hover:bg-status-warning-600 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
-            >
-              {t('footer.donate')}
-            </Link>
-          </div>
 
           <FooterDemoNotice />
 
