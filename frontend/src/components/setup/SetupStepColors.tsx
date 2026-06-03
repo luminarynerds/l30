@@ -33,7 +33,7 @@ interface SetupConfig {
   admin_last_name: string
   admin_email: string
   admin_password: string
-  feature_preset: 'small' | 'medium' | 'full'
+  feature_preset: 'barebones' | 'small_library' | 'full'
   feature_overrides: Record<string, boolean>
   primary_color: string
   accent_color: string

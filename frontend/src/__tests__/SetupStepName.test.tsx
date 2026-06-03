@@ -18,7 +18,7 @@ const base = {
   admin_last_name: '',
   admin_email: '',
   admin_password: '',
-  feature_preset: 'medium' as const,
+  feature_preset: 'small_library' as const,
   feature_overrides: {},
   primary_color: '#8B5E5E',
   accent_color: '#D49898',

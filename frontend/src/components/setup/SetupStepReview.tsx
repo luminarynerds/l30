@@ -16,7 +16,7 @@ interface SetupConfig {
   admin_last_name: string
   admin_email: string
   admin_password: string
-  feature_preset: 'small' | 'medium' | 'full'
+  feature_preset: 'barebones' | 'small_library' | 'full'
   feature_overrides: Record<string, boolean>
   primary_color: string
   accent_color: string
@@ -45,8 +45,8 @@ const ALWAYS_ON = [
 ]
 
 const PRESETS: Record<string, string[]> = {
-  small: ['events_enabled', ...ALWAYS_ON],
-  medium: [
+  barebones: ['events_enabled', ...ALWAYS_ON],
+  small_library: [
     'events_enabled', 'meeting_rooms_enabled', 'reading_programs_enabled', 'book_clubs_enabled',
     'digital_access_enabled', 'free_ebooks_enabled', 'makerspace_enabled', 'genealogy_enabled',
     'legal_services_enabled', 'volunteers_enabled', 'learning_platform_enabled', 'storytime_enabled',
@@ -74,7 +74,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
 
   const enabledCount = useMemo(() => {
     const base: Record<string, boolean> = {}
-    const presetKeys = (PRESETS[config.feature_preset] ?? PRESETS.medium) as string[]
+    const presetKeys = (PRESETS[config.feature_preset] ?? PRESETS.small_library) as string[]
     for (const key of presetKeys) base[key] = true
     const merged = { ...base, ...config.feature_overrides }
     return ALL_FEATURE_KEYS.filter((k) => merged[k]).length
