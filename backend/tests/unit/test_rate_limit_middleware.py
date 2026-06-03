@@ -57,6 +57,14 @@ def _build_app(redis_mock=None, enabled=True):
     async def docs():
         return {"swagger": True}
 
+    @app.get("/api/v1/catalog/covers/{item_id}")
+    async def cover(item_id: int):
+        return {"id": item_id}
+
+    @app.post("/api/v1/catalog/covers/populate")
+    async def populate_covers():
+        return {"ok": True}
+
     return app
 
 
@@ -155,6 +163,26 @@ class TestCategoryRateLimitMiddleware:
 
         response = client.get("/docs")
         assert response.status_code == 200
+
+    def test_cover_image_get_is_exempt(self):
+        """Cover-image GETs are static assets; a grid fetches dozens, so they
+        must not count against the CATALOG read budget."""
+        redis = FakeRedis(current_count=999)  # Way over the catalog limit
+        app = _build_app(redis_mock=redis)
+        client = TestClient(app)
+
+        response = client.get("/api/v1/catalog/covers/1925")
+        assert response.status_code == 200
+
+    def test_cover_populate_post_still_limited(self):
+        """The cover batch-populate write stays rate-limited (only the
+        image-serving GET is exempt)."""
+        redis = FakeRedis(current_count=999)
+        app = _build_app(redis_mock=redis)
+        client = TestClient(app)
+
+        response = client.post("/api/v1/catalog/covers/populate")
+        assert response.status_code == 429
 
     def test_non_api_paths_bypass(self):
         """Non-/api paths should skip rate limiting."""

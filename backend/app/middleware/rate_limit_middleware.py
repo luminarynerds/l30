@@ -70,6 +70,13 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
         if path in _EXEMPT_PATHS:
             return await call_next(request)
 
+        # Cover images are static-ish assets bounded by valid item IDs. A single
+        # catalog grid legitimately fetches dozens at once, which would otherwise
+        # exhaust the per-IP CATALOG read budget and 429 normal browsing. Exempt
+        # the image-serving GET only; /covers/populate (POST batch) stays limited.
+        if request.method == "GET" and path.startswith("/api/v1/catalog/covers/"):
+            return await call_next(request)
+
         # Skip non-API paths (static files, etc.)
         if not path.startswith("/api"):
             return await call_next(request)
