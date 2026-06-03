@@ -15,6 +15,16 @@ from app.services.migration_wizard_service import MigrationWizardService
 
 MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 
+# The migration detectors emit a few field names that differ from the canonical
+# import vocabulary (app/services/import_service/constants.py). Normalize them
+# before computing coverage so a renamed-but-real mapping isn't reported as
+# missing (e.g. Sirsi PATRON_NAME -> full_name is the patron `name` field).
+_FIELD_ALIASES = {"full_name": "name"}
+
+
+def _normalize(values) -> set[str]:
+    return {_FIELD_ALIASES.get(v, v) for v in values}
+
 
 def _coverage(mapping_values: set[str], target: set[str], required: set[str]) -> dict:
     return {
@@ -38,7 +48,7 @@ def analyze_sample(content: bytes, source_system: str, filename: str) -> dict:
         rows, columns = MigrationWizardService._parse_generic_csv(content)
         suggested = {}
 
-    mapping_values = set(suggested.values())
+    mapping_values = _normalize(suggested.values())
     warnings: list[str] = []
     if not columns:
         warnings.append("No columns detected (is this a CSV with a header row?)")
