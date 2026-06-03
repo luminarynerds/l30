@@ -22,7 +22,7 @@ dependencies = [
     "redis>=5.0.1",
     "httpx>=0.26.0",
     "authlib>=1.6.12",
-    "aiohttp>=3.9.0",
+    "aiohttp>=3.14.0",
     # email-validator removed: transitive dep of pydantic[email], not imported directly
     "slowapi>=0.1.9",
     "rapidfuzz>=3.0.0",
