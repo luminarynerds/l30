@@ -9,10 +9,9 @@ import CatalogFilterSidebar, { MobileFilterButton } from '@/pages/catalog/compon
 import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import CatalogViewToggle from '@/pages/catalog/components/CatalogViewToggle'
 import CatalogSearchBar from '@/pages/catalog/components/CatalogSearchBar'
-import { CatalogDyslexiaToggle } from '@/pages/catalog/components/CatalogDyslexiaToggle'
+import CatalogDisplayMenu from '@/pages/catalog/components/CatalogDisplayMenu'
 import CatalogResultsList from '@/pages/catalog/components/CatalogResultsList'
 import CatalogLandingPanel from '@/pages/catalog/components/CatalogLandingPanel'
-import QuietModeBanner from '@/pages/catalog/components/QuietModeBanner'
 import FilterChip from '@/pages/catalog/components/FilterChip'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
@@ -111,9 +110,6 @@ export default function CatalogPage(): React.ReactElement {
     // Speaking
     speakingItemId,
 
-    // Banner
-    showQuietBanner,
-
     // Pagination
     currentPage,
 
@@ -132,8 +128,6 @@ export default function CatalogPage(): React.ReactElement {
     onSubjectFacetsChange,
     onAuthorFacetsChange,
     onSeriesFacetsChange,
-    handleEnableQuietFromBanner,
-    handleDismissQuietBanner,
     handleDidYouMeanClick,
     handlePageChange,
     applySavedSearch,
@@ -288,11 +282,6 @@ export default function CatalogPage(): React.ReactElement {
         reduceMotion={reduceMotion}
       />
 
-      {/* Catalog-page accessibility shortcuts */}
-      <div className="max-w-[1200px] mx-auto px-6 pt-3 flex justify-end">
-        <CatalogDyslexiaToggle />
-      </div>
-
       {/* Screen reader live region for result counts */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {isLoading
@@ -306,12 +295,6 @@ export default function CatalogPage(): React.ReactElement {
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {filterAnnouncement}
       </div>
-
-      {showQuietBanner && !effectiveQuietMode && (
-        <div className="max-w-[1200px] mx-auto px-6 pt-4">
-          <QuietModeBanner onEnable={handleEnableQuietFromBanner} onDismiss={handleDismissQuietBanner} />
-        </div>
-      )}
 
       {showDataSaverNotice && (
         <div className="max-w-[1200px] mx-auto px-6 pt-4">
@@ -417,15 +400,7 @@ export default function CatalogPage(): React.ReactElement {
                   </option>
                 ))}
               </select>
-              <label className="flex items-center gap-1.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={hideCovers}
-                  onChange={toggleHideCovers}
-                  className="w-3.5 h-3.5 rounded border-lsc-border dark:border-earth-600 text-lsc-rose focus:ring-lsc-rose accent-lsc-rose cursor-pointer"
-                />
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 whitespace-nowrap">{t('catalog.hideCovers')}</span>
-              </label>
+              <CatalogDisplayMenu hideCovers={hideCovers} onToggleHideCovers={toggleHideCovers} />
               <CatalogViewToggle viewMode={resolvedViewMode} onViewChange={setViewMode} disabled={resolvedGridDisabled} />
             </div>
           </div>

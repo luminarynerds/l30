@@ -241,7 +241,7 @@ export default function CatalogResultsList({
   }
 
   const renderGridItems = () => (
-    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
+    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-9">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <li key={`${item.source}-${item.id}`}>
           <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} hasChallengeOrBan={challengedItemIds?.has(item.id)} />
