@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import hash_password
+from app.models.ai_config import AIConfiguration
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import User, UserRole
 from app.services.setup_service import is_demo_mode, is_setup_required, require_setup_not_complete
@@ -24,6 +25,7 @@ from app.services.plan_analyze_service import MAX_BYTES, analyze_sample
 from app.services.setup_progress_service import compute_setup_progress
 from .schemas import (
     AdminAccountCreate,
+    AiPrefsCreate,
     BrandingCreate,
     DomainUpdate,
     FeaturesCreate,
@@ -410,3 +412,34 @@ async def analyze_plan_sample(
         return analyze_sample(content, source_system, file.filename or "upload.csv")
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+
+
+@router.post("/ai", dependencies=[Depends(require_setup_not_complete)])
+async def save_ai_prefs(
+    payload: AiPrefsCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Persist AI preferences during unauthenticated bootstrap.
+    Writes the full prefs into the `agent_chat` config (the key the generator
+    reads `model` from) and merges `model` into the `ollama` config without
+    disturbing its `base_url`. Guardrails are stored alongside but not applied
+    to the separate ollama_admin guardrail tables."""
+    agent_value = {
+        "model": payload.model,
+        "temperature": payload.temperature,
+        "system_prompt": payload.system_prompt,
+        "guardrails": payload.guardrails,
+    }
+    await _upsert_ai_config(db, "agent_chat", lambda cur: {**cur, **agent_value})
+    await _upsert_ai_config(db, "ollama", lambda cur: {**cur, "model": payload.model})
+    await db.commit()
+    return {"status": "ok"}
+
+
+async def _upsert_ai_config(db, key, mutate):
+    result = await db.execute(select(AIConfiguration).where(AIConfiguration.config_key == key))
+    row = result.scalar_one_or_none()
+    if row is None:
+        row = AIConfiguration(config_key=key, config_value={})
+        db.add(row)
+    row.config_value = mutate(dict(row.config_value or {}))

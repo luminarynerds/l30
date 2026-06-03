@@ -50,6 +50,13 @@ class FeaturesCreate(BaseModel):
     overrides: dict[str, bool] = Field(default_factory=dict)
 
 
+class AiPrefsCreate(BaseModel):
+    model: str = Field(min_length=1, max_length=100)
+    temperature: float = Field(default=0.7, ge=0, le=2)
+    system_prompt: str = Field(default="", max_length=8000)
+    guardrails: dict = Field(default_factory=dict)
+
+
 class DomainUpdate(BaseModel):
     domain: str = Field(min_length=1, max_length=253)
 
