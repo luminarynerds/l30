@@ -8,7 +8,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import and_, func, select, extract, desc
+from sqlalchemy import and_, cast, func, select, extract, desc, String
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -172,9 +172,11 @@ class AnnualReportService:
             total_returns = stats_row.total_returns
 
             # Checkouts by item type via SQL GROUP BY
+            # cast(item_type, String) required: COALESCE cannot match enum and varchar directly.
+            item_type_expr = func.coalesce(cast(CatalogItem.item_type, String), "other")
             type_query = (
                 select(
-                    func.coalesce(CatalogItem.item_type, "other").label("item_type"),
+                    item_type_expr.label("item_type"),
                     func.count(Checkout.id).label("count"),
                 )
                 .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
@@ -185,7 +187,7 @@ class AnnualReportService:
                         Checkout.checked_out_at <= period_end,
                     )
                 )
-                .group_by(func.coalesce(CatalogItem.item_type, "other"))
+                .group_by(item_type_expr)
             )
             type_rows = (await self.db.execute(type_query)).all()
             checkouts_by_type = {row.item_type: row.count for row in type_rows} if type_rows else {}
@@ -473,7 +475,6 @@ class AnnualReportService:
             senior_programs = len([p for p in programs if p.audience == ProgramAudience.SENIOR])
 
             # Attendance by audience via SQL JOIN + GROUP BY (avoids N+1 lazy load)
-            from app.models.programs import Program
             attendance_by_audience_query = (
                 select(
                     Program.audience,
@@ -630,13 +631,6 @@ class AnnualReportService:
             result = await self.db.execute(fines_query)
             fines_revenue = result.scalar() or Decimal("0")
 
-            # Get budget information
-            fund_query = select(func.sum(Fund.allocated_amount)).where(
-                Fund.fiscal_year == start_date.year
-            )
-            result = await self.db.execute(fund_query)
-            total_budget = result.scalar() or Decimal("0")
-
             # Personnel expenditure is now derived from PayrollRecord pay columns
             # (populated by payroll_integration_service from staff_pay_rates).
             from ..models.fair_scheduling import PayrollRecord
@@ -653,21 +647,23 @@ class AnnualReportService:
             )
             personnel_expenditure = personnel_q.scalar() or Decimal("0")
 
+            # GL-sourced fields require manual entry from the audited financial
+            # statements — they must NOT be fabricated from budget ratios.
+            # Only genuinely transactional values (fines) are kept.
             return {
-                "total_operating_revenue": total_budget,
-                "total_operating_expenditure": total_budget,
-                "revenue_by_source": {"municipal_appropriation": float(total_budget - fines_revenue), "fines": float(fines_revenue)} or None,
-                "expenditure_by_category": {
-                    "personnel": float(personnel_expenditure),
-                    "collections": float(total_budget * Decimal("0.20")),
-                    "technology": float(total_budget * Decimal("0.10")),
-                    "facility": float(total_budget * Decimal("0.10")),
-                    "other": float(total_budget * Decimal("0.05")),
-                },
+                "total_operating_revenue": None,
+                "total_operating_expenditure": None,
+                # Keep only the real fines figure; preserve genuine zero (fines_revenue is
+                # already Decimal("0") when no fines exist, so only skip if truly None).
+                "revenue_by_source": {"fines": float(fines_revenue)} if fines_revenue is not None else None,
+                "expenditure_by_category": None,
+                # personnel_expenditure is already Decimal("0") or a real value; return it
+                # directly so a genuine zero is not lost to falsy coercion.
                 "personnel_expenditure": personnel_expenditure,
-                "collection_expenditure": Decimal("0"),
-                "technology_expenditure": Decimal("0"),
-                "facility_expenditure": Decimal("0"),
+                "collection_expenditure": None,
+                "technology_expenditure": None,
+                "facility_expenditure": None,
+                "other_expenditure": None,
             }
         except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting financial data: {str(e)}")
