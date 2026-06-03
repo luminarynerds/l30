@@ -52,12 +52,12 @@ const ActionGrid: React.FC = () => {
             <Link
               key={action.titleKey}
               to={action.link}
-              className="flex flex-col items-center justify-center gap-3 p-6 md:p-8 rounded-2xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 motion-safe:hover:scale-105 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group shadow-sm hover:shadow-soft-lg"
+              className="flex items-center gap-4 p-5 md:p-6 rounded-2xl bg-lsc-white dark:bg-earth-800/40 border border-lsc-border dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-rose/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-colors duration-300 group"
             >
               <div className="w-12 h-12 rounded-xl bg-earth-50 dark:bg-earth-900/30 flex items-center justify-center group-hover:bg-sage-50 dark:group-hover:bg-lsc-rose/10 transition-colors duration-500">
                 <Icon className="w-6 h-6 text-sage-700 dark:text-lsc-rose motion-safe:group-hover:scale-110 motion-safe:transition-transform duration-500" aria-hidden={true} />
               </div>
-              <span className="text-sm md:text-base font-semibold text-center text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-rose transition-colors duration-500">
+              <span className="text-sm md:text-base font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-rose transition-colors duration-500">
                 {t(action.titleKey)}
               </span>
             </Link>

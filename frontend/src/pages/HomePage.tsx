@@ -37,6 +37,7 @@ const BlogCard = lazy(() => import('@/components/BlogCard'))
 const HeroPick = lazy(() => import('@/components/home/HeroPick'))
 const TopicalShelf = lazy(() => import('@/components/home/TopicalShelf'))
 const UpcomingProgramsStrip = lazy(() => import('@/components/UpcomingProgramsStrip'))
+const MostRequested = lazy(() => import('@/components/home/MostRequested'))
 
 
 export default function HomePage(): React.ReactElement {
@@ -165,6 +166,12 @@ export default function HomePage(): React.ReactElement {
         todayHoursLabel={todayHoursLabel}
       />
 
+      <section className="max-w-6xl mx-auto px-6">
+        <Suspense fallback={null}>
+          <MostRequested />
+        </Suspense>
+      </section>
+
       <section
         aria-label={t('home.aria.shelvesSection', 'Curated reading and recommendations')}
         className="max-w-6xl mx-auto px-6 space-y-12"
@@ -235,6 +242,10 @@ export default function HomePage(): React.ReactElement {
         })()}
       </section>
 
+      <div className="max-w-4xl mx-auto px-6">
+        <SectionDivider />
+      </div>
+
       <Suspense fallback={null}>
         <UpcomingProgramsStrip events={eventsData?.data ?? null} />
       </Suspense>
@@ -244,6 +255,10 @@ export default function HomePage(): React.ReactElement {
           <ActionGrid />
         </Suspense>
       </section>
+
+      <div className="max-w-4xl mx-auto px-6">
+        <SectionDivider />
+      </div>
 
       <section aria-label={t('home.aria.computerLabSection', 'Computer lab availability')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>

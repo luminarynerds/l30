@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useCallback } from 'react'
-import { Mail } from 'lucide-react'
 import { useTranslation } from '../../i18n/I18nContext'
 import { subscribeToNewsletter } from '@/api/marketing-api'
 
@@ -28,15 +27,8 @@ export function FooterNewsletterForm() {
   }, [email, status])
 
   return (
-    <div data-focus-hide className="border-t border-[#2A2A28] pt-6 pb-6">
+    <div data-focus-hide className="border-t border-[#2A2A28] pt-6">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-        <div className="flex items-center gap-3 sm:flex-1">
-          <Mail aria-hidden="true" className="w-5 h-5 text-[#A8A8A2] shrink-0" />
-          <div>
-            <p className="text-sm text-white font-medium">{t('footer.stayUpdated')}</p>
-            <p className="text-xs text-[#908F89] mt-0.5">{t('footer.newsletterDesc')}</p>
-          </div>
-        </div>
         <form onSubmit={handleSubmit} className="flex gap-2 w-full sm:w-auto sm:max-w-md" noValidate>
           <label htmlFor="footer-newsletter-email" className="sr-only">{t('footer.emailPlaceholder')}</label>
           <input

@@ -2350,6 +2350,12 @@
         "title": "Défi lecture d'été",
         "subtitle": "Inscrivez-vous à notre programme de lecture d'été et gagnez des prix tout l'été.",
         "cta": "S'inscrire"
+      },
+      "searchPrompts": {
+        "0": "Qu'avez-vous envie de lire ?",
+        "1": "Vous cherchez quelque chose pour les enfants ?",
+        "2": "On l'a probablement. Cherchons ensemble.",
+        "3": "Dites-nous ce que vous cherchez — on le trouvera."
       }
     },
     "hours": {
@@ -2583,7 +2589,13 @@
       "computersFree": "{{count}} ordinateurs disponibles",
       "computersAllBusy": "Tous les ordinateurs sont occupés",
       "eventAt": "{{title}} à {{time}}",
-      "walkInPlaceholder": "Aide informatique sans rendez-vous cet après-midi"
+      "walkInPlaceholder": "Aide informatique sans rendez-vous cet après-midi",
+      "comeOnIn": "Entrez donc",
+      "backAt": "De retour à {{time}}"
+    },
+    "mostRequested": {
+      "label": "Les plus demandés",
+      "waiting": "{{count}} lecteurs en attente"
     }
   },
   "getStarted": {

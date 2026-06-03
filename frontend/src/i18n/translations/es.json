@@ -2350,6 +2350,12 @@
         "title": "Desafío de lectura de verano",
         "subtitle": "Inscríbete en nuestro programa de lectura de verano y gana premios durante toda la temporada.",
         "cta": "Inscribirse"
+      },
+      "searchPrompts": {
+        "0": "¿Qué te apetece leer?",
+        "1": "¿Buscas algo para los niños?",
+        "2": "Seguramente lo tenemos. Echemos un vistazo.",
+        "3": "Dinos qué buscas y lo encontraremos."
       }
     },
     "hours": {
@@ -2583,7 +2589,13 @@
       "computersFree": "{{count}} computadoras libres",
       "computersAllBusy": "Todas las computadoras ocupadas",
       "eventAt": "{{title}} a las {{time}}",
-      "walkInPlaceholder": "Ayuda tecnológica sin cita esta tarde"
+      "walkInPlaceholder": "Ayuda tecnológica sin cita esta tarde",
+      "comeOnIn": "Adelante, pasa",
+      "backAt": "Volvemos a las {{time}}"
+    },
+    "mostRequested": {
+      "label": "Lo más solicitado",
+      "waiting": "{{count}} lectores en espera"
     }
   },
   "getStarted": {
