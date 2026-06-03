@@ -30,15 +30,17 @@ echo "Pruning orphan chunks in $CONTAINER:$HTML/assets/"
 # $HTML/assets/. Scoped to assets/ on purpose: top-level files (index.html,
 # favicons, robots.txt, sw.js) are stable and named non-uniquely, and the
 # Alpine image ships a baseline 50x.html at the top level that we must NOT
-# remove. The .br/.gz companions are excluded since the regen step below
-# wipes and regenerates those unconditionally.
+# remove. The .br/.gz companions ARE pruned here too: they ship from the Vite
+# build (vite-plugin-compression2) and are copied in by `docker cp` above, so
+# an orphan chunk's .br/.gz must be removed alongside the chunk itself. The
+# fresh build's compressed pairs are in the expected list, so they're kept.
 # Note: container runs busybox, so this avoids GNU-only find features.
 if [ -d "$DIST/assets" ]; then
     (cd "$DIST/assets" && find . -type f | sed 's|^\./||' | sort) > /tmp/deploy-expected.txt
     docker cp /tmp/deploy-expected.txt "$CONTAINER:/tmp/deploy-expected.txt"
     docker exec "$CONTAINER" sh -ec '
         cd /usr/share/nginx/html/assets
-        find . -type f ! -name "*.br" ! -name "*.gz" | sed "s|^\./||" | sort > /tmp/deploy-actual.txt
+        find . -type f | sed "s|^\./||" | sort > /tmp/deploy-actual.txt
         comm -23 /tmp/deploy-actual.txt /tmp/deploy-expected.txt > /tmp/deploy-orphans.txt
         n=$(wc -l < /tmp/deploy-orphans.txt)
         if [ "$n" -gt 0 ]; then
@@ -52,17 +54,17 @@ if [ -d "$DIST/assets" ]; then
     rm -f /tmp/deploy-expected.txt
 fi
 
-echo "Regenerating brotli/gzip pairs in $CONTAINER"
-docker exec "$CONTAINER" sh -ec '
-    HTML=/usr/share/nginx/html
-    find "$HTML" \( -name "*.br" -o -name "*.gz" \) -delete
-    apk add --no-cache --virtual .deploy-compress brotli >/dev/null
-    find "$HTML" -type f \
-        \( -name "*.js" -o -name "*.css" -o -name "*.json" -o -name "*.svg" -o -name "*.html" -o -name "*.ico" \) \
-        -size +1024c -print0 | \
-        xargs -0 -P 4 -I {} sh -c "brotli --best -k -- \"\$1\" && gzip -9 -k -- \"\$1\" 2>/dev/null || true" _ {}
-    apk del .deploy-compress >/dev/null
-'
+# Brotli/gzip pairs are produced at BUILD time by vite-plugin-compression2
+# (brotli q11 + gzip -9 for assets >1KB; see vite.config.ts) and copied into
+# the container by the `docker cp` above. We deliberately do NOT regenerate
+# them in-container: the frontend image has no brotli binary, so the old regen
+# did `apk add brotli`, which depends on a reachable Alpine mirror. When the
+# mirror was unreachable it wiped the build-time pairs (find ... -delete) and
+# then failed to recreate them, leaving every chunk served uncompressed. The
+# build output is complete and optimal, so trust it -- this is more reliable
+# and removes per-deploy CPU. The freshness check below still guards against a
+# stale served .br, and will WARN/exit if compression is missing entirely.
+echo "Compression: serving build-time .br/.gz from dist (no in-container regen)"
 
 echo "Reloading nginx in $CONTAINER"
 docker exec "$CONTAINER" nginx -s reload
