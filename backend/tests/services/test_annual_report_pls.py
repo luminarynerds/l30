@@ -129,3 +129,22 @@ async def test_circulation_section_runs_on_postgres(db_session):
         f"_get_circulation_data returned {{}} — likely COALESCE enum/varchar error "
         f"was swallowed. Got: {data!r}"
     )
+
+
+@pytest.mark.asyncio
+async def test_program_section_runs_on_postgres(db_session):
+    """_get_program_data must not raise UnboundLocalError (shadowing local import of Program).
+
+    The bug: a local `from app.models.programs import Program` inside _get_program_data
+    causes Python to treat Program as local throughout the function, so the earlier
+    reference at `select(Program).where(...)` raises UnboundLocalError, which is
+    swallowed and returns {}.  After the fix, the section must return a dict with
+    the expected reporting keys.
+    """
+    svc = AnnualReportService(db_session)
+    data = await svc._get_program_data(date(2025, 1, 1), date(2025, 12, 31))
+    assert isinstance(data, dict), f"_get_program_data returned non-dict: {data!r}"
+    assert "total_programs_offered" in data, (
+        f"_get_program_data returned {{}} — likely UnboundLocalError on Program was "
+        f"swallowed by the section except handler. Got: {data!r}"
+    )

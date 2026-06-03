@@ -475,7 +475,6 @@ class AnnualReportService:
             senior_programs = len([p for p in programs if p.audience == ProgramAudience.SENIOR])
 
             # Attendance by audience via SQL JOIN + GROUP BY (avoids N+1 lazy load)
-            from app.models.programs import Program
             attendance_by_audience_query = (
                 select(
                     Program.audience,
