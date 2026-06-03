@@ -40,14 +40,13 @@ async def extract_policies_from_document(file_content: bytes, filename: str) -> 
         raise ValueError("Could not extract text from document")
 
     settings = get_settings()
-    if settings.openai_api_key:
-        return await _extract_via_openai(text, settings.openai_api_key)
-    elif settings.ollama_base_url:
-        return await _extract_via_ollama(text, settings.ollama_base_url)
-    else:
+    if not settings.ollama_base_url:
         raise ValueError(
-            "No AI provider configured. Set OPENAI_API_KEY or OLLAMA_BASE_URL in your environment."
+            "No local AI provider configured. Set OLLAMA_BASE_URL in your environment."
         )
+    # OpenAI path intentionally removed: policy extraction runs only against the
+    # local Ollama instance so document text never leaves the box.
+    return await _extract_via_ollama(text, settings.ollama_base_url)
 
 
 def _extract_text(content: bytes, filename: str) -> str:
@@ -65,31 +64,6 @@ def _extract_text(content: bytes, filename: str) -> str:
         doc = docx.Document(io.BytesIO(content))
         return "\n".join(p.text for p in doc.paragraphs)
     raise ValueError(f"Unsupported format: .{ext}. Use PDF, DOCX, or TXT.")
-
-
-async def _extract_via_openai(text: str, api_key: str) -> dict:
-    import httpx
-
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": "gpt-4o-mini",
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": "Extract structured library circulation policy data. Return only valid JSON.",
-                    },
-                    {"role": "user", "content": EXTRACTION_PROMPT + text[:8000]},
-                ],
-                "temperature": 0,
-                "response_format": {"type": "json_object"},
-            },
-            timeout=30.0,
-        )
-        response.raise_for_status()
-        return json.loads(response.json()["choices"][0]["message"]["content"])
 
 
 async def _extract_via_ollama(text: str, base_url: str) -> dict:
