@@ -2596,7 +2596,7 @@
       },
       "searchButton": "Search",
       "searchLabel": "Search catalog",
-      "searchPlaceholder": "Search for a book, author, movie, or just a vibe...",
+      "searchPlaceholder": "Search for a book, author, or movie...",
       "subtitle": {
         "closing": "Where librarians know your name and the catalog knows your vibe.",
         "opening": "Come in. Stay as long as you want."
