@@ -18,7 +18,8 @@ interface SetupConfig {
   phone: string
   address_line1: string
   address_line2: string
-  admin_name: string
+  admin_first_name: string
+  admin_last_name: string
   admin_email: string
   admin_password: string
   feature_preset: 'small' | 'medium' | 'full'
@@ -37,7 +38,8 @@ const INITIAL_CONFIG: SetupConfig = {
   phone: '',
   address_line1: '',
   address_line2: '',
-  admin_name: '',
+  admin_first_name: '',
+  admin_last_name: '',
   admin_email: '',
   admin_password: '',
   feature_preset: 'medium',
@@ -95,7 +97,7 @@ export default function SetupWizardPage(): React.ReactElement {
     await fetchApi('/branding/create-first-admin', {
       method: 'POST',
       body: JSON.stringify({
-        name: config.admin_name,
+        name: `${config.admin_first_name} ${config.admin_last_name}`.trim(),
         email: config.admin_email,
         password: config.admin_password,
       }),

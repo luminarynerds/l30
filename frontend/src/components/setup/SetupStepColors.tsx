@@ -29,7 +29,8 @@ interface SetupConfig {
   phone: string
   address_line1: string
   address_line2: string
-  admin_name: string
+  admin_first_name: string
+  admin_last_name: string
   admin_email: string
   admin_password: string
   feature_preset: 'small' | 'medium' | 'full'
