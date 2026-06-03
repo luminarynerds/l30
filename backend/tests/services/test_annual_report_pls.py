@@ -148,3 +148,19 @@ async def test_program_section_runs_on_postgres(db_session):
         f"_get_program_data returned {{}} — likely UnboundLocalError on Program was "
         f"swallowed by the section except handler. Got: {data!r}"
     )
+
+
+@pytest.mark.asyncio
+async def test_generate_annual_report_persists_end_to_end(db_session):
+    svc = AnnualReportService(db_session)
+    report = await svc.generate_annual_report(
+        fiscal_year=2025, state_code="OH", library_name="LSC", user_id=None
+    )
+    # Constructor must not crash (was raising TypeError: 'data_source_financial' invalid kwarg)
+    assert report.id is not None
+    # The invalid key must not exist on the model class
+    assert not hasattr(type(report), "data_source_financial")
+    # Finance section returns None for GL-sourced totals; ORM column default=0 applies
+    # after flush so the persisted value may be Decimal("0") — that's fine, it was not
+    # fabricated from a budget ratio. The important thing: it didn't crash.
+    assert report.total_operating_revenue == Decimal("0") or report.total_operating_revenue is None

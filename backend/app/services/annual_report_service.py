@@ -631,13 +631,6 @@ class AnnualReportService:
             result = await self.db.execute(fines_query)
             fines_revenue = result.scalar() or Decimal("0")
 
-            # Get budget information
-            fund_query = select(func.sum(Fund.allocated_amount)).where(
-                Fund.fiscal_year == start_date.year
-            )
-            result = await self.db.execute(fund_query)
-            total_budget = result.scalar() or Decimal("0")
-
             # Personnel expenditure is now derived from PayrollRecord pay columns
             # (populated by payroll_integration_service from staff_pay_rates).
             from ..models.fair_scheduling import PayrollRecord
@@ -660,16 +653,17 @@ class AnnualReportService:
             return {
                 "total_operating_revenue": None,
                 "total_operating_expenditure": None,
-                # Keep only the real fines figure; drop the fabricated municipal_appropriation
-                # (which was nonsensically set to budget - fines).
-                "revenue_by_source": {"fines": float(fines_revenue)} if fines_revenue else None,
+                # Keep only the real fines figure; preserve genuine zero (fines_revenue is
+                # already Decimal("0") when no fines exist, so only skip if truly None).
+                "revenue_by_source": {"fines": float(fines_revenue)} if fines_revenue is not None else None,
                 "expenditure_by_category": None,
-                "personnel_expenditure": personnel_expenditure if personnel_expenditure else None,
+                # personnel_expenditure is already Decimal("0") or a real value; return it
+                # directly so a genuine zero is not lost to falsy coercion.
+                "personnel_expenditure": personnel_expenditure,
                 "collection_expenditure": None,
                 "technology_expenditure": None,
                 "facility_expenditure": None,
                 "other_expenditure": None,
-                "data_source_financial": "manual_entry_required",
             }
         except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting financial data: {str(e)}")
