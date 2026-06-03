@@ -6,7 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +20,7 @@ from app.services.setup_service import is_demo_mode, is_setup_required, require_
 from app.api.v1.dependencies import require_admin
 from app.api.v1.organization_features import PRESETS, _serialize_features
 from app.services.organization_features_service import OrganizationFeaturesService
+from app.services.plan_analyze_service import MAX_BYTES, analyze_sample
 from app.services.setup_progress_service import compute_setup_progress
 from .schemas import (
     AdminAccountCreate,
@@ -27,6 +28,7 @@ from .schemas import (
     DomainUpdate,
     FeaturesCreate,
     LibraryInfoCreate,
+    PlanAnalyzeResponse,
     PoliciesCreate,
     SetupProgressResponse,
     SetupResponse,
@@ -391,3 +393,20 @@ async def get_update_status():
     from app.services.update_checker import get_cached_update_info
     info = get_cached_update_info()
     return {'update_available': info is not None, 'update_info': info}
+
+
+@router.post("/plan/analyze", response_model=PlanAnalyzeResponse,
+             dependencies=[Depends(require_setup_not_complete)])
+async def analyze_plan_sample(
+    source_system: str = Form("csv"),
+    file: UploadFile = File(...),
+):
+    """Analyze an uploaded ILS sample for the Setup Planner. Ephemeral: nothing
+    is persisted. Gated to setup-incomplete; 404s once setup completes."""
+    content = await file.read()
+    if len(content) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="File exceeds 5MB limit")
+    try:
+        return analyze_sample(content, source_system, file.filename or "upload.csv")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
