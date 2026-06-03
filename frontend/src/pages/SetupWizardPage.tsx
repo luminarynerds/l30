@@ -5,7 +5,7 @@
 import { useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { fetchApi } from '@/lib/api-client'
-import type { PlanAi } from '@/lib/setup-plan'
+import { parsePlan, type PlanAi, type SetupPlan } from '@/lib/setup-plan'
 import SetupStepName from '@/components/setup/SetupStepName'
 import SetupStepFeatures from '@/components/setup/SetupStepFeatures'
 import SetupStepColors from '@/components/setup/SetupStepColors'
@@ -62,6 +62,26 @@ const STEPS = [
   { number: 5, label: 'Launch' },
 ]
 
+export function applyPlanToConfig(config: SetupConfig, plan: SetupPlan): SetupConfig {
+  return {
+    ...config,
+    library_name: plan.branding.library_name || config.library_name,
+    library_short_name: plan.branding.library_short_name || config.library_short_name,
+    contact_email: plan.branding.contact_email || config.contact_email,
+    phone: plan.branding.phone || config.phone,
+    address_line1: plan.branding.address_line1 || config.address_line1,
+    address_line2: plan.branding.address_line2 || config.address_line2,
+    primary_color: plan.branding.primary_color || config.primary_color,
+    accent_color: plan.branding.accent_color || config.accent_color,
+    hero_title: plan.branding.hero_title || config.hero_title,
+    hero_subtitle: plan.branding.hero_subtitle || config.hero_subtitle,
+    tagline: plan.branding.tagline || config.tagline,
+    feature_preset: plan.features.preset,
+    feature_overrides: { ...plan.features.overrides },
+    // admin_* deliberately untouched — credentials are never imported from a file
+  }
+}
+
 export async function buildSubmitSequence(
   config: SetupConfig,
   aiPrefs: PlanAi,
@@ -89,7 +109,7 @@ export default function SetupWizardPage(): React.ReactElement {
   const [step, setStep] = useState(1)
   const [config, setConfig] = useState<SetupConfig>(INITIAL_CONFIG)
   const [aiPrefs, setAiPrefs] = useState<PlanAi>(INITIAL_AI)
-  void setAiPrefs // wired by a later plan-import task
+  const [importError, setImportError] = useState<string | null>(null)
 
   const handleSubmit = useCallback(async () => {
     await buildSubmitSequence(config, aiPrefs, fetchApi)
@@ -140,6 +160,21 @@ export default function SetupWizardPage(): React.ReactElement {
       </div>
 
       {/* Step content */}
+      {step === 1 && (
+        <div className="max-w-2xl mx-auto px-4 pt-6">
+          <label className="block text-sm mb-4">
+            Have a plan file?{' '}
+            <input type="file" accept="application/json,.json" data-testid="plan-import"
+              onChange={async (e) => {
+                const f = e.target.files?.[0]; if (!f) return
+                const res = parsePlan(await f.text())
+                if (res.ok) { setConfig(applyPlanToConfig(config, res.plan)); setAiPrefs(res.plan.ai_prefs); setImportError(null) }
+                else setImportError(res.reason)
+              }} />
+          </label>
+          {importError && <p className="text-sm text-status-error-600">{importError}</p>}
+        </div>
+      )}
       {step === 1 && (
         <SetupStepName
           config={config}
