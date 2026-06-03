@@ -45,6 +45,11 @@ class PoliciesCreate(BaseModel):
     lost_item_threshold_days: int = Field(default=30, ge=1, le=365)
 
 
+class FeaturesCreate(BaseModel):
+    preset: str = Field(min_length=1, max_length=40)
+    overrides: dict[str, bool] = Field(default_factory=dict)
+
+
 class DomainUpdate(BaseModel):
     domain: str = Field(min_length=1, max_length=253)
 

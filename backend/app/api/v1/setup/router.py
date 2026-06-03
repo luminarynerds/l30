@@ -18,11 +18,14 @@ from app.models.user import User, UserRole
 from app.services.setup_service import is_demo_mode, is_setup_required, require_setup_not_complete
 
 from app.api.v1.dependencies import require_admin
+from app.api.v1.organization_features import PRESETS, _serialize_features
+from app.services.organization_features_service import OrganizationFeaturesService
 from app.services.setup_progress_service import compute_setup_progress
 from .schemas import (
     AdminAccountCreate,
     BrandingCreate,
     DomainUpdate,
+    FeaturesCreate,
     LibraryInfoCreate,
     PoliciesCreate,
     SetupProgressResponse,
@@ -309,6 +312,35 @@ async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
         )
 
     return SetupResponse(success=True, message="Demo data loaded")
+
+
+@router.post("/features", dependencies=[Depends(require_setup_not_complete)])
+async def save_features(
+    payload: FeaturesCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Apply a feature preset + overrides during unauthenticated bootstrap.
+    Reuses the same PRESETS + apply logic as the admin-gated /organization-features
+    endpoint, attributed to the founding super_admin from POST /setup/admin."""
+    if payload.preset not in PRESETS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown preset '{payload.preset}'. Valid presets: {', '.join(PRESETS)}",
+        )
+    result = await db.execute(
+        select(User).where(User.role == UserRole.SUPER_ADMIN).order_by(User.id).limit(1)
+    )
+    founder = result.scalar_one_or_none()
+    if founder is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Admin account must be created before setting features",
+        )
+    merged = {**PRESETS[payload.preset], **payload.overrides}
+    features = await OrganizationFeaturesService.update_features(
+        db=db, update_data=merged, updated_by=founder
+    )
+    return _serialize_features(features)
 
 
 @router.post("/complete", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
