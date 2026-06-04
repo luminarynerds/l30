@@ -47,13 +47,13 @@ class ServerConfigManager:
         configs["loc_sru"] = ServerConfig(
             id="loc_sru",
             name="Library of Congress (SRU)",
-            host="www.loc.gov",
+            host="lx2.loc.gov",
             port=443,
             protocol=ProtocolType.SRU_REST,
-            database="cgi-bin/sru",
+            database="sru/lcdb",
             timeout_seconds=30,
             max_retries=3,
-            description="LC's SRU interface - public access, no authentication required",
+            description="LC's SRU interface (lx2 gateway) - public access, no authentication required",
             enabled=True,
         )
 
@@ -103,8 +103,8 @@ class ServerConfigManager:
             database="gils",
             timeout_seconds=30,
             max_retries=3,
-            description="Government Information Locator Service",
-            enabled=True,
+            description="Government Information Locator Service (defunct - endpoint returns 404)",
+            enabled=False,
         )
 
         # =====================================================================
