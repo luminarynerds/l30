@@ -725,7 +725,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               </div>
             )}
 
-            {/* Accessibility & what to expect (events review enhancement #2) */}
+            {/* Accessibility & what to expect */}
             <WhatToExpectSection event={event} />
 
             {/* Bring the book — catalog cross-pollination rail */}

@@ -66,7 +66,7 @@ export default function EventsPage(): React.ReactElement {
   const { settings } = useAccessibility()
   const filterSectionRef = useRef<HTMLDivElement>(null)
 
-  // Series chosen for the "register for all sessions" flow (enhancement #3).
+  // Series chosen for the "register for all sessions" flow.
   const [selectedSeries, setSelectedSeries] = useState<SeriesGroup | null>(null)
 
   // URL <-> filter state sync (deep links + history). This hook is the single
@@ -521,7 +521,7 @@ export default function EventsPage(): React.ReactElement {
           )}
 
           {/* Linear View — one flat, chronological, de-duplicated list with
-              the promotional rails suppressed (events review enhancement #5).
+              the promotional rails suppressed.
               Series occurrences appear inline at their own start times; each
               card keeps its "Part of: <series>" link, so series context is
               not lost. No featured/recommended exclusion — with the rails

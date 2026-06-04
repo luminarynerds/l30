@@ -31,7 +31,6 @@ export interface EventFormData {
   end_time: string
   registration_required: boolean
   max_attendees: string
-  // New fields
   tags: string[]
   image_url: string
   is_featured: boolean
@@ -47,21 +46,21 @@ export interface EventFormData {
   assistive_listening: boolean
   sensory_friendly: boolean
   large_print_available: boolean
-  // Structured sensory descriptors (events review enhancement #2). The three
+  // Structured sensory descriptors. The three
   // string fields are '' when unset; otherwise a fixed lowercase vocabulary.
   lighting: string
   noise_level: string
   crowd_size: string
   quiet_space_available: boolean
-  // Phase 2: recurrence
+  // Recurrence
   recurrence_rule: string
-  // Phase 2: presenters (dynamic rows)
+  // Presenters (dynamic rows)
   presenters: Presenter[]
-  // Phase 2: audience age range + caregiver flag
+  // Audience age range + caregiver flag
   min_age: string
   max_age: string
   caregiver_required: boolean
-  // Phase 2: photo release
+  // Photo release
   photos_will_be_taken: boolean
 }
 
@@ -72,7 +71,7 @@ interface EventFormProps {
   isSubmitting?: boolean
   availableCategories?: string[]
   availableAudiences?: string[]
-  // Phase 2: list of program partners to populate the per-presenter select.
+  // List of program partners to populate the per-presenter select.
   // Pass [] to render only "None"; caller is responsible for fetching from
   // /program-partners.
   availableProgramPartners?: ProgramPartnerOption[]
@@ -97,7 +96,7 @@ const ACCESSIBILITY_FLAG_KEYS = [
   'large_print_available',
 ] as const
 
-// Structured sensory descriptors (events review enhancement #2). `i18n` is the
+// Structured sensory descriptors. `i18n` is the
 // shared key segment used by both this form and the patron-facing EventCard;
 // `values` is the fixed lowercase vocabulary the backend schema validates.
 const SENSORY_FIELDS = [
@@ -198,7 +197,7 @@ export default function EventForm({
     !!(initialData?.series_id || initialData?.series_name)
   )
 
-  // Phase 2: client-side mirror of the DB CHECK + Pydantic validator on min/max age.
+  // Client-side mirror of the DB CHECK + Pydantic validator on min/max age.
   const ageRangeError =
     formData.min_age !== '' && formData.max_age !== '' &&
     Number(formData.min_age) > Number(formData.max_age)
@@ -405,7 +404,7 @@ export default function EventForm({
       return
     }
 
-    // Phase 2: block submission if min/max age range is invalid.
+    // Block submission if min/max age range is invalid.
     if (ageRangeError) {
       return
     }
@@ -997,7 +996,7 @@ export default function EventForm({
             </div>
           </div>
 
-          {/* Structured sensory environment (events review enhancement #2) */}
+          {/* Structured sensory environment */}
           <fieldset className="border-t border-lsc-border dark:border-earth-700 pt-3">
             <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
               {t('eventForm.section.sensoryEnvironment', 'Sensory environment')}
@@ -1061,9 +1060,9 @@ export default function EventForm({
       </details>
 
       {/* ------------------------------------------------------------ */}
-      {/* Phase 2: collapsible sections for recurrence, presenters,       */}
-      {/* audience age range, and photo release. Placed at the bottom so  */}
-      {/* parallel agents adding mid-form sections do not collide here.   */}
+      {/* Collapsible sections for recurrence, presenters, audience age  */}
+      {/* range, and photo release. Kept at the bottom to reduce merge   */}
+      {/* conflicts when adding mid-form sections.                       */}
       {/* ------------------------------------------------------------ */}
 
       <details className="border border-lsc-border dark:border-earth-700 rounded-xl p-3">

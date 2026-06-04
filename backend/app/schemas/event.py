@@ -25,7 +25,7 @@ def ensure_timezone_aware(dt: datetime) -> datetime:
     return dt
 
 
-# Structured sensory descriptors (events review enhancement #2). Staff pick
+# Structured sensory descriptors. Staff pick
 # from a fixed lowercase vocabulary so the values stay filterable and render
 # consistently for sensory-sensitive patrons. NULL / "" means "not specified".
 LIGHTING_VALUES = frozenset({"dim", "moderate", "bright"})
@@ -108,7 +108,7 @@ class EventBase(BaseModel):
     )
 
     # ------------------------------------------------------------------
-    # Phase 2: recurrence, presenters, partner orgs, photo release, age range
+    # Recurrence, presenters, partner orgs, photo release, age range
     # ------------------------------------------------------------------
     recurrence_rule: Optional[str] = Field(
         None,
@@ -227,7 +227,7 @@ class EventUpdate(StrictInputSchema):
     )
 
     # ------------------------------------------------------------------
-    # Phase 2 fields (all optional for partial update)
+    # Optional fields for partial update
     # ------------------------------------------------------------------
     recurrence_rule: Optional[str] = Field(None, max_length=2000)
     parent_event_id: Optional[int] = None
@@ -238,7 +238,7 @@ class EventUpdate(StrictInputSchema):
     max_age: Optional[int] = Field(None, ge=0, le=120)
     caregiver_required: Optional[bool] = None
 
-    # Structured sensory descriptors (events review enhancement #2).
+    # Structured sensory descriptors.
     lighting: str | None = Field(None, description="Lighting level: dim | moderate | bright")
     noise_level: str | None = Field(None, description="Noise level: quiet | moderate | lively")
     crowd_size: str | None = Field(None, description="Expected crowd size: small | medium | large")

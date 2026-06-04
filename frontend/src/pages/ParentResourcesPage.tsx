@@ -246,7 +246,6 @@ export default function ParentResourcesPage() {
   // two state writes in a single mount-time effect is intentional.
   useEffect(() => {
     if (handoutMode && sections && selection.bySectionId.size === 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- see comment above
       setSelection(buildDefaultSelection(sections))
       setExpandedSections(new Set(sections.map((s) => s.id)))
     }

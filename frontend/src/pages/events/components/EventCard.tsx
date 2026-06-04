@@ -126,9 +126,9 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
   if (event.sensory_friendly) affordances.push({ key: 'sensory', Icon: Smile, label: t('events.affordances.sensory', 'Sensory-friendly') })
   if (event.large_print_available) affordances.push({ key: 'largeprint', Icon: Type, label: t('events.affordances.largePrint', 'Large print available') })
 
-  // "What to expect" — structured sensory descriptors (events review
-  // enhancement #2). Surfaced as a native <details> so sensory-sensitive
-  // patrons can pre-assess an event. Rendered only when staff filled something in.
+  // "What to expect" — structured sensory descriptors. Surfaced as a native
+  // <details> so sensory-sensitive patrons can pre-assess an event. Rendered
+  // only when staff filled something in.
   const sensoryRows: { key: string; label: string; value: string }[] = []
   if (event.lighting) sensoryRows.push({ key: 'lighting', label: t('events.sensory.lighting.label', 'Lighting'), value: t(`events.sensory.lighting.${event.lighting}`, event.lighting) })
   if (event.noise_level) sensoryRows.push({ key: 'noise', label: t('events.sensory.noise.label', 'Noise level'), value: t(`events.sensory.noise.${event.noise_level}`, event.noise_level) })
