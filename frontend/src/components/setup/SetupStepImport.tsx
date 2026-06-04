@@ -82,9 +82,19 @@ export default function SetupStepImport({ value, onChange }: Props): React.React
 }
 
 function CoveragePanel({ coverage }: { coverage: AnalyzeReport['coverage'] }) {
+  // Only show entities this file actually maps to. A patron export shouldn't
+  // surface a scary "catalog: missing title" when it has no catalog columns.
+  const shown = (['patrons', 'catalog'] as const).filter((e) => coverage[e].mapped.length > 0)
+  if (shown.length === 0) {
+    return (
+      <p className="text-sm text-earth-600 dark:text-earth-400">
+        No fields matched automatically. Map the columns above to L30 fields.
+      </p>
+    )
+  }
   return (
     <div className="space-y-2 text-sm">
-      {(['patrons', 'catalog'] as const).map((entity) => (
+      {shown.map((entity) => (
         <div key={entity}>
           <strong className="capitalize">{entity}:</strong>{' '}
           {coverage[entity].mapped.length} mapped
