@@ -143,7 +143,6 @@ const AdminComplianceDashboardPage = lazyWithRetry(() => import("../pages/AdminC
 const AdminAboutUsPage = lazyWithRetry(() => import('../pages/AdminAboutUsPage'), 'staff-admin-about-us-page')
 const AdminPersonalizationConfigPage = lazyWithRetry(() => import('../pages/AdminPersonalizationConfigPage'), 'staff-admin-personalization-config-page')
 const AdminUsersPage = lazyWithRetry(() => import('../pages/AdminUsersPage'), 'staff-admin-users-page')
-const AdminBetaInvitesPage = lazyWithRetry(() => import('../pages/AdminBetaInvitesPage'), 'staff-admin-beta-invites-page')
 const EventManagementPage = lazyWithRetry(() => import('../pages/EventManagementPage'), 'staff-event-management-page')
 const StaffProgramPartnersPage = lazyWithRetry(() => import('../pages/StaffProgramPartnersPage'), 'staff-staff-program-partners-page')
 const EventRosterPage = lazyWithRetry(() => import('../pages/EventRosterPage'), 'staff-event-roster-page')
@@ -407,7 +406,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/courses/feedback" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFeedbackPage /></Auth></RequireFeature>} />
       <Route path="admin/strategic" element={<RequireFeature feature="board_features_enabled"><AdminAuth><StrategicAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
-      <Route path="admin/beta-invites" element={<AdminAuth><AdminBetaInvitesPage /></AdminAuth>} />
       <Route path="admin/events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/event-marketing" element={<Navigate to="/staff/admin/outreach#event-marketing" replace />} />
       <Route path="admin/board" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardManagementPage /></AdminAuth></RequireFeature>} />

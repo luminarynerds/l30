@@ -9,7 +9,7 @@ import {
   GraduationCap, BarChart3, FileText,
   Settings, Activity, Calendar,
   Wallet, BookMarked, Building2, Megaphone, Shield, Ticket,
-  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, Gift, MessageSquare,
+  MessageCircle, Sparkles, BrainCircuit, Bot, HeartHandshake, PhoneOff, BatteryLow, Baby, MapPin, BookOpen, Mail, MessageSquare,
   Receipt, Calculator, Banknote, UserCheck, Rocket, ShieldCheck, Database,
   Archive, Monitor, Network, Tag, MessageSquareText, Upload, Files, LineChart,
   FileDown, Wand2, BookKey, PackageSearch, TestTube, Flag, Truck, BellOff, Compass, School, HelpCircle} from 'lucide-react'
@@ -267,7 +267,6 @@ export const MENU_CATEGORIES: MenuCategory[] = [
           { label: 'Campaigns', path: '/staff/marketing', icon: Megaphone, featureFlag: 'outreach_enabled' },
           { label: 'Email Marketing', path: '/staff/admin/email-marketing', icon: Mail, featureFlag: 'outreach_enabled' },
           { label: 'Event Marketing', path: '/staff/admin/event-marketing', icon: Ticket, featureFlag: 'outreach_enabled' },
-          { label: 'Beta Invites', path: '/staff/admin/beta-invites', icon: Gift, featureFlag: 'marketing_enabled' },
         ],
       },
       {

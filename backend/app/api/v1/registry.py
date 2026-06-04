@@ -676,10 +676,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(impact.router, prefix="/api/v1", dependencies=[Depends(require_impact_measurement_enabled)])
     app.include_router(workflows.router, prefix="/api/v1")
 
-    # --- Beta features ---
-    beta_invites = _lazy_import('app.api.v1.beta_invites')
-    app.include_router(beta_invites.router, prefix="/api/v1", dependencies=[Depends(require_beta_features_enabled)])
-
     # --- Collection management ---
     book_drop = _lazy_import('app.api.v1.book_drop')
     shelf_reading = _lazy_import('app.api.v1.shelf_reading')
