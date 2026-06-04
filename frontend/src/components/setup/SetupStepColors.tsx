@@ -29,10 +29,11 @@ interface SetupConfig {
   phone: string
   address_line1: string
   address_line2: string
-  admin_name: string
+  admin_first_name: string
+  admin_last_name: string
   admin_email: string
   admin_password: string
-  feature_preset: 'small' | 'medium' | 'full'
+  feature_preset: 'barebones' | 'small_library' | 'full'
   feature_overrides: Record<string, boolean>
   primary_color: string
   accent_color: string
@@ -46,6 +47,7 @@ interface Props {
   onChange: (config: SetupConfig) => void
   onBack: () => void
   onNext: () => void
+  embedded?: boolean
 }
 
 interface ColorPreset {
@@ -64,9 +66,19 @@ const COLOR_PRESETS: ColorPreset[] = [
   { id: 'navy', name: 'Classic Navy', primary: '#34495E', accent: '#2C3E50' },
 ]
 
-export default function SetupStepColors({ config, onChange, onBack, onNext }: Props): React.ReactElement {
+export default function SetupStepColors({ config, onChange, onBack, onNext, embedded }: Props): React.ReactElement {
   const [customOpen, setCustomOpen] = useState(false)
+  const [primaryText, setPrimaryText] = useState(config.primary_color)
+  const [accentText, setAccentText] = useState(config.accent_color)
   const isDark = useIsDarkClass()
+
+  // Resync local text when config changes externally (preset swatch / color picker)
+  useEffect(() => {
+    setPrimaryText(config.primary_color)
+  }, [config.primary_color])
+  useEffect(() => {
+    setAccentText(config.accent_color)
+  }, [config.accent_color])
 
   const selectedPreset = COLOR_PRESETS.find(
     (p) => p.primary === config.primary_color && p.accent === config.accent_color,
@@ -98,12 +110,16 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-        Pick your style
-      </h1>
-      <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
-        Choose colors that represent your library.
-      </p>
+      {!embedded && (
+        <>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            Pick your style
+          </h1>
+          <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
+            Choose colors that represent your library.
+          </p>
+        </>
+      )}
 
       {/* Preset grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
@@ -177,10 +193,15 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
               />
               <input
                 type="text"
-                value={config.primary_color}
+                data-testid="primary-hex-input"
+                value={primaryText}
                 onChange={(e) => {
                   const v = e.target.value
-                  if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, primary_color: v })
+                  setPrimaryText(v)
+                  if (/^#[0-9A-Fa-f]{6}$/.test(v)) onChange({ ...config, primary_color: v })
+                }}
+                onBlur={() => {
+                  if (!/^#[0-9A-Fa-f]{6}$/.test(primaryText)) setPrimaryText(config.primary_color)
                 }}
                 className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
               />
@@ -198,10 +219,15 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
               />
               <input
                 type="text"
-                value={config.accent_color}
+                data-testid="accent-hex-input"
+                value={accentText}
                 onChange={(e) => {
                   const v = e.target.value
-                  if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange({ ...config, accent_color: v })
+                  setAccentText(v)
+                  if (/^#[0-9A-Fa-f]{6}$/.test(v)) onChange({ ...config, accent_color: v })
+                }}
+                onBlur={() => {
+                  if (!/^#[0-9A-Fa-f]{6}$/.test(accentText)) setAccentText(config.accent_color)
                 }}
                 className="w-28 px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
               />
@@ -237,22 +263,24 @@ export default function SetupStepColors({ config, onChange, onBack, onNext }: Pr
         </div>
       </div>
 
-      <div className="flex justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
-        >
-          Next
-        </button>
-      </div>
+      {!embedded && (
+        <div className="flex justify-between">
+          <button
+            type="button"
+            onClick={onBack}
+            className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   )
 }

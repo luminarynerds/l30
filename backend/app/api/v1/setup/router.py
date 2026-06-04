@@ -6,24 +6,31 @@ import os
 import subprocess
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import hash_password
+from app.models.ai_config import AIConfiguration
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import User, UserRole
 from app.services.setup_service import is_demo_mode, is_setup_required, require_setup_not_complete
 
 from app.api.v1.dependencies import require_admin
+from app.api.v1.organization_features import PRESETS, _serialize_features
+from app.services.organization_features_service import OrganizationFeaturesService
+from app.services.plan_analyze_service import MAX_BYTES, analyze_sample
 from app.services.setup_progress_service import compute_setup_progress
 from .schemas import (
     AdminAccountCreate,
+    AiPrefsCreate,
     BrandingCreate,
     DomainUpdate,
+    FeaturesCreate,
     LibraryInfoCreate,
+    PlanAnalyzeResponse,
     PoliciesCreate,
     SetupProgressResponse,
     SetupResponse,
@@ -311,6 +318,35 @@ async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     return SetupResponse(success=True, message="Demo data loaded")
 
 
+@router.post("/features", dependencies=[Depends(require_setup_not_complete)])
+async def save_features(
+    payload: FeaturesCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Apply a feature preset + overrides during unauthenticated bootstrap.
+    Reuses the same PRESETS + apply logic as the admin-gated /organization-features
+    endpoint, attributed to the founding super_admin from POST /setup/admin."""
+    if payload.preset not in PRESETS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unknown preset '{payload.preset}'. Valid presets: {', '.join(PRESETS)}",
+        )
+    result = await db.execute(
+        select(User).where(User.role == UserRole.SUPER_ADMIN).order_by(User.id).limit(1)
+    )
+    founder = result.scalar_one_or_none()
+    if founder is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Admin account must be created before setting features",
+        )
+    merged = {**PRESETS[payload.preset], **payload.overrides}
+    features = await OrganizationFeaturesService.update_features(
+        db=db, update_data=merged, updated_by=founder
+    )
+    return _serialize_features(features)
+
+
 @router.post("/complete", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def complete_setup(db: AsyncSession = Depends(get_db)) -> SetupResponse:
     result = await db.execute(select(SystemSettings).limit(1))
@@ -359,3 +395,51 @@ async def get_update_status():
     from app.services.update_checker import get_cached_update_info
     info = get_cached_update_info()
     return {'update_available': info is not None, 'update_info': info}
+
+
+@router.post("/plan/analyze", response_model=PlanAnalyzeResponse,
+             dependencies=[Depends(require_setup_not_complete)])
+async def analyze_plan_sample(
+    source_system: str = Form("csv"),
+    file: UploadFile = File(...),
+):
+    """Analyze an uploaded ILS sample for the Setup Planner. Ephemeral: nothing
+    is persisted. Gated to setup-incomplete; 404s once setup completes."""
+    content = await file.read()
+    if len(content) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="File exceeds 5MB limit")
+    try:
+        return analyze_sample(content, source_system, file.filename or "upload.csv")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+
+@router.post("/ai", dependencies=[Depends(require_setup_not_complete)])
+async def save_ai_prefs(
+    payload: AiPrefsCreate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Persist AI preferences during unauthenticated bootstrap.
+    Writes the full prefs into the `agent_chat` config (the key the generator
+    reads `model` from) and merges `model` into the `ollama` config without
+    disturbing its `base_url`. Guardrails are stored alongside but not applied
+    to the separate ollama_admin guardrail tables."""
+    agent_value = {
+        "model": payload.model,
+        "temperature": payload.temperature,
+        "system_prompt": payload.system_prompt,
+        "guardrails": payload.guardrails,
+    }
+    await _upsert_ai_config(db, "agent_chat", lambda cur: {**cur, **agent_value})
+    await _upsert_ai_config(db, "ollama", lambda cur: {**cur, "model": payload.model})
+    await db.commit()
+    return {"status": "ok"}
+
+
+async def _upsert_ai_config(db, key, mutate):
+    result = await db.execute(select(AIConfiguration).where(AIConfiguration.config_key == key))
+    row = result.scalar_one_or_none()
+    if row is None:
+        row = AIConfiguration(config_key=key, config_value={})
+        db.add(row)
+    row.config_value = mutate(dict(row.config_value or {}))

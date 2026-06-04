@@ -12,10 +12,11 @@ interface SetupConfig {
   phone: string
   address_line1: string
   address_line2: string
-  admin_name: string
+  admin_first_name: string
+  admin_last_name: string
   admin_email: string
   admin_password: string
-  feature_preset: 'small' | 'medium' | 'full'
+  feature_preset: 'barebones' | 'small_library' | 'full'
   feature_overrides: Record<string, boolean>
   primary_color: string
   accent_color: string
@@ -29,6 +30,7 @@ interface Props {
   onChange: (config: SetupConfig) => void
   onBack: () => void
   onNext: () => void
+  embedded?: boolean
 }
 
 interface FeatureItem {
@@ -102,11 +104,11 @@ const ALWAYS_ON = [
 ]
 
 const PRESETS: Record<string, string[]> = {
-  small: [
+  barebones: [
     'events_enabled',
     ...ALWAYS_ON,
   ],
-  medium: [
+  small_library: [
     'events_enabled',
     'meeting_rooms_enabled',
     'reading_programs_enabled',
@@ -142,12 +144,12 @@ const PRESETS: Record<string, string[]> = {
 
 function getActiveFeatures(preset: string, overrides: Record<string, boolean>): Record<string, boolean> {
   const base: Record<string, boolean> = {}
-  const presetKeys = (PRESETS[preset] ?? PRESETS.medium) as string[]
+  const presetKeys = (PRESETS[preset] ?? PRESETS.small_library) as string[]
   for (const key of presetKeys) base[key] = true
   return { ...base, ...overrides }
 }
 
-export default function SetupStepFeatures({ config, onChange, onBack, onNext }: Props): React.ReactElement {
+export default function SetupStepFeatures({ config, onChange, onBack, onNext, embedded }: Props): React.ReactElement {
   const [customizeOpen, setCustomizeOpen] = useState(false)
 
   const activeFeatures = useMemo(
@@ -158,7 +160,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
   const isCustom = Object.keys(config.feature_overrides).length > 0
 
   const selectPreset = useCallback(
-    (preset: 'small' | 'medium' | 'full') => {
+    (preset: 'barebones' | 'small_library' | 'full') => {
       onChange({ ...config, feature_preset: preset, feature_overrides: {} })
     },
     [config, onChange],
@@ -166,7 +168,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
 
   const toggleFeature = useCallback(
     (key: string) => {
-      const presetKeys = (PRESETS[config.feature_preset] ?? PRESETS.medium) as string[]
+      const presetKeys = (PRESETS[config.feature_preset] ?? PRESETS.small_library) as string[]
       const presetValue = presetKeys.includes(key)
       const currentValue = config.feature_overrides[key] ?? presetValue
 
@@ -191,20 +193,24 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
     [activeFeatures],
   )
 
-  const presetCards: { id: 'small' | 'medium' | 'full'; title: string; desc: string; star?: boolean }[] = [
-    { id: 'small', title: 'Just the Basics', desc: 'Catalog, events, notifications' },
-    { id: 'medium', title: 'Most Libraries', desc: '+ rooms, programs, digital, makerspace', star: true },
-    { id: 'full', title: 'Everything', desc: 'All features enabled' },
+  const presetCards: { id: 'barebones' | 'small_library' | 'full'; title: string; desc: string; star?: boolean }[] = [
+    { id: 'barebones', title: 'Barebones', desc: 'Catalog, events, and notifications only.' },
+    { id: 'small_library', title: 'Small library', desc: 'Rooms, programs, digital, and makerspace on top of the basics.', star: true },
+    { id: 'full', title: 'Everything', desc: 'Every feature turned on.' },
   ]
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-        What does your library offer?
-      </h1>
-      <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
-        Don&apos;t worry, you can change any of these later.
-      </p>
+      {!embedded && (
+        <>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            What does your library offer?
+          </h1>
+          <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
+            Don&apos;t worry, you can change any of these later.
+          </p>
+        </>
+      )}
 
       {/* Preset cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -294,22 +300,24 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext }: 
         )}
       </div>
 
-      <div className="flex justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
-        >
-          Next
-        </button>
-      </div>
+      {!embedded && (
+        <div className="flex justify-between">
+          <button
+            type="button"
+            onClick={onBack}
+            className="px-6 py-3 rounded-xl font-medium text-lsc-dark/70 dark:text-lsc-cream/70 border border-lsc-border dark:border-earth-600 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   )
 }
