@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import {
   listComicIssues,
@@ -62,8 +61,12 @@ export function IssuesTab({ series }: IssuesTabProps) {
   }, [])
 
   useEffect(() => {
-    if (selectedSeriesId) loadIssues(Number(selectedSeriesId))
-    else setIssues([])
+    if (selectedSeriesId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- loadIssues is an async fetch (sets loading state then awaits the API); fetching on selection change is a legitimate effect
+      loadIssues(Number(selectedSeriesId))
+    } else {
+      setIssues([])
+    }
   }, [selectedSeriesId, loadIssues])
 
   const loadVariantCovers = async (issueId: number) => {

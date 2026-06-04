@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Cross-hub command palette (Cmd+K / Ctrl+K).
  *
@@ -252,12 +251,14 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
 
   // Reset selection on query change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset highlighted row to top when the query (and thus filteredRows) changes
     setSelectedIndex(0)
   }, [query])
 
   // Reset state + focus on open
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset palette state on isOpen transition; paired with focus timer below
       setQuery('')
       setSelectedIndex(0)
       const timer = setTimeout(() => inputRef.current?.focus(), 50)

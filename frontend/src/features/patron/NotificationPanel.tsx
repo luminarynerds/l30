@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState, useCallback } from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/card'
 import { usePatronAccount } from '../account/usePatronAccount'
@@ -126,6 +125,7 @@ export function NotificationPanel() {
   }, [account, currentSession, bookings, loans])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- alerts refresh on a 30s interval for time-based thresholds
     buildAlerts()
     const interval = setInterval(buildAlerts, 30000)
     return () => clearInterval(interval)

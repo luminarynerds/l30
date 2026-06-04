@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -89,6 +88,7 @@ export default function LearningAnalyticsPage() {
         setError('Unable to load analytics. Please try again later.');
       }).finally(() => setLoading(false));
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sync loading reset on unauthenticated branch
       setLoading(false);
     }
   }, [isAuthenticated]);

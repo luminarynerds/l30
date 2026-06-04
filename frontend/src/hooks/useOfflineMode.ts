@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * useOfflineMode - Detect and manage offline state
  *
@@ -28,7 +27,15 @@ interface QueuedOperation {
 
 export function useOfflineMode() {
   const [isBrowserOffline, setIsBrowserOffline] = useState(!navigator.onLine)
-  const [offlineQueue, setOfflineQueue] = useState<QueuedOperation[]>([])
+  const [offlineQueue, setOfflineQueue] = useState<QueuedOperation[]>(() => {
+    try {
+      const stored = localStorage.getItem(OFFLINE_QUEUE_KEY)
+      if (stored) {
+        return JSON.parse(stored)
+      }
+    } catch { /* ignore */ }
+    return []
+  })
   const queueRef = useRef(offlineQueue)
 
   useEffect(() => { queueRef.current = offlineQueue }, [offlineQueue])
@@ -67,16 +74,6 @@ export function useOfflineMode() {
   const isSystemDown = healthSummary?.health === 'outage'
   const isSystemOfflineMode = offlineModeStatus?.offline_mode_active || false
   const isOffline = isBrowserOffline || isSystemDown || isSystemOfflineMode
-
-  // Load queue from localStorage on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(OFFLINE_QUEUE_KEY)
-      if (stored) {
-        setOfflineQueue(JSON.parse(stored))
-      }
-    } catch { /* ignore */ }
-  }, [])
 
   // Persist queue to localStorage
   const persistQueue = useCallback((queue: QueuedOperation[]) => {

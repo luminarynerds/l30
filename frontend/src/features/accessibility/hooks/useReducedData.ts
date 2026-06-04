@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Reduced Data Mode Hook
  *
@@ -131,6 +130,7 @@ export function useReducedData(): ReducedDataState {
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync offline state with live navigator.onLine on mount alongside subscribing to online/offline events
     setIsOffline(!navigator.onLine);
 
     window.addEventListener('online', handleOnline);

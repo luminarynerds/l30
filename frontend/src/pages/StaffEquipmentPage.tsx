@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -125,6 +124,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   useEffect(() => {
     const tab = searchParams.get("tab") as TabId
     if (tab && ["equipment", "checkouts", "reservations", "maintenance", "alerts", "reports"].includes(tab)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs activeTab to URL ?tab on external nav (back/forward); not derivable without losing stale-keep-on-invalid behavior
       setActiveTab(tab)
     }
   }, [searchParams])

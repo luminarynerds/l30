@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -814,6 +813,7 @@ export default function StaffWeedingPage(): React.ReactElement {
     }
   }, [token])
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loadSummary is an async fetch; the synchronous setSummaryError(false) just resets the error flag before the request
   useEffect(() => { loadSummary() }, [loadSummary])
 
   if (authLoading || !token) {

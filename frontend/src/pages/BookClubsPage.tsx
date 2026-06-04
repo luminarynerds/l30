@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect, react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components */
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -56,6 +56,7 @@ export default function BookClubsPage(): React.ReactElement {
   // keystroke or pill click is unnecessary.
   useEffect(() => {
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading/error reset for async fetch lifecycle
     setLoading(true)
     setError(null)
     listBookClubs()
@@ -87,6 +88,7 @@ export default function BookClubsPage(): React.ReactElement {
   // If the selected genre disappears (e.g. clubs reloaded), clear it.
   useEffect(() => {
     if (selectedGenre && !availableGenres.some((g) => g.toLowerCase() === selectedGenre.toLowerCase())) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clear selection when its genre leaves the loaded set
       setSelectedGenre(null)
     }
   }, [availableGenres, selectedGenre])

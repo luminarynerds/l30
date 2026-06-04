@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Lesson Viewer - The main lesson experience
  * Includes format picker, ND controls, progress tracking, and Focus Mode tabs
@@ -91,6 +90,7 @@ export function LessonViewer({
   // Generate micro-tasks from content sections
   useEffect(() => {
     if (lesson.content.sections) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- tasks are seeded from props then independently mutated by handleTaskComplete; useMemo would lose completion state
       setTasks(lesson.content.sections.map((s, i) => ({
         id: `section-${i}`,
         label: s.title,

@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Blinders Overlay Component
@@ -204,6 +203,7 @@ export function useBlinders() {
   const [isEnabled, setIsEnabled] = useState(settings.blinders);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirrors external accessibility-context changes into local state
     setIsEnabled(settings.blinders);
   }, [settings.blinders]);
 

@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from 'react'
 import type { Event, EventFilters as Filters } from '@/api/api'
 import type { ViewMode } from '@/pages/events/utils/eventsPageUtils'
@@ -20,6 +19,7 @@ export function useEventsPageState(seriesSlug?: string) {
 
   useEffect(() => {
     if (seriesSlug) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing user-mutable filters to the seriesSlug prop on change
       setFilters(prev => ({ ...prev, series_id: seriesSlug }))
     } else {
       setFilters(prev => {

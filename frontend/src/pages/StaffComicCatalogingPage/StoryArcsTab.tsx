@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import {
   listStoryArcs,
@@ -44,6 +43,7 @@ export function StoryArcsTab({ series }: StoryArcsTabProps) {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch of arcs on series-filter change (loading + result state set in callback)
     if (selectedSeriesId) loadArcs(Number(selectedSeriesId))
     else setArcs([])
   }, [selectedSeriesId, loadArcs])

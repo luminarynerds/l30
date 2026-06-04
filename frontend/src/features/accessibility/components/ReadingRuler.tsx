@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Reading Ruler Component
@@ -208,25 +207,17 @@ export function ReadingRuler({
 
 export function useReadingRuler() {
   const { settings, updateSetting } = useAccessibility();
-  const [isEnabled, setIsEnabled] = useState(settings.readingGuide);
-
-  useEffect(() => {
-    setIsEnabled(settings.readingGuide);
-  }, [settings.readingGuide]);
+  const isEnabled = settings.readingGuide;
 
   const toggle = useCallback(() => {
-    const newValue = !isEnabled;
-    setIsEnabled(newValue);
-    updateSetting('readingGuide', newValue);
+    updateSetting('readingGuide', !isEnabled);
   }, [isEnabled, updateSetting]);
 
   const enable = useCallback(() => {
-    setIsEnabled(true);
     updateSetting('readingGuide', true);
   }, [updateSetting]);
 
   const disable = useCallback(() => {
-    setIsEnabled(false);
     updateSetting('readingGuide', false);
   }, [updateSetting]);
 

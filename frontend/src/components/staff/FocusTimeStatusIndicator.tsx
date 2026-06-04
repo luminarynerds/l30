@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getUserFocusStatus, UserFocusStatus, FocusWorkType } from '@/api/focus-time-api'
@@ -165,6 +164,7 @@ export const FocusTimeStatusIndicator: React.FC<FocusTimeStatusIndicatorProps> =
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional post-mount flag, flips false->true to defer first paint
     setMounted(true)
   }, [])
 

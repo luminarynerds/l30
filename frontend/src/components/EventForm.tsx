@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect, complexity */
+/* eslint-disable complexity */
 import { useState, useEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
@@ -212,6 +212,7 @@ export default function EventForm({
     }
 
     if (initialData) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: reset all local form state when the initialData prop changes (edit-target switch)
       setFormData(makeDefaultFormData(initialData))
       setTagsInput((initialData.tags || []).join(', '))
       // Reset touched state when data changes

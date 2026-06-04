@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { API_BASE } from '@/api/types';
@@ -304,6 +303,7 @@ export default function StatusPage(): React.ReactElement {
 
   // Fetch status on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch; setState runs after await, not synchronously
     fetchStatus()
   }, [fetchStatus])
 
@@ -324,6 +324,7 @@ export default function StatusPage(): React.ReactElement {
 
   // Countdown to next refresh
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the visible countdown to 60 each time lastUpdated changes; paired with the interval below
     setCountdown(60)
     const timer = setInterval(() => {
       setCountdown(prev => {
