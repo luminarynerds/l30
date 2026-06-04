@@ -88,7 +88,7 @@ class Event(Base, TimestampMixin):
     accessibility_notes = Column(Text, nullable=True)
 
     # ------------------------------------------------------------------
-    # Phase 2: recurrence, presenters, partner orgs, photo-release, age range
+    # Recurrence, presenters, partner orgs, photo-release, age range
     # ------------------------------------------------------------------
 
     # RFC 5545 RRULE string (e.g., "FREQ=WEEKLY;BYDAY=TU;UNTIL=20260815T120000Z").
@@ -150,7 +150,7 @@ class Event(Base, TimestampMixin):
     )
 
     # ------------------------------------------------------------------
-    # Structured sensory descriptors (events review enhancement #2)
+    # Structured sensory descriptors
     # ------------------------------------------------------------------
     # Let sensory-sensitive patrons pre-assess an event without having to
     # email staff. NULL means "staff have not specified it". The string

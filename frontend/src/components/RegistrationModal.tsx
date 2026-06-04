@@ -47,7 +47,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     patron_email: user?.email || '',
     patron_phone: user?.phone || '',
     reminder_requested: true,
-    // Phase 2: photo release consent. Defaults to null ("not yet answered" /
+    // Photo release consent. Defaults to null ("not yet answered" /
     // "not asked"). The submit handler decides whether to send the value
     // based on event.photos_will_be_taken.
     photo_release_granted: null,
@@ -113,7 +113,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Phase 2: only include photo_release_granted when the event is asking.
+    // Only include photo_release_granted when the event is asking.
     // If the event has photos_will_be_taken=false, send null so the server
     // can persist the three-valued "not asked" state.
     const base: RegistrationCreate = event.photos_will_be_taken
