@@ -191,9 +191,9 @@ export default function MyEventsSection({
                       >
                         <ChevronRight aria-hidden="true" className="w-4 h-4" />
                       </button>
-                      {/* Remind me: downloads an .ics with 1-day / 1-hour VALARMs
-                          (events review enhancement #4). Opt-in — the patron's
-                          calendar app fires the reminders offline. */}
+                      {/* Remind me: downloads an .ics with 1-day / 1-hour VALARMs.
+                          Opt-in — the patron's calendar app fires the reminders
+                          offline. */}
                       {event && (
                         <button
                           onClick={() => downloadICalEvent(event, { alarms: true })}

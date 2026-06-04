@@ -4,7 +4,7 @@
  */
 /**
  * SeriesRegistrationModal — register a patron for every upcoming occurrence
- * in a recurring series in one step (events review enhancement #3).
+ * in a recurring series in one step.
  *
  * Deliberately separate from RegistrationModal: series registration has no
  * per-occurrence waitlist branch, no photo-release step, and a different

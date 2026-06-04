@@ -43,15 +43,15 @@ export interface Event {
   assistive_listening?: boolean
   sensory_friendly?: boolean
   large_print_available?: boolean
-  // Structured sensory descriptors (events review enhancement #2). The string
+  // Structured sensory descriptors. The string
   // fields hold a fixed lowercase vocabulary; null/undefined = not specified.
   lighting?: string | null
   noise_level?: string | null
   crowd_size?: string | null
   quiet_space_available?: boolean
-  // Phase 2: photo release flag — drives the consent checkbox in RegistrationModal.
+  // Photo release flag — drives the consent checkbox in RegistrationModal.
   photos_will_be_taken?: boolean
-  // Phase 2: optional recurrence + audience metadata (read-only on the patron side).
+  // Optional recurrence + audience metadata (read-only on the patron side).
   recurrence_rule?: string | null
   min_age?: number | null
   max_age?: number | null
@@ -128,7 +128,7 @@ export interface RegistrationCreate {
   reminder_requested?: boolean
   accommodation_requested?: boolean
   accommodation_details?: string | null
-  // Phase 2: photo-release consent. null = not asked (event has
+  // Photo-release consent. null = not asked (event has
   // photos_will_be_taken=false); true/false = patron's explicit answer.
   photo_release_granted?: boolean | null
   turnstile_token?: string
@@ -311,7 +311,7 @@ export interface EventCreate {
   assistive_listening?: boolean
   sensory_friendly?: boolean
   large_print_available?: boolean
-  // Structured sensory descriptors (events review enhancement #2).
+  // Structured sensory descriptors.
   lighting?: string | null
   noise_level?: string | null
   crowd_size?: string | null
@@ -329,7 +329,7 @@ export interface EventCreate {
 export interface EventBulkCreateRequest extends EventCreate {
   recurrence_rule: string
   dry_run?: boolean
-  // Phase 2 fields that EventCreate doesn't yet declare but the bulk endpoint accepts:
+  // Fields that EventCreate doesn't yet declare but the bulk endpoint accepts:
   presenters?: Array<{ name: string; bio?: string; fee?: string; program_partner_id?: number | null }>
   program_partner_id?: number | null
   photos_will_be_taken?: boolean
@@ -445,7 +445,7 @@ export async function registerForEvent(eventId: number, data: RegistrationCreate
   }
 }
 
-// ==================== Series registration (events review enhancement #3) ====================
+// ==================== Series registration ====================
 
 export interface SeriesRegistrationOutcome {
   event_id: number

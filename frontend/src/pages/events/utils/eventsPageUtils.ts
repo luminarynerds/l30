@@ -11,7 +11,7 @@ export interface SeriesGroup {
 }
 
 // 'linear' — a flat, chronological, de-duplicated list with the promotional
-// rails suppressed (events review enhancement #5). A per-page view choice;
+// rails suppressed. A per-page view choice;
 // distinct from the global EssentialsMode calm-mode product.
 export type ViewMode = 'list' | 'calendar-month' | 'calendar-week' | 'agenda' | 'linear'
 
