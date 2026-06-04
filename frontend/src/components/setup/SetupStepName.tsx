@@ -29,6 +29,7 @@ interface Props {
   config: SetupConfig
   onChange: (config: SetupConfig) => void
   onNext: () => void
+  embedded?: boolean
 }
 
 function deriveShortName(name: string): string {
@@ -43,7 +44,7 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-export default function SetupStepName({ config, onChange, onNext }: Props): React.ReactElement {
+export default function SetupStepName({ config, onChange, onNext, embedded }: Props): React.ReactElement {
   const [shortNameManual, setShortNameManual] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -113,12 +114,16 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-        Let&apos;s set up your library
-      </h1>
-      <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
-        Tell us about your library and create your admin account.
-      </p>
+      {!embedded && (
+        <>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            Let&apos;s set up your library
+          </h1>
+          <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
+            Tell us about your library and create your admin account.
+          </p>
+        </>
+      )}
 
       {/* Library info */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-6">
@@ -304,15 +309,17 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
         </div>
       </div>
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={handleNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
-        >
-          Next
-        </button>
-      </div>
+      {!embedded && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleNext}
+            className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   )
 }

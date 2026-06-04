@@ -68,12 +68,12 @@ export default function SetupPlannerPage(): React.ReactElement {
         </p>
       </header>
       <section><h2 className="font-semibold mb-3">Library basics and branding</h2>
-        <SetupStepName config={config} onChange={setConfig} onNext={() => {}} />
-        <SetupStepColors config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} />
-        <SetupStepHero config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} />
+        <SetupStepName config={config} onChange={setConfig} onNext={() => {}} embedded />
+        <SetupStepColors config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} embedded />
+        <SetupStepHero config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} embedded />
       </section>
       <section><h2 className="font-semibold mb-3">Features</h2>
-        <SetupStepFeatures config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} />
+        <SetupStepFeatures config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} embedded />
       </section>
       <section><h2 className="font-semibold mb-3">Conversion from your current system</h2>
         <SetupStepImport value={ils} onChange={setIls} />
