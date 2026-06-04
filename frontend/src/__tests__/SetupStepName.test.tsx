@@ -42,4 +42,10 @@ describe('SetupStepName', () => {
       expect.objectContaining({ admin_last_name: 'B' }),
     )
   })
+
+  it('hides the admin account block when hideAdminAccount is set (planner)', () => {
+    render(<SetupStepName config={base} onChange={vi.fn()} onNext={vi.fn()} embedded hideAdminAccount />)
+    expect(screen.queryByText(/your admin account/i)).toBeNull()
+    expect(screen.queryByLabelText(/^password/i)).toBeNull()
+  })
 })

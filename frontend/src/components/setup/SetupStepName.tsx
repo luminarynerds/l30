@@ -30,6 +30,7 @@ interface Props {
   onChange: (config: SetupConfig) => void
   onNext: () => void
   embedded?: boolean
+  hideAdminAccount?: boolean
 }
 
 function deriveShortName(name: string): string {
@@ -44,7 +45,7 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-export default function SetupStepName({ config, onChange, onNext, embedded }: Props): React.ReactElement {
+export default function SetupStepName({ config, onChange, onNext, embedded, hideAdminAccount }: Props): React.ReactElement {
   const [shortNameManual, setShortNameManual] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -213,7 +214,8 @@ export default function SetupStepName({ config, onChange, onNext, embedded }: Pr
         </div>
       </div>
 
-      {/* Admin account */}
+      {/* Admin account (hidden on the planner, which never collects credentials) */}
+      {!hideAdminAccount && (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
@@ -308,6 +310,7 @@ export default function SetupStepName({ config, onChange, onNext, embedded }: Pr
           </div>
         </div>
       </div>
+      )}
 
       {!embedded && (
         <div className="flex justify-end">

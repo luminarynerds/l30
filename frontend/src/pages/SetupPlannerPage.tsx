@@ -68,7 +68,7 @@ export default function SetupPlannerPage(): React.ReactElement {
         </p>
       </header>
       <section><h2 className="font-semibold mb-3">Library basics and branding</h2>
-        <SetupStepName config={config} onChange={setConfig} onNext={() => {}} embedded />
+        <SetupStepName config={config} onChange={setConfig} onNext={() => {}} embedded hideAdminAccount />
         <SetupStepColors config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} embedded />
         <SetupStepHero config={config} onChange={setConfig} onBack={() => {}} onNext={() => {}} embedded />
       </section>
