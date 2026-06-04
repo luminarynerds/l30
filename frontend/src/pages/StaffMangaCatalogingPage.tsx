@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
@@ -111,11 +110,13 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch; setState runs after await, not synchronously
       loadTemplates()
     }
   }, [authLoading, user, loadTemplates])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch; setState runs after await, not synchronously
     if (activeTab === "volumes") loadVolumes()
     if (activeTab === "stats") loadStats()
   }, [activeTab, loadVolumes, loadStats])

@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useCallback } from 'react'
 
@@ -27,6 +26,7 @@ export function useBookmarks() {
     try {
       const stored = localStorage.getItem(BOOKMARKS_STORAGE_KEY)
       if (stored) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time localStorage hydration on mount
         setBookmarks(JSON.parse(stored))
       }
     } catch (error: unknown) {

@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Adaptive Debounce Hook
  *
@@ -109,6 +108,7 @@ export function useAdaptiveDebounceWithDebug(
 
   useEffect(() => {
     if (value === debouncedValue) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs isDebouncing flag to the timer lifecycle, not derived render state
       setIsDebouncing(false)
       return
     }

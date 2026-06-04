@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
@@ -463,6 +462,7 @@ function PaymentPlansTab({ token }: { token: string }) {
   useEffect(() => {
     // Payment plans are per-patron, so we load from fines list and extract unique patrons
     // For now, this tab shows a placeholder until a patron search is implemented
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- placeholder tab clears initial loading state on mount
     setLoading(false)
   }, [token])
 

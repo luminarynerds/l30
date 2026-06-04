@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Financial Security Banner
  *
@@ -40,6 +39,7 @@ export const FinancialSecurityBanner: React.FC<FinancialSecurityBannerProps> = (
     // Check localStorage for prior dismissal
     const storedTimestamp = localStorage.getItem(DISMISSAL_KEY)
     if (!storedTimestamp) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage once on mount with a conditional removeItem WRITE; real side-effect, not derived state
       setDismissed(false)
       return
     }

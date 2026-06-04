@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Security Activity Component
  *
@@ -64,7 +63,7 @@ export const SecurityActivity: React.FC = () => {
   }
 
   useEffect(() => {
-    setLoading(true)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- on-mount data fetch; fetchActivity resets state synchronously before its await
     fetchActivity(1).finally(() => setLoading(false))
   }, [])
 

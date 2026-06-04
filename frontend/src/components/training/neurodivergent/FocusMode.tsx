@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Focus Mode Component
  * Hides distractions to help neurodivergent learners focus
@@ -224,6 +223,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
         (el as HTMLElement).style.display = '';
       });
       // Disable features when focus mode is off
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets child feature toggles as part of focus-mode disable cleanup; lifting out needs parent key/handler
       setReadingRulerEnabled(false);
       setAutoScrollEnabled(false);
     }

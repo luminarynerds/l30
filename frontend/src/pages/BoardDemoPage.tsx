@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   BookOpen, ChevronRight, ChevronLeft,
@@ -71,6 +70,7 @@ export default function BoardDemoPage(): React.ReactElement {
   useEffect(() => {
     if (!autoAdvance) return
     if (currentScene >= SCENES.length - 1) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- turns off the auto-advance timer when the last scene is reached
       setAutoAdvance(false)
       return
     }

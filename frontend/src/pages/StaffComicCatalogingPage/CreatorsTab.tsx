@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import {
   listComicIssues,
@@ -58,11 +57,13 @@ export function CreatorsTab({ series }: CreatorsTabProps) {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch triggered by selection change; sets loading flag then data on resolve
     if (selectedSeriesId) loadIssues(Number(selectedSeriesId))
     else { setIssues([]); setSelectedIssueId(""); setCreators([]) }
   }, [selectedSeriesId, loadIssues])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch triggered by selection change; sets loading flag then data on resolve
     if (selectedIssueId) loadCreators(Number(selectedIssueId))
     else setCreators([])
   }, [selectedIssueId, loadCreators])

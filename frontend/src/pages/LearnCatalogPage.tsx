@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect -- fetch-with-loading-flag + reset-page-on-filter-change are the legitimate setState-in-effect patterns this rule documents */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -82,6 +81,7 @@ export default function LearnCatalogPage() {
   // who scrolled to page 3 of "all courses" then types a search would see
   // "page 3 of 4 filtered results" with an unexpectedly thin page 1.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset pagination to page 1 when filters/search change
     setOffset(0);
   }, [debouncedSearch, difficultyFilter, timeFilter, contentTypeFilter]);
 
@@ -89,6 +89,7 @@ export default function LearnCatalogPage() {
   // map UI state -> query params and read X-Total-Count for pagination math.
   useEffect(() => {
     const controller = new AbortController();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading flag for the async course fetch below
     setLoading(true);
 
     const params = new URLSearchParams();

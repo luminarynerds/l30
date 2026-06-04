@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Accessibility Onboarding Wizard
@@ -515,12 +514,9 @@ export function AccessibilityOnboarding({
 }
 
 export function useAccessibilityOnboarding() {
-  const [shouldShow, setShouldShow] = useState(false);
-
-  useEffect(() => {
-    const completed = localStorage.getItem('a11y-onboarding-complete');
-    setShouldShow(!completed);
-  }, []);
+  const [shouldShow, setShouldShow] = useState(
+    () => typeof window !== 'undefined' && !localStorage.getItem('a11y-onboarding-complete')
+  );
 
   const markComplete = useCallback(() => {
     localStorage.setItem('a11y-onboarding-complete', 'true');
