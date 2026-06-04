@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search, BookOpen, Library, Calendar, Megaphone, User } from "lucide-react"
@@ -73,6 +72,7 @@ export default function SiteSearchPage(): React.ReactElement {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- runSearch kicks off an async fetch; the synchronous setLoading/setError/setResult are in-flight request status, not derivable during render
     runSearch()
   }, [query, page, activeType])
 

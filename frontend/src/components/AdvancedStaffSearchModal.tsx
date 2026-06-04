@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import * as Sentry from "@/lib/sentry-lazy"
 /**
  * Advanced Staff Search Modal
@@ -84,6 +83,7 @@ export function AdvancedStaffSearchModal({
 
   // Reset selected index when results change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset of keyboard selection when result set / filter changes
     setSelectedIndex(-1);
   }, [results, selectedType]);
 

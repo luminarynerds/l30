@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Staff Expertise Settings
  *
@@ -55,6 +54,7 @@ export function StaffExpertiseSettings() {
   // Update local state when expertise data is loaded
   useEffect(() => {
     if (expertise) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- seeding editable form state from async query data
       setSelectedTopics(expertise.expertise_topics)
       setMaxConcurrent(expertise.max_concurrent_sessions.toString())
       setBio(expertise.bio || '')

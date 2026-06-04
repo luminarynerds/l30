@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -51,6 +50,7 @@ export default function CompletePage(): React.ReactElement {
 
   useEffect(() => {
     if (completed) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- run-once guard for one-shot completion side-effect
     setCompleted(true)
     const markDone = async () => {
       try {

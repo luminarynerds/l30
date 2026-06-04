@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import { useAuth } from "../../contexts/AuthContext"
 import {
@@ -40,6 +39,7 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch result, not derived state
       loadSeries()
     }
   }, [authLoading, user, loadSeries])

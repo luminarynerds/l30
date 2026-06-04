@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import {
@@ -68,6 +67,7 @@ function QuestionCard({
   const [localAnswer, setLocalAnswer] = useState<string | string[]>(currentAnswer ?? '')
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resync local draft when the question or its saved answer changes
     setLocalAnswer(currentAnswer ?? '')
   }, [question.slug, currentAnswer])
 

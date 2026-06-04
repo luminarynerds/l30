@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect, useCallback } from "react"
 import {
   listReadingOrderEvents,
@@ -38,6 +37,7 @@ export function ReadingOrderTab() {
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loadEvents is an async data fetch; setState runs as the fetch continuation, not synchronous derived state
     loadEvents()
   }, [loadEvents])
 

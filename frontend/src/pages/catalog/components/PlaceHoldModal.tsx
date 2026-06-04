@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useRef, useState, useId } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Check, Loader2 } from 'lucide-react'
@@ -47,6 +46,7 @@ export function PlaceHoldModal({
   }, [mutationError])
 
   // Reset selected item if the modal item changes
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset of selected format when a different item is shown
   useEffect(() => setSelectedItemId(item.id), [item.id])
 
   const { data: branches } = useQuery({

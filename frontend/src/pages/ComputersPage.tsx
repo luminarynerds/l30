@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useState, useEffect } from 'react'
 import { Monitor, Calendar, Clock, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -31,6 +30,7 @@ export default function ComputersPage() {
 
   // Auto-switch to session tab if active session
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- react to async-fetched session appearing; user can still navigate away after
     if (currentSession) setTab('session')
   }, [currentSession])
 

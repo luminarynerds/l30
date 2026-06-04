@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Custom hook for MakerspacePage
  * Manages all queries, mutations, form state, and handlers
@@ -112,6 +111,7 @@ export function useMakerspace() {
           operatingHoursData.available_until,
           operatingHoursData.min_reservation_hours * 60
         )
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- error path logs to Sentry; must stay in effect, not render
         setTimeSlots(slots)
       } catch (error: unknown) {
         Sentry.captureException(error instanceof Error ? error : new Error(String(error)))

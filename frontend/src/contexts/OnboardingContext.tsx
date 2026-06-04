@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * OnboardingContext - Manages user onboarding state across the application
@@ -214,6 +213,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }): React
     if (!serverStatus) return;
     const completed = serverStatus.step_complete_completed || !!serverStatus.completed_at;
     const skipped = serverStatus.skipped;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate server-fetched onboarding status (useQuery result) into locally-mutable state, merging UI-only fields
     setState(prev => ({
       ...prev,
       welcomeWizardCompleted: completed,

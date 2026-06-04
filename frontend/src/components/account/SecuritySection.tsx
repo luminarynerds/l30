@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable react-hooks/set-state-in-effect */
 /**
  * Security Tab
  * 7-section security hub: Checklist, 2FA, Password, Recovery, Alerts, Activity, Sessions
@@ -185,6 +184,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   // Initialize collapse state when overview loads — expand sections needing attention
   useEffect(() => {
     if (overview && !initializedCollapse) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- seed collapse state once from async-loaded overview, then user-mutable
       setCollapsedSections({
         '2fa': overview.totp_enabled,
         password: true,
@@ -212,6 +212,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
   }, [])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch on mount; fetchOverview resets error state before awaiting
     fetchOverview()
   }, [fetchOverview])
 
