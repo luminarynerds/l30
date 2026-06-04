@@ -139,7 +139,6 @@ const OnboardingCompletePage = lazyWithRetry(() => import('../pages/onboarding/C
 const OnboardingMigrationPage = lazyWithRetry(() => import('../pages/OnboardingMigrationPage'), 'onboarding-migration-page')
 const PatronHomeDeliveryPage = lazyWithRetry(() => import('../pages/PatronHomeDeliveryPage'), 'patron-home-delivery-page')
 const BetaFeedbackPage = lazyWithRetry(() => import("../pages/BetaFeedbackPage"), 'beta-feedback-page')
-const BetaInvitePage = lazyWithRetry(() => import("../pages/BetaInvitePage"), 'beta-invite-page')
 const LibrarianConnectPage = lazyWithRetry(() => import('../pages/LibrarianConnectPage'), 'librarian-connect-page')
 const BookRequestPage = lazyWithRetry(() => import('../pages/BookRequestPage'), 'book-request-page')
 const PatronReportsDashboardPage = lazyWithRetry(() => import('../pages/PatronReportsDashboardPage'), 'patron-reports-dashboard-page')
@@ -237,7 +236,6 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="locations" element={<BranchesPage />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="feedback" element={<BetaFeedbackPage />} />
-      <Route path="invite/:code" element={<BetaInvitePage />} />
       <Route path="donate" element={<DonatePage />} />
       <Route path="careers" element={<CareersPage />} />
       <Route path="faq" element={<Navigate to="/help" replace />} />
