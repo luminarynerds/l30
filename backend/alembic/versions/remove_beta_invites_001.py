@@ -23,21 +23,12 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     # Drop the junction table first (it FKs beta_invites), then the parent
-    # table, then the now-orphaned PG enum type.
-    op.drop_index(
-        "ix_beta_invite_redemptions_user_id",
-        table_name="beta_invite_redemptions",
-    )
-    op.drop_index(
-        "ix_beta_invite_redemptions_invite_id",
-        table_name="beta_invite_redemptions",
-    )
+    # table, then the now-orphaned PG enum type. op.drop_table cascades each
+    # table's own indexes/constraints, so no explicit drop_index is needed
+    # (and the prior explicit names targeted indexes that don't exist in prod,
+    # which would have aborted the migration).
     op.drop_table("beta_invite_redemptions")
-
-    op.drop_index("ix_beta_invites_code", table_name="beta_invites")
-    op.drop_index("ix_beta_invites_id", table_name="beta_invites")
     op.drop_table("beta_invites")
-
     op.execute("DROP TYPE IF EXISTS invitestatus")
 
 
@@ -124,12 +115,7 @@ def downgrade() -> None:
         ),
     )
     op.create_index(
-        "ix_beta_invite_redemptions_invite_id",
+        "ix_beta_invite_redemptions_id",
         "beta_invite_redemptions",
-        ["invite_id"],
-    )
-    op.create_index(
-        "ix_beta_invite_redemptions_user_id",
-        "beta_invite_redemptions",
-        ["user_id"],
+        ["id"],
     )
