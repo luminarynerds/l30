@@ -45,6 +45,18 @@ class PoliciesCreate(BaseModel):
     lost_item_threshold_days: int = Field(default=30, ge=1, le=365)
 
 
+class FeaturesCreate(BaseModel):
+    preset: str = Field(min_length=1, max_length=40)
+    overrides: dict[str, bool] = Field(default_factory=dict)
+
+
+class AiPrefsCreate(BaseModel):
+    model: str = Field(min_length=1, max_length=100)
+    temperature: float = Field(default=0.7, ge=0, le=2)
+    system_prompt: str = Field(default="", max_length=8000)
+    guardrails: dict = Field(default_factory=dict)
+
+
 class DomainUpdate(BaseModel):
     domain: str = Field(min_length=1, max_length=253)
 
@@ -74,3 +86,19 @@ class SetupProgressResponse(BaseModel):
     total: int
     all_complete: bool
     steps: list[SetupProgressStep]
+
+
+class CoverageGroup(BaseModel):
+    mapped: list[str]
+    unmapped: list[str]
+    missing_required: list[str]
+
+
+class PlanAnalyzeResponse(BaseModel):
+    detected_columns: list[str]
+    total_rows: int
+    sample_rows: list[dict]
+    suggested_mapping: dict[str, str]
+    source_system_detected: str
+    warnings: list[str]
+    coverage: dict[str, CoverageGroup]

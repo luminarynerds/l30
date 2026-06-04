@@ -12,10 +12,11 @@ interface SetupConfig {
   phone: string
   address_line1: string
   address_line2: string
-  admin_name: string
+  admin_first_name: string
+  admin_last_name: string
   admin_email: string
   admin_password: string
-  feature_preset: 'small' | 'medium' | 'full'
+  feature_preset: 'barebones' | 'small_library' | 'full'
   feature_overrides: Record<string, boolean>
   primary_color: string
   accent_color: string
@@ -28,6 +29,8 @@ interface Props {
   config: SetupConfig
   onChange: (config: SetupConfig) => void
   onNext: () => void
+  embedded?: boolean
+  hideAdminAccount?: boolean
 }
 
 function deriveShortName(name: string): string {
@@ -42,7 +45,7 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 }
 
-export default function SetupStepName({ config, onChange, onNext }: Props): React.ReactElement {
+export default function SetupStepName({ config, onChange, onNext, embedded, hideAdminAccount }: Props): React.ReactElement {
   const [shortNameManual, setShortNameManual] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -71,7 +74,8 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
     if (!config.library_name.trim()) errs.library_name = 'Library name is required'
     if (!config.contact_email.trim()) errs.contact_email = 'Contact email is required'
     else if (!isValidEmail(config.contact_email)) errs.contact_email = 'Enter a valid email address'
-    if (!config.admin_name.trim()) errs.admin_name = 'Your name is required'
+    if (!config.admin_first_name.trim()) errs.admin_first_name = 'First name is required'
+    if (!config.admin_last_name.trim()) errs.admin_last_name = 'Last name is required'
     if (!config.admin_email.trim()) errs.admin_email = 'Admin email is required'
     else if (!isValidEmail(config.admin_email)) errs.admin_email = 'Enter a valid email address'
     if (!config.admin_password) errs.admin_password = 'Password is required'
@@ -87,7 +91,8 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
     setTouched({
       library_name: true,
       contact_email: true,
-      admin_name: true,
+      admin_first_name: true,
+      admin_last_name: true,
       admin_email: true,
       admin_password: true,
       confirmPassword: true,
@@ -110,12 +115,16 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-        Let&apos;s set up your library
-      </h1>
-      <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
-        Tell us about your library and create your admin account.
-      </p>
+      {!embedded && (
+        <>
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            Let&apos;s set up your library
+          </h1>
+          <p className="text-lg text-earth-600 dark:text-earth-400 mb-8">
+            Tell us about your library and create your admin account.
+          </p>
+        </>
+      )}
 
       {/* Library info */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-6">
@@ -205,7 +214,8 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
         </div>
       </div>
 
-      {/* Admin account */}
+      {/* Admin account (hidden on the planner, which never collects credentials) */}
+      {!hideAdminAccount && (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm mb-8">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-700 flex items-center justify-center">
@@ -217,20 +227,38 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="admin_name" className={labelClass}>
-                Your name <span className="text-status-danger-500">*</span>
+              <label htmlFor="admin_first_name" className={labelClass}>
+                First name <span className="text-status-danger-500">*</span>
               </label>
               <input
-                id="admin_name"
+                id="admin_first_name"
                 type="text"
                 className={inputClass}
-                placeholder="Jane Smith"
-                value={config.admin_name}
-                onChange={(e) => update('admin_name', e.target.value)}
-                onBlur={() => handleBlur('admin_name')}
+                placeholder="Jane"
+                value={config.admin_first_name}
+                onChange={(e) => update('admin_first_name', e.target.value)}
+                onBlur={() => handleBlur('admin_first_name')}
               />
-              {showError('admin_name')}
+              {showError('admin_first_name')}
             </div>
+            <div>
+              <label htmlFor="admin_last_name" className={labelClass}>
+                Last name <span className="text-status-danger-500">*</span>
+              </label>
+              <input
+                id="admin_last_name"
+                type="text"
+                className={inputClass}
+                placeholder="Smith"
+                value={config.admin_last_name}
+                onChange={(e) => update('admin_last_name', e.target.value)}
+                onBlur={() => handleBlur('admin_last_name')}
+              />
+              {showError('admin_last_name')}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin_email" className={labelClass}>
                 Email <span className="text-status-danger-500">*</span>
@@ -282,16 +310,19 @@ export default function SetupStepName({ config, onChange, onNext }: Props): Reac
           </div>
         </div>
       </div>
+      )}
 
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={handleNext}
-          className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
-        >
-          Next
-        </button>
-      </div>
+      {!embedded && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleNext}
+            className="px-6 py-3 rounded-xl font-medium text-white bg-lsc-rose hover:bg-lsc-rose/90 transition-colors"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   )
 }

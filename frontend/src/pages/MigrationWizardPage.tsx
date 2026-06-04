@@ -13,8 +13,27 @@ import { AlertCircle, CheckCircle, Upload, RefreshCw } from 'lucide-react'
 import { migrationApi, type AnalysisReport, type DryRunReport, type MigrationJob } from '../api/migration-api'
 import { AdminShell } from '../components/shells'
 import { useTranslation} from '@/i18n'
+import { parsePlan } from '@/lib/setup-plan'
 
 type WizardStep = 'upload' | 'analyzing' | 'map' | 'preview' | 'dry_run' | 'executing' | 'done'
+
+/**
+ * Merge a saved setup-plan field mapping against the columns actually detected
+ * in the uploaded file. Applies plan entries only for columns present in the
+ * file, and reports drift in both directions so nothing is silently dropped.
+ */
+export function mergeMappingFromPlan(
+  detectedColumns: string[],
+  planMapping: Record<string, string>,
+): { mapping: Record<string, string>; missingFromFile: string[]; unmappedColumns: string[] } {
+  const mapping: Record<string, string> = {}
+  for (const col of detectedColumns) {
+    if (planMapping[col]) mapping[col] = planMapping[col]
+  }
+  const missingFromFile = Object.keys(planMapping).filter((c) => !detectedColumns.includes(c))
+  const unmappedColumns = detectedColumns.filter((c) => !mapping[c])
+  return { mapping, missingFromFile, unmappedColumns }
+}
 
 const SOURCE_SYSTEMS = [
   { value: 'sirsi', label: 'Sirsi/Symphony' },
@@ -49,6 +68,8 @@ export default function MigrationWizardPage() {
 
   // Field mapping state
   const [fieldMapping, setFieldMapping] = useState<Record<string, string>>({})
+  const [planDrift, setPlanDrift] = useState<{ missingFromFile: string[]; unmappedColumns: string[] } | null>(null)
+  const [planError, setPlanError] = useState<string | null>(null)
 
   // Poll ref
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -98,6 +119,23 @@ export default function MigrationWizardPage() {
       ...prev,
       [sourceCol]: lscField,
     }))
+  }
+
+  const handleImportPlanMapping = async (planFile: File | null) => {
+    if (!planFile || !analysis) return
+    setPlanError(null)
+    setPlanDrift(null)
+    const res = parsePlan(await planFile.text())
+    if (!res.ok) {
+      setPlanError(res.reason)
+      return
+    }
+    const { mapping, missingFromFile, unmappedColumns } = mergeMappingFromPlan(
+      analysis.detected_columns,
+      res.plan.ils.field_mapping,
+    )
+    setFieldMapping(mapping)
+    setPlanDrift({ missingFromFile, unmappedColumns })
   }
 
   const handleContinueMapping = async () => {
@@ -221,6 +259,50 @@ export default function MigrationWizardPage() {
               <strong>{analysis.total_rows}</strong> rows
             </p>
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-earth-300 mb-2">
+              {t('migrationWizard.importMappingFromPlan', 'Import mapping from a saved setup plan')}
+            </label>
+            <input
+              type="file"
+              accept=".json,application/json"
+              aria-label={t('migrationWizard.importMappingFromPlan', 'Import mapping from a saved setup plan')}
+              onChange={(e) => handleImportPlanMapping(e.target.files?.[0] ?? null)}
+              className="block text-sm text-lsc-dark/70 dark:text-earth-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-lsc-rose file:text-white hover:file:bg-status-warning-600"
+            />
+            <p className="text-xs text-lsc-dark/70 dark:text-earth-400 mt-1">
+              {t('migrationWizard.importMappingHint', 'Upload your l30-setup-plan.json to reuse the field mapping you confirmed during setup.')}
+            </p>
+          </div>
+
+          {planError && (
+            <div role="alert" className="bg-status-danger-50 dark:bg-status-danger-900 border border-status-danger-200 dark:border-status-danger-700 p-4 rounded-lg flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-status-error-600 dark:text-status-danger-300">{planError}</p>
+            </div>
+          )}
+
+          {planDrift && (planDrift.missingFromFile.length > 0 || planDrift.unmappedColumns.length > 0) && (
+            <div role="alert" className="bg-status-warning-50 dark:bg-status-warning-900 border border-status-warning-200 dark:border-status-warning-700 p-4 rounded-lg">
+              <h4 className="font-medium text-status-warning-800 dark:text-status-warning-200 mb-2 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4" />
+                {t('migrationWizard.planDriftHeading', 'Plan does not fully match this file')}
+              </h4>
+              {planDrift.missingFromFile.length > 0 && (
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-300">
+                  {t('migrationWizard.planColumnsMissingFromFile', 'In the plan but not in this file:')}{' '}
+                  <strong>{planDrift.missingFromFile.join(', ')}</strong>
+                </p>
+              )}
+              {planDrift.unmappedColumns.length > 0 && (
+                <p className="text-sm text-status-warning-700 dark:text-status-warning-300 mt-1">
+                  {t('migrationWizard.fileColumnsUnmapped', 'In this file with no plan mapping:')}{' '}
+                  <strong>{planDrift.unmappedColumns.join(', ')}</strong>
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="space-y-4">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t('migrationWizard.mapSourceColumnsToLsc')}</h3>
