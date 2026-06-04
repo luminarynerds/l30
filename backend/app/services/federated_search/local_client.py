@@ -14,7 +14,7 @@ from .base_client import (
     SearchResultType,
     ServerConfig,
 )
-from ..catalog_search_service import CatalogSearchService
+from ..catalog_search_service import catalog_search_service
 
 logger = get_logger(__name__)
 
@@ -38,7 +38,6 @@ class LocalCatalogClient(BaseSearchClient):
     def __init__(self, db: AsyncSession, config: Optional[ServerConfig] = None):
         super().__init__(config or LOCAL_CONFIG)
         self.db = db
-        self._catalog_service = CatalogSearchService(db)
 
     async def connect(self) -> None:
         self._connection = True
@@ -56,9 +55,10 @@ class LocalCatalogClient(BaseSearchClient):
         self._log_request(query, max_results)
 
         try:
-            items = await self._catalog_service.advanced_search(
+            items = await catalog_search_service.advanced_search(
+                self.db,
                 title=query,
-                limit=max_results,
+                per_page=max_results,
             )
             results = [self._to_normalized(item) for item in items]
             self._log_response(len(results), 0.0)
@@ -75,11 +75,12 @@ class LocalCatalogClient(BaseSearchClient):
         max_results: int = 10,
     ) -> List[NormalizedSearchResult]:
         try:
-            items = await self._catalog_service.advanced_search(
+            items = await catalog_search_service.advanced_search(
+                self.db,
                 title=title,
                 author=author,
                 isbn=isbn,
-                limit=max_results,
+                per_page=max_results,
             )
             return [self._to_normalized(item) for item in items]
         except SQLAlchemyError as e:
@@ -87,8 +88,8 @@ class LocalCatalogClient(BaseSearchClient):
             return []
 
     async def _execute_request(self, query: str, max_results: int) -> Any:
-        return await self._catalog_service.advanced_search(
-            title=query, limit=max_results,
+        return await catalog_search_service.advanced_search(
+            self.db, title=query, per_page=max_results,
         )
 
     async def _parse_response(self, response: Any) -> List[NormalizedSearchResult]:
