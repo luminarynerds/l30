@@ -196,8 +196,14 @@ class SRUClient(BaseSearchClient):
             "query": query,
             "maximumRecords": max_results,
             "operation": "searchRetrieve",
-            "version": "2.0",
-            "recordSchema": "info:srw/schema/1/marcxml-v1.1",  # MARCXML schema
+            # SRU 1.1 makes lx2 reply in the SRW 1.1 namespace
+            # (http://www.loc.gov/zing/srw/) that _parse_response looks for; 2.0
+            # switches to the OASIS search-ws namespace and the parser finds 0 records.
+            "version": "1.1",
+            # "marcxml" is the short schema name LC's lx2, K10plus, and Libris all
+            # accept; the full "info:srw/schema/1/marcxml-v1.1" URI makes lx2 return
+            # numberOfRecords>0 but empty recordData with a diagnostic.
+            "recordSchema": "marcxml",
         }
 
         url = f"{self.base_url}?{urlencode(params)}"
