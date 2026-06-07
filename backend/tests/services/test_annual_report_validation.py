@@ -100,6 +100,31 @@ def test_fte_components_must_match_total():
     assert any(e.field == "total_staff_fte" for e in errs)
 
 
+def test_capital_revenue_must_match_capital_outlay():
+    errs = validate(_report(
+        capital_outlay=Decimal("10.00"),
+        capital_revenue={"local": 4, "state": 0, "federal": 0, "other": 0},  # 4 != 10
+    ))
+    assert any(e.field == "capital_revenue" for e in errs)
+
+
+def test_capital_revenue_matching_outlay_passes():
+    errs = validate(_report(
+        capital_outlay=Decimal("10.00"),
+        capital_revenue={"local": 6, "state": 4, "federal": 0, "other": 0},  # 10 == 10
+    ))
+    assert not any(e.field == "capital_revenue" for e in errs)
+
+
+def test_capital_rule_skipped_when_outlay_absent():
+    # capital_revenue present but no outlay: rule must NOT fire (fires only when both present).
+    errs = validate(_report(
+        capital_outlay=None,
+        capital_revenue={"local": 4, "state": 0, "federal": 0, "other": 0},
+    ))
+    assert not any(e.field == "capital_revenue" for e in errs)
+
+
 def test_validation_error_serializes():
     e = ValidationError(field="financial", message="not entered")
     assert e.to_dict() == {"field": "financial", "message": "not entered"}

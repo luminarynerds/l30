@@ -147,6 +147,21 @@ def validate(report) -> List[ValidationError]:
             )
         )
 
+    # Capital revenue lines must reconcile to capital outlay (when both present).
+    capital_revenue = report.capital_revenue
+    capital_outlay = getattr(report, "capital_outlay", None)
+    if (
+        capital_revenue
+        and capital_outlay is not None
+        and not sums_match(capital_outlay, capital_revenue.values())
+    ):
+        errors.append(
+            ValidationError(
+                field="capital_revenue",
+                message="Capital revenue does not sum to capital outlay.",
+            )
+        )
+
     # Staff FTE components must reconcile to total staff FTE.
     total_fte = _dec(report.total_staff_fte)
     components = [
