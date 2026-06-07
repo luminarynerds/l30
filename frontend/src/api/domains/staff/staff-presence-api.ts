@@ -10,7 +10,7 @@ export type StaffStatus = 'available' | 'on_break' | 'needs_help' | 'off_duty'
 
 export interface StaffPresenceResponse {
   status: StaffStatus
-  status_changed_at: string
+  status_changed_at: string | null
   shift_started_at: string | null
   break_started_at: string | null
 }
