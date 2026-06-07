@@ -60,33 +60,45 @@ if (!existsSync(committedTypes)) {
 
 const tmpOutput = resolve(frontendRoot, 'src', 'api', 'generated', '.schema.d.ts.check')
 
+// openapi-typescript emits no license header; api:generate-types prepends an SPDX block
+// afterward. Strip a leading SPDX header from both sides so the comparison is
+// apples-to-apples — otherwise this check reports STALE on every run.
+function stripLeadingSpdx(s) {
+  const m = s.match(/^\/\*\*[\s\S]*?\*\/\n/)
+  return m && m[0].includes('SPDX') ? s.slice(m[0].length) : s
+}
+
+let result // 'fresh' | 'stale' | 'error'
 try {
   execSync(
     `npx openapi-typescript ${backendSpec} -o ${tmpOutput}`,
     { cwd: frontendRoot, stdio: 'pipe' }
   )
 
-  const committed = readFileSync(committedTypes, 'utf8')
-  const fresh = readFileSync(tmpOutput, 'utf8')
-
-  if (committed === fresh) {
-    console.log('✅ API types are up to date with the backend spec.')
-    process.exit(0)
-  } else {
-    console.error(
-      '❌ API types are STALE — the backend spec has changed.\n' +
-      '   Run "npm run api:generate" to regenerate, then commit the result.'
-    )
-    process.exit(1)
-  }
+  const committed = stripLeadingSpdx(readFileSync(committedTypes, 'utf8'))
+  const fresh = stripLeadingSpdx(readFileSync(tmpOutput, 'utf8'))
+  result = committed === fresh ? 'fresh' : 'stale'
 } catch (err) {
   console.error('❌ Failed to generate fresh types for comparison:', err.message)
-  process.exit(1)
+  result = 'error'
 } finally {
-  // Clean up temp file
+  // Clean up temp file. (Runs before the exits below, which would otherwise skip it.)
   try {
     execSync(`rm -f ${tmpOutput}`, { stdio: 'pipe' })
   } catch {
     // ignore cleanup errors
   }
 }
+
+if (result === 'fresh') {
+  console.log('✅ API types are up to date with the backend spec.')
+  process.exit(0)
+}
+if (result === 'stale') {
+  console.error(
+    '❌ API types are STALE — the backend spec has changed.\n' +
+    '   Run "npm run api:generate" to regenerate, then commit the result.'
+  )
+  process.exit(1)
+}
+process.exit(1) // generation error already logged above
