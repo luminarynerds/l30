@@ -106,6 +106,7 @@ class OrganizationFeaturesBase(BaseModel):
     pickup_authorization_enabled: bool = False
     cohort_enabled: bool = False
     aggregate_trending_enabled: bool = True
+    marcforge_copy_import_enabled: bool = False
     impact_measurement_enabled: bool = False
 
     # Array configurations
@@ -224,6 +225,7 @@ class OrganizationFeaturesUpdate(StrictInputSchema):
     pickup_authorization_enabled: Optional[bool] = None
     cohort_enabled: Optional[bool] = None
     aggregate_trending_enabled: Optional[bool] = None
+    marcforge_copy_import_enabled: Optional[bool] = None
     impact_measurement_enabled: Optional[bool] = None
 
     # Array configurations

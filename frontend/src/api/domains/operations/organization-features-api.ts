@@ -103,6 +103,7 @@ export interface OrganizationFeatures {
   pickup_authorization_enabled: boolean
   cohort_enabled: boolean
   aggregate_trending_enabled: boolean
+  marcforge_copy_import_enabled: boolean
   impact_measurement_enabled: boolean
 
   home_visit_safety_enabled: boolean
@@ -202,6 +203,7 @@ export interface OrganizationFeaturesUpdate {
   pickup_authorization_enabled?: boolean
   cohort_enabled?: boolean
   aggregate_trending_enabled?: boolean
+  marcforge_copy_import_enabled?: boolean
   impact_measurement_enabled?: boolean
 
   home_visit_safety_enabled?: boolean
