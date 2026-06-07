@@ -44,6 +44,10 @@ def marc_to_catalog_fields(rec: Record) -> dict:
             a = f.get_subfields("a")
             if a:
                 subjects.append(_clean(a[0]))
+    # cover_url and subjects are String(500) columns on CatalogItem; cap them so a
+    # long cover URL / many-subject record can't exceed the DB length limit.
+    cover = _first_sub(rec, "856", "u")
+    subject_str = "; ".join(s for s in subjects if s)
     out = {
         "title": _clean(_first_sub(rec, "245", "a")),
         "author": _clean(author),
@@ -52,10 +56,10 @@ def marc_to_catalog_fields(rec: Record) -> dict:
         "publisher": _clean(_first_sub(rec, "264", "b") or _first_sub(rec, "260", "b")),
         "publication_year": _year(rec),
         "description": _clean(_first_sub(rec, "520", "a")),
-        "cover_url": _first_sub(rec, "856", "u"),
+        "cover_url": cover[:500] if cover else None,
         "lc_classification": _clean(lc),
         "dewey_decimal": _clean(dewey),
         "call_number": _clean(lc) or _clean(dewey),
-        "subjects": "; ".join(s for s in subjects if s) or None,
+        "subjects": subject_str[:500] if subject_str else None,
     }
     return {k: v for k, v in out.items() if v is not None}

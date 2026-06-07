@@ -5,11 +5,12 @@ import uuid
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from marcforge.core.orchestrator import run_pipeline
 
-from ...core.cache import get_redis
+from ...core.cache import get_redis, invalidate_catalog_cache
 from ...core.database import get_db
 from ...models.catalog import CatalogItem, CatalogingStatus
 from ...models.inventory import ItemCopy
@@ -23,8 +24,9 @@ from ...services.marcforge_integration.runner import (
     marcxml_to_record,
     record_to_marcxml,
 )
+from ...services.reports.cache_invalidator import invalidate_collection_reports
 from .catalog.crud import _sync_to_bibframe_background
-from .catalog.helpers import check_for_duplicates
+from .catalog.helpers import apply_cataloging_workflow_stamps, check_for_duplicates
 from .dependencies import require_staff
 from .feature_guards import require_marcforge_copy_import_enabled
 
@@ -115,18 +117,31 @@ async def commit(body: CommitRequest, background_tasks: BackgroundTasks,
         fields["item_type"] = body.item_type
     fields["cataloging_status"] = CatalogingStatus.CATALOGED.value
 
-    create = CatalogItemCreate(**fields)
-    item = CatalogItem(**create.model_dump())
-    db.add(item)
-    await db.commit()
-    await db.refresh(item)
+    # Barcode uniqueness up front -> a friendly 409 instead of a mid-transaction 500.
+    existing = await db.execute(
+        select(ItemCopy.id).where(ItemCopy.barcode == body.barcode))
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail={"message": "Barcode already in use",
+                                    "barcode": body.barcode})
 
+    data = CatalogItemCreate(**fields).model_dump()
+    apply_cataloging_workflow_stamps(data, existing_item=None, actor_id=current_user.id)
+
+    # Single transaction: the item + first copy commit together, so a copy failure
+    # never leaves an orphan CatalogItem.
+    item = CatalogItem(**data)
+    db.add(item)
+    await db.flush()  # assign item.id without committing
     copy = ItemCopy(catalog_item_id=item.id, barcode=body.barcode,
                     location=body.location, copy_number=1)
     db.add(copy)
     await db.commit()
+    await db.refresh(item)
     await db.refresh(copy)
 
+    await invalidate_catalog_cache()
+    await invalidate_collection_reports()
     background_tasks.add_task(_sync_to_bibframe_background, item.id)
     return {
         "catalog_item": {"id": item.id, "title": item.title, "author": item.author,

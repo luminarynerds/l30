@@ -37,3 +37,15 @@ def test_maps_core_bib_fields():
 def test_missing_fields_are_absent_not_crashing():
     f = marc_to_catalog_fields(Record())
     assert f.get("title") in (None, "")          # empty record -> no crash
+
+
+def test_subjects_and_cover_url_capped_at_500():
+    r = Record()
+    r.add_field(Field("245", ["1", "0"], subfields=[Subfield("a", "T")]))
+    for i in range(60):
+        r.add_field(Field("650", [" ", "0"],
+                          subfields=[Subfield("a", f"Subject heading number {i}")]))
+    r.add_field(Field("856", ["4", "2"], subfields=[Subfield("u", "http://x/" + "a" * 800)]))
+    f = marc_to_catalog_fields(r)
+    assert len(f["subjects"]) <= 500    # would otherwise exceed String(500)
+    assert len(f["cover_url"]) <= 500
