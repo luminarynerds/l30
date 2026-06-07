@@ -3,7 +3,7 @@
 """add code, website, discount_percentage to vendors
 
 Revision ID: vendor_fields_001
-Revises: editorial_prepub_001
+Revises: pls_phase2_001
 Create Date: 2026-06-07
 
 These columns back the acquisition vendor form, which already collects them in the
@@ -14,7 +14,7 @@ from alembic import op
 import sqlalchemy as sa
 
 revision = "vendor_fields_001"
-down_revision = "editorial_prepub_001"
+down_revision = "pls_phase2_001"
 branch_labels = None
 depends_on = None
 
