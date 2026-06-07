@@ -41,3 +41,13 @@ async def test_resolve_rejects_low_similarity_match(monkeypatch):
     t = await title_resolver.resolve("Villa Coco", "Andrew Sean Greer")
     assert t.isbn_13 is None          # low-similarity match rejected -> title-only
     assert t.title == "Villa Coco"
+
+
+@pytest.mark.asyncio
+async def test_resolve_passes_through_age_rating(monkeypatch):
+    async def fake_search(self, query, max_results=20):
+        return [ExternalBookResult(source="google_books", source_id="g2", title="A Kids Book",
+                                   authors=["K Author"], isbn_13="9782222222222", age_rating="child")]
+    monkeypatch.setattr(title_resolver.GoogleBooksFetcher, "search_books", fake_search)
+    t = await title_resolver.resolve("A Kids Book", "K Author")
+    assert t.age_rating == "child"

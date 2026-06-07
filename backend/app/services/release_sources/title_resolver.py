@@ -33,6 +33,7 @@ async def resolve(title: str, author: str) -> EditorialTitle:
                 is_date_exact=m.is_date_exact,
                 publisher=m.publisher,
                 list_price=m.list_price,
+                age_rating=m.age_rating,
                 is_featured=False,
             )
     return EditorialTitle(
