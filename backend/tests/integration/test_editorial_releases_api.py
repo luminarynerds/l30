@@ -29,6 +29,7 @@ async def test_librarian_releases_filters_by_source(staff_client, test_db):
     titles = [i["book"]["title"] for i in data["items"]]
     assert "LR Title" in titles and "Scan Title" not in titles
     assert data["items"][0]["book"]["source"] == "libraryreads"
+    assert data["total"] == 1
 
 
 @pytest.mark.asyncio
