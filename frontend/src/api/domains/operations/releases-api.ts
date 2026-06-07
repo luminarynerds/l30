@@ -392,3 +392,38 @@ export async function getStaffAuthors(params?: {
     throw error
   }
 }
+
+// ==================== Patron Featured Upcoming ====================
+
+export interface FeaturedUpcomingItem {
+  tracker_book_id: string
+  title: string
+  author_name?: string | null
+  isbn_13?: string | null
+  release_date?: string | null
+  is_date_exact?: boolean
+  source: string
+  source_url?: string | null
+  blurb?: string | null
+  blurb_credit?: string | null
+  library_status: string
+  catalog_item_id?: number | null
+}
+
+export interface FeaturedUpcomingResponse {
+  items: FeaturedUpcomingItem[]
+  total: number
+  page: number
+  per_page: number
+}
+
+export async function getFeaturedUpcoming(): Promise<FeaturedUpcomingResponse> {
+  try {
+    return await fetchApi<FeaturedUpcomingResponse>('/releases/featured-upcoming')
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to load upcoming titles')
+    }
+    throw error
+  }
+}

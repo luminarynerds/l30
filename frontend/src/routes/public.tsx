@@ -47,6 +47,7 @@ const AboutPage = lazyWithRetry(() => import('../pages/AboutPage'), 'about-page'
 const AiLegalPage = lazyWithRetry(() => import('../pages/AiLegalPage'), 'ai-legal-page')
 const DonatePage = lazyWithRetry(() => import('../pages/DonatePage'), 'donate-page')
 const ReleaseRadarPage = lazyWithRetry(() => import('../pages/ReleaseRadarPage'), 'release-radar-page')
+const ComingSoonPage = lazyWithRetry(() => import('../pages/ComingSoonPage'), 'coming-soon-page')
 const StrategicPlanPage = lazyWithRetry(() => import('../pages/StrategicPlanPage'), 'strategic-plan-page')
 const AskLibrarianPage = lazyWithRetry(() => import('../pages/AskLibrarianPage'), 'ask-librarian-page')
 const YouthPage = lazyWithRetry(() => import('../pages/YouthPage'), 'youth-page')
@@ -187,6 +188,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="reading-logs" element={withFeature('gamification_enabled', <ReadingLogsPage />)} />
       <Route path="reading-minutes" element={withFeature('gamification_enabled', withAuth(<ReadingMinutesPage />))} />
       <Route path="releases" element={<ReleaseRadarPage />} />
+      <Route path="coming-soon" element={<ComingSoonPage />} />
       <Route path="digital" element={withFeature('collection_management_enabled', <DigitalResourcesPage />)} />
       <Route path="streaming" element={withStreamingFeature(<StreamingPage />)} />
       <Route path="databases" element={withFeature('collection_management_enabled', <DatabasesPage />)} />

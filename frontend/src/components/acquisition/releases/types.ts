@@ -20,6 +20,11 @@ export interface ReleaseBook {
   list_price: number | null
   status: string
   raw_categories?: string[]
+  source: string
+  source_url?: string | null
+  blurb?: string | null
+  blurb_credit?: string | null
+  is_featured: boolean
 }
 
 export interface LibrarianRelease {

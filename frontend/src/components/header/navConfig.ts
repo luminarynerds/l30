@@ -149,6 +149,7 @@ export function getNavConfig({
         ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources'), icon: Monitor, description: t('navigation.digitalResourcesDesc') }] : []),
         ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/discover', label: t('navigation.discover', 'Discover'), icon: Compass, description: t('navigation.discoverDesc', 'Staff picks, new arrivals, and what your neighbors are reading') }] : []),
         { to: '/picks', label: t('navigation.curatedPicks', 'Curated picks'), icon: Sparkles, description: t('navigation.curatedPicksDesc', 'The newest staff-curated reading recommendations') },
+        { to: '/coming-soon', label: t('navigation.comingSoon', 'Coming Soon'), icon: Calendar, description: t('navigation.comingSoonDesc', 'Forthcoming titles arriving at the library') },
         ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
       ],
     },
