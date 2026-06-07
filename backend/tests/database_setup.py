@@ -110,6 +110,77 @@ def _swap_sqlite_unsupported_types(base) -> None:
                     column.server_default = text(cleaned)
 
 
+def _ensure_enum_types(base, engine) -> None:
+    """Best-effort create every Enum type used by the models (Postgres, idempotent).
+
+    ``create_all(checkfirst=True)`` skips ``create_type=False`` enums and never
+    creates types for columns added to pre-existing tables. Pre-creating them lets
+    the additive column reconcile add enum-typed columns. Fail-soft per type so one
+    bad enum never aborts the run.
+    """
+    from sqlalchemy import Enum as SAEnum
+
+    seen: set = set()
+    for table in base.metadata.tables.values():
+        for col in table.columns:
+            ct = col.type
+            if isinstance(ct, SAEnum) and ct.name and ct.name not in seen:
+                seen.add(ct.name)
+                try:
+                    ct.create(engine, checkfirst=True)
+                except Exception as e:  # noqa: BLE001 — best-effort per type
+                    print(f"   ⚠️  enum {ct.name}: {e}")
+
+
+def _reconcile_missing_columns(base, engine) -> None:
+    """Additive-only heal: ``ADD COLUMN IF NOT EXISTS`` for model columns missing
+    from existing tables (Postgres). Never drops or alters existing columns.
+
+    Concurrency-safe (IF NOT EXISTS is idempotent + lock-cheap) and fast (no-op
+    when current). Each ALTER runs in its own autocommit statement so one failure
+    can't poison the rest. Skips NOT NULL columns without a server default — they
+    can't be added to a table that already has rows; those (and type changes /
+    removals) need the full scripts/rebuild_test_db.py rebuild.
+    """
+    from sqlalchemy import text
+    from sqlalchemy.schema import CreateColumn
+
+    dialect = engine.dialect
+    with engine.connect() as conn:
+        conn = conn.execution_options(isolation_level="AUTOCOMMIT")
+        have_by_table: dict = {}
+        for tname, cname in conn.execute(
+            text(
+                "SELECT table_name, column_name FROM information_schema.columns "
+                "WHERE table_schema='public'"
+            )
+        ):
+            have_by_table.setdefault(tname, set()).add(cname)
+
+        added = 0
+        for table in base.metadata.tables.values():
+            have = have_by_table.get(table.name)
+            if have is None:
+                continue  # wholly-new table — create_all already handled it
+            for col in table.columns:
+                if col.name in have:
+                    continue
+                if not col.nullable and col.server_default is None:
+                    print(f"   ⚠️  skip {table.name}.{col.name}: NOT NULL without server default")
+                    continue
+                try:
+                    ddl = CreateColumn(col).compile(dialect=dialect)
+                    conn.execute(
+                        text(f'ALTER TABLE "{table.name}" ADD COLUMN IF NOT EXISTS {ddl}')
+                    )
+                    added += 1
+                    print(f"   + added column {table.name}.{col.name}")
+                except Exception as e:  # noqa: BLE001 — best-effort per column
+                    print(f"   ⚠️  {table.name}.{col.name}: {e}")
+        if added:
+            print(f"✅ additive reconcile added {added} missing column(s)")
+
+
 async def create_tables_from_models(database_url: str = DATABASE_URL):
     """
     Create tables directly from SQLAlchemy models.
@@ -216,6 +287,19 @@ async def create_tables_from_models(database_url: str = DATABASE_URL):
                 Base.metadata.create_all(conn, checkfirst=True)
 
             print("✅ Tables created from SQLAlchemy models (using synchronous driver)")
+
+            # create_all(checkfirst) only creates *missing tables* — it never ALTERs
+            # existing ones, so a long-lived shared test DB drifts (newly-added
+            # columns/enums on pre-existing tables never land). Additively heal that
+            # drift: never drops, IF-NOT-EXISTS so it's idempotent and concurrency-
+            # safe, fail-soft per object. Type changes / column removals still need
+            # the manual scripts/rebuild_test_db.py full rebuild.
+            try:
+                _ensure_enum_types(Base, engine)
+                _reconcile_missing_columns(Base, engine)
+            except Exception as e:  # noqa: BLE001 — heal is best-effort, never fatal
+                print(f"⚠️  additive schema reconcile skipped: {e}")
+
             return True
         except Exception as e:
             print(f"❌ Error creating tables: {e}")
