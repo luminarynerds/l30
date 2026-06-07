@@ -13,6 +13,7 @@ import {
   type OpenShiftEntry,
   type TimesheetDayResponse,
 } from "@/api/domains/staff/staff-presence-api"
+import { useElapsed, fmtElapsed } from "./useElapsed"
 
 function fmtClock(iso: string | null): string | null {
   if (!iso) return null
@@ -70,6 +71,7 @@ export default function ClockInOutButton() {
   }
 
   const startedLabel = fmtClock(today?.clock_in ?? null)
+  const elapsed = useElapsed(isClockedIn ? (today?.clock_in ?? null) : null)
 
   return (
     <div className="space-y-3">
@@ -122,6 +124,11 @@ export default function ClockInOutButton() {
                   : "Clocked in"
                 : "Not clocked in"}
           </p>
+          {isClockedIn && elapsed !== null && (
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 tabular-nums">
+              On the clock: {fmtElapsed(elapsed)}
+            </p>
+          )}
           {err && (
             <p role="status" aria-live="assertive" className="text-xs text-status-danger-600 mt-1">
               {err}
