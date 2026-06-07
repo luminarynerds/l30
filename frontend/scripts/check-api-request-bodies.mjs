@@ -27,6 +27,9 @@ export function compareCallsToOracle(calls, oracle) {
   const warnings = []
   for (const c of calls) {
     if (c.status !== 'resolved') continue
+    // c.path is wrapper-relative (e.g. /acquisition/...); the oracle keys on the full
+    // spec path, so prefix API_BASE before matching. A call that hardcodes the full
+    // /api/v1/... path would miss here and surface as endpoint-not-in-spec (warned, not dropped).
     const key = `${c.method} ${normalizePath(API_BASE + c.path)}`
     const entry = oracle.get(key)
     if (!entry) {
@@ -87,6 +90,10 @@ async function main() {
     tsConfigFilePath: path.join(frontendRoot, 'tsconfig.json'),
     skipAddingFilesFromTsConfig: true,
   })
+  // SCOPE: only the src/api/ wrapper layer is scanned. Mutating @/lib/api-client calls
+  // made directly from components/pages (outside src/api/) are NOT checked — a known
+  // blind spot, kept narrow to bound ts-morph memory on the VPS. Follow-up: widen the
+  // glob to src/** (regenerating the baseline) if direct call sites proliferate.
   project.addSourceFilesAtPaths(path.join(frontendRoot, 'src/api/**/*.ts'))
   const calls = scanWrappers(project)
   const { errors, warnings } = compareCallsToOracle(calls, oracle)

@@ -8,7 +8,10 @@ import { SyntaxKind, SymbolFlags } from 'ts-morph'
 import { normalizePath } from './openapi-oracle.mjs'
 
 const API_CLIENT_MODULE = '@/lib/api-client'
-const FETCH_NAMES = new Set(['fetchApi', 'fetchApiSafe', 'fetchApiWithErrorHandling'])
+// `fetchApi` is the only `@/lib/api-client` export with the (path, { body }) object-body
+// shape this checker understands. The apiHelpers wrappers (fetchApiSafe / -WithErrorHandling)
+// have a callback signature and a different module, so they are deliberately not matched.
+const FETCH_NAMES = new Set(['fetchApi'])
 const METHODS_WITH_BODY = new Set(['POST', 'PUT', 'PATCH'])
 
 /** Local identifiers in this file that are the api-client fetchApi family. */
