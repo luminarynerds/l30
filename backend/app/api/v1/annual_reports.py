@@ -468,7 +468,13 @@ async def enter_annual_report_finance(
                 "other": float(cap.other),
             }
 
-        # Tag finance as director-entered (reassign so SQLAlchemy tracks the JSONB change).
+        # First-class, audited provenance columns (the PLS completeness gate).
+        report.finance_source = "manual"
+        report.finance_entered_at = datetime.now(timezone.utc)
+        report.finance_entered_by_id = current_user.id
+
+        # Keep the legacy JSONB tag for display back-compat (reassign so
+        # SQLAlchemy tracks the JSONB change).
         data_sources = dict(report.data_sources or {})
         data_sources["financial"] = "manual"
         report.data_sources = data_sources
