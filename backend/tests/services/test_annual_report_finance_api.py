@@ -32,7 +32,7 @@ async def _make_report(test_db) -> AnnualReport:
     return report
 
 
-async def test_patch_finance_persists_and_tags_manual(staff_client, test_db):
+async def test_patch_finance_persists_and_tags_manual(staff_client, test_db, test_staff):
     report = await _make_report(test_db)
 
     resp = await staff_client.patch(f"{API}/{report.id}/finance", json=_payload())
@@ -49,6 +49,10 @@ async def test_patch_finance_persists_and_tags_manual(staff_client, test_db):
     assert float(report.personnel_expenditure) == 70.0
     assert float(report.collection_expenditure) == 30.0
     assert report.data_sources["financial"] == "manual"
+    # First-class, audited provenance columns.
+    assert report.finance_source == "manual"
+    assert report.finance_entered_at is not None
+    assert report.finance_entered_by_id == test_staff.id
 
 
 async def test_patch_finance_rejects_extra_fields(staff_client, test_db):
