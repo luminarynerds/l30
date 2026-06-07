@@ -32,7 +32,9 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.annual_report import AnnualReport, ReportStatus
 from ...models.user import User
+from ...schemas.annual_report_finance import FinanceEntry, FinanceEntryResponse
 from ...services.annual_report_service import AnnualReportService
+from ...services.annual_report_validation import sums_match
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
@@ -381,6 +383,116 @@ async def validate_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to validate annual report",
+        ) from e
+
+
+# ==========================================
+# DIRECTOR FINANCE ENTRY
+# ==========================================
+
+@router.patch(
+    "/{report_id}/finance",
+    summary="Enter Director Finance",
+    description="Manually enter PLS finance (operating revenue/expenditure + capital). "
+    "Lines must reconcile to their totals; tags the report's finance as director-entered.",
+    response_model=FinanceEntryResponse,
+)
+@limiter.limit("30/minute")
+async def enter_annual_report_finance(
+    request: Request,
+    report_id: int,
+    payload: FinanceEntry,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> FinanceEntryResponse:
+    """Persist director-entered finance, tagging the financial data source manual."""
+    try:
+        check_staff_access(current_user)
+
+        report = await db.get(AnnualReport, report_id)
+        if report is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Annual report not found",
+            )
+
+        rev = payload.revenue
+        exp = payload.expenditure
+
+        # Lines must reconcile to their totals (same arithmetic the validator uses).
+        if not sums_match(
+            payload.total_operating_revenue,
+            [rev.local, rev.state, rev.federal, rev.other],
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Revenue lines do not sum to total operating revenue.",
+            )
+        if not sums_match(
+            payload.total_operating_expenditure,
+            [exp.salaries, exp.benefits, exp.print, exp.electronic, exp.other],
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Expenditure lines do not sum to total operating expenditure.",
+            )
+
+        # JSONB columns hold display breakdowns; the Numeric columns are authoritative.
+        report.total_operating_revenue = payload.total_operating_revenue
+        report.revenue_by_source = {
+            "local": float(rev.local),
+            "state": float(rev.state),
+            "federal": float(rev.federal),
+            "other": float(rev.other),
+        }
+        report.total_operating_expenditure = payload.total_operating_expenditure
+        report.expenditure_by_category = {
+            "salaries": float(exp.salaries),
+            "benefits": float(exp.benefits),
+            "print": float(exp.print),
+            "electronic": float(exp.electronic),
+            "other": float(exp.other),
+        }
+        # Roll the PLS lines into the columns the report/exports already display.
+        report.personnel_expenditure = exp.salaries + exp.benefits
+        report.collection_expenditure = exp.print + exp.electronic
+        report.other_expenditure = exp.other
+
+        report.capital_outlay = payload.capital_outlay
+        if payload.capital_revenue is not None:
+            cap = payload.capital_revenue
+            report.capital_revenue = {
+                "local": float(cap.local),
+                "state": float(cap.state),
+                "federal": float(cap.federal),
+                "other": float(cap.other),
+            }
+
+        # Tag finance as director-entered (reassign so SQLAlchemy tracks the JSONB change).
+        data_sources = dict(report.data_sources or {})
+        data_sources["financial"] = "manual"
+        report.data_sources = data_sources
+
+        report.last_modified_by_id = current_user.id
+
+        await db.flush()
+        logger.info(f"Finance entered for annual report {report_id} by user {current_user.id}")
+
+        return FinanceEntryResponse(
+            report_id=report.id,
+            total_operating_revenue=report.total_operating_revenue,
+            total_operating_expenditure=report.total_operating_expenditure,
+            capital_outlay=report.capital_outlay,
+            data_source="manual",
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error entering finance for annual report: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to enter annual report finance",
         ) from e
 
 
