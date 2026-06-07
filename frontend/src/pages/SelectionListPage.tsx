@@ -135,7 +135,7 @@ export default function SelectionListPage(): React.ReactElement {
   const convertMutation = useMutation({
     mutationFn: convertSelectionToPO,
     onSuccess: (data) => {
-      toast.success(t('toast.selectionList.purchaseOrderPurchaseorderidCreatedWith', { purchaseorderid: data.purchase_order_id, length: selectedItems.length }))
+      toast.success(t('toast.selectionList.purchaseOrderPurchaseorderidCreatedWith', { purchaseorderid: data.po_number, length: selectedItems.length }))
       queryClient.invalidateQueries({ queryKey: ['acquisition'] })
       setShowConvertModal(false)
       setSelectedItems([])
