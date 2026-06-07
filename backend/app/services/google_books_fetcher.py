@@ -30,7 +30,8 @@ class GoogleBooksFetcher:
     TEEN_KEYWORDS = ["young adult", "teen", "ya fiction", "teenage"]
 
     def __init__(self, api_key: str | None = None):
-        self.api_key = api_key
+        from app.core.config import get_settings
+        self.api_key = api_key or get_settings().google_books_api_key
 
     async def search_authors(
         self, query: str, max_results: int = 10
