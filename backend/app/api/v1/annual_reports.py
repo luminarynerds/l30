@@ -17,7 +17,7 @@ Features:
 import io
 import json
 from app.core.logging import get_logger
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -32,7 +32,9 @@ from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.annual_report import AnnualReport, ReportStatus
 from ...models.user import User
+from ...schemas.annual_report_finance import FinanceEntry, FinanceEntryResponse
 from ...services.annual_report_service import AnnualReportService
+from ...services.annual_report_validation import sums_match, validate
 from .auth import get_current_user
 from .dependencies import check_staff_access
 
@@ -381,6 +383,271 @@ async def validate_annual_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to validate annual report",
+        ) from e
+
+
+# ==========================================
+# DIRECTOR FINANCE ENTRY
+# ==========================================
+
+@router.patch(
+    "/{report_id}/finance",
+    summary="Enter Director Finance",
+    description="Manually enter PLS finance (operating revenue/expenditure + capital). "
+    "Lines must reconcile to their totals; tags the report's finance as director-entered.",
+    response_model=FinanceEntryResponse,
+)
+@limiter.limit("30/minute")
+async def enter_annual_report_finance(
+    request: Request,
+    report_id: int,
+    payload: FinanceEntry,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> FinanceEntryResponse:
+    """Persist director-entered finance, tagging the financial data source manual."""
+    try:
+        check_staff_access(current_user)
+
+        report = await db.get(AnnualReport, report_id)
+        if report is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Annual report not found",
+            )
+
+        rev = payload.revenue
+        exp = payload.expenditure
+
+        # Lines must reconcile to their totals (same arithmetic the validator uses).
+        if not sums_match(
+            payload.total_operating_revenue,
+            [rev.local, rev.state, rev.federal, rev.other],
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Revenue lines do not sum to total operating revenue.",
+            )
+        if not sums_match(
+            payload.total_operating_expenditure,
+            [exp.salaries, exp.benefits, exp.print, exp.electronic, exp.other],
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Expenditure lines do not sum to total operating expenditure.",
+            )
+
+        # JSONB columns hold display breakdowns; the Numeric columns are authoritative.
+        report.total_operating_revenue = payload.total_operating_revenue
+        report.revenue_by_source = {
+            "local": float(rev.local),
+            "state": float(rev.state),
+            "federal": float(rev.federal),
+            "other": float(rev.other),
+        }
+        report.total_operating_expenditure = payload.total_operating_expenditure
+        report.expenditure_by_category = {
+            "salaries": float(exp.salaries),
+            "benefits": float(exp.benefits),
+            "print": float(exp.print),
+            "electronic": float(exp.electronic),
+            "other": float(exp.other),
+        }
+        # Roll the PLS lines into the columns the report/exports already display.
+        report.personnel_expenditure = exp.salaries + exp.benefits
+        report.collection_expenditure = exp.print + exp.electronic
+        report.other_expenditure = exp.other
+
+        report.capital_outlay = payload.capital_outlay
+        if payload.capital_revenue is not None:
+            cap = payload.capital_revenue
+            report.capital_revenue = {
+                "local": float(cap.local),
+                "state": float(cap.state),
+                "federal": float(cap.federal),
+                "other": float(cap.other),
+            }
+
+        # Tag finance as director-entered (reassign so SQLAlchemy tracks the JSONB change).
+        data_sources = dict(report.data_sources or {})
+        data_sources["financial"] = "manual"
+        report.data_sources = data_sources
+
+        report.last_modified_by_id = current_user.id
+
+        await db.flush()
+        logger.info(f"Finance entered for annual report {report_id} by user {current_user.id}")
+
+        return FinanceEntryResponse(
+            report_id=report.id,
+            total_operating_revenue=report.total_operating_revenue,
+            total_operating_expenditure=report.total_operating_expenditure,
+            capital_outlay=report.capital_outlay,
+            data_source="manual",
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error entering finance for annual report: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to enter annual report finance",
+        ) from e
+
+
+# ==========================================
+# CERTIFICATION
+# ==========================================
+
+@router.post(
+    "/{report_id}/certify",
+    summary="Certify Annual Report",
+    description="Certify a report for submission. Blocked (409) while PLS validation "
+    "errors remain; on success transitions status to validated and records the certifier.",
+)
+@limiter.limit("30/minute")
+async def certify_annual_report(
+    request: Request,
+    report_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Gate submission on PLS validation; certify and stamp the certifier when clean."""
+    try:
+        check_staff_access(current_user)
+
+        report = await db.get(AnnualReport, report_id)
+        if report is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Annual report not found",
+            )
+
+        errors = validate(report)
+        if errors:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "message": "Report cannot be certified until validation passes.",
+                    "error_count": len(errors),
+                    "errors": [e.to_dict() for e in errors],
+                },
+            )
+
+        report.is_validated = True
+        report.validation_errors = None
+        report.validated_by_id = current_user.id
+        report.validated_at = datetime.now(timezone.utc)
+        report.status = ReportStatus.VALIDATED
+
+        await db.flush()
+        logger.info(f"Annual report {report_id} certified by user {current_user.id}")
+
+        return {
+            "report_id": report.id,
+            "status": _status_str(report.status),
+            "is_validated": True,
+            "validated_by_id": report.validated_by_id,
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error certifying annual report: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to certify annual report",
+        ) from e
+
+
+# ==========================================
+# RECONCILIATION
+# ==========================================
+
+# Stored report column -> (live source method key, field within that source dict).
+_RECONCILIATION_FIELDS = [
+    ("total_checkouts", "circulation", "total_checkouts"),
+    ("total_renewals", "circulation", "total_renewals"),
+    ("total_circulation", "circulation", "total_circulation"),
+    ("total_program_attendance", "program", "total_program_attendance"),
+    ("total_library_visits", "visits", "total_library_visits"),
+    ("reference_questions_answered", "visits", "reference_questions_answered"),
+]
+
+
+@router.get(
+    "/{report_id}/reconciliation",
+    summary="Reconcile Annual Report",
+    description="Re-run each reconcilable field's source query live over the report's "
+    "fiscal year and report drift between the stored snapshot and the current value.",
+)
+@limiter.limit("30/minute")
+async def reconcile_annual_report(
+    request: Request,
+    report_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Diff stored report values against freshly-computed live source values."""
+    try:
+        check_staff_access(current_user)
+
+        report = await db.get(AnnualReport, report_id)
+        if report is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Annual report not found",
+            )
+
+        fiscal_year = report.fiscal_year
+        fiscal_start = date(fiscal_year - 1, 7, 1)
+        fiscal_end = date(fiscal_year, 6, 30)
+        today = date.today()
+        if fiscal_end > today:
+            fiscal_end = today
+
+        # Snapshot stored values up front; the per-section rollbacks below expire
+        # the ORM object.
+        stored = {field: getattr(report, field) for field, _, _ in _RECONCILIATION_FIELDS}
+
+        service = AnnualReportService(db)
+        # Each source method is read-only and self-contained. Roll back after each so
+        # an aborted section (e.g. a section that errors on its own data) cannot poison
+        # the next section's query.
+        sources: dict = {}
+        sources["circulation"] = await service._get_circulation_data(fiscal_start, fiscal_end)
+        await db.rollback()
+        sources["program"] = await service._get_program_data(fiscal_start, fiscal_end)
+        await db.rollback()
+        sources["visits"] = await service._get_visitor_data(fiscal_start, fiscal_end)
+        await db.rollback()
+
+        fields = []
+        for field, source, key in _RECONCILIATION_FIELDS:
+            report_value = stored.get(field)
+            live_value = (sources.get(source) or {}).get(key)
+            drift = None
+            if live_value is not None:
+                drift = live_value - (report_value or 0)
+            fields.append(
+                {
+                    "field": field,
+                    "report_value": report_value,
+                    "live_source_value": live_value,
+                    "drift": drift,
+                }
+            )
+
+        return {"report_id": report_id, "fields": fields}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error reconciling annual report: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to reconcile annual report",
         ) from e
 
 
