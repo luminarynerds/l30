@@ -29,6 +29,13 @@ class ItemType(str, Enum):
     other = "other"
 
 
+class Audience(str, Enum):
+    children = "children"        # ages 0-11
+    young_adult = "young_adult"  # 12-18
+    adult = "adult"
+    all_ages = "all_ages"
+
+
 class SensitivityLevel(str, Enum):
     PUBLIC = "public"  # Normal - full details in all receipts
     SENSITIVE = "sensitive"  # Medical, legal, adult content - omit from printed receipts
@@ -126,6 +133,14 @@ class CatalogItem(Base, TimestampMixin):
     # "ARCHIVE", etc.). NULL for items that fit the canonical enum.
     # Display: render as "{local_type} (other)" when both are set.
     local_type = Column(String(50), nullable=True)
+
+    # Target audience for PLS children's-circulation reporting. NULL until
+    # classified (see audience backfill); not a call-number/location heuristic.
+    audience = Column(
+        SQLEnum(Audience, name="catalogaudience", create_type=False, values_callable=lambda x: [e.value for e in x]),
+        nullable=True,
+        index=True,
+    )
 
     # Physical binding for print books; NULL for all non-book item_types.
     # Indexed sparsely (partial WHERE binding IS NOT NULL) by alembic migration

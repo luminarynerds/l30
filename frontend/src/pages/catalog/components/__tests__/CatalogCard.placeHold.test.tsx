@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import CatalogListCard from '../CatalogListCard'
 import CatalogGridCard from '../CatalogGridCard'
@@ -27,7 +27,9 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('../PlaceHoldModal', () => ({
   PlaceHoldModal: ({ item, onClose }: { item: CatalogItem; onClose: () => void }) => (
     <div data-testid="hold-modal-stub" data-item-id={item.id}>
-      modal for {item.title}
+      {/* A non-dismissing region whose click must NOT bubble to the card's
+          <Link> and trigger navigation (the real bug). */}
+      <p data-testid="hold-modal-body">modal for {item.title}</p>
       <button onClick={onClose}>close</button>
     </div>
   ),
@@ -59,11 +61,20 @@ const baseItem: CatalogItem = {
   created_at: '2024-01-01T00:00:00Z',
 } as unknown as CatalogItem
 
+/** Surfaces the active route so tests can assert (no) navigation. */
+function LocationProbe() {
+  const location = useLocation()
+  return <div data-testid="location">{location.pathname}</div>
+}
+
 function withProviders(ui: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return (
     <QueryClientProvider client={qc}>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter>
+        {ui}
+        <LocationProbe />
+      </MemoryRouter>
     </QueryClientProvider>
   )
 }
@@ -119,6 +130,16 @@ describe('Fix 3: Place Hold button on list card', () => {
     renderList({ ...baseItem, status: 'withdrawn' } as CatalogItem)
     expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
   })
+
+  it('does not navigate when clicking inside the opened modal', () => {
+    renderList()
+    expect(screen.getByTestId('location').textContent).toBe('/')
+    fireEvent.click(screen.getByRole('button', { name: /hold/i }))
+    // Clicking modal content must not bubble to the card's <Link> and route
+    // away to the item detail page.
+    fireEvent.click(screen.getByTestId('hold-modal-body'))
+    expect(screen.getByTestId('location').textContent).toBe('/')
+  })
 })
 
 describe('Fix 3: Place Hold button on grid card', () => {
@@ -137,5 +158,13 @@ describe('Fix 3: Place Hold button on grid card', () => {
     auth.value = { user: null, token: null }
     renderGrid()
     expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
+  })
+
+  it('does not navigate when clicking inside the opened modal', () => {
+    renderGrid()
+    expect(screen.getByTestId('location').textContent).toBe('/')
+    fireEvent.click(screen.getByRole('button', { name: /hold/i }))
+    fireEvent.click(screen.getByTestId('hold-modal-body'))
+    expect(screen.getByTestId('location').textContent).toBe('/')
   })
 })

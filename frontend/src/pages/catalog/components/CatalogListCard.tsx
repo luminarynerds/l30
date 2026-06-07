@@ -4,6 +4,7 @@
  */
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useId, useCallback, memo } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -378,12 +379,19 @@ export default memo(function CatalogListCard({
           </div>
         )}
       </div>
-      {showHoldModal && (
-        <PlaceHoldModal
-          item={item}
-          onClose={() => setShowHoldModal(false)}
-          onSuccess={() => setShowHoldModal(false)}
-        />
+      {showHoldModal && createPortal(
+        // Portal out of this card's <Link> and stop click propagation so that
+        // clicks inside the modal do not bubble through the React tree to the
+        // Link's onClick and navigate to the item detail page. See
+        // CatalogGridCard for the full rationale.
+        <div onClick={(e) => e.stopPropagation()}>
+          <PlaceHoldModal
+            item={item}
+            onClose={() => setShowHoldModal(false)}
+            onSuccess={() => setShowHoldModal(false)}
+          />
+        </div>,
+        document.body,
       )}
     </Link>
   )
