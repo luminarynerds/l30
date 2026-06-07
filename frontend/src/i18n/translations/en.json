@@ -1,4 +1,15 @@
 {
+  "comingSoon": {
+    "pageTitle": "Coming Soon",
+    "heading": "Coming Soon",
+    "intro": "Forthcoming titles our librarians are excited about.",
+    "loading": "Loading…",
+    "error": "Could not load upcoming titles.",
+    "empty": "Nothing featured just yet — check back soon.",
+    "tbd": "Coming soon",
+    "coming": "Coming",
+    "libraryReadsBadge": "★ LibraryReads pick"
+  },
   "bookClubs": {
     "import": {
       "title": "Import Members from CSV",
@@ -3728,7 +3739,9 @@
     "search": "Search",
     "more": "More",
     "curatedPicks": "Curated picks",
-    "curatedPicksDesc": "The newest staff-curated reading recommendations"
+    "curatedPicksDesc": "The newest staff-curated reading recommendations",
+    "comingSoon": "Coming Soon",
+    "comingSoonDesc": "Forthcoming titles arriving at the library"
   },
   "notFound": {
     "backToHome": "Back to Home",

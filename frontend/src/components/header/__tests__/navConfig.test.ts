@@ -74,4 +74,11 @@ describe('getNavConfig', () => {
     const groups = configWith({ for_teachers_enabled: false }, true)
     expect(groups.find(g => g.key === 'teachers')).toBeUndefined()
   })
+
+  it('includes a Coming Soon item under Explore', () => {
+    const groups = configWith()
+    const explore = groups.find(g => g.key === 'explore')
+    const allItems = explore!.sections.flatMap(s => s.items)
+    expect(allItems.some(i => i.to === '/coming-soon')).toBe(true)
+  })
 })
