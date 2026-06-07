@@ -101,7 +101,7 @@ export function SelectionListPanel() {
         fund_id: convertFund!,
       }),
     onSuccess: data => {
-      toast.success(t('toast.selectorDashboard.purchaseOrderCreatedPoPurchaseorderid', { purchaseorderid: data.purchase_order_id }))
+      toast.success(t('toast.selectorDashboard.purchaseOrderCreatedPoPurchaseorderid', { purchaseorderid: data.po_number }))
       setShowConvertModal(false)
       setSelected(new Set())
       setConvertVendor(null)
