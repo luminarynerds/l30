@@ -12,7 +12,8 @@ logger = get_logger(__name__)
 
 async def collect_new_posts(seen_urls: set[str], feeds=FEEDS) -> list[dict]:
     """For each feed, fetch posts, skip already-seen URLs, and Ollama-extract titles from the rest.
-    Returns [{'url','outlet','title','extracted': [{'title','author'}]}] for posts with >=1 extracted title."""
+    Returns [{'url','outlet','title','extracted': [{'title','author'}]}] for every new, examined
+    (non-errored) post; `extracted` may be empty."""
     out: list[dict] = []
     for outlet, url in feeds:
         try:
@@ -27,8 +28,6 @@ async def collect_new_posts(seen_urls: set[str], feeds=FEEDS) -> list[dict]:
                 extracted = await extract_titles(post["body"])
             except Exception as e:  # noqa: BLE001 -- one post extraction failure must not abort
                 logger.error(f"Extraction failed for {post['url']}: {e}")
-                continue
-            if not extracted:
                 continue
             out.append({"url": post["url"], "outlet": outlet, "title": post["title"], "extracted": extracted})
     return out

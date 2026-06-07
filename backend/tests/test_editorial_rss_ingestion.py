@@ -44,3 +44,20 @@ async def test_ingest_rss_is_idempotent(test_db, monkeypatch):
     await coord.ingest_rss(test_db)
     book_count = (await test_db.execute(select(func.count()).select_from(TrackerBook))).scalar_one()
     assert book_count == 1
+
+
+@pytest.mark.asyncio
+async def test_ingest_rss_marks_empty_extraction_posts(test_db, monkeypatch):
+    async def fake_collect(seen_urls, feeds=None):
+        if "https://m/essay" in seen_urls:
+            return []
+        return [{"url": "https://m/essay", "outlet": "lithub", "title": "Essay", "extracted": []}]
+    async def fake_resolve(title, author):
+        raise AssertionError("resolve must not be called for an empty-extraction post")
+    monkeypatch.setattr(coord, "collect_new_posts", fake_collect)
+    monkeypatch.setattr(coord, "resolve", fake_resolve)
+    await coord.ingest_rss(test_db)
+    seen = (await test_db.execute(select(ProcessedRssPost))).scalars().one()
+    assert seen.url == "https://m/essay"
+    book_count = (await test_db.execute(select(func.count()).select_from(TrackerBook))).scalar_one()
+    assert book_count == 0

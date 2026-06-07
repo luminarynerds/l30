@@ -18,3 +18,17 @@ async def test_collect_new_posts_skips_seen_and_extracts(monkeypatch):
     assert post["url"] == "https://m/new"
     assert post["outlet"] == "millions"
     assert post["extracted"] == [{"title": "Book A", "author": "Auth A"}]
+
+
+@pytest.mark.asyncio
+async def test_collect_new_posts_returns_empty_extraction_posts(monkeypatch):
+    async def fake_fetch_feed(url):
+        return [{"url": "https://m/essay", "title": "An Essay", "body": "no books here"}]
+    async def fake_extract(text):
+        return []
+    monkeypatch.setattr(src, "fetch_feed", fake_fetch_feed)
+    monkeypatch.setattr(src, "extract_titles", fake_extract)
+    out = await src.collect_new_posts(seen_urls=set(), feeds=[("millions", "u")])
+    assert len(out) == 1
+    assert out[0]["url"] == "https://m/essay"
+    assert out[0]["extracted"] == []
