@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildOracle } from '../lib/openapi-oracle.mjs'
-import { compareCallsToOracle } from '../check-api-request-bodies.mjs'
+import { compareCallsToOracle, errorKey, diffAgainstBaseline } from '../check-api-request-bodies.mjs'
 
 const SPEC = {
   paths: {
@@ -49,5 +49,22 @@ describe('compareCallsToOracle', () => {
   it('WARNs when the endpoint is not in the spec', () => {
     const { warnings } = compareCallsToOracle([call({ path: '/ghost/route' })], oracle)
     expect(warnings.some((w) => w.kind === 'endpoint-not-in-spec')).toBe(true)
+  })
+})
+
+describe('diffAgainstBaseline', () => {
+  const e = { kind: 'extra-field', schemaName: 'ConvertToPoRequest', field: 'item_ids', method: 'POST', path: '/acquisition/selection-list/convert-to-po', file: 'x', line: 1 }
+  it('classifies a baseline-known error as known, not new', () => {
+    const { newErrors, knownErrors } = diffAgainstBaseline([e], [errorKey(e)])
+    expect(newErrors).toHaveLength(0)
+    expect(knownErrors).toHaveLength(1)
+  })
+  it('classifies an unlisted error as new', () => {
+    const { newErrors } = diffAgainstBaseline([e], [])
+    expect(newErrors).toHaveLength(1)
+  })
+  it('reports baseline keys with no current error as stale', () => {
+    const { staleKeys } = diffAgainstBaseline([], ['extra-field|Foo|bar|POST|/x'])
+    expect(staleKeys).toEqual(['extra-field|Foo|bar|POST|/x'])
   })
 })

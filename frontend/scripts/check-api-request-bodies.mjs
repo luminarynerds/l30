@@ -3,11 +3,16 @@
  * Request-body drift checker: compares each @/lib/api-client fetchApi call's body
  * field set against the backend OpenAPI request schema.
  *
- * Usage: node scripts/check-api-request-bodies.mjs --openapi ../backend/openapi.json
- * Exit 1 iff any ERROR (extra field on an extra="forbid" schema).
+ * Usage:
+ *   node scripts/check-api-request-bodies.mjs --openapi ../backend/openapi.json
+ *   node scripts/check-api-request-bodies.mjs --openapi ../backend/openapi.json --update-baseline
  *
- * Note: ts-morph type resolution loads referenced files on demand; if memory is
- * tight on the VPS, run with: node --max-old-space-size=2048 scripts/...
+ * Baseline ratchet: known drift is recorded in api-request-body-drift-baseline.json.
+ * The check exits 1 only on NEW drift (not in the baseline), so regressions fail CI
+ * while the existing backlog is burned down. Run with --update-baseline to re-record.
+ *
+ * Note: ts-morph type resolution loads referenced files on demand; on a low-memory
+ * box run with: node --max-old-space-size=4096 scripts/...
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -42,6 +47,27 @@ export function compareCallsToOracle(calls, oracle) {
   return { errors, warnings }
 }
 
+/** Stable identity for an error — independent of file/line so it survives refactors. */
+export function errorKey(e) {
+  return `${e.kind}|${e.schemaName}|${e.field}|${e.method}|${e.path}`
+}
+
+/** Partition errors against a baseline of known keys. Pure. */
+export function diffAgainstBaseline(errors, baselineKeys) {
+  const baseline = new Set(baselineKeys)
+  const seen = new Set()
+  const newErrors = []
+  const knownErrors = []
+  for (const e of errors) {
+    const k = errorKey(e)
+    seen.add(k)
+    if (baseline.has(k)) knownErrors.push(e)
+    else newErrors.push(e)
+  }
+  const staleKeys = [...baseline].filter((k) => !seen.has(k))
+  return { newErrors, knownErrors, staleKeys }
+}
+
 function loadOracle(argv) {
   const i = argv.indexOf('--openapi')
   if (i < 0) throw new Error('Missing --openapi <file>')
@@ -50,10 +76,12 @@ function loadOracle(argv) {
 }
 
 async function main() {
-  const { Project } = await import('ts-morph')
+  const argv = process.argv
   const frontendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  const oracle = loadOracle(process.argv)
+  const baselinePath = path.join(frontendRoot, 'scripts', 'api-request-body-drift-baseline.json')
+  const oracle = loadOracle(argv)
 
+  const { Project } = await import('ts-morph')
   const { scanWrappers } = await import('./lib/wrapper-scan.mjs')
   const project = new Project({
     tsConfigFilePath: path.join(frontendRoot, 'tsconfig.json'),
@@ -61,19 +89,32 @@ async function main() {
   })
   project.addSourceFilesAtPaths(path.join(frontendRoot, 'src/api/**/*.ts'))
   const calls = scanWrappers(project)
-
   const { errors, warnings } = compareCallsToOracle(calls, oracle)
   const counts = calls.reduce((a, c) => ((a[c.status] = (a[c.status] || 0) + 1), a), {})
 
-  for (const e of errors) {
-    console.error(`ERROR ${e.kind}: '${e.field}' not allowed on ${e.schemaName} (${e.method} ${e.path}) — ${path.relative(frontendRoot, e.file)}:${e.line}`)
+  if (argv.includes('--update-baseline')) {
+    const keys = [...new Set(errors.map(errorKey))].sort()
+    fs.writeFileSync(baselinePath, JSON.stringify(keys, null, 2) + '\n')
+    console.log(`Wrote baseline: ${keys.length} known drift keys → ${path.relative(frontendRoot, baselinePath)}`)
+    return
+  }
+
+  let baselineKeys = []
+  try { baselineKeys = JSON.parse(fs.readFileSync(baselinePath, 'utf8')) } catch { baselineKeys = [] }
+  const { newErrors, knownErrors, staleKeys } = diffAgainstBaseline(errors, baselineKeys)
+
+  for (const e of newErrors) {
+    console.error(`NEW ERROR ${e.kind}: '${e.field}' not allowed on ${e.schemaName} (${e.method} ${e.path}) — ${path.relative(frontendRoot, e.file)}:${e.line}`)
   }
   for (const w of warnings) {
     console.warn(`WARN ${w.kind}: ${w.field ?? ''} (${w.method} ${w.path}) — ${path.relative(frontendRoot, w.file)}:${w.line}`)
   }
+  if (staleKeys.length) {
+    console.warn(`\nWARN: ${staleKeys.length} baseline entries no longer drift — prune with: npm run api:check-bodies -- --update-baseline`)
+  }
   console.log(`\nchecked: resolved=${counts.resolved || 0} unresolved-path=${counts['unresolved-path'] || 0} unresolved-body=${counts['unresolved-body'] || 0}`)
-  console.log(`errors=${errors.length} warnings=${warnings.length}`)
-  if (errors.length > 0) process.exit(1)
+  console.log(`errors: new=${newErrors.length} known(baseline)=${knownErrors.length} warnings=${warnings.length}`)
+  if (newErrors.length > 0) process.exit(1)
 }
 
 // Run main() only as a CLI, not when imported by tests.
