@@ -164,3 +164,116 @@ async def test_generate_annual_report_persists_end_to_end(db_session):
     # after flush so the persisted value may be Decimal("0") — that's fine, it was not
     # fabricated from a budget ratio. The important thing: it didn't crash.
     assert report.total_operating_revenue == Decimal("0") or report.total_operating_revenue is None
+
+
+# ---------------------------------------------------------------------------
+# Phase 0/1 — circulation definitions + ILL
+# ---------------------------------------------------------------------------
+
+async def _make_checkout(db_session, *, item_type, checked_out_at, renewal_count=0,
+                         barcode):
+    """Seed a CatalogItem + ItemCopy + Checkout of the given item_type."""
+    from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
+    from app.models.inventory import ItemCopy
+    from app.models.circulation import Checkout, CheckoutStatus
+    from app.models.user import User, UserRole
+    from app.core.security import hash_password
+    from datetime import timedelta
+
+    user = User(
+        email=f"circ_{barcode}@example.com",
+        password_hash=hash_password("TestPass123!"),
+        first_name="Circ", last_name="Test", role=UserRole.PATRON,
+        is_active=True, email_verified=True,
+    )
+    db_session.add(user)
+    await db_session.flush()
+
+    item = CatalogItem(
+        title=f"Item {barcode}", author="A",
+        status=ItemStatus.checked_out, item_type=item_type,
+        cataloging_status=CatalogingStatus.CATALOGED,
+    )
+    db_session.add(item)
+    await db_session.flush()
+
+    copy = ItemCopy(catalog_item_id=item.id, barcode=barcode, copy_number=1, condition="good")
+    db_session.add(copy)
+    await db_session.flush()
+
+    checkout = Checkout(
+        user_id=user.id, item_id=item.id, item_copy_id=copy.id,
+        status=CheckoutStatus.active, checked_out_at=checked_out_at,
+        due_date=checked_out_at + timedelta(days=21), renewal_count=renewal_count,
+    )
+    db_session.add(checkout)
+    await db_session.flush()
+    return checkout
+
+
+@pytest.mark.asyncio
+async def test_total_circulation_includes_renewals(db_session):
+    """PLS total circulation = checkouts + renewals (renewed checkouts counted once)."""
+    from app.models.catalog import ItemType
+    from datetime import datetime, timezone
+    fy = datetime(2025, 3, 1, tzinfo=timezone.utc)
+    await _make_checkout(db_session, item_type=ItemType.book, checked_out_at=fy, barcode="TC-1")
+    await _make_checkout(db_session, item_type=ItemType.book, checked_out_at=fy,
+                         renewal_count=2, barcode="TC-2")
+    await db_session.commit()
+
+    svc = AnnualReportService(db_session)
+    data = await svc._get_circulation_data(date(2024, 7, 1), date(2025, 6, 30))
+
+    assert data["total_checkouts"] == 2
+    assert data["total_renewals"] == 1
+    assert data["total_circulation"] == data["total_checkouts"] + data["total_renewals"]
+    assert data["total_circulation"] == 3
+
+
+@pytest.mark.asyncio
+async def test_electronic_vs_physical_circulation(db_session):
+    """Electronic circulation = ebook checkouts; physical = the rest."""
+    from app.models.catalog import ItemType
+    from datetime import datetime, timezone
+    fy = datetime(2025, 3, 1, tzinfo=timezone.utc)
+    for i in range(2):
+        await _make_checkout(db_session, item_type=ItemType.ebook, checked_out_at=fy, barcode=f"EC-E{i}")
+    for i in range(3):
+        await _make_checkout(db_session, item_type=ItemType.book, checked_out_at=fy, barcode=f"EC-P{i}")
+    await db_session.commit()
+
+    svc = AnnualReportService(db_session)
+    data = await svc._get_circulation_data(date(2024, 7, 1), date(2025, 6, 30))
+
+    assert data["electronic_circulation"] == 2
+    assert data["physical_circulation"] == 3
+
+
+@pytest.mark.asyncio
+async def test_ill_counts_by_type(db_session):
+    """ILL loaned/borrowed = ILLRequests by request_type with completed_at inside the FY."""
+    from app.models.interlibrary_loan import ILLRequest, ILLRequestType, ILLRequestStatus
+    from datetime import datetime, timezone
+
+    def ill(rtype, completed):
+        return ILLRequest(request_type=rtype, title="ILL Item",
+                          status=ILLRequestStatus.completed, completed_at=completed)
+
+    in_fy = datetime(2025, 3, 1, tzinfo=timezone.utc)
+    out_fy = datetime(2023, 1, 1, tzinfo=timezone.utc)
+    db_session.add_all([
+        ill(ILLRequestType.lend, in_fy),
+        ill(ILLRequestType.lend, in_fy),
+        ill(ILLRequestType.borrow, in_fy),
+        ill(ILLRequestType.borrow, in_fy),
+        ill(ILLRequestType.borrow, in_fy),
+        ill(ILLRequestType.borrow, out_fy),  # outside FY — must not count
+    ])
+    await db_session.commit()
+
+    svc = AnnualReportService(db_session)
+    data = await svc._get_ill_data(date(2024, 7, 1), date(2025, 6, 30))
+
+    assert data["items_loaned_to_other_libraries"] == 2
+    assert data["items_borrowed_from_other_libraries"] == 3
