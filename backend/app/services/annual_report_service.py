@@ -518,12 +518,17 @@ class AnnualReportService:
             # Count total programs
             total_programs = len(programs)
 
-            # Attendance count via SQL
-            attendance_query = select(func.count(ProgramRegistration.id)).where(
-                and_(
-                    ProgramRegistration.created_at >= datetime.combine(start_date, datetime.min.time()),
-                    ProgramRegistration.created_at <= datetime.combine(end_date, datetime.max.time()),
-                    ProgramRegistration.attended == True,
+            # Attendance count via SQL — attended registrations for programs HELD
+            # in the FY (PLS counts attendance by program date, not registration date).
+            attendance_query = (
+                select(func.count(ProgramRegistration.id))
+                .join(Program, ProgramRegistration.program_id == Program.id)
+                .where(
+                    and_(
+                        Program.program_date >= start_date,
+                        Program.program_date <= end_date,
+                        ProgramRegistration.attended == True,
+                    )
                 )
             )
             total_program_attendance = (await self.db.execute(attendance_query)).scalar() or 0
