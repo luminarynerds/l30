@@ -99,6 +99,9 @@ class VendorBase(BaseModel):
     address: str | None = None
     account_number: str | None = Field(None, max_length=100)
     notes: str | None = None
+    code: str | None = Field(None, max_length=50)
+    website: str | None = Field(None, max_length=255)
+    discount_percentage: Decimal | None = Field(None, ge=0, le=100)
 
 
 class VendorCreate(StrictInputSchema, VendorBase):
@@ -114,6 +117,9 @@ class VendorUpdate(StrictInputSchema):
     account_number: str | None = Field(None, max_length=100)
     notes: str | None = None
     is_active: bool | None = None
+    code: str | None = Field(None, max_length=50)
+    website: str | None = Field(None, max_length=255)
+    discount_percentage: Decimal | None = Field(None, ge=0, le=100)
 
 
 class VendorResponse(VendorBase):
