@@ -246,6 +246,12 @@ class AnnualReport(Base):
     expenditure_per_capita = Column(Numeric(10, 2), nullable=True)
     revenue_per_capita = Column(Numeric(10, 2), nullable=True)
 
+    # Director finance-entry provenance (first-class, audited; supersedes the
+    # data_sources["financial"]="manual" JSONB tag as the PLS completeness gate).
+    finance_source = Column(String(20), nullable=True)  # "manual" when director-entered
+    finance_entered_at = Column(DateTime(timezone=True), nullable=True)
+    finance_entered_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
     # =======================
     # STAFF STATISTICS
     # =======================

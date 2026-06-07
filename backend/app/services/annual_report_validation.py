@@ -67,6 +67,10 @@ def sums_match(total: Any, parts: Iterable[Any]) -> bool:
 
 
 def _finance_entered(report) -> bool:
+    # First-class column is the source of truth; fall back to the legacy JSONB
+    # tag for reports created before finance_source existed.
+    if getattr(report, "finance_source", None) == "manual":
+        return True
     sources = getattr(report, "data_sources", None) or {}
     return sources.get("financial") == "manual"
 

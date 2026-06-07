@@ -19,7 +19,7 @@ def _report(**overrides) -> AnnualReport:
         fiscal_year=2025,
         state_code="OH",
         library_name="Little Schitt Creek Library",
-        data_sources={"financial": "manual"},
+        finance_source="manual",
         total_operating_revenue=Decimal("100.00"),
         revenue_by_source={"local": 60, "state": 30, "federal": 10},
         total_operating_expenditure=Decimal("100.00"),
@@ -52,6 +52,7 @@ def test_clean_report_has_no_errors():
 def test_finance_not_entered_flagged_even_when_zeroed():
     # de-fabbed report: totals default to 0, financial source not "manual"
     r = _report(
+        finance_source=None,
         data_sources={"financial": "budget funds + fines"},
         total_operating_revenue=Decimal("0"),
         total_operating_expenditure=Decimal("0"),
@@ -60,6 +61,18 @@ def test_finance_not_entered_flagged_even_when_zeroed():
     )
     errs = validate(r)
     assert any(e.field == "financial" for e in errs)
+
+
+def test_finance_entered_via_legacy_jsonb_tag_fallback():
+    # Reports created before finance_source existed still pass via the legacy tag.
+    r = _report(finance_source=None, data_sources={"financial": "manual"})
+    assert not any(e.field == "financial" for e in validate(r))
+
+
+def test_finance_entered_via_first_class_column_without_jsonb_tag():
+    # New path: first-class column set, no legacy JSONB financial key.
+    r = _report(finance_source="manual", data_sources=None)
+    assert not any(e.field == "financial" for e in validate(r))
 
 
 def test_childrens_circulation_cannot_exceed_total():
@@ -95,6 +108,7 @@ def test_validation_error_serializes():
 def test_none_inputs_skip_arithmetic_rules_but_not_completeness():
     # Fully empty auto report: only completeness should fire, no crashes.
     r = _report(
+        finance_source=None,
         data_sources=None,
         total_operating_revenue=None,
         revenue_by_source=None,
