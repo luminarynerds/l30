@@ -5,14 +5,15 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Clock, LogOut, Loader2, AlertTriangle } from "lucide-react"
+import { ApiError } from "@/lib/api-client"
 import {
-  getMyPresence,
   updatePresenceStatus,
   getMyOpenShifts,
   getTimesheetToday,
-  type StaffStatus,
   type OpenShiftEntry,
+  type TimesheetDayResponse,
 } from "@/api/domains/staff/staff-presence-api"
+import { useElapsed, fmtElapsed } from "./useElapsed"
 
 function fmtClock(iso: string | null): string | null {
   if (!iso) return null
@@ -28,43 +29,49 @@ function fmtDate(iso: string): string {
 }
 
 export default function ClockInOutButton() {
-  const [status, setStatus] = useState<StaffStatus | null>(null)
-  const [shiftStartedAt, setShiftStartedAt] = useState<string | null>(null)
+  const [today, setToday] = useState<TimesheetDayResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [openShifts, setOpenShifts] = useState<OpenShiftEntry[]>([])
 
+  const refreshTimesheet = () => getTimesheetToday().then(setToday)
+
   useEffect(() => {
     Promise.all([
-      getMyPresence().then(p => setStatus(p.status)),
-      getTimesheetToday().then(t => setShiftStartedAt(t.clock_in)).catch(() => {}),
-      getMyOpenShifts(7).then(setOpenShifts).catch(() => {}),
+      refreshTimesheet(),
+      getMyOpenShifts(7).then(setOpenShifts),
     ])
       .catch(() => setErr("Couldn't load shift status"))
       .finally(() => setLoading(false))
+    // getMyPresence kept only as a no-op warm path is dropped: timesheet is source of truth.
   }, [])
 
-  const isClockedIn = status !== null && status !== "off_duty"
+  // Timesheet is the source of truth for clock state, not presence.
+  const isClockedIn = today?.status === "in_progress"
 
   const handleToggle = async () => {
     if (submitting) return
     setSubmitting(true)
     setErr(null)
     try {
-      const next: StaffStatus = isClockedIn ? "off_duty" : "available"
-      const updated = await updatePresenceStatus(next)
-      setStatus(updated.status)
-      getTimesheetToday().then(t => setShiftStartedAt(t.clock_in)).catch(() => {})
+      await updatePresenceStatus(isClockedIn ? "off_duty" : "available")
+      const fresh = await getTimesheetToday()
+      setToday(fresh)
       getMyOpenShifts(7).then(setOpenShifts).catch(() => {})
-    } catch {
-      setErr("Couldn't update shift status")
+      // Reconcile: presence may have flipped while the punch failed to record.
+      if (!isClockedIn && fresh.status !== "in_progress") {
+        setErr("Clock-in didn't record — try again, or ask a manager to fix it.")
+      }
+    } catch (e) {
+      setErr(e instanceof ApiError && e.status < 500 ? e.detail : "Couldn't update shift status")
     } finally {
       setSubmitting(false)
     }
   }
 
-  const startedLabel = fmtClock(shiftStartedAt)
+  const startedLabel = fmtClock(today?.clock_in ?? null)
+  const elapsed = useElapsed(isClockedIn ? (today?.clock_in ?? null) : null)
 
   return (
     <div className="space-y-3">
@@ -104,7 +111,7 @@ export default function ClockInOutButton() {
       )}
 
       <div className="flex items-center justify-between gap-3 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
-        <div className="min-w-0">
+        <div className="min-w-0" aria-live="polite">
           <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">
             Shift
           </p>
@@ -117,7 +124,16 @@ export default function ClockInOutButton() {
                   : "Clocked in"
                 : "Not clocked in"}
           </p>
-          {err && <p className="text-xs text-status-danger-600 mt-1">{err}</p>}
+          {isClockedIn && elapsed !== null && (
+            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 tabular-nums">
+              On the clock: {fmtElapsed(elapsed)}
+            </p>
+          )}
+          {err && (
+            <p role="status" aria-live="assertive" className="text-xs text-status-danger-600 mt-1">
+              {err}
+            </p>
+          )}
         </div>
         <button
           type="button"
