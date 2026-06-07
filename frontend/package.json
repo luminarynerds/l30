@@ -40,6 +40,7 @@
     "api:generate-types": "openapi-typescript ../backend/openapi.json -o src/api/generated/schema.d.ts && python3 ../spdx_header.py --root src/api/generated --copyright \"Luminary Nerds\" --apply",
     "api:generate": "npm run api:generate-spec && npm run api:generate-types",
     "api:check": "node scripts/check-api-types-freshness.mjs",
+    "api:check-bodies": "node scripts/check-api-request-bodies.mjs --openapi ../backend/openapi.json",
     "lint:i18n": "node scripts/check-i18n-keys.mjs",
     "lint:i18n:warn": "node scripts/check-i18n-keys.mjs --warn",
     "lint:i18n:staged": "node scripts/check-i18n-keys.mjs --staged --warn",
