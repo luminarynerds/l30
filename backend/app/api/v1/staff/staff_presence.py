@@ -60,15 +60,12 @@ async def get_my_presence(
         presence = result.scalar_one_or_none()
 
         if presence is None:
-            now = datetime.now(timezone.utc)
-            presence = StaffPresence(
-                staff_id=staff_user.id,
-                status=PresenceStatus.AVAILABLE,
-                status_changed_at=now,
-                shift_started_at=now,
-            )
-            db.add(presence)
-            await db.flush()
+            # A read must not create state. Someone who has not clocked in is
+            # off_duty; a real clock-in happens via PUT /status, which writes
+            # the CLOCK_IN time entry. (Previously this persisted a phantom
+            # AVAILABLE row, making the button show "clocked in" with no time
+            # and listing the user as present on the desk schedule.)
+            return PresenceResponse(status=PresenceStatus.OFF_DUTY.value)
 
         return _presence_to_response(presence)
     except Exception:
