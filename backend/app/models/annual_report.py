@@ -237,6 +237,11 @@ class AnnualReport(Base):
     facility_expenditure = Column(Numeric(15, 2), nullable=True)
     other_expenditure = Column(Numeric(15, 2), nullable=True)
 
+    # Capital (PLS: separate from operating; revenue by source + total outlay)
+    capital_revenue = Column(JSONB, nullable=True)
+    # e.g., {"local": 100000, "state": 0, "federal": 0, "other": 0}
+    capital_outlay = Column(Numeric(15, 2), nullable=True)
+
     # Per capita calculations
     expenditure_per_capita = Column(Numeric(10, 2), nullable=True)
     revenue_per_capita = Column(Numeric(10, 2), nullable=True)
