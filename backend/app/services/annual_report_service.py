@@ -20,6 +20,7 @@ from ..models.annual_report import (
 )
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.catalog import CatalogItem, ItemType
+from ..models.interlibrary_loan import ILLRequest, ILLRequestType
 from ..models.inventory import ItemCopy
 from ..models.user import User, PatronStatus, UserRole
 from ..models.event import Event
@@ -74,6 +75,7 @@ class AnnualReportService:
 
             # Run sequentially — shared DB session cannot handle concurrent ops
             circulation_data = await self._get_circulation_data(fiscal_start, fiscal_end)
+            ill_data = await self._get_ill_data(fiscal_start, fiscal_end)
             patron_data = await self._get_patron_data(fiscal_start, fiscal_end)
             collection_data = await self._get_collection_data(fiscal_start, fiscal_end)
             program_data = await self._get_program_data(fiscal_start, fiscal_end)
@@ -88,6 +90,7 @@ class AnnualReportService:
             # Merge all data
             report_dict = {
                 **circulation_data,
+                **ill_data,
                 **patron_data,
                 **collection_data,
                 **program_data,
@@ -212,10 +215,33 @@ class AnnualReportService:
             total_items = result.scalar() or 1
             turnover_rate = Decimal(str(total_checkouts / total_items)) if total_items else Decimal("0")
 
+            # PLS total circulation = checkouts + renewals
+            total_circulation = (total_checkouts or 0) + (total_renewals or 0)
+
+            # Electronic circulation = ebook checkouts. Join via the legacy
+            # Checkout.item_id FK (NOT NULL on every checkout) rather than
+            # item_copy_id, which is null on most rows and would undercount.
+            elec_query = (
+                select(func.count(Checkout.id))
+                .join(CatalogItem, Checkout.item_id == CatalogItem.id)
+                .where(
+                    and_(
+                        Checkout.checked_out_at >= period_start,
+                        Checkout.checked_out_at <= period_end,
+                        CatalogItem.item_type == ItemType.ebook,
+                    )
+                )
+            )
+            electronic_circulation = (await self.db.execute(elec_query)).scalar() or 0
+            physical_circulation = (total_checkouts or 0) - electronic_circulation
+
             return {
                 "total_checkouts": total_checkouts,
                 "total_renewals": total_renewals,
                 "total_returns": total_returns,
+                "total_circulation": total_circulation,
+                "electronic_circulation": electronic_circulation,
+                "physical_circulation": physical_circulation,
                 "checkouts_by_item_type": checkouts_by_type or None,
                 "total_holds_placed": total_holds_placed,
                 "total_holds_filled": total_holds_filled,
@@ -223,6 +249,31 @@ class AnnualReportService:
             }
         except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
             logger.error(f"Error getting circulation data: {str(e)}")
+            return {}
+
+    async def _get_ill_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
+        """Interlibrary loan counts by direction (PLS), keyed on completed_at in the FY."""
+        try:
+            period_start = datetime.combine(start_date, datetime.min.time())
+            period_end = datetime.combine(end_date, datetime.max.time())
+
+            def count_for(request_type: ILLRequestType):
+                return select(func.count(ILLRequest.id)).where(
+                    and_(
+                        ILLRequest.request_type == request_type,
+                        ILLRequest.completed_at >= period_start,
+                        ILLRequest.completed_at <= period_end,
+                    )
+                )
+
+            loaned = (await self.db.execute(count_for(ILLRequestType.lend))).scalar() or 0
+            borrowed = (await self.db.execute(count_for(ILLRequestType.borrow))).scalar() or 0
+            return {
+                "items_loaned_to_other_libraries": loaned,
+                "items_borrowed_from_other_libraries": borrowed,
+            }
+        except Exception as e:  # noqa: BLE001 — report-section boundary — section failure must not crash full annual report
+            logger.error(f"Error getting ILL data: {str(e)}")
             return {}
 
     # =========================================================================
