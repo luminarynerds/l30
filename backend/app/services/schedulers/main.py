@@ -96,6 +96,7 @@ from .ban_tracker_jobs import (
 )
 # Payout jobs removed - MetisLib handles payouts
 from .release_ingestion_jobs import process_release_ingestion
+from .editorial_release_jobs import process_editorial_release_ingestion
 from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
 from .indie_lending_jobs import (
@@ -692,6 +693,16 @@ def init_scheduler() -> None:
         CronTrigger(hour=4, minute=30),
         id="daily_release_ingestion",
         name="Daily Release Ingestion",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+    # Weekly editorial pre-pub ingestion (LibraryReads) — Mondays 5:00 AM
+    scheduler.add_job(
+        process_editorial_release_ingestion,
+        CronTrigger(day_of_week=0, hour=5, minute=0),
+        id="weekly_editorial_release_ingestion",
+        name="Weekly Editorial Release Ingestion",
         replace_existing=True,
         misfire_grace_time=3600,
     )
