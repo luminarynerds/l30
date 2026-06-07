@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """End-of-Shift Checklist API"""
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select, and_
@@ -16,6 +16,17 @@ from ...models.end_of_shift import (
 from ...models.user import User
 from app.core.datetime_utils import utc_now
 from app.services.time_entry_service import sync_shift_actuals
+from zoneinfo import ZoneInfo
+
+LIBRARY_TZ = ZoneInfo("America/New_York")
+
+
+def _local_shift_date(dt: datetime):
+    """Bucket a shift to the library's local calendar day, matching time entries."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(LIBRARY_TZ).date()
+
 
 router = APIRouter()
 
@@ -315,7 +326,7 @@ async def complete_shift_session(
 
     # Sync actual hours to StaffShift
     try:
-        shift_date = session.shift_date.date() if hasattr(session.shift_date, "date") else session.shift_date
+        shift_date = _local_shift_date(session.shift_date)
         await sync_shift_actuals(db, current_user.id, shift_date)
     except Exception:  # noqa: BLE001  # non-critical timesheet sync — shift completion already saved
         pass  # Non-critical -- timesheet sync failure should not block shift completion
