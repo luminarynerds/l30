@@ -335,6 +335,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     users = _lazy_import('app.api.v1.users')
     bibframe_catalog = _lazy_import('app.api.v1.bibframe_catalog')
     z3950_cataloging = _lazy_import('app.api.v1.z3950_cataloging')
+    cataloging_copy = _lazy_import('app.api.v1.cataloging_copy')
     federated_search = _lazy_import('app.api.v1.federated_search')
     admin_z3950 = _lazy_import('app.api.v1.admin_z3950')
 
@@ -375,6 +376,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(bibframe_catalog.router, prefix="/api/v1")
     app.include_router(z3950_cataloging.router, prefix="/api/v1")
+    app.include_router(cataloging_copy.router, prefix="/api/v1")
     app.include_router(federated_search.router, prefix="/api/v1")
     app.include_router(admin_z3950.router, prefix="/api/v1")
 
