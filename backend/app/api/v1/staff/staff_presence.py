@@ -70,7 +70,7 @@ async def get_my_presence(
         return _presence_to_response(presence)
     except Exception:
         logger.exception("Failed to fetch presence for user %s", staff_user.id)
-        return PresenceResponse(status="available")
+        return PresenceResponse(status=PresenceStatus.OFF_DUTY.value)
 
 
 @router.put("/status", response_model=PresenceResponse)
