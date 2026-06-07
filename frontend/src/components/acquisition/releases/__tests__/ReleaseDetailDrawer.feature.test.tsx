@@ -54,6 +54,21 @@ describe('ReleaseDetailDrawer feature button', () => {
     expect(onFeature).toHaveBeenCalledTimes(1)
   })
 
+  it('shows "Feature" when the title is not yet featured', () => {
+    render(
+      <ReleaseDetailDrawer
+        release={makeRelease({ is_featured: false })}
+        onClose={() => {}}
+        onAddToPO={() => {}}
+        onFeature={() => {}}
+        formatMoney={(n) => `$${n.toFixed(2)}`}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: /feature this title/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /unfeature/i })).not.toBeInTheDocument()
+  })
+
   it('shows "Unfeature" when the title is already featured', () => {
     render(
       <ReleaseDetailDrawer
