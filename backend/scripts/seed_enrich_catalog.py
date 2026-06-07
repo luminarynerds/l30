@@ -76,8 +76,8 @@ def make_isbn():
     prefix = "978"
     group = str(random.choice([0, 1]))
     registrant = str(random.randint(10, 99))
-    publication = str(random.randint(10000, 99999))
-    base = prefix + group + registrant + publication
+    publication = str(random.randint(100000, 999999))
+    base = prefix + group + registrant + publication  # 978 + 1 + 2 + 6 = 12 digits
     # Calculate check digit
     total = 0
     for i, ch in enumerate(base[:12]):
