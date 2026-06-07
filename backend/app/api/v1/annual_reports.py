@@ -33,6 +33,10 @@ from ...core.rate_limit import limiter
 from ...models.annual_report import AnnualReport, ReportStatus
 from ...models.user import User
 from ...schemas.annual_report_finance import FinanceEntry, FinanceEntryResponse
+from ...schemas.annual_report_ecirc import (
+    ElectronicCirculationEntry,
+    ElectronicCirculationResponse,
+)
 from ...services.annual_report_service import AnnualReportService
 from ...services.annual_report_validation import sums_match, validate
 from .auth import get_current_user
@@ -499,6 +503,80 @@ async def enter_annual_report_finance(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to enter annual report finance",
+        ) from e
+
+
+@router.patch(
+    "/{report_id}/electronic-circulation",
+    summary="Enter Third-Party Electronic Circulation",
+    description="Manually enter third-party e-platform circulation (OverDrive/Libby, "
+    "Hoopla, e-audio, ...) per platform. The total is folded into the PLS-reported "
+    "electronic_circulation and total_circulation. Idempotent: repeated calls replace "
+    "rather than accumulate.",
+    response_model=ElectronicCirculationResponse,
+)
+@limiter.limit("30/minute")
+async def enter_annual_report_electronic_circulation(
+    request: Request,
+    report_id: int,
+    payload: ElectronicCirculationEntry,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ElectronicCirculationResponse:
+    """Persist third-party e-circ and fold it into the PLS electronic/total figures."""
+    try:
+        check_staff_access(current_user)
+
+        report = await db.get(AnnualReport, report_id)
+        if report is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Annual report not found",
+            )
+
+        by_platform = dict(payload.by_platform)
+        new_tp = sum(by_platform.values())
+
+        # Recover the native (non-third-party) figures by subtracting the prior
+        # third-party amount, so repeated PATCHes replace rather than accumulate.
+        prior_tp = report.third_party_electronic_circulation or 0
+        native_electronic = (report.electronic_circulation or 0) - prior_tp
+        native_total = (report.total_circulation or 0) - prior_tp
+
+        report.third_party_electronic_circulation = new_tp
+        report.electronic_circulation_by_platform = by_platform
+        # PLS electronic = native ebook checkouts + third-party platform circulation.
+        report.electronic_circulation = native_electronic + new_tp
+        # Total circulation includes the third-party amount. Physical is untouched —
+        # third-party circulation is electronic, not physical.
+        report.total_circulation = native_total + new_tp
+
+        report.last_modified_by_id = current_user.id
+
+        await db.flush()
+        logger.info(
+            f"Third-party e-circ entered for annual report {report_id} "
+            f"by user {current_user.id}"
+        )
+
+        return ElectronicCirculationResponse(
+            report_id=report.id,
+            third_party_electronic_circulation=report.third_party_electronic_circulation,
+            electronic_circulation_by_platform=by_platform,
+            electronic_circulation=report.electronic_circulation,
+            total_circulation=report.total_circulation,
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(
+            f"Error entering electronic circulation for annual report: {str(e)}",
+            exc_info=True,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to enter annual report electronic circulation",
         ) from e
 
 
