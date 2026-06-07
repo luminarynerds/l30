@@ -708,7 +708,7 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
-    # Weekly editorial RSS ingestion (Millions/LitHub/Book Riot) — Tuesdays 5:00 AM
+    # Weekly editorial RSS ingestion (Millions/LitHub/TLT/Brown Bookshelf) — Tuesdays 5:00 AM
     scheduler.add_job(
         process_editorial_rss_ingestion,
         CronTrigger(day_of_week=1, hour=5, minute=0),

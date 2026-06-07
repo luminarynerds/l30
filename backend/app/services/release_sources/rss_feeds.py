@@ -15,10 +15,10 @@ _TIMEOUT = 25.0
 _CONTENT_NS = "{http://purl.org/rss/1.0/modules/content/}encoded"
 _TAG_RE = re.compile(r"<[^>]+>")
 
+# Note: Book Riot excluded — its robots.txt forbids AI bots (ai-train=no).
 FEEDS = [
     ("millions", "https://themillions.com/feed"),
     ("lithub", "https://lithub.com/feed/"),
-    ("bookriot", "https://bookriot.com/feed"),
     ("tlt", "https://teenlibrariantoolbox.com/feed/"),
     ("brown-bookshelf", "https://thebrownbookshelf.com/feed/"),
 ]

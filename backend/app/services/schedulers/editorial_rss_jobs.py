@@ -8,7 +8,7 @@ logger = get_logger(__name__)
 
 
 async def process_editorial_rss_ingestion() -> None:
-    """Weekly: extract forthcoming titles from editorial RSS (Millions/LitHub/Book Riot) into the tracker."""
+    """Weekly: extract forthcoming titles from editorial RSS (Millions/LitHub/TLT/Brown Bookshelf) into the tracker."""
     logger.info("Starting editorial RSS ingestion job")
     try:
         async with AsyncSessionLocal() as db:

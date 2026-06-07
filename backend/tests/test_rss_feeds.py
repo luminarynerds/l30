@@ -33,3 +33,9 @@ def test_parse_feed_extracts_items_and_prefers_content_encoded():
 def test_feeds_include_youth_diverse_sources():
     slugs = {slug for slug, _ in FEEDS}
     assert {"tlt", "brown-bookshelf"} <= slugs
+
+
+def test_feeds_exclude_bookriot_for_tos():
+    slugs = {slug for slug, _ in FEEDS}
+    assert "bookriot" not in slugs
+    assert {"millions", "lithub", "tlt", "brown-bookshelf"} <= slugs
