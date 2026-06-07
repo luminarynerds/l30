@@ -180,21 +180,6 @@ export interface GoalCreateData {
   staff_can_update?: boolean
 }
 
-export interface GoalUpdateData {
-  title?: string
-  description?: string
-  public_description?: string
-  category?: string
-  department?: string
-  target_date?: string
-  progress?: number
-  status?: GoalStatus
-  metrics?: GoalMetric[]
-  owner?: string
-  priority?: number
-  is_public?: boolean
-  staff_can_update?: boolean
-}
 
 export interface ProgressUpdateData {
   progress: number
@@ -810,43 +795,6 @@ export async function listGoals(
   }
 }
 
-export async function createGoal(
-  planId: number,
-  data: GoalCreateData
-): Promise<StrategicGoal> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<StrategicGoal>(`/strategic/plans/${planId}/goals`, {
-      method: 'POST',
-      ...(token ? { token } : {}),
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to create goal')
-    }
-    throw error
-  }
-}
-
-export async function updateGoal(
-  goalId: number,
-  data: GoalUpdateData
-): Promise<StrategicGoal> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<StrategicGoal>(`/strategic/goals/${goalId}`, {
-      method: 'PUT',
-      ...(token ? { token } : {}),
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to update goal')
-    }
-    throw error
-  }
-}
 
 export async function updateGoalProgress(
   goalId: number,

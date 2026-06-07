@@ -44,7 +44,8 @@ function SharedResourcesTab({
     if (!token || !selectedConsortium) return
     setIsSubmitting(true)
     try {
-      const updated = await updateConsortiumSettings(token, selectedConsortium.id, formData)
+      const { id: _id, consortium_id: _cid, updated_at: _ua, ...payload } = formData as ConsortiumSettings
+      const updated = await updateConsortiumSettings(token, selectedConsortium.id, payload)
       setSettings(updated)
       setIsEditing(false)
       toast.success(t('toast.settingsUpdated'))

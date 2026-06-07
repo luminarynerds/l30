@@ -64,25 +64,6 @@ export interface AuditScanResult {
   message: string
 }
 
-export interface CopyCreateData {
-  catalog_item_id: number
-  barcode: string
-  call_number: string
-  location: string
-  condition?: string
-  acquisition_date?: string
-  acquisition_price?: number
-  notes?: string
-}
-
-export interface CopyUpdateData {
-  barcode?: string
-  call_number?: string
-  location?: string
-  condition?: string
-  status?: string
-  notes?: string
-}
 
 // Inventory Copies API
 export async function getInventoryCopies(params?: {
@@ -124,37 +105,6 @@ export async function getInventoryCopy(copyId: number): Promise<ItemCopy> {
   }
 }
 
-export async function createInventoryCopy(data: CopyCreateData): Promise<ItemCopy> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<ItemCopy>('/inventory/copies', {
-      method: 'POST',
-      ...(token ? { token } : {}),
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
-  }
-}
-
-export async function updateInventoryCopy(copyId: number, data: CopyUpdateData): Promise<ItemCopy> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<ItemCopy>(`/inventory/copies/${copyId}`, {
-      method: 'PATCH',
-      ...(token ? { token } : {}),
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Request failed')
-    }
-    throw error
-  }
-}
 
 export async function withdrawCopy(copyId: number, reason?: string): Promise<ItemCopy> {
   const token = getAccessToken()
@@ -184,7 +134,7 @@ export async function getCopyConditionHistory(copyId: number): Promise<Condition
   }
 }
 
-export async function logConditionChange(copyId: number, data: { new_condition: string; notes?: string }): Promise<ConditionHistory> {
+export async function logConditionChange(copyId: number, data: { new_condition: string; repair_notes?: string }): Promise<ConditionHistory> {
   const token = getAccessToken()
   try {
     return await fetchApi<ConditionHistory>(`/inventory/copies/${copyId}/condition`, {

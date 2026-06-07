@@ -25,30 +25,6 @@ export interface Committee {
   updated_at: string | null
 }
 
-export interface CommitteeCreate {
-  name: string
-  description?: string | null
-  committee_type: string
-  is_public?: boolean
-  charter_text?: string | null
-  meeting_schedule?: string | null
-  max_members?: number | null
-  min_members?: number | null
-  parent_committee_id?: number | null
-  formation_date?: string | null
-}
-
-export interface CommitteeUpdate {
-  name?: string
-  description?: string | null
-  committee_type?: string
-  status?: 'active' | 'inactive' | 'dissolved'
-  is_public?: boolean
-  charter_text?: string | null
-  meeting_schedule?: string | null
-  max_members?: number | null
-  min_members?: number | null
-}
 
 export interface CommitteeMember {
   id: number
@@ -160,42 +136,6 @@ export async function getCommitteeMembers(
   }
 }
 
-export async function createCommittee(
-  token: string,
-  data: CommitteeCreate
-): Promise<Committee> {
-  try {
-    return await fetchApi<Committee>('/board/committees', {
-      method: 'POST',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to create committee')
-    }
-    throw error
-  }
-}
-
-export async function updateCommittee(
-  token: string,
-  committeeId: number,
-  data: CommitteeUpdate
-): Promise<Committee> {
-  try {
-    return await fetchApi<Committee>(`/board/committees/${committeeId}`, {
-      method: 'PUT',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to update committee')
-    }
-    throw error
-  }
-}
 
 export async function dissolveCommittee(
   token: string,

@@ -263,24 +263,6 @@ export async function addAgendaItem(
   }
 }
 
-export async function createMinutes(
-  meetingId: number,
-  data: BoardMinutesCreate
-): Promise<BoardMinutes> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<BoardMinutes>(`/board/meetings/${meetingId}/minutes`, {
-      method: 'POST',
-      ...(token ? { token } : {}),
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to create minutes')
-    }
-    throw error
-  }
-}
 
 export async function approveMinutes(
   meetingId: number,

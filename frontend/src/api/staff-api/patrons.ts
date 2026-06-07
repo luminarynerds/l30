@@ -732,20 +732,6 @@ export async function getPatron(token: string, patronId: number): Promise<Patron
   }
 }
 
-export async function updatePatron(token: string, patronId: number, data: Partial<Patron>): Promise<Patron> {
-  try {
-    return await fetchApi<Patron>(`/staff/patrons/${patronId}`, {
-      method: 'PUT',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Update failed')
-    }
-    throw error
-  }
-}
 
 export async function togglePatronBlock(token: string, patronId: number, blocked: boolean): Promise<Patron> {
   try {
