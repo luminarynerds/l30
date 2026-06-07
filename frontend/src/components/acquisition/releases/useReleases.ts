@@ -23,6 +23,8 @@ interface UseReleasesResult {
   setPage: (p: number | ((prev: number) => number)) => void
   libraryStatusFilter: string
   setLibraryStatusFilter: (v: string) => void
+  sourceFilter: string
+  setSourceFilter: (v: string) => void
   ageFilter: string
   setAgeFilter: (v: string) => void
   dateRange: DateRange
@@ -31,6 +33,7 @@ interface UseReleasesResult {
   sortDir: SortDir
   toggleSort: (field: SortField) => void
   refreshAll: () => Promise<void>
+  featureTitle: (bookId: string, isFeatured: boolean) => Promise<void>
   stats: {
     total: number
     thisWeek: number
@@ -49,6 +52,7 @@ export function useReleases(token: string): UseReleasesResult {
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   const [libraryStatusFilter, setLibraryStatusFilter] = useState("")
+  const [sourceFilter, setSourceFilter] = useState("")
   const [ageFilter, setAgeFilter] = useState("")
   const [dateRange, setDateRange] = useState<DateRange>("all")
   const [sortField, setSortField] = useState<SortField>("release_date")
@@ -60,6 +64,7 @@ export function useReleases(token: string): UseReleasesResult {
     try {
       const params = new URLSearchParams()
       if (libraryStatusFilter) params.set("library_status", libraryStatusFilter)
+      if (sourceFilter) params.set("source", sourceFilter)
       if (ageFilter) params.set("age_rating", ageFilter)
       params.set("page", page.toString())
       params.set("per_page", PER_PAGE.toString())
@@ -71,7 +76,7 @@ export function useReleases(token: string): UseReleasesResult {
     } finally {
       setIsLoading(false)
     }
-  }, [token, libraryStatusFilter, ageFilter, page, t])
+  }, [token, libraryStatusFilter, sourceFilter, ageFilter, page, t])
 
   useEffect(() => {
     loadReleases()
@@ -79,7 +84,7 @@ export function useReleases(token: string): UseReleasesResult {
 
   useEffect(() => {
     setPage(1)
-  }, [libraryStatusFilter, ageFilter])
+  }, [libraryStatusFilter, sourceFilter, ageFilter])
 
   const filteredAndSorted = useMemo(() => {
     let items = [...releases]
@@ -191,6 +196,18 @@ export function useReleases(token: string): UseReleasesResult {
     }
   }, [t, loadReleases])
 
+  const featureTitle = useCallback(async (bookId: string, isFeatured: boolean) => {
+    try {
+      await fetchApi(`${RELEASES_PATH}/librarian/${bookId}/feature`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_featured: isFeatured }),
+      })
+      loadReleases()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update")
+    }
+  }, [loadReleases])
+
   const totalPages = Math.ceil(total / PER_PAGE)
 
   return {
@@ -205,6 +222,8 @@ export function useReleases(token: string): UseReleasesResult {
     setPage,
     libraryStatusFilter,
     setLibraryStatusFilter,
+    sourceFilter,
+    setSourceFilter,
     ageFilter,
     setAgeFilter,
     dateRange,
@@ -213,6 +232,7 @@ export function useReleases(token: string): UseReleasesResult {
     sortDir,
     toggleSort,
     refreshAll,
+    featureTitle,
     stats,
   }
 }

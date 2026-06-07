@@ -12,10 +12,11 @@ interface Props {
   release: LibrarianRelease
   onClose: () => void
   onAddToPO: () => void
+  onFeature: () => void
   formatMoney: (n: number) => string
 }
 
-export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, formatMoney }: Props) {
+export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, onFeature, formatMoney }: Props) {
   const { t } = useTranslation()
   const days = daysUntil(release.book.release_date)
 
@@ -123,6 +124,24 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
                   )}
                 </p>
               </div>
+              <div>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/60">Source</p>
+                {release.book.source === "libraryreads" && release.book.source_url ? (
+                  <a
+                    href={release.book.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-lsc-rose inline-flex items-center gap-1 hover:underline"
+                  >
+                    {release.book.blurb_credit || "LibraryReads"}
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <p className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">
+                    {release.book.source.replace(/_/g, " ")}
+                  </p>
+                )}
+              </div>
             </div>
 
             {release.book.description && (
@@ -146,6 +165,18 @@ export default function ReleaseDetailDrawer({ release, onClose, onAddToPO, forma
             )}
 
             <div className="border-t border-lsc-border dark:border-earth-700 pt-4 space-y-3">
+              <button
+                onClick={onFeature}
+                className={
+                  "w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium " +
+                  (release.book.is_featured
+                    ? "border border-lsc-rose text-lsc-rose hover:bg-lsc-rose/10"
+                    : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/90")
+                }
+              >
+                <Star className={"w-4 h-4 " + (release.book.is_featured ? "fill-lsc-rose" : "")} />
+                {release.book.is_featured ? "Unfeature" : "Feature this title"}
+              </button>
               {release.library_status === "new" && (
                 <button
                   onClick={onAddToPO}

@@ -98,6 +98,8 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       <ReleasesToolbar
         libraryStatusFilter={r.libraryStatusFilter}
         onLibraryStatusChange={r.setLibraryStatusFilter}
+        sourceFilter={r.sourceFilter}
+        onSourceChange={r.setSourceFilter}
         ageFilter={r.ageFilter}
         onAgeChange={r.setAgeFilter}
         dateRange={r.dateRange}
@@ -132,6 +134,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           release={detailRelease}
           onClose={() => setDetailRelease(null)}
           onAddToPO={handleAddDetailToPO}
+          onFeature={() => r.featureTitle(detailRelease.book.id, !detailRelease.book.is_featured)}
           formatMoney={formatMoney}
         />
       )}
