@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Protocol
 
 from app.schemas.release_tracker import EditorialTitle
 
@@ -31,12 +30,3 @@ def parse_us_date(raw: str | None) -> date | None:
         return datetime.strptime(text, "%m/%d/%Y").date()
     except ValueError:
         return None
-
-
-class EditorialSource(Protocol):
-    """A connector that yields normalized forthcoming titles from one editorial outlet."""
-
-    source: str
-
-    async def fetch(self) -> list[EditorialTitle]:
-        ...

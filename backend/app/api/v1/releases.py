@@ -466,7 +466,9 @@ async def get_librarian_releases(
     if age_rating:
         query = query.where(TrackerBook.age_rating == AgeRating(age_rating))
 
-    if source:
+    if source is not None:
+        if source not in {s.value for s in ReleaseSource}:
+            raise HTTPException(status_code=422, detail=f"Invalid source: {source}")
         query = query.where(TrackerBook.source == source)
 
     # Count total before pagination
