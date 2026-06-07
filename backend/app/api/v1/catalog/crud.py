@@ -20,7 +20,7 @@ from ....schemas.catalog import (
     BulkUpdateRequest,
     BulkUpdateResponse,
     CatalogItemCreate,
-    CatalogItemResponse,
+    CatalogItemStaffResponse,
     CatalogItemUpdate,
     DuplicateCheckRequest,
     DuplicateCheckResponse,
@@ -235,7 +235,7 @@ async def bulk_update_catalog_items(
     )
 
 
-@router.post("/", response_model=CatalogItemResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=CatalogItemStaffResponse, status_code=status.HTTP_201_CREATED)
 async def create_catalog_item(
     item_in: CatalogItemCreate,
     background_tasks: BackgroundTasks,
@@ -277,7 +277,7 @@ async def create_catalog_item(
     return item
 
 
-@router.patch("/{item_id}", response_model=CatalogItemResponse)
+@router.patch("/{item_id}", response_model=CatalogItemStaffResponse)
 async def update_catalog_item(
     item_id: int,
     background_tasks: BackgroundTasks,

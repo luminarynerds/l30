@@ -21,7 +21,11 @@ from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.user import User
-from ....schemas.catalog import CatalogItemCreate, CatalogItemResponse, CatalogItemUpdate
+from ....schemas.catalog import (
+    CatalogItemCreate,
+    CatalogItemStaffResponse,
+    CatalogItemUpdate,
+)
 from ....services.marc_enhancement_service import marc_enhancement_service
 from ..dependencies import require_staff
 from ..catalog.helpers import (
@@ -34,7 +38,7 @@ router = APIRouter(prefix="/staff", tags=["staff-catalog"])
 
 
 class CatalogSearchResponse(BaseModel):
-    items: list[CatalogItemResponse]
+    items: list[CatalogItemStaffResponse]
     total: int
     page: int
     per_page: int
@@ -88,7 +92,7 @@ async def staff_list_catalog_items(
             items = []
 
         return CatalogSearchResponse(
-            items=[CatalogItemResponse.model_validate(item) for item in items],
+            items=[CatalogItemStaffResponse.model_validate(item) for item in items],
             total=result.total_results,
             page=page,
             per_page=actual_per_page,
@@ -121,7 +125,7 @@ async def staff_list_catalog_items(
     items = result.scalars().all()
 
     return CatalogSearchResponse(
-        items=[CatalogItemResponse.model_validate(item) for item in items],
+        items=[CatalogItemStaffResponse.model_validate(item) for item in items],
         total=total,
         page=page,
         per_page=actual_per_page,
@@ -178,7 +182,7 @@ async def staff_search_catalog(
     items = result.scalars().all()
 
     return CatalogSearchResponse(
-        items=[CatalogItemResponse.model_validate(item) for item in items],
+        items=[CatalogItemStaffResponse.model_validate(item) for item in items],
         total=total,
         page=page,
         per_page=per_page,
@@ -186,7 +190,7 @@ async def staff_search_catalog(
     )
 
 
-@router.post("/catalog", response_model=CatalogItemResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/catalog", response_model=CatalogItemStaffResponse, status_code=status.HTTP_201_CREATED)
 async def staff_create_catalog_item(
     item_in: CatalogItemCreate,
     staff_user: User = Depends(require_staff),
@@ -261,7 +265,7 @@ async def get_catalog_stats(
     )
 
 
-@router.get("/catalog/{item_id}", response_model=CatalogItemResponse)
+@router.get("/catalog/{item_id}", response_model=CatalogItemStaffResponse)
 async def staff_get_catalog_item(
     item_id: int,
     staff_user: User = Depends(require_staff),
@@ -277,7 +281,7 @@ async def staff_get_catalog_item(
     return item
 
 
-@router.put("/catalog/{item_id}", response_model=CatalogItemResponse)
+@router.put("/catalog/{item_id}", response_model=CatalogItemStaffResponse)
 async def staff_update_catalog_item(
     item_id: int,
     item_in: CatalogItemUpdate,
@@ -367,7 +371,7 @@ class MARCEnhancementResponse(BaseModel):
     dewey_hint: Optional[str] = None
 
 
-@router.post("/catalog/{item_id}/enhance-from-google-books", response_model=CatalogItemResponse)
+@router.post("/catalog/{item_id}/enhance-from-google-books", response_model=CatalogItemStaffResponse)
 async def enhance_catalog_item_from_google_books(
     item_id: int,
     request: MARCEnhancementRequest,

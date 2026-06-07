@@ -21,7 +21,7 @@ from ....schemas.catalog import (
     CatalogImageReorderRequest,
     CatalogImageResponse,
     CatalogImageUploadResponse,
-    CatalogItemResponse,
+    CatalogItemStaffResponse,
     CoverPopulateResponse,
     CoverStatsResponse,
 )
@@ -33,7 +33,7 @@ logger = get_logger(__name__)
 router = APIRouter()
 
 
-@router.post("/{item_id}/fetch-cover", response_model=CatalogItemResponse)
+@router.post("/{item_id}/fetch-cover", response_model=CatalogItemStaffResponse)
 @limiter.limit("30/minute")
 async def fetch_cover_for_item(
     request: Request,
