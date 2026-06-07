@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from __future__ import annotations
 
+from rapidfuzz import fuzz
+
 from app.core.logging import get_logger
 from app.models.release_tracker import ReleaseSource
 from app.schemas.release_tracker import EditorialTitle
@@ -21,17 +23,18 @@ async def resolve(title: str, author: str) -> EditorialTitle:
         results = []
     if results:
         m = results[0]
-        return EditorialTitle(
-            source=ReleaseSource.EDITORIAL_RSS.value,
-            title=m.title or title,
-            author_name=(m.authors[0] if m.authors else author) or None,
-            isbn_13=m.isbn_13,
-            release_date=m.release_date,
-            is_date_exact=m.is_date_exact,
-            publisher=m.publisher,
-            list_price=m.list_price,
-            is_featured=False,
-        )
+        if fuzz.ratio(title.lower(), (m.title or "").lower()) >= 80:
+            return EditorialTitle(
+                source=ReleaseSource.EDITORIAL_RSS.value,
+                title=m.title or title,
+                author_name=(m.authors[0] if m.authors else author) or None,
+                isbn_13=m.isbn_13,
+                release_date=m.release_date,
+                is_date_exact=m.is_date_exact,
+                publisher=m.publisher,
+                list_price=m.list_price,
+                is_featured=False,
+            )
     return EditorialTitle(
         source=ReleaseSource.EDITORIAL_RSS.value,
         title=title,

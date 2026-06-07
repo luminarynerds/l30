@@ -30,3 +30,14 @@ async def test_resolve_no_match_returns_title_only(monkeypatch):
     assert t.title == "Obscure Title"
     assert t.author_name == "Nobody"
     assert t.is_date_exact is False
+
+
+@pytest.mark.asyncio
+async def test_resolve_rejects_low_similarity_match(monkeypatch):
+    async def fake_search(self, query, max_results=20):
+        return [ExternalBookResult(source="google_books", source_id="g9", title="Completely Different Unrelated Book",
+                                   authors=["X"], isbn_13="9781111111111")]
+    monkeypatch.setattr(title_resolver.GoogleBooksFetcher, "search_books", fake_search)
+    t = await title_resolver.resolve("Villa Coco", "Andrew Sean Greer")
+    assert t.isbn_13 is None          # low-similarity match rejected -> title-only
+    assert t.title == "Villa Coco"

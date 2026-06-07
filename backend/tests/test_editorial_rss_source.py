@@ -32,3 +32,15 @@ async def test_collect_new_posts_returns_empty_extraction_posts(monkeypatch):
     assert len(out) == 1
     assert out[0]["url"] == "https://m/essay"
     assert out[0]["extracted"] == []
+
+
+@pytest.mark.asyncio
+async def test_collect_new_posts_caps_per_run(monkeypatch):
+    async def fake_fetch_feed(url):
+        return [{"url": f"https://m/{i}", "title": f"T{i}", "body": f"b{i}"} for i in range(20)]
+    async def fake_extract(text):
+        return [{"title": "Book", "author": "Auth"}]
+    monkeypatch.setattr(src, "fetch_feed", fake_fetch_feed)
+    monkeypatch.setattr(src, "extract_titles", fake_extract)
+    out = await src.collect_new_posts(seen_urls=set(), feeds=[("millions", "u")], max_posts=12)
+    assert len(out) == 12
