@@ -72,6 +72,8 @@ class AnnualReport(Base):
     # PLS electronic vs physical split (electronic = ebook checkouts)
     electronic_circulation = Column(Integer, nullable=True, default=0)
     physical_circulation = Column(Integer, nullable=True, default=0)
+    # PLS children's circulation (checkouts of audience=children items)
+    childrens_circulation = Column(Integer, nullable=True, default=0)
 
     # Checkouts by item type (JSONB)
     checkouts_by_item_type = Column(JSONB, nullable=True)
@@ -244,6 +246,8 @@ class AnnualReport(Base):
     # =======================
     total_staff_fte = Column(Numeric(8, 2), nullable=True)
     librarian_fte = Column(Numeric(8, 2), nullable=True)
+    # MLS-credentialed librarian FTE (PLS) — subset of librarian_fte
+    mls_librarian_fte = Column(Numeric(8, 2), nullable=True)
     library_technician_fte = Column(Numeric(8, 2), nullable=True)
     other_staff_fte = Column(Numeric(8, 2), nullable=True)
     volunteer_hours = Column(Integer, nullable=True, default=0)

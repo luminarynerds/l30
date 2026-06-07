@@ -70,6 +70,8 @@ class User(Base):
 
     role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), default=UserRole.PATRON, nullable=False, index=True)
     staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
+    # Holds an ALA-accredited MLS/MLIS — drives PLS MLS-librarian FTE split.
+    has_mls = Column(Boolean, default=False, nullable=False, server_default="false")
     dashboard_functions = Column(JSON, nullable=True)  # e.g. ["front_desk", "board_ops"]
     dashboard_tone = Column(String(20), nullable=False, server_default="standard")  # calm, standard, full
     is_active = Column(Boolean, default=True, nullable=False, index=True)

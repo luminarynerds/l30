@@ -171,7 +171,7 @@ async def test_generate_annual_report_persists_end_to_end(db_session):
 # ---------------------------------------------------------------------------
 
 async def _make_checkout(db_session, *, item_type, checked_out_at, renewal_count=0,
-                         barcode):
+                         barcode, audience=None):
     """Seed a CatalogItem + ItemCopy + Checkout of the given item_type."""
     from app.models.catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
     from app.models.inventory import ItemCopy
@@ -192,7 +192,7 @@ async def _make_checkout(db_session, *, item_type, checked_out_at, renewal_count
     item = CatalogItem(
         title=f"Item {barcode}", author="A",
         status=ItemStatus.checked_out, item_type=item_type,
-        cataloging_status=CatalogingStatus.CATALOGED,
+        cataloging_status=CatalogingStatus.CATALOGED, audience=audience,
     )
     db_session.add(item)
     await db_session.flush()
@@ -277,3 +277,63 @@ async def test_ill_counts_by_type(db_session):
 
     assert data["items_loaned_to_other_libraries"] == 2
     assert data["items_borrowed_from_other_libraries"] == 3
+
+
+# ---------------------------------------------------------------------------
+# Phase 2 — children's circulation + MLS-librarian FTE
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_childrens_circulation(db_session):
+    """Children's circulation counts only checkouts of audience=children items."""
+    from app.models.catalog import ItemType, Audience
+    from datetime import datetime, timezone
+    fy = datetime(2025, 3, 1, tzinfo=timezone.utc)
+    for i in range(3):
+        await _make_checkout(db_session, item_type=ItemType.book, checked_out_at=fy,
+                             barcode=f"CH-{i}", audience=Audience.children)
+    for i in range(2):  # adult items must not count
+        await _make_checkout(db_session, item_type=ItemType.book, checked_out_at=fy,
+                             barcode=f"AD-{i}", audience=Audience.adult)
+    await db_session.commit()
+
+    svc = AnnualReportService(db_session)
+    data = await svc._get_circulation_data(date(2024, 7, 1), date(2025, 6, 30))
+    assert data["childrens_circulation"] == 3
+
+
+async def _make_staff_shift(db_session, *, has_mls, hours, barcode):
+    from app.models.user import User, UserRole
+    from app.models.staff_schedule_fairness import StaffShift, FairnessShiftType, ShiftStatus
+    from app.core.security import hash_password
+    from datetime import date as _date, time
+    u = User(
+        email=f"staff_{barcode}@example.com", password_hash=hash_password("TestPass123!"),
+        first_name="S", last_name=barcode, role=UserRole.STAFF,
+        is_active=True, email_verified=True, has_mls=has_mls,
+    )
+    db_session.add(u)
+    await db_session.flush()
+    shift = StaffShift(
+        branch_id=1, staff_id=u.id, shift_date=_date(2025, 3, 1),
+        shift_type=FairnessShiftType.FULL_DAY, status=ShiftStatus.COMPLETED,
+        scheduled_start=time(9, 0), scheduled_end=time(17, 0),
+        scheduled_hours=hours, actual_hours=hours,
+    )
+    db_session.add(shift)
+    await db_session.flush()
+    return u
+
+
+@pytest.mark.asyncio
+async def test_mls_librarian_fte_is_subset(db_session):
+    """MLS-librarian FTE counts only has_mls staff and is < total librarian FTE."""
+    await _make_staff_shift(db_session, has_mls=True, hours=2080.0, barcode="MLS")
+    await _make_staff_shift(db_session, has_mls=False, hours=1040.0, barcode="NON")
+    await db_session.commit()
+
+    svc = AnnualReportService(db_session)
+    data = await svc._get_staff_data(date(2024, 7, 1), date(2025, 6, 30))
+    assert data["mls_librarian_fte"] is not None
+    assert float(data["mls_librarian_fte"]) == 1.0          # 2080 / 2080 divisor
+    assert data["mls_librarian_fte"] < data["librarian_fte"]  # subset of 1.5
