@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Eye, Download, CheckCircle, AlertCircle, DollarSign } from 'lucide-react'
+import { Eye, Download, CheckCircle, AlertCircle, DollarSign, ShieldCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AnnualReport, exportAsExcel, downloadFile } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
@@ -130,6 +130,16 @@ export default function ReportsList({
                         <DollarSign className="w-4 h-4" />
                         Finance
                       </button>
+                      {report.status !== 'submitted' && !report.is_validated && (
+                        <button
+                          onClick={() => handleViewDetails(report)}
+                          className="inline-flex items-center gap-1 text-earth-700 dark:text-earth-200 hover:text-lsc-rose dark:hover:text-lsc-rose-light text-sm"
+                          title="Certify report"
+                        >
+                          <ShieldCheck className="w-4 h-4" />
+                          Certify
+                        </button>
+                      )}
                       {report.status !== 'draft' && (
                         <button
                           onClick={() => handleExport(report)}

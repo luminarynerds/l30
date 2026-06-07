@@ -4,12 +4,15 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState } from 'react'
-import { X, Download, AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { X, Download, AlertCircle, CheckCircle, Loader2, ShieldCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   AnnualReport,
+  AnnualReportValidationError,
   WebsiteTrafficSection,
   validateAnnualReport,
+  certifyAnnualReport,
+  getReconciliation,
   getYoYComparison,
   exportAsExcel,
   exportAsPdf,
@@ -19,10 +22,30 @@ import {
   formatPercent,
   YoYComparison,
   ValidationResponse,
-} from '../../api/annual-reports-api'
-import { useAuth } from '../../contexts/AuthContext'
+  ReconciliationResponse,
+} from '@/api/annual-reports-api'
+import { useAuth } from '@/contexts/AuthContext'
+import { ApiError } from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+
+// A reconciliation field is "stale" only when there's a real, non-zero drift.
+// drift === null means the live source could not be compared (not a drift), and
+// `null !== 0` is true in JS, so we must guard against null explicitly.
+function isStaleField(drift: number | null): boolean {
+  return drift !== null && drift !== 0
+}
+
+// Extracts the inline validation errors from a 409 certify failure. The app
+// reshapes HTTPException(detail=dict) into { error: { code, message: <dict> } },
+// so the structured detail (with the errors array) lives at body.error.message.
+function extractCertifyErrors(err: unknown): AnnualReportValidationError[] {
+  if (!(err instanceof ApiError) || err.status !== 409) return []
+  const body = err.body as
+    | { error?: { message?: { errors?: AnnualReportValidationError[] } } }
+    | undefined
+  return body?.error?.message?.errors ?? []
+}
 
 // Type helper to safely access metric properties
 function getMetric(report: AnnualReport, key: string): number | undefined {
@@ -55,13 +78,67 @@ export default function ReportDetailsModal({
 }: ReportDetailsModalProps): React.ReactElement {
   const { t } = useTranslation()
   const { token } = useAuth()
-  const [activeTab, setActiveTab] = useState<'overview' | 'statistics' | 'yoy' | 'validation'>(
-    'overview'
-  )
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'statistics' | 'yoy' | 'reconciliation' | 'validation'
+  >('overview')
   const [validationData, setValidationData] = useState<ValidationResponse | null>(null)
   const [yoyData, setYoYData] = useState<YoYComparison | null>(null)
+  const [reconciliation, setReconciliation] = useState<ReconciliationResponse | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
+  const [isCertifying, setIsCertifying] = useState(false)
+  // Inline blocking errors from the most recent 409 certify attempt.
+  const [certifyErrors, setCertifyErrors] = useState<AnnualReportValidationError[]>([])
+
+  // Validation errors already persisted on the report object (surfaced on open).
+  const persistedErrors = Array.isArray(report.validation_errors)
+    ? report.validation_errors
+    : []
+
+  const handleCertify = async () => {
+    if (!token) return
+    setIsCertifying(true)
+    setCertifyErrors([])
+    try {
+      const result = await certifyAnnualReport(token, report.id)
+      toast.success('Report certified')
+      // Reflect the new status locally so the chip flips without a re-fetch flicker.
+      report.status = result.status as AnnualReport['status']
+      report.is_validated = result.is_validated
+      await onRefresh()
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 409) {
+        const errors = extractCertifyErrors(err)
+        setCertifyErrors(errors)
+        toast.error(
+          errors.length
+            ? `Certification blocked: ${errors.length} validation error(s)`
+            : 'Certification blocked'
+        )
+      } else if (err instanceof ApiError && err.status === 404) {
+        toast.error('Report not found')
+      } else {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+        toast.error('Failed to certify report')
+      }
+    } finally {
+      setIsCertifying(false)
+    }
+  }
+
+  const handleLoadReconciliation = async () => {
+    if (!token) return
+    setIsLoading(true)
+    try {
+      const data = await getReconciliation(token, report.id)
+      setReconciliation(data)
+    } catch (err: unknown) {
+      Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+      toast.error('Failed to load reconciliation')
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   const handleValidate = async () => {
     if (!token) return
@@ -134,9 +211,17 @@ export default function ReportDetailsModal({
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-4xl w-full mx-4 max-h-[80vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-lsc-white dark:bg-earth-800">
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            FY{report.fiscal_year} {report.state_code} Report
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              FY{report.fiscal_year} {report.state_code} Report
+            </h2>
+            {reconciliation && reconciliation.fields.some((f) => isStaleField(f.drift)) && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-300">
+                <AlertCircle className="w-3.5 h-3.5" />
+                Stale
+              </span>
+            )}
+          </div>
           <button onClick={onClose} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-700 dark:hover:text-earth-200">
             <X className="w-5 h-5" />
           </button>
@@ -144,7 +229,7 @@ export default function ReportDetailsModal({
 
         {/* Tabs */}
         <div className="flex border-b sticky top-16 bg-lsc-white dark:bg-earth-800">
-          {(['overview', 'statistics', 'yoy', 'validation'] as const).map((tab) => (
+          {(['overview', 'statistics', 'yoy', 'reconciliation', 'validation'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -204,8 +289,29 @@ export default function ReportDetailsModal({
                 </div>
               </div>
 
+              {/* Blocking validation errors: persisted on the report, plus any from
+                  the most recent 409 certify attempt. */}
+              {(persistedErrors.length > 0 || certifyErrors.length > 0) && (
+                <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <AlertCircle className="w-5 h-5 text-status-danger-600" />
+                    <p className="font-medium text-status-danger-900 dark:text-status-danger-200">
+                      Certification is blocked by validation errors
+                    </p>
+                  </div>
+                  <ul className="space-y-1 ml-7 list-disc">
+                    {[...persistedErrors, ...certifyErrors].map((error, idx) => (
+                      <li key={`${error.field}-${idx}`} className="text-sm text-status-danger-700 dark:text-status-danger-300">
+                        <span className="font-medium">{error.field}</span>
+                        <span className="ml-1">{error.message}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* Actions */}
-              <div className="flex gap-3">
+              <div className="flex gap-3 flex-wrap">
                 {report.status !== 'submitted' && (
                   <button
                     onClick={handleValidate}
@@ -214,6 +320,17 @@ export default function ReportDetailsModal({
                   >
                     {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                     {report.is_validated ? 'Re-validate' : 'Validate Report'}
+                  </button>
+                )}
+                {report.status !== 'submitted' && !report.is_validated && (
+                  <button
+                    onClick={handleCertify}
+                    disabled={isCertifying}
+                    className="px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {isCertifying && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                    <ShieldCheck className="w-4 h-4" />
+                    Certify
                   </button>
                 )}
                 <button
@@ -375,6 +492,23 @@ export default function ReportDetailsModal({
             </div>
           )}
 
+          {activeTab === 'reconciliation' && (
+            <div className="space-y-6">
+              {!reconciliation ? (
+                <button
+                  onClick={handleLoadReconciliation}
+                  disabled={isLoading}
+                  className="w-full px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                  Load Reconciliation
+                </button>
+              ) : (
+                <ReconciliationTable reconciliation={reconciliation} />
+              )}
+            </div>
+          )}
+
           {activeTab === 'validation' && (
             <div className="space-y-6">
               {!validationData ? (
@@ -451,6 +585,90 @@ function MetricCard({
     <div className="bg-earth-50 dark:bg-earth-900 rounded p-3">
       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
       <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
+    </div>
+  )
+}
+
+// Reconciliation table: stored report value vs. live source value, with drift.
+// Any field with a real non-zero drift is flagged amber.
+function ReconciliationTable({
+  reconciliation,
+}: {
+  reconciliation: ReconciliationResponse
+}): React.ReactElement {
+  const staleCount = reconciliation.fields.filter((f) => isStaleField(f.drift)).length
+  return (
+    <div className="space-y-4">
+      <div
+        className={`flex items-center gap-3 p-4 rounded border ${
+          staleCount > 0
+            ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-800'
+            : 'bg-status-success-50 dark:bg-status-success-900/20 border-status-success-200 dark:border-status-success-800'
+        }`}
+      >
+        {staleCount > 0 ? (
+          <>
+            <AlertCircle className="w-5 h-5 text-status-warning-600" />
+            <p className="text-status-warning-800 dark:text-status-warning-300">
+              <strong>{staleCount}</strong> field(s) drifted from the live source. This report
+              may be stale.
+            </p>
+          </>
+        ) : (
+          <>
+            <CheckCircle className="w-5 h-5 text-status-success-600" />
+            <p className="text-status-success-800 dark:text-status-success-300">
+              All fields match the live source.
+            </p>
+          </>
+        )}
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-lsc-border dark:border-earth-700 text-left text-lsc-dark/70 dark:text-lsc-cream/70">
+              <th className="px-3 py-2 font-medium">Field</th>
+              <th className="px-3 py-2 font-medium text-right">Stored value</th>
+              <th className="px-3 py-2 font-medium text-right">Live source</th>
+              <th className="px-3 py-2 font-medium text-right">Drift</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+            {reconciliation.fields.map((f) => {
+              const stale = isStaleField(f.drift)
+              return (
+                <tr
+                  key={f.field}
+                  data-testid={`recon-row-${f.field}`}
+                  className={
+                    stale ? 'bg-status-warning-50 dark:bg-status-warning-900/20' : undefined
+                  }
+                >
+                  <td className="px-3 py-2 font-medium text-lsc-dark dark:text-lsc-cream">
+                    {f.field}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums text-lsc-dark dark:text-lsc-cream">
+                    {f.report_value ?? '—'}
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums text-lsc-dark dark:text-lsc-cream">
+                    {f.live_source_value ?? '—'}
+                  </td>
+                  <td
+                    className={`px-3 py-2 text-right tabular-nums font-medium ${
+                      stale
+                        ? 'text-status-warning-700 dark:text-status-warning-300'
+                        : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                    }`}
+                  >
+                    {f.drift ?? '—'}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
