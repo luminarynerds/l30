@@ -36,7 +36,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "audit:ui-api-coverage": "node scripts/check-ui-api-coverage.mjs",
-    "api:generate-spec": "cd ../backend && DATABASE_URL=sqlite+aiosqlite:///./test.db SECRET_KEY=openapi-generation PII_ENCRYPTION_ENABLED=false python3 scripts/generate_openapi.py --format json --output openapi.json",
+    "api:generate-spec": "cd ../backend && DATABASE_URL=sqlite+aiosqlite:///./test.db SECRET_KEY=openapi-generation PII_ENCRYPTION_ENABLED=false .venv/bin/python scripts/generate_openapi.py --format json --output openapi.json",
     "api:generate-types": "openapi-typescript ../backend/openapi.json -o src/api/generated/schema.d.ts && python3 ../spdx_header.py --root src/api/generated --copyright \"Luminary Nerds\" --apply",
     "api:generate": "npm run api:generate-spec && npm run api:generate-types",
     "api:check": "node scripts/check-api-types-freshness.mjs",
