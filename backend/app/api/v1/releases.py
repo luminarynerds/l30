@@ -36,6 +36,8 @@ from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
                                         CreatePOFromReleasesResponse,
                                         FollowCreate, FollowedAuthorItem,
                                         FollowedAuthorsResponse, FollowResponse,
+                                        FeaturedUpcomingItem,
+                                        FeaturedUpcomingResponse,
                                         FollowUpdate, IngestEditorialRequest,
                                         IngestionStats,
                                         LibrarianReleaseItem,
@@ -381,6 +383,55 @@ async def get_my_releases(
         )
 
     return ReleaseFeedResponse(items=items, total=total)
+
+
+@router.get("/featured-upcoming", response_model=FeaturedUpcomingResponse)
+async def get_featured_upcoming(
+    age_rating: str | None = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(24, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = (
+        select(TrackerBook)
+        .options(selectinload(TrackerBook.author))
+        .where(TrackerBook.is_featured.is_(True))
+        .where(TrackerBook.status == ReleaseStatus.UPCOMING.value)
+    )
+    if age_rating:
+        query = query.where(TrackerBook.age_rating == AgeRating(age_rating).value)
+    total = (
+        await db.execute(select(func.count()).select_from(query.subquery()))
+    ).scalar_one()
+    rows = (
+        await db.execute(
+            query.order_by(TrackerBook.release_date.asc().nullslast())
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+        )
+    ).scalars().all()
+    items = []
+    for book in rows:
+        items.append(
+            FeaturedUpcomingItem(
+                tracker_book_id=book.id,
+                title=book.title,
+                author_name=book.author.name if book.author else None,
+                isbn_13=book.isbn_13,
+                release_date=book.release_date,
+                is_date_exact=book.is_date_exact,
+                source=book.source,
+                source_url=book.source_url,
+                blurb=book.blurb,
+                blurb_credit=book.blurb_credit,
+                library_status=await _get_library_status(db, book.isbn_13),
+                catalog_item_id=await _get_catalog_id(db, book.isbn_13),
+            )
+        )
+    return FeaturedUpcomingResponse(
+        items=items, total=total, page=page, per_page=per_page
+    )
 
 
 # ============ Librarian Endpoints ============
