@@ -119,7 +119,52 @@ export interface YoYComparison {
   growth_percent: Record<string, number | null>
 }
 
+export interface FinanceRevenueLines {
+  local: number
+  state: number
+  federal: number
+  other: number
+}
+
+export interface FinanceExpenditureLines {
+  salaries: number
+  benefits: number
+  print: number
+  electronic: number
+  other: number
+}
+
+export interface FinanceEntryPayload {
+  total_operating_revenue: number
+  revenue: FinanceRevenueLines
+  total_operating_expenditure: number
+  expenditure: FinanceExpenditureLines
+  capital_outlay: number
+  capital_revenue?: FinanceRevenueLines
+}
+
+export interface FinanceEntryResponse {
+  report_id: number
+  // Pydantic serializes Decimal columns to strings in JSON responses.
+  total_operating_revenue: string
+  total_operating_expenditure: string
+  capital_outlay: string
+  data_source: string
+}
+
 // ==================== API Functions ====================
+
+export async function enterAnnualReportFinance(
+  token: string,
+  reportId: number,
+  payload: FinanceEntryPayload
+): Promise<FinanceEntryResponse> {
+  return fetchApi(`/annual-reports/${reportId}/finance`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: payload,
+  })
+}
 
 export async function generateAnnualReport(
   token: string,

@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Eye, Download, CheckCircle, AlertCircle } from 'lucide-react'
+import { Eye, Download, CheckCircle, AlertCircle, DollarSign } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AnnualReport, exportAsExcel, downloadFile } from '../../api/annual-reports-api'
 import { useAuth } from '../../contexts/AuthContext'
 import ReportDetailsModal from './ReportDetailsModal'
+import FinanceEntryModal from './FinanceEntryModal'
 
 interface ReportsListProps {
   reports: AnnualReport[]
@@ -29,6 +30,7 @@ export default function ReportsList({
   const { token } = useAuth()
   const [selectedReport, setSelectedReport] = useState<AnnualReport | null>(null)
   const [showDetailsModal, setShowDetailsModal] = useState(false)
+  const [financeReport, setFinanceReport] = useState<AnnualReport | null>(null)
 
   const handleExport = async (report: AnnualReport) => {
     if (!token) return
@@ -120,6 +122,14 @@ export default function ReportsList({
                         <Eye className="w-4 h-4" />
                         View
                       </button>
+                      <button
+                        onClick={() => setFinanceReport(report)}
+                        className="inline-flex items-center gap-1 text-earth-700 dark:text-earth-200 hover:text-lsc-rose dark:hover:text-lsc-rose-light text-sm"
+                        title="Enter director finance"
+                      >
+                        <DollarSign className="w-4 h-4" />
+                        Finance
+                      </button>
                       {report.status !== 'draft' && (
                         <button
                           onClick={() => handleExport(report)}
@@ -145,6 +155,15 @@ export default function ReportsList({
           report={selectedReport}
           onClose={() => setShowDetailsModal(false)}
           onRefresh={onRefresh}
+        />
+      )}
+
+      {/* Finance Entry Modal */}
+      {financeReport && (
+        <FinanceEntryModal
+          report={financeReport}
+          onClose={() => setFinanceReport(null)}
+          onSaved={onRefresh}
         />
       )}
     </>
