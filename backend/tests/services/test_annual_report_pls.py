@@ -337,3 +337,70 @@ async def test_mls_librarian_fte_is_subset(db_session):
     assert data["mls_librarian_fte"] is not None
     assert float(data["mls_librarian_fte"]) == 1.0          # 2080 / 2080 divisor
     assert data["mls_librarian_fte"] < data["librarian_fte"]  # subset of 1.5
+
+
+# ---------------------------------------------------------------------------
+# Phase 0 Task 0.4 — definition pins for visits / reference / attendance
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_total_library_visits_from_door_count_source(db_session):
+    """PLS visits = in-person door count (VisitStatistics.total_visits), not web traffic."""
+    from app.models.usage_statistics import VisitStatistics
+    from datetime import date as _date
+    db_session.add(VisitStatistics(
+        period_start=_date(2024, 7, 1), period_end=_date(2025, 6, 30),
+        period_type="annual", total_visits=4321,
+    ))
+    await db_session.commit()
+    svc = AnnualReportService(db_session)
+    data = await svc._get_visitor_data(_date(2024, 7, 1), _date(2025, 6, 30))
+    assert data["total_library_visits"] == 4321
+
+
+@pytest.mark.asyncio
+async def test_reference_questions_from_reference_stats(db_session):
+    """PLS reference = ReferenceStatistics.total_questions."""
+    from app.models.usage_statistics import ReferenceStatistics
+    from datetime import date as _date
+    db_session.add(ReferenceStatistics(
+        period_start=_date(2024, 7, 1), period_end=_date(2025, 6, 30),
+        period_type="annual", total_questions=210,
+    ))
+    await db_session.commit()
+    svc = AnnualReportService(db_session)
+    data = await svc._get_visitor_data(_date(2024, 7, 1), _date(2025, 6, 30))
+    assert data["reference_questions_answered"] == 210
+
+
+@pytest.mark.asyncio
+async def test_program_attendance_counts_by_program_date(db_session):
+    """PLS attendance counts attended registrations for programs HELD in the FY,
+    not by when the patron registered (created_at)."""
+    from app.models.program import (
+        Program, ProgramRegistration, LibraryProgramType,
+        ProgramAudience, ProgramStatus, ProgramRegistrationStatus,
+    )
+    from datetime import date as _date, time
+    prog = Program(
+        title="Storytime", program_type=LibraryProgramType.STORYTIME,
+        audience=ProgramAudience.CHILDREN, program_date=_date(2025, 3, 1),
+        start_time=time(10, 0), status=ProgramStatus.COMPLETED,
+    )
+    db_session.add(prog)
+    await db_session.flush()
+    # 2 attended (created_at defaults to "now", outside FY2025 — must still count)
+    for _ in range(2):
+        db_session.add(ProgramRegistration(
+            program_id=prog.id, attended=True,
+            status=ProgramRegistrationStatus.ATTENDED,
+        ))
+    # a no-show must not count
+    db_session.add(ProgramRegistration(
+        program_id=prog.id, attended=False,
+        status=ProgramRegistrationStatus.REGISTERED,
+    ))
+    await db_session.commit()
+    svc = AnnualReportService(db_session)
+    data = await svc._get_program_data(_date(2024, 7, 1), _date(2025, 6, 30))
+    assert data["total_program_attendance"] == 2
