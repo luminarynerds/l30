@@ -2,10 +2,21 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { ArrowUpDown, BookOpen, Calendar, ChevronLeft, ChevronRight, RefreshCw, TrendingUp } from "lucide-react"
+import { ArrowUpDown, BookOpen, Calendar, ChevronLeft, ChevronRight, RefreshCw, Star, TrendingUp } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { daysUntil, formatReleaseDate, getAgeBadgeClass, getStatusBadgeClass } from "./utils"
 import type { LibrarianRelease, SortDir, SortField } from "./types"
+
+const SOURCE_LABELS: Record<string, string> = {
+  author_scan: "Followed authors",
+  libraryreads: "LibraryReads",
+  lj_prepub: "LJ Prepub",
+  editorial_rss: "Editorial",
+}
+
+function sourceLabel(source: string): string {
+  return SOURCE_LABELS[source] || source
+}
 
 interface Props {
   releases: LibrarianRelease[]
@@ -109,6 +120,9 @@ export default function ReleasesTable({
               <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
                 Status
               </th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                Source
+              </th>
               <th className="px-4 py-3 text-center">
                 <SortHeader field="demand">Demand</SortHeader>
               </th>
@@ -160,8 +174,11 @@ export default function ReleasesTable({
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs" title={release.book.title}>
-                          {release.book.title}
+                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs flex items-center gap-1" title={release.book.title}>
+                          {release.book.is_featured && (
+                            <Star aria-label="Featured" className="w-3.5 h-3.5 text-lsc-rose fill-lsc-rose flex-shrink-0" />
+                          )}
+                          <span className="truncate">{release.book.title}</span>
                         </p>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 truncate" title={release.author_name}>
                           {release.author_name}
@@ -181,6 +198,9 @@ export default function ReleasesTable({
                     <span className={"px-2 py-0.5 text-xs font-medium rounded " + getStatusBadgeClass(release.library_status)}>
                       {release.library_status.replace("_", " ")}
                     </span>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                    {sourceLabel(release.book.source)}
                   </td>
                   <td className="px-4 py-3 text-center">
                     {release.demand_score > 0 ? (

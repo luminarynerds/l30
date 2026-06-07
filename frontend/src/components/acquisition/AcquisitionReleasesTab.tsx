@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import { useTranslation } from "@/i18n"
 import AcquisitionErrorBoundary from "./AcquisitionErrorBoundary"
@@ -30,6 +30,15 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   const [selectedReleases, setSelectedReleases] = useState<string[]>([])
   const [detailRelease, setDetailRelease] = useState<LibrarianRelease | null>(null)
   const [showPOModal, setShowPOModal] = useState(false)
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!detailRelease) return
+    const updated = r.releases.find((rel) => rel.book.id === detailRelease.book.id)
+    if (updated && updated !== detailRelease) {
+      setDetailRelease(updated)
+    }
+  }, [r.releases])
 
   const selectableReleases = r.filteredAndSorted.filter((rel) => rel.library_status === "new")
   const allSelectableSelected =
@@ -98,6 +107,8 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       <ReleasesToolbar
         libraryStatusFilter={r.libraryStatusFilter}
         onLibraryStatusChange={r.setLibraryStatusFilter}
+        sourceFilter={r.sourceFilter}
+        onSourceChange={r.setSourceFilter}
         ageFilter={r.ageFilter}
         onAgeChange={r.setAgeFilter}
         dateRange={r.dateRange}
@@ -132,6 +143,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           release={detailRelease}
           onClose={() => setDetailRelease(null)}
           onAddToPO={handleAddDetailToPO}
+          onFeature={() => r.featureTitle(detailRelease.book.id, !detailRelease.book.is_featured)}
           formatMoney={formatMoney}
         />
       )}

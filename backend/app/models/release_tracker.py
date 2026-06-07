@@ -205,3 +205,15 @@ class UserFollow(Base):
     __table_args__ = (
         UniqueConstraint("user_id", "author_id", name="uq_user_author_follow"),
     )
+
+
+class ProcessedRssPost(Base):
+
+    __tablename__ = "processed_rss_posts"
+
+    id = Column(Integer, primary_key=True)
+    url = Column(String(1000), nullable=False, unique=True, index=True)
+    outlet = Column(String(40), nullable=False)
+    processed_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

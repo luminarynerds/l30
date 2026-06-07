@@ -34,8 +34,11 @@ from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
                                         CreateAndFollowAuthorResponse,
                                         CreatePOFromReleasesRequest,
                                         CreatePOFromReleasesResponse,
+                                        FeatureUpdateRequest,
                                         FollowCreate, FollowedAuthorItem,
                                         FollowedAuthorsResponse, FollowResponse,
+                                        FeaturedUpcomingItem,
+                                        FeaturedUpcomingResponse,
                                         FollowUpdate, IngestEditorialRequest,
                                         IngestionStats,
                                         LibrarianReleaseItem,
@@ -383,6 +386,54 @@ async def get_my_releases(
     return ReleaseFeedResponse(items=items, total=total)
 
 
+@router.get("/featured-upcoming", response_model=FeaturedUpcomingResponse)
+async def get_featured_upcoming(
+    age_rating: str | None = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(24, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    query = (
+        select(TrackerBook)
+        .options(selectinload(TrackerBook.author))
+        .where(TrackerBook.is_featured.is_(True))
+        .where(TrackerBook.status == ReleaseStatus.UPCOMING.value)
+    )
+    if age_rating:
+        query = query.where(TrackerBook.age_rating == AgeRating(age_rating).value)
+    total = (
+        await db.execute(select(func.count()).select_from(query.subquery()))
+    ).scalar_one()
+    rows = (
+        await db.execute(
+            query.order_by(TrackerBook.release_date.asc().nullslast())
+            .offset((page - 1) * per_page)
+            .limit(per_page)
+        )
+    ).scalars().all()
+    items = []
+    for book in rows:
+        items.append(
+            FeaturedUpcomingItem(
+                tracker_book_id=book.id,
+                title=book.title,
+                author_name=book.author.name if book.author else None,
+                isbn_13=book.isbn_13,
+                release_date=book.release_date,
+                is_date_exact=book.is_date_exact,
+                source=book.source,
+                source_url=book.source_url,
+                blurb=book.blurb,
+                blurb_credit=book.blurb_credit,
+                library_status=await _get_library_status(db, book.isbn_13),
+                catalog_item_id=await _get_catalog_id(db, book.isbn_13),
+            )
+        )
+    return FeaturedUpcomingResponse(
+        items=items, total=total, page=page, per_page=per_page
+    )
+
+
 # ============ Librarian Endpoints ============
 
 
@@ -415,7 +466,9 @@ async def get_librarian_releases(
     if age_rating:
         query = query.where(TrackerBook.age_rating == AgeRating(age_rating))
 
-    if source:
+    if source is not None:
+        if source not in {s.value for s in ReleaseSource}:
+            raise HTTPException(status_code=422, detail=f"Invalid source: {source}")
         query = query.where(TrackerBook.source == source)
 
     # Count total before pagination
@@ -466,6 +519,26 @@ async def get_librarian_releases(
         page=page,
         per_page=per_page,
     )
+
+
+@router.patch("/librarian/{tracker_book_id}/feature", response_model=BookResponse)
+async def set_book_featured(
+    tracker_book_id: UUID,
+    payload: FeatureUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    check_staff_access(current_user)
+    book = await get_or_404(db, TrackerBook, tracker_book_id, "Release not found")
+    book.is_featured = payload.is_featured
+    await db.commit()
+    result = await db.execute(
+        select(TrackerBook)
+        .where(TrackerBook.id == tracker_book_id)
+        .options(selectinload(TrackerBook.author))
+    )
+    book = result.scalar_one()
+    return BookResponse.model_validate(book)
 
 
 @router.post("/librarian/create-po", response_model=CreatePOFromReleasesResponse, status_code=status.HTTP_201_CREATED)
@@ -793,8 +866,10 @@ async def _get_catalog_id(db: AsyncSession, isbn: str | None) -> int | None:
     if not isbn:
         return None
 
-    result = await db.execute(select(CatalogItem.id).where(CatalogItem.isbn == isbn))
-    return result.scalar_one_or_none()
+    result = await db.execute(
+        select(CatalogItem.id).where(CatalogItem.isbn == isbn).limit(1)
+    )
+    return result.scalars().first()
 
 
 # Import timedelta at top

@@ -9,6 +9,8 @@ import type { DateRange } from "./types"
 interface Props {
   libraryStatusFilter: string
   onLibraryStatusChange: (v: string) => void
+  sourceFilter: string
+  onSourceChange: (v: string) => void
   ageFilter: string
   onAgeChange: (v: string) => void
   dateRange: DateRange
@@ -22,6 +24,8 @@ interface Props {
 export default function ReleasesToolbar({
   libraryStatusFilter,
   onLibraryStatusChange,
+  sourceFilter,
+  onSourceChange,
   ageFilter,
   onAgeChange,
   dateRange,
@@ -47,6 +51,19 @@ export default function ReleasesToolbar({
         <option value="new">{t('components.acquisition.acquisitionReleasesTab.newNotInLibrary')}</option>
         <option value="owned">Already Owned</option>
         <option value="on_order">On Order</option>
+      </select>
+
+      <select
+        value={sourceFilter}
+        onChange={(e) => onSourceChange(e.target.value)}
+        aria-label={t('components.acquisition.acquisitionReleasesTab.filterBySource')}
+        className={selectClass}
+      >
+        <option value="">All sources</option>
+        <option value="author_scan">Followed authors</option>
+        <option value="libraryreads">LibraryReads</option>
+        <option value="lj_prepub">LJ Prepub Alert</option>
+        <option value="editorial_rss">Editorial feed</option>
       </select>
 
       <select

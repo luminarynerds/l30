@@ -277,6 +277,10 @@ class IngestEditorialRequest(StrictInputSchema):
     sheet_id: str | None = None
 
 
+class FeatureUpdateRequest(StrictInputSchema):
+    is_featured: bool
+
+
 class IngestionStats(BaseModel):
     authors_scanned: int
     books_found: int
@@ -327,6 +331,28 @@ class CreateAndFollowAuthorResponse(BaseModel):
 class StaffAuthorsResponse(BaseModel):
 
     items: list[AuthorResponse]
+    total: int
+    page: int
+    per_page: int
+
+
+class FeaturedUpcomingItem(BaseModel):
+    tracker_book_id: UUID
+    title: str
+    author_name: str | None = None
+    isbn_13: str | None = None
+    release_date: date | None = None
+    is_date_exact: bool = True
+    source: str
+    source_url: str | None = None
+    blurb: str | None = None
+    blurb_credit: str | None = None
+    library_status: str
+    catalog_item_id: int | None = None
+
+
+class FeaturedUpcomingResponse(BaseModel):
+    items: list[FeaturedUpcomingItem]
     total: int
     page: int
     per_page: int

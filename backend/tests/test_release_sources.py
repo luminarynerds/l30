@@ -37,7 +37,7 @@ def test_libraryreads_parse_filters_month_and_maps_fields():
     assert top.source == "libraryreads"
     assert top.isbn_13 == "9780062316097"
     assert top.release_date.isoformat() == "2026-06-15"
-    assert top.author_name == "Clear, James"
+    assert top.author_name == "James Clear"
     assert top.blurb == "A great pick."
     assert top.blurb_credit == "Mara Bandy Fass, Champaign PL"
     assert top.genre == "Self-Help"
@@ -71,7 +71,7 @@ def test_lj_prepub_parse_maps_columns_and_optional_series():
     g = next(t for t in titles if t.title == "The Gothic Hour")
     assert g.source == "lj_prepub"
     assert g.isbn_13 == "9798217187492"
-    assert g.author_name == "Smith, Ada"
+    assert g.author_name == "Ada Smith"
     assert g.publisher == "William Morrow"
     assert g.release_date.isoformat() == "2026-08-04"
     assert g.list_price == 27.0
@@ -90,3 +90,14 @@ def test_lj_prepub_rejects_unexpected_headers():
         assert False, "expected ValueError"
     except ValueError as e:
         assert "header" in str(e).lower()
+
+
+from app.services.release_sources.base import normalize_author_name
+
+
+def test_normalize_author_name():
+    assert normalize_author_name("Smith, Jane") == "Jane Smith"
+    assert normalize_author_name("Smith, Jane Q.") == "Jane Q. Smith"
+    assert normalize_author_name("Madonna") == "Madonna"
+    assert normalize_author_name("") is None
+    assert normalize_author_name(None) is None
