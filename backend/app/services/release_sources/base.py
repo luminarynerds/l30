@@ -5,8 +5,6 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from app.schemas.release_tracker import EditorialTitle
-
 _ISBN13_RE = re.compile(r"(97[89]\d{10})")
 
 
