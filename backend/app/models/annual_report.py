@@ -75,6 +75,12 @@ class AnnualReport(Base):
     # PLS children's circulation (checkouts of audience=children items)
     childrens_circulation = Column(Integer, nullable=True, default=0)
 
+    # PLS third-party e-platform circulation (OverDrive/Libby, Hoopla, e-audio).
+    # Staff-entered; folded into electronic_circulation and total_circulation.
+    third_party_electronic_circulation = Column(Integer, nullable=True)
+    # Per-platform breakdown, e.g. {"overdrive": 1200, "hoopla": 300}
+    electronic_circulation_by_platform = Column(JSONB, nullable=True)
+
     # Checkouts by item type (JSONB)
     checkouts_by_item_type = Column(JSONB, nullable=True)
     # e.g., {"book": 10000, "dvd": 2000, "ebook": 5000, "audiobook": 1500, ...}
