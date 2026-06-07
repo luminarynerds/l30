@@ -121,6 +121,9 @@ class Vendor(Base, TimestampMixin):
     address = Column(Text)
     account_number = Column(String(100))
     notes = Column(Text)
+    code = Column(String(50))
+    website = Column(String(255))
+    discount_percentage = Column(Numeric(5, 2))
     is_active = Column(Boolean, default=True, nullable=False)
 
     # Relationships
