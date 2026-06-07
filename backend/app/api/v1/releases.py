@@ -391,7 +391,6 @@ async def get_featured_upcoming(
     page: int = Query(1, ge=1),
     per_page: int = Query(24, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     query = (
         select(TrackerBook)
@@ -846,8 +845,10 @@ async def _get_catalog_id(db: AsyncSession, isbn: str | None) -> int | None:
     if not isbn:
         return None
 
-    result = await db.execute(select(CatalogItem.id).where(CatalogItem.isbn == isbn))
-    return result.scalar_one_or_none()
+    result = await db.execute(
+        select(CatalogItem.id).where(CatalogItem.isbn == isbn).limit(1)
+    )
+    return result.scalars().first()
 
 
 # Import timedelta at top

@@ -23,3 +23,9 @@ async def test_featured_upcoming_returns_only_featured_upcoming(staff_client, te
     assert titles == ["LR Featured"]
     assert resp.json()["items"][0]["source"] == "libraryreads"
     assert resp.json()["items"][0]["library_status"] in {"new", "owned", "on_order"}
+
+
+@pytest.mark.asyncio
+async def test_featured_upcoming_is_public(client, test_db):
+    resp = await client.get("/api/v1/releases/featured-upcoming")
+    assert resp.status_code == 200
