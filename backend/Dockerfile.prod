@@ -21,10 +21,17 @@ COPY app/ ./app/
 # The CPU PyTorch index keeps torch's footprint to ~200MB instead of the
 # default 2GB+ CUDA wheel. The [rerank] extra pulls torch + sentence-
 # transformers in for the catalog cross-encoder reranker.
-RUN pip install --user --no-cache-dir --upgrade pip setuptools wheel hatchling && \
+# ghtoken (BuildKit secret) authenticates the private `marcforge` git dependency.
+# The token only exists during this RUN; the temporary git config that embeds it
+# is removed in the same layer, and the builder stage is discarded from the final
+# multi-stage image, so the token never reaches a published layer.
+RUN --mount=type=secret,id=ghtoken \
+    pip install --user --no-cache-dir --upgrade pip setuptools wheel hatchling && \
+    git config --global url."https://$(cat /run/secrets/ghtoken)@github.com/".insteadOf "https://github.com/" && \
     pip install --user --no-cache-dir \
         --extra-index-url https://download.pytorch.org/whl/cpu \
-        ".[rerank]"
+        ".[rerank]" && \
+    rm -f /root/.gitconfig
 
 # Bake the bge-reranker-v2-m3 weights into the image at build time. This
 # adds ~600MB to the runtime layer but avoids a cold-start network fetch
