@@ -8,7 +8,7 @@ import uuid
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Dict, List, Optional, Tuple
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import and_, func
 from app.core.logging import get_logger
 
@@ -27,7 +27,7 @@ logger = get_logger(__name__)
 
 class PayrollIntegrationService:
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         self.db = db
 
     async def generate_payroll_records(
@@ -36,17 +36,18 @@ class PayrollIntegrationService:
         pay_period_start: date,
         pay_period_end: date,
     ) -> List[PayrollRecord]:
-        query = self.db.query(StaffShift).filter(
-            and_(
-                StaffShift.shift_date >= pay_period_start,
-                StaffShift.shift_date <= pay_period_end,
-                StaffShift.status.in_([ShiftStatus.COMPLETED, ShiftStatus.CONFIRMED]),
-            )
-        )
+        from sqlalchemy import select
+        conditions = [
+            StaffShift.shift_date >= pay_period_start,
+            StaffShift.shift_date <= pay_period_end,
+            StaffShift.status.in_([ShiftStatus.COMPLETED, ShiftStatus.CONFIRMED]),
+        ]
         if branch_id:
-            query = query.filter(StaffShift.branch_id == branch_id)
-
-        shifts = query.order_by(StaffShift.staff_id, StaffShift.shift_date).all()
+            conditions.append(StaffShift.branch_id == branch_id)
+        shifts = (await self.db.execute(
+            select(StaffShift).where(and_(*conditions))
+            .order_by(StaffShift.staff_id, StaffShift.shift_date)
+        )).scalars().all()
 
         records = []
         # Track weekly hours per staff for overtime calculation
@@ -63,23 +64,23 @@ class PayrollIntegrationService:
                 staff_weekly_hours[sid][week_start] = 0.0
 
             # Check for existing record
-            existing = self.db.query(PayrollRecord).filter(
-                and_(
+            existing = (await self.db.execute(
+                select(PayrollRecord).where(and_(
                     PayrollRecord.staff_id == sid,
                     PayrollRecord.shift_id == shift.id,
-                )
-            ).first()
+                ))
+            )).scalars().first()
             if existing:
                 records.append(existing)
                 staff_weekly_hours[sid][week_start] += existing.regular_hours + existing.overtime_hours
                 continue
 
             # Get staff profile for rate info
-            profile = self.db.query(StaffSchedulingProfile).filter(
-                StaffSchedulingProfile.staff_id == sid
-            ).first()
+            profile = (await self.db.execute(
+                select(StaffSchedulingProfile).where(StaffSchedulingProfile.staff_id == sid)
+            )).scalars().first()
 
-            actual_hours = shift.actual_hours or shift.scheduled_hours
+            actual_hours = shift.actual_hours if shift.actual_hours is not None else shift.scheduled_hours
             rate = await PayRateService(self.db).get_rate_for_date(sid, shift.shift_date)
 
             # Calculate hours breakdown
@@ -214,21 +215,22 @@ class PayrollIntegrationService:
         pay_period_start: date,
         pay_period_end: date,
     ) -> Dict:
-        query = self.db.query(PayrollRecord).filter(
-            and_(
+        from sqlalchemy import select
+        records = (await self.db.execute(
+            select(PayrollRecord).where(and_(
                 PayrollRecord.pay_period_start == pay_period_start,
                 PayrollRecord.pay_period_end == pay_period_end,
-            )
-        )
-
-        records = query.all()
+            ))
+        )).scalars().all()
 
         # Group by staff
         staff_summary = {}
         for record in records:
             sid = record.staff_id
             if sid not in staff_summary:
-                user = self.db.query(User).filter(User.id == sid).first()
+                user = (await self.db.execute(
+                    select(User).where(User.id == sid)
+                )).scalars().first()
                 name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"#{sid}"
                 staff_summary[sid] = {
                     "staff_id": sid,
@@ -272,17 +274,17 @@ class PayrollIntegrationService:
         approved_by_id: int,
         staff_id: Optional[int] = None,
     ) -> int:
-        query = self.db.query(PayrollRecord).filter(
-            and_(
-                PayrollRecord.pay_period_start == pay_period_start,
-                PayrollRecord.pay_period_end == pay_period_end,
-                PayrollRecord.is_approved == False,
-            )
-        )
+        from sqlalchemy import select
+        conditions = [
+            PayrollRecord.pay_period_start == pay_period_start,
+            PayrollRecord.pay_period_end == pay_period_end,
+            PayrollRecord.is_approved == False,  # noqa: E712
+        ]
         if staff_id:
-            query = query.filter(PayrollRecord.staff_id == staff_id)
-
-        records = query.all()
+            conditions.append(PayrollRecord.staff_id == staff_id)
+        records = (await self.db.execute(
+            select(PayrollRecord).where(and_(*conditions))
+        )).scalars().all()
         for record in records:
             record.is_approved = True
             record.approved_by_id = approved_by_id
