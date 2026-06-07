@@ -157,6 +157,24 @@ class ExternalBookResult(BaseModel):
     description: str | None = None
 
 
+class EditorialTitle(BaseModel):
+    source: str
+    source_url: str | None = None
+    title: str
+    subtitle: str | None = None
+    author_name: str | None = None
+    isbn_13: str | None = None
+    release_date: date | None = None
+    is_date_exact: bool = True
+    publisher: str | None = None
+    blurb: str | None = None
+    blurb_credit: str | None = None
+    genre: str | None = None
+    age_rating: str = "adult"
+    is_featured: bool = False
+    list_price: float | None = None
+
+
 # ============ Follow Schemas ============
 
 
