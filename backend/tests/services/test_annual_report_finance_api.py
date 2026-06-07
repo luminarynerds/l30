@@ -78,3 +78,50 @@ async def test_patch_finance_rejects_expenditure_sum_mismatch(staff_client, test
 async def test_patch_finance_unknown_report_404(staff_client, test_db):
     resp = await staff_client.patch(f"{API}/999999/finance", json=_payload())
     assert resp.status_code == 404
+
+
+async def test_patch_finance_rejects_capital_sum_mismatch(staff_client, test_db):
+    report = await _make_report(test_db)
+    bad = _payload(
+        capital_outlay="5.00",
+        capital_revenue={"local": 3, "state": 0, "federal": 0, "other": 0},  # 3 != 5
+    )
+    resp = await staff_client.patch(f"{API}/{report.id}/finance", json=bad)
+    assert resp.status_code == 422
+    assert "capital" in resp.json()["error"]["message"].lower()
+
+
+async def test_patch_finance_capital_match_persists(staff_client, test_db):
+    report = await _make_report(test_db)
+    good = _payload(
+        capital_outlay="12.00",
+        capital_revenue={"local": 7, "state": 5, "federal": 0, "other": 0},  # 12 == 12
+    )
+    resp = await staff_client.patch(f"{API}/{report.id}/finance", json=good)
+    assert resp.status_code == 200, resp.text
+
+    await test_db.refresh(report)
+    assert float(report.capital_outlay) == 12.0
+    assert report.capital_revenue == {"local": 7, "state": 5, "federal": 0, "other": 0}
+
+
+async def test_patch_finance_quantizes_breakdown_to_cents(staff_client, test_db):
+    # Inputs with sub-cent fractions that float-drift if stored as raw float():
+    # 33.333... + 33.333... + 33.334 == 100.00 within the 0.01 tolerance, but the
+    # stored breakdown values must be clean 2-decimal numbers, not 33.3333333.
+    report = await _make_report(test_db)
+    payload = _payload(
+        total_operating_revenue="100.00",
+        revenue={"local": "33.335", "state": "33.335", "federal": "33.33", "other": "0"},
+    )
+    resp = await staff_client.patch(f"{API}/{report.id}/finance", json=payload)
+    assert resp.status_code == 200, resp.text
+
+    await test_db.refresh(report)
+    rev = report.revenue_by_source
+    # Each value is exact to cents (no float drift), stored as JSON numbers.
+    for v in rev.values():
+        assert isinstance(v, float)
+        assert round(v, 2) == v
+    assert rev["local"] == 33.34  # 33.335 quantizes (ROUND_HALF_EVEN) to 33.34
+    assert rev["federal"] == 33.33

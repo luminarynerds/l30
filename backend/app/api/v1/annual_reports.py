@@ -18,6 +18,7 @@ import io
 import json
 from app.core.logging import get_logger
 from datetime import date, datetime, timezone
+from decimal import Decimal
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -45,6 +46,16 @@ router = APIRouter(prefix="/annual-reports", tags=["annual-reports"])
 
 def _status_str(s) -> str:
     return s.value if hasattr(s, 'value') else str(s) if s else "draft"
+
+
+def _money(value) -> float:
+    """Quantize a money value to cents and return it as a JSON number.
+
+    JSONB finance breakdowns are display values read as numbers by the
+    exporters/frontend; storing ``float(Decimal)`` directly can drift pennies on
+    large budgets, so quantize to two decimal places before the float cast.
+    """
+    return float(Decimal(str(value)).quantize(Decimal("0.01")))
 
 
 # ==========================================
@@ -437,21 +448,35 @@ async def enter_annual_report_finance(
                 detail="Expenditure lines do not sum to total operating expenditure.",
             )
 
+        # Capital revenue lines (when supplied) must reconcile to capital outlay.
+        if payload.capital_revenue is not None:
+            cap = payload.capital_revenue
+            if not sums_match(
+                payload.capital_outlay,
+                [cap.local, cap.state, cap.federal, cap.other],
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="Capital revenue lines do not sum to capital outlay.",
+                )
+
         # JSONB columns hold display breakdowns; the Numeric columns are authoritative.
+        # Quantize each breakdown value to cents so large budgets don't float-drift
+        # pennies; kept as JSON numbers (exporters/frontend read them as numbers).
         report.total_operating_revenue = payload.total_operating_revenue
         report.revenue_by_source = {
-            "local": float(rev.local),
-            "state": float(rev.state),
-            "federal": float(rev.federal),
-            "other": float(rev.other),
+            "local": _money(rev.local),
+            "state": _money(rev.state),
+            "federal": _money(rev.federal),
+            "other": _money(rev.other),
         }
         report.total_operating_expenditure = payload.total_operating_expenditure
         report.expenditure_by_category = {
-            "salaries": float(exp.salaries),
-            "benefits": float(exp.benefits),
-            "print": float(exp.print),
-            "electronic": float(exp.electronic),
-            "other": float(exp.other),
+            "salaries": _money(exp.salaries),
+            "benefits": _money(exp.benefits),
+            "print": _money(exp.print),
+            "electronic": _money(exp.electronic),
+            "other": _money(exp.other),
         }
         # Roll the PLS lines into the columns the report/exports already display.
         report.personnel_expenditure = exp.salaries + exp.benefits
@@ -462,10 +487,10 @@ async def enter_annual_report_finance(
         if payload.capital_revenue is not None:
             cap = payload.capital_revenue
             report.capital_revenue = {
-                "local": float(cap.local),
-                "state": float(cap.state),
-                "federal": float(cap.federal),
-                "other": float(cap.other),
+                "local": _money(cap.local),
+                "state": _money(cap.state),
+                "federal": _money(cap.federal),
+                "other": _money(cap.other),
             }
 
         # Tag finance as director-entered (reassign so SQLAlchemy tracks the JSONB change).
@@ -760,6 +785,15 @@ async def export_annual_report_excel(
             "Items Withdrawn During Year": report.items_withdrawn_during_year,
         })
 
+        cap_rev = report.capital_revenue or {}
+        add_section("Financial Statistics", {
+            "Capital Outlay": report.capital_outlay,
+            "Capital Revenue - Local": cap_rev.get("local"),
+            "Capital Revenue - State": cap_rev.get("state"),
+            "Capital Revenue - Federal": cap_rev.get("federal"),
+            "Capital Revenue - Other": cap_rev.get("other"),
+        })
+
         # Column widths
         ws.column_dimensions['A'].width = 40
         ws.column_dimensions['B'].width = 20
@@ -900,6 +934,15 @@ async def export_annual_report_pdf(
             "Items Withdrawn During Year": report.items_withdrawn_during_year,
         })
 
+        cap_rev = report.capital_revenue or {}
+        add_section("Financial Statistics", {
+            "Capital Outlay": report.capital_outlay,
+            "Capital Revenue - Local": cap_rev.get("local"),
+            "Capital Revenue - State": cap_rev.get("state"),
+            "Capital Revenue - Federal": cap_rev.get("federal"),
+            "Capital Revenue - Other": cap_rev.get("other"),
+        })
+
         # Build PDF
         doc.build(elements)
         pdf_buffer.seek(0)
@@ -990,6 +1033,16 @@ async def export_annual_report_xml(
         ET.SubElement(collection, "TotalTitlesOwned").text = str(report.total_titles_owned or 0)
         ET.SubElement(collection, "ItemsAddedDuringYear").text = str(report.items_added_during_year or 0)
         ET.SubElement(collection, "ItemsWithdrawnDuringYear").text = str(report.items_withdrawn_during_year or 0)
+
+        # Financial statistics
+        cap_rev = report.capital_revenue or {}
+        financial = ET.SubElement(root, "FinancialStatistics")
+        ET.SubElement(financial, "CapitalOutlay").text = str(report.capital_outlay or 0)
+        capital_revenue = ET.SubElement(financial, "CapitalRevenue")
+        ET.SubElement(capital_revenue, "Local").text = str(cap_rev.get("local") or 0)
+        ET.SubElement(capital_revenue, "State").text = str(cap_rev.get("state") or 0)
+        ET.SubElement(capital_revenue, "Federal").text = str(cap_rev.get("federal") or 0)
+        ET.SubElement(capital_revenue, "Other").text = str(cap_rev.get("other") or 0)
 
         # Format XML with indentation
         xml_string = minidom.parseString(ET.tostring(root)).toprettyxml(indent="  ")
