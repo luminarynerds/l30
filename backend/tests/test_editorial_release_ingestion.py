@@ -66,6 +66,7 @@ async def test_editorial_merges_into_existing_author_scanned_book(test_db):
     await test_db.refresh(refreshed)
     assert refreshed.is_featured is True
     assert refreshed.blurb == "A staff pick."
+    assert refreshed.source == "libraryreads"
 
 
 @pytest.mark.asyncio

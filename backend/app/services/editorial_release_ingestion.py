@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logging import get_logger
-from app.models.release_tracker import ReleaseStatus, TrackerAuthor, TrackerBook
+from app.models.release_tracker import ReleaseSource, ReleaseStatus, TrackerAuthor, TrackerBook
 from app.schemas.release_tracker import EditorialTitle, IngestionStats
 from app.services.release_ingestion import ReleaseIngestionService
 
@@ -92,6 +92,13 @@ class EditorialReleaseIngestionService:
 
     def _merge(self, book: TrackerBook, item: EditorialTitle) -> bool:
         changed = False
+        if (
+            item.source
+            and book.source == ReleaseSource.AUTHOR_SCAN.value
+            and item.source != ReleaseSource.AUTHOR_SCAN.value
+        ):
+            book.source = item.source
+            changed = True
         if item.is_featured and not book.is_featured:
             book.is_featured = True
             changed = True
