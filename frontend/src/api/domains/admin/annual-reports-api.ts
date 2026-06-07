@@ -152,6 +152,26 @@ export interface FinanceEntryResponse {
   data_source: string
 }
 
+export interface ReconciliationField {
+  field: string
+  // Numeric counts (ints), not Decimal money, so these stay numbers in JSON.
+  report_value: number | null
+  live_source_value: number | null
+  drift: number | null
+}
+
+export interface ReconciliationResponse {
+  report_id: number
+  fields: ReconciliationField[]
+}
+
+export interface CertifyResponse {
+  report_id: number
+  status: string
+  is_validated: boolean
+  validated_by_id: number | null
+}
+
 // ==================== API Functions ====================
 
 export async function enterAnnualReportFinance(
@@ -163,6 +183,26 @@ export async function enterAnnualReportFinance(
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
     body: payload,
+  })
+}
+
+export async function getReconciliation(
+  token: string,
+  reportId: number
+): Promise<ReconciliationResponse> {
+  return fetchApi(`/annual-reports/${reportId}/reconciliation`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+}
+
+export async function certifyAnnualReport(
+  token: string,
+  reportId: number
+): Promise<CertifyResponse> {
+  return fetchApi(`/annual-reports/${reportId}/certify`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
   })
 }
 
