@@ -9,7 +9,7 @@ import { getFeaturedUpcoming, type FeaturedUpcomingItem } from '@/api/releases-a
 
 function formatWhen(item: FeaturedUpcomingItem, t: (k: string, f?: string) => string): string {
   if (!item.release_date) return t('comingSoon.tbd', 'Coming soon')
-  const d = new Date(item.release_date)
+  const d = new Date(`${item.release_date}T00:00:00`)
   const month = d.toLocaleString('en-US', { month: 'long' })
   return item.is_date_exact
     ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
