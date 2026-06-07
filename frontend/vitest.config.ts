@@ -19,7 +19,10 @@ export default defineConfig({
     // happy-dom is 2-3x faster than jsdom for most React tests
     environment: "happy-dom",
     setupFiles: ["./src/__tests__/setup.ts"],
-    include: ["src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
+      "scripts/**/*.{test,spec}.{js,mjs,cjs,ts,mts}",
+    ],
     // Performance optimizations
     pool: "threads",
     threads: {
