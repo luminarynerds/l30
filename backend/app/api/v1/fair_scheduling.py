@@ -22,7 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from .dependencies import require_staff
+from .dependencies import require_staff, require_admin
 from ...models import User
 from ...schemas.fair_scheduling import (
     # Schedule Generation
@@ -545,12 +545,12 @@ async def get_team_fatigue(
 # Payroll Integration
 # ============================================================================
 
-@router.post("/payroll/generate", response_model=list, dependencies=[Depends(require_staff)])
+@router.post("/payroll/generate", response_model=list, dependencies=[Depends(require_admin)])
 async def generate_payroll(
     pay_period_start: date = Query(...),
     pay_period_end: date = Query(...),
     branch_id: Optional[int] = Query(None),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Generate payroll records for a pay period."""
@@ -563,10 +563,10 @@ async def generate_payroll(
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
-@router.post("/payroll/export", response_model=PayrollExportResponse, dependencies=[Depends(require_staff)])
+@router.post("/payroll/export", response_model=PayrollExportResponse, dependencies=[Depends(require_admin)])
 async def export_payroll(
     request: PayrollExportRequest,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Export payroll data in specified format."""
@@ -595,12 +595,12 @@ async def export_payroll(
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
-@router.get("/payroll/summary", response_model=PayrollSummaryResponse, dependencies=[Depends(require_staff)])
+@router.get("/payroll/summary", response_model=PayrollSummaryResponse, dependencies=[Depends(require_admin)])
 async def get_payroll_summary(
     pay_period_start: date = Query(...),
     pay_period_end: date = Query(...),
     branch_id: Optional[int] = Query(None),
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Get payroll summary for a pay period."""
@@ -610,10 +610,10 @@ async def get_payroll_summary(
     return PayrollSummaryResponse(**summary)
 
 
-@router.post("/payroll/approve", dependencies=[Depends(require_staff)])
+@router.post("/payroll/approve", dependencies=[Depends(require_admin)])
 async def approve_payroll(
     request: PayrollApproveRequest,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Approve payroll records for a pay period."""
