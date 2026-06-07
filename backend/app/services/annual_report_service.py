@@ -19,7 +19,7 @@ from ..models.annual_report import (
     ReportStatus,
 )
 from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
-from ..models.catalog import CatalogItem, ItemType
+from ..models.catalog import CatalogItem, ItemType, Audience
 from ..models.interlibrary_loan import ILLRequest, ILLRequestType
 from ..models.inventory import ItemCopy
 from ..models.user import User, PatronStatus, UserRole
@@ -235,6 +235,20 @@ class AnnualReportService:
             electronic_circulation = (await self.db.execute(elec_query)).scalar() or 0
             physical_circulation = (total_checkouts or 0) - electronic_circulation
 
+            # Children's circulation = checkouts of items classified audience=children.
+            childrens_query = (
+                select(func.count(Checkout.id))
+                .join(CatalogItem, Checkout.item_id == CatalogItem.id)
+                .where(
+                    and_(
+                        Checkout.checked_out_at >= period_start,
+                        Checkout.checked_out_at <= period_end,
+                        CatalogItem.audience == Audience.children,
+                    )
+                )
+            )
+            childrens_circulation = (await self.db.execute(childrens_query)).scalar() or 0
+
             return {
                 "total_checkouts": total_checkouts,
                 "total_renewals": total_renewals,
@@ -242,6 +256,7 @@ class AnnualReportService:
                 "total_circulation": total_circulation,
                 "electronic_circulation": electronic_circulation,
                 "physical_circulation": physical_circulation,
+                "childrens_circulation": childrens_circulation,
                 "checkouts_by_item_type": checkouts_by_type or None,
                 "total_holds_placed": total_holds_placed,
                 "total_holds_filled": total_holds_filled,
@@ -750,6 +765,17 @@ class AnnualReportService:
             other_hours = sum(hours_by_role.get(r, 0.0) for r in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR))
             total_hours = librarian_hours + other_hours
 
+            # MLS-credentialed hours — subset of staff, filtered by User.has_mls.
+            mls_hours = float((await self.db.execute(
+                select(func.coalesce(func.sum(StaffShift.actual_hours), 0))
+                .join(User, StaffShift.staff_id == User.id)
+                .where(and_(
+                    StaffShift.shift_date.between(start_date, end_date),
+                    User.role.in_(staff_roles),
+                    User.has_mls.is_(True),
+                ))
+            )).scalar() or 0)
+
             def fte(h):
                 v = (Decimal(str(h)) / Decimal(fte_divisor)).quantize(Decimal("0.01"))
                 return v if v > 0 else None
@@ -757,6 +783,7 @@ class AnnualReportService:
             return {
                 "total_staff_fte": fte(total_hours),
                 "librarian_fte": fte(librarian_hours),
+                "mls_librarian_fte": fte(mls_hours),
                 "other_staff_fte": fte(other_hours),
                 "staff_by_role": {str(r.value if hasattr(r, "value") else r): h for r, h in hours_by_role.items()} or None,
                 "volunteer_hours": await self._get_volunteer_hours(start_date, end_date),
