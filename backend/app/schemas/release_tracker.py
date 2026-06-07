@@ -127,6 +127,11 @@ class BookResponse(BookBase):
     # tracker_books.age_rating is nullable in the DB; override BookBase to allow None
     # so list endpoints don't 500 on legacy rows with no rating set.
     age_rating: str | None = "adult"
+    source: str = "author_scan"
+    source_url: str | None = None
+    blurb: str | None = None
+    blurb_credit: str | None = None
+    is_featured: bool = False
     class Config:
         from_attributes = True
 
@@ -155,6 +160,24 @@ class ExternalBookResult(BaseModel):
     list_price: float | None = None
     cover_url: str | None = None
     description: str | None = None
+
+
+class EditorialTitle(BaseModel):
+    source: str
+    source_url: str | None = None
+    title: str
+    subtitle: str | None = None
+    author_name: str | None = None
+    isbn_13: str | None = None
+    release_date: date | None = None
+    is_date_exact: bool = True
+    publisher: str | None = None
+    blurb: str | None = None
+    blurb_credit: str | None = None
+    genre: str | None = None
+    age_rating: str = "adult"
+    is_featured: bool = False
+    list_price: float | None = None
 
 
 # ============ Follow Schemas ============
@@ -246,6 +269,12 @@ class RefreshAuthorRequest(StrictInputSchema):
 class RefreshAllRequest(StrictInputSchema):
     authors_only: bool = False  # Only refresh author metadata, not books
     force: bool = False
+
+
+class IngestEditorialRequest(StrictInputSchema):
+    source: str
+    month: str | None = None
+    sheet_id: str | None = None
 
 
 class IngestionStats(BaseModel):

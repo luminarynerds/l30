@@ -32,6 +32,14 @@ class ReleaseStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
+class ReleaseSource(str, enum.Enum):
+
+    AUTHOR_SCAN = "author_scan"
+    LIBRARYREADS = "libraryreads"
+    LJ_PREPUB = "lj_prepub"
+    EDITORIAL_RSS = "editorial_rss"
+
+
 class ProfileType(str, enum.Enum):
 
     PARENT = "parent"
@@ -130,6 +138,21 @@ class TrackerBook(Base):
     # Media
     cover_url = Column(Text)
     thumbnail_url = Column(Text)
+
+    # Editorial provenance (pre-pub source connectors)
+    source = Column(
+        String(30),
+        default=ReleaseSource.AUTHOR_SCAN.value,
+        server_default=ReleaseSource.AUTHOR_SCAN.value,
+        nullable=False,
+        index=True,
+    )
+    source_url = Column(Text)
+    blurb = Column(Text)
+    blurb_credit = Column(String(255))
+    is_featured = Column(
+        Boolean, default=False, server_default="false", nullable=False, index=True
+    )
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
