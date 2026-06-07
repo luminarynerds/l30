@@ -19,6 +19,8 @@ FEEDS = [
     ("millions", "https://themillions.com/feed"),
     ("lithub", "https://lithub.com/feed/"),
     ("bookriot", "https://bookriot.com/feed"),
+    ("tlt", "https://teenlibrariantoolbox.com/feed/"),
+    ("brown-bookshelf", "https://thebrownbookshelf.com/feed/"),
 ]
 
 

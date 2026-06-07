@@ -1,4 +1,4 @@
-from app.services.release_sources.rss_feeds import parse_feed
+from app.services.release_sources.rss_feeds import FEEDS, parse_feed
 
 _RSS = """<?xml version="1.0"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
@@ -28,3 +28,8 @@ def test_parse_feed_extracts_items_and_prefers_content_encoded():
     b = items[1]
     assert b["url"].endswith("/x.html")
     assert b["body"] == "only desc"
+
+
+def test_feeds_include_youth_diverse_sources():
+    slugs = {slug for slug, _ in FEEDS}
+    assert {"tlt", "brown-bookshelf"} <= slugs
