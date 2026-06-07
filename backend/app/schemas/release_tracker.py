@@ -277,6 +277,10 @@ class IngestEditorialRequest(StrictInputSchema):
     sheet_id: str | None = None
 
 
+class FeatureUpdateRequest(StrictInputSchema):
+    is_featured: bool
+
+
 class IngestionStats(BaseModel):
     authors_scanned: int
     books_found: int

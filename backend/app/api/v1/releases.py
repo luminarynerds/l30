@@ -34,6 +34,7 @@ from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
                                         CreateAndFollowAuthorResponse,
                                         CreatePOFromReleasesRequest,
                                         CreatePOFromReleasesResponse,
+                                        FeatureUpdateRequest,
                                         FollowCreate, FollowedAuthorItem,
                                         FollowedAuthorsResponse, FollowResponse,
                                         FeaturedUpcomingItem,
@@ -518,6 +519,26 @@ async def get_librarian_releases(
         page=page,
         per_page=per_page,
     )
+
+
+@router.patch("/librarian/{tracker_book_id}/feature", response_model=BookResponse)
+async def set_book_featured(
+    tracker_book_id: UUID,
+    payload: FeatureUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    check_staff_access(current_user)
+    book = await get_or_404(db, TrackerBook, tracker_book_id, "Release not found")
+    book.is_featured = payload.is_featured
+    await db.commit()
+    result = await db.execute(
+        select(TrackerBook)
+        .where(TrackerBook.id == tracker_book_id)
+        .options(selectinload(TrackerBook.author))
+    )
+    book = result.scalar_one()
+    return BookResponse.model_validate(book)
 
 
 @router.post("/librarian/create-po", response_model=CreatePOFromReleasesResponse, status_code=status.HTTP_201_CREATED)
