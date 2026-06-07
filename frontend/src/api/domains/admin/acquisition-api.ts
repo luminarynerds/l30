@@ -497,7 +497,7 @@ export async function removeFromSelectionList(id: number): Promise<void> {
   }
 }
 
-export async function convertSelectionToPO(data: { item_ids: number[]; vendor_id: number; fund_id: number }): Promise<{ purchase_order_id: number; message: string }> {
+export async function convertSelectionToPO(data: { selection_item_ids: number[]; vendor_id: number; fund_id: number }): Promise<{ purchase_order_id: number; message: string }> {
   const token = getAccessToken()
   try {
     return await fetchApi<{ purchase_order_id: number; message: string }>('/acquisition/selection-list/convert-to-po', {

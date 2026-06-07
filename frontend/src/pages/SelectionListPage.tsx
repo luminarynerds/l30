@@ -231,7 +231,7 @@ export default function SelectionListPage(): React.ReactElement {
       return
     }
     convertMutation.mutate({
-      item_ids: selectedItems,
+      selection_item_ids: selectedItems,
       vendor_id: selectedVendor,
       fund_id: selectedFund,
     })

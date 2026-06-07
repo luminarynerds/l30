@@ -96,7 +96,7 @@ export function SelectionListPanel() {
   const convertMut = useMutation({
     mutationFn: () =>
       convertSelectionToPO({
-        item_ids: Array.from(selected),
+        selection_item_ids: Array.from(selected),
         vendor_id: convertVendor!,
         fund_id: convertFund!,
       }),
