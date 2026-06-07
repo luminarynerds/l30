@@ -12,17 +12,25 @@ import CatalogItemFormModal from "./CatalogItemFormModal"
 import BulkActionModal from "./BulkActionModal"
 import CatalogQueuePanel from "./CatalogQueuePanel"
 import CsvImportExportPanel from "./CsvImportExportPanel"
+import { CopyCatalogPanel } from "./CopyCatalogPanel"
+import { useOrganizationFeatures } from "../../contexts/OrganizationFeaturesContext"
 import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 
 export default function StaffCatalogingPage(): React.ReactElement {
   const cataloging = useStaffCataloging()
+  const { isFeatureEnabled } = useOrganizationFeatures()
 
   if (cataloging.authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!cataloging.user || cataloging.user.role === "patron") return <></>
 
   return (
     <AdminShell title="Catalog Management" subtitle="Add, edit, and manage library items">
+          {isFeatureEnabled('marcforge_copy_import_enabled') && (
+            <div data-testid="copy-catalog-entry" className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+              <CopyCatalogPanel />
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <CsvImportExportPanel
               searchResults={cataloging.searchResults}
