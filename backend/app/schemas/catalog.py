@@ -242,7 +242,12 @@ class CatalogItemResponse(CatalogItemBase):
     lc_classification: str | None = None
     cataloging_status: CatalogingStatus | None = None
     cataloged_at: datetime | None = None
-    cataloged_by_id: int | None = None
+    # replacement_cost is inherited from CatalogItemBase (kept there for staff
+    # Create/Update input). Override here with exclude=True so it is dropped from
+    # PUBLIC/patron serialization; CatalogItemStaffResponse re-adds it un-excluded.
+    # cataloged_by_id (internal staff user id) is intentionally NOT declared here
+    # to keep it out of public responses; it lives only on CatalogItemStaffResponse.
+    replacement_cost: str | None = Field(default=None, exclude=True)
     # Images
     images: list["CatalogImageResponse"] = Field(default_factory=list)
     # Timestamps
@@ -441,8 +446,19 @@ class CatalogImageReorderRequest(StrictInputSchema):
     image_ids: list[int] = Field(..., min_length=1, description="Image IDs in desired display order")
 
 
+class CatalogItemStaffResponse(CatalogItemResponse):
+    """Staff/library-worker catalog response. Re-adds the staff-only fields that
+    CatalogItemResponse (the public schema) drops: the internal cataloger user id
+    and the un-excluded replacement_cost. Used only by authenticated staff
+    endpoints."""
+
+    cataloged_by_id: int | None = None
+    replacement_cost: str | None = Field(default=None, max_length=20)
+
+
 # Resolve forward reference for CatalogImageResponse in CatalogItemResponse
 CatalogItemResponse.model_rebuild()
+CatalogItemStaffResponse.model_rebuild()
 
 
 class CoverPopulateResultItem(BaseModel):
