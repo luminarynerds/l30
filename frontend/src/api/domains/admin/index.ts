@@ -36,8 +36,8 @@ export { deleteComment, updateComment } from './board-public-comments-api'
 // Fund: financial-reports-api vs acquisition-api
 export { type Fund } from './financial-reports-api'
 
-// addPOItem, createPurchaseOrder, getPurchaseOrder, getPurchaseOrders: acquisition-api vs acquisition-po-api
-export { addPOItem, createPurchaseOrder, getPurchaseOrder, getPurchaseOrders } from './acquisition-api'
+// getPurchaseOrder, getPurchaseOrders: acquisition-api vs acquisition-po-api
+export { getPurchaseOrder, getPurchaseOrders } from './acquisition-api'
 
 // UpcomingDeadline: strategic-api vs state-compliance-api
 export { type UpcomingDeadline } from './strategic-api'

@@ -75,12 +75,6 @@ export interface MotionCreateData {
   amended_text?: string
 }
 
-export interface MotionUpdateData {
-  title?: string
-  motion_text?: string
-  rationale?: string
-  amended_text?: string
-}
 
 export interface MotionSecondData {
   seconded_by_id: number
@@ -209,24 +203,6 @@ export async function createMotion(
   }
 }
 
-export async function updateMotion(
-  motionId: number,
-  data: MotionUpdateData
-): Promise<BoardMotion> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<BoardMotion>(`/board/motions/${motionId}`, {
-      method: 'PUT',
-      ...(token ? { token } : {}),
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to update motion')
-    }
-    throw error
-  }
-}
 
 export async function deleteMotion(motionId: number): Promise<void> {
   const token = getAccessToken()

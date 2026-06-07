@@ -366,7 +366,7 @@ export async function getConsortiumSettings(
 export async function updateConsortiumSettings(
   token: string,
   consortiumId: number,
-  data: Partial<ConsortiumSettings>
+  data: Partial<Omit<ConsortiumSettings, 'id' | 'consortium_id' | 'updated_at'>>
 ): Promise<ConsortiumSettings> {
   return fetchApi<ConsortiumSettings>(`/consortiums/${consortiumId}/settings`, {
     method: 'PATCH',
