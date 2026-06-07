@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useId, useCallback, memo } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield } from 'lucide-react'
@@ -231,12 +232,21 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           {t('catalog.card.placeHold', 'Place hold')}
         </button>
       )}
-      {showHoldModal && (
-        <PlaceHoldModal
-          item={item}
-          onClose={() => setShowHoldModal(false)}
-          onSuccess={() => setShowHoldModal(false)}
-        />
+      {showHoldModal && createPortal(
+        // Portal out of this card's <Link>: the link applies a `transform` on
+        // hover, which would make it the containing block for the modal's
+        // `position: fixed` backdrop (squashing the dialog into the card). The
+        // stopPropagation wrapper keeps clicks inside the modal from bubbling
+        // through the React tree to the Link's onClick and navigating away —
+        // a portal alone does not change React-tree event propagation.
+        <div onClick={(e) => e.stopPropagation()}>
+          <PlaceHoldModal
+            item={item}
+            onClose={() => setShowHoldModal(false)}
+            onSuccess={() => setShowHoldModal(false)}
+          />
+        </div>,
+        document.body,
       )}
     </Link>
   )
