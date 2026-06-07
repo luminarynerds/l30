@@ -138,6 +138,10 @@ class OrganizationFeatures(Base, TimestampMixin):
     # switch only.
     aggregate_trending_enabled = Column(Boolean, nullable=False, default=True)
 
+    # Copy-catalog by ISBN via the marcforge engine (staff cataloging).
+    # Default OFF: roll out per library after a real-ISBN smoke behind the flag.
+    marcforge_copy_import_enabled = Column(Boolean, nullable=False, default=False)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

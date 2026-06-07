@@ -262,3 +262,7 @@ require_cohort_enabled = _make_feature_guard(
 require_aggregate_trending_enabled = _make_feature_guard(
     "aggregate_trending_enabled", "Discover trending rails"
 )
+
+require_marcforge_copy_import_enabled = _make_feature_guard(
+    "marcforge_copy_import_enabled", "ISBN copy cataloging"
+)
