@@ -11,7 +11,7 @@ from app.core.logging import get_logger
 from app.models.release_tracker import ReleaseSource
 from app.schemas.release_tracker import EditorialTitle
 
-from .base import clean_isbn13, parse_us_date
+from .base import clean_isbn13, normalize_author_name, parse_us_date
 
 logger = get_logger(__name__)
 
@@ -63,7 +63,7 @@ class LibraryReadsSource:
                     source=self.source,
                     source_url=_LINK_BACK,
                     title=title,
-                    author_name=(row.get("Author (Last, First)") or "").strip() or None,
+                    author_name=normalize_author_name(row.get("Author (Last, First)")),
                     isbn_13=clean_isbn13(row.get("ISBN")),
                     release_date=parse_us_date(row.get("Pub Date")),
                     publisher=(row.get("Publisher") or "").strip() or None,

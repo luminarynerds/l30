@@ -28,3 +28,18 @@ def parse_us_date(raw: str | None) -> date | None:
         return datetime.strptime(text, "%m/%d/%Y").date()
     except ValueError:
         return None
+
+
+def normalize_author_name(raw: str | None) -> str | None:
+    """Convert a "Last, First" name to "First Last"; pass through names without a comma. None/empty -> None."""
+    if not raw:
+        return None
+    text = raw.strip()
+    if not text:
+        return None
+    if "," in text:
+        last, rest = text.split(",", 1)
+        first = rest.strip()
+        last = last.strip()
+        return f"{first} {last}".strip() if first else last
+    return text
