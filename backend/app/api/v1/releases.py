@@ -20,8 +20,9 @@ from ...models.acquisition import (PurchaseOrder, PurchaseOrderItem,
                                    PurchaseOrderStatus)
 from ...models.catalog import CatalogItem
 from ...models.inventory import ItemCopy
-from ...models.release_tracker import (AgeRating, ProfileType, ReleaseStatus,
-                                       TrackerAuthor, TrackerBook, UserFollow)
+from ...models.release_tracker import (AgeRating, ProfileType, ReleaseSource,
+                                       ReleaseStatus, TrackerAuthor, TrackerBook,
+                                       UserFollow)
 from ...models.user import User
 from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
                                         AuthorSearchResult,
@@ -35,7 +36,8 @@ from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
                                         CreatePOFromReleasesResponse,
                                         FollowCreate, FollowedAuthorItem,
                                         FollowedAuthorsResponse, FollowResponse,
-                                        FollowUpdate, IngestionStats,
+                                        FollowUpdate, IngestEditorialRequest,
+                                        IngestionStats,
                                         LibrarianReleaseItem,
                                         LibrarianReleasesResponse,
                                         RefreshAllRequest,
@@ -389,6 +391,7 @@ async def get_librarian_releases(
     status: str | None = Query(None),
     library_status: str | None = Query(None),  # "new", "owned", "on_order"
     age_rating: str | None = Query(None),
+    source: str | None = Query(None, description="Filter by provenance: author_scan|libraryreads|lj_prepub|editorial_rss"),
     min_demand: int = Query(0, ge=0),
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=100),
@@ -411,6 +414,9 @@ async def get_librarian_releases(
 
     if age_rating:
         query = query.where(TrackerBook.age_rating == AgeRating(age_rating))
+
+    if source:
+        query = query.where(TrackerBook.source == source)
 
     # Count total before pagination
     count_query = select(func.count()).select_from(query.subquery())
@@ -579,6 +585,31 @@ async def create_po_from_releases(
         items_added=items_added,
         catalog_items_created=catalog_items_created,
     )
+
+
+@router.post("/librarian/ingest-editorial", response_model=IngestionStats)
+async def ingest_editorial(
+    request: IngestEditorialRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Ingest forthcoming titles from an editorial connector (not author-driven)."""
+    check_staff_access(current_user)
+    from app.services.editorial_release_ingestion import EditorialReleaseIngestionService
+    from app.services.release_sources.libraryreads_source import LibraryReadsSource
+    from app.services.release_sources.lj_prepub_source import LJPrepubSource
+
+    if request.source == ReleaseSource.LIBRARYREADS.value:
+        titles = await LibraryReadsSource().fetch(month=request.month)
+    elif request.source == ReleaseSource.LJ_PREPUB.value:
+        if not request.sheet_id:
+            raise HTTPException(status_code=400, detail="sheet_id is required for lj_prepub")
+        titles = await LJPrepubSource().fetch_from_sheet_id(request.sheet_id)
+    else:
+        raise HTTPException(status_code=400, detail=f"Unsupported source: {request.source}")
+
+    service = EditorialReleaseIngestionService(db)
+    return await service.ingest(titles)
 
 
 @router.post("/librarian/refresh-author/{author_id}", response_model=IngestionStats)
