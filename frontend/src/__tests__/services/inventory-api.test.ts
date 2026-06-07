@@ -22,8 +22,6 @@ import * as tokenStore from '@/utils/tokenStore'
 import {
   getInventoryCopies,
   getInventoryCopy,
-  createInventoryCopy,
-  updateInventoryCopy,
   withdrawCopy,
   getCopyConditionHistory,
   logConditionChange,
@@ -329,36 +327,7 @@ describe('Inventory API', () => {
     })
   })
 
-  describe('createInventoryCopy', () => {
-    it('should create a new copy', async () => {
-      const newCopy = {
-        catalog_item_id: 1,
-        barcode: 'LSC-NEW001',
-        call_number: 'FIC-T1',
-        location: 'Adult Fiction A-2',
-      }
-      const mockResponse = { id: 100, ...newCopy, condition: 'new', status: 'available' }
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockResponse)
-
-      const result = await createInventoryCopy(newCopy)
-
-      expect(result.id).toBe(100)
-      expect(result.barcode).toBe('LSC-NEW001')
-    })
-  })
-
-  describe('updateInventoryCopy', () => {
-    it('should update copy location', async () => {
-      const mockUpdated = { id: 5, barcode: 'LSC-005', location: 'New Shelf B-3' }
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockUpdated)
-
-      const result = await updateInventoryCopy(5, { location: 'New Shelf B-3' })
-
-      expect(result.location).toBe('New Shelf B-3')
-    })
-  })
-
-  // ==================== Batch Update / Withdraw ====================
+// ==================== Batch Update / Withdraw ====================
 
   describe('withdrawCopy', () => {
     it('should withdraw a copy from circulation', async () => {
@@ -409,7 +378,7 @@ describe('Inventory API', () => {
       }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockChange)
 
-      const result = await logConditionChange(5, { new_condition: 'damaged', notes: 'Water damage found' })
+      const result = await logConditionChange(5, { new_condition: 'damaged', repair_notes: 'Water damage found' })
 
       expect(result.new_condition).toBe('damaged')
     })

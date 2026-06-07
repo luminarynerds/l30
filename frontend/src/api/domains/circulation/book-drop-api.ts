@@ -102,20 +102,6 @@ export interface SIP2Device {
   updated_at: string | null
 }
 
-export interface SIP2DeviceCreate {
-  device_id: string
-  name: string
-  description?: string
-  ip_address?: string
-  port?: number
-}
-
-export interface SIP2DeviceUpdate {
-  name?: string
-  description?: string
-  ip_address?: string
-  port?: number
-}
 
 export interface CheckInSession {
   id: number
@@ -795,23 +781,6 @@ export async function getStatisticsSummary(
 
 // ==================== SIP2 Devices ====================
 
-export async function createSIP2Device(
-  token: string,
-  data: SIP2DeviceCreate
-): Promise<SIP2Device> {
-  try {
-    return await fetchApi<SIP2Device>('/book-drop/sip2-devices', {
-      method: 'POST',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to create SIP2 device')
-    }
-    throw error
-  }
-}
 
 export async function listSIP2Devices(token: string): Promise<SIP2Device[]> {
   try {
@@ -838,24 +807,7 @@ export async function getSIP2Device(
   }
 }
 
-export async function updateSIP2Device(
-  token: string,
-  deviceId: number,
-  data: SIP2DeviceUpdate
-): Promise<SIP2Device> {
-  try {
-    return await fetchApi<SIP2Device>(`/book-drop/sip2-devices/${deviceId}`, {
-      method: 'PATCH',
-      token,
-      body: data,
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to update SIP2 device')
-    }
-    throw error
-  }
-}
+
 
 export async function testSIP2Device(
   token: string,

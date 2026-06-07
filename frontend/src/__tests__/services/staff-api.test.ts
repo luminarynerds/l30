@@ -24,7 +24,6 @@ import {
   searchPatrons,
   searchPatronsSuggestions,
   getPatron,
-  updatePatron,
   togglePatronBlock,
   getPatronCheckouts,
   getPatronHolds,
@@ -309,31 +308,7 @@ describe('Staff API', () => {
     })
   })
 
-  describe('updatePatron', () => {
-    it('should update patron data', async () => {
-      const mockPatron = { id: 1, first_name: 'Johnny', last_name: 'Doe' }
-      vi.mocked(apiClient.fetchApi).mockResolvedValue(mockPatron)
-
-      const result = await updatePatron('auth-token', 1, { first_name: 'Johnny' })
-
-      expect(result).toEqual(mockPatron)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/patrons/1', {
-        method: 'PUT',
-        token: 'auth-token',
-        body: { first_name: 'Johnny' },
-      })
-    })
-
-    it('should throw error on validation failure', async () => {
-      const apiError = { status: 422, detail: 'Invalid email format' }
-      vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
-      vi.mocked(apiClient.isApiError).mockReturnValue(true)
-
-      await expect(updatePatron('token', 1, { email: 'invalid' })).rejects.toThrow('Invalid email format')
-    })
-  })
-
-  describe('togglePatronBlock', () => {
+describe('togglePatronBlock', () => {
     it('should block patron', async () => {
       const mockPatron = { id: 1, is_active: false }
       vi.mocked(apiClient.fetchApi).mockResolvedValue(mockPatron)

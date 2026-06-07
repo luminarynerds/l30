@@ -151,17 +151,6 @@ export async function createMangaTemplate(
   })
 }
 
-export async function updateMangaTemplate(
-  templateId: number,
-  data: Partial<MangaCatalogingTemplate>
-): Promise<MangaCatalogingTemplate> {
-  const token = getAccessToken()
-  return fetchApi(`/manga-cataloging/templates/${templateId}`, {
-    method: 'PUT',
-    body: data,
-    ...(token ? { token } : {}),
-  })
-}
 
 export async function deleteMangaTemplate(templateId: number): Promise<void> {
   const token = getAccessToken()

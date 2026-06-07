@@ -374,14 +374,6 @@ export async function quickAddComicIssue(data: QuickAddComicIssueRequest): Promi
   })
 }
 
-export async function updateComicIssue(issueId: number, data: Partial<ComicIssueCreate>): Promise<ComicIssue> {
-  const token = getAccessToken()
-  return fetchApi(`/comic-cataloging/issues/${issueId}`, {
-    method: 'PUT',
-    body: data,
-    ...(token ? { token } : {}),
-  })
-}
 
 // ==================== Variant Covers API ====================
 
@@ -440,14 +432,6 @@ export async function createStoryArc(data: StoryArcCreate): Promise<StoryArc> {
   })
 }
 
-export async function updateStoryArc(arcId: number, data: Partial<StoryArcCreate>): Promise<StoryArc> {
-  const token = getAccessToken()
-  return fetchApi(`/comic-cataloging/story-arcs/${arcId}`, {
-    method: 'PUT',
-    body: data,
-    ...(token ? { token } : {}),
-  })
-}
 
 // ==================== Content Advisories API ====================
 
