@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""record_transition: clock-in must not be silent; clock-out closes dangling breaks."""
+import pytest
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import select
+from app.models.staff_time_entry import StaffTimeEntry, TimeEntryType
+from app.services.time_entry_service import record_transition
+
+
+@pytest.mark.asyncio
+async def test_clock_in_records_entry(test_db, test_staff):
+    now = datetime.now(timezone.utc)
+    entry = await record_transition(test_db, test_staff.id, "off_duty", "available", now)
+    assert entry is not None
+    assert entry.entry_type == TimeEntryType.CLOCK_IN
+
+
+@pytest.mark.asyncio
+async def test_record_transition_raises_on_db_error(test_db, test_staff, monkeypatch):
+    now = datetime.now(timezone.utc)
+
+    async def boom(*a, **k):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(test_db, "execute", boom)
+    with pytest.raises(RuntimeError):
+        await record_transition(test_db, test_staff.id, "off_duty", "available", now)
+
+
+@pytest.mark.asyncio
+async def test_clock_out_closes_dangling_break(test_db, test_staff):
+    t0 = datetime.now(timezone.utc)
+    await record_transition(test_db, test_staff.id, "off_duty", "available", t0)            # clock in
+    await record_transition(test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=60))  # break start, no end
+    out = await record_transition(test_db, test_staff.id, "on_break", "off_duty", t0 + timedelta(minutes=90))  # clock out while on break
+    # 90 min elapsed, 30 min of open break => 60 min worked, not 90.
+    assert out.entry_type == TimeEntryType.CLOCK_OUT
+    assert out.duration_minutes == pytest.approx(60.0, abs=0.5)

@@ -4,7 +4,7 @@
 from app.core.logging import get_logger
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -60,20 +60,17 @@ async def get_my_presence(
         presence = result.scalar_one_or_none()
 
         if presence is None:
-            now = datetime.now(timezone.utc)
-            presence = StaffPresence(
-                staff_id=staff_user.id,
-                status=PresenceStatus.AVAILABLE,
-                status_changed_at=now,
-                shift_started_at=now,
-            )
-            db.add(presence)
-            await db.flush()
+            # A read must not create state. Someone who has not clocked in is
+            # off_duty; a real clock-in happens via PUT /status, which writes
+            # the CLOCK_IN time entry. (Previously this persisted a phantom
+            # AVAILABLE row, making the button show "clocked in" with no time
+            # and listing the user as present on the desk schedule.)
+            return PresenceResponse(status=PresenceStatus.OFF_DUTY.value)
 
         return _presence_to_response(presence)
     except Exception:
         logger.exception("Failed to fetch presence for user %s", staff_user.id)
-        return PresenceResponse(status="available")
+        return PresenceResponse(status=PresenceStatus.OFF_DUTY.value)
 
 
 @router.put("/status", response_model=PresenceResponse)
@@ -86,7 +83,6 @@ async def update_my_status(
     try:
         new_status = PresenceStatus(payload.status)
     except ValueError:
-        from fastapi import HTTPException
         raise HTTPException(status_code=422, detail=f"Invalid status: {payload.status}") from None
 
     now = datetime.now(timezone.utc)
@@ -124,17 +120,17 @@ async def update_my_status(
 
         await db.flush()
 
-        # Record time entry for timesheet tracking
-        try:
-            await record_transition(db, staff_user.id, old_status, payload.status, now)
-            await db.flush()
-        except Exception:  # noqa: BLE001  # best-effort time entry — presence already updated
-            logger.warning("Failed to record time entry for user %s", staff_user.id, exc_info=True)
+        # Record time entry for timesheet tracking. Clock in/out must not fail
+        # silently — a dropped punch becomes an unpaid/under-paid shift.
+        await record_transition(db, staff_user.id, old_status, payload.status, now)
+        await db.flush()
 
         return _presence_to_response(presence)
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Failed to update presence for user %s", staff_user.id)
-        return PresenceResponse(status=payload.status)
+        raise HTTPException(status_code=500, detail="Couldn't update shift status") from None
 
 
 @router.get("/on-duty", response_model=list[OnDutyStaffResponse])
