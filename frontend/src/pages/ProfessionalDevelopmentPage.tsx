@@ -9,38 +9,39 @@ import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
+// Shapes mirror the backend wire format (snake_case, no camelCase transform in
+// fetchApi). See backend/app/schemas/reading.py: TeacherTrainingModuleResponse,
+// the completions/certificates dicts in school_reading/family_engagement.py.
 interface TrainingModule {
-  id: string
+  id: number
+  partner_id: number
   title: string
+  description?: string | null
+  content_url?: string | null
+  duration_minutes?: number | null
   category: string
   level: string
-  duration: number
-  description: string
-  objectives: string[]
-  content: string
-  quizItems?: Array<{
-    id: string
-    question: string
-    options: string[]
-    correctAnswer: string
-  }>
+  is_active: boolean
+  created_at?: string | null
 }
 
 interface ModuleCompletion {
-  moduleId: string
-  moduleName: string
+  module_id: number
+  module_title: string | null
   status: 'not_started' | 'in_progress' | 'completed'
-  completedDate?: string
-  assessmentScore?: number
-  certificateId?: string
+  started_at?: string | null
+  completed_at?: string | null
+  quiz_score?: number | null
+  passed_assessment: boolean
 }
 
 interface Certificate {
-  id: string
-  teacherName: string
-  moduleName: string
-  dateAwarded: string
-  certificateLevel: string
+  id: number
+  certification_name: string
+  certification_level: string
+  certification_number?: string | null
+  issued_at?: string | null
+  expires_at?: string | null
 }
 
 const CATEGORY_COLORS: { [key: string]: string } = {
@@ -58,13 +59,10 @@ export default function ProfessionalDevelopmentPage() {
   const [completions, setCompletions] = useState<ModuleCompletion[]>([])
   const [certificates, setCertificates] = useState<Certificate[]>([])
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>('')
-  const [schools, setSchools] = useState<Array<{ id: string; name: string }>>([])
+  const [schools, setSchools] = useState<Array<{ id: number | string; name: string }>>([])
   const [selectedModule, setSelectedModule] = useState<TrainingModule | null>(null)
   const [showModuleModal, setShowModuleModal] = useState(false)
-  const [currentQuestion, setCurrentQuestion] = useState(0)
-  const [quizAnswers, setQuizAnswers] = useState<string[]>([])
-  const [quizSubmitted, setQuizSubmitted] = useState(false)
-  const [quizScore, setQuizScore] = useState(0)
+  const [moduleCompleted, setModuleCompleted] = useState(false)
   const [view, setView] = useState<'browse' | 'progress' | 'certificates'>('browse')
 
   useEffect(() => {
@@ -87,7 +85,7 @@ export default function ProfessionalDevelopmentPage() {
       const list = Array.isArray(data) ? data : (data?.schools ?? [])
       setSchools(list)
       if (list.length > 0) {
-        setSelectedSchoolId(list[0].id)
+        setSelectedSchoolId(String(list[0].id))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -100,7 +98,9 @@ export default function ProfessionalDevelopmentPage() {
     setLoading(true)
     try {
       const data = await fetchApi(`/school-partnerships/training-modules/${selectedSchoolId}`)
-      setModules(data.modules || [])
+      // Backend returns a bare List[TeacherTrainingModuleResponse]; tolerate a
+      // wrapped {modules:[]} shape too in case the contract is ever changed.
+      setModules(Array.isArray(data) ? data : (data?.modules ?? []))
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToLoadTrainingModules'))
@@ -138,10 +138,8 @@ export default function ProfessionalDevelopmentPage() {
         body: JSON.stringify({ partnerId: selectedSchoolId }),
       })
       setSelectedModule(module)
+      setModuleCompleted(false)
       setShowModuleModal(true)
-      if (module.quizItems) {
-        setQuizAnswers(new Array(module.quizItems.length).fill(''))
-      }
       toast.success(t('toast.professionalDevelopment.startedTitle', { title: module.title }))
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -149,53 +147,39 @@ export default function ProfessionalDevelopmentPage() {
     }
   }
 
-  const handleSubmitQuiz = async () => {
+  const handleMarkComplete = async () => {
     if (!selectedModule || !selectedSchoolId) return
-
-    // Calculate score
-    let score = 0
-    if (selectedModule.quizItems) {
-      selectedModule.quizItems.forEach((item, idx) => {
-        if (quizAnswers[idx] === item.correctAnswer) {
-          score += 1
-        }
-      })
-    }
-    const finalScore = (score / (selectedModule.quizItems?.length || 1)) * 100
 
     try {
       await fetchApi(`/school-partnerships/training-modules/${selectedModule.id}/complete`, {
         method: 'POST',
         body: JSON.stringify({
           partnerId: selectedSchoolId,
-          assessmentScore: finalScore,
-          answers: quizAnswers,
+          assessmentScore: 100,
         }),
       })
-      setQuizScore(finalScore)
-      setQuizSubmitted(true)
-      toast.success(t('toast.professionalDevelopment.moduleCompletedWithScoreTofixed1', { toFixed1: finalScore.toFixed(1) }))
+      setModuleCompleted(true)
+      toast.success(t('toast.professionalDevelopment.startedTitle', { title: selectedModule.title }))
       setTimeout(() => {
         setShowModuleModal(false)
-        setQuizSubmitted(false)
-        setCurrentQuestion(0)
+        setModuleCompleted(false)
         fetchCompletions()
         fetchCertificates()
-      }, 2000)
+      }, 1800)
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('professionalDevelopment.failedToSubmitModule'))
     }
   }
 
-  const getCompletionStatus = (moduleId: string) => {
-    const completion = completions.find((c) => c.moduleId === moduleId)
+  const getCompletionStatus = (moduleId: number) => {
+    const completion = completions.find((c) => c.module_id === moduleId)
     return completion?.status || 'not_started'
   }
 
-  const getCompletionScore = (moduleId: string) => {
-    const completion = completions.find((c) => c.moduleId === moduleId)
-    return completion?.assessmentScore
+  const getCompletionScore = (moduleId: number) => {
+    const completion = completions.find((c) => c.module_id === moduleId)
+    return completion?.quiz_score ?? undefined
   }
 
   return (
@@ -335,14 +319,14 @@ export default function ProfessionalDevelopmentPage() {
 
                       <div className="mb-4">
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                          Duration: {module.duration} minutes
+                          Duration: {module.duration_minutes ?? '--'} minutes
                         </p>
                       </div>
 
                       {status === 'completed' && score !== undefined && (
                         <div className="mb-4 p-3 bg-status-success-50 dark:bg-status-success-900/20 rounded-lg">
                           <p className="text-sm font-semibold text-status-success-900 dark:text-status-success-100">
-                            Score: {score.toFixed(1)}%
+                            Score: {score}%
                           </p>
                         </div>
                       )}
@@ -397,11 +381,11 @@ export default function ProfessionalDevelopmentPage() {
                   <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
                     {completions.map((completion) => (
                       <tr
-                        key={completion.moduleId}
+                        key={completion.module_id}
                         className="hover:bg-earth-50 dark:hover:bg-earth-700 transition"
                       >
                         <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">
-                          {completion.moduleName}
+                          {completion.module_title}
                         </td>
                         <td className="px-6 py-4">
                           <span
@@ -418,17 +402,17 @@ export default function ProfessionalDevelopmentPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          {completion.assessmentScore !== undefined ? (
+                          {completion.quiz_score != null ? (
                             <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                              {completion.assessmentScore.toFixed(1)}%
+                              {completion.quiz_score}%
                             </span>
                           ) : (
                             <span className="text-lsc-dark/70 dark:text-lsc-cream/70">--</span>
                           )}
                         </td>
                         <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
-                          {completion.completedDate
-                            ? new Date(completion.completedDate).toLocaleDateString()
+                          {completion.completed_at
+                            ? new Date(completion.completed_at).toLocaleDateString()
                             : '--'}
                         </td>
                       </tr>
@@ -457,25 +441,26 @@ export default function ProfessionalDevelopmentPage() {
                 >
                   <div className="text-center">
                     <h3 className="text-2xl font-serif font-bold text-status-warning-700 dark:text-status-warning-300 mb-4">Certificate of Completion</h3>
-                    <p className="text-lg text-lsc-dark dark:text-lsc-cream font-semibold mb-2">
-                      This certifies that
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                      This certifies successful completion of
                     </p>
                     <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                      {cert.teacherName}
+                      {cert.certification_name}
                     </p>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                      has successfully completed the course
-                    </p>
-                    <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
-                      {cert.moduleName}
+                    <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6 capitalize">
+                      {cert.certification_level} level
                     </p>
                     <div className="border-t-2 border-lsc-border dark:border-earth-700 pt-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                        Date: {new Date(cert.dateAwarded).toLocaleDateString()}
-                      </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        Level: {cert.certificateLevel}
-                      </p>
+                      {cert.issued_at && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                          Issued: {new Date(cert.issued_at).toLocaleDateString()}
+                        </p>
+                      )}
+                      {cert.certification_number && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          Certificate No. {cert.certification_number}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -492,142 +477,66 @@ export default function ProfessionalDevelopmentPage() {
                 {selectedModule.title}
               </h2>
 
-              {!quizSubmitted ? (
-                <div>
-                  {currentQuestion === 0 && !quizSubmitted && (
-                    <div className="space-y-6 mb-8">
-                      <div>
-                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                          Overview
-                        </h3>
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                          {selectedModule.description}
-                        </p>
-                      </div>
+              {!moduleCompleted ? (
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                      Overview
+                    </h3>
+                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {selectedModule.description}
+                    </p>
+                  </div>
 
-                      <div>
-                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                          Learning Objectives
-                        </h3>
-                        <ul className="space-y-2">
-                          {selectedModule.objectives.map((obj, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start text-lsc-dark/70 dark:text-lsc-cream/70"
-                            >
-                              <span className="mr-3">✓</span>
-                              <span>{obj}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream capitalize">
+                      {selectedModule.category}
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream capitalize">
+                      {selectedModule.level}
+                    </span>
+                    {selectedModule.duration_minutes != null && (
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+                        {selectedModule.duration_minutes} min
+                      </span>
+                    )}
+                  </div>
 
-                      <div>
-                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                          Content
-                        </h3>
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-pre-wrap">
-                          {selectedModule.content}
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => setCurrentQuestion(1)}
-                        className="w-full px-4 py-3 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition font-semibold"
-                      >
-                        Start Assessment
-                      </button>
-                    </div>
+                  {selectedModule.content_url && (
+                    <a
+                      href={selectedModule.content_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-earth-700 dark:text-earth-300 underline"
+                    >
+                      Open module materials
+                    </a>
                   )}
 
-                  {currentQuestion > 0 && selectedModule.quizItems && (
-                    <div className="space-y-6">
-                      <div>
-                        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
-                          Question {currentQuestion} of {selectedModule.quizItems.length}
-                        </h3>
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold mb-4">
-                          {selectedModule.quizItems[currentQuestion - 1]!.question}
-                        </p>
-                      </div>
-
-                      <div className="space-y-3">
-                        {selectedModule.quizItems[currentQuestion - 1]!.options.map((option, idx) => (
-                          <label
-                            key={idx}
-                            className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition"
-                          >
-                            <input
-                              type="radio"
-                              name="answer"
-                              value={option}
-                              checked={quizAnswers[currentQuestion - 1] === option}
-                              onChange={(e) => {
-                                const newAnswers = [...quizAnswers]
-                                newAnswers[currentQuestion - 1] = e.target.value
-                                setQuizAnswers(newAnswers)
-                              }}
-                              className="mr-3"
-                            />
-                            <span className="text-lsc-dark dark:text-lsc-cream">{option}</span>
-                          </label>
-                        ))}
-                      </div>
-
-                      <div className="flex gap-4">
-                        <button
-                          onClick={() => setCurrentQuestion(Math.max(1, currentQuestion - 1))}
-                          disabled={currentQuestion === 1}
-                          className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg disabled:opacity-50 transition"
-                        >
-                          Previous
-                        </button>
-                        {currentQuestion < (selectedModule.quizItems?.length || 0) ? (
-                          <button
-                            onClick={() => setCurrentQuestion(currentQuestion + 1)}
-                            className="flex-1 px-4 py-2 bg-earth-600 text-white rounded-lg hover:bg-earth-700 transition"
-                          >
-                            Next
-                          </button>
-                        ) : (
-                          <button
-                            onClick={handleSubmitQuiz}
-                            className="flex-1 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition"
-                          >
-                            Submit Quiz
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  <div className="flex gap-4 pt-2 border-t border-lsc-border dark:border-earth-700">
+                    <button
+                      onClick={() => { setShowModuleModal(false); setSelectedModule(null) }}
+                      className="flex-1 px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
+                    >
+                      Close
+                    </button>
+                    <button
+                      onClick={handleMarkComplete}
+                      className="flex-1 px-4 py-2 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 transition font-semibold"
+                    >
+                      Mark as Complete
+                    </button>
+                  </div>
                 </div>
               ) : (
-                <div className="text-center space-y-6">
-                  <div className="text-5xl font-bold text-status-success-600 dark:text-status-success-400 mb-4">✓</div>
+                <div className="text-center space-y-4">
+                  <div className="text-5xl font-bold text-status-success-600 dark:text-status-success-400">✓</div>
                   <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                     Module Completed!
                   </h3>
-                  <p className="text-xl text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Your Score: <span className="font-bold">{quizScore.toFixed(1)}%</span>
-                  </p>
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Certificate has been generated and added to your profile.
+                    This module is now marked complete in My Progress.
                   </p>
-                </div>
-              )}
-
-              {!quizSubmitted && (
-                <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                  <button
-                    onClick={() => {
-                      setShowModuleModal(false)
-                      setCurrentQuestion(0)
-                      setQuizAnswers([])
-                    }}
-                    className="w-full px-4 py-2 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-300 dark:hover:bg-earth-600 transition"
-                  >
-                    Close
-                  </button>
                 </div>
               )}
             </div>
