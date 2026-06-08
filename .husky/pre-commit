@@ -209,7 +209,12 @@ else
   else
     # Strip the leading "frontend/" so paths resolve from inside frontend/.
     REL_TS=$(echo "$STAGED_TS" | sed 's|^frontend/||')
-    ( cd frontend && npx --no-install tsc-files --noEmit $REL_TS )
+    # tsc-files narrows the program's "include" to just the listed files, which
+    # drops ambient global declarations (src/vite-env.d.ts declares
+    # import.meta.env and the Web Speech API globals). Without it, any staged
+    # file that reads import.meta.env false-positives as TS2339. Always pass the
+    # ambient d.ts so the scoped check matches the real `tsc` build.
+    ( cd frontend && npx --no-install tsc-files --noEmit src/vite-env.d.ts $REL_TS )
     TSC_FILES_EXIT=$?
     if [ $TSC_FILES_EXIT -ne 0 ]; then
       echo "❌ tsc-files reported type errors in staged files"
