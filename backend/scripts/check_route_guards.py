@@ -45,6 +45,7 @@ ROLE_GUARDS = {
     "require_setup_token",
     "require_library_admin",  # parent-onboarding admin gate
     "require_teacher_of_school",  # school_reading teacher gate
+    "require_director_or_super_admin",  # dependencies.py director/super-admin gate
 }
 
 MUTATING_METHODS = {"post", "put", "patch", "delete"}
