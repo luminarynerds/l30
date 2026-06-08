@@ -150,6 +150,25 @@ class TestClassifyRoute:
         assert classify_route("/api/v1/favorites/list") == EndpointCategory.CONTENT
         assert classify_route("/api/v1/genealogy/trees") == EndpointCategory.CONTENT
 
+    def test_telemetry_routes(self):
+        # Telemetry beacons must NOT share the CONTENT write bucket, or they
+        # starve real content writes like event registration (the 429 bug).
+        assert classify_route("/api/v1/analytics/journeys/events") == EndpointCategory.TELEMETRY
+        assert classify_route("/api/v1/analytics/journeys/events/batch") == EndpointCategory.TELEMETRY
+        assert classify_route("/api/v1/hub-visits") == EndpointCategory.TELEMETRY
+        assert classify_route("/api/v1/accessibility-analytics/report") == EndpointCategory.TELEMETRY
+        assert classify_route("/api/v1/analytics/summary") == EndpointCategory.TELEMETRY
+
+    def test_event_registration_not_starved_by_telemetry(self):
+        # Regression for the registration 429: event registration is CONTENT,
+        # telemetry is its own category, so beacons can't exhaust the content
+        # write budget out from under a real registration POST.
+        assert classify_route("/api/v1/events/9/register") == EndpointCategory.CONTENT
+        assert (
+            classify_route("/api/v1/analytics/journeys/events")
+            != classify_route("/api/v1/events/9/register")
+        )
+
     def test_unmatched_routes_fall_back_to_content(self):
         assert classify_route("/api/v1/some-unknown-endpoint") == EndpointCategory.CONTENT
 
@@ -238,6 +257,8 @@ class TestRouteCategoryMapCompleteness:
         "/library-agents", "/ai-tools", "/branches",
         "/rooms", "/reports", "/annual-reports", "/search",
         "/events", "/announcements",
+        "/analytics/journeys", "/hub-visits", "/accessibility-analytics",
+        "/analytics",
     ]
 
     def test_all_known_prefixes_are_mapped(self):

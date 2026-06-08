@@ -25,6 +25,7 @@ class EndpointCategory(str, Enum):
     STRATEGIC = "strategic"
     FACILITIES = "facilities"
     CONTENT = "content"
+    TELEMETRY = "telemetry"
     SEARCH = "search"
     REPORTS = "reports"
     SYSTEM = "system"
@@ -102,6 +103,14 @@ CATEGORY_LIMITS: Dict[EndpointCategory, CategoryRateLimit] = {
     ),
     EndpointCategory.CONTENT: CategoryRateLimit(
         read_per_minute=60, write_per_minute=30,
+    ),
+    # Fire-and-forget analytics beacons (journey tracking, hub visits). These
+    # POST on nearly every navigation, so a content-sized write budget starves
+    # real content writes (e.g. event registration) on a shared per-IP bucket.
+    # Generous-but-bounded: dropping a beacon loses a datapoint, not a user
+    # action, and the frontend already swallows the 429.
+    EndpointCategory.TELEMETRY: CategoryRateLimit(
+        read_per_minute=300, write_per_minute=300, burst_multiplier=2.0,
     ),
     EndpointCategory.SEARCH: CategoryRateLimit(
         read_per_minute=60, write_per_minute=20,
@@ -275,6 +284,15 @@ ROUTE_CATEGORY_MAP: List[Tuple[str, EndpointCategory]] = [
     ("/api-status", EndpointCategory.SYSTEM),
     ("/monitoring", EndpointCategory.SYSTEM),
     ("/usage-statistics", EndpointCategory.SYSTEM),
+
+    # ── Telemetry beacons (own bucket so they don't starve content writes) ─
+    # ``/analytics/journeys`` MUST precede the bare ``/analytics`` prefix so
+    # first-match-wins routes it correctly. ``/admin`` analytics already match
+    # the earlier ADMIN prefix and stay there.
+    ("/analytics/journeys", EndpointCategory.TELEMETRY),
+    ("/accessibility-analytics", EndpointCategory.TELEMETRY),
+    ("/hub-visits", EndpointCategory.TELEMETRY),
+    ("/analytics", EndpointCategory.TELEMETRY),
 
     # ── Remaining content endpoints ───────────────────────────────────────
     ("/announcements", EndpointCategory.CONTENT),
