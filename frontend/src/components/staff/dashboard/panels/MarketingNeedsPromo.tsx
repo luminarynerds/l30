@@ -48,7 +48,7 @@ export default function MarketingNeedsPromo({ programs }: Props) {
                 </span>
               ) : (
                 <Link
-                  to={`/staff/marketing/generate?program=${p.id}`}
+                  to="/staff/marketing-hub"
                   className="inline-flex items-center gap-1 text-[11px] font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
                 >
                   <Sparkles className="w-3 h-3" aria-hidden="true" />
