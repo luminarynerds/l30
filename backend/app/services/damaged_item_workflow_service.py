@@ -212,7 +212,7 @@ class DamagedItemWorkflowService:
             )
 
         # Get settings and replacement cost
-        workflow_settings = await self.get_settings(item_copy.location)
+        workflow_settings = await self.get_settings(branch_location=item_copy.location)
         replacement_cost = Decimal(str(item_copy.replacement_cost)) if item_copy.replacement_cost \
             else workflow_settings.default_replacement_cost
 

@@ -188,7 +188,7 @@ class ClaimsReturnedService:
 
         patron = checkout.user
         workflow_settings = await self.get_settings(
-            checkout.item_copy.location if checkout.item_copy else None
+            branch_location=checkout.item_copy.location if checkout.item_copy else None
         )
 
         # Check patron's claims history
