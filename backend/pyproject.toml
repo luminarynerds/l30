@@ -116,6 +116,7 @@ markers = [
     "slow: Slow running tests",
     "performance: Performance benchmark tests",
     "property: Property-based tests using Hypothesis",
+    "smoke: Smoke tests (broad shallow happy-path across major flows)",
 ]
 
 [tool.coverage.run]
