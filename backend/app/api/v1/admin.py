@@ -346,7 +346,10 @@ async def admin_audit_logs(
 
     try:
         result = await db.execute(
-            text("SELECT id, action, user_id, details, created_at FROM audit_logs ORDER BY created_at DESC LIMIT :limit OFFSET :skip"),
+            text(
+                "SELECT id, action, admin_id, target_user_id, details, ip_address, created_at "
+                "FROM audit_logs ORDER BY created_at DESC LIMIT :limit OFFSET :skip"
+            ),
             {"limit": limit, "skip": skip},
         )
         rows = result.fetchall()
@@ -358,9 +361,11 @@ async def admin_audit_logs(
                 {
                     "id": r[0],
                     "action": r[1],
-                    "user_id": r[2],
-                    "details": r[3],
-                    "created_at": r[4].isoformat() if r[4] else None,
+                    "admin_id": r[2],
+                    "target_user_id": r[3],
+                    "details": r[4],
+                    "ip_address": r[5],
+                    "created_at": r[6].isoformat() if r[6] else None,
                 }
                 for r in rows
             ],
