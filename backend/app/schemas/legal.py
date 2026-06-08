@@ -382,8 +382,9 @@ class LegalGuideUpdate(StrictInputSchema):
 class LegalGuideResponse(LegalGuideBase):
     id: int
     view_count: Optional[int] = 0
-    helpful_count: int
-    not_helpful_count: int
+    # Optional: seeded rows persisted NULL counts (no server_default); matches LegalCollectionResponse.
+    helpful_count: Optional[int] = 0
+    not_helpful_count: Optional[int] = 0
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     published_at: Optional[datetime] = None
