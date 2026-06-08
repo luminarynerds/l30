@@ -7,15 +7,13 @@ import { Link, useLocation } from 'react-router-dom'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
   User, BookMarked, FileText, Bell, Feather, Printer,
-  Briefcase, ArrowRightLeft, ShoppingCart, Settings, Sun, Moon, Sparkles,
+  Briefcase, Settings,
   LogOut, LogIn, CreditCard, ChevronDown, ChevronRight, RefreshCw, Loader2, Monitor,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../contexts/AuthContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
-import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
-import { useThemeToggle } from '../hooks/useThemeToggle'
 import { clsx } from '../utils/helpers'
 import { getMyCheckouts, renewCheckout, type Checkout } from '../api/domains/circulation/circulation-api'
 
@@ -36,11 +34,6 @@ const linkItemClasses =
   'flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream ' +
   'data-[highlighted]:bg-lsc-rose/10 dark:data-[highlighted]:bg-lsc-rose/20 ' +
   'outline-none transition-colors cursor-pointer'
-
-const toggleItemClasses =
-  'w-full flex items-center gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream ' +
-  'data-[highlighted]:bg-lsc-rose/10 dark:data-[highlighted]:bg-lsc-rose/20 ' +
-  'data-[disabled]:opacity-50 outline-none transition-colors cursor-pointer'
 
 function LinkItem({ item, label }: { item: AccountItem; label: string }): React.ReactElement {
   const Icon = item.icon
@@ -73,9 +66,7 @@ export default function AccountDropdown({
 }: AccountDropdownProps): React.ReactElement {
   const { isAuthenticated, user, token, logout } = useAuth()
   const { t } = useTranslation()
-  const { isDark, toggleTheme } = useThemeToggle()
   const { isFeatureEnabled } = useOrganizationFeatures()
-  const { isEssentialsMode, toggleMode, isLoading } = useEssentialsMode()
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const [renewable, setRenewable] = useState<Checkout[]>([])
@@ -153,13 +144,6 @@ export default function AccountDropdown({
   const staffItems: AccountItem[] = isStaffUser
     ? [
         { to: '/staff', labelKey: 'navigation.staff', icon: Briefcase, show: true },
-        { to: '/staff/circulation', labelKey: 'navigation.circulation', icon: ArrowRightLeft, show: true },
-        {
-          to: '/staff/acquisition',
-          labelKey: 'navigation.acquisitions',
-          icon: ShoppingCart,
-          show: isFeatureEnabled('acquisition_enabled'),
-        },
       ]
     : []
 
@@ -291,36 +275,6 @@ export default function AccountDropdown({
 
               <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
               <DropdownMenu.Group className="py-1">
-                <SectionLabel>{t('navigation.settings')}</SectionLabel>
-                <DropdownMenu.CheckboxItem
-                  checked={isDark}
-                  onCheckedChange={() => toggleTheme()}
-                  onSelect={(e) => e.preventDefault()}
-                  className={toggleItemClasses}
-                >
-                  {isDark ? (
-                    <Sun aria-hidden="true" className="w-4 h-4" />
-                  ) : (
-                    <Moon aria-hidden="true" className="w-4 h-4" />
-                  )}
-                  {t('header.darkMode')}
-                </DropdownMenu.CheckboxItem>
-                <DropdownMenu.CheckboxItem
-                  checked={isEssentialsMode}
-                  onCheckedChange={() => toggleMode()}
-                  onSelect={(e) => e.preventDefault()}
-                  disabled={isLoading}
-                  className={toggleItemClasses}
-                >
-                  <Sparkles aria-hidden="true" className="w-4 h-4" />
-                  {isEssentialsMode
-                    ? t('header.switchToFullMode') || 'Full mode'
-                    : t('header.switchToEssentialsMode') || 'Calm mode'}
-                </DropdownMenu.CheckboxItem>
-              </DropdownMenu.Group>
-
-              <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
-              <DropdownMenu.Group className="py-1">
                 <DropdownMenu.Item
                   onSelect={() => logout()}
                   className={clsx(
@@ -359,36 +313,6 @@ export default function AccountDropdown({
                   {t('navigation.register')}
                 </DropdownMenu.Item>
               </div>
-
-              <DropdownMenu.Separator className="h-px bg-lsc-border dark:bg-earth-700 my-1" />
-              <DropdownMenu.Group className="py-1">
-                <SectionLabel>{t('navigation.settings')}</SectionLabel>
-                <DropdownMenu.CheckboxItem
-                  checked={isDark}
-                  onCheckedChange={() => toggleTheme()}
-                  onSelect={(e) => e.preventDefault()}
-                  className={toggleItemClasses}
-                >
-                  {isDark ? (
-                    <Sun aria-hidden="true" className="w-4 h-4" />
-                  ) : (
-                    <Moon aria-hidden="true" className="w-4 h-4" />
-                  )}
-                  {t('header.darkMode')}
-                </DropdownMenu.CheckboxItem>
-                <DropdownMenu.CheckboxItem
-                  checked={isEssentialsMode}
-                  onCheckedChange={() => toggleMode()}
-                  onSelect={(e) => e.preventDefault()}
-                  disabled={isLoading}
-                  className={toggleItemClasses}
-                >
-                  <Sparkles aria-hidden="true" className="w-4 h-4" />
-                  {isEssentialsMode
-                    ? t('header.switchToFullMode') || 'Full mode'
-                    : t('header.switchToEssentialsMode') || 'Calm mode'}
-                </DropdownMenu.CheckboxItem>
-              </DropdownMenu.Group>
             </>
           )}
         </DropdownMenu.Content>
