@@ -143,8 +143,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         isMobile
           ? 'fixed inset-0 top-0 z-50 w-72 shadow-lg'
           : collapsed
-            ? 'w-16 flex-shrink-0 hidden lg:block rounded-2xl m-2'
-            : 'w-64 flex-shrink-0 hidden lg:block rounded-2xl m-2',
+            ? 'w-16 flex-shrink-0 hidden lg:block rounded-2xl my-2 ml-3 mr-2'
+            : 'w-64 flex-shrink-0 hidden lg:block rounded-2xl my-2 ml-3 mr-2',
       )}
     >
       <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white rounded-t-2xl">
