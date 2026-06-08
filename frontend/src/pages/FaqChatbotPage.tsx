@@ -4,12 +4,11 @@
  */
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useOrganizationFeatures } from "@/contexts/OrganizationFeaturesContext"
-import { Clock, MessageCircle, Send, HelpCircle, ThumbsUp, ThumbsDown, Loader2, UserCircle } from "lucide-react"
+import { MessageCircle, Send, HelpCircle, ThumbsUp, ThumbsDown, Loader2, UserCircle } from "lucide-react"
 import StandardPageLayout from "@/components/StandardPageLayout"
-import { useAuth } from "@/contexts/AuthContext"
 import { usePageTitle } from "@/hooks/usePageTitle"
-import { askChatbot, submitChatbotFeedback, getChatbotHistory, requestLibrarianHandoff } from "@/api/faq-chatbot-api"
-import type { ChatbotResponse, ConversationHistoryItem } from "@/api/faq-chatbot-api"
+import { askChatbot, submitChatbotFeedback, requestLibrarianHandoff } from "@/api/faq-chatbot-api"
+import type { ChatbotResponse } from "@/api/faq-chatbot-api"
 
 interface Message {
   id: string
@@ -46,22 +45,15 @@ export default function FaqChatbotPage(): React.ReactElement {
     )
   }
 
-  const { isAuthenticated } = useAuth()
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const [history, setHistory] = useState<ConversationHistoryItem[]>([])
-  const [showHistory, setShowHistory] = useState(false)
   const [showHandoff, setShowHandoff] = useState(false)
   const [handoffMessage, setHandoffMessage] = useState("")
   const [handoffContact, setHandoffContact] = useState<"email" | "phone" | "in_person">("email")
   const [handoffSubmitting, setHandoffSubmitting] = useState(false)
   const [handoffSent, setHandoffSent] = useState(false)
 
-  useEffect(() => {
-    if (!isAuthenticated) return
-    getChatbotHistory().then(setHistory).catch(() => {})
-  }, [isAuthenticated])
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -272,37 +264,6 @@ export default function FaqChatbotPage(): React.ReactElement {
             </button>
           ))}
         </div>
-
-        {/* Recent questions */}
-        {isAuthenticated && history.length > 0 && (
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={() => setShowHistory((p) => !p)}
-              className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose transition-colors"
-              aria-expanded={showHistory}
-            >
-              <Clock className="w-4 h-4" aria-hidden="true" />
-              Recent questions ({history.length})
-            </button>
-            {showHistory && (
-              <ul className="mt-2 space-y-1 max-h-40 overflow-y-auto">
-                {history.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => sendQuestion(item.question)}
-                      disabled={isLoading}
-                      className="w-full text-left text-sm px-3 py-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors disabled:opacity-50 truncate"
-                    >
-                      {item.question}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
 
         {/* Librarian Handoff */}
         {showHandoffOption && !showHandoff && (
