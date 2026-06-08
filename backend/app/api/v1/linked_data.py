@@ -152,6 +152,27 @@ def create_linked_data_response(
 # ============================================================================
 
 
+@router.get("/stats")
+@limiter.limit("60/minute")
+async def get_linked_data_stats(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Entity counts for the staff Linked Data dashboard."""
+
+    async def _count(model) -> int:
+        return await db.scalar(select(func.count()).select_from(model)) or 0
+
+    return {
+        "total_works": await _count(BibframeWork),
+        "total_instances": await _count(BibframeInstance),
+        "total_items": await _count(BibframeItem),
+        "total_contributors": await _count(BibframeContributor),
+        "total_subjects": await _count(BibframeSubject),
+        "authority_links": await _count(AuthorityLink),
+    }
+
+
 @router.get("/works", response_model=WorksListResponse)
 @limiter.limit("60/minute")
 async def list_works(
