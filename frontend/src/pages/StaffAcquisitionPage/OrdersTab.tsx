@@ -199,15 +199,22 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
   useEffect(() => { setPage(1) }, [statusFilter, search, sortKey, sortDir])
 
   // EDI transactions for the visible PO universe — fetched once per loadData.
-  // Single network call rather than per-row N+1; capped at 500 (well above
-  // anything a small library will ship pre-archive).
+  // Single network call rather than per-row N+1; capped at the API max page size
+  // of 100 (well above anything a small library will ship pre-archive). If a
+  // library ever exceeds that, badges show the first 100 and we warn rather than
+  // silently 422 (the old per_page=500 exceeded the cap and degraded to no badges).
   const [ediByPO, setEdiByPO] = useState<Map<number, EDITransaction[]>>(() => new Map())
   useEffect(() => {
     if (!token) return
     let cancelled = false
-    getEDITransactions({ per_page: 500 })
+    getEDITransactions({ per_page: 100 })
       .then((res) => {
         if (cancelled) return
+        if (res.pages > 1) {
+          console.warn(
+            `EDI transactions exceed one page (${res.total} total); PO badges reflect the first 100 only.`
+          )
+        }
         setEdiByPO(groupTransactionsByPO(res.items))
       })
       .catch(() => {
