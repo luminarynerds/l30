@@ -19,6 +19,7 @@ from app.core.email import _is_reserved_recipient
         "b@example.test",  # .test TLD
         "c@foo.example",  # .example TLD
         "e@host.localhost",  # .localhost TLD (subdomain)
+        "d@localhost",  # bare localhost (reserved domain)
         "f@example.com",  # reserved domain
         "g@example.org",  # reserved domain
         "h@example.net",  # reserved domain
@@ -45,9 +46,8 @@ def test_reserved_recipient_is_case_insensitive():
     assert _is_reserved_recipient("A@EXAMPLE.INVALID") is True
 
 
-def test_bare_localhost_is_not_caught_known_gap():
-    # Guard checks domain.endswith(".localhost"), so "*.localhost" is blocked
-    # but bare "localhost" is not. Documents current behavior; seed/demo data
-    # uses @example.invalid, so no live impact. See PR note for the follow-up.
-    assert _is_reserved_recipient("d@localhost") is False
+def test_bare_localhost_is_blocked():
+    # Bare "localhost" is in _RESERVED_EMAIL_DOMAINS; "*.localhost" is caught by
+    # the .localhost TLD check. Both are blocked.
+    assert _is_reserved_recipient("d@localhost") is True
     assert _is_reserved_recipient("e@host.localhost") is True

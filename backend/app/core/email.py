@@ -141,6 +141,7 @@ _RESERVED_EMAIL_DOMAINS = frozenset({
     "example.com",
     "example.org",
     "example.net",
+    "localhost",
 })
 _RESERVED_EMAIL_TLDS = (".invalid", ".test", ".example", ".localhost")
 
