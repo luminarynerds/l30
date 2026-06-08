@@ -87,14 +87,3 @@ export async function requestLibrarianHandoff(
     body: data,
   })
 }
-
-export interface ConversationHistoryItem {
-  id: number
-  question: string
-  answer: string | null
-  created_at: string
-}
-
-export async function getChatbotHistory(limit = 10): Promise<ConversationHistoryItem[]> {
-  return fetchApi<ConversationHistoryItem[]>(`/faq-chatbot/history?limit=${limit}`)
-}
