@@ -89,6 +89,17 @@ class ReservationListResponse(BaseModel):
     total: int
 
 
+class StaffReservationUpdateRequest(StrictInputSchema):
+    """Staff reschedule. Both optional; for an in-session reservation only the
+    end is applied (the start already happened). Timestamps must be tz-aware."""
+    reserved_start_time: Optional[datetime] = None
+    reserved_end_time: Optional[datetime] = None
+
+
+class StaffExtendRequest(StrictInputSchema):
+    extra_minutes: int = Field(..., gt=0, le=480)
+
+
 class SessionStartRequest(StrictInputSchema):
     computer_id: int
     duration_minutes: int = Field(60, gt=0, le=480)
