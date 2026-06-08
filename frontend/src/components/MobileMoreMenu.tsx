@@ -5,12 +5,9 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  ArrowRightLeft,
   Briefcase,
   MoreHorizontal,
   X,
-  Sun,
-  Moon,
   LogIn,
   LogOut,
   Monitor,
@@ -42,14 +39,11 @@ import {
   MessageCircleQuestion,
   Users,
   Calendar,
-  Loader2,
   MapPin,
   Scale,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
-import { useEssentialsMode } from '../contexts/EssentialsModeContext'
-import { useThemeToggle } from '../hooks/useThemeToggle'
 import { useTranslation } from '../i18n/I18nContext'
 import { useHapticFeedback } from '../hooks/useHapticFeedback'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -68,8 +62,6 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
   const [showLanguages, setShowLanguages] = useState(false)
   const location = useLocation()
   const { isAuthenticated, logout, user } = useAuth()
-  const { isDark, toggleTheme } = useThemeToggle()
-  const { isEssentialsMode, toggleMode: toggleEssentialsMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const { t } = useTranslation()
   const haptic = useHapticFeedback()
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -529,8 +521,6 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
                     </h3>
                     {[
                       { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
-                      { to: '/staff/circulation', label: t('navigation.circulation', 'Circulation'), icon: ArrowRightLeft },
-                      ...(isFeatureEnabled('acquisition_enabled') ? [{ to: '/staff/acquisition', label: t('navigation.acquisitions', 'Acquisitions'), icon: ShoppingCart }] : []),
                     ].map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}
@@ -550,46 +540,6 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
                   <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
                     {t('navigation.settings')}
                   </h3>
-
-                  <button
-                    onClick={() => {
-                      haptic.medium()
-                      toggleTheme()
-                    }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors touch-manipulation"
-                    aria-pressed={isDark}
-                  >
-                    {isDark ? (
-                      <Sun aria-hidden="true" className="w-5 h-5" />
-                    ) : (
-                      <Moon aria-hidden="true" className="w-5 h-5" />
-                    )}
-                    <span className="text-base">
-                      {t('header.darkMode')}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      haptic.medium()
-                      toggleEssentialsMode()
-                    }}
-                    disabled={isEssentialsLoading}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors touch-manipulation disabled:opacity-50"
-                    aria-pressed={isEssentialsMode}
-                    aria-busy={isEssentialsLoading}
-                  >
-                    {isEssentialsLoading ? (
-                      <Loader2 aria-hidden="true" className="w-5 h-5 animate-spin" />
-                    ) : (
-                      <Sparkles aria-hidden="true" className="w-5 h-5" />
-                    )}
-                    <span className="text-base">
-                      {isEssentialsMode
-                        ? (t('header.switchToFullMode') || 'Full view')
-                        : (t('header.switchToEssentialsMode') || 'Calm mode')}
-                    </span>
-                  </button>
 
                   <button
                     onClick={() => {
