@@ -40,5 +40,7 @@ describe('useStaffFavorites', () => {
     act(() => result.current.setFavoritePaths(['/staff/cataloging', '/staff/gone']))
     act(() => result.current.pruneFavorites(new Set(['/staff/cataloging'])))
     expect(result.current.favoritePaths).toEqual(['/staff/cataloging'])
+    act(() => result.current.pruneFavorites(new Set()))
+    expect(result.current.favoritePaths).toEqual(['/staff/cataloging'])
   })
 })
