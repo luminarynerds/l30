@@ -34,7 +34,7 @@ export default function MyCourses() {
         {active.slice(0, 3).map(c => {
           const pct = c.total_lessons > 0 ? Math.round((c.completed_lessons / c.total_lessons) * 100) : 0
           return (
-            <Link key={c.course.id} to={`/staff/training/courses/${c.course.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors">
+            <Link key={c.course.id} to={`/learn/course/${c.course.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors">
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{c.course.title}</p>
                 <div className="flex items-center gap-2 mt-1">
