@@ -29,6 +29,20 @@ def _fake_user(user_id=1, role=UserRole.PATRON):
     return user
 
 
+@pytest.fixture(autouse=True)
+def _reset_metislib_mock_state():
+    """Clear the mock client's class-level borrow/order state between tests.
+
+    MetisLibMockClient is a process singleton with class-level _active_borrows;
+    without a reset, a borrow in one test leaks into the next (e.g. test_place_hold
+    on an ebook a prior test borrowed would 409 via the borrow guard).
+    """
+    from app.services.metislib_mock import MetisLibMockClient
+    MetisLibMockClient._active_borrows = {}
+    MetisLibMockClient._order_history = []
+    yield
+
+
 @pytest.fixture
 def as_patron():
     """Override auth to return a fake patron user, mock out ebook event logging."""

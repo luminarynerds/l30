@@ -393,7 +393,6 @@ async def test_item_copy(test_db, test_catalog_item):
         catalog_item_id=test_catalog_item.id,
         barcode="COPY-001",
         condition="excellent",
-        status="available",
     )
     test_db.add(copy)
     await test_db.commit()
