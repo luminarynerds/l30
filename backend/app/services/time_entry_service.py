@@ -51,9 +51,13 @@ async def record_transition(
             staff_shift_id=shift_id,
         )
 
-    elif new_status == "available" and old_status == "on_break":
-        # Break end -- find most recent break start for duration
-        result = await db.execute(
+    elif new_status == "available":
+        # Going "available" is either ending a break or clocking in. Decide from
+        # TODAY's entries, never from the presence status -- presence persists
+        # across days, so a stale "available"/"on_break" carried over from a prior
+        # shift that never clocked out would otherwise mislabel (or silently drop)
+        # today's punch and leave the user stuck on "Clock-in didn't record".
+        bs_result = await db.execute(
             select(StaffTimeEntry)
             .where(
                 and_(
@@ -64,46 +68,55 @@ async def record_transition(
             )
             .order_by(StaffTimeEntry.recorded_at.desc())
         )
-        break_start = result.scalars().first()
-        duration = None
-        if break_start:
-            duration = (now - break_start.recorded_at).total_seconds() / 60.0
-
-        entry = StaffTimeEntry(
-            staff_id=staff_id,
-            entry_type=TimeEntryType.BREAK_END,
-            recorded_at=now,
-            duration_minutes=duration,
-            shift_date=shift_date,
-            staff_shift_id=shift_id,
-        )
-
-    elif new_status == "available":
-        # Clock in -- key on whether a clock-in entry exists today, NOT on the
-        # presence status. Presence persists across days, so a stale "available"
-        # (a prior shift that never clocked out) would otherwise block today's
-        # clock-in: old_status == "available" matched no branch and silently
-        # dropped the punch, leaving the user unable to clock in.
-        existing = await db.execute(
-            select(StaffTimeEntry).where(
+        last_break_start = bs_result.scalars().first()
+        be_result = await db.execute(
+            select(StaffTimeEntry)
+            .where(
                 and_(
                     StaffTimeEntry.staff_id == staff_id,
                     StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN,
+                    StaffTimeEntry.entry_type == TimeEntryType.BREAK_END,
                 )
             )
+            .order_by(StaffTimeEntry.recorded_at.desc())
         )
-        if existing.scalars().first() is not None:
-            logger.info("Clock-in already exists for staff %d on %s", staff_id, shift_date)
-            return None
+        last_break_end = be_result.scalars().first()
+        open_break = last_break_start is not None and (
+            last_break_end is None or last_break_start.recorded_at > last_break_end.recorded_at
+        )
 
-        entry = StaffTimeEntry(
-            staff_id=staff_id,
-            entry_type=TimeEntryType.CLOCK_IN,
-            recorded_at=now,
-            shift_date=shift_date,
-            staff_shift_id=shift_id,
-        )
+        if open_break:
+            # Break end -- close the open break today.
+            entry = StaffTimeEntry(
+                staff_id=staff_id,
+                entry_type=TimeEntryType.BREAK_END,
+                recorded_at=now,
+                duration_minutes=(now - last_break_start.recorded_at).total_seconds() / 60.0,
+                shift_date=shift_date,
+                staff_shift_id=shift_id,
+            )
+        else:
+            # Clock in -- only if no clock-in entry exists today (idempotent).
+            existing = await db.execute(
+                select(StaffTimeEntry).where(
+                    and_(
+                        StaffTimeEntry.staff_id == staff_id,
+                        StaffTimeEntry.shift_date == shift_date,
+                        StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN,
+                    )
+                )
+            )
+            if existing.scalars().first() is not None:
+                logger.info("Clock-in already exists for staff %d on %s", staff_id, shift_date)
+                return None
+
+            entry = StaffTimeEntry(
+                staff_id=staff_id,
+                entry_type=TimeEntryType.CLOCK_IN,
+                recorded_at=now,
+                shift_date=shift_date,
+                staff_shift_id=shift_id,
+            )
 
     elif new_status == "off_duty":
         # Clock out -- compute worked duration minus breaks
