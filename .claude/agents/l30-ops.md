@@ -196,8 +196,7 @@ L30 is built for public libraries — institutions whose mission is equitable ac
 
 ## Workflow defaults
 
-1. Read `/opt/l30/.claude/CLAUDE.md` for the stack overview.
-2. Read `/opt/l30/.claude/DEPLOYMENT.md` for the existing deploy docs (note: this agent supersedes the `--no-cache` rebuild-everything pattern for routine deploys; use the targeted `--no-deps` workflow above instead).
-3. For any bug or 500/502/404: hypothesis → evidence → fix. Do not guess-fix-retry on production.
-4. Before claiming a deploy succeeded, run BOTH post-deploy verification phases.
-5. If a fix requires writing data, re-check current DB state immediately before write.
+1. Read `/opt/l30/.claude/CLAUDE.md` for the stack overview. The deploy workflows in this agent (above) are canonical — use the targeted `--no-deps` workflow, not a `--no-cache` rebuild-everything pattern.
+2. For any bug or 500/502/404: hypothesis → evidence → fix. Do not guess-fix-retry on production.
+3. Before claiming a deploy succeeded, run BOTH post-deploy verification phases.
+4. If a fix requires writing data, re-check current DB state immediately before write.

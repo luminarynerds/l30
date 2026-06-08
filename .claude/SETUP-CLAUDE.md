@@ -9,8 +9,7 @@ L30 is built to be operated by library workers, not just engineers. AI assistant
 L30's repo includes:
 
 - `.claude/CLAUDE.md` — stack overview and conventions, auto-loaded by Claude Code in `/opt/l30/`
-- `.claude/DEPLOYMENT.md` — deploy workflows
-- `.claude/agents/l30-ops.md` — operations agent for deploys, troubleshooting, and common L30 issues
+- `.claude/agents/l30-ops.md` — operations agent carrying the full deploy workflows, troubleshooting, and common L30 issues
 
 These activate whenever Claude Code is opened in `/opt/l30/`. No setup needed.
 
