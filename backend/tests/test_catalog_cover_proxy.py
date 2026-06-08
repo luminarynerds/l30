@@ -27,9 +27,11 @@ from app.models.catalog import (
 )
 
 
-# A small JPEG-ish byte string. The proxy never parses it -- it just round-
-# trips bytes -- so we only need a stable payload to assert on.
-_FAKE_JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 16 + b"\xff\xd9"
+# A JPEG-ish byte string. The proxy never parses it -- it just round-trips
+# bytes -- but it DOES enforce a minimum size (anything under
+# ``_MIN_COVER_BYTES`` is treated as a "no cover" sentinel), so this stable
+# payload is padded to clear that floor like a real cover would.
+_FAKE_JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 300 + b"\xff\xd9"
 
 
 class _FetchCallCounter:
@@ -204,6 +206,77 @@ def test_etag_format_is_stable():
     assert a != b
     assert a != c
     assert a.startswith('W/"cover-') and a.endswith('"')
+
+
+@pytest.mark.asyncio
+async def test_fetch_and_cache_rejects_no_cover_sentinel(tmp_path, monkeypatch):
+    """A sub-``_MIN_COVER_BYTES`` upstream body is OpenLibrary's 'no cover'
+    sentinel (historically a 43-byte 1x1). It must 404 and must NOT be written
+    to the cache -- otherwise it renders as a blank stretched 1x1 box and, being
+    cached, masquerades as a real cover until the TTL expires."""
+    from app.api.v1.catalog import covers as covers_module
+    from fastapi import HTTPException
+    import httpx as _httpx
+
+    class _Resp:
+        status_code = 200
+        content = b"\x00" * 43  # below the 256-byte floor
+        headers = {"content-type": "image/jpeg"}
+
+    class _Client:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def get(self, url):
+            return _Resp()
+
+    # No ASGI client in this test, so mutating the global httpx.AsyncClient is
+    # safe (monkeypatch restores it) -- unlike the request-path tests above.
+    monkeypatch.setattr(_httpx, "AsyncClient", lambda *a, **k: _Client())
+
+    cache_path = tmp_path / "ab" / "cd" / "sentinel"
+    with pytest.raises(HTTPException) as exc:
+        await covers_module._fetch_and_cache(
+            "https://covers.openlibrary.org/b/id/1-M.jpg", cache_path
+        )
+    assert exc.value.status_code == 404
+    assert not cache_path.exists()
+
+
+def test_cover_cache_control_is_revalidatable():
+    """Covers are corrigible (the backfill fixes bad cover_urls), so the proxy
+    must NOT mark them ``immutable`` -- that would pin a stale/blank cover in
+    every client for a full day."""
+    from app.api.v1.catalog import covers as covers_module
+
+    cc = covers_module._COVER_CACHE_CONTROL
+    assert "immutable" not in cc
+    assert "max-age" in cc
+
+
+@pytest.mark.asyncio
+async def test_cached_sentinel_is_evicted_and_refetched(
+    client, item_with_external_cover, isolated_cache_dir, fake_fetcher
+):
+    """A sentinel cached on disk before the size guard existed must be evicted
+    on read and re-fetched, not served as a blank 1x1."""
+    from app.api.v1.catalog.covers import _cache_path_for
+
+    sentinel_path = _cache_path_for(item_with_external_cover.cover_url)
+    sentinel_path.parent.mkdir(parents=True, exist_ok=True)
+    sentinel_path.write_bytes(b"\x00" * 43)  # below the floor
+    sentinel_path.with_suffix(".ct").write_text("image/jpeg")
+
+    response = await client.get(f"/api/v1/catalog/covers/{item_with_external_cover.id}")
+
+    assert response.status_code == 200
+    # Eviction -> fell through to the (stubbed) upstream fetch exactly once,
+    # rather than serving the cached 43-byte sentinel.
+    assert fake_fetcher.call_count == 1
+    assert response.content == _FAKE_JPEG
 
 
 def test_allowlist_rejects_obvious_internal_hosts():
