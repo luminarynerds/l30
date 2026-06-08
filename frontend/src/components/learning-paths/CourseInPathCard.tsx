@@ -72,7 +72,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
 
   if (can_access && !is_completed) {
     return (
-      <Link to={`/learning/courses/${course_id}`} className={cardClasses}>
+      <Link to={`/learn/course/${course_id}`} className={cardClasses}>
         {content}
       </Link>
     );

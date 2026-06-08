@@ -79,7 +79,7 @@ export default function LearningPathRoadmap({ steps }: LearningPathRoadmapProps)
         return (
           <li key={step.courseId} aria-label={`${step.title} - ${config.label}`}>
             {isClickable ? (
-              <Link to={`/learn/courses/${step.courseId}`} className="block hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 rounded-lg transition-colors">
+              <Link to={`/learn/course/${step.courseId}`} className="block hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 rounded-lg transition-colors">
                 {content}
               </Link>
             ) : (
