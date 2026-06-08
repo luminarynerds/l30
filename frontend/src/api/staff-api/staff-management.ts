@@ -513,7 +513,16 @@ export async function listStaff(token: string, page = 1, perPage = 20, filters?:
     if (filters?.department) params.set('department', filters.department)
     if (filters?.role) params.set('role', filters.role)
     if (filters?.search) params.set('search', filters.search)
-    return await fetchApi<StaffListResult>(`/users?${params}`, { token })
+    // The /users endpoint responds with { users: [...] }; map it onto the
+    // StaffListResult contract. This previously read a non-existent `.staff`,
+    // so every caller got undefined -> empty dropdown / "reading 'is_active'".
+    const res = await fetchApi<{ users?: StaffMember[]; staff?: StaffMember[]; total: number; page?: number; limit?: number; per_page?: number }>(`/users?${params}`, { token })
+    return {
+      staff: res.users ?? res.staff ?? [],
+      total: res.total ?? 0,
+      page: res.page ?? page,
+      per_page: res.per_page ?? res.limit ?? perPage,
+    }
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch staff')
