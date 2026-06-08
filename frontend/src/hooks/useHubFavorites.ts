@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/contexts/AuthContext";
+import { STAFF_FAVORITES_CHANGED_EVENT } from "@/hooks/useAllHubFavorites";
 
 interface HubFavoriteResponse {
   id: string;
@@ -95,6 +96,9 @@ export function useHubFavorites(hubSlug: string): UseHubFavoritesResult {
             body: JSON.stringify({ hub_slug: hubSlug, item_path: itemPath }),
           });
         }
+        // Notify the staff sidebar's all-favorites view to refetch immediately
+        // (it otherwise only refreshes on navigation). See useAllHubFavorites.
+        window.dispatchEvent(new Event(STAFF_FAVORITES_CHANGED_EVENT));
       } catch {
         // Roll back
         setFavorites((prev) => {
