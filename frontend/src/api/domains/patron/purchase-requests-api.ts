@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fetchApi } from '@/lib/api-client'
-import { API_BASE } from '@/api/types'
 
 // ============ Types ============
 
@@ -127,7 +126,9 @@ export interface DeclineReasonTemplate {
 
 // ============ Patron API ============
 
-const BASE = `${API_BASE}/purchase-requests`
+// fetchApi already prepends API_BASE (/api/v1); BASE must be a bare path
+// or the prefix doubles (/api/v1/api/v1/...) and every call 404s.
+const BASE = '/purchase-requests'
 
 export async function submitPurchaseRequest(
   data: PurchaseRequestCreate,
