@@ -226,7 +226,7 @@ export default function StatusPage(): React.ReactElement {
 
       // Fetch recent incident recoveries
       try {
-        const recoveryData = await api.get(`${API_BASE}/system-status/recoveries?hours=168`)
+        const recoveryData = await api.get(`${API_BASE}/system-status/recent-recoveries?hours=168`)
         setRecoveries(recoveryData.recoveries || [])
       } catch {
         setRecoveries([])
@@ -234,7 +234,7 @@ export default function StatusPage(): React.ReactElement {
 
       // Fetch uptime from health summary (approximation based on recent metrics)
       try {
-        const uptimeResp = await api.get(`${API_BASE}/system-status/recoveries?hours=720`)
+        const uptimeResp = await api.get(`${API_BASE}/system-status/recent-recoveries?hours=720`)
         const uptimeRecoveries = uptimeResp.recoveries || []
         const totalMinutes = 30 * 24 * 60 // 30 days in minutes
         const downtimeByService: Record<string, number> = {}
