@@ -40,6 +40,7 @@ from ...schemas.computer_booking import (
     ReservationResponse as BookingReservationResponse,
     ReservationListResponse,
     SessionStartRequest, SessionExtendRequest,
+    StaffReservationUpdateRequest, StaffExtendRequest,
     SessionResponse as BookingSessionResponse,
     WaitlistJoinRequest, WaitlistPositionResponse,
 )
@@ -1375,6 +1376,99 @@ async def staff_reopen_session(
         "session_id": session.id,
         "reservation_id": session.reservation_id,
     }
+
+
+@router.patch("/staff/reservations/{reservation_id}", response_model=BookingReservationResponse)
+async def staff_update_reservation(
+    reservation_id: int,
+    request: StaffReservationUpdateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingReservationResponse:
+    """Staff reschedule of a reservation's time (move start/end, or set a new end).
+
+    A confirmed reservation can move both ends; an in-session one can only move
+    its end (the active session's end + auto-logout follow). Rejects overlaps
+    with other reservations on the same computer (409).
+    """
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    for dt in (request.reserved_start_time, request.reserved_end_time):
+        if dt is not None and dt.tzinfo is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Timestamps must include a timezone offset (e.g. ...Z)",
+            )
+    if request.reserved_start_time is None and request.reserved_end_time is None:
+        raise HTTPException(status_code=400, detail="Provide a new start and/or end time")
+
+    reservation, error = await computer_service.staff_update_reservation(
+        db, reservation_id, request.reserved_start_time, request.reserved_end_time
+    )
+    if error == "not_found":
+        raise HTTPException(status_code=404, detail="Reservation not found")
+    if error == "closed":
+        raise HTTPException(status_code=400, detail="Cannot reschedule a completed or cancelled reservation")
+    if error == "bad_times":
+        raise HTTPException(status_code=400, detail="End must be after start; a started session's start cannot move")
+    if error == "no_change":
+        raise HTTPException(status_code=400, detail="New time is the same as the current time")
+    if error == "conflict":
+        raise HTTPException(status_code=409, detail="Requested time conflicts with another reservation on this computer")
+
+    await db.commit()
+    if reservation is not None and reservation.status == ComputerReservationStatus.in_session:
+        await floor_view_bus.publish(
+            "session_extended",
+            computer_id=reservation.computer_id,
+            reservation_id=reservation.id,
+            extra_minutes=0,
+        )
+    return BookingReservationResponse.model_validate(reservation)
+
+
+@router.post("/staff/reservations/{reservation_id}/extend", response_model=BookingSessionResponse)
+async def staff_extend_session(
+    reservation_id: int,
+    request: StaffExtendRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> BookingSessionResponse:
+    """Staff-granted extension on a reservation's active session (no patron request)."""
+    if current_user.role not in _STAFF_ROLES:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
+    session_q = (
+        select(ComputerSession)
+        .where(ComputerSession.reservation_id == reservation_id)
+        .where(ComputerSession.is_active == True)  # noqa: E712
+    )
+    session = (await db.execute(session_q)).scalars().first()
+    if session is None:
+        raise HTTPException(status_code=404, detail="No active session for this reservation")
+
+    reservation, error = await computer_service.staff_extend_session(
+        db, session.id, request.extra_minutes, current_user.id
+    )
+    if error == "not_found":
+        raise HTTPException(status_code=404, detail="Active session not found")
+    if error == "no_reservation":
+        raise HTTPException(status_code=400, detail="Session is not linked to a reservation")
+    if error == "no_end":
+        raise HTTPException(status_code=400, detail="Session has no end time to extend")
+
+    await db.commit()
+    now = datetime.now(timezone.utc)
+    await floor_view_bus.publish(
+        "session_extended",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation.id,
+        extra_minutes=request.extra_minutes,
+    )
+    resp = BookingSessionResponse.model_validate(reservation)
+    resp.minutes_remaining = max(int((reservation.reserved_end_time - now).total_seconds() / 60), 0)
+    return resp
 
 
 _BULK_ACTIONS = {"end_sessions", "mark_available", "mark_maintenance", "mark_offline"}
