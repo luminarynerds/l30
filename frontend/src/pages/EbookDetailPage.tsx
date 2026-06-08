@@ -29,6 +29,7 @@ import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   getMetisLibEbook,
+  getMyMetisLibCheckouts,
   borrowMetisLibEbook,
   placeMetisLibHold,
   getMetisLibDownloadUrl,
@@ -53,6 +54,14 @@ export default function EbookDetailPage(): React.ReactElement {
     queryFn: () => getMetisLibEbook(Number(id), entryType || undefined),
     enabled: !!id,
   })
+
+  const { data: myCheckouts } = useQuery({
+    queryKey: ['metislib-checkouts'],
+    queryFn: getMyMetisLibCheckouts,
+    enabled: !!user,
+  })
+  const activeCheckout = myCheckouts?.find((c) => c.ebook_id === Number(id))
+  const alreadyBorrowed = !!activeCheckout
 
   const borrowMutation = useMutation({
     mutationFn: () => borrowMetisLibEbook(Number(id)),
@@ -171,6 +180,8 @@ export default function EbookDetailPage(): React.ReactElement {
   }
 
   const isOpenAccess = ebook.source_type === 'open_access'
+  // Treat unknown copy counts as available so borrowing is never wrongly hidden.
+  const isAvailable = (ebook.available_copies ?? 1) > 0
   const sourceLabel = isOpenAccess ? 'Public Domain' : 'Indie Author'
   const sourceColor = isOpenAccess
     ? 'bg-earth-100 text-lsc-rose dark:bg-earth-800 dark:text-lsc-rose-light/80'
@@ -223,54 +234,72 @@ export default function EbookDetailPage(): React.ReactElement {
                 )}
                 {user ? 'Read Now' : 'Sign in to read'}
               </button>
+            ) : alreadyBorrowed ? (
+              <button
+                onClick={() => handleDownload(activeCheckout?.access_id)}
+                disabled={downloading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-status-success-600 text-white rounded-lg font-medium hover:bg-status-success-700 disabled:opacity-50 transition-colors"
+              >
+                {downloading ? (
+                  <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                Read &mdash; you have this checked out
+              </button>
             ) : (
               <>
-                <button
-                  onClick={() => borrowMutation.mutate()}
-                  disabled={borrowMutation.isPending || !user}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {borrowMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                  ) : (
-                    <BookMarked className="w-4 h-4" />
-                  )}
-                  {user ? 'Borrow' : 'Sign in to borrow'}
-                </button>
-                <button
-                  onClick={() => holdMutation.mutate()}
-                  disabled={holdMutation.isPending || !user}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  {holdMutation.isPending ? (
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-                  ) : (
-                    <Clock className="w-4 h-4" />
-                  )}
-                  Place Hold
-                </button>
-                {ebook.available_copies === 0 && user && (
-                  <div className="space-y-1.5">
+                {isAvailable ? (
+                  <button
+                    onClick={() => borrowMutation.mutate()}
+                    disabled={borrowMutation.isPending || !user}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    {borrowMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    ) : (
+                      <BookMarked className="w-4 h-4" />
+                    )}
+                    {user ? 'Borrow' : 'Sign in to borrow'}
+                  </button>
+                ) : (
+                  <>
                     <button
-                      onClick={() => buyMutation.mutate()}
-                      disabled={buyMutation.isPending}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      onClick={() => holdMutation.mutate()}
+                      disabled={holdMutation.isPending || !user}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
-                      {buyMutation.isPending ? (
+                      {holdMutation.isPending ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                       ) : (
-                        <ShoppingCart className="w-4 h-4" />
+                        <Clock className="w-4 h-4" />
                       )}
-                      Buy Now &mdash; $15
+                      Place Hold
                     </button>
-                    <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
-                      Skip the wait &mdash; buy your own copy
-                    </p>
-                  </div>
+                    {user && (
+                      <div className="space-y-1.5">
+                        <button
+                          onClick={() => buyMutation.mutate()}
+                          disabled={buyMutation.isPending}
+                          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {buyMutation.isPending ? (
+                            <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                          ) : (
+                            <ShoppingCart className="w-4 h-4" />
+                          )}
+                          Buy Now &mdash; $15
+                        </button>
+                        <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
+                          Skip the wait &mdash; buy your own copy
+                        </p>
+                      </div>
+                    )}
+                  </>
                 )}
               </>
             )}
-            {borrowMutation.isSuccess && borrowMutation.data?.access_id && (
+            {borrowMutation.isSuccess && borrowMutation.data?.access_id && !alreadyBorrowed && (
               <button
                 onClick={() => handleDownload()}
                 disabled={downloading}

@@ -46,6 +46,20 @@ def _require_metislib():
     return get_metislib_client()
 
 
+async def _has_active_checkout(client, patron_hash: str, ebook_id: int) -> bool:
+    """Whether the patron already has this shared-catalog ebook checked out.
+
+    The coop is the source of truth (L30 keeps no local state for these
+    borrows), and neither the coop nor the relay endpoints dedupe, so this is
+    the only place a double-borrow / hold-on-held can be caught.
+    """
+    checkouts = await client.get_patron_checkouts(patron_hash)
+    return any(
+        isinstance(c, dict) and c.get("ebook_id") == ebook_id
+        for c in checkouts
+    )
+
+
 # ============================================================================
 # Public catalog browsing (no auth required)
 # ============================================================================
@@ -427,6 +441,8 @@ async def borrow_ebook(
     client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
+        if await _has_active_checkout(client, patron_hash, ebook_id):
+            raise HTTPException(status_code=409, detail="You already have this ebook checked out.")
         result = await client.checkout(ebook_id, patron_hash)
         title = result.get("title", "") if isinstance(result, dict) else ""
         author = result.get("author", "") if isinstance(result, dict) else ""
@@ -451,6 +467,8 @@ async def place_hold_on_ebook(
     client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
+        if await _has_active_checkout(client, patron_hash, ebook_id):
+            raise HTTPException(status_code=409, detail="You already have this ebook checked out.")
         return await client.place_hold(ebook_id, patron_hash)
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found") from None
