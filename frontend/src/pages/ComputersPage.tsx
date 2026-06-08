@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { useComputerSessions } from '../features/computers/useComputerSessions'
 import { StationList } from '../features/computers/StationList'
 import { BookingCalendar } from '../features/computers/BookingCalendar'
+import { AvailabilityGrid } from '../features/computers/AvailabilityGrid'
 import { ActiveSession } from '../features/computers/ActiveSession'
 import { WaitlistStatus } from '../features/computers/WaitlistStatus'
 import { ReservationCard } from '../features/computers/ReservationCard'
@@ -18,6 +19,7 @@ type Tab = 'stations' | 'book' | 'session'
 export default function ComputersPage() {
   const [tab, setTab] = useState<Tab>('stations')
   const [selectedComputerId, setSelectedComputerId] = useState<number>()
+  const [bookDate, setBookDate] = useState(new Date().toISOString().split('T')[0]!)
   const {
     stations, reservations, currentSession,
     fetchStations, fetchReservations, fetchCurrentSession,
@@ -52,23 +54,27 @@ export default function ComputersPage() {
     }
   }
 
-  // Booking from the calendar: a computer must be picked first (the picker sits
-  // above the calendar). Duration is the slot length (end - start), capped at
-  // the computer's max session (availability returns hourly slots even for a
-  // 30-min-max station, which would otherwise overshoot the limit).
-  const handleSlotSelect = (startTime: string, endTime: string) => {
-    if (!selectedComputerId) {
-      toast(t('toast.computers.selectAComputerFirstFrom'))
-      return
-    }
-    const station = stations.find(s => s.id === selectedComputerId)
+  // Book a specific computer for a slot. Duration is the slot length
+  // (end - start), capped at the computer's max session (availability returns
+  // hourly slots even for a 30-min-max station, which would otherwise overshoot).
+  const bookSlot = (computerId: number, startTime: string, endTime: string) => {
+    const station = stations.find(s => s.id === computerId)
     const slotMinutes = Math.round(
       (new Date(endTime).getTime() - new Date(startTime).getTime()) / 60000
     )
     const durationMinutes = station
       ? Math.min(slotMinutes, station.max_session_minutes)
       : slotMinutes
-    void handleReserve(selectedComputerId, new Date(startTime), durationMinutes)
+    void handleReserve(computerId, new Date(startTime), durationMinutes)
+  }
+
+  // The single-computer calendar requires a computer picked first.
+  const handleSlotSelect = (startTime: string, endTime: string) => {
+    if (!selectedComputerId) {
+      toast(t('toast.computers.selectAComputerFirstFrom'))
+      return
+    }
+    bookSlot(selectedComputerId, startTime, endTime)
   }
 
   const handleCancel = async (id: number) => {
@@ -165,32 +171,58 @@ export default function ComputersPage() {
         >
           <div>
             <label
-              htmlFor="book-computer-select"
+              htmlFor="book-date"
               className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
             >
-              Computer
+              Date
             </label>
-            <select
-              id="book-computer-select"
-              value={selectedComputerId ?? ''}
-              onChange={(e) => setSelectedComputerId(e.target.value ? Number(e.target.value) : undefined)}
+            <input
+              id="book-date"
+              type="date"
+              value={bookDate}
+              min={new Date().toISOString().split('T')[0]}
+              onChange={(e) => setBookDate(e.target.value)}
               className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-            >
-              <option value="">Select a computer…</option>
-              {stations
-                .filter(s => s.is_active && s.status !== 'maintenance' && s.status !== 'offline')
-                .map(s => (
-                <option key={s.id} value={s.id}>{s.name} — {s.computer_number}</option>
-              ))}
-            </select>
+            />
           </div>
-          {selectedComputerId ? (
-            <BookingCalendar computerId={selectedComputerId} onSlotSelect={handleSlotSelect} />
-          ) : (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" role="status">
-              Choose a computer above to see available times.
-            </p>
-          )}
+
+          <AvailabilityGrid date={bookDate} onPick={bookSlot} />
+
+          <details className="border-t border-lsc-border dark:border-earth-700 pt-4">
+            <summary className="cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              Or book a specific computer
+            </summary>
+            <div className="mt-3 space-y-3">
+              <div>
+                <label
+                  htmlFor="book-computer-select"
+                  className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
+                >
+                  Computer
+                </label>
+                <select
+                  id="book-computer-select"
+                  value={selectedComputerId ?? ''}
+                  onChange={(e) => setSelectedComputerId(e.target.value ? Number(e.target.value) : undefined)}
+                  className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">Select a computer…</option>
+                  {stations
+                    .filter(s => s.is_active && s.status !== 'maintenance' && s.status !== 'offline')
+                    .map(s => (
+                    <option key={s.id} value={s.id}>{s.name} — {s.computer_number}</option>
+                  ))}
+                </select>
+              </div>
+              {selectedComputerId ? (
+                <BookingCalendar computerId={selectedComputerId} date={bookDate} onSlotSelect={handleSlotSelect} />
+              ) : (
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" role="status">
+                  Choose a computer above to see available times.
+                </p>
+              )}
+            </div>
+          </details>
         </div>
       )}
 

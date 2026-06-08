@@ -27,6 +27,7 @@ ROLE_GUARDS = {
     "require_admin",
     "require_director",
     "require_super_admin",
+    "require_director_or_super_admin",  # admin_data_export bundle/export gate
     "require_patron",
     "require_authenticated",
     # Authentication-only deps. Routes using these do their own in-body
