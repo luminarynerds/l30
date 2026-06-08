@@ -228,13 +228,16 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     acquisition = _lazy_import('app.api.v1.acquisition')
     donations = _lazy_import('app.api.v1.donations')
     _acq_deps = [Depends(require_acquisition_enabled)]
+    # intelligence must be included BEFORE the main acquisition router: its literal
+    # /funds/intelligence and /vendors/compare routes would otherwise be shadowed by
+    # main's /funds/{fund_id} (int) -> 422. See feedback-l30-fastapi-router-shadowing.
+    app.include_router(acquisition.intelligence.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.po.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.selection.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.external.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.vendors.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.templates.router, prefix="/api/v1", dependencies=_acq_deps)
-    app.include_router(acquisition.intelligence.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(donations.router, prefix="/api/v1", dependencies=_acq_deps)
 
     # --- Processing queue ---

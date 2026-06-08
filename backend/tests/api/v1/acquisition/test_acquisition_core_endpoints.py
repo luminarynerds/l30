@@ -507,3 +507,28 @@ class TestAcquisitionIntegration:
 
         for response in [selection, vendors, funds]:
             assert response.status_code in [200, 401, 403, 404]
+
+
+def test_funds_intelligence_route_not_shadowed_by_fund_id():
+    """GET /acquisition/funds/intelligence must resolve to its own endpoint.
+
+    Regression for router shadowing: `/funds/{fund_id}` (fund_id: int) is on the
+    acquisition main router; if it is registered before intelligence's literal
+    `/funds/intelligence`, FastAPI matches the param route first and 422s trying
+    to coerce "intelligence" -> int. Auth-independent: inspects the route table.
+    """
+    from app.main import app
+
+    path = "/api/v1/acquisition/funds/intelligence"
+    matched = None
+    for route in app.routes:
+        methods = getattr(route, "methods", None) or set()
+        regex = getattr(route, "path_regex", None)
+        if "GET" in methods and regex is not None and regex.match(path):
+            matched = route
+            break
+
+    assert matched is not None, "no GET route matches /acquisition/funds/intelligence"
+    assert matched.path.endswith("/funds/intelligence"), (
+        f"/funds/intelligence is shadowed by {matched.path}"
+    )

@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
+import { createOrderTemplate } from '@/api/domains/admin/order-templates-api'
 import { t } from '@/i18n'
 
 interface TemplateSuggestion {
@@ -29,6 +30,7 @@ interface SuggestedItem {
   author: string | null
   isbn: string | null
   estimated_price: number
+  suggested_quantity?: number
 }
 
 interface Props {
@@ -44,7 +46,6 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
 
   useEffect(() => {
     fetchSuggestions()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   const fetchSuggestions = async () => {
@@ -62,13 +63,15 @@ export default function TemplateSuggestions({ token, onTemplateCreated }: Props)
   const createTemplate = async (suggestion: TemplateSuggestion, index: number) => {
     setCreating((prev) => ({ ...prev, [index]: true }))
     try {
-      await fetchApi('/acquisition/templates', {
-        method: "POST",
-        body: JSON.stringify({
-          name: suggestion.name,
-          description: suggestion.description,
-          items: suggestion.items || [],
-        }),
+      await createOrderTemplate({
+        name: suggestion.name,
+        description: suggestion.description,
+        template_items: (suggestion.items || []).map((it) => ({
+          title: it.title,
+          author: it.author,
+          isbn: it.isbn,
+          quantity: it.suggested_quantity ?? 1,
+        })),
       })
       toast.success(t('toast.acquisition.templateNameCreatedSuccessfully', { name: suggestion.name }))
       onTemplateCreated()
