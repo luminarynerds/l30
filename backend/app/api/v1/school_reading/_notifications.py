@@ -14,10 +14,13 @@ Why a separate module (not ``_shared.py``):
 
 Recipient resolution (see CLAUDE memo
 ``feedback_l30_navconfig_patron_only``-style ``role`` thinking):
-- Librarian users (LIBRARY_ADMIN / STAFF / ADMIN / SUPER_ADMIN / DIRECTOR)
-  are library-wide, not per-school: ``User.school_id`` is teacher-only.
-  So broadcasts go to every active staff-level user UNLESS
-  ``target_user_id`` overrides (e.g. the slot's ``librarian_id``).
+- An admin-level FLOOR (LIBRARY_ADMIN / ADMIN / SUPER_ADMIN / DIRECTOR) is
+  always notified. Among line STAFF, only those whose ``staff_role`` is in
+  ``_CHILDRENS_STAFF_ROLES`` are notified -- so front-desk / circ / pages /
+  reference don't get pinged on every teacher action. (Recipients are
+  library-wide, not per-school: ``User.school_id`` is teacher-only.)
+- ``target_user_id`` still overrides everything (e.g. the slot's
+  ``librarian_id``) -- targeted notifications are unaffected.
 
 In-app notification type:
 - We reuse ``NotificationType.EVENT_UPDATED`` -- a pre-existing PG enum
@@ -34,12 +37,13 @@ Skip-noise (cancel within grace window):
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 from app.core.logging import get_logger
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....models.notification import (
@@ -56,15 +60,21 @@ logger = get_logger(__name__)
 # within this window of having made it, we skip notifying librarians.
 NOTIFY_CANCEL_GRACE_SECONDS: int = 60
 
-# Roles that should receive school_reading librarian notifications. Mirrors
-# the role set used by `claims_returned_service._notify_staff_of_threat`.
-_LIBRARIAN_ROLES = (
+# Admin-level floor: always notified on teacher/school actions regardless of
+# staff_role. (STAFF is intentionally NOT here -- line staff are filtered by
+# staff_role below.)
+_FLOOR_ROLES = (
     UserRole.LIBRARY_ADMIN,
-    UserRole.STAFF,
     UserRole.ADMIN,
     UserRole.SUPER_ADMIN,
     UserRole.DIRECTOR,
 )
+
+# staff_role values (for role == STAFF) that also receive notifications.
+# Hardcoded default for now; a future admin UI will make this configurable via
+# organization_features -- see spec
+# 2026-06-07-l30-teacher-notification-recipients-design-PINNED.md.
+_CHILDRENS_STAFF_ROLES = ("childrens_librarian", "teen_librarian")
 
 
 def _staff_outreach_link(frontend_url: str, school_id: int) -> str:
@@ -120,8 +130,14 @@ async def _resolve_recipients(
 
     result = await db.execute(
         select(User).where(
-            User.role.in_([r.value for r in _LIBRARIAN_ROLES]),
             User.is_active == True,  # noqa: E712
+            or_(
+                User.role.in_([r.value for r in _FLOOR_ROLES]),
+                and_(
+                    User.role == UserRole.STAFF.value,
+                    User.staff_role.in_(_CHILDRENS_STAFF_ROLES),
+                ),
+            ),
         )
     )
     return list(result.scalars().all())
@@ -173,6 +189,59 @@ def _render_email_html(
         </p>
     </div>
     """
+
+
+# Strong refs to in-flight background email tasks. asyncio only holds weak
+# references to tasks, so without this the fan-out could be garbage-collected
+# mid-send once the request handler returns.
+_background_email_tasks: set[asyncio.Task] = set()
+
+
+def _schedule_email_fanout(
+    send_email,
+    email_jobs: list[tuple[str, str]],
+    subject: str,
+    html: str,
+    action_type: str,
+) -> None:
+    """Dispatch the Resend fan-out on a background task.
+
+    The teacher's action is already committed by the time we get here; the
+    emails are best-effort awareness pings. Running them inline made the
+    request wait on one network round-trip per recipient (~18 staff in prod),
+    so the teacher saw a multi-second hang. We send them after the response
+    instead. ``email_jobs`` carries only plain strings -- no DB session crosses
+    into the task (the request-scoped session closes once the response returns).
+    """
+
+    async def _runner() -> None:
+        for to_email, tag in email_jobs:
+            try:
+                await send_email(
+                    to_email,
+                    subject,
+                    html,
+                    categories=[tag],
+                    notification_type=f"teacher_action_{action_type}",
+                )
+            except Exception:  # noqa: BLE001 - one bad send must not stop the rest
+                logger.exception(
+                    "Failed to send librarian email for teacher action",
+                    extra={"action_type": action_type, "to_email": to_email},
+                )
+
+    try:
+        task = asyncio.create_task(_runner())
+    except RuntimeError:
+        # No running loop (e.g. invoked from a sync context). Skip rather than
+        # block -- emails are best-effort and the in-app rows already landed.
+        logger.warning(
+            "No event loop for email fan-out; skipping",
+            extra={"action_type": action_type},
+        )
+        return
+    _background_email_tasks.add(task)
+    task.add_done_callback(_background_email_tasks.discard)
 
 
 async def _notify_librarian_of_teacher_action(
@@ -295,30 +364,23 @@ async def _notify_librarian_of_teacher_action(
                 extra_details=extra_details,
                 deep_link=deep_link,
             )
-            for recipient in recipients:
-                if not getattr(recipient, "email", None):
-                    continue
-                try:
-                    # Unique Resend tag name per (action, recipient) -- Resend
-                    # rejects duplicate tag names within a single send, and we
-                    # want per-recipient analytics.
-                    tag = f"teacher_action_{action_type}_u{recipient.id}"
-                    await send_email(
-                        recipient.email,
-                        subject,
-                        html,
-                        categories=[tag],
-                        notification_type=f"teacher_action_{action_type}",
-                    )
-                except Exception:
-                    logger.exception(
-                        "Failed to send librarian email for teacher action",
-                        extra={
-                            "action_type": action_type,
-                            "recipient_user_id": recipient.id,
-                        },
-                    )
-                    # Continue with other recipients.
+            # Build plain-data jobs in-path, then dispatch the actual Resend
+            # calls on a background task so the teacher's request does not block
+            # on N sequential network round-trips (one per recipient). Unique
+            # Resend tag per (action, recipient) -- Resend rejects duplicate tag
+            # names within a single send, and we want per-recipient analytics.
+            email_jobs = [
+                (
+                    recipient.email,
+                    f"teacher_action_{action_type}_u{recipient.id}",
+                )
+                for recipient in recipients
+                if getattr(recipient, "email", None)
+            ]
+            if email_jobs:
+                _schedule_email_fanout(
+                    send_email, email_jobs, subject, html, action_type
+                )
     except Exception:
         # Top-level safety net: notify failures must not 500 the caller.
         logger.exception(

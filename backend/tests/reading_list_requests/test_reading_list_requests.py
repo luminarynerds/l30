@@ -394,3 +394,118 @@ async def test_cancel_other_users_request_returns_403(
         f"/api/v1/school-partnerships/reading-list-requests/{req_id}"
     )
     assert cancel.status_code == 403
+
+
+# ==================== Librarian-notification email fan-out ====================
+
+
+@pytest.mark.asyncio
+async def test_email_fanout_dispatches_in_background_without_blocking():
+    """The librarian email fan-out must run on a background task, not inline.
+
+    Regression: with the fan-out awaited inline, one sequential ``send_email``
+    round trip per staff recipient (~18 in prod) made 'Request' hang for
+    seconds. ``_schedule_email_fanout`` must return immediately (nothing sent
+    yet) and then deliver every job once the loop runs.
+    """
+    import asyncio
+
+    from app.api.v1.school_reading import _notifications
+    from app.api.v1.school_reading._notifications import _schedule_email_fanout
+
+    release = asyncio.Event()
+    sent: list[str] = []
+    seen_kwargs: list[dict] = []
+
+    async def _blocking_send_email(to_email, subject, html, **kwargs):
+        sent.append(to_email)
+        seen_kwargs.append(kwargs)
+        await release.wait()
+        return True
+
+    jobs = [
+        ("librarian0.fanout@example.com", "teacher_action_reading_list_request_u1"),
+        ("librarian1.fanout@example.com", "teacher_action_reading_list_request_u2"),
+        ("librarian2.fanout@example.com", "teacher_action_reading_list_request_u3"),
+    ]
+
+    _schedule_email_fanout(
+        _blocking_send_email,
+        jobs,
+        subject="A teacher requested a reading list",
+        html="<div>hi</div>",
+        action_type="reading_list_request",
+    )
+
+    # Scheduling must NOT block: it returns before any email is sent, even
+    # though every send is held by the unreleased event.
+    assert sent == [], "emails were sent inline instead of on a background task"
+
+    # Release the sends and let the background task drain.
+    release.set()
+    pending = list(_notifications._background_email_tasks)
+    assert pending, "no background email task was scheduled"
+    await asyncio.gather(*pending)
+
+    assert sorted(sent) == [
+        "librarian0.fanout@example.com",
+        "librarian1.fanout@example.com",
+        "librarian2.fanout@example.com",
+    ]
+    # Per-recipient Resend tag + notification_type are preserved.
+    assert seen_kwargs[0]["categories"] == [
+        "teacher_action_reading_list_request_u1"
+    ]
+    assert (
+        seen_kwargs[0]["notification_type"]
+        == "teacher_action_reading_list_request"
+    )
+
+
+@pytest.mark.asyncio
+async def test_resolve_recipients_restricts_to_childrens_teen_and_admin(test_db):
+    """Broadcast recipients = admin-level floor + STAFF whose staff_role is a
+    children's/teen role. Line staff (circ, pages, reference, uncategorized)
+    and patrons are excluded.
+    """
+    from app.api.v1.school_reading._notifications import _resolve_recipients
+    from app.core.security import hash_password
+
+    def _mk(email, role, staff_role=None):
+        return User(
+            email=email,
+            password_hash=hash_password("FloorPass123!"),
+            first_name="A",
+            last_name="B",
+            role=role,
+            staff_role=staff_role,
+            is_active=True,
+            email_verified=True,
+        )
+
+    included = {
+        "childrens.resolve@example.com": (UserRole.STAFF, "childrens_librarian"),
+        "teen.resolve@example.com": (UserRole.STAFF, "teen_librarian"),
+        "admin.resolve@example.com": (UserRole.ADMIN, "head_circulation"),
+        "super.resolve@example.com": (UserRole.SUPER_ADMIN, "director"),
+        "director.resolve@example.com": (UserRole.DIRECTOR, None),
+        "libadmin.resolve@example.com": (UserRole.LIBRARY_ADMIN, None),
+    }
+    excluded = {
+        "circ.resolve@example.com": (UserRole.STAFF, "circulation"),
+        "page.resolve@example.com": (UserRole.STAFF, "page"),
+        "ref.resolve@example.com": (UserRole.STAFF, "reference_librarian"),
+        "nostaffrole.resolve@example.com": (UserRole.STAFF, None),
+        "patron.resolve@example.com": (UserRole.PATRON, None),
+    }
+    for email, (role, staff_role) in {**included, **excluded}.items():
+        test_db.add(_mk(email, role, staff_role))
+    await test_db.commit()
+
+    recipients = await _resolve_recipients(test_db, target_user_id=None)
+    got = {u.email for u in recipients}
+
+    assert set(included) <= got, f"missing expected recipients: {set(included) - got}"
+    assert got.isdisjoint(set(excluded)), (
+        f"leaked excluded recipients: {got & set(excluded)}"
+    )
