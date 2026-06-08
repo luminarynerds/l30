@@ -10,21 +10,21 @@ import { fetchApi } from '@/api/fetchApi'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
+// GET /school-partnerships/partnership-tiers returns
+// {tiers: [{tier: "bronze", details: {name, color, features: [...], ...}}]}
+// (tiers.py:162). Normalize each item into this flat shape.
 interface PartnershipTier {
+  slug: string
   name: string
-  level: number
   benefits: string[]
-  description: string
-  pricing?: string
 }
 
+// GET /school-partnerships/schools returns
+// {id, name, address, city, state, partnership_tier} (snake_case).
 interface SchoolTier {
-  schoolId: string
+  schoolId: number
   schoolName: string
   currentTier: string
-  tierLevel: number
-  joinedAt: string
-  benefits: string[]
 }
 
 const TIER_COLORS: { [key: string]: string } = {
@@ -53,7 +53,14 @@ export default function PartnershipTierManagementPage() {
   const fetchTiers = async () => {
     try {
       const data = await fetchApi('/school-partnerships/partnership-tiers')
-      setTiers(data.tiers || [])
+      const raw = Array.isArray(data) ? data : (data?.tiers ?? [])
+      setTiers(
+        raw.map((t: { tier: string; details?: { name?: string; features?: string[] } }) => ({
+          slug: t.tier,
+          name: t.details?.name ?? t.tier,
+          benefits: t.details?.features ?? [],
+        })),
+      )
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToLoadPartnershipTiers'))
@@ -64,7 +71,13 @@ export default function PartnershipTierManagementPage() {
     try {
       const data = await fetchApi('/school-partnerships/schools')
       const list = Array.isArray(data) ? data : (data?.schools ?? [])
-      setSchools(list)
+      setSchools(
+        list.map((s: { id: number; name: string; partnership_tier?: string }) => ({
+          schoolId: s.id,
+          schoolName: s.name,
+          currentTier: s.partnership_tier ?? 'bronze',
+        })),
+      )
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
       toast.error(t('partnershipTierManagement.failedToLoadSchools'))
@@ -136,14 +149,10 @@ export default function PartnershipTierManagementPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               {tiers.map((tier) => (
                 <div
-                  key={tier.name}
-                  className={`rounded-xl shadow-lg p-6 border-2 ${TIER_COLORS[tier.name]}`}
+                  key={tier.slug}
+                  className={`rounded-xl shadow-lg p-6 border-2 ${TIER_COLORS[tier.slug?.toUpperCase()] ?? ''}`}
                 >
-                  <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{tier.name}</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{tier.description}</p>
-                  {tier.pricing && (
-                    <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{tier.pricing}</p>
-                  )}
+                  <h3 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">{tier.name}</h3>
                   <div className="space-y-2">
                     <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Benefits:</h4>
                     <ul className="space-y-1">
@@ -178,9 +187,6 @@ export default function PartnershipTierManagementPage() {
                         Current Tier
                       </th>
                       <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                        Joined
-                      </th>
-                      <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
                         Benefits
                       </th>
                       <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -196,15 +202,12 @@ export default function PartnershipTierManagementPage() {
                       >
                         <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{school.schoolName}</td>
                         <td className="px-6 py-4">
-                          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${TIER_COLORS[school.currentTier]}`}>
+                          <span className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${TIER_COLORS[school.currentTier?.toUpperCase()] ?? ''}`}>
                             {school.currentTier}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
-                          {new Date(school.joinedAt).toLocaleDateString()}
-                        </td>
                         <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {school.benefits.length} benefits
+                          {tiers.find((tier) => tier.slug === school.currentTier)?.benefits.length ?? 0} benefits
                         </td>
                         <td className="px-6 py-4 text-right">
                           <button
@@ -249,7 +252,7 @@ export default function PartnershipTierManagementPage() {
                 >
                   <option value="">-- Choose a tier --</option>
                   {tiers.map((tier) => (
-                    <option key={tier.name} value={tier.name}>
+                    <option key={tier.slug} value={tier.slug}>
                       {tier.name}
                     </option>
                   ))}

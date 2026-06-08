@@ -96,6 +96,11 @@ describe('StaffBookClubsPage list-shape contract', () => {
       expect(screen.getByText('Tuesday Mystery Readers')).toBeInTheDocument()
       expect(screen.getByText('Memoir Circle')).toBeInTheDocument()
     })
+
+    // Pin the staff endpoint: `/book-clubs` (no slash) resolves to the patron
+    // router and returns a reduced public-only shape. The staff list must hit
+    // `/book-clubs/` (trailing slash).
+    expect(mockFetchApi).toHaveBeenCalledWith('/book-clubs/', expect.anything())
   })
 
   it('renders zero rows when the API returns the legacy `book_clubs` key', async () => {
