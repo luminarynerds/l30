@@ -130,6 +130,29 @@ def get_can_spam_footer(
     """
 
 
+# RFC 2606 / RFC 6761 reserved domains that never resolve to a real mailbox.
+# Seed/demo and test fixtures address these (e.g. *.invalid); handing them to
+# the provider only produces hard bounces that erode sender reputation and trip
+# volume alerts. The 2026-06-07 teacher reading-list fan-out sent ~450 calls to
+# example.invalid in 60s, tripping Resend's volume alert -- guarding here stops
+# any sender (every path funnels through send_email) from reaching the provider
+# with a non-deliverable recipient.
+_RESERVED_EMAIL_DOMAINS = frozenset({
+    "example.com",
+    "example.org",
+    "example.net",
+})
+_RESERVED_EMAIL_TLDS = (".invalid", ".test", ".example", ".localhost")
+
+
+def _is_reserved_recipient(to_email: str) -> bool:
+    addr = (to_email or "").strip().lower()
+    if "@" not in addr:
+        return False
+    domain = addr.rsplit("@", 1)[1]
+    return domain in _RESERVED_EMAIL_DOMAINS or domain.endswith(_RESERVED_EMAIL_TLDS)
+
+
 async def send_email(
     to_email: str,
     subject: str,
@@ -144,6 +167,16 @@ async def send_email(
 ) -> bool:
     # Derive template name from subject for tracking
     _template = (categories[0] if categories else subject[:50]).lower().replace(" ", "_")
+
+    # Never call the provider for reserved/non-deliverable recipients (seed,
+    # demo, test fixtures). Skip silently and report success so callers neither
+    # retry nor queue a DLQ row for an address that can never receive mail.
+    if _is_reserved_recipient(to_email):
+        logger.info(
+            "Email skipped: non-deliverable reserved recipient domain",
+            extra={"to_email": to_email, "subject": subject, "template": _template},
+        )
+        return True
 
     # --- Email safeguard checks (fail-open if Redis unavailable) ---
     try:
