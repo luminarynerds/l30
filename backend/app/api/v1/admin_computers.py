@@ -14,7 +14,7 @@ from ...core.database import get_db
 from ...models.computer import Computer, ComputerType, ComputerStatus
 from ...models.user import User
 from ...schemas.computer import ComputerResponse, ComputerListResponse
-from .auth.helpers import get_current_user
+from .dependencies import require_admin, require_staff
 
 logger = get_logger(__name__)
 
@@ -68,7 +68,7 @@ class ComputerStatusUpdate(BaseModel):
 @router.get("", response_model=ComputerListResponse)
 async def list_computers(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     include_inactive: bool = True,
     skip: int = 0,
     limit: int = 100,
@@ -99,7 +99,7 @@ async def list_computers(
 async def create_computer(
     data: ComputerCreateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Create a new computer in inventory."""
     existing = await db.execute(select(Computer).where(Computer.name == data.name))
@@ -137,7 +137,7 @@ async def update_computer(
     computer_id: int,
     data: ComputerUpdateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Update a computer's details."""
     result = await db.execute(select(Computer).where(Computer.id == computer_id))
@@ -172,9 +172,9 @@ async def update_computer_status(
     computer_id: int,
     data: ComputerStatusUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
-    """Quick status update for a computer."""
+    """Quick status update for a computer (staff can mark maintenance/available from the floor)."""
     result = await db.execute(select(Computer).where(Computer.id == computer_id))
     computer = result.scalar_one_or_none()
     if not computer:
@@ -201,7 +201,7 @@ async def update_computer_status(
 async def delete_computer(
     computer_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Soft-delete a computer by marking it inactive."""
     result = await db.execute(select(Computer).where(Computer.id == computer_id))
