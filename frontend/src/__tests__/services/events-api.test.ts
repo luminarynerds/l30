@@ -161,7 +161,17 @@ describe('Events API', () => {
       await getEvents({ page: 2, per_page: 10 })
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('page=2'))
-      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('per_page=10'))
+      // Backend reads `page_size`, not `per_page`; sending per_page silently capped results at the default 20.
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('page_size=10'))
+    })
+
+    it('should clamp per_page to the API max page size of 100', async () => {
+      vi.mocked(apiClient.fetchApi).mockResolvedValue({ items: [], total: 0, page: 1, per_page: 100 })
+
+      await getEvents({ per_page: 500 })
+
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('page_size=100'))
+      expect(apiClient.fetchApi).not.toHaveBeenCalledWith(expect.stringContaining('page_size=500'))
     })
 
     it('should allow overriding upcoming filter', async () => {
