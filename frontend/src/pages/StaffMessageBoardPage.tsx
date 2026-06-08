@@ -4,6 +4,7 @@
  */
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useState, useEffect, FormEvent } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import {
   MessageSquare, Pin, Send, Plus, Search, Filter,
   Trash2, Edit3, ArrowLeft, Clock, User, Archive,
@@ -55,6 +56,8 @@ export default function StaffMessageBoardPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const isAdmin = user && ['admin', 'super_admin'].includes(user.role)
+  const { postId } = useParams()
+  const navigate = useNavigate()
 
   // List state
   const [posts, setPosts] = useState<BoardPost[]>([])
@@ -96,6 +99,12 @@ export default function StaffMessageBoardPage(): React.ReactElement {
     fetchPosts()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, categoryFilter, searchQuery])
+
+  // Deep link: /staff/message-board/:postId opens that post directly
+  useEffect(() => {
+    if (postId) openPost(Number(postId))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [postId])
 
   const fetchPosts = async () => {
     try {
@@ -362,7 +371,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
             {selectedPost && !showCreateForm && (
               <div className="space-y-4">
                 <button
-                  onClick={() => setSelectedPost(null)}
+                  onClick={() => { setSelectedPost(null); if (postId) navigate('/staff/message-board') }}
                   className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back to all posts

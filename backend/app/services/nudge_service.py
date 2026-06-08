@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy import select, and_, or_
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.nudge import Nudge, PatronNudgeState
@@ -115,11 +116,30 @@ async def record_nudge_event(
                 first_shown_at=now,
                 last_shown_at=now,
             ))
-    elif action == "dismissed" and state:
-        state.status = "dismissed"
-        state.dismissed_at = now
-    elif action == "acted_on" and state:
-        state.status = "acted_on"
+    elif action in ("dismissed", "acted_on"):
+        # Persist the terminal status even if no prior 'shown' row exists.
+        # The toast fires 'shown' and 'dismissed' as two racing async requests;
+        # if 'dismissed' lands first (or 'shown' never persists), there is no
+        # row to update and the dismissal would be silently dropped, so the
+        # nudge keeps reappearing. Upsert so the dismissal always sticks.
+        dismissed_at = now if action == "dismissed" else None
+        if state:
+            state.status = action
+            state.dismissed_at = dismissed_at
+        else:
+            stmt = pg_insert(PatronNudgeState).values(
+                patron_id=patron_id,
+                nudge_id=nudge_id,
+                status=action,
+                impressions=0,
+                first_shown_at=now,
+                last_shown_at=now,
+                dismissed_at=dismissed_at,
+            ).on_conflict_do_update(
+                constraint="uq_patron_nudge",
+                set_={"status": action, "dismissed_at": dismissed_at},
+            )
+            await db.execute(stmt)
 
     await db.commit()
 
