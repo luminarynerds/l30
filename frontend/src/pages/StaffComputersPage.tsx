@@ -307,6 +307,12 @@ export default function StaffComputersPage() {
   const [bulkNotes, setBulkNotes] = useState('')
   const [bulkInFlight, setBulkInFlight] = useState(false)
 
+  // Reschedule modal state
+  const [rescheduleTarget, setRescheduleTarget] = useState<{ reservationId: number; status: string } | null>(null)
+  const [rescheduleStart, setRescheduleStart] = useState('')
+  const [rescheduleEnd, setRescheduleEnd] = useState('')
+  const [rescheduling, setRescheduling] = useState(false)
+
   const fetchFloor = useCallback(async () => {
     try {
       const data = await api.get(`${API_BASE}/computers/staff/floor-view`)
@@ -546,6 +552,50 @@ export default function StaffComputersPage() {
       toast.success('Reservation cancelled')
       fetchReservations()
     } catch { toast.error('Failed to cancel reservation') }
+  }
+
+  // Staff-granted extension on a reservation's active session (no patron request).
+  const handleExtend = async (reservationId: number, extraMinutes: number) => {
+    try {
+      await api.post(`${API_BASE}/computers/staff/reservations/${reservationId}/extend`, { extra_minutes: extraMinutes })
+      toast.success(`Extended +${extraMinutes}m`)
+      fetchFloor()
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Failed to extend session') }
+  }
+
+  // ISO (UTC) -> value for a <input type="datetime-local"> (local wall-clock).
+  const toLocalInput = (iso: string): string => {
+    const d = new Date(iso)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  }
+
+  const openReschedule = (res: StaffReservation) => {
+    setRescheduleTarget({ reservationId: res.id, status: res.status })
+    setRescheduleStart(toLocalInput(res.reserved_start_time))
+    setRescheduleEnd(toLocalInput(res.reserved_end_time))
+  }
+  const closeReschedule = () => { if (!rescheduling) setRescheduleTarget(null) }
+
+  const handleRescheduleSubmit = async () => {
+    if (!rescheduleTarget) return
+    setRescheduling(true)
+    try {
+      const body: { reserved_start_time?: string; reserved_end_time?: string } = {}
+      // A started session's start can't move; backend only honours the end then.
+      if (rescheduleTarget.status !== 'in_session') {
+        body.reserved_start_time = new Date(rescheduleStart).toISOString()
+      }
+      body.reserved_end_time = new Date(rescheduleEnd).toISOString()
+      await api.patch(`${API_BASE}/computers/staff/reservations/${rescheduleTarget.reservationId}`, body)
+      toast.success('Reservation rescheduled')
+      setRescheduleTarget(null)
+      fetchReservations()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to reschedule')
+    } finally {
+      setRescheduling(false)
+    }
   }
 
   const handleCreateGuestPassSubmit = async (data: GuestPassFormData) => {
@@ -835,16 +885,30 @@ export default function StaffComputersPage() {
                     {/* Actions */}
                     <div className="flex gap-1.5 flex-wrap">
                       {comp.active_session && (
-                        <button
-                          onClick={() => openEndSessionModal({
-                            reservationId: comp.active_session!.reservation_id,
-                            patronName: comp.active_session!.patron_name,
-                            minutesRemaining: comp.active_session!.minutes_remaining,
-                          })}
-                          className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
-                        >
-                          <XCircle className="w-3 h-3 inline mr-1" />End Session
-                        </button>
+                        <>
+                          <button
+                            onClick={() => openEndSessionModal({
+                              reservationId: comp.active_session!.reservation_id,
+                              patronName: comp.active_session!.patron_name,
+                              minutesRemaining: comp.active_session!.minutes_remaining,
+                            })}
+                            className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
+                          >
+                            <XCircle className="w-3 h-3 inline mr-1" />End Session
+                          </button>
+                          <button
+                            onClick={() => handleExtend(comp.active_session!.reservation_id, 15)}
+                            className="text-xs px-2 py-1 rounded bg-status-success-100 text-status-success-800 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:text-status-success-400"
+                          >
+                            +15m
+                          </button>
+                          <button
+                            onClick={() => handleExtend(comp.active_session!.reservation_id, 30)}
+                            className="text-xs px-2 py-1 rounded bg-status-success-100 text-status-success-800 hover:bg-status-success-200 dark:bg-status-success-900/30 dark:text-status-success-400"
+                          >
+                            +30m
+                          </button>
+                        </>
                       )}
                       {comp.status !== 'available' && !comp.active_session && (
                         <button onClick={() => handleToggleStatus(comp.id, 'available')}
@@ -938,14 +1002,24 @@ export default function StaffComputersPage() {
                               </span>
                             </td>
                             <td className="px-4 py-3">
-                              {['pending', 'confirmed'].includes(res.status) && (
-                                <button
-                                  onClick={() => handleCancelReservation(res.id)}
-                                  className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
-                                >
-                                  Cancel
-                                </button>
-                              )}
+                              <div className="flex gap-1.5">
+                                {['pending', 'confirmed', 'in_session'].includes(res.status) && (
+                                  <button
+                                    onClick={() => openReschedule(res)}
+                                    className="text-xs px-2 py-1 rounded bg-earth-100 text-lsc-dark/80 hover:bg-earth-200 dark:bg-earth-700 dark:text-lsc-cream/80 dark:hover:bg-earth-600"
+                                  >
+                                    Edit time
+                                  </button>
+                                )}
+                                {['pending', 'confirmed'].includes(res.status) && (
+                                  <button
+                                    onClick={() => handleCancelReservation(res.id)}
+                                    className="text-xs px-2 py-1 rounded bg-status-danger-100 text-status-danger-800 hover:bg-status-danger-200 dark:bg-status-danger-900/30 dark:text-status-danger-400"
+                                  >
+                                    Cancel
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -1302,6 +1376,69 @@ export default function StaffComputersPage() {
                       <XCircle className="w-4 h-4" />
                     )}
                     End Session
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ModalBackdrop>
+        )}
+
+        {/* Reschedule Modal */}
+        {rescheduleTarget && (
+          <ModalBackdrop onClose={closeReschedule} title="Reschedule reservation">
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+              <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+                <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                  Reschedule reservation
+                </h3>
+                <button onClick={closeReschedule} disabled={rescheduling}>
+                  <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
+                </button>
+              </div>
+              <div className="p-4 space-y-4">
+                {rescheduleTarget.status === 'in_session' ? (
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    This session is in progress, so only its end time can change.
+                  </p>
+                ) : (
+                  <div>
+                    <label className={labelCls} htmlFor="reschedule-start">Start</label>
+                    <input
+                      id="reschedule-start"
+                      type="datetime-local"
+                      value={rescheduleStart}
+                      onChange={e => setRescheduleStart(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                )}
+                <div>
+                  <label className={labelCls} htmlFor="reschedule-end">End</label>
+                  <input
+                    id="reschedule-end"
+                    type="datetime-local"
+                    value={rescheduleEnd}
+                    onChange={e => setRescheduleEnd(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={closeReschedule}
+                    disabled={rescheduling}
+                    className="px-4 py-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRescheduleSubmit}
+                    disabled={rescheduling}
+                    className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {rescheduling && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                    Save
                   </button>
                 </div>
               </div>

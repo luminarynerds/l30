@@ -413,6 +413,138 @@ async def approve_extension(
     return extension_request
 
 
+async def staff_update_reservation(
+    db: AsyncSession,
+    reservation_id: int,
+    new_start: Optional[datetime] = None,
+    new_end: Optional[datetime] = None,
+) -> tuple[Optional[ComputerReservation], Optional[str]]:
+    """Staff reschedule of a reservation.
+
+    Returns (reservation, error) where error is one of:
+    'not_found' | 'closed' | 'bad_times' | 'conflict' | 'no_change'.
+
+    A confirmed (not-yet-started) reservation can move both start and end. An
+    in-session reservation can only move its end (the start already happened);
+    its active session's end + auto-logout are updated to match.
+    """
+    reservation = await db.get(ComputerReservation, reservation_id)
+    if not reservation:
+        return None, "not_found"
+    if reservation.status in (
+        ComputerReservationStatus.cancelled,
+        ComputerReservationStatus.completed,
+        ComputerReservationStatus.no_show,
+    ):
+        return None, "closed"
+
+    in_session = reservation.status == ComputerReservationStatus.in_session
+
+    # A started session's start time is immutable.
+    if in_session and new_start is not None and new_start != reservation.reserved_start_time:
+        return None, "bad_times"
+
+    start = new_start if (new_start is not None and not in_session) else reservation.reserved_start_time
+    end = new_end if new_end is not None else reservation.reserved_end_time
+
+    if start == reservation.reserved_start_time and end == reservation.reserved_end_time:
+        return None, "no_change"
+    if end <= start:
+        return None, "bad_times"
+
+    duration = int((end - start).total_seconds() / 60)
+    if duration <= 0:
+        return None, "bad_times"
+
+    if not await check_computer_availability(
+        db, reservation.computer_id, start, duration, exclude_reservation_id=reservation_id
+    ):
+        return None, "conflict"
+
+    reservation.reserved_start_time = start
+    reservation.reserved_end_time = end
+    reservation.session_duration_minutes = duration
+
+    if in_session:
+        sess_q = (
+            select(ComputerSession)
+            .where(ComputerSession.reservation_id == reservation_id)
+            .where(ComputerSession.is_active == True)  # noqa: E712
+        )
+        session = (await db.execute(sess_q)).scalars().first()
+        if session:
+            session.session_end_time = end
+            session.auto_logout_at = end - timedelta(minutes=SESSION_WARNING_MINUTES_BEFORE)
+            session.was_extended = True
+            reservation.extended_until = end
+
+    await log_system_event(
+        db,
+        event_type="reservation_rescheduled",
+        description=f"Reservation {reservation_id} rescheduled to {start.isoformat()}–{end.isoformat()}",
+        computer_id=reservation.computer_id,
+        reservation_id=reservation_id,
+        user_id=reservation.patron_id,
+    )
+    await db.flush()
+    return reservation, None
+
+
+async def staff_extend_session(
+    db: AsyncSession,
+    session_id: int,
+    extra_minutes: int,
+    staff_id: Optional[int] = None,
+) -> tuple[Optional[ComputerReservation], Optional[str]]:
+    """Staff-granted extension on an active session (no patron request needed).
+
+    Mirrors approve_extension's field updates (session_end_time, auto_logout_at,
+    was_extended, extension_count, reservation.extended_until/extensions_used)
+    and also bumps the reservation's reserved_end_time so availability stays
+    accurate. Returns (reservation, error) with error
+    'not_found' | 'no_reservation' | 'no_end'.
+    """
+    session = await db.get(ComputerSession, session_id)
+    if not session or not session.is_active:
+        return None, "not_found"
+
+    if not session.reservation_id:
+        return None, "no_reservation"
+    reservation = await db.get(ComputerReservation, session.reservation_id)
+    if reservation is None:
+        return None, "no_reservation"
+
+    base_end = session.session_end_time or reservation.reserved_end_time
+    if base_end is None:
+        return None, "no_end"
+
+    new_end = base_end + timedelta(minutes=extra_minutes)
+    session.session_end_time = new_end
+    session.auto_logout_at = new_end - timedelta(minutes=SESSION_WARNING_MINUTES_BEFORE)
+    session.was_extended = True
+    session.extension_count += 1
+
+    reservation.extended_until = new_end
+    reservation.reserved_end_time = new_end
+    reservation.session_duration_minutes = int(
+        (new_end - reservation.reserved_start_time).total_seconds() / 60
+    )
+    reservation.extensions_used += 1
+    reservation.extension_requested = True
+
+    await log_system_event(
+        db,
+        event_type="extension_approved",
+        description=f"Staff {staff_id} extended session {session_id} by {extra_minutes}m",
+        computer_id=session.computer_id,
+        session_id=session_id,
+        reservation_id=session.reservation_id,
+        user_id=session.patron_id,
+    )
+    await db.flush()
+    return reservation, None
+
+
 async def create_guest_pass(
     db: AsyncSession,
     guest_name: str,
