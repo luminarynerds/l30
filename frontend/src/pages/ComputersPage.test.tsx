@@ -35,6 +35,13 @@ vi.mock('../features/computers/StationList', () => ({ StationList: () => <div da
 vi.mock('../features/computers/ActiveSession', () => ({ ActiveSession: () => null }))
 vi.mock('../features/computers/WaitlistStatus', () => ({ WaitlistStatus: () => null }))
 vi.mock('../features/computers/ReservationCard', () => ({ ReservationCard: () => null }))
+vi.mock('../features/computers/AvailabilityGrid', () => ({
+  AvailabilityGrid: ({ onPick }: { onPick: (id: number, s: string, e: string) => void }) => (
+    <button type="button" onClick={() => onPick(1, '2026-06-09T13:00:00Z', '2026-06-09T14:00:00Z')}>
+      grid-pick
+    </button>
+  ),
+}))
 vi.mock('../features/computers/BookingCalendar', () => ({
   BookingCalendar: ({
     computerId,
@@ -81,6 +88,16 @@ describe('ComputersPage — Book a Time tab', () => {
     const [computerId, startTime, duration] = createReservation.mock.calls[0]!
     expect(computerId).toBe(1)
     expect(startTime).toBe('2026-06-09T13:00:00.000Z')
+    expect(duration).toBe(60)
+  })
+
+  it('books the chosen computer when an all-computers grid cell is picked', async () => {
+    render(<ComputersPage />)
+    fireEvent.click(screen.getByRole('tab', { name: /book a time/i }))
+    fireEvent.click(screen.getByText('grid-pick'))
+    await waitFor(() => expect(createReservation).toHaveBeenCalledTimes(1))
+    const [computerId, , duration] = createReservation.mock.calls[0]!
+    expect(computerId).toBe(1)
     expect(duration).toBe(60)
   })
 

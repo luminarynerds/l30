@@ -35,6 +35,7 @@ from ...schemas.computer import (
 from ...schemas.computer_booking import (
     StationResponse, StationListResponse,
     AvailabilitySlot, AvailabilityResponse,
+    ComputerAvailability, RangeAvailabilityResponse,
     ReservationCreateRequest as BookingReservationCreateRequest,
     ReservationResponse as BookingReservationResponse,
     ReservationListResponse,
@@ -772,42 +773,15 @@ async def list_stations(
     )
 
 
-@router.get("/availability", response_model=AvailabilityResponse)
-async def get_availability_slots(
-    computer_id: int = Query(...),
-    date: str = Query(..., description="Date in YYYY-MM-DD format"),
-    db: AsyncSession = Depends(get_db),
-) -> AvailabilityResponse:
-    """Get availability time slots for a computer on a given date.
+async def _resolve_hours_for_date(db: AsyncSession, target_date, tz):
+    """Resolve open/close for a date as tz-aware datetimes.
 
-    Slots are built from the library's hours of operation (LibraryHoursOverride
-    for the specific date, otherwise the weekly LibraryHours schedule) and
-    rendered in the configured library timezone (settings.library_timezone).
-    Hardcoded 9am-9pm UTC was previously used; it ignored library hours,
-    timezone, and holiday closures.
+    LibraryHoursOverride wins for the specific date, otherwise the weekly
+    LibraryHours schedule. Returns (is_closed, open_dt_local, close_dt_local);
+    open/close are None when the library is closed that day.
     """
-    from zoneinfo import ZoneInfo
-    from datetime import date as date_cls
-    from ...core.config import get_settings
     from ...models.homepage_content import LibraryHours, LibraryHoursOverride
 
-    computer = await db.get(Computer, computer_id)
-    if not computer:
-        raise HTTPException(status_code=404, detail="Computer not found")
-
-    try:
-        target_date = date_cls.fromisoformat(date)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
-
-    tz = ZoneInfo(get_settings().library_timezone)
-
-    # Day window in UTC, for the reservation overlap query.
-    day_start_local = datetime.combine(target_date, datetime.min.time(), tzinfo=tz)
-    day_start_utc = day_start_local.astimezone(timezone.utc)
-    day_end_utc = (day_start_local + timedelta(days=1)).astimezone(timezone.utc)
-
-    # Resolve open/close for this date: LibraryHoursOverride first, then weekly.
     open_time = None
     close_time = None
     is_closed = False
@@ -834,31 +808,16 @@ async def get_availability_slots(
             close_time = hours.close_time
 
     if is_closed or open_time is None or close_time is None:
-        return AvailabilityResponse(
-            computer_id=computer_id,
-            date=date,
-            slots=[],
-        )
+        return True, None, None
 
-    # Open/close as tz-aware datetimes on the target date.
     open_dt_local = datetime.combine(target_date, open_time, tzinfo=tz)
     close_dt_local = datetime.combine(target_date, close_time, tzinfo=tz)
+    return False, open_dt_local, close_dt_local
 
-    result = await db.execute(
-        select(ComputerReservation).where(
-            ComputerReservation.computer_id == computer_id,
-            ComputerReservation.status.in_([
-                ComputerReservationStatus.confirmed,
-                ComputerReservationStatus.in_session,
-            ]),
-            ComputerReservation.reserved_start_time < day_end_utc,
-            ComputerReservation.reserved_end_time > day_start_utc,
-        )
-    )
-    reservations = list(result.scalars())
 
-    # Build hourly slots from open to close (last slot ends at close_time).
-    slots = []
+def _build_hourly_slots(open_dt_local, close_dt_local, reservations) -> List[AvailabilitySlot]:
+    """Hourly free/busy slots between open and close; last slot ends at close."""
+    slots: List[AvailabilitySlot] = []
     slot_start_local = open_dt_local
     while slot_start_local + timedelta(hours=1) <= close_dt_local:
         slot_end_local = slot_start_local + timedelta(hours=1)
@@ -874,12 +833,142 @@ async def get_availability_slots(
             is_available=is_available,
         ))
         slot_start_local = slot_end_local
+    return slots
+
+
+@router.get("/availability", response_model=AvailabilityResponse)
+async def get_availability_slots(
+    computer_id: int = Query(...),
+    date: str = Query(..., description="Date in YYYY-MM-DD format"),
+    db: AsyncSession = Depends(get_db),
+) -> AvailabilityResponse:
+    """Get availability time slots for a computer on a given date.
+
+    Slots are built from the library's hours of operation (LibraryHoursOverride
+    for the specific date, otherwise the weekly LibraryHours schedule) and
+    rendered in the configured library timezone (settings.library_timezone).
+    """
+    from zoneinfo import ZoneInfo
+    from datetime import date as date_cls
+    from ...core.config import get_settings
+
+    computer = await db.get(Computer, computer_id)
+    if not computer:
+        raise HTTPException(status_code=404, detail="Computer not found")
+
+    try:
+        target_date = date_cls.fromisoformat(date)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
+
+    tz = ZoneInfo(get_settings().library_timezone)
+    is_closed, open_dt_local, close_dt_local = await _resolve_hours_for_date(db, target_date, tz)
+    if is_closed:
+        return AvailabilityResponse(computer_id=computer_id, date=date, slots=[])
+
+    day_start_local = datetime.combine(target_date, datetime.min.time(), tzinfo=tz)
+    day_start_utc = day_start_local.astimezone(timezone.utc)
+    day_end_utc = (day_start_local + timedelta(days=1)).astimezone(timezone.utc)
+
+    result = await db.execute(
+        select(ComputerReservation).where(
+            ComputerReservation.computer_id == computer_id,
+            ComputerReservation.status.in_([
+                ComputerReservationStatus.confirmed,
+                ComputerReservationStatus.in_session,
+            ]),
+            ComputerReservation.reserved_start_time < day_end_utc,
+            ComputerReservation.reserved_end_time > day_start_utc,
+        )
+    )
+    reservations = list(result.scalars())
 
     return AvailabilityResponse(
         computer_id=computer_id,
         date=date,
-        slots=slots,
+        slots=_build_hourly_slots(open_dt_local, close_dt_local, reservations),
     )
+
+
+@router.get("/availability/range", response_model=RangeAvailabilityResponse)
+async def get_availability_range(
+    date: Optional[str] = Query(None, description="Start date YYYY-MM-DD, default today"),
+    days: int = Query(1, ge=1, le=7, description="Number of days from the start date"),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> RangeAvailabilityResponse:
+    """Identity-free free/busy slots for every bookable computer over a date range.
+
+    Powers the all-computers availability grid on the booking page. Carries no
+    patron identity, only per-slot free/busy (same shape as /availability).
+    Maintenance/offline computers are excluded since they cannot be booked.
+    """
+    from zoneinfo import ZoneInfo
+    from datetime import date as date_cls
+    from ...core.config import get_settings
+
+    tz = ZoneInfo(get_settings().library_timezone)
+    if date:
+        try:
+            start_date = date_cls.fromisoformat(date)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD") from None
+    else:
+        start_date = datetime.now(tz).date()
+
+    dates = [start_date + timedelta(days=i) for i in range(days)]
+    window_start_utc = datetime.combine(dates[0], datetime.min.time(), tzinfo=tz).astimezone(timezone.utc)
+    window_end_utc = (datetime.combine(dates[-1], datetime.min.time(), tzinfo=tz) + timedelta(days=1)).astimezone(timezone.utc)
+
+    comp_result = await db.execute(
+        select(Computer)
+        .where(Computer.is_active.is_(True))
+        .where(Computer.status.notin_([ComputerStatus.maintenance, ComputerStatus.offline]))
+        .order_by(Computer.computer_number.asc())
+    )
+    computers = list(comp_result.scalars())
+    if not computers:
+        return RangeAvailabilityResponse(start_date=start_date.isoformat(), days=days, computers=[])
+
+    comp_ids = [c.id for c in computers]
+    # One reservation query across the whole window; bucket per computer in
+    # Python so this stays O(1) queries regardless of computer/day count.
+    res_result = await db.execute(
+        select(ComputerReservation).where(
+            ComputerReservation.computer_id.in_(comp_ids),
+            ComputerReservation.status.in_([
+                ComputerReservationStatus.confirmed,
+                ComputerReservationStatus.in_session,
+            ]),
+            ComputerReservation.reserved_start_time < window_end_utc,
+            ComputerReservation.reserved_end_time > window_start_utc,
+        )
+    )
+    by_computer: dict[int, list] = {cid: [] for cid in comp_ids}
+    for r in res_result.scalars():
+        by_computer[r.computer_id].append(r)
+
+    # Resolve library hours once per date (shared across all computers).
+    hours_by_date = {d: await _resolve_hours_for_date(db, d, tz) for d in dates}
+
+    out: List[ComputerAvailability] = []
+    for c in computers:
+        slots: List[AvailabilitySlot] = []
+        for d in dates:
+            is_closed, open_dt_local, close_dt_local = hours_by_date[d]
+            if is_closed:
+                continue
+            slots.extend(_build_hourly_slots(open_dt_local, close_dt_local, by_computer[c.id]))
+        out.append(ComputerAvailability(
+            computer_id=c.id,
+            name=c.name,
+            computer_number=c.computer_number,
+            computer_type=c.computer_type.value if hasattr(c.computer_type, "value") else str(c.computer_type),
+            max_session_minutes=c.max_session_minutes,
+            slots=slots,
+        ))
+
+    return RangeAvailabilityResponse(start_date=start_date.isoformat(), days=days, computers=out)
 
 
 @router.delete("/reservations/{reservation_id}", status_code=200)

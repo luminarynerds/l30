@@ -8,12 +8,17 @@ import { useAvailability } from './useAvailability'
 
 interface BookingCalendarProps {
   computerId?: number | undefined
+  // Controlled date (YYYY-MM-DD). When provided, the calendar follows it and
+  // hides its own date input (the page owns the date). Falls back to internal
+  // state when omitted.
+  date?: string | undefined
   onSlotSelect?: ((startTime: string, endTime: string) => void) | undefined
 }
 
-export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarProps) {
+export function BookingCalendar({ computerId, date, onSlotSelect }: BookingCalendarProps) {
   const { slots, loading, fetchAvailability } = useAvailability()
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]!)
+  const [internalDate, setInternalDate] = useState(new Date().toISOString().split('T')[0]!)
+  const selectedDate = date ?? internalDate
 
   useEffect(() => {
     fetchAvailability(selectedDate, computerId)
@@ -25,13 +30,15 @@ export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarPro
         <CardTitle>Book a Computer</CardTitle>
       </CardHeader>
       <CardContent>
-        <input
-          type="date"
-          value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
-          min={new Date().toISOString().split('T')[0]}
-          className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded mb-4 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-        />
+        {date === undefined && (
+          <input
+            type="date"
+            value={selectedDate}
+            onChange={(e) => setInternalDate(e.target.value)}
+            min={new Date().toISOString().split('T')[0]}
+            className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded mb-4 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          />
+        )}
         {loading ? (
           <div className="motion-safe:animate-pulse space-y-2">
             {[...Array(6)].map((_, i) => (
