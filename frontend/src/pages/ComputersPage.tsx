@@ -53,15 +53,21 @@ export default function ComputersPage() {
   }
 
   // Booking from the calendar: a computer must be picked first (the picker sits
-  // above the calendar). Duration is the slot's own length (end - start).
+  // above the calendar). Duration is the slot length (end - start), capped at
+  // the computer's max session (availability returns hourly slots even for a
+  // 30-min-max station, which would otherwise overshoot the limit).
   const handleSlotSelect = (startTime: string, endTime: string) => {
     if (!selectedComputerId) {
       toast(t('toast.computers.selectAComputerFirstFrom'))
       return
     }
-    const durationMinutes = Math.round(
+    const station = stations.find(s => s.id === selectedComputerId)
+    const slotMinutes = Math.round(
       (new Date(endTime).getTime() - new Date(startTime).getTime()) / 60000
     )
+    const durationMinutes = station
+      ? Math.min(slotMinutes, station.max_session_minutes)
+      : slotMinutes
     void handleReserve(selectedComputerId, new Date(startTime), durationMinutes)
   }
 
@@ -171,7 +177,9 @@ export default function ComputersPage() {
               className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">Select a computer…</option>
-              {stations.filter(s => s.is_active).map(s => (
+              {stations
+                .filter(s => s.is_active && s.status !== 'maintenance' && s.status !== 'offline')
+                .map(s => (
                 <option key={s.id} value={s.id}>{s.name} — {s.computer_number}</option>
               ))}
             </select>
