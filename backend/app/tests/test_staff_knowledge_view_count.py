@@ -16,6 +16,8 @@ from app.api.v1.dependencies import require_staff
 from app.api.v1.auth.helpers import get_current_user
 from app.core.database import get_db
 from app.main import app
+from sqlalchemy import text
+
 from app.models.knowledge_base import DecisionTree, VideoTutorial
 from app.models.user import User, UserRole
 
@@ -132,5 +134,34 @@ async def test_get_video_tutorial_detail_serializes_after_view_count_bump(db, st
         assert body["id"] == video_tutorial.id
         assert body["view_count"] == 1
         assert body["updated_at"]
+    finally:
+        _clear_overrides()
+
+
+@pytest.mark.asyncio
+async def test_get_video_tutorial_with_null_related_article_ids(db, staff):
+    """A row whose related_article_ids is NULL (seeded past the ORM default)
+    must still serialize: the response schema coerces None -> []."""
+    from httpx import AsyncClient, ASGITransport
+
+    # Raw INSERT so related_article_ids stays NULL (the ORM default=[] would
+    # otherwise fill it). created_at/updated_at come from server_default.
+    row = (await db.execute(
+        text(
+            "INSERT INTO video_tutorials "
+            "(title, category, video_url, related_article_ids, is_published, view_count, created_by_id) "
+            "VALUES (:t, :c, :u, NULL, true, 0, :cb) RETURNING id"
+        ),
+        {"t": "Legacy clip", "c": "Circulation", "u": "https://example.com/legacy.mp4", "cb": staff.id},
+    )).scalar_one()
+    await db.commit()
+
+    _override_auth(staff, db)
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://localhost") as ac:
+            resp = await ac.get(f"/api/v1/staff-knowledge/video-tutorials/{row}")
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["related_article_ids"] == []
     finally:
         _clear_overrides()
