@@ -9,33 +9,34 @@ import toast from 'react-hot-toast'
 import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
-interface ReadingList {
-  id: string
+// Shapes mirror the backend response models (snake_case, plural arrays,
+// embedded items[]). See SharedReadingListResponse / SharedReadingListItemResponse
+// in backend/app/schemas/reading.py. fetchApi does no key transform, so the
+// component reads these fields as the API emits them.
+interface ReadingListItem {
+  id: number
+  isbn?: string | null
   title: string
-  description: string
-  curriculumAlignment: string
-  gradeLevel: string
-  readingLevels: string[]
-  topic: string
-  itemCount: number
-  averageRating?: number
-  teacherNotes: string
+  author?: string | null
+  reading_level?: string | null
+  description?: string | null
+  librarian_notes?: string | null
+  teacher_notes?: string | null
 }
 
-interface ReadingListItem {
-  id: string
-  isbn: string
-  title: string
-  author: string
-  readingLevel: string
-  pageCount: number
-  publishYear: number
-  librarianNotes: string
-  teacherNotes: string
+interface ReadingList {
+  id: number
+  name: string
+  description?: string | null
+  curriculum_alignment?: string | null
+  grade_levels: string[]
+  reading_levels: string[]
+  topics: string[]
+  items?: ReadingListItem[]
 }
 
 interface ListRequest {
-  listId: string
+  listId: number
   listTitle: string
   requestDate: string
   status: 'pending' | 'approved' | 'fulfilled' | 'rejected'
@@ -106,7 +107,7 @@ export default function TeacherReadingListsPage() {
     }
   }
 
-  const fetchListItems = async (listId: string) => {
+  const fetchListItems = async (listId: number) => {
     try {
       const data = await fetchApi(`/school-partnerships/reading-lists/${listId}`)
       setListItems(data.items || [])
@@ -144,7 +145,7 @@ export default function TeacherReadingListsPage() {
           notes: '',
         }),
       })
-      toast.success(t('toast.teacherReadingLists.readingListRequestedTitle', { title: selectedList.title }))
+      toast.success(t('toast.teacherReadingLists.readingListRequestedTitle', { title: selectedList.name }))
       setShowRequestModal(false)
       setRequestCopies(1)
       fetchListRequests()
@@ -155,17 +156,18 @@ export default function TeacherReadingListsPage() {
   }
 
   const filteredLists = lists.filter((list) => {
+    const q = searchQuery.toLowerCase()
     return (
       (searchQuery === '' ||
-        list.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        list.description.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (filterGrade === '' || list.gradeLevel === filterGrade) &&
-      (filterTopic === '' || list.topic === filterTopic)
+        list.name.toLowerCase().includes(q) ||
+        (list.description ?? '').toLowerCase().includes(q)) &&
+      (filterGrade === '' || (list.grade_levels ?? []).includes(filterGrade)) &&
+      (filterTopic === '' || (list.topics ?? []).includes(filterTopic))
     )
   })
 
-  const topics = [...new Set(lists.map((l) => l.topic))]
-  const grades = [...new Set(lists.map((l) => l.gradeLevel))]
+  const topics = [...new Set(lists.flatMap((l) => l.topics ?? []))]
+  const grades = [...new Set(lists.flatMap((l) => l.grade_levels ?? []))]
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
@@ -310,7 +312,7 @@ export default function TeacherReadingListsPage() {
                   >
                     <div className="mb-4">
                       <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-                        {list.title}
+                        {list.name}
                       </h3>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
                         {list.description}
@@ -318,31 +320,28 @@ export default function TeacherReadingListsPage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 mb-4">
-                      <span className="px-2 py-1 text-xs rounded-full bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-earth-200">
-                        {list.gradeLevel}
-                      </span>
-                      <span className="px-2 py-1 text-xs rounded-full bg-category-100 dark:bg-category-900 text-category-900 dark:text-category-100">
-                        {list.topic}
-                      </span>
-                      <span className="px-2 py-1 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-900 dark:text-status-success-100">
-                        {list.itemCount} books
-                      </span>
-                    </div>
-
-                    <div className="mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
-                        {list.curriculumAlignment}
-                      </p>
-                    </div>
-
-                    <div className="mb-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-status-warning-500 dark:text-status-warning-400">★</span>
-                        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                          {(list.averageRating ?? 0).toFixed(1)} / 5
+                      {(list.grade_levels ?? []).map((grade) => (
+                        <span key={`g-${grade}`} className="px-2 py-1 text-xs rounded-full bg-earth-100 dark:bg-earth-800 text-earth-900 dark:text-earth-200">
+                          Grade {grade}
                         </span>
-                      </div>
+                      ))}
+                      {(list.topics ?? []).map((topic) => (
+                        <span key={`t-${topic}`} className="px-2 py-1 text-xs rounded-full bg-category-100 dark:bg-category-900 text-category-900 dark:text-category-100">
+                          {topic}
+                        </span>
+                      ))}
+                      <span className="px-2 py-1 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-900 dark:text-status-success-100">
+                        {list.items?.length ?? 0} books
+                      </span>
                     </div>
+
+                    {list.curriculum_alignment && (
+                      <div className="mb-4 p-3 bg-earth-50 dark:bg-earth-700 rounded-lg">
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+                          {list.curriculum_alignment}
+                        </p>
+                      </div>
+                    )}
 
                     <div className="flex gap-2">
                       <button
@@ -438,30 +437,30 @@ export default function TeacherReadingListsPage() {
           <ModalBackdrop onClose={() => setShowListModal(false)} title="Reading List Details">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full p-8 my-8">
               <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                {selectedList.title}
+                {selectedList.name}
               </h2>
 
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{selectedList.description}</p>
 
               <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-earth-50 dark:bg-earth-700 rounded-lg">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Grade Level</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Grade Levels</p>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {selectedList.gradeLevel}
+                    {(selectedList.grade_levels ?? []).join(', ') || '--'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Topic</p>
-                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedList.topic}</p>
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Topics</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{(selectedList.topics ?? []).join(', ') || '--'}</p>
                 </div>
                 <div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Number of Books</p>
-                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedList.itemCount}</p>
+                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{listItems.length}</p>
                 </div>
                 <div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Alignment</p>
                   <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                    {selectedList.curriculumAlignment}
+                    {selectedList.curriculum_alignment || '--'}
                   </p>
                 </div>
               </div>
@@ -477,14 +476,16 @@ export default function TeacherReadingListsPage() {
                       className="p-3 bg-earth-50 dark:bg-earth-700 rounded-lg"
                     >
                       <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                        {item.title} by {item.author}
+                        {item.title}{item.author ? ` by ${item.author}` : ''}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        Level: {item.readingLevel} • {item.pageCount} pages
-                      </p>
-                      {item.librarianNotes && (
+                      {item.reading_level && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          Level: {item.reading_level}
+                        </p>
+                      )}
+                      {item.librarian_notes && (
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                          📝 {item.librarianNotes}
+                          📝 {item.librarian_notes}
                         </p>
                       )}
                     </div>
@@ -522,7 +523,7 @@ export default function TeacherReadingListsPage() {
               </h2>
 
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                <span className="font-semibold">{selectedList.title}</span>
+                <span className="font-semibold">{selectedList.name}</span>
               </p>
 
               <div className="mb-6">
