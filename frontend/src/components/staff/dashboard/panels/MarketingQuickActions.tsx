@@ -6,10 +6,10 @@ import { Link } from 'react-router-dom'
 import { Mail, CalendarClock, Sparkles, BarChart3 } from 'lucide-react'
 
 const ACTIONS = [
-  { label: 'New newsletter', icon: <Mail className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing/newsletters/new' },
-  { label: 'Schedule post', icon: <CalendarClock className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing/social/new' },
-  { label: 'Generate from event', icon: <Sparkles className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing/generate' },
-  { label: 'Analytics', icon: <BarChart3 className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing/analytics' },
+  { label: 'New newsletter', icon: <Mail className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing-hub' },
+  { label: 'Schedule post', icon: <CalendarClock className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing-hub' },
+  { label: 'Generate from event', icon: <Sparkles className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing-hub' },
+  { label: 'Analytics', icon: <BarChart3 className="w-4 h-4" aria-hidden="true" />, to: '/staff/marketing-hub' },
 ]
 
 export default function MarketingQuickActions() {

@@ -47,7 +47,7 @@ export default function MarketingInFlight({ data }: Props) {
                 </div>
               </div>
               <Link
-                to="/staff/marketing/newsletters"
+                to="/staff/marketing-hub"
                 className="inline-block mt-3 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
               >
                 Continue draft
@@ -75,7 +75,7 @@ export default function MarketingInFlight({ data }: Props) {
             </div>
           </div>
           <Link
-            to="/staff/marketing/social"
+            to="/staff/marketing-hub"
             className="inline-block mt-3 text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:underline"
           >
             View queue
