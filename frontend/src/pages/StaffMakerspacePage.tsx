@@ -64,7 +64,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
     e.preventDefault()
     setSavingResource(true)
     try {
-      await fetchApi('/makerspace/resources', { method: 'POST', body: resourceForm, ...(token ? { token } : {}) })
+      await fetchApi('/staff/makerspace/resources', { method: 'POST', body: resourceForm, ...(token ? { token } : {}) })
       toast.success('Resource added')
       setShowResourceModal(false)
       setResourceForm({ name: '', resource_type: 'printer_3d', location: '', manufacturer: '', model: '', hourly_cost: 0, requires_certification: true })

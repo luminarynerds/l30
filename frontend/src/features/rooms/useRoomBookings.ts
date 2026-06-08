@@ -92,7 +92,7 @@ export function useRoomBookings() {
     purpose?: string
     attendee_count?: number
   }) => {
-    const result = await api.post(`${API_BASE}/rooms/reservations`, data)
+    const result = await api.post(`${API_BASE}/rooms/${data.room_id}/reservations`, data)
     await fetchBookings()
     return result
   }, [fetchBookings])

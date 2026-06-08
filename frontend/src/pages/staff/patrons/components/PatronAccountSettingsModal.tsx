@@ -94,7 +94,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
     setIsSaving(true)
     try {
       await fetchApi(`/staff/patrons/${patronId}/settings`, {
-        method: "PATCH",
+        method: "PUT",
         body: JSON.stringify({
           notifications: settings.notifications,
           privacy: settings.privacy,
