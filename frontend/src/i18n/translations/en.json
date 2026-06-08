@@ -2977,7 +2977,7 @@
     "favoritesSavedOther": "{{count}} saved {{itemNoun}}"
   },
   "libraryHub": {
-    "title": "Library Hub",
+    "title": "Programs",
     "searchPlaceholder": "Search library...",
     "categories": {
       "programs": "Programs",

@@ -14,6 +14,7 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
     features: {}, loading: false, isFeatureEnabled: () => true, fetchFeatures: vi.fn(),
   }),
 }))
+vi.mock('@/hooks/useAllHubFavorites', () => ({ useAllHubFavorites: () => ({ favoritePaths: [], isLoading: false }) }))
 
 import { useAuth } from '@/contexts/AuthContext'
 import { clearUIStateCache } from '@/hooks/usePersistedState'
