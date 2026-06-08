@@ -1103,10 +1103,6 @@ export async function listServiceEnrollments(params?: {
   return api.get(`${API_BASE}/parent-onboarding/service-enrollments${buildQueryString(params)}`);
 }
 
-export async function getServiceEnrollment(id: number): Promise<ServiceEnrollment> {
-  return api.get(`${API_BASE}/parent-onboarding/service-enrollments/${id}`);
-}
-
 export async function updateServiceEnrollmentStatus(id: number, data: {
   status: EnrollmentFacilitationStatus;
   denial_reason?: string;
@@ -1279,10 +1275,6 @@ export async function getResourceGuide(
 ): Promise<ResourceGuideSection[]> {
   const qs = opts.lang ? `?lang=${encodeURIComponent(opts.lang)}` : '';
   return api.get(`${API_BASE}/parent-onboarding/resource-guide/sections${qs}`);
-}
-
-export async function getResourceGuideSection(id: number): Promise<ResourceGuideSection> {
-  return api.get(`${API_BASE}/parent-onboarding/resource-guide/${id}`);
 }
 
 export async function verifyResourceGuideItem(
