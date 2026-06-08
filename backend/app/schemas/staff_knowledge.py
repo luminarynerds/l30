@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
 from typing import Optional, List, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -149,6 +149,13 @@ class VideoTutorialResponse(BaseModel):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     model_config = {"from_attributes": True}
+
+    # Older rows were seeded with a NULL related_article_ids (bypassing the ORM
+    # default=[]); coerce None to [] so they serialize instead of 500ing.
+    @field_validator("related_article_ids", mode="before")
+    @classmethod
+    def _none_to_empty_list(cls, v):
+        return v if v is not None else []
 
 
 # ==================== Onboarding Checklists ====================
