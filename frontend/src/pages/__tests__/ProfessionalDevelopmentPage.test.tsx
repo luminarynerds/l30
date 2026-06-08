@@ -42,32 +42,49 @@ vi.mock('@/components/ui/ModalBackdrop', () => ({
 
 import ProfessionalDevelopmentPage from '../ProfessionalDevelopmentPage'
 
-const SCHOOL = { id: '1', name: 'Maple Elementary' }
+const SCHOOL = { id: 1, name: 'Maple Elementary' }
+// Real backend wire shape (snake_case, see backend/app/schemas/reading.py
+// TeacherTrainingModuleResponse). fetchApi does NOT camelCase responses.
 const MODULE = {
-  id: 'mod-1',
+  id: 1,
+  partner_id: 1,
   title: 'Phonics Foundations',
+  description: 'Intro phonics module',
+  content_url: null,
+  duration_minutes: 30,
   category: 'reading-strategies',
   level: 'beginner',
-  duration: 30,
-  description: 'Intro phonics module',
-  objectives: ['know letter sounds'],
-  content: 'content here',
+  is_active: true,
+}
+// Real completions shape: GET /training-modules/{id}/completions -> {completions:[...]}
+const COMPLETION = {
+  module_id: 1,
+  module_title: 'Phonics Foundations',
+  status: 'completed',
+  started_at: '2025-09-10T00:00:00Z',
+  completed_at: '2025-09-15T00:00:00Z',
+  quiz_score: 83,
+  passed_assessment: true,
 }
 
-// Backend actually returns a bare List[dict] for /schools (see
-// backend/app/api/v1/school_reading_partnerships.py response_model=List[dict]).
-// Frontend should tolerate both shapes so a future contract tweak doesn't break us.
-function mockFetchByUrl(schoolsBody: unknown) {
+// modulesBody lets a test choose the real bare-array shape vs a wrapped one.
+// The live endpoint returns a bare List[TeacherTrainingModuleResponse].
+function mockFetchByUrl(
+  schoolsBody: unknown,
+  opts: { modulesBody?: unknown; completions?: unknown[] } = {},
+) {
+  const modulesBody = opts.modulesBody ?? [MODULE]
+  const completions = opts.completions ?? []
   return vi.spyOn(global, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
     const url = typeof input === 'string' ? input : (input as URL).toString()
     if (url.endsWith('/school-partnerships/schools')) {
       return new Response(JSON.stringify(schoolsBody), { status: 200 })
     }
     if (url.endsWith(`/school-partnerships/training-modules/${SCHOOL.id}`)) {
-      return new Response(JSON.stringify({ modules: [MODULE] }), { status: 200 })
+      return new Response(JSON.stringify(modulesBody), { status: 200 })
     }
     if (url.endsWith(`/school-partnerships/training-modules/${SCHOOL.id}/completions`)) {
-      return new Response(JSON.stringify({ completions: [] }), { status: 200 })
+      return new Response(JSON.stringify({ completions }), { status: 200 })
     }
     if (url.endsWith(`/school-partnerships/training-modules/${SCHOOL.id}/certificates`)) {
       return new Response(JSON.stringify({ certificates: [] }), { status: 200 })
@@ -81,7 +98,7 @@ describe('ProfessionalDevelopmentPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('loads schools + modules + completions + certificates and renders the module with an enabled Start button (wrapped shape)', async () => {
+  it('loads schools + modules + completions + certificates and renders the module with an enabled Start button', async () => {
     mockFetchByUrl({ schools: [SCHOOL] })
     render(<ProfessionalDevelopmentPage />)
 
@@ -119,5 +136,22 @@ describe('ProfessionalDevelopmentPage', () => {
       (c) => (typeof c[0] === 'string' ? c[0] : String(c[0])),
     )
     expect(calls.some((u) => u.endsWith(`/training-modules/${SCHOOL.id}`))).toBe(true)
+  })
+
+  it('reflects a snake_case completion: browse status flips to Completed and the Start button disables', async () => {
+    // Locks the real completions contract (module_id/status). With the old
+    // camelCase reads (moduleId), this module would still show "Start Module".
+    mockFetchByUrl([SCHOOL], { completions: [COMPLETION] })
+    render(<ProfessionalDevelopmentPage />)
+
+    await waitFor(() => {
+      expect(screen.getByText('Phonics Foundations')).toBeInTheDocument()
+    })
+
+    expect(screen.getByText(/✓ completed/i)).toBeInTheDocument()
+    const completedBtn = screen.getByRole('button', { name: /^completed$/i })
+    expect(completedBtn).toBeDisabled()
+    // Score read from quiz_score (not the old assessmentScore)
+    expect(screen.getByText(/83%/)).toBeInTheDocument()
   })
 })
