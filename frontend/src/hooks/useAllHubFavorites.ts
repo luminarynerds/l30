@@ -18,12 +18,25 @@ interface HubFavoriteResponse {
  * returns every favorite when no `hub_slug` filter is passed. The store is shared
  * with the Star toggles on hub-page item cards (see useHubFavorites), so starring
  * on a hub page surfaces the item here. Pass a changing `refreshKey` (e.g. the
- * current pathname) to refetch on navigation.
+ * current pathname) to refetch on navigation. Also refetches immediately when a
+ * hub-page Star toggle dispatches the `staff-favorites-changed` window event, so
+ * a freshly starred item appears without waiting for navigation.
  */
+export const STAFF_FAVORITES_CHANGED_EVENT = 'staff-favorites-changed'
+
 export function useAllHubFavorites(refreshKey?: unknown): { favoritePaths: string[]; isLoading: boolean } {
   const { isAuthenticated } = useAuth()
   const [favoritePaths, setFavoritePaths] = useState<string[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(isAuthenticated)
+  const [version, setVersion] = useState(0)
+
+  // Refetch when a Star is toggled anywhere in the app (current-page edits don't
+  // change the pathname, so this is what makes them show up live in the rail).
+  useEffect(() => {
+    const bump = () => setVersion((v) => v + 1)
+    window.addEventListener(STAFF_FAVORITES_CHANGED_EVENT, bump)
+    return () => window.removeEventListener(STAFF_FAVORITES_CHANGED_EVENT, bump)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -46,8 +59,8 @@ export function useAllHubFavorites(refreshKey?: unknown): { favoritePaths: strin
       .catch(() => { if (!cancelled) setFavoritePaths([]) })
       .finally(() => { if (!cancelled) setIsLoading(false) })
     return () => { cancelled = true }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch on auth change or explicit refreshKey
-  }, [isAuthenticated, refreshKey])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch on auth change, explicit refreshKey, or favorites-changed event
+  }, [isAuthenticated, refreshKey, version])
 
   return { favoritePaths, isLoading }
 }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
+import { renderHook, waitFor, act } from '@testing-library/react'
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: vi.fn() }))
 vi.mock('@/lib/api-client', () => ({ apiClient: vi.fn() }))
@@ -42,5 +42,19 @@ describe('useAllHubFavorites', () => {
     const { result } = renderHook(() => useAllHubFavorites())
     await waitFor(() => expect(result.current.isLoading).toBe(false))
     expect(result.current.favoritePaths).toEqual([])
+  })
+
+  it('refetches when the staff-favorites-changed event fires', async () => {
+    vi.mocked(useAuth).mockReturnValue({ isAuthenticated: true } as any)
+    vi.mocked(apiClient)
+      .mockResolvedValueOnce([] as any)
+      .mockResolvedValueOnce([
+        { id: '1', hub_slug: 'collection', item_path: '/staff/cataloging', created_at: 'a' },
+      ] as any)
+    const { result } = renderHook(() => useAllHubFavorites())
+    await waitFor(() => expect(result.current.favoritePaths).toEqual([]))
+    act(() => { window.dispatchEvent(new Event('staff-favorites-changed')) })
+    await waitFor(() => expect(result.current.favoritePaths).toEqual(['/staff/cataloging']))
+    expect(apiClient).toHaveBeenCalledTimes(2)
   })
 })

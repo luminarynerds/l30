@@ -72,7 +72,7 @@ interface RawHub {
 const RAW_HUBS: RawHub[] = [
   {
     slug: 'library-hub',
-    label: 'Library Hub',
+    label: 'Programs',
     categories: [
       {
         id: 'programs',
