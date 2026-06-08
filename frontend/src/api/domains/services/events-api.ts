@@ -399,7 +399,10 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.series_id) params.set('series_id', filters.series_id)
     if (filters.search) params.set('search', filters.search)
     if (filters.page) params.set('page', String(filters.page))
-    if (filters.per_page) params.set('per_page', String(filters.per_page))
+    // The events endpoint paginates via PaginationParams whose field is `page_size`
+    // (no `per_page` alias), capped at 100. Sending `per_page` was silently ignored
+    // -> every caller got the default 20. Map to `page_size` and clamp to the API max.
+    if (filters.per_page) params.set('page_size', String(Math.min(filters.per_page, 100)))
     if (filters.expand_recurrence) params.set('expand_recurrence', 'true')
     if (filters.drop_in) params.set('drop_in', 'true')
     if (filters.accessibility && filters.accessibility.length > 0) {

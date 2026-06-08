@@ -47,8 +47,9 @@ export default function EventManagementPage(): React.ReactElement {
   const { data: eventsData, isLoading } = useQuery({
     queryKey: ['admin-events', filterMode, searchQuery],
     queryFn: () => {
-      // Intentional high limit; full pagination TBD
-      const filters: Record<string, unknown> = { per_page: 500 }
+      // Request the API max page size (100); full pagination TBD. Was 500, which
+      // the events endpoint silently ignored (it reads page_size, capped at 100).
+      const filters: Record<string, unknown> = { per_page: 100 }
       if (filterMode === 'upcoming') filters.upcoming = true
       else if (filterMode === 'past') filters.upcoming = false
       if (searchQuery) filters.search = searchQuery
