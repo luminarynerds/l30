@@ -91,4 +91,10 @@ describe('UnifiedStaffSidebar — lean rail', () => {
     renderAt()
     expect(screen.queryByText(/favorites/i)).toBeNull()
   })
+
+  it('labels the navigation landmark "Staff" for screen readers', () => {
+    setUser('staff')
+    renderAt()
+    expect(screen.getByRole('navigation', { name: /staff/i })).toBeInTheDocument()
+  })
 })

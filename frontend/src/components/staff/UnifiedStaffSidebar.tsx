@@ -175,7 +175,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
         </div>
       </div>
 
-      <nav className="p-2 flex-1">
+      <nav className="p-2 flex-1" aria-label="Staff">
         {!collapsed && favoriteItems.length > 0 && (
           <div className="px-1 pb-2 mb-1 border-b border-lsc-border dark:border-earth-700">
             <div className="flex items-center gap-2 px-3 py-1.5">
