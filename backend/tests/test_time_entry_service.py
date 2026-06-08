@@ -37,3 +37,23 @@ async def test_clock_out_closes_dangling_break(test_db, test_staff):
     # 90 min elapsed, 30 min of open break => 60 min worked, not 90.
     assert out.entry_type == TimeEntryType.CLOCK_OUT
     assert out.duration_minutes == pytest.approx(60.0, abs=0.5)
+
+
+@pytest.mark.asyncio
+async def test_clock_in_when_presence_stale_available(test_db, test_staff):
+    """A stale 'available' presence (a prior shift that never clocked out) must not
+    block today's clock-in. The decision keys on today's entries, not presence."""
+    now = datetime.now(timezone.utc)
+    entry = await record_transition(test_db, test_staff.id, "available", "available", now)
+    assert entry is not None
+    assert entry.entry_type == TimeEntryType.CLOCK_IN
+
+
+@pytest.mark.asyncio
+async def test_clock_in_idempotent_when_already_clocked_in(test_db, test_staff):
+    """Going 'available' again after a clock-in today must not create a duplicate."""
+    now = datetime.now(timezone.utc)
+    first = await record_transition(test_db, test_staff.id, "off_duty", "available", now)
+    assert first is not None and first.entry_type == TimeEntryType.CLOCK_IN
+    second = await record_transition(test_db, test_staff.id, "available", "available", now + timedelta(minutes=5))
+    assert second is None

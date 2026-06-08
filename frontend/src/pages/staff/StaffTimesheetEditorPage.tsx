@@ -83,18 +83,21 @@ export default function StaffTimesheetEditorPage() {
     setLoadingStaff(true)
     ;(async () => {
       try {
-        const first = await listStaff(token, 1, 100, { role: "staff" })
-        const pages = Math.max(1, Math.ceil((first.total || first.staff.length) / 100))
-        const rest = pages > 1
-          ? await Promise.all(
-              Array.from({ length: pages - 1 }, (_, i) =>
-                listStaff(token, i + 2, 100, { role: "staff" }),
-              ),
-            )
-          : []
+        // Anyone who can clock in must be editable here, not just role "staff":
+        // super_admin, admin, director, and bookmobile staff work shifts too.
+        // Patrons/children are excluded by only querying employee roles.
+        const EMPLOYEE_ROLES = ["staff", "admin", "director", "super_admin", "bookmobile"]
+        const results = await Promise.all(
+          EMPLOYEE_ROLES.map(role => listStaff(token, 1, 100, { role })),
+        )
         if (cancelled) return
-        const all = [first, ...rest].flatMap(r => r.staff)
-        setStaff(all.filter(s => s.is_active))
+        const byId = new Map<number, StaffMember>()
+        for (const r of results) {
+          for (const s of r.staff) {
+            if (s.is_active) byId.set(s.id, s)
+          }
+        }
+        setStaff([...byId.values()].sort((a, b) => a.first_name.localeCompare(b.first_name)))
       } catch (e) {
         if (!cancelled) setErr(String((e as Error)?.message ?? e))
       } finally {
