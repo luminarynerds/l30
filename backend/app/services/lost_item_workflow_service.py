@@ -189,7 +189,7 @@ class LostItemWorkflowService:
 
         # Get settings
         workflow_settings = await self.get_settings(
-            checkout.item_copy.location if checkout.item_copy else None
+            branch_location=checkout.item_copy.location if checkout.item_copy else None
         )
 
         # Calculate replacement cost
@@ -390,7 +390,7 @@ class LostItemWorkflowService:
 
         # Get settings
         workflow_settings = await self.get_settings(
-            lost_record.item_copy.location if lost_record.item_copy else None
+            branch_location=lost_record.item_copy.location if lost_record.item_copy else None
         )
 
         now = datetime.now(timezone.utc)
@@ -619,7 +619,7 @@ class LostItemWorkflowService:
             if dry_run:
                 # Return preview result
                 workflow_settings = await self.get_settings(
-                    checkout.item_copy.location if checkout.item_copy else None
+                    branch_location=checkout.item_copy.location if checkout.item_copy else None
                 )
                 cost = self.calculate_replacement_cost(
                     checkout.item_copy,
@@ -659,7 +659,7 @@ class LostItemWorkflowService:
             for checkout, wf_result in zip(overdue_checkouts, results):
                 if wf_result.success and checkout.user and checkout.user.email:
                     wf_settings = await self.get_settings(
-                        checkout.item_copy.location if checkout.item_copy else None
+                        branch_location=checkout.item_copy.location if checkout.item_copy else None
                     )
                     if wf_settings.notify_patron_on_lost:
                         cost = wf_result.replacement_cost
