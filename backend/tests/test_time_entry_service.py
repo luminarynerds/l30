@@ -57,3 +57,25 @@ async def test_clock_in_idempotent_when_already_clocked_in(test_db, test_staff):
     assert first is not None and first.entry_type == TimeEntryType.CLOCK_IN
     second = await record_transition(test_db, test_staff.id, "available", "available", now + timedelta(minutes=5))
     assert second is None
+
+
+@pytest.mark.asyncio
+async def test_break_end_closes_open_break(test_db, test_staff):
+    """available after on_break, with an open break today, records a BREAK_END."""
+    t0 = datetime.now(timezone.utc)
+    await record_transition(test_db, test_staff.id, "off_duty", "available", t0)                          # clock in
+    await record_transition(test_db, test_staff.id, "available", "on_break", t0 + timedelta(minutes=30))  # break start
+    be = await record_transition(test_db, test_staff.id, "on_break", "available", t0 + timedelta(minutes=45))  # break end
+    assert be is not None
+    assert be.entry_type == TimeEntryType.BREAK_END
+    assert be.duration_minutes == pytest.approx(15.0, abs=0.5)
+
+
+@pytest.mark.asyncio
+async def test_stale_on_break_clocks_in_not_break_end(test_db, test_staff):
+    """A stale 'on_break' carried from a prior day (no open break today) must clock
+    in, not record a stray BREAK_END -- the old presence status is ignored."""
+    now = datetime.now(timezone.utc)
+    entry = await record_transition(test_db, test_staff.id, "on_break", "available", now)
+    assert entry is not None
+    assert entry.entry_type == TimeEntryType.CLOCK_IN
