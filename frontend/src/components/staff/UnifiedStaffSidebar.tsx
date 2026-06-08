@@ -4,21 +4,15 @@
  */
 import React, { useMemo, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {
-  ChevronUp, ChevronDown, ChevronsLeft, ChevronsRight, X,
-  Star, Shield, Accessibility,
-} from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, X, Star, Shield, Accessibility } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
 import { t } from '@/i18n'
-import { useStaffFavorites } from '@/hooks/useStaffFavorites'
+import { useAllHubFavorites } from '@/hooks/useAllHubFavorites'
 import { buildHubRegistry } from '../navigation/hubRegistry'
 import { staffNavIndex } from '../header-search/staff-nav-index'
-import {
-  FeatureFlag, RailItem, AREAS, FOOTER_ITEMS,
-  ROLE_SIDEBAR_ACCESS, DASHBOARD_PATH,
-} from './staffSidebarMenu'
+import { FeatureFlag, RailItem, AREAS, FOOTER_ITEMS, ROLE_SIDEBAR_ACCESS, DASHBOARD_PATH } from './staffSidebarMenu'
 import { isActive as isActiveShared } from '../../utils/nav'
 
 interface UnifiedStaffSidebarProps {
@@ -59,7 +53,10 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   const areas = useMemo(() => AREAS.filter(canSee), [canSee])
   const footer = useMemo(() => FOOTER_ITEMS.filter(canSee), [canSee])
 
-  const { favoritePaths, moveFavorite, toggleFavorite, pruneFavorites } = useStaffFavorites(role)
+  // Favorites come from the shared server-side hub-favorites store (the Star
+  // toggles on hub pages write to it). Refetch on navigation so a freshly
+  // starred item shows up in the rail.
+  const { favoritePaths } = useAllHubFavorites(location.pathname)
 
   const labelByPath = useMemo(() => {
     const map = new Map<string, string>()
@@ -77,16 +74,14 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     [favoritePaths, labelByPath],
   )
 
-  useEffect(() => {
-    pruneFavorites(new Set(labelByPath.keys()))
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once when catalog is ready
-  }, [labelByPath])
-
+  // One-time cleanup of legacy persisted keys from the old tree sidebar and the
+  // abandoned localStorage-favorites experiment.
   useEffect(() => {
     if (!role) return
     for (const k of [
       'staff-sidebar-favorites', 'staff-sidebar-favorites-seeded', 'staff-recents',
       'staff-sidebar-show-full-nav', 'staff-sidebar-expanded-categories', 'staff-sidebar-collapsed-subgroups',
+      `staff-sidebar-favorites-${role}`, `staff-sidebar-favorites-seeded-${role}`,
       `staff-recents-${role}`, `staff-sidebar-show-full-nav-${role}`,
       `staff-sidebar-expanded-categories-${role}`, `staff-sidebar-collapsed-subgroups-${role}`,
     ]) localStorage.removeItem(k)
@@ -188,28 +183,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
               <span className="text-xs font-semibold uppercase tracking-wider text-lsc-dark/70 dark:text-lsc-cream/60">Favorites</span>
             </div>
             <div className="space-y-0.5">
-              {favoriteItems.map((item, index) => (
-                <div key={item.path} className="flex items-center group/fav">
-                  <div className="flex-1 min-w-0">{renderLink({ ...item, icon: Star })}</div>
-                  <div className="flex-shrink-0 flex flex-col opacity-0 group-hover/fav:opacity-100 focus-within:opacity-100 transition-opacity">
-                    <button type="button" onClick={() => moveFavorite(item.path, 'up')} disabled={index === 0}
-                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose disabled:opacity-30 disabled:cursor-not-allowed"
-                      aria-label={`Move ${item.label} up`}>
-                      <ChevronUp className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                    <button type="button" onClick={() => moveFavorite(item.path, 'down')} disabled={index === favoriteItems.length - 1}
-                      className="p-0.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose disabled:opacity-30 disabled:cursor-not-allowed"
-                      aria-label={`Move ${item.label} down`}>
-                      <ChevronDown className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                    <button type="button" onClick={() => toggleFavorite(item.path)}
-                      className="p-0.5 text-lsc-rose hover:text-lsc-rose/70"
-                      aria-label={`Remove ${item.label} from favorites`} title="Remove from favorites">
-                      <X className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+              {favoriteItems.map((item) => renderLink({ ...item, icon: Star }))}
             </div>
           </div>
         )}

@@ -13,8 +13,10 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
     features: {}, loading: false, isFeatureEnabled: () => true, fetchFeatures: vi.fn(),
   }),
 }))
+vi.mock('@/hooks/useAllHubFavorites', () => ({ useAllHubFavorites: vi.fn(() => ({ favoritePaths: [], isLoading: false })) }))
 
 import { useAuth } from '@/contexts/AuthContext'
+import { useAllHubFavorites } from '@/hooks/useAllHubFavorites'
 import { clearUIStateCache } from '@/hooks/usePersistedState'
 import { UnifiedStaffSidebar } from '../UnifiedStaffSidebar'
 
@@ -28,6 +30,7 @@ const setUser = (role: string, is_board_member = false) => {
 const store = new Map<string, string>()
 beforeEach(() => {
   store.clear(); clearUIStateCache()
+  vi.mocked(useAllHubFavorites).mockReturnValue({ favoritePaths: [], isLoading: false })
   vi.mocked(localStorage.getItem).mockImplementation((k) => store.get(k) ?? null)
   vi.mocked(localStorage.setItem).mockImplementation((k, v) => { store.set(k, v) })
   vi.mocked(localStorage.removeItem).mockImplementation((k) => { store.delete(k) })
@@ -72,11 +75,20 @@ describe('UnifiedStaffSidebar — lean rail', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
-  it('shows a Favorites heading once a favorite is seeded', async () => {
+  it('shows the Favorites section with the user\'s starred items', async () => {
     setUser('staff')
-    renderAt()
+    vi.mocked(useAllHubFavorites).mockReturnValue({ favoritePaths: ['/staff/cataloging'], isLoading: false })
+    const { container } = renderAt()
     await waitFor(() => {
       expect(screen.getByText(/favorites/i)).toBeInTheDocument()
+      expect(container.querySelector('a[href="/staff/cataloging"]')).toBeTruthy()
     })
+  })
+
+  it('omits the Favorites section when there are none', () => {
+    setUser('staff')
+    vi.mocked(useAllHubFavorites).mockReturnValue({ favoritePaths: [], isLoading: false })
+    renderAt()
+    expect(screen.queryByText(/favorites/i)).toBeNull()
   })
 })

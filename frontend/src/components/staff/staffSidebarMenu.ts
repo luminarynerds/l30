@@ -20,10 +20,8 @@ export interface RailItem {
 export const DASHBOARD_PATH = '/staff'
 export const DASHBOARD_ICON = LayoutDashboard
 
-// ---------------------------------------------------------------------------
 // Role -> ability mapping (single source of truth). Lowercase backend UserRole.
 // Board membership is additive — handled in the sidebar component.
-// ---------------------------------------------------------------------------
 export const ROLE_SIDEBAR_ACCESS: Record<string, string[]> = {
   super_admin: ['help', 'dashboard', 'front_desk', 'collection', 'library_life', 'board', 'reports_outreach', 'system', 'configuration'],
   admin:       ['help', 'dashboard', 'front_desk', 'collection', 'library_life', 'board', 'reports_outreach', 'system', 'configuration'],
@@ -48,14 +46,3 @@ export const FOOTER_ITEMS: RailItem[] = [
   { label: 'Admin', path: '/staff/admin/settings', icon: Settings,    access: 'configuration' },
   { label: 'Help',  path: '/staff/knowledge-base', icon: HelpCircle,  access: 'help' },
 ]
-
-// Seeded favorites are DEEP pages (hub landings are already areas, so excluded).
-export const DEFAULT_FAVORITES_BY_ROLE: Record<string, string[]> = {
-  staff:       ['/staff/checkout/streamlined', '/staff/patrons', '/staff/holds/shelf', '/staff/cataloging'],
-  bookmobile:  ['/staff/checkout/streamlined', '/staff/patrons', '/staff/holds/shelf'],
-  homebond:    ['/staff/patrons', '/staff/home-delivery'],
-  director:    ['/staff/cataloging', '/staff/reports', '/staff/admin/annual-reports'],
-  admin:       ['/staff/cataloging', '/staff/reports', '/staff/admin/settings'],
-  super_admin: ['/staff/cataloging', '/staff/reports', '/staff/admin/settings'],
-  legal:       ['/staff/reports', '/staff/admin/annual-reports', '/staff/patrons'],
-}

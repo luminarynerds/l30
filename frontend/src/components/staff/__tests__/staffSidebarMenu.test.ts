@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect } from 'vitest'
-import { AREAS, FOOTER_ITEMS, ROLE_SIDEBAR_ACCESS, DASHBOARD_PATH, DEFAULT_FAVORITES_BY_ROLE } from '../staffSidebarMenu'
+import { AREAS, FOOTER_ITEMS, ROLE_SIDEBAR_ACCESS, DASHBOARD_PATH } from '../staffSidebarMenu'
 
 describe('staffSidebarMenu — lean rail', () => {
   it('exposes exactly the four default areas plus board, in order', () => {
@@ -17,8 +17,7 @@ describe('staffSidebarMenu — lean rail', () => {
   })
 
   it('labels the library-hub area "Programs"', () => {
-    const programs = AREAS.find((a) => a.path === '/staff/library-hub')
-    expect(programs?.label).toBe('Programs')
+    expect(AREAS.find((a) => a.path === '/staff/library-hub')?.label).toBe('Programs')
   })
 
   it('gates each area on the right ability', () => {
@@ -46,10 +45,5 @@ describe('staffSidebarMenu — lean rail', () => {
     expect(staff).toEqual(expect.arrayContaining(['front_desk', 'collection', 'library_life', 'reports_outreach', 'help']))
     expect(staff).not.toContain('board')
     expect(staff).not.toContain('configuration')
-  })
-
-  it('seeds favorites with deep pages, not hub landings', () => {
-    expect(DEFAULT_FAVORITES_BY_ROLE.staff).not.toContain('/staff/front-desk-hub')
-    expect(DEFAULT_FAVORITES_BY_ROLE.staff).toContain('/staff/cataloging')
   })
 })
