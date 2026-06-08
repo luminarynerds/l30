@@ -7386,22 +7386,6 @@
       "guideStep3": "Stream unlimited music or download 5 songs per week to keep forever",
       "dataRemoval": "Downloaded songs are yours permanently. Contact Freegal support to request account data deletion."
     },
-    "pressReader": {
-      "description": "8,000+ newspapers and magazines from around the world.",
-      "details": "Read current issues of newspapers and magazines from over 120 countries in 60+ languages.",
-      "timeEstimate": "3 minutes",
-      "accountRequirements": "Library card number only",
-      "deviceSupport": "Desktop + Mobile + Tablet + App",
-      "feature1": "8,000+ publications",
-      "feature2": "60+ languages",
-      "feature3": "120+ countries",
-      "feature4": "Current issues only",
-      "feature5": "Read offline after download",
-      "guideStep1": "Visit pressreader.com or download the PressReader app",
-      "guideStep2": "Connect through our library for free access",
-      "guideStep3": "Browse 7,000+ newspapers and magazines from around the world",
-      "dataRemoval": "No personal account is created. Access is controlled by your library card. No data to remove."
-    },
     "consumerReports": {
       "details": "Full access to Consumer Reports product testing, reviews, and buying guides. Covers electronics, appliances, cars, health, and more.",
       "timeEstimate": "2 minutes",

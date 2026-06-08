@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Monitor, Newspaper, Languages,
+  Monitor, Languages,
   ScrollText, Music, AlertCircle, ChevronDown, ChevronUp,
   Sparkles, Clock, Zap, ExternalLink, Shield, Search,
   ClipboardCheck,
@@ -102,7 +102,7 @@ function RecommendationQuiz({ onComplete }: { onComplete: (answers: QuizAnswers)
     <div className="flex items-center gap-2 mb-1"><HelpCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" /><h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Not sure where to start?</h2></div>
     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Answer 3 quick questions and we&apos;ll highlight the best services for you.</p>
     <div className="flex items-center gap-1.5 mb-4">{[0, 1, 2].map(i => (<div key={i} className={clsx('w-2 h-2 rounded-full transition-colors', i <= step ? 'bg-lsc-rose' : 'bg-lsc-border dark:bg-earth-700')} />))}<span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{step + 1} of 3</span></div>
-    {step === 0 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What are you most interested in?</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{v:'books' as QuizInterest,l:'Books & Reading',I:BookOpen},{v:'music',l:'Music',I:Music},{v:'research',l:'Research & Reviews',I:ScrollText},{v:'languages',l:'Languages',I:Languages},{v:'news',l:'News & Magazines',I:Newspaper}].map(opt => (<button key={opt.v} type="button" onClick={() => {setInterest(opt.v as QuizInterest);setStep(1)}} className={optionBtn}><span className="flex items-center gap-2"><opt.I className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />{opt.l}</span></button>))}</div></div>)}
+    {step === 0 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">What are you most interested in?</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{v:'books' as QuizInterest,l:'Books & Reading',I:BookOpen},{v:'music',l:'Music',I:Music},{v:'research',l:'Research & Reviews',I:ScrollText},{v:'languages',l:'Languages',I:Languages}].map(opt => (<button key={opt.v} type="button" onClick={() => {setInterest(opt.v as QuizInterest);setStep(1)}} className={optionBtn}><span className="flex items-center gap-2"><opt.I className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />{opt.l}</span></button>))}</div></div>)}
     {step === 1 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How comfortable are you with technology?</p><div className="grid grid-cols-1 gap-2">{[{v:'beginner' as QuizComfort,l:'Beginner',d:'I need simple tools'},{v:'comfortable',l:'Comfortable',d:'I use apps regularly'},{v:'advanced',l:'Advanced',d:'I can figure most things out'}].map(opt => (<button key={opt.v} type="button" onClick={() => {setComfort(opt.v as QuizComfort);setStep(2)}} className={optionBtn}><span className="font-medium">{opt.l}</span><span className="text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{opt.d}</span></button>))}</div></div>)}
     {step === 2 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Do you need offline access?</p><div className="grid grid-cols-1 gap-2">{[{v:'yes' as QuizOffline,l:'Yes, I need offline access'},{v:'no',l:'No, online is fine'},{v:'any',l:"Doesn't matter"}].map(opt => (<button key={opt.v} type="button" onClick={() => {if(interest&&comfort){const a:QuizAnswers={interest,comfort,offline:opt.v as QuizOffline};saveQuizAnswers(a);onComplete(a)}}} className={optionBtn}>{opt.l}</button>))}</div></div>)}
   </div>)
@@ -638,13 +638,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
       linkHref: '/about/digital-transition',
       group: t('digitalResources.faqGroupAboutServices'),
     },
-    {
-      question: 'Where did Libby and OverDrive go?',
-      answer: t('digitalResources.oldPlatformExplanation'),
-      linkText: t('digitalResources.readFullTransitionPlan'),
-      linkHref: 'about/digital-transition',
-      group: t('digitalResources.faqGroupAboutServices'),
-    },
   ], [t])
 
   const filteredFaqs = useMemo(() => {
@@ -775,25 +768,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
       },
     },
     {
-      name: 'PressReader',
-      category: 'news',
-      description: t('digitalResources.pressReader.description'),
-      icon: Newspaper,
-      details: t('digitalResources.pressReader.details'),
-      timeEstimate: t('digitalResources.pressReader.timeEstimate'),
-      difficulty: 'easy',
-      accountRequirements: t('digitalResources.pressReader.accountRequirements'),
-      deviceSupport: t('digitalResources.pressReader.deviceSupport'),
-      features: [t('digitalResources.pressReader.feature1'), t('digitalResources.pressReader.feature2'), t('digitalResources.pressReader.feature3'), t('digitalResources.pressReader.feature4'), t('digitalResources.pressReader.feature5')],
-      offlineAccess: true,
-      privacyPolicyUrl: 'https://help.pressreader.com/hc/en-us/articles/205818089-Privacy-Policy',
-      usageGuide: {
-        service: 'PressReader',
-        getStarted: [t('digitalResources.pressReader.guideStep1'), t('digitalResources.pressReader.guideStep2'), t('digitalResources.pressReader.guideStep3')],
-        dataRemoval: t('digitalResources.pressReader.dataRemoval'),
-      },
-    },
-    {
       name: 'Consumer Reports',
       category: 'research',
       description: t('digitalResources.unbiasedProductReviewsAndRatings'),
@@ -912,7 +886,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
           { key: 'music', label: 'Music' },
           { key: 'research', label: 'Research' },
           { key: 'languages', label: 'Languages' },
-          { key: 'news', label: 'News & Magazines' },
         ].map(f => (
           <button key={f.key} type="button" onClick={() => setActiveFilter(f.key)} className={clsx('px-4 py-2 rounded-full text-sm font-medium transition-colors', activeFilter === f.key ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/10')}>
             {f.label}
