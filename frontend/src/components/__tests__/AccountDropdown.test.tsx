@@ -19,15 +19,6 @@ const mockState = vi.hoisted(() => ({
     logout: vi.fn(),
   },
   features: {} as Record<string, boolean>,
-  essentials: {
-    isEssentialsMode: false,
-    toggleMode: vi.fn(),
-    isLoading: false,
-  },
-  theme: {
-    isDark: false,
-    toggleTheme: vi.fn(),
-  },
 }))
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -37,12 +28,6 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
   useOrganizationFeatures: () => ({
     isFeatureEnabled: (key: string) => Boolean(mockState.features[key]),
   }),
-}))
-vi.mock('@/contexts/EssentialsModeContext', () => ({
-  useEssentialsMode: () => mockState.essentials,
-}))
-vi.mock('@/hooks/useThemeToggle', () => ({
-  useThemeToggle: () => mockState.theme,
 }))
 // I18nContext pulls from BrandingContext during render — stub it.
 vi.mock('@/contexts/BrandingContext', () => ({
@@ -97,8 +82,6 @@ describe('AccountDropdown', () => {
     mockState.auth.user = null
     mockState.auth.logout = vi.fn()
     mockState.features = {}
-    mockState.essentials = { isEssentialsMode: false, toggleMode: vi.fn(), isLoading: false }
-    mockState.theme = { isDark: false, toggleTheme: vi.fn() }
   })
 
   describe('unauthenticated', () => {
@@ -196,13 +179,14 @@ describe('AccountDropdown', () => {
       mockState.auth.user = { ...patronUser, role: 'staff' }
     })
 
-    it('shows Staff and Circulation items', async () => {
+    it('shows the Staff link but not the old Circulation/Acquisitions shortcuts', async () => {
       const { user } = renderDropdown()
       await user.click(screen.getByRole('button', { expanded: false }))
       await screen.findByRole('menu')
 
       expect(screen.getByRole('menuitem', { name: /^staff$/i })).toBeInTheDocument()
-      expect(screen.getByRole('menuitem', { name: /circulation/i })).toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: /circulation/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('menuitem', { name: /acquisitions/i })).not.toBeInTheDocument()
     })
   })
 
@@ -222,33 +206,19 @@ describe('AccountDropdown', () => {
     })
   })
 
-  describe('dark mode toggle', () => {
+  describe('accessibility toggles moved out', () => {
     beforeEach(() => {
       mockState.auth.isAuthenticated = true
       mockState.auth.user = { ...patronUser }
     })
 
-    it('calls toggleTheme and keeps the menu open', async () => {
-      const { user } = renderDropdown()
-      const trigger = screen.getByRole('button', { expanded: false })
-      await user.click(trigger)
-
-      const darkToggle = await screen.findByRole('menuitemcheckbox', { name: /dark mode/i })
-      expect(darkToggle).toHaveAttribute('aria-checked', 'false')
-
-      await user.click(darkToggle)
-      expect(mockState.theme.toggleTheme).toHaveBeenCalledTimes(1)
-      // Menu stays open (Radix CheckboxItem with onSelect.preventDefault)
-      expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    })
-
-    it('reflects isDark via aria-checked', async () => {
-      mockState.theme.isDark = true
+    it('no longer renders dark mode or calm mode toggles (they live in the accessibility settings)', async () => {
       const { user } = renderDropdown()
       await user.click(screen.getByRole('button', { expanded: false }))
+      await screen.findByRole('menu')
 
-      const darkToggle = await screen.findByRole('menuitemcheckbox', { name: /dark mode/i })
-      expect(darkToggle).toHaveAttribute('aria-checked', 'true')
+      expect(screen.queryByRole('menuitemcheckbox', { name: /dark mode/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('menuitemcheckbox', { name: /calm mode|full mode/i })).not.toBeInTheDocument()
     })
   })
 
