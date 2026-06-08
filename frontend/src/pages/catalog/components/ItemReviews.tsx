@@ -54,7 +54,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </label>
           <div className="flex gap-2">
             {[3, 6, 9].map((count) => (
-              <Button variant="primary"
+              <Button variant={preferences.count === count ? "primary" : "secondary"}
                 key={count}
                 onClick={() => handlePreferenceChange({ count: count as 3 | 6 | 9 })}
               >
@@ -70,7 +70,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           </label>
           <div className="grid grid-cols-2 gap-2">
             {similarItemStrategies.map((strategy) => (
-              <Button variant="primary"
+              <Button variant={preferences.strategy === strategy.value ? "primary" : "secondary"}
                 key={strategy.value}
                 onClick={() => handlePreferenceChange({ strategy: strategy.value })}
               >
