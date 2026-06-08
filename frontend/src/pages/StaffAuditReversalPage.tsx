@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Loader2,
   AlertTriangle,
-  CheckCircle,
   Clock,
   User,
   ChevronLeft,
@@ -25,35 +24,31 @@ import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
+// Backend wire shapes (snake_case). The page previously consumed an approval
+// workflow API (/audit-reversal/entries|requests|request|approve|reject) that
+// was never implemented. The real backend is a direct-revert model:
+//   GET  /admin/audit-logs?skip&limit            -> {total, items:[AuditEntry]}
+//   GET  /admin/audit/reversible-actions         -> {reversible[], non_reversible[]}
+//   GET  /admin/audit/{id}/can-revert            -> ReversibilityCheck
+//   POST /admin/audit/{id}/revert                -> ReversalResult
+// Admin / super-admin only (backend require_admin_for_reversal).
 interface AuditEntry {
   id: number
-  action_type: string
-  entity_type: string
-  entity_id: number
-  user_id: number
-  user_name: string
-  previous_value?: Record<string, unknown>
-  new_value?: Record<string, unknown>
-  is_reversible: boolean
-  is_reversed: boolean
-  reversed_by_id?: number
-  reversed_at?: string
+  action: string
+  admin_id?: number | null
+  target_user_id?: number | null
+  details?: Record<string, unknown> | null
+  ip_address?: string | null
   created_at: string
-  ip_address?: string
 }
 
-interface ReversalRequest {
-  id: number
-  audit_entry_id: number
-  requested_by_id: number
-  requested_by_name: string
+interface ReversibilityCheck {
+  audit_log_id: number
+  is_reversible: boolean
+  action: string
   reason: string
-  status: "pending" | "approved" | "rejected"
-  reviewed_by_id?: number
-  reviewed_by_name?: string
-  reviewed_at?: string
-  review_notes?: string
-  created_at: string
+  details?: Record<string, unknown> | null
+  warnings: string[]
 }
 
 export default function StaffAuditReversalPage(): React.ReactElement {
@@ -63,23 +58,38 @@ export default function StaffAuditReversalPage(): React.ReactElement {
 
   const [isLoading, setIsLoading] = useState(true)
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([])
-  const [reversalRequests, setReversalRequests] = useState<ReversalRequest[]>([])
+  const [reversibleActions, setReversibleActions] = useState<Set<string>>(new Set())
   const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [viewMode, setViewMode] = useState<"entries" | "requests">("entries")
-  const [entityTypeFilter, setEntityTypeFilter] = useState("")
+  const [total, setTotal] = useState(0)
   const [showReversalModal, setShowReversalModal] = useState(false)
   const [selectedEntry, setSelectedEntry] = useState<AuditEntry | null>(null)
-  const [reversalReason, setReversalReason] = useState("")
+  const [check, setCheck] = useState<ReversibilityCheck | null>(null)
+  const [checkLoading, setCheckLoading] = useState(false)
+  const [reverting, setReverting] = useState(false)
 
   const pageSize = 20
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+
+  const isAdmin = !!user && ["admin", "super_admin"].includes(user.role)
 
   useEffect(() => {
-    if (!authLoading && (!user || !["admin", "super_admin", "director"].includes(user.role))) {
+    if (!authLoading && !isAdmin) {
       toast.error(t('toast.adminAPIStatus.adminAccessRequired'))
       navigate("/account")
     }
-  }, [authLoading, isAuthenticated, user, navigate, t])
+  }, [authLoading, isAdmin, navigate, t])
+
+  // Action types the backend can reverse (documentation endpoint). Used to
+  // enable the Revert button only where a reversal is even possible.
+  const fetchReversibleActions = useCallback(async () => {
+    if (!token) return
+    try {
+      const data = await fetchApi(`/admin/audit/reversible-actions`)
+      setReversibleActions(new Set<string>(data?.reversible ?? []))
+    } catch {
+      // Non-fatal: without this the buttons fall back to letting can-revert decide.
+    }
+  }, [token])
 
   const fetchAuditEntries = useCallback(async () => {
     if (!token) return
@@ -88,104 +98,80 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       const params = new URLSearchParams({
         skip: String((page - 1) * pageSize),
         limit: String(pageSize),
-        reversible_only: "true",
       })
-      if (entityTypeFilter) params.set("entity_type", entityTypeFilter)
-
-      const data = await fetchApi(`/audit-reversal/entries?${params}`)
-      setAuditEntries(data.entries || [])
-      setTotalPages(Math.ceil((data.total || 0) / pageSize))
-    } catch (_error: unknown) {
+      const data = await fetchApi(`/admin/audit-logs?${params}`)
+      setAuditEntries(Array.isArray(data?.items) ? data.items : [])
+      setTotal(data?.total || 0)
+    } catch {
       toast.error(t('staffAuditReversal.failedToLoadAuditEntries'))
     } finally {
       setIsLoading(false)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, page, entityTypeFilter])
-
-  const fetchReversalRequests = useCallback(async () => {
-    if (!token) return
-    try {
-      const data = await fetchApi(`/audit-reversal/requests?status=pending`)
-      setReversalRequests(data.requests || [])
-    } catch (_error: unknown) {
-      toast.error(t('staffAuditReversal.failedToLoadReversalRequests'))
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+  }, [token, page])
 
   useEffect(() => {
     if (token && isAuthenticated) {
-      if (viewMode === "entries") {
-        fetchAuditEntries()
-      } else {
-        fetchReversalRequests()
-      }
+      fetchReversibleActions()
+      fetchAuditEntries()
     }
-  }, [token, isAuthenticated, viewMode, fetchAuditEntries, fetchReversalRequests])
+  }, [token, isAuthenticated, fetchReversibleActions, fetchAuditEntries])
 
-  const handleRequestReversal = async () => {
-    if (!token || !selectedEntry || !reversalReason.trim()) {
-      toast.error(t('staffAuditReversal.pleaseProvideAReasonFor'))
-      return
-    }
+  const isReverted = (entry: AuditEntry) =>
+    !!(entry.details && (entry.details as Record<string, unknown>).reverted)
+
+  const canAttemptRevert = (entry: AuditEntry) =>
+    reversibleActions.has(entry.action) && !isReverted(entry)
+
+  const openRevertModal = async (entry: AuditEntry) => {
+    setSelectedEntry(entry)
+    setCheck(null)
+    setShowReversalModal(true)
+    if (!token) return
+    setCheckLoading(true)
     try {
-      await fetchApi(`/audit-reversal/request`, {
+      const data = await fetchApi(`/admin/audit/${entry.id}/can-revert`)
+      setCheck(data as ReversibilityCheck)
+    } catch {
+      toast.error(t('staffAuditReversal.failedToLoadAuditEntries'))
+    } finally {
+      setCheckLoading(false)
+    }
+  }
+
+  const handleRevert = async () => {
+    if (!token || !selectedEntry) return
+    setReverting(true)
+    try {
+      const data = await fetchApi(`/admin/audit/${selectedEntry.id}/revert`, {
         method: "POST",
-        body: JSON.stringify({
-          audit_entry_id: selectedEntry.id,
-          reason: reversalReason,
-        }),
       })
-      toast.success(t('toast.staffAuditReversal.reversalRequestSubmitted'))
+      const warnings: string[] = data?.warnings ?? []
+      toast.success(
+        warnings.length
+          ? `Action reverted with ${warnings.length} warning(s).`
+          : "Action reverted.",
+      )
       setShowReversalModal(false)
       setSelectedEntry(null)
-      setReversalReason("")
+      setCheck(null)
       fetchAuditEntries()
-    } catch (_error: unknown) {
-      toast.error(t('staffAuditReversal.failedToSubmitReversalRequest'))
+    } catch {
+      toast.error("Failed to revert this action.")
+    } finally {
+      setReverting(false)
     }
   }
 
-  const handleApproveReversal = async (requestId: number) => {
-    if (!token) return
-    try {
-      await fetchApi(`/audit-reversal/requests/${requestId}/approve`, {
-        method: "POST",
-        body: JSON.stringify({ notes: "Approved" }),
-      })
-      toast.success(t('staffAuditReversal.reversalApprovedAndExecuted'))
-      fetchReversalRequests()
-    } catch (_error: unknown) {
-      toast.error(t('staffAuditReversal.failedToApproveReversal'))
-    }
-  }
-
-  const handleRejectReversal = async (requestId: number) => {
-    if (!token) return
-    try {
-      await fetchApi(`/audit-reversal/requests/${requestId}/reject`, {
-        method: "POST",
-        body: JSON.stringify({ notes: "Rejected" }),
-      })
-      toast.success(t('toast.staffAuditReversal.reversalRejected'))
-      fetchReversalRequests()
-    } catch (_error: unknown) {
-      toast.error(t('staffAuditReversal.failedToRejectReversal'))
-    }
-  }
-
-  const getActionTypeColor = (actionType: string) => {
-    switch (actionType.toLowerCase()) {
-      case "create":
-        return "text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30"
-      case "update":
-        return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
-      case "delete":
-        return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
-      default:
-        return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
-    }
+  const getActionTypeColor = (action: string) => {
+    const a = action.toLowerCase()
+    if (a.includes("delete") || a.includes("remove") || a.includes("lock"))
+      return "text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30"
+    if (a.includes("create") || a.includes("add") || a.includes("grant"))
+      return "text-status-success-600 dark:text-status-success-400 bg-status-success-100 dark:bg-status-success-900/30"
+    if (a.includes("update") || a.includes("change") || a.includes("edit"))
+      return "text-lsc-rose dark:text-lsc-rose-light bg-earth-100 dark:bg-earth-800/30"
+    return "text-lsc-dark/70 dark:text-lsc-cream/70 bg-earth-100 dark:bg-earth-700"
   }
 
   const formatDate = (dateStr: string) => {
@@ -206,7 +192,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
     )
   }
 
-  if (!user || !["admin", "super_admin", "director"].includes(user.role)) {
+  if (!isAdmin) {
     return <></>
   }
 
@@ -219,14 +205,11 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 Audit Reversal Operations
               </h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                Request and manage reversals of audit log changes
+                Review recent audit log actions and revert reversible ones.
               </p>
             </div>
             <button
-              onClick={() => {
-                if (viewMode === "entries") fetchAuditEntries()
-                else fetchReversalRequests()
-              }}
+              onClick={fetchAuditEntries}
               className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
@@ -234,238 +217,144 @@ export default function StaffAuditReversalPage(): React.ReactElement {
             </button>
           </div>
 
-          {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
-            {(["entries", "requests"] as const).map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setViewMode(mode)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
-                  viewMode === mode
-                    ? "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
-                }`}
-              >
-                {mode === "entries" && <History className="w-4 h-4" />}
-                {mode === "requests" && <RotateCcw className="w-4 h-4" />}
-                {mode === "entries" ? "Reversible Entries" : `Pending Requests (${reversalRequests.length})`}
-              </button>
-            ))}
-          </div>
-
-          {viewMode === "entries" && (
-            <>
-              {/* Filters */}
-              <div className="flex items-center gap-4">
-                <select
-                  value={entityTypeFilter}
-                  onChange={(e) => {
-                    setEntityTypeFilter(e.target.value)
-                    setPage(1)
-                  }}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                >
-                  <option value="">All Entity Types</option>
-                  <option value="user">User</option>
-                  <option value="catalog_item">Catalog Item</option>
-                  <option value="checkout">Checkout</option>
-                  <option value="hold">Hold</option>
-                  <option value="fine">Fine</option>
-                  <option value="event">Event</option>
-                </select>
+          {/* Audit Entries */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
               </div>
-
-              {/* Audit Entries */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                {isLoading ? (
-                  <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
-                  </div>
-                ) : auditEntries.length === 0 ? (
-                  <div className="p-8 text-center">
-                    <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                    {auditEntries.map((entry) => (
-                      <div key={entry.id} className="p-4">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getActionTypeColor(entry.action_type)}`}>
-                                {entry.action_type}
-                              </span>
-                              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                                {entry.entity_type} #{entry.entity_id}
-                              </span>
-                              {entry.is_reversed && (
-                                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400">
-                                  Reversed
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                              <span className="flex items-center gap-1">
-                                <User className="w-3 h-3" />
-                                {entry.user_name}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                {formatDate(entry.created_at)}
-                              </span>
-                              {entry.ip_address && <span>IP: {entry.ip_address}</span>}
-                            </div>
-                          </div>
-                          {entry.is_reversible && !entry.is_reversed && (
-                            <button
-                              onClick={() => {
-                                setSelectedEntry(entry)
-                                setShowReversalModal(true)
-                              }}
-                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
-                            >
-                              <RotateCcw className="w-4 h-4" />
-                              Request Reversal
-                            </button>
+            ) : auditEntries.length === 0 ? (
+              <div className="p-8 text-center">
+                <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" />
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                {auditEntries.map((entry) => (
+                  <div key={entry.id} className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getActionTypeColor(entry.action)}`}>
+                            {entry.action}
+                          </span>
+                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                            #{entry.id}
+                          </span>
+                          {isReverted(entry) && (
+                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400">
+                              Reverted
+                            </span>
                           )}
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                      Page {page} of {totalPages}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setPage(Math.max(1, page - 1))}
-                        disabled={page === 1}
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50"
-                      >
-                        <ChevronLeft className="w-5 h-5" />
-                      </button>
-                      <button
-                        onClick={() => setPage(Math.min(totalPages, page + 1))}
-                        disabled={page === totalPages}
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50"
-                      >
-                        <ChevronRight className="w-5 h-5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {viewMode === "requests" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              {reversalRequests.length === 0 ? (
-                <div className="p-8 text-center">
-                  <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAuditReversal.noPendingReversalRequests')}</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
-                  {reversalRequests.map((request) => (
-                    <div key={request.id} className="p-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <AlertTriangle className="w-4 h-4 text-status-warning-500" />
-                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
-                              Reversal Request #{request.id}
-                            </span>
-                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400">
-                              {request.status}
-                            </span>
-                          </div>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
-                            Audit Entry #{request.audit_entry_id}
-                          </p>
-                          <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded">
-                            <span className="font-medium">Reason:</span> {request.reason}
-                          </p>
-                          <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+                        <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                          {entry.admin_id != null && (
                             <span className="flex items-center gap-1">
                               <User className="w-3 h-3" />
-                              Requested by: {request.requested_by_name}
+                              admin #{entry.admin_id}
                             </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              {formatDate(request.created_at)}
-                            </span>
-                          </div>
+                          )}
+                          {entry.target_user_id != null && (
+                            <span>target #{entry.target_user_id}</span>
+                          )}
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatDate(entry.created_at)}
+                          </span>
+                          {entry.ip_address && <span>IP: {entry.ip_address}</span>}
                         </div>
-                        {request.status === "pending" && (
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => handleApproveReversal(request.id)}
-                              className="px-3 py-1.5 text-sm text-status-success-600 dark:text-status-success-400 hover:bg-status-success-50 dark:bg-status-success-900/20 dark:hover:bg-status-success-900/20 rounded-lg"
-                            >
-                              Approve
-                            </button>
-                            <button
-                              onClick={() => handleRejectReversal(request.id)}
-                              className="px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 rounded-lg"
-                            >
-                              Reject
-                            </button>
-                          </div>
-                        )}
                       </div>
+                      {canAttemptRevert(entry) && (
+                        <button
+                          onClick={() => openRevertModal(entry)}
+                          className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                          Revert
+                        </button>
+                      )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+                  </div>
+                ))}
+              </div>
+            )}
 
-      {/* Reversal Request Modal */}
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
+                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Page {page} of {totalPages}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setPage(Math.max(1, page - 1))}
+                    disabled={page === 1}
+                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50"
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={() => setPage(Math.min(totalPages, page + 1))}
+                    disabled={page === totalPages}
+                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50"
+                    aria-label="Next page"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+      {/* Revert Confirmation Modal */}
       {showReversalModal && selectedEntry && (
-        <ModalBackdrop onClose={() => setShowReversalModal(false)} title="Request Reversal">
+        <ModalBackdrop onClose={() => setShowReversalModal(false)} title="Revert Action">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
                 <Shield className="w-5 h-5" />
-                Request Reversal
+                Revert Action
               </h3>
               <button onClick={() => setShowReversalModal(false)} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.authModals.close')}>
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="p-4 space-y-4">
-              <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="w-5 h-5 text-status-warning-500 mt-0.5" />
-                  <div className="text-sm">
-                    <p className="font-medium text-status-warning-800 dark:text-status-warning-300">
-                      Reversal Request
-                    </p>
-                    <p className="text-status-warning-700 dark:text-status-warning-400 mt-1">
-                      This will create a request to reverse the {selectedEntry.action_type} action on {selectedEntry.entity_type} #{selectedEntry.entity_id}. An administrator will need to approve this request.
-                    </p>
-                  </div>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Reverting <span className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedEntry.action}</span> (audit log #{selectedEntry.id}).
+              </p>
+
+              {checkLoading ? (
+                <div className="flex items-center justify-center py-6">
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Reason for Reversal <span className="text-status-danger-500" aria-hidden="true">*</span>
-                </label>
-                <textarea
-                  value={reversalReason}
-                  onChange={(e) => setReversalReason(e.target.value)}
-                  rows={3}
-                  aria-required="true"
-                  placeholder={t('staffAuditReversal.explainWhyThisChangeNeeds')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                />
-              </div>
+              ) : check ? (
+                <>
+                  {check.reason && (
+                    <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded">
+                      {check.reason}
+                    </p>
+                  )}
+                  {check.warnings.length > 0 && (
+                    <div className="p-3 bg-status-warning-50 dark:bg-status-warning-900/30 border border-status-warning-200 dark:border-status-warning-800 rounded-lg">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-5 h-5 text-status-warning-500 mt-0.5" />
+                        <ul className="text-sm text-status-warning-700 dark:text-status-warning-400 list-disc pl-4 space-y-1">
+                          {check.warnings.map((w, i) => (
+                            <li key={i}>{w}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                  {!check.is_reversible && (
+                    <p className="text-sm text-status-danger-600 dark:text-status-danger-400">
+                      This action cannot be reverted.
+                    </p>
+                  )}
+                </>
+              ) : null}
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
               <button
@@ -475,11 +364,12 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 Cancel
               </button>
               <button
-                onClick={handleRequestReversal}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
+                onClick={handleRevert}
+                disabled={reverting || checkLoading || !check?.is_reversible}
+                className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
               >
-                <RotateCcw className="w-4 h-4" />
-                Submit Request
+                {reverting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <RotateCcw className="w-4 h-4" />}
+                Confirm Revert
               </button>
             </div>
           </div>
