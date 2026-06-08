@@ -149,7 +149,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
     async (requestId: number) => {
       if (!token) return
       try {
-        const data = await fetchApi(`/law-enforcement/requests/${requestId}/audit`)
+        const data = await fetchApi(`/law-enforcement/requests/${requestId}/audit-log`)
         setAuditLog(Array.isArray(data) ? data : data.items || [])
       } catch (_error: unknown) {
         toast.error(t("admin.adminLawEnforcement.failedToLoadAuditLog"))
@@ -229,7 +229,7 @@ export function LawEnforcementSection({ onBack }: LawEnforcementSectionProps) {
   ) => {
     if (!token || !selectedRequest) return
     try {
-      await fetchApi(`/law-enforcement/requests/${selectedRequest.id}/${action}`, {
+      await fetchApi(`/law-enforcement/requests/${selectedRequest.id}/${action.replace(/_/g, "-")}`, {
         method: "POST",
         body: JSON.stringify(data),
       })

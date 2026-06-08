@@ -39,7 +39,7 @@ export const staffCirculationAPI = {
   },
 
   renew: async (checkoutId: string) => {
-    return fetchApi(`/staff/checkouts/${checkoutId}/renew`, {
+    return fetchApi(`/circulation/renew/${checkoutId}`, {
       method: 'POST',
       token: requireStaffToken(),
     })
@@ -53,14 +53,14 @@ export const staffCirculationAPI = {
   },
 
   getItemInfo: async (itemId: string) => {
-    return fetchApi(`/staff/items/${itemId}`, {
+    return fetchApi(`/catalog/items/${itemId}`, {
       method: 'GET',
       token: requireStaffToken(),
     })
   },
 
   getFines: async (patronId: string) => {
-    return fetchApi(`/staff/patrons/${patronId}/fines`, {
+    return fetchApi(`/staff/fines/patron/${patronId}/detail`, {
       method: 'GET',
       token: requireStaffToken(),
     })

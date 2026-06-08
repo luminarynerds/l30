@@ -247,9 +247,9 @@ export default function AdminLessonEditorPage() {
 
       try {
         if (question.isNew || !question.id) {
-          await api.post(`/learning/lessons/${lessonId}/questions`, payload);
+          await api.post(`/learning/admin/lessons/${lessonId}/quiz-questions`, payload);
         } else {
-          await api.put(`/learning/questions/${question.id}`, payload);
+          await api.put(`/learning/admin/lessons/${lessonId}/quiz-questions/${question.id}`, payload);
         }
       } catch (_err) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
@@ -284,7 +284,7 @@ export default function AdminLessonEditorPage() {
     const question = quizQuestions[index]!;
     if (question.id && !question.isNew) {
       try {
-        await api.delete(`/learning/questions/${question.id}`);
+        await api.delete(`/learning/admin/lessons/${lessonId}/quiz-questions/${question.id}`);
       } catch (_err) {
         toast.error(t('admin.adminLessonEditor.failedToDeleteQuestion'));
         return;
