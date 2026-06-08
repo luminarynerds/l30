@@ -42,30 +42,7 @@ async def record_transition(
 
     entry = None
 
-    if new_status == "available" and old_status in (None, "off_duty"):
-        # Clock in -- check for duplicate
-        existing = await db.execute(
-            select(StaffTimeEntry).where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN,
-                )
-            )
-        )
-        if existing.scalars().first() is not None:
-            logger.info("Clock-in already exists for staff %d on %s", staff_id, shift_date)
-            return None
-
-        entry = StaffTimeEntry(
-            staff_id=staff_id,
-            entry_type=TimeEntryType.CLOCK_IN,
-            recorded_at=now,
-            shift_date=shift_date,
-            staff_shift_id=shift_id,
-        )
-
-    elif new_status == "on_break":
+    if new_status == "on_break":
         entry = StaffTimeEntry(
             staff_id=staff_id,
             entry_type=TimeEntryType.BREAK_START,
@@ -97,6 +74,33 @@ async def record_transition(
             entry_type=TimeEntryType.BREAK_END,
             recorded_at=now,
             duration_minutes=duration,
+            shift_date=shift_date,
+            staff_shift_id=shift_id,
+        )
+
+    elif new_status == "available":
+        # Clock in -- key on whether a clock-in entry exists today, NOT on the
+        # presence status. Presence persists across days, so a stale "available"
+        # (a prior shift that never clocked out) would otherwise block today's
+        # clock-in: old_status == "available" matched no branch and silently
+        # dropped the punch, leaving the user unable to clock in.
+        existing = await db.execute(
+            select(StaffTimeEntry).where(
+                and_(
+                    StaffTimeEntry.staff_id == staff_id,
+                    StaffTimeEntry.shift_date == shift_date,
+                    StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN,
+                )
+            )
+        )
+        if existing.scalars().first() is not None:
+            logger.info("Clock-in already exists for staff %d on %s", staff_id, shift_date)
+            return None
+
+        entry = StaffTimeEntry(
+            staff_id=staff_id,
+            entry_type=TimeEntryType.CLOCK_IN,
+            recorded_at=now,
             shift_date=shift_date,
             staff_shift_id=shift_id,
         )
