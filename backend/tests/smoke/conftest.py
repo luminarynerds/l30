@@ -9,6 +9,29 @@ import pytest
 
 
 @pytest.fixture
+async def system_settings(test_db):
+    """Minimal LibrarySystem + SystemSettings row.
+
+    The circulation-policy resolver (loan period, fines) requires at least one
+    system_settings row; the empty test DB has none, so any real checkout fails
+    with "no system_settings row found". All policy columns default, so seeding
+    the FK is enough.
+    """
+    from app.models.multi_branch import LibrarySystem, SystemSettings
+
+    system = LibrarySystem(code="TEST", name="Test Library System")
+    test_db.add(system)
+    await test_db.commit()
+    await test_db.refresh(system)
+
+    settings = SystemSettings(library_system_id=system.id)
+    test_db.add(settings)
+    await test_db.commit()
+    await test_db.refresh(settings)
+    return settings
+
+
+@pytest.fixture
 async def patron_client(test_db, test_patron):
     """Async HTTP client authenticated as a patron."""
     from httpx import AsyncClient, ASGITransport
