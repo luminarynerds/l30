@@ -28,6 +28,10 @@ CATEGORY_FEATURE_FLAGS: dict[str, str] = {
     "youth_services": "community_features_enabled",
 }
 
+# Entry types served on public (unauthenticated) endpoints. Non-public types
+# (e.g. captured patron_chat) must never be reachable by id or via mark-helpful.
+PUBLIC_ENTRY_TYPES = ("faq", "guide", "policy", "how-to", "read-alike")
+
 
 async def _get_hidden_categories(db: AsyncSession) -> list[str]:
     hidden = []
@@ -195,7 +199,6 @@ async def search_knowledge_base(
         query = query.where(KnowledgeEntry.category.notin_(hidden))
 
     # Only show patron-facing entry types on public endpoint
-    PUBLIC_ENTRY_TYPES = ("faq", "guide", "policy", "how-to", "read-alike")
     query = query.where(KnowledgeEntry.entry_type.in_(PUBLIC_ENTRY_TYPES))
 
     if category:
@@ -336,7 +339,6 @@ async def get_faqs(
         query = query.where(KnowledgeEntry.category.notin_(hidden))
 
     # Only show patron-facing entry types on public endpoint
-    PUBLIC_ENTRY_TYPES = ("faq", "guide", "policy", "how-to", "read-alike")
     query = query.where(KnowledgeEntry.entry_type.in_(PUBLIC_ENTRY_TYPES))
 
     if category:
@@ -405,7 +407,11 @@ async def get_knowledge_entry(
 ) -> KnowledgeEntryResponse:
     """Get a single knowledge base entry by ID"""
     result = await db.execute(
-        select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
+        select(KnowledgeEntry).where(
+            KnowledgeEntry.id == entry_id,
+            KnowledgeEntry.entry_type.in_(PUBLIC_ENTRY_TYPES),
+            KnowledgeEntry.review_status == "approved",
+        )
     )
     entry = result.scalar_one_or_none()
 
@@ -425,7 +431,11 @@ async def get_knowledge_entry(
 async def mark_entry_helpful(entry_id: int, db: AsyncSession = Depends(get_db)) -> None:  # noqa: role-check -- public mark-helpful counter
     """Mark a knowledge entry as helpful"""
     result = await db.execute(
-        select(KnowledgeEntry).where(KnowledgeEntry.id == entry_id)
+        select(KnowledgeEntry).where(
+            KnowledgeEntry.id == entry_id,
+            KnowledgeEntry.entry_type.in_(PUBLIC_ENTRY_TYPES),
+            KnowledgeEntry.review_status == "approved",
+        )
     )
     entry = result.scalar_one_or_none()
 
