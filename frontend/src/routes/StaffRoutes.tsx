@@ -352,6 +352,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="inventory/mobile-audit" element={<Auth><MobileAuditPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
+      <Route path="message-board/:postId" element={<Auth><StaffMessageBoardPage /></Auth>} />
       <Route path="print" element={<RequireFeature feature="printing_enabled"><Auth><StaffPrintManagementPage /></Auth></RequireFeature>} />
       <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
       <Route path="custom-reports" element={<Auth><CustomReportBuilderPage /></Auth>} />
