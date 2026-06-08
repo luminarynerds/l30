@@ -527,6 +527,9 @@ async def get_decision_tree(tree_id: int, current_user: User = Depends(require_s
     # Increment view count
     tree.view_count += 1
     await db.commit()
+    # updated_at has onupdate=func.now(); the commit expires it server-side, so
+    # refresh before serializing or the response_model read raises MissingGreenlet.
+    await db.refresh(tree)
 
     return tree
 
@@ -611,6 +614,9 @@ async def get_video_tutorial(video_id: int, current_user: User = Depends(require
     # Increment view count
     video.view_count += 1
     await db.commit()
+    # updated_at has onupdate=func.now(); the commit expires it server-side, so
+    # refresh before serializing or the response_model read raises MissingGreenlet.
+    await db.refresh(video)
 
     return video
 
