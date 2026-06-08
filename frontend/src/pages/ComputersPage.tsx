@@ -17,9 +17,10 @@ type Tab = 'stations' | 'book' | 'session'
 
 export default function ComputersPage() {
   const [tab, setTab] = useState<Tab>('stations')
+  const [selectedComputerId, setSelectedComputerId] = useState<number>()
   const {
-    reservations, currentSession,
-    fetchReservations, fetchCurrentSession,
+    stations, reservations, currentSession,
+    fetchStations, fetchReservations, fetchCurrentSession,
     createReservation, cancelReservation,
   } = useComputerSessions()
 
@@ -27,6 +28,12 @@ export default function ComputersPage() {
     fetchReservations()
     fetchCurrentSession()
   }, [fetchReservations, fetchCurrentSession])
+
+  // Load the station list the first time the "Book a Time" tab is opened so its
+  // computer picker has options (the stations tab uses its own StationList instance).
+  useEffect(() => {
+    if (tab === 'book' && stations.length === 0) fetchStations()
+  }, [tab, stations.length, fetchStations])
 
   // Auto-switch to session tab if active session
   useEffect(() => {
@@ -45,10 +52,17 @@ export default function ComputersPage() {
     }
   }
 
-  // BookingCalendar's slot-select hint: per-card booking is now the primary
-  // flow, so when a user clicks a calendar slot we point them at the cards.
-  const handleSlotSelect = () => {
-    toast(t('toast.computers.selectAComputerFirstFrom'))
+  // Booking from the calendar: a computer must be picked first (the picker sits
+  // above the calendar). Duration is the slot's own length (end - start).
+  const handleSlotSelect = (startTime: string, endTime: string) => {
+    if (!selectedComputerId) {
+      toast(t('toast.computers.selectAComputerFirstFrom'))
+      return
+    }
+    const durationMinutes = Math.round(
+      (new Date(endTime).getTime() - new Date(startTime).getTime()) / 60000
+    )
+    void handleReserve(selectedComputerId, new Date(startTime), durationMinutes)
   }
 
   const handleCancel = async (id: number) => {
@@ -143,7 +157,32 @@ export default function ComputersPage() {
           aria-labelledby="computers-tab-book"
           className="space-y-4"
         >
-          <BookingCalendar onSlotSelect={handleSlotSelect} />
+          <div>
+            <label
+              htmlFor="book-computer-select"
+              className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1"
+            >
+              Computer
+            </label>
+            <select
+              id="book-computer-select"
+              value={selectedComputerId ?? ''}
+              onChange={(e) => setSelectedComputerId(e.target.value ? Number(e.target.value) : undefined)}
+              className="w-full p-2 border border-lsc-border dark:border-earth-700 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            >
+              <option value="">Select a computer…</option>
+              {stations.filter(s => s.is_active).map(s => (
+                <option key={s.id} value={s.id}>{s.name} — {s.computer_number}</option>
+              ))}
+            </select>
+          </div>
+          {selectedComputerId ? (
+            <BookingCalendar computerId={selectedComputerId} onSlotSelect={handleSlotSelect} />
+          ) : (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" role="status">
+              Choose a computer above to see available times.
+            </p>
+          )}
         </div>
       )}
 
