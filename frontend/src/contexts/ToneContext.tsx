@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
 
 type DashboardTone = 'calm' | 'standard' | 'full'
 
@@ -22,6 +22,13 @@ export function ToneProvider({ initialTone = 'standard', onToneChange, children 
   children: ReactNode
 }) {
   const [tone, setToneState] = useState<DashboardTone>(initialTone)
+
+  // Sync when the saved tone changes (e.g. after the settings panel persists a new
+  // tone). useState only reads initialTone at mount, so without this the dashboard
+  // panels wouldn't update until a full page reload.
+  useEffect(() => {
+    setToneState(initialTone)
+  }, [initialTone])
 
   const setTone = useCallback((newTone: DashboardTone) => {
     setToneState(newTone)
