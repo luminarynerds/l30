@@ -78,6 +78,19 @@ _EXT_CONTENT_TYPES = {
 _MAX_COVER_BYTES = 5 * 1024 * 1024
 _FETCH_TIMEOUT_SECONDS = 10.0
 
+# OpenLibrary (and some other CDNs) answer "no cover available" with a tiny
+# sentinel image -- historically a 43-byte 1x1 served with HTTP 200. Real book
+# covers are always several KB. Anything under this floor is treated as "no
+# cover": we 404 (so the frontend shows its generative thumbnail) instead of
+# caching a blank 1x1 that renders as an empty box.
+_MIN_COVER_BYTES = 256
+
+# Covers are NOT immutable: a bad/sentinel cover_url gets corrected by the
+# backfill job, and ``immutable`` would pin the stale image in every client
+# for a full day. Allow revalidation (ETag) and keep the fresh window short so
+# a corrected cover propagates within the hour.
+_COVER_CACHE_CONTROL = "public, max-age=3600, stale-while-revalidate=86400"
+
 
 def _resolve_cover_source(item: CatalogItem) -> str | None:
     images = getattr(item, "images", None) or []
@@ -130,6 +143,9 @@ async def _fetch_and_cache(url: str, cache_path: Path) -> tuple[bytes, str]:
     body = upstream.content
     if len(body) > _MAX_COVER_BYTES:
         raise HTTPException(status_code=502, detail="Upstream cover too large")
+    if len(body) < _MIN_COVER_BYTES:
+        # Upstream "no cover" sentinel -- do not cache it as if it were a cover.
+        raise HTTPException(status_code=404, detail="Cover not found")
     content_type = _sniff_content_type(url, upstream.headers.get("content-type"))
     tmp_path = cache_path.with_suffix(".part")
     tmp_path.write_bytes(body)
@@ -206,22 +222,32 @@ async def get_catalog_cover(
             status_code=304,
             headers={
                 "ETag": etag,
-                "Cache-Control": "public, max-age=86400, immutable",
+                "Cache-Control": _COVER_CACHE_CONTROL,
             },
         )
 
     cache_path = _cache_path_for(source_url)
     cache_headers = {
-        "Cache-Control": "public, max-age=86400, immutable",
+        "Cache-Control": _COVER_CACHE_CONTROL,
         "ETag": etag,
     }
 
     if cache_path.exists():
-        # FileResponse cooperates with starlette's middleware chain (streams
-        # the file via async chunks), so headers set via constructor survive
-        # the BaseHTTPMiddleware passes that strip them on plain Responses.
-        content_type = _read_cached_content_type(cache_path, source_url)
-        return FileResponse(path=str(cache_path), media_type=content_type, headers=cache_headers)
+        if cache_path.stat().st_size < _MIN_COVER_BYTES:
+            # A "no cover" sentinel was cached before the size guard existed.
+            # Drop it and fall through to a fresh fetch (which 404s if the
+            # upstream is still a sentinel, or caches the real cover if the
+            # cover_url has since been corrected).
+            try:
+                cache_path.unlink()
+            except OSError:
+                pass
+        else:
+            # FileResponse cooperates with starlette's middleware chain (streams
+            # the file via async chunks), so headers set via constructor survive
+            # the BaseHTTPMiddleware passes that strip them on plain Responses.
+            content_type = _read_cached_content_type(cache_path, source_url)
+            return FileResponse(path=str(cache_path), media_type=content_type, headers=cache_headers)
 
     try:
         body, content_type = await _fetch_and_cache(source_url, cache_path)
