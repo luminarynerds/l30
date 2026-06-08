@@ -33,11 +33,14 @@ interface PurchaseOrder {
   order_date: string
 }
 
+// Mirrors FundResponse (backend/app/schemas/acquisition.py): the API exposes
+// allocated_amount + available_amount, not balance/allocated.
 interface AcquisitionFund {
   id: number
+  code: string
   name: string
-  balance: number
-  allocated: number
+  allocated_amount: number
+  available_amount: number
 }
 
 export default function AcquisitionManagementPage(): React.ReactElement {
@@ -62,7 +65,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   // Funds
   const [funds, setFunds] = useState<AcquisitionFund[]>([])
   const [editingFund, setEditingFund] = useState<number | null>(null)
-  const [fundForm, setFundForm] = useState({ name: '', balance: 0, allocated: 0 })
+  const [fundForm, setFundForm] = useState({ name: '', code: '', allocated_amount: 0 })
 
   // Delete confirmations
   const [deleteVendorConfirm, setDeleteVendorConfirm] = useState<{ id: number; name: string } | null>(null)
@@ -185,10 +188,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   // Fund handlers
   const openFundForm = (fund?: AcquisitionFund) => {
     if (fund) {
-      setFundForm({ name: fund.name, balance: fund.balance, allocated: fund.allocated })
+      setFundForm({ name: fund.name, code: fund.code, allocated_amount: fund.allocated_amount })
       setEditingFund(fund.id)
     } else {
-      setFundForm({ name: '', balance: 0, allocated: 0 })
+      setFundForm({ name: '', code: '', allocated_amount: 0 })
       setEditingFund(null)
     }
     setActiveTab('funds')
@@ -196,7 +199,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   }
 
   const saveFund = async () => {
-    if (!token || !fundForm.name) return
+    if (!token || !fundForm.name || (!editingFund && !fundForm.code)) return
     setIsSubmitting(true)
     try {
       const method = editingFund ? 'PUT' : 'POST'
@@ -368,18 +371,18 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                     <div className="flex items-end justify-between">
                       <div>
                         <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-400 dark:text-earth-500 mb-1">Available Balance</p>
-                        <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream tracking-tight">${f.balance.toLocaleString()}</p>
+                        <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream tracking-tight">${(f.available_amount ?? 0).toLocaleString()}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-400 dark:text-earth-500 mb-1">Allocated</p>
-                        <p className="text-xl font-bold text-lsc-rose tracking-tight">${f.allocated.toLocaleString()}</p>
+                        <p className="text-xl font-bold text-lsc-rose tracking-tight">${(f.allocated_amount ?? 0).toLocaleString()}</p>
                       </div>
                     </div>
                     <div className="relative pt-2">
                       <div className="w-full bg-earth-100 dark:bg-earth-800 rounded-full h-2.5 overflow-hidden">
-                        <div 
-                          className="bg-lsc-rose rounded-full h-full transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]" 
-                          style={{ width: `${Math.min((f.allocated / (f.balance + f.allocated)) * 100, 100)}%` }} 
+                        <div
+                          className="bg-lsc-rose rounded-full h-full transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          style={{ width: `${f.allocated_amount > 0 ? Math.min(((f.allocated_amount - f.available_amount) / f.allocated_amount) * 100, 100) : 0}%` }}
                         />
                       </div>
                     </div>
@@ -435,8 +438,8 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 {activeTab === 'funds' && (
                   <div className="space-y-4">
                     <input type="text" placeholder="Fund Name" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <input type="number" placeholder="Balance" value={fundForm.balance || ''} onChange={(e) => setFundForm({ ...fundForm, balance: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
-                    <input type="number" placeholder="Allocated" value={fundForm.allocated || ''} onChange={(e) => setFundForm({ ...fundForm, allocated: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
+                    <input type="text" placeholder="Fund Code (e.g. ADULT-FY26)" value={fundForm.code} onChange={(e) => setFundForm({ ...fundForm, code: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <input type="number" placeholder="Allocated Amount" value={fundForm.allocated_amount || ''} onChange={(e) => setFundForm({ ...fundForm, allocated_amount: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
                   </div>
                 )}
                 <div className="flex justify-end gap-3 pt-6 border-t border-earth-100 dark:border-earth-800">

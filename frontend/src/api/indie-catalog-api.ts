@@ -351,10 +351,20 @@ export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
 
 export async function getPublicBookDetail(slugOrId: string): Promise<BookDetailPublic> {
   const id = extractIdFromSlug(slugOrId)
-  const data = await fetchApi<BookDetailPublic & { author_name?: string }>(`/ebooks/${id}`)
-  if (!data.author_pen_name && (data as any).author_name) {
-    data.author_pen_name = (data as any).author_name
-  }
+  // L30 proxies MetisLib's catalog detail (_format_indie_ebook) verbatim, and
+  // MetisLib uses different field names than this page expects. Normalize them
+  // here. MetisLib does NOT send author_id/author_verified/total_borrows, so
+  // those stay undefined and the page guards them.
+  const data = await fetchApi<BookDetailPublic & {
+    author_name?: string
+    total_ratings?: number
+    copies_available?: number
+    maturity_level?: ContentRating
+  }>(`/ebooks/${id}`)
+  if (!data.author_pen_name && data.author_name) data.author_pen_name = data.author_name
+  data.rating_count = data.total_ratings ?? data.rating_count ?? 0
+  data.available_copies = data.copies_available ?? data.available_copies
+  data.content_rating = data.maturity_level ?? data.content_rating
   return data
 }
 
