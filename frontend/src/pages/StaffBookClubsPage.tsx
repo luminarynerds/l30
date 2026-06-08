@@ -138,7 +138,11 @@ export default function StaffBookClubsPage(): React.ReactElement {
     queryKey: ['staff-book-clubs'],
     queryFn: async () => {
       const token = getAccessToken()
-      return fetchApi<BookClubListResponse>('/book-clubs', {
+      // Trailing slash matters: `/book-clubs` (no slash) resolves to the
+      // patron router (registered first) which returns a public-only,
+      // reduced shape with no status/members/meetings. The staff list lives
+      // at `/book-clubs/`.
+      return fetchApi<BookClubListResponse>('/book-clubs/', {
         ...(token ? { token } : {}),
       })
     },

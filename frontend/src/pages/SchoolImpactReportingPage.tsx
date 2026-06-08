@@ -162,7 +162,27 @@ export default function SchoolImpactReportingPage() {
     setLoading(true)
     try {
       const data = await fetchApi('/school-partnerships/reports/school-comparison')
-      setComparisonData(data)
+      // Backend returns snake_case rows ({school_name, total_minutes,
+      // total_books, ...}); the chart dataKeys are camelCase. Map before
+      // storing, mirroring the detail-view mapping above.
+      const rows = Array.isArray(data?.schools) ? data.schools : []
+      setComparisonData({
+        ...data,
+        schools: rows.map((s: {
+          school_id?: number
+          school_name?: string
+          total_minutes?: number
+          total_books?: number
+          student_registrations?: number
+        }) => ({
+          schoolId: String(s.school_id ?? ''),
+          schoolName: s.school_name ?? '',
+          readingMinutes: s.total_minutes ?? 0,
+          booksRead: s.total_books ?? 0,
+          studentParticipation: s.student_registrations ?? 0,
+          badgesEarned: 0,
+        })),
+      })
       setView('comparison')
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
