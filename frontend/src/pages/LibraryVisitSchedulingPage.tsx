@@ -10,31 +10,29 @@ import { Button } from '@/components/ui/Button'
 import { fetchApi } from '@/api/fetchApi'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
+// Shapes mirror _serialize_visit (snake_case) in
+// backend/app/api/v1/school_reading/family_engagement.py. The page previously
+// read camelCase + fields the serializer never emits (startTime/endTime/
+// activities/notes do not exist).
 interface LibraryVisit {
-  id: string
-  schoolName: string
-  visitDate: string
-  startTime: string
-  endTime: string
-  numberOfStudents: number
-  gradeLevel: string
-  classroomTeacher: string
-  status: 'scheduled' | 'completed' | 'cancelled'
-  activities: string[]
-  notes?: string
+  id: number
+  school_name: string | null
+  scheduled_date: string | null
+  number_of_students: number | null
+  grade_level: string | null
+  teacher_name: string | null
+  status: string
 }
 
 interface VisitRequest {
-  id: string
-  schoolId: string
-  schoolName: string
-  requestedDate: string
-  numberOfStudents: number
-  gradeLevel: string
-  teacherName: string
-  purpose: string
-  status: 'pending' | 'approved' | 'rejected' | 'scheduled'
-  requestDate: string
+  id: number
+  school_name?: string | null
+  request_date: string
+  number_of_students: number | null
+  grade_level: string | null
+  teacher_name: string | null
+  purpose: string | null
+  status: string
 }
 
 export default function LibraryVisitSchedulingPage() {
@@ -77,7 +75,7 @@ export default function LibraryVisitSchedulingPage() {
       const list = Array.isArray(data) ? data : (data?.schools ?? [])
       setSchools(list)
       if (list.length > 0) {
-        setSelectedSchoolId(list[0].id)
+        setSelectedSchoolId(String(list[0].id))
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -141,7 +139,7 @@ export default function LibraryVisitSchedulingPage() {
     }
   }
 
-  const handleCancelRequest = async (requestId: string) => {
+  const handleCancelRequest = async (requestId: number) => {
     try {
       await fetchApi(`/school-partnerships/library-visits/requests/${requestId}`, {
         method: 'DELETE',
@@ -236,10 +234,10 @@ export default function LibraryVisitSchedulingPage() {
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">
-                          {visit.schoolName}
+                          {visit.school_name}
                         </h3>
                         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                          {visit.gradeLevel} Class
+                          {visit.grade_level} Class
                         </p>
                       </div>
                       <span
@@ -259,52 +257,24 @@ export default function LibraryVisitSchedulingPage() {
                       <div className="flex justify-between text-sm">
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Date:</span>
                         <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                          {new Date(visit.visitDate).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Time:</span>
-                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                          {visit.startTime} - {visit.endTime}
+                          {visit.scheduled_date
+                            ? new Date(visit.scheduled_date).toLocaleDateString()
+                            : 'Not yet scheduled'}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Students:</span>
                         <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                          {visit.numberOfStudents}
+                          {visit.number_of_students}
                         </span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Teacher:</span>
                         <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                          {visit.classroomTeacher}
+                          {visit.teacher_name}
                         </span>
                       </div>
                     </div>
-
-                    {visit.activities.length > 0 && (
-                      <div className="mb-4">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold mb-2">
-                          Planned Activities:
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {visit.activities.map((activity, idx) => (
-                            <span
-                              key={idx}
-                              className="px-2 py-1 text-xs rounded-full bg-status-success-100 dark:bg-status-success-900 text-status-success-900 dark:text-status-success-100"
-                            >
-                              {activity}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {visit.notes && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
-                        Notes: {visit.notes}
-                      </p>
-                    )}
                   </div>
                 ))}
               </div>
@@ -348,11 +318,11 @@ export default function LibraryVisitSchedulingPage() {
                     {requests.map((request) => (
                       <tr key={request.id} className="hover:bg-earth-50 dark:hover:bg-earth-700 transition">
                         <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
-                          {new Date(request.requestDate).toLocaleDateString()}
+                          {request.request_date ? new Date(request.request_date).toLocaleDateString() : '--'}
                         </td>
-                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{request.teacherName}</td>
+                        <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream">{request.teacher_name}</td>
                         <td className="px-6 py-4 text-lsc-dark dark:text-lsc-cream text-sm">
-                          {request.gradeLevel} / {request.numberOfStudents} students
+                          {request.grade_level} / {request.number_of_students} students
                         </td>
                         <td className="px-6 py-4 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
                           {request.purpose}
