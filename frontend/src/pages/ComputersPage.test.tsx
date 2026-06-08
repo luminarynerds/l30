@@ -12,8 +12,9 @@ const fetchCurrentSession = vi.fn().mockResolvedValue(undefined)
 const fetchStations = vi.fn().mockResolvedValue(undefined)
 
 const stations = [
-  { id: 1, name: 'Public PC 1', computer_number: 'PC-01', status: 'available', is_active: true },
-  { id: 5, name: 'Kids Computer 1', computer_number: 'KIDS-01', status: 'available', is_active: true },
+  { id: 1, name: 'Public PC 1', computer_number: 'PC-01', status: 'available', is_active: true, max_session_minutes: 60 },
+  { id: 5, name: 'Kids Computer 1', computer_number: 'KIDS-01', status: 'available', is_active: true, max_session_minutes: 30 },
+  { id: 8, name: 'Accessible Workstation', computer_number: 'ADA-01', status: 'maintenance', is_active: true, max_session_minutes: 90 },
 ]
 
 vi.mock('../features/computers/useComputerSessions', () => ({
@@ -88,5 +89,21 @@ describe('ComputersPage — Book a Time tab', () => {
     fireEvent.click(screen.getByRole('tab', { name: /book a time/i }))
     expect(screen.queryByText('pick-slot')).not.toBeInTheDocument()
     expect(createReservation).not.toHaveBeenCalled()
+  })
+
+  it('caps the booked duration at the computer max session (60-min slot -> 30 for a 30-max station)', async () => {
+    render(<ComputersPage />)
+    fireEvent.click(screen.getByRole('tab', { name: /book a time/i }))
+    fireEvent.change(screen.getByLabelText('Computer'), { target: { value: '5' } }) // KIDS-01, max 30
+    fireEvent.click(screen.getByText('pick-slot'))
+    await waitFor(() => expect(createReservation).toHaveBeenCalledTimes(1))
+    expect(createReservation.mock.calls[0]![2]).toBe(30)
+  })
+
+  it('does not offer maintenance/offline computers in the picker', () => {
+    render(<ComputersPage />)
+    fireEvent.click(screen.getByRole('tab', { name: /book a time/i }))
+    expect(screen.queryByRole('option', { name: /Accessible Workstation/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('option', { name: /Public PC 1/ })).toBeInTheDocument()
   })
 })
