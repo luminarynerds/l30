@@ -4,7 +4,7 @@
  */
 import React, { useMemo, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ChevronsLeft, ChevronsRight, X, Star, Shield, Accessibility } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, X, Star, Shield, PersonStanding } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
@@ -200,7 +200,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
             className={clsx('w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors',
               collapsed ? 'justify-center' : 'gap-2')}
             aria-label="Accessibility settings" title="Accessibility settings">
-            <Accessibility className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            <PersonStanding className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
             {!collapsed && <span>Accessibility</span>}
           </button>
         )}
