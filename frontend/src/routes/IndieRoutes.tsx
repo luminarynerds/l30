@@ -18,6 +18,7 @@ const IndieSavedBooksPage = lazyWithRetry(() => import('../pages/IndieSavedBooks
 const IndieReadingListsPage = lazyWithRetry(() => import('../pages/IndieReadingListsPage'), 'indie-indie-reading-lists-page')
 const IndieReadingListDetailPage = lazyWithRetry(() => import('../pages/IndieReadingListDetailPage'), 'indie-indie-reading-list-detail-page')
 const IndiePublicListPage = lazyWithRetry(() => import('../pages/IndiePublicListPage'), 'indie-indie-public-list-page')
+const IndieVaultSubscribePage = lazyWithRetry(() => import('../pages/IndieVaultSubscribePage'), 'indie-indie-vault-subscribe-page')
 
 function MetisLibRedirect({ path }: { path: string }) {
   window.location.href = `https://metislib.org${path}`
@@ -52,6 +53,9 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="lists" element={<RequireAuth><IndieReadingListsPage /></RequireAuth>} />
       <Route path="lists/shared/:token" element={<IndiePublicListPage />} />
       <Route path="lists/:id" element={<RequireAuth><IndieReadingListDetailPage /></RequireAuth>} />
+
+      {/* Indie Vault access card (tiers public; purchase gated in-page) */}
+      <Route path="vault/subscribe" element={<IndieVaultSubscribePage />} />
 
       {/* Catch-all for removed pages */}
       <Route path="*" element={<Navigate to="/indie" replace />} />
