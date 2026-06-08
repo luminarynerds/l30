@@ -44,6 +44,22 @@ class AvailabilityResponse(BaseModel):
     slots: List[AvailabilitySlot]
 
 
+class ComputerAvailability(BaseModel):
+    computer_id: int
+    name: str
+    computer_number: str
+    computer_type: str
+    max_session_minutes: int
+    slots: List[AvailabilitySlot]
+
+
+class RangeAvailabilityResponse(BaseModel):
+    """Identity-free free/busy slots for every bookable computer over a date range."""
+    start_date: str
+    days: int
+    computers: List[ComputerAvailability]
+
+
 class ReservationCreateRequest(StrictInputSchema):
     computer_id: int
     start_time: datetime
