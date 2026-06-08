@@ -5991,22 +5991,6 @@
       "guideStep3": "Transmita música ilimitada o descargue 5 canciones por semana para conservar para siempre",
       "dataRemoval": "Las canciones descargadas son suyas permanentemente. Contacte al soporte de Freegal para solicitar la eliminación de datos de la cuenta."
     },
-    "pressReader": {
-      "description": "Más de 7.000 periódicos y revistas de todo el mundo.",
-      "details": "Lea ediciones actuales de periódicos y revistas de más de 100 países en más de 60 idiomas.",
-      "timeEstimate": "3 minutos",
-      "accountRequirements": "Solo número de tarjeta de biblioteca",
-      "deviceSupport": "Escritorio + Móvil + Tableta + Aplicación",
-      "feature1": "Más de 7.000 publicaciones",
-      "feature2": "Más de 60 idiomas",
-      "feature3": "Más de 100 países",
-      "feature4": "Solo ediciones actuales",
-      "feature5": "Lectura sin conexión después de la descarga",
-      "guideStep1": "Visite pressreader.com o descargue la aplicación PressReader",
-      "guideStep2": "Conéctese a través de nuestra biblioteca para acceso gratuito",
-      "guideStep3": "Navegue más de 7.000 periódicos y revistas de todo el mundo",
-      "dataRemoval": "No se crea cuenta personal. El acceso se controla por su tarjeta de biblioteca. No hay datos que eliminar."
-    },
     "consumerReports": {
       "details": "Acceso completo a pruebas de productos, reseñas y guías de compra de Consumer Reports. Cubre electrónica, electrodomésticos, automóviles, salud y más.",
       "timeEstimate": "2 minutos",
