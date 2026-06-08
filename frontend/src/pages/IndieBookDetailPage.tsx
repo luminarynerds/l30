@@ -146,7 +146,9 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
   if (!borrowStatus) return null
   if (borrowStatus.status === 'active') return null
 
-  const alreadyReviewed = !!borrowStatus.review_submitted_at
+  // The by-ebook borrow-status endpoint returns review_text but not
+  // review_submitted_at, so fall back to review_text to detect a prior review.
+  const alreadyReviewed = !!borrowStatus.review_submitted_at || !!borrowStatus.review_text
 
   return (
     <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-5">
@@ -434,16 +436,23 @@ export default function IndieBookDetailPage(): React.ReactElement {
               <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 {book.title}
               </h1>
-              <Link
-                to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
-                className="inline-flex items-center gap-2 text-lg text-lsc-rose hover:underline"
-              >
-                <User className="w-5 h-5" aria-hidden="true" />
-                {book.author_pen_name}
-                {book.author_verified && (
-                  <ShieldCheck className="w-4 h-4 text-earth-600" aria-label={t('aria.indieAuthorProfile.verifiedAuthor')} />
-                )}
-              </Link>
+              {book.author_id ? (
+                <Link
+                  to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
+                  className="inline-flex items-center gap-2 text-lg text-lsc-rose hover:underline"
+                >
+                  <User className="w-5 h-5" aria-hidden="true" />
+                  {book.author_pen_name}
+                  {book.author_verified && (
+                    <ShieldCheck className="w-4 h-4 text-earth-600" aria-label={t('aria.indieAuthorProfile.verifiedAuthor')} />
+                  )}
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-2 text-lg text-lsc-dark dark:text-lsc-cream">
+                  <User className="w-5 h-5" aria-hidden="true" />
+                  {book.author_pen_name}
+                </span>
+              )}
             </div>
 
             {/* Stats Row */}
