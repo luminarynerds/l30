@@ -10,7 +10,7 @@ Tests the complete workflow for:
 """
 
 import pytest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from unittest.mock import AsyncMock, patch
 
@@ -70,8 +70,8 @@ async def overdue_checkout_for_lost(test_db, patron_with_email, test_catalog_ite
         item_id=test_catalog_item.id,
         item_copy_id=item_copy_with_replacement_cost.id,
         status=CheckoutStatus.overdue,
-        checked_out_at=datetime.now() - timedelta(days=60),
-        due_date=datetime.now() - timedelta(days=45),
+        checked_out_at=datetime.now(timezone.utc) - timedelta(days=60),
+        due_date=datetime.now(timezone.utc) - timedelta(days=45),
     )
     test_db.add(checkout)
     await test_db.commit()
@@ -89,8 +89,8 @@ async def active_checkout_for_lost(test_db, patron_with_email, test_catalog_item
         item_id=test_catalog_item.id,
         item_copy_id=item_copy_with_replacement_cost.id,
         status=CheckoutStatus.active,
-        checked_out_at=datetime.now() - timedelta(days=10),
-        due_date=datetime.now() + timedelta(days=11),
+        checked_out_at=datetime.now(timezone.utc) - timedelta(days=10),
+        due_date=datetime.now(timezone.utc) + timedelta(days=11),
     )
     test_db.add(checkout)
     await test_db.commit()
@@ -248,8 +248,8 @@ class TestLostFeeApplication:
             item_id=test_catalog_item.id,
             item_copy_id=copy.id,
             status=CheckoutStatus.overdue,
-            checked_out_at=datetime.now() - timedelta(days=45),
-            due_date=datetime.now() - timedelta(days=31),
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=45),
+            due_date=datetime.now(timezone.utc) - timedelta(days=31),
         )
         test_db.add(checkout)
         await test_db.commit()
