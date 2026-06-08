@@ -1239,6 +1239,26 @@ class ImportService:
 
         status = CheckoutStatus.returned if return_date else CheckoutStatus.active
 
+        # Guard the bib-level active-checkout unique index
+        # (ix_active_item_checkout on item_id WHERE status='active'). A second
+        # active checkout for the same catalog item would raise an uncaught
+        # IntegrityError and crash the whole job, so reject this row gracefully
+        # instead (mirrors checkout_service.create_checkout's live guard). The
+        # already-flushed first row of a batch is visible to this query.
+        if status == CheckoutStatus.active:
+            existing_active = await db.execute(
+                select(Checkout.id).where(
+                    Checkout.item_id == item_row.catalog_item_id,
+                    Checkout.status == CheckoutStatus.active,
+                )
+            )
+            if existing_active.scalar_one_or_none() is not None:
+                raise ValueError(
+                    f"Item '{item_barcode}' (catalog item "
+                    f"{item_row.catalog_item_id}) already has an active "
+                    f"checkout; only one active checkout per title is allowed"
+                )
+
         # due_date precedence: explicit input (preserves historical truth from
         # source ILS) > circulation_policy resolution. The previous code did
         # checkout_date.replace(day=min(day+21, 28)), which clipped the day-of-month

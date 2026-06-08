@@ -166,12 +166,12 @@ async def _seed_catalog_item(db, *, title="Seed Book", isbn=None):
     return item
 
 
-async def _seed_item_copy(db, *, catalog_item_id, barcode):
+async def _seed_item_copy(db, *, catalog_item_id, barcode, copy_number=1):
     from app.models.inventory import ItemCopy
 
     copy = ItemCopy(
         catalog_item_id=catalog_item_id, barcode=barcode,
-        condition="good",
+        copy_number=copy_number, condition="good",
     )
     db.add(copy)
     await db.commit()
@@ -514,3 +514,76 @@ def _write_messy_report():
     md_path = os.path.join(MESSY_DIR, "report.md")
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(chr(10).join(lines) + chr(10))
+
+
+async def _seed_staff(db, email):
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    staff = User(
+        email=email, password_hash=hash_password("StaffPass123!"),
+        first_name="Imp", last_name="Orter",
+        role=UserRole.STAFF, is_active=True, email_verified=True,
+    )
+    db.add(staff)
+    await db.flush()
+    return staff.id
+
+
+@pytest.mark.asyncio
+async def test_circ_import_duplicate_active_title_fails_gracefully(test_db):
+    """Two ACTIVE checkouts of two different copies of the SAME title must not
+    crash the whole import job.
+
+    ix_active_item_checkout is UNIQUE on the bib-level item_id WHERE
+    status='active', and _create_circulation sets item_id=catalog_item_id. So a
+    second active checkout for the same title would raise an uncaught
+    IntegrityError (not in execute()'s caught set), poisoning the batch. The
+    importer must reject the second row (FAILED) instead — the way
+    checkout_service.create_checkout guards the live path. This is the realistic
+    case: a multi-copy library with two copies of one popular title both out.
+    """
+    from sqlalchemy import select
+
+    from app.models.import_job import ImportRecord, ImportRecordStatus
+    from app.services.import_service import (
+        ImportService, ImportJobType, DuplicateAction,
+    )
+
+    await _ensure_system_settings(test_db)
+    await _seed_patron(test_db, "L30-DUP-0001")
+    parent = await _seed_catalog_item(test_db, title="Popular Title")
+    await _seed_item_copy(
+        test_db, catalog_item_id=parent.id, barcode="COPY-DUP-001", copy_number=1)
+    await _seed_item_copy(
+        test_db, catalog_item_id=parent.id, barcode="COPY-DUP-002", copy_number=2)
+    importer_id = await _seed_staff(test_db, "dup-importer@seed.example.com")
+
+    csv_content = (
+        "patron_barcode,item_barcode,checkout_date,return_date\n"
+        "L30-DUP-0001,COPY-DUP-001,2024-01-15,\n"
+        "L30-DUP-0001,COPY-DUP-002,2024-01-16,\n"
+    ).encode("utf-8")
+
+    job = await ImportService.upload(
+        db=test_db, file_content=csv_content, filename="dup_active.csv",
+        job_type=ImportJobType.CIRCULATION_HISTORY,
+        duplicate_action=DuplicateAction.SKIP, error_threshold=100.0,
+        created_by_id=importer_id,
+    )
+    job = await ImportService.validate(test_db, job)
+    # Must NOT raise. A whole-job crash here is the bug under test.
+    job = await ImportService.execute(test_db, job)
+
+    recs = (await test_db.execute(
+        select(ImportRecord)
+        .where(ImportRecord.import_job_id == job.id)
+        .order_by(ImportRecord.row_number)
+    )).scalars().all()
+    status_by_row = {r.row_number: r.status for r in recs}
+
+    assert status_by_row.get(1) == ImportRecordStatus.CREATED, (
+        f"first active checkout should import; got {status_by_row.get(1)}")
+    assert status_by_row.get(2) == ImportRecordStatus.FAILED, (
+        f"second active checkout of same title should FAIL gracefully, not "
+        f"crash the job; got {status_by_row.get(2)}")
