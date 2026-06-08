@@ -18,7 +18,8 @@ export interface StaffFavorites {
 }
 
 export function useStaffFavorites(role: string): StaffFavorites {
-  const roleKey = role || 'anon'
+  const normalizedRole = (role || '').toLowerCase()
+  const roleKey = normalizedRole || 'anon'
   const [favoritePaths, setFavoritePaths] = usePersistedState<string[]>(
     `staff-sidebar-favorites-${roleKey}`, [],
   )
@@ -27,12 +28,12 @@ export function useStaffFavorites(role: string): StaffFavorites {
   )
 
   useEffect(() => {
-    if (seeded || !role) return
-    const defaults = DEFAULT_FAVORITES_BY_ROLE[role.toLowerCase()]
+    if (seeded || !normalizedRole) return
+    const defaults = DEFAULT_FAVORITES_BY_ROLE[normalizedRole]
     if (defaults && favoritePaths.length === 0) setFavoritePaths(defaults)
     setSeeded(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot seed once role is known; setters stable
-  }, [role, seeded])
+  }, [normalizedRole, seeded])
 
   const isFavorite = useCallback(
     (path: string) => favoritePaths.includes(path), [favoritePaths],
