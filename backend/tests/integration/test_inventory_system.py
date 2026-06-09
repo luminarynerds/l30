@@ -450,6 +450,31 @@ class TestConditionHistory:
         assert (ItemCondition.GOOD, ItemCondition.FAIR) in conditions
         assert (ItemCondition.NEW, ItemCondition.GOOD) in conditions
 
+    async def test_condition_history_tolerates_off_enum_damage_type(self, test_db):
+        """Regression: a row whose damage_type is outside the DamageType
+        enum (legacy/seed data written straight to the free-text column) must
+        not 500 the condition-history endpoint."""
+        staff = await _make_staff(test_db)
+        cat = await _make_catalog_item(test_db)
+        copy = await _make_copy(test_db, staff, cat, condition=ItemCondition.GOOD)
+
+        # Insert directly: the API write path validates against DamageType, but
+        # the column is free-text String(50) and seeds can write junk values.
+        test_db.add(
+            ConditionChange(
+                item_copy_id=copy.id,
+                previous_condition=ItemCondition.GOOD,
+                new_condition=ItemCondition.FAIR,
+                damage_type="media",
+                reported_by_id=staff.id,
+            )
+        )
+        await test_db.commit()
+
+        history = await get_condition_history(copy.id, db=test_db, current_user=staff)
+        assert len(history) == 1
+        assert history[0]["damage_type"] is None
+
 
 # ===========================================================================
 # 7. Repair Workflow

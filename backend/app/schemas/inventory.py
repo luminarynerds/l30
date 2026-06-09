@@ -4,7 +4,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -76,9 +76,23 @@ class ConditionChangeResponse(BaseModel):
     repair_cost: Decimal | None
     repair_notes: str | None
     repaired_at: datetime | None
-    reported_by_id: int
+    reported_by_id: int | None
     reported_by_name: str | None = None
     created_at: datetime | None = None
+
+    @field_validator("damage_type", mode="before")
+    @classmethod
+    def _coerce_unknown_damage_type(cls, v):
+        # damage_type is a free-text String(50) column; legacy/seed rows can
+        # hold values outside the DamageType enum. Degrade unknown values to
+        # None instead of 500ing the whole history list.
+        if v is None or isinstance(v, DamageType):
+            return v
+        try:
+            return DamageType(v)
+        except ValueError:
+            return None
+
     class Config:
         from_attributes = True
 
