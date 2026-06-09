@@ -38,6 +38,7 @@ from app.api.v1.inventory import (
     update_copy,
     withdraw_copy,
 )
+from app.core.branding import branding
 from app.models.inventory import (
     ConditionChange,
     ItemCondition,
@@ -160,8 +161,8 @@ class TestItemCopyCreation:
             db=test_db,
             current_user=staff,
         )
-        assert copy.barcode.startswith("LSC-")
-        assert len(copy.barcode) == 12  # "LSC-" + 8 hex chars
+        assert copy.barcode.startswith(f"{branding.CARD_PREFIX}-")
+        assert len(copy.barcode) == len(branding.CARD_PREFIX) + 9  # prefix + "-" + 8 hex
 
     async def test_create_multiple_copies_increments_copy_number(self, test_db):
         staff = await _make_staff(test_db)
@@ -367,8 +368,8 @@ class TestConditionTransitions:
                 db=test_db, current_user=staff,
             )
 
-        await test_db.refresh(copy)
-        assert copy.condition == ItemCondition.WITHDRAWN
+        db_copy = await test_db.get(ItemCopy, copy.id)
+        assert db_copy.condition == ItemCondition.WITHDRAWN
 
     async def test_skip_condition_allowed(self, test_db):
         """Can skip levels (e.g., NEW -> DAMAGED)."""
@@ -581,8 +582,8 @@ class TestWithdrawalWorkflow:
         assert len(changes) == 1
         assert changes[0].new_condition == ItemCondition.WITHDRAWN
 
-    async def test_withdraw_twice_creates_duplicate_records(self, test_db):
-        """Withdrawing already-withdrawn item is allowed but creates duplicate audit records."""
+    async def test_withdraw_twice_rejected(self, test_db):
+        """Withdrawing an already-withdrawn item is rejected (no duplicate records)."""
         staff = await _make_staff(test_db)
         cat = await _make_catalog_item(test_db)
         copy = await _make_copy(test_db, staff, cat, condition=ItemCondition.GOOD)
@@ -592,24 +593,25 @@ class TestWithdrawalWorkflow:
             db=test_db, current_user=staff,
         )
 
-        # Count condition changes after first withdrawal
         changes_before = (await test_db.execute(
             select(ConditionChange).where(ConditionChange.item_copy_id == copy.id)
         )).scalars().all()
         count_before = len(changes_before)
 
-        # Second withdrawal passes validation (current == new) but still creates records
-        result2 = await withdraw_copy(
-            copy.id, WithdrawRequest(reason="Second attempt"),
-            db=test_db, current_user=staff,
-        )
-        assert result2.condition == ItemCondition.WITHDRAWN
+        # Second withdrawal is blocked by the already-withdrawn guard.
+        with pytest.raises(HTTPException) as exc_info:
+            await withdraw_copy(
+                copy.id, WithdrawRequest(reason="Second attempt"),
+                db=test_db, current_user=staff,
+            )
+        assert exc_info.value.status_code == 400
+        assert "already withdrawn" in str(exc_info.value.detail).lower()
 
         changes_after = (await test_db.execute(
             select(ConditionChange).where(ConditionChange.item_copy_id == copy.id)
         )).scalars().all()
-        assert len(changes_after) == count_before + 1, (
-            "Second withdrawal creates a duplicate ConditionChange record"
+        assert len(changes_after) == count_before, (
+            "Rejected withdrawal must not add a ConditionChange record"
         )
 
 
@@ -806,8 +808,8 @@ class TestFullInventoryLifecycle:
                 db=test_db, current_user=staff,
             )
 
-        await test_db.refresh(copy)
-        assert copy.is_available is False  # DAMAGED items not available
+        db_copy = await test_db.get(ItemCopy, copy.id)
+        assert db_copy.is_available is False  # DAMAGED items not available
 
         # 4. Repair: DAMAGED -> GOOD
         repaired = await repair_copy(

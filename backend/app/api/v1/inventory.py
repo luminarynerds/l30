@@ -80,6 +80,11 @@ REPAIR_TRANSITIONS: dict[ItemCondition, set[ItemCondition]] = {
 def validate_condition_transition(
     current: ItemCondition, new: ItemCondition, allow_repair: bool = False
 ) -> None:
+    # ItemCopy.condition is a String(50) column, so `current` arrives as a bare
+    # str from the DB; coerce both ends to the enum so the .value formatting in
+    # the error branches below does not blow up on an invalid transition.
+    current = ItemCondition(current)
+    new = ItemCondition(new)
     if current == new:
         return  # No change is always valid
 
