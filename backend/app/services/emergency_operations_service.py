@@ -102,7 +102,7 @@ class OfflineModeService:
             select(func.count(PaperBackupSubmission.id)).where(
                 and_(
                     PaperBackupSubmission.synced == False,
-                    PaperBackupSubmission.created_at >= current_mode.activated_at
+                    PaperBackupSubmission.transaction_date >= current_mode.activated_at
                 )
             )
         )).scalar()
@@ -198,7 +198,7 @@ class PaperBackupService:
             stmt = stmt.where(PaperBackupSubmission.form_type == form_type)
 
         stmt = stmt.order_by(
-            PaperBackupSubmission.created_at
+            PaperBackupSubmission.transaction_date
         ).limit(limit)
 
         result = await db.execute(stmt)
@@ -269,7 +269,7 @@ class DataSyncService:
 
         stmt = stmt.order_by(
             desc(DataSyncQueue.priority),
-            DataSyncQueue.created_at
+            DataSyncQueue.id
         ).limit(limit)
 
         result = await db.execute(stmt)

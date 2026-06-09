@@ -233,7 +233,7 @@ async def export_partners_csv(
             p.partnership_start_date, p.partnership_end_date,
             p.allows_bulk_checkout, p.allows_institutional_card,
             p.requires_deposit, p.default_deposit_amount, p.checkout_limit, p.loan_period_days,
-            p.created_at.isoformat() if p.created_at else ""
+            getattr(p, "created_at", None).isoformat() if getattr(p, "created_at", None) else ""
         ])
 
     output.seek(0)
@@ -299,7 +299,7 @@ async def export_visits_csv(
             v.items_delivered, v.items_picked_up,
             v.new_cards_issued, v.books_checked_out,
             v.partner_rating, v.follow_up_needed,
-            v.created_at.isoformat() if v.created_at else ""
+            getattr(v, "created_at", None).isoformat() if getattr(v, "created_at", None) else ""
         ])
 
     output.seek(0)
@@ -377,7 +377,7 @@ async def export_bulk_checkouts_csv(
                 c.checkout_date, c.due_date, c.returned_date,
                 c.total_items, c.items_returned, c.items_lost, c.items_damaged,
                 c.deposit_required, c.deposit_amount, c.deposit_collected,
-                c.created_at.isoformat() if c.created_at else ""
+                getattr(c, "created_at", None).isoformat() if getattr(c, "created_at", None) else ""
             ])
 
     output.seek(0)

@@ -275,7 +275,7 @@ async def get_active_emergencies(
 ) -> List[MedicalEmergencyAlert]:
     query = select(MedicalEmergencyAlert).where(
         MedicalEmergencyAlert.status == EmergencyAlertStatus.ACTIVE
-    ).order_by(MedicalEmergencyAlert.created_at.desc())
+    ).order_by(MedicalEmergencyAlert.id.desc())
 
     if branch_id:
         query = query.where(MedicalEmergencyAlert.branch_id == branch_id)

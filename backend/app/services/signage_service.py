@@ -864,7 +864,7 @@ class SignageEventPromotionService:
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 
-        stmt = stmt.limit(limit).offset(offset).order_by(SignageEventPromotion.created_at.desc())
+        stmt = stmt.limit(limit).offset(offset).order_by(SignageEventPromotion.id.desc())
         result = await self.db.execute(stmt)
         return result.scalars().all(), total
 
@@ -979,7 +979,7 @@ class SignageBranchContentService:
         count_result = await self.db.execute(count_stmt)
         total = count_result.scalar() or 0
 
-        stmt = stmt.limit(limit).offset(offset).order_by(SignageBranchContent.created_at.desc())
+        stmt = stmt.limit(limit).offset(offset).order_by(SignageBranchContent.id.desc())
         result = await self.db.execute(stmt)
         return result.scalars().all(), total
 

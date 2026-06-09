@@ -340,7 +340,7 @@ async def list_archive_submissions(
         query = query.where(CommunityArchiveSubmission.status == status)
 
     query = query.order_by(
-        desc(CommunityArchiveSubmission.created_at)
+        desc(CommunityArchiveSubmission.id)
     ).offset(skip).limit(limit)
 
     result = await db.execute(query)

@@ -151,7 +151,7 @@ class GroupResponse(BaseModel):
     allow_self_join: bool
     max_members: Optional[int]
     member_count: int = 0
-    created_at: datetime
+    created_at: Optional[datetime] = None
     created_by_name: Optional[str] = None
 
     class Config:
@@ -655,7 +655,7 @@ async def list_groups(
             allow_self_join=group.allow_self_join,
             max_members=group.max_members,
             member_count=member_count,
-            created_at=group.created_at,
+            created_at=getattr(group, "created_at", None),
             created_by_name=f"{group.created_by.first_name} {group.created_by.last_name}" if group.created_by else None,
         ))
 
@@ -690,7 +690,7 @@ async def create_group(
         allow_self_join=group.allow_self_join,
         max_members=group.max_members,
         member_count=0,
-        created_at=group.created_at,
+        created_at=getattr(group, "created_at", None),
         created_by_name=f"{staff_user.first_name} {staff_user.last_name}",
     )
 
@@ -741,7 +741,7 @@ async def get_group_detail(
         allow_self_join=group.allow_self_join,
         max_members=group.max_members,
         member_count=len(members),
-        created_at=group.created_at,
+        created_at=getattr(group, "created_at", None),
         created_by_name=f"{group.created_by.first_name} {group.created_by.last_name}" if group.created_by else None,
         members=members,
     )
@@ -780,7 +780,7 @@ async def update_group(
         allow_self_join=group.allow_self_join,
         max_members=group.max_members,
         member_count=member_count,
-        created_at=group.created_at,
+        created_at=getattr(group, "created_at", None),
         created_by_name=None,
     )
 
