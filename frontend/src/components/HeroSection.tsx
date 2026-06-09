@@ -56,7 +56,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
   const searchPrompts = [
     t('home.hero.searchPrompts.0', 'What are you in the mood for?'),
-    t('home.hero.searchPrompts.1', 'Looking for something for the kids?'),
+    t('home.hero.searchPrompts.1', 'In the mood to discover something new?'),
     t('home.hero.searchPrompts.2', "We probably have it. Let's look."),
     t('home.hero.searchPrompts.3', "Tell us what you're after — we'll find it."),
   ]
