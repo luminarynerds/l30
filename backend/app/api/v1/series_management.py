@@ -116,7 +116,7 @@ async def get_series_info(
             select(SeriesWaitlist).where(
                 SeriesWaitlist.user_id == current_user.id,
                 SeriesWaitlist.series_title == series_title,
-                SeriesWaitlist.status.in_([WaitlistStatus.active, WaitlistStatus.notified])
+                SeriesWaitlist.status.in_(["waiting", "notified"])
             )
         )
         waitlist = result.scalars().first()

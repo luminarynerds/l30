@@ -28,7 +28,7 @@ from app.models.equipment import (
 class EquipmentBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
-    equipment_type: EquipmentType
+    equipment_type: str
     serial_number: Optional[str] = Field(None, max_length=100)
     barcode: str = Field(..., min_length=1, max_length=50)
     asset_tag: Optional[str] = Field(None, max_length=50)
@@ -63,7 +63,7 @@ class EquipmentCreate(StrictInputSchema, EquipmentBase):
 class EquipmentUpdate(StrictInputSchema):
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
-    equipment_type: Optional[EquipmentType] = None
+    equipment_type: Optional[str] = None
     serial_number: Optional[str] = Field(None, max_length=100)
     barcode: Optional[str] = Field(None, min_length=1, max_length=50)
     asset_tag: Optional[str] = Field(None, max_length=50)
@@ -121,7 +121,7 @@ class EquipmentListResponse(BaseModel):
 class EquipmentBriefResponse(BaseModel):
     id: int
     name: str
-    equipment_type: EquipmentType
+    equipment_type: str
     barcode: str
     status: EquipmentStatus
     condition: EquipmentCondition
@@ -193,7 +193,7 @@ class EquipmentCheckoutResponse(BaseModel):
 
     # Equipment details
     equipment_name: Optional[str] = None
-    equipment_type: Optional[EquipmentType] = None
+    equipment_type: Optional[str] = None
     equipment_barcode: Optional[str] = None
     return_instructions: Optional[str] = None
     included_accessories: Optional[str] = None
@@ -407,7 +407,7 @@ class ReservationResponse(BaseModel):
 
     # Equipment details
     equipment_name: Optional[str] = None
-    equipment_type: Optional[EquipmentType] = None
+    equipment_type: Optional[str] = None
     equipment_barcode: Optional[str] = None
 
     # Patron details
@@ -494,7 +494,7 @@ class AlertResolve(BaseModel):
 class EquipmentUtilizationReport(BaseModel):
     equipment_id: int
     equipment_name: str
-    equipment_type: EquipmentType
+    equipment_type: str
     total_checkouts: int
     total_days_checked_out: int
     average_checkout_duration: float
@@ -513,7 +513,7 @@ class EquipmentConditionTrend(BaseModel):
 class PopularEquipmentReport(BaseModel):
     equipment_id: int
     equipment_name: str
-    equipment_type: EquipmentType
+    equipment_type: str
     checkout_count: int
     unique_patrons: int
     average_wait_time_days: Optional[float] = None
@@ -522,7 +522,7 @@ class PopularEquipmentReport(BaseModel):
 
 class EquipmentDemandAnalytics(BaseModel):
 
-    equipment_type: EquipmentType
+    equipment_type: str
     inventory_count: int
     checked_out_now: int
     active_reservations: int
@@ -570,7 +570,7 @@ class EquipmentItemResponse(BaseModel):
     id: int
     name: str
     description: Optional[str] = None
-    equipment_type: EquipmentType
+    equipment_type: str
     status: EquipmentStatus
     condition: EquipmentCondition
     barcode: str

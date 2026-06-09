@@ -39,7 +39,7 @@ async def get_equipment_summary(db: AsyncSession) -> dict:
         .where(Equipment.status != EquipmentStatus.RETIRED)
         .group_by(Equipment.status)
     )
-    status_dict = {row.status.value: row.count for row in status_counts}
+    status_dict = {getattr(row.status, "value", row.status): row.count for row in status_counts}
 
     total = sum(status_dict.values())
     available = status_dict.get("available", 0)
@@ -475,7 +475,7 @@ async def get_maintenance_report(
         )
         .group_by(EquipmentMaintenance.maintenance_type)
     )
-    by_type = {row.maintenance_type.value: row.count for row in by_type_result}
+    by_type = {getattr(row.maintenance_type, "value", row.maintenance_type): row.count for row in by_type_result}
 
     # Equipment needing maintenance
     today = date.today()

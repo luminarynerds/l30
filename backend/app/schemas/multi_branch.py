@@ -494,7 +494,7 @@ class BranchSettingsResponse(BranchSettingsBase):
 # =============================================================================
 
 class TransitRequestBase(BaseModel):
-    reason: TransitReason
+    reason: str
     priority: TransitPriority = TransitPriority.NORMAL
     notes: str | None = None
 

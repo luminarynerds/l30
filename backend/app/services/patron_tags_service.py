@@ -20,7 +20,7 @@ class PatronTagsService:
                 text(
                     "SELECT DISTINCT tag "
                     "FROM reading_statuses, "
-                    "jsonb_array_elements_text(personal_tags) AS tag "
+                    "jsonb_array_elements_text(personal_tags::jsonb) AS tag "
                     "WHERE user_id = :user_id "
                     "ORDER BY tag"
                 ),
@@ -51,7 +51,7 @@ class PatronTagsService:
                     "  SELECT jsonb_agg("
                     "    CASE WHEN elem = :old_name THEN :new_name ELSE elem END"
                     "  ) "
-                    "  FROM jsonb_array_elements_text(personal_tags) AS elem"
+                    "  FROM jsonb_array_elements_text(personal_tags::jsonb) AS elem"
                     ") "
                     "WHERE user_id = :user_id "
                     "AND personal_tags @> to_jsonb(:old_name::text)"
@@ -88,7 +88,7 @@ class PatronTagsService:
                     "UPDATE reading_statuses "
                     "SET personal_tags = ("
                     "  SELECT COALESCE(jsonb_agg(elem), '[]'::jsonb) "
-                    "  FROM jsonb_array_elements_text(personal_tags) AS elem "
+                    "  FROM jsonb_array_elements_text(personal_tags::jsonb) AS elem "
                     "  WHERE elem != :tag_name"
                     ") "
                     "WHERE user_id = :user_id "

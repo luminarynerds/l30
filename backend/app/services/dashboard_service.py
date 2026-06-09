@@ -513,7 +513,7 @@ class DashboardMetricsService:
             # Check 4: Outstanding fines
             fines_result = await self.db.execute(
                 text(
-                    "SELECT SUM(amount) FROM fines WHERE status = 'outstanding' AND created_at > :start"
+                    "SELECT SUM(amount) FROM fines WHERE status IN ('unpaid', 'partial') AND created_at > :start"
                 ),
                 {"start": ninety_days_ago},
             )
