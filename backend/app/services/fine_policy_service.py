@@ -216,7 +216,9 @@ def calculate_fine_amount(
     elif policy.policy_type == FinePolicyType.maximum_cap:
         # Maximum cap: charge the cap or daily_rate * days, whichever is lower
         daily_amount = Decimal(str(days_overdue)) * policy.fine_per_day
-        if policy.maximum_cap:
+        # NOTE: `is not None`, not truthiness -- a 0.00 cap means "cap fines
+        # at $0", while NULL is the no-cap representation (models/fine.py:271)
+        if policy.maximum_cap is not None:
             amount = min(daily_amount, policy.maximum_cap)
         else:
             amount = daily_amount
@@ -229,8 +231,8 @@ def calculate_fine_amount(
         max_possible = Decimal(str(days_overdue)) * policy.maximum_daily_fine
         amount = min(amount, max_possible)
 
-    # Apply global maximum cap if set
-    if policy.maximum_cap:
+    # Apply global maximum cap if set (`is not None`: 0.00 is a real $0 cap)
+    if policy.maximum_cap is not None:
         amount = min(amount, policy.maximum_cap)
 
     return amount
