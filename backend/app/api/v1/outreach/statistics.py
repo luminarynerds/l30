@@ -632,8 +632,8 @@ async def generate_outreach_report(
     active_partners = (await db.execute(active_partners_query)).scalar() or 0
 
     new_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        func.date(OutreachPartner.created_at) >= start_date,
-        func.date(OutreachPartner.created_at) <= end_date
+        func.date(OutreachPartner.partnership_start_date) >= start_date,
+        func.date(OutreachPartner.partnership_start_date) <= end_date
     )
     new_partners = (await db.execute(new_partners_query)).scalar() or 0
 

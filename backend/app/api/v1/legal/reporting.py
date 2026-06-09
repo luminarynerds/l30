@@ -126,7 +126,7 @@ async def list_alerts(
 
     query = query.order_by(
         ComplianceAlert.severity.desc(),
-        ComplianceAlert.created_at.desc()
+        ComplianceAlert.id.desc()
     )
     query = query.limit(limit).offset(offset)
 

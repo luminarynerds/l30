@@ -741,7 +741,7 @@ class StateComplianceService:
             .where(and_(*conditions))
             .order_by(
                 # Order by priority (critical first) then by creation date
-                RegulationAlert.created_at.desc()
+                RegulationAlert.id.desc()
             )
         )
         return list(result.scalars().all())

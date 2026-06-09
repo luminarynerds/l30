@@ -937,7 +937,7 @@ async def get_my_waitlist_entries(
     if status_filter:
         query = query.where(MakerspaceWaitlist.status == status_filter)
 
-    query = query.order_by(MakerspaceWaitlist.created_at.desc())
+    query = query.order_by(MakerspaceWaitlist.id.desc())
 
     result = await db.execute(query)
     entries = result.scalars().all()

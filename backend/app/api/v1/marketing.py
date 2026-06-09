@@ -534,7 +534,7 @@ async def list_my_alerts(
             NewArrivalAlert.user_id == current_user.id,
             NewArrivalAlert.is_active == True,
         )
-        .order_by(NewArrivalAlert.created_at.desc())
+        .order_by(NewArrivalAlert.id.desc())
         .limit(200)
     )
     alerts = result.scalars().all()

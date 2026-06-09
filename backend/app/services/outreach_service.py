@@ -46,8 +46,8 @@ async def generate_monthly_outreach_statistics(
     active_partners = (await db.execute(active_partners_query)).scalar() or 0
 
     new_partners_query = select(func.count()).select_from(OutreachPartner).where(
-        func.date(OutreachPartner.created_at) >= period_start,
-        func.date(OutreachPartner.created_at) <= period_end
+        func.date(OutreachPartner.partnership_start_date) >= period_start,
+        func.date(OutreachPartner.partnership_start_date) <= period_end
     )
     new_partners = (await db.execute(new_partners_query)).scalar() or 0
 

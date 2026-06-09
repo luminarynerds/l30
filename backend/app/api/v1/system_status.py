@@ -471,7 +471,7 @@ async def get_staff_notifications(
     proactively help and never feel blindsided by questions about outages.
     """
     query = select(StaffStatusNotification).order_by(
-        desc(StaffStatusNotification.created_at)
+        desc(StaffStatusNotification.id)
     ).limit(limit)
 
     result = await db.execute(query)
