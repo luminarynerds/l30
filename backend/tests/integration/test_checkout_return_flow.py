@@ -64,9 +64,7 @@ async def available_item(test_db):
         status=ItemStatus.available,
         call_number="TEST-100",
         barcode="CHECKOUT001",
-        language="en",
-        published_year=2024,
-        total_copies=1,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()
@@ -85,9 +83,7 @@ async def second_available_item(test_db):
         status=ItemStatus.available,
         call_number="TEST-101",
         barcode="CHECKOUT002",
-        language="en",
-        published_year=2024,
-        total_copies=1,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()
@@ -947,8 +943,6 @@ class TestEdgeCases:
                 author="Test Author",
                 status=ItemStatus.checked_out,
                 call_number="UNAVAIL-001",
-                language="en",
-                total_copies=1,
             )
             test_db.add(item)
             await test_db.commit()

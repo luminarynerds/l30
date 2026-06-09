@@ -33,9 +33,7 @@ async def catalog_item(test_db):
         status=ItemStatus.available,
         call_number="CC-001",
         barcode="CC001",
-        language="en",
-        published_year=2024,
-        total_copies=1,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()

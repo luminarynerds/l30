@@ -340,9 +340,7 @@ class TestConcurrentCheckoutEdgeCases:
                 description="Test book for limit testing",
                 status=ItemStatus.available,
                 call_number=f"LIMIT-{i:03d}",
-                language="en",
-                published_year=2024,
-                total_copies=1,
+                publication_year=2024,
             )
             test_db.add(item)
             items.append(item)

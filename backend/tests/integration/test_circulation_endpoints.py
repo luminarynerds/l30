@@ -22,9 +22,7 @@ async def test_available_item(test_db):
         description="An available book for testing",
         status=ItemStatus.available,
         call_number="AVAIL-001",
-        language="en",
-        published_year=2024,
-        total_copies=1,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()
@@ -44,9 +42,7 @@ async def test_checked_out_item(test_db):
         description="A book that is checked out",
         status=ItemStatus.checked_out,
         call_number="CHKOUT-001",
-        language="en",
-        published_year=2024,
-        total_copies=1,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()

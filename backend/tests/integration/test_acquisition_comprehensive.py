@@ -178,9 +178,7 @@ async def catalog_item_for_po(test_db):
         description="Professional Python development guide",
         call_number="005.133 BEA",
         barcode="ACQPO001",
-        language="en",
-        published_year=2024,
-        total_copies=0,
+        publication_year=2024,
     )
     test_db.add(item)
     await test_db.commit()
