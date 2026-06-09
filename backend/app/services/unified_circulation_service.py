@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Optional, Tuple
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.authorization import (
@@ -586,14 +586,43 @@ async def checkin_by_barcode(
     if not item:
         raise ResourceNotFoundError(code=ErrorCode.CATALOG_ITEM_NOT_FOUND, message="Item not found")
 
-    # Find active checkout
-    checkout_result = await db.execute(
-        select(Checkout).where(
-            Checkout.item_id == item.id,
-            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+    # Find the active checkout for THIS specific copy. Filtering by item_id
+    # (the title) alone returns multiple rows for a multi-copy title with more
+    # than one copy out, which crashes scalar_one_or_none() with
+    # MultipleResultsFound. Prefer the exact copy; fall back to legacy checkouts
+    # that never recorded a copy (item_copy_id IS NULL, from before quick-checkout
+    # bound the copy). Order so the copy-bound match wins, then the oldest, and
+    # take the first so resolution is deterministic and never raises.
+    active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
+    if copy is not None:
+        checkout_stmt = (
+            select(Checkout)
+            .where(
+                Checkout.status.in_(active_statuses),
+                or_(
+                    Checkout.item_copy_id == copy.id,
+                    and_(
+                        Checkout.item_id == item.id,
+                        Checkout.item_copy_id.is_(None),
+                    ),
+                ),
+            )
+            .order_by(
+                (Checkout.item_copy_id == copy.id).desc(),
+                Checkout.checked_out_at.asc(),
+            )
         )
-    )
-    checkout = checkout_result.scalar_one_or_none()
+    else:
+        checkout_stmt = (
+            select(Checkout)
+            .where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_(active_statuses),
+            )
+            .order_by(Checkout.checked_out_at.asc())
+        )
+    checkout_result = await db.execute(checkout_stmt)
+    checkout = checkout_result.scalars().first()
     if not checkout:
         raise ResourceNotFoundError(code=ErrorCode.CHECKOUT_NOT_FOUND, message="No active checkout")
 

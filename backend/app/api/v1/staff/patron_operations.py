@@ -2377,6 +2377,7 @@ async def quick_checkout_for_patron(
     checkout_response, checked_out_item = await checkout_item(
         patron=patron,
         item_id=item.id,
+        item_copy_id=copy.id if copy else None,
         db=db,
         is_staff_operation=True,
         override_hold=checkout_data.override_hold,
