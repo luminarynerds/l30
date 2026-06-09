@@ -117,6 +117,8 @@ markers = [
     "performance: Performance benchmark tests",
     "property: Property-based tests using Hypothesis",
     "smoke: Smoke tests (broad shallow happy-path across major flows)",
+    "breakit: Adversarial break-it security gate (crashes, authz, IDOR, PII, abuse)",
+    "abuse: Break-it abuse subset (rate-limit/race) -- opt-in, may trip rate limits",
 ]
 
 [tool.coverage.run]
