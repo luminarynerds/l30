@@ -30,6 +30,14 @@ class MetisLibAuthError(MetisLibError):
     pass
 
 
+class MetisLibForbidden(MetisLibError):
+    """MetisLib returned 403 -- the resource exists but this library can't
+    access it (e.g. an indie title the library hasn't licensed). Distinct from
+    MetisLibAuthError (401, a bad/rejected API key)."""
+
+    pass
+
+
 class MetisLibValidationError(MetisLibError):
 
     pass
