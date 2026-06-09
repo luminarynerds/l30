@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, List, Optional
+from typing import Any, ClassVar, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
@@ -307,6 +307,39 @@ class DatabaseSubscriptionBase(BaseModel):
 
     notes: Optional[str] = None
     internal_notes: Optional[str] = None
+
+    # Several columns are nullable in the DB but carry a non-null default in this
+    # schema (older/seeded rows hold NULL). from_attributes hands pydantic the
+    # explicit None, which the declared default does NOT cover, so the response
+    # 500s with a ResponseValidationError. Coerce None back to each field's
+    # intended default at the boundary; fixes existing NULL rows without a
+    # migration. Keep keys in sync with the field defaults above.
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "category": "general_reference",
+        "subjects": [],
+        "keywords": [],
+        "proxy_type": "ezproxy",
+        "requires_proxy": True,
+        "auto_renew": False,
+        "renewal_reminder_days": 60,
+        "payment_frequency": "annual",
+        "patron_types_allowed": [],
+        "branch_restrictions": [],
+        "is_featured": False,
+        "display_order": 0,
+    }
+
+    @field_validator(
+        "category", "subjects", "keywords", "proxy_type", "requires_proxy",
+        "auto_renew", "renewal_reminder_days", "payment_frequency",
+        "patron_types_allowed", "branch_restrictions", "is_featured", "display_order",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
     @field_validator('subscription_end')
     @classmethod
