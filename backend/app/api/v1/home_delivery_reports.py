@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import and_, extract, func, select
+from sqlalchemy import and_, extract, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -596,14 +596,14 @@ async def get_delivery_analytics(
     # Deliveries by day of week
     deliveries_by_day_query = (
         select(
-            func.to_char(Delivery.scheduled_date, 'Day'),
+            func.to_char(Delivery.scheduled_date, 'Day').label("day_of_week"),
             func.count(Delivery.id)
         )
         .where(
             Delivery.scheduled_date >= start_date,
             Delivery.scheduled_date <= end_date
         )
-        .group_by(func.to_char(Delivery.scheduled_date, 'Day'))
+        .group_by(text("day_of_week"))
     )
     day_results = await db.execute(deliveries_by_day_query)
     deliveries_by_day = {row[0].strip(): row[1] for row in day_results.all()}
