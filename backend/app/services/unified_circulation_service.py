@@ -409,8 +409,12 @@ async def checkout_item(
                         details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
                     )
 
-        elif item.status != ItemStatus.available:
-            # Get intelligent problem resolution
+        elif item.status not in (ItemStatus.available, ItemStatus.checked_out):
+            # Hard non-circulating status (reference, lost, in_transit,
+            # in_processing, withdrawn, ...) blocks unconditionally. "checked_out"
+            # is NOT a hard block: a multi-copy title can be marked checked_out
+            # while other copies are still free, so availability is decided by the
+            # copy-count check below rather than by the title status alone.
             resolver = CheckoutProblemResolver(db)
             problem = await resolver.resolve_problem(
                 ErrorCode.ITEM_NOT_AVAILABLE,
@@ -424,35 +428,56 @@ async def checkout_item(
                 details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
             )
 
-        # COMMON: Check for duplicate checkout (any patron)
-        existing = await db.execute(
-            select(Checkout).where(
-                Checkout.item_id == item.id,
-                Checkout.status == CheckoutStatus.active,
-            )
-        )
-        existing_checkout = existing.scalar_one_or_none()
-        if existing_checkout:
-            if existing_checkout.user_id == patron.id:
-                raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="You already have this item checked out")
-            else:
-                raise ConflictError(code=ErrorCode.ITEM_CHECKED_OUT, message="This item is already checked out by another patron")
+        # Availability is per-COPY, not per-title: a multi-copy title can be out
+        # to several patrons at once (one active loan per physical copy). Counting
+        # active loans uses item_id (so legacy NULL-bound loans still count).
+        active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
 
-        # Check for existing active checkout by item_copy_id if provided
+        # A patron may not hold two copies of the same title.
+        own_active = await db.execute(
+            select(Checkout.id)
+            .where(
+                Checkout.item_id == item.id,
+                Checkout.user_id == patron.id,
+                Checkout.status.in_(active_statuses),
+            )
+            .limit(1)
+        )
+        if own_active.first() is not None:
+            raise ConflictError(code=ErrorCode.CHECKOUT_EXISTS, message="You already have this item checked out")
+
+        # The specific physical copy must not already be out.
         if item_copy_id is not None:
             existing_copy = await db.execute(
-                select(Checkout)
+                select(Checkout.id)
                 .where(
                     Checkout.item_copy_id == item_copy_id,
-                    Checkout.status == CheckoutStatus.active,
+                    Checkout.status.in_(active_statuses),
                 )
                 .with_for_update()
             )
-            if existing_copy.scalar_one_or_none():
+            if existing_copy.first() is not None:
                 raise ConflictError(
                     code=ErrorCode.ITEM_CHECKED_OUT,
                     message="This item copy is already checked out",
                 )
+
+        # Block only when NO copy is free (all copies out). Titles with no copy
+        # records (total_copies == 0, e.g. digital) are not gated here.
+        total_copies = (await db.execute(
+            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+        )).scalar() or 0
+        active_loans = (await db.execute(
+            select(func.count(Checkout.id)).where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_(active_statuses),
+            )
+        )).scalar() or 0
+        if total_copies > 0 and active_loans >= total_copies:
+            raise ConflictError(
+                code=ErrorCode.ITEM_CHECKED_OUT,
+                message="All copies are checked out",
+            )
 
         # COMMON: Create checkout
         from . import operations_audit_service as ops_audit
@@ -467,7 +492,11 @@ async def checkout_item(
             status=CheckoutStatus.active,
         )
         db.add(checkout)
-        item.status = ItemStatus.checked_out
+        # Mark the TITLE checked_out only when this loan takes the last free copy;
+        # otherwise leave the status as-is so remaining copies stay checkout-able
+        # (active_loans was counted before this checkout, so +1 includes it).
+        if total_copies > 0 and (active_loans + 1) >= total_copies:
+            item.status = ItemStatus.checked_out
         item.total_checkouts = (item.total_checkouts or 0) + 1
 
         await db.flush()

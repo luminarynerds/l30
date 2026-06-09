@@ -75,11 +75,12 @@ class Checkout(Base):
     )  # Legacy, kept for migration
     item_copy = relationship("ItemCopy", back_populates="checkouts")
 
-    # Partial unique index: prevent multiple active checkouts of the same item
-    # This enforces at the database level that an item can only be checked out once
-    # The actual index is created via migration with:
-    # CREATE UNIQUE INDEX ix_active_item_checkout ON checkouts (item_id)
-    # WHERE status = 'active'
+    # Active-checkout uniqueness is enforced per physical COPY (one active loan
+    # per item_copy) via ix_active_item_copy_checkout below. There is intentionally
+    # NO title-level (item_id) active-unique index: a multi-copy title must be able
+    # to have one active checkout per copy concurrently. (The old title-level
+    # ix_active_item_checkout was dropped 2026-06-09; it wrongly capped a whole
+    # title at one active loan regardless of copy count.)
     # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
     __table_args__ = (
         CheckConstraint(
@@ -93,12 +94,6 @@ class Checkout(Base):
         CheckConstraint(
             "renewal_count >= 0",
             name="ck_checkout_renewal_count_non_negative",
-        ),
-        Index(
-            "ix_active_item_checkout",
-            "item_id",
-            unique=True,
-            postgresql_where=text("status = 'active'"),
         ),
         Index(
             "ix_active_item_copy_checkout",
