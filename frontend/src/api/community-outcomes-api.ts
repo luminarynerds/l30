@@ -11,10 +11,19 @@ export interface CategoryMetrics {
   [key: string]: number | string | Record<string, number>
 }
 
+export interface TransactionalMetrics {
+  checkouts: number
+  returns: number
+  renewals: number
+  holds_placed: number
+  holds_filled: number
+}
+
 export interface DashboardResponse {
   period_start: string
   period_end: string
   branch_id: number | null
+  transactional?: TransactionalMetrics
   categories: Record<string, CategoryMetrics>
 }
 

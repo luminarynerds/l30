@@ -6,13 +6,13 @@ import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Users, BookOpen, Handshake, Building2, DollarSign, Library,
-  Loader2, TrendingUp, Calendar,
+  Loader2, TrendingUp, Calendar, Repeat,
 } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { AdminShell } from '../components/shells/AdminShell'
-import { getCommunityDashboard, getCommunityTrends, type CategoryMetrics } from '../api/community-outcomes-api'
+import { getCommunityDashboard, getCommunityTrends, type CategoryMetrics, type TransactionalMetrics } from '../api/community-outcomes-api'
 import { listBranches } from '@/api/branch-api'
 import { useTranslation } from '@/i18n'
 
@@ -55,6 +55,38 @@ const CATEGORY_CONFIG: Record<string, { label: string; icon: React.ElementType; 
   space_utilization: { label: 'Space Utilization', icon: Building2, headline: 'total_events' },
   cost_effectiveness: { label: 'Cost Effectiveness', icon: DollarSign, headline: 'cost_per_attendee' },
   collection_impact: { label: 'Collection Impact', icon: Library, headline: 'total_checkouts' },
+}
+
+const TRANSACTIONAL_LABELS: Array<{ key: keyof TransactionalMetrics; label: string }> = [
+  { key: 'checkouts', label: 'Checkouts' },
+  { key: 'returns', label: 'Returns' },
+  { key: 'renewals', label: 'Renewals' },
+  { key: 'holds_placed', label: 'Holds Placed' },
+  { key: 'holds_filled', label: 'Holds Filled' },
+]
+
+function TransactionalStrip({ metrics }: { metrics: TransactionalMetrics }) {
+  return (
+    <div className="bg-lsc-cream/60 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700 p-4 mb-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
+          <Repeat size={16} />
+          Transactional Volume
+        </h3>
+        {TRANSACTIONAL_LABELS.map(({ key, label }) => (
+          <span key={key} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            {label}{' '}
+            <span className="font-bold text-lsc-dark dark:text-lsc-cream">
+              {metrics[key].toLocaleString()}
+            </span>
+          </span>
+        ))}
+      </div>
+      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+        High-volume, low-touch work. The categories below are what it exists to support.
+      </p>
+    </div>
+  )
 }
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
@@ -214,6 +246,8 @@ export default function CommunityOutcomesDashboardPage() {
           <Loader2 className="motion-safe:animate-spin text-lsc-rose" size={32} />
         </div>
       ) : dashboard ? (
+        <>
+        {dashboard.transactional && <TransactionalStrip metrics={dashboard.transactional} />}
         <div className="grid md:grid-cols-2 gap-6">
           {Object.keys(CATEGORY_CONFIG).map((cat) => (
             <CategoryCard
@@ -224,6 +258,7 @@ export default function CommunityOutcomesDashboardPage() {
             />
           ))}
         </div>
+        </>
       ) : (
         <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-12">
           No data available for the selected period.
