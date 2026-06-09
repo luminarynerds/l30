@@ -412,7 +412,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
             </div>
             {/* Register / Waitlist button - full width on mobile, inline on desktop (only for upcoming events) */}
             {!isPast && event.registration_required && !isRegistered && (
-              <div className="flex-shrink-0 sm:self-start">
+              <div className="flex-shrink-0 sm:self-center">
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
@@ -432,7 +432,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
             )}
             {/* Photos/recap indicator for past events */}
             {isPast && event.image_url && (
-              <div className="flex-shrink-0 sm:self-start">
+              <div className="flex-shrink-0 sm:self-center">
                 <div className="flex items-center gap-2 px-3 py-2 bg-lsc-cream dark:bg-earth-700 rounded-xl text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   <Image aria-hidden="true" className="w-4 h-4" />
                   {t('events.photosAvailable')}
