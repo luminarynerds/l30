@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link } from 'react-router-dom'
-import { ExternalLink } from 'lucide-react'
 
 export default function AboutApproachContent(): React.ReactElement {
   return (
@@ -103,8 +102,8 @@ export default function AboutApproachContent(): React.ReactElement {
           What happens next
         </h2>
         <p className="text-base text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
-          l/30 is recruiting pilot libraries: small public libraries, under 100k
-          service population, willing to be first.
+          l/30 is recruiting pilot libraries: small public libraries serving
+          50,000 people or fewer, willing to be first.
         </p>
         <p className="text-base text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
           No platform fee. No contract. Three real costs: staff time, a server you
@@ -127,14 +126,6 @@ export default function AboutApproachContent(): React.ReactElement {
           >
             Tour Little Schitt Creek again
           </Link>
-          <a
-            href="https://github.com/luminarynerds/l30"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream text-sm font-semibold hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
-          >
-            Read the source <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
         </div>
       </section>
 
