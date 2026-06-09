@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -101,6 +101,12 @@ class FoundItemMatchResponse(BaseModel):
     patron_notified_at: Optional[datetime]
     created_at: datetime | None = None
     model_config = {"from_attributes": True}
+
+    # These bool columns are nullable in the DB; coerce NULL to False.
+    @field_validator("is_confirmed", "patron_notified", mode="before")
+    @classmethod
+    def _bool_default_false(cls, v):
+        return False if v is None else v
 
 
 class ConfirmMatchRequest(StrictInputSchema):

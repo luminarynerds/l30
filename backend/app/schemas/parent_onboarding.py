@@ -45,8 +45,8 @@ class ParentOnboardingSessionUpdate(StrictInputSchema):
 
 class ParentOnboardingSessionComplete(BaseModel):
     family_situation_notes: Optional[str] = Field(None, max_length=5000)
-    needs_identified: list[dict] = []
-    services_referred: list[dict] = []
+    needs_identified: list = []
+    services_referred: list = []
     welcome_packet_id: Optional[int] = None
 
 
@@ -61,8 +61,8 @@ class ParentOnboardingSessionResponse(BaseModel):
     baby_age_months: Optional[int] = None
     languages_spoken: list[str] = []
     family_situation_notes: Optional[str] = None
-    needs_identified: list[dict] = []
-    services_referred: list[dict] = []
+    needs_identified: list = []
+    services_referred: list = []
     welcome_packet_id: Optional[int] = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -867,8 +867,8 @@ class ParentHomeVisitUpdate(StrictInputSchema):
 
 class ParentHomeVisitComplete(BaseModel):
     visit_notes: Optional[str] = Field(None, max_length=5000)
-    items_brought: list[dict] = []
-    services_discussed: list[dict] = []
+    items_brought: list = []
+    services_discussed: list = []
     follow_up_needed: bool = False
     next_visit_date: Optional[date] = None
 
@@ -959,8 +959,8 @@ class ParentHomeVisitResponse(BaseModel):
     actual_end: Optional[datetime] = None
     address: Optional[str] = None
     visit_notes: Optional[str] = None
-    items_brought: list[dict] = []
-    services_discussed: list[dict] = []
+    items_brought: list = []
+    services_discussed: list = []
     follow_up_needed: bool
     next_visit_date: Optional[date] = None
     # Lifecycle fields backed by home_visit_mutations_001 columns.
