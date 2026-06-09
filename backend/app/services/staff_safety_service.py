@@ -250,7 +250,7 @@ class StaffSafetyService:
         cutoff_date = datetime.now(timezone.utc) - timedelta(days=days_back)
         result = await self.db.execute(
             select(AnonymousIncidentPattern)
-            .where(AnonymousIncidentPattern.incident_date >= cutoff_date)
+            .where(AnonymousIncidentPattern.date_start >= cutoff_date)
             .order_by(AnonymousIncidentPattern.date_start.desc())
         )
         return result.scalars().all()
