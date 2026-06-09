@@ -147,7 +147,7 @@ async def increment_topic_views(
 ) -> None:
     topic = await get_topic_by_id(db, topic_id)
     if topic:
-        topic.view_count += 1
+        topic.view_count = (topic.view_count or 0) + 1
         await db.commit()
 
 
