@@ -1,17 +1,19 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from app.core.logging import get_logger
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from sqlalchemy import and_, select, update
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
 from ..core.sms import (
+    SMS_MAX_SEGMENTS,
+    SMS_VERIFICATION_CODE_LENGTH,
+    SMS_VERIFICATION_EXPIRY_MINUTES,
     SMSConfigurationError,
     SMSDeliveryError,
-    SMSDNDError,
     SMSOptedOutError,
     SMSValidationError,
     calculate_segments,
@@ -219,7 +221,7 @@ class SMSService:
 
         # Calculate segments and truncate if needed
         segments = calculate_segments(message)
-        max_segments = settings.sms_max_segments_per_message
+        max_segments = SMS_MAX_SEGMENTS
         if segments > max_segments:
             message = truncate_message(message, max_segments)
             segments = calculate_segments(message)
@@ -302,7 +304,7 @@ class SMSService:
                 await db.commit()
                 return False, "Recipient opted out"
 
-            # Send via Twilio
+            # Send via SMS provider (none wired; raises SMSConfigurationError)
             response = await send_sms(
                 to_phone=sms.recipient_phone,
                 message=sms.message_body,
@@ -399,169 +401,6 @@ class SMSService:
             return False, str(e)
 
     @staticmethod
-    async def process_delivery_status(
-        twilio_sid: str,
-        status: str,
-        error_code: Optional[str] = None,
-        error_message: Optional[str] = None,
-        raw_data: Optional[dict] = None,
-        db: AsyncSession = None,
-    ) -> bool:
-        result = await db.execute(
-            select(SMSQueue).where(SMSQueue.twilio_sid == twilio_sid)
-        )
-        sms = result.scalar_one_or_none()
-
-        if not sms:
-            logger.warning(f"Unknown Twilio SID in callback: {twilio_sid}")
-            return False
-
-        # Map Twilio status to our status
-        status_map = {
-            "queued": SMSDeliveryStatus.SENT,
-            "sending": SMSDeliveryStatus.SENT,
-            "sent": SMSDeliveryStatus.SENT,
-            "delivered": SMSDeliveryStatus.DELIVERED,
-            "undelivered": SMSDeliveryStatus.UNDELIVERED,
-            "failed": SMSDeliveryStatus.FAILED,
-        }
-
-        previous_status = sms.status
-        new_status = status_map.get(status.lower(), sms.status)
-
-        # Update record
-        sms.twilio_status = status
-        sms.status = new_status
-
-        if new_status == SMSDeliveryStatus.DELIVERED:
-            sms.delivered_at = datetime.now(timezone.utc)
-        elif new_status in (SMSDeliveryStatus.FAILED, SMSDeliveryStatus.UNDELIVERED):
-            sms.failed_at = datetime.now(timezone.utc)
-            sms.twilio_error_code = error_code
-            sms.twilio_error_message = error_message
-            sms.failure_reason = error_message or f"Status: {status}"
-
-        # Create delivery log
-        log = SMSDeliveryLog(
-            sms_queue_id=sms.id,
-            previous_status=previous_status.value,
-            new_status=new_status.value,
-            twilio_sid=twilio_sid,
-            twilio_status=status,
-            twilio_error_code=error_code,
-            twilio_error_message=error_message,
-            raw_callback_data=raw_data,
-        )
-        db.add(log)
-
-        await db.commit()
-
-        logger.info(
-            "SMS status updated",
-            extra={
-                "sms_queue_id": sms.id,
-                "twilio_sid": twilio_sid,
-                "previous_status": previous_status.value,
-                "new_status": new_status.value
-            }
-        )
-
-        return True
-
-    @staticmethod
-    async def process_opt_out(
-        phone_number: str,
-        message: str,
-        twilio_sid: Optional[str] = None,
-        db: AsyncSession = None,
-    ) -> SMSOptOut:
-        normalized_phone = normalize_phone_number(phone_number)
-
-        # Check for existing opt-out
-        result = await db.execute(
-            select(SMSOptOut).where(SMSOptOut.phone_number == normalized_phone)
-        )
-        opt_out = result.scalar_one_or_none()
-
-        if opt_out:
-            # Reactivate if previously opted back in
-            opt_out.is_active = True
-            opt_out.opted_out_at = datetime.now(timezone.utc)
-            opt_out.opt_out_message = message
-            opt_out.twilio_sid = twilio_sid
-            opt_out.opted_in_at = None
-        else:
-            # Find associated user
-            user_result = await db.execute(
-                select(NotificationPreferences).where(
-                    NotificationPreferences.sms_phone_number == normalized_phone
-                )
-            )
-            prefs = user_result.scalar_one_or_none()
-            user_id = prefs.user_id if prefs else None
-
-            opt_out = SMSOptOut(
-                phone_number=normalized_phone,
-                user_id=user_id,
-                opt_out_message=message,
-                twilio_sid=twilio_sid,
-            )
-            db.add(opt_out)
-
-        # Disable SMS notifications for this user
-        if opt_out.user_id:
-            await db.execute(
-                update(NotificationPreferences)
-                .where(NotificationPreferences.user_id == opt_out.user_id)
-                .values(sms_notifications_enabled=False)
-            )
-
-        await db.commit()
-
-        logger.info(
-            "Phone opted out",
-            extra={
-                "phone": normalized_phone[-4:],
-                "user_id": opt_out.user_id
-            }
-        )
-
-        return opt_out
-
-    @staticmethod
-    async def process_opt_in(
-        phone_number: str,
-        message: str,
-        db: AsyncSession = None,
-    ) -> Optional[SMSOptOut]:
-        normalized_phone = normalize_phone_number(phone_number)
-
-        result = await db.execute(
-            select(SMSOptOut).where(
-                and_(
-                    SMSOptOut.phone_number == normalized_phone,
-                    SMSOptOut.is_active == True
-                )
-            )
-        )
-        opt_out = result.scalar_one_or_none()
-
-        if opt_out:
-            opt_out.is_active = False
-            opt_out.opted_in_at = datetime.now(timezone.utc)
-            await db.commit()
-
-            logger.info(
-                "Phone opted back in",
-                extra={
-                    "phone": normalized_phone[-4:],
-                    "user_id": opt_out.user_id
-                }
-            )
-
-        return opt_out
-
-    @staticmethod
     async def initiate_phone_verification(
         user_id: int,
         phone_number: str,
@@ -570,12 +409,12 @@ class SMSService:
         normalized_phone = normalize_phone_number(phone_number)
 
         # Generate verification code
-        code = generate_verification_code(settings.sms_verification_code_length)
+        code = generate_verification_code(SMS_VERIFICATION_CODE_LENGTH)
         code_hash = hash_verification_code(code)
 
         # Create verification record
         expires_at = datetime.now(timezone.utc) + timedelta(
-            minutes=settings.sms_verification_expiry_minutes
+            minutes=SMS_VERIFICATION_EXPIRY_MINUTES
         )
 
         verification = PhoneVerification(

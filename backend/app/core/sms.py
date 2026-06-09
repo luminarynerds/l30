@@ -36,6 +36,9 @@ GSM_EXTENDED_CHARS = set("^{}\\[~]|€")
 SMS_VERIFICATION_CODE_LENGTH = 6
 SMS_VERIFICATION_EXPIRY_MINUTES = 10
 
+# Message-length policy
+SMS_MAX_SEGMENTS = 3  # truncate_message default; messages longer than this are trimmed before queuing
+
 
 class SMSError(Exception):
     pass
