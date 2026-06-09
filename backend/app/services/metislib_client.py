@@ -23,7 +23,7 @@ from ..utils.circuit_breaker import (
 )
 from .metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibTimeout,
-    MetisLibNotFound, MetisLibAuthError, MetisLibValidationError
+    MetisLibNotFound, MetisLibAuthError, MetisLibForbidden, MetisLibValidationError
 )
 
 logger = get_logger(__name__)
@@ -172,8 +172,12 @@ class MetisLibClient:
             ) from None
 
         # 4xx translation happens outside the breaker
-        if response.status_code in (401, 403):
-            raise MetisLibAuthError("API key rejected", response.status_code)
+        if response.status_code == 401:
+            raise MetisLibAuthError("API key rejected", 401)
+        if response.status_code == 403:
+            # 403 means the title exists but isn't licensed to this library,
+            # not an auth failure. Surface it as a "not available here" signal.
+            raise MetisLibForbidden("Title not available at this library", 403)
         if response.status_code == 404:
             raise MetisLibNotFound("Resource not found", 404)
         if response.status_code == 400:

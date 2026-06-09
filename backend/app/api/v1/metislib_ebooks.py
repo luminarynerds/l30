@@ -27,7 +27,7 @@ from ...models.user import User
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibNotFound,
-    MetisLibAuthError, MetisLibValidationError
+    MetisLibAuthError, MetisLibForbidden, MetisLibValidationError
 )
 from ...utils.patron_hash import generate_patron_hash
 from ...models.ebook_checkout_log import EbookCheckoutLog
@@ -451,6 +451,8 @@ async def borrow_ebook(
         return result
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found") from None
+    except MetisLibForbidden:
+        raise HTTPException(status_code=403, detail="This title isn't available at your library.") from None
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
