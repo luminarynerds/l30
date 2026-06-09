@@ -10,7 +10,7 @@ Provides endpoints for:
 - SMS statistics and cost tracking
 """
 from app.core.logging import get_logger
-from datetime import datetime, time, timezone
+from datetime import datetime, time
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -22,11 +22,11 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
-from ...core.shortcuts import get_or_404
 from ...core.sms import (
     normalize_phone_number,
     validate_phone_number,
     SMSValidationError,
+    SMS_VERIFICATION_EXPIRY_MINUTES,
 )
 from ...models.notification import NotificationPreferences
 from ...models.sms import (
@@ -36,7 +36,6 @@ from ...models.sms import (
     SMSNotificationType,
     SMSOptOut,
     SMSQueue,
-    SMSTemplate,
 )
 from ...models.user import User, UserRole
 from ...services.sms_service import sms_service
@@ -128,7 +127,7 @@ async def initiate_phone_verification(
             "ok": True,
             "message": "Verification code sent",
             "phone_number": normalize_phone_number(request.phone_number)[-4:],
-            "expires_in_minutes": settings.sms_verification_expiry_minutes,
+            "expires_in_minutes": SMS_VERIFICATION_EXPIRY_MINUTES,
         }
 
     except SMSValidationError as e:
