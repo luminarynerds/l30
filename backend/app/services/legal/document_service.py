@@ -200,7 +200,7 @@ async def increment_form_views(
 ) -> None:
     form = await get_form_by_id(db, form_id)
     if form:
-        form.view_count += 1
+        form.view_count = (form.view_count or 0) + 1
         await db.commit()
 
 
@@ -210,7 +210,7 @@ async def increment_form_downloads(
 ) -> None:
     form = await get_form_by_id(db, form_id)
     if form:
-        form.download_count += 1
+        form.download_count = (form.download_count or 0) + 1
         await db.commit()
 
 
@@ -506,7 +506,7 @@ async def record_guide_helpful(
     guide = await get_guide_by_id(db, guide_id)
     if guide:
         if was_helpful:
-            guide.helpful_count += 1
+            guide.helpful_count = (guide.helpful_count or 0) + 1
         else:
-            guide.not_helpful_count += 1
+            guide.not_helpful_count = (guide.not_helpful_count or 0) + 1
         await db.commit()
