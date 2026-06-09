@@ -16,6 +16,7 @@ const StreamlinedCheckoutPage = lazyWithRetry(() => import('../pages/Streamlined
 const StaffHoldShelfPage = lazyWithRetry(() => import('../pages/staff/hold-shelf/StaffHoldShelfPage'), 'staff-staff-hold-shelf-page')
 const StaffLexileBulkImportPage = lazyWithRetry(() => import('../pages/staff/StaffLexileBulkImportPage'), 'staff-staff-lexile-bulk-import-page')
 const StaffCatalogingPage = lazyWithRetry(() => import('../pages/StaffCatalogingPage'), 'staff-staff-cataloging-page')
+const StaffCatalogingDetailPage = lazyWithRetry(() => import('../pages/StaffCatalogingDetailPage'), 'staff-cataloging-detail-page')
 const AdminRationaleBackfillPage = lazyWithRetry(() => import('../pages/AdminRationaleBackfillPage'), 'staff-admin-rationale-backfill-page')
 const AdminCollectionMemoryPage = lazyWithRetry(() => import('../pages/AdminCollectionMemoryPage'), 'staff-admin-collection-memory-page')
 const StaffMangaCatalogingPage = lazyWithRetry(() => import('../pages/StaffMangaCatalogingPage'), 'staff-staff-manga-cataloging-page')
@@ -241,6 +242,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="holds/shelf" element={<Auth><StaffHoldShelfPage /></Auth>} />
       <Route path="cataloging" element={<Auth><StaffCatalogingPage /></Auth>} />
       <Route path="cataloging/lexile-import" element={<Auth><StaffLexileBulkImportPage /></Auth>} />
+      <Route path="cataloging/:id" element={<Auth><StaffCatalogingDetailPage /></Auth>} />
       <Route path="marc-macros" element={<Auth><StaffMarcMacrosPage /></Auth>} />
       <Route path="export-marc" element={<Auth><ExportMarcPage /></Auth>} />
       <Route path="manga-cataloging" element={<Auth><StaffMangaCatalogingPage /></Auth>} />
