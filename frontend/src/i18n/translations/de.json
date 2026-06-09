@@ -2614,6 +2614,7 @@
     "verification": "Verification"
   },
   "navigation": {
+    "blog": "Feldnotizen",
     "account": "Account",
     "acquisitions": "Acquisitions",
     "administration": "Administration",
@@ -11376,7 +11377,7 @@
     "endpointNotReady": "Der Einstellungsdienst ist noch nicht verfuegbar"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "Feldnotizen",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",

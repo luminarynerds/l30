@@ -79,6 +79,9 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'faq':
           label = 'FAQ'
           break
+        case 'blog':
+          label = 'Field Notes'
+          break
         case 'ask-librarian':
           label = 'Ask a Librarian'
           break

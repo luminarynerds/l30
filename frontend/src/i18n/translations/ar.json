@@ -2614,6 +2614,7 @@
     "verification": "Verification"
   },
   "navigation": {
+    "blog": "ملاحظات ميدانية",
     "account": "Account",
     "acquisitions": "Acquisitions",
     "administration": "Administration",
@@ -11373,7 +11374,7 @@
     "endpointNotReady": "خدمة الإعدادات غير متاحة بعد"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "ملاحظات ميدانية",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",

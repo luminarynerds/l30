@@ -2614,6 +2614,7 @@
     "verification": "Verification"
   },
   "navigation": {
+    "blog": "实地笔记",
     "account": "Account",
     "acquisitions": "Acquisitions",
     "administration": "Administration",
@@ -11373,7 +11374,7 @@
     "endpointNotReady": "设置服务尚不可用"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "实地笔记",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",

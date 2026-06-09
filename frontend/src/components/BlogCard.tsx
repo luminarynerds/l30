@@ -51,15 +51,15 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
   }
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-rose/40 transition-colors">
+    <article className="relative overflow-hidden bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 shadow-[0_1px_2px_rgba(43,35,48,.05),0_12px_24px_-14px_rgba(43,35,48,.30)] hover:shadow-[0_4px_10px_rgba(43,35,48,.10),0_20px_36px_-12px_rgba(43,35,48,.34)] hover:-translate-y-[3px] transition-all before:absolute before:left-0 before:inset-y-0 before:w-1 before:bg-lsc-rose before:content-['']">
       <Link to={`/blog/${post.slug}`} className="block">
-        <div className="aspect-video overflow-hidden bg-lsc-cream dark:bg-earth-700">
+        <div className="aspect-[16/10] overflow-hidden bg-[#f3edf1] dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
           {post.featured_image ? (
             <img
               src={post.featured_image}
               alt={t('blog.card.coverAlt', { title: post.title })}
               loading="lazy"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover mix-blend-multiply p-[6%] dark:mix-blend-normal dark:p-0"
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:via-earth-700 dark:to-earth-800">
@@ -72,8 +72,8 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
             </div>
           )}
         </div>
-        <div className="p-5 space-y-3">
-          <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+        <div className="p-4 space-y-3">
+          <h3 className="text-base font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
             {post.title}
           </h3>
 
@@ -105,7 +105,7 @@ export default function BlogCard({ post, variant = "default" }: BlogCardProps): 
               {post.tags.map((tag) => (
                 <span
                   key={tag.id}
-                  className="px-2 py-0.5 text-xs rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
+                  className="px-2 py-0.5 text-xs rounded-full bg-lsc-rose/10 text-lsc-rose border border-lsc-rose/20 font-semibold dark:bg-earth-700 dark:text-lsc-cream/70 dark:border-transparent"
                 >
                   {tag.name}
                 </span>
