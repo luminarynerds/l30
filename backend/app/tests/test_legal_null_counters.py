@@ -50,6 +50,19 @@ async def null_form(db):
 
 
 @pytest.fixture
+async def form_null_bools(db):
+    """download_count present (required int), but the accessibility bool columns
+    NULL — exercises the LegalFormResponse None->default coercion."""
+    fid = (await db.execute(text(
+        "INSERT INTO legal_forms (title, jurisdiction, status, download_count, view_count, "
+        " screen_reader_friendly, large_print_available) "
+        "VALUES ('Fee Waiver', 'Ohio', 'active', 0, 0, NULL, NULL) RETURNING id"
+    ))).scalar_one()
+    await db.commit()
+    return fid
+
+
+@pytest.fixture
 async def null_guide(db):
     gid = (await db.execute(text(
         "INSERT INTO legal_guides (title, slug, reading_level, is_published, helpful_count, not_helpful_count) "
@@ -68,6 +81,20 @@ async def test_get_topic_with_null_view_count(_override_db, null_topic):
         resp = await ac.get(f"/api/v1/legal/topics/{null_topic}")
     assert resp.status_code == 200, resp.text
     assert resp.json()["view_count"] == 1
+
+
+@pytest.mark.asyncio
+async def test_get_form_with_null_bool_fields(_override_db, form_null_bools):
+    from httpx import AsyncClient, ASGITransport
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://localhost") as ac:
+        resp = await ac.get(f"/api/v1/legal/forms/{form_null_bools}")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["screen_reader_friendly"] is False
+    assert body["large_print_available"] is False
+    assert body["languages_available"] == ["English"]
 
 
 @pytest.mark.asyncio

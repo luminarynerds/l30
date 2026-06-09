@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import date, datetime
-from typing import Optional
+from typing import ClassVar, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -116,6 +116,35 @@ class LegalFormBase(BaseModel):
     common_mistakes: list[dict] = []
     tips: list[dict] = []
     field_help: dict = {}
+
+    # Columns nullable in the DB but declared with a non-null default here; seeded
+    # rows hold NULL, and from_attributes passes the explicit None past the default,
+    # 500ing the response. Coerce None back to each field's default at the boundary.
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "difficulty_level": FormDifficulty.moderate,
+        "notarization_required": False,
+        "languages_available": ["English"],
+        "screen_reader_friendly": False,
+        "large_print_available": False,
+        "fillable_pdf": False,
+        "status": FormStatus.active,
+        "related_form_ids": [],
+        "common_mistakes": [],
+        "tips": [],
+        "field_help": {},
+    }
+
+    @field_validator(
+        "difficulty_level", "notarization_required", "languages_available",
+        "screen_reader_friendly", "large_print_available", "fillable_pdf",
+        "status", "related_form_ids", "common_mistakes", "tips", "field_help",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
 
 class LegalFormCreate(StrictInputSchema, LegalFormBase):
