@@ -2811,7 +2811,7 @@
     "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputer": "Réserver un ordinateur",
     "reserveAComputerDesc": "Réservez une séance sur un ordinateur d'usage public",
-    "blog": "Blog",
+    "blog": "Notes de terrain",
     "blogDesc": "Réflexions sur la technologie en bibliothèque et la littératie numérique",
     "discover": "Découvrir",
     "discoverDesc": "Sélection du personnel, nouveautés et ce que lisent vos voisins",
@@ -12172,7 +12172,7 @@
     "endpointNotReady": "Le service de parametres n'est pas encore disponible"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "Notes de terrain",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",

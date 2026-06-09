@@ -3728,7 +3728,7 @@
     "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputer": "Reserve a computer",
     "reserveAComputerDesc": "Book a session on a public-use computer",
-    "blog": "Blog",
+    "blog": "Field Notes",
     "blogDesc": "Insights on library technology and digital literacy",
     "discover": "Discover",
     "discoverDesc": "Staff picks, new arrivals, and what your neighbors are reading",
@@ -14803,7 +14803,7 @@
     "done": "Done"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "Field Notes",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",

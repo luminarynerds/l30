@@ -2811,7 +2811,7 @@
     "teacherHomeDesc": "Overview of all teacher tools and resources",
     "reserveAComputer": "Reservar una computadora",
     "reserveAComputerDesc": "Reserva una sesión en una computadora de uso público",
-    "blog": "Blog",
+    "blog": "Notas de campo",
     "blogDesc": "Reflexiones sobre tecnología bibliotecaria y alfabetización digital",
     "discover": "Descubrir",
     "discoverDesc": "Recomendaciones del personal, novedades y qué están leyendo tus vecinos",
@@ -12223,7 +12223,7 @@
     "endpointNotReady": "El servicio de configuracion aun no esta disponible"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "Notas de campo",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",

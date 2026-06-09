@@ -25,7 +25,7 @@ export default function BlogListPage(): React.ReactElement {
   const debounceRef = useRef<ReturnType<typeof setTimeout>>()
 
   usePageMeta({
-    title: "Blog",
+    title: "Field Notes",
     description: `Practical insights on library technology, vendor strategy, and digital literacy from the ${branding.library_short_name} team.`,
     canonicalPath: "/blog",
   })
@@ -114,19 +114,21 @@ export default function BlogListPage(): React.ReactElement {
   const gridPosts = showFeatured ? posts.slice(1) : posts
 
   return (
+    <div className="bg-[#ece6ec] dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-2xl min-h-screen">
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+      <div className="space-y-2 border-b-2 border-lsc-dark dark:border-lsc-cream pb-4">
+        <p className="text-xs font-bold tracking-[0.18em] uppercase text-lsc-rose mb-1.5">THE l/30 BLOG</p>
+        <h1 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-lsc-dark dark:text-lsc-cream">
           {t('blog.pageTitle')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
+        <p className="text-base md:text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl">
           {t('blog.pageSubtitle')}
         </p>
       </div>
 
       {/* Search -- live debounced */}
-      <div className="max-w-md mx-auto">
+      <div className="max-w-md">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70" aria-hidden="true" />
           <input
@@ -142,7 +144,7 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Tags */}
       {tags && tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 justify-center" role="group" aria-label="Filter posts by topic">
+        <div className="flex flex-wrap gap-2 justify-start" role="group" aria-label="Filter posts by topic">
           {tags.map((tag) => (
             <button
               key={tag.id}
@@ -166,8 +168,8 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Loading */}
       {isLoading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, i) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 motion-safe:animate-pulse h-48" />
           ))}
         </div>
@@ -183,8 +185,8 @@ export default function BlogListPage(): React.ReactElement {
               key={`featured-${searchQuery}-${activeTag}-${page}`}
             >
               <Link to={`/blog/${featuredPost.slug}`} className="block no-underline">
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-0 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className={`${featuredPost.featured_image ? 'md:col-span-3' : 'hidden md:flex md:col-span-3'} aspect-[16/9] md:aspect-auto overflow-hidden bg-lsc-cream dark:bg-earth-700`}>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-0 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 border-l-4 border-l-lsc-rose overflow-hidden hover:shadow-lg transition-shadow [&_img]:mix-blend-multiply [&_img]:dark:mix-blend-normal">
+                  <div className={`${featuredPost.featured_image ? 'md:col-span-3' : 'hidden md:flex md:col-span-3'} aspect-[16/9] md:aspect-auto overflow-hidden bg-[#efe6ee] dark:bg-earth-700`}>
                     {featuredPost.featured_image ? (
                       <img src={featuredPost.featured_image} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -195,7 +197,7 @@ export default function BlogListPage(): React.ReactElement {
                   </div>
                   <div className={`${featuredPost.featured_image ? 'md:col-span-2' : 'md:col-span-5'} p-6 flex flex-col justify-center`}>
                     <span className="text-xs font-medium text-lsc-rose uppercase tracking-wider mb-2">Featured</span>
-                    <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
+                    <h2 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
                       {featuredPost.title}
                     </h2>
                     {featuredPost.tldr && (
@@ -228,7 +230,7 @@ export default function BlogListPage(): React.ReactElement {
 
           {/* Remaining posts in 2-column grid */}
           {gridPosts.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {gridPosts.map((post, idx) => (
                 <div
                   key={`${searchQuery}-${activeTag}-${page}-${post.id}`}
@@ -276,6 +278,7 @@ export default function BlogListPage(): React.ReactElement {
           </button>
         </nav>
       )}
+    </div>
     </div>
   )
 }
