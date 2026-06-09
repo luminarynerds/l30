@@ -85,9 +85,7 @@ class TestConcurrentCheckout:
                 description="Test book",
                 status=ItemStatus.available,
                 call_number=f"TEST-{i:03d}",
-                language="en",
-                published_year=2024,
-                total_copies=1,
+                publication_year=2024,
             )
             test_db.add(item)
             items.append(item)
@@ -431,9 +429,7 @@ class TestTransactionIsolation:
             description="Test",
             status=ItemStatus.available,
             call_number="NEW-001",
-            language="en",
-            published_year=2024,
-            total_copies=1,
+            publication_year=2024,
         )
         test_db.add(item)
         await test_db.flush()

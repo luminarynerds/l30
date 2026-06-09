@@ -60,9 +60,7 @@ class TestCheckoutLimitRaceCondition:
                 description="Test book",
                 status=ItemStatus.available,
                 call_number=f"TEST-{i:03d}",
-                language="en",
-                published_year=2024,
-                total_copies=1,
+                publication_year=2024,
             )
             test_db.add(item)
             await test_db.flush()
@@ -133,9 +131,7 @@ class TestHoldLimitRaceCondition:
                 description="Test book for hold",
                 status=ItemStatus.checked_out,  # Must be unavailable to hold
                 call_number=f"HOLD-{i:03d}",
-                language="en",
-                published_year=2024,
-                total_copies=1,
+                publication_year=2024,
             )
             test_db.add(item)
             await test_db.flush()
@@ -202,9 +198,7 @@ class TestReadingMinutesAtomicUpdate:
             description="Test book",
             status=ItemStatus.checked_out,
             call_number="OVERDUE-001",
-            language="en",
-            published_year=2024,
-            total_copies=1,
+            publication_year=2024,
         )
         test_db.add(item)
         await test_db.flush()
@@ -271,9 +265,7 @@ class TestReadingMinutesAtomicUpdate:
             description="Test book",
             status=ItemStatus.checked_out,
             call_number="VERY-OVERDUE-001",
-            language="en",
-            published_year=2024,
-            total_copies=1,
+            publication_year=2024,
         )
         test_db.add(item)
         await test_db.flush()

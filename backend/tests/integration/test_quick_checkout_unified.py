@@ -23,10 +23,8 @@ async def available_item(test_db):
         description="Test book for quick checkout",
         status=ItemStatus.available,
         call_number="QC-001",
-        language="en",
-        published_year=2025,
+        publication_year=2025,
         barcode="QC-BARCODE-001",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()
@@ -43,10 +41,8 @@ async def checked_out_item(test_db):
         description="Already checked out",
         status=ItemStatus.checked_out,
         call_number="QC-002",
-        language="en",
-        published_year=2025,
+        publication_year=2025,
         barcode="QC-BARCODE-002",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()

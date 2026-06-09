@@ -163,7 +163,6 @@ class CatalogItemFactory:
             status=ItemStatus.AVAILABLE,
             isbn=isbn,
             author="Test Author",
-            duration_minutes=480,
             **kwargs
         )
         db.add(item)

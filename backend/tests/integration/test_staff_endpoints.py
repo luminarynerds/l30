@@ -22,10 +22,8 @@ async def test_catalog_item_with_barcode(test_db):
         description="A test book for staff checkout testing",
         status=ItemStatus.available,
         call_number="TEST-002",
-        language="en",
-        published_year=2024,
+        publication_year=2024,
         barcode="BARCODE-001",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()

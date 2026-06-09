@@ -40,10 +40,8 @@ async def test_catalog_item_with_barcode(test_db):
         description="A test book for staff checkout testing",
         status=ItemStatus.available,
         call_number="TEST-002",
-        language="en",
-        published_year=2024,
+        publication_year=2024,
         barcode="BARCODE-001",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()
@@ -61,10 +59,8 @@ async def test_catalog_item_codabar(test_db):
         description="A test book with Codabar barcode",
         status=ItemStatus.available,
         call_number="CODA-001",
-        language="en",
-        published_year=2024,
+        publication_year=2024,
         barcode="A1234567890A",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()
@@ -82,10 +78,8 @@ async def test_catalog_item_code39(test_db):
         description="A test book with Code 39 barcode",
         status=ItemStatus.available,
         call_number="C39-001",
-        language="en",
-        published_year=2024,
+        publication_year=2024,
         barcode="*TEST123*",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()
@@ -212,10 +206,8 @@ async def test_item_with_ready_hold(test_db, test_patron):
         description="A book ready for pickup",
         status=ItemStatus.on_hold,
         call_number="HOLD-001",
-        language="en",
-        published_year=2024,
+        publication_year=2024,
         barcode="HOLD-BARCODE-001",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()
@@ -265,10 +257,8 @@ async def test_item_with_hold_for_other_patron(test_db, test_patron):
         description="A book on hold for another patron",
         status=ItemStatus.on_hold,
         call_number="OTHER-001",
-        language="en",
-        published_year=2024,
+        publication_year=2024,
         barcode="OTHER-HOLD-BARCODE",
-        total_copies=1,
     )
     test_db.add(item)
     await test_db.commit()
@@ -1254,10 +1244,8 @@ class TestStaffCheckoutEdgeCases:
                 description=f"Sequence test book {i}",
                 status=ItemStatus.available,
                 call_number=f"SEQ-00{i}",
-                language="en",
-                published_year=2024,
+                publication_year=2024,
                 barcode=f"SEQ-BARCODE-{i}",
-                total_copies=1,
             )
             test_db.add(item)
             items.append(item)
