@@ -118,7 +118,7 @@ export default function BlogListPage(): React.ReactElement {
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
       <div className="space-y-2 border-b-2 border-lsc-dark dark:border-lsc-cream pb-4">
-        <p className="text-xs font-bold tracking-[0.18em] uppercase text-lsc-rose mb-1.5">THE l/30 BLOG</p>
+        <p className="text-xs font-bold tracking-[0.18em] uppercase text-lsc-rose mb-1.5">THE <span className="normal-case">l/30</span> BLOG</p>
         <h1 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-lsc-dark dark:text-lsc-cream">
           {t('blog.pageTitle')}
         </h1>
