@@ -17,6 +17,8 @@ const StaffHoldShelfPage = lazyWithRetry(() => import('../pages/staff/hold-shelf
 const StaffLexileBulkImportPage = lazyWithRetry(() => import('../pages/staff/StaffLexileBulkImportPage'), 'staff-staff-lexile-bulk-import-page')
 const StaffCatalogingPage = lazyWithRetry(() => import('../pages/StaffCatalogingPage'), 'staff-staff-cataloging-page')
 const StaffCatalogingDetailPage = lazyWithRetry(() => import('../pages/StaffCatalogingDetailPage'), 'staff-cataloging-detail-page')
+const StaffCopyLifecyclePage = lazyWithRetry(() => import('../pages/StaffCopyLifecyclePage'), 'staff-copy-lifecycle-page')
+const StaffWeedingCandidatePage = lazyWithRetry(() => import('../pages/StaffWeedingCandidatePage'), 'staff-weeding-candidate-page')
 const AdminRationaleBackfillPage = lazyWithRetry(() => import('../pages/AdminRationaleBackfillPage'), 'staff-admin-rationale-backfill-page')
 const AdminCollectionMemoryPage = lazyWithRetry(() => import('../pages/AdminCollectionMemoryPage'), 'staff-admin-collection-memory-page')
 const StaffMangaCatalogingPage = lazyWithRetry(() => import('../pages/StaffMangaCatalogingPage'), 'staff-staff-manga-cataloging-page')
@@ -297,6 +299,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="marketing-hub" element={<RequireFeature feature="marketing_enabled"><Auth><MarketingHubPage /></Auth></RequireFeature>} />
       <Route path="equipment" element={<Auth><StaffEquipmentPage /></Auth>} />
       <Route path="lifecycle" element={<Auth><StaffLifecycleManagementPage /></Auth>} />
+      <Route path="lifecycle/copy/:copyId" element={<Auth><StaffCopyLifecyclePage /></Auth>} />
       <Route path="outreach" element={<RequireFeature feature="outreach_enabled"><Auth><StaffOutreachPage /></Auth></RequireFeature>} />
       <Route path="usage-statistics" element={<Auth><UsageStatisticsPage /></Auth>} />
       <Route path="inventory-management" element={<Auth><InventoryManagementPage /></Auth>} />
@@ -347,6 +350,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="selectors" element={<RequireFeature feature="acquisition_enabled"><Auth><SelectorDashboardPage /></Auth></RequireFeature>} />
       <Route path="donations" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffDonationsPage /></Auth></RequireFeature>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
+      <Route path="weeding/:id" element={<Auth><StaffWeedingCandidatePage /></Auth>} />
       <Route path="repair-queue" element={<Auth><RepairQueuePage /></Auth>} />
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
       <Route path="fines" element={<RequireFeature feature="financial_reports_enabled"><Auth><StaffFineManagementPage /></Auth></RequireFeature>} />
