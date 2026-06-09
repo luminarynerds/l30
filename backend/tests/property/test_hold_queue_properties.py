@@ -1,93 +1,112 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Property-based tests for hold queue logic."""
+"""Property-based tests for hold expiration predicates.
+
+Targets (pure, app/services/hold_service.py):
+  :82 get_effective_expiration  (explicit expires_at, else notified_at fallback)
+  :99 is_hold_expired           (status gate + strict-past comparison)
+
+Deliberately NOT covered here: queue position math. Position assignment is a
+SELECT max(position) under pg_advisory_xact_lock (hold_service.py:311) and
+cancel/expire compaction is a SQL UPDATE position = position - 1
+(hold_service.py:135,:214). There is no pure queue function to property-test;
+that behavior belongs in DB-backed integration tests.
+"""
+from datetime import datetime, timedelta, timezone
+
 import pytest
-try:
-    from hypothesis import given, assume, settings, HealthCheck
-    from hypothesis import strategies as st
-    HAS_HYPOTHESIS = True
-except ImportError:
-    HAS_HYPOTHESIS = False
-    def given(*args, **kwargs):
-        def decorator(f): return f
-        return decorator
-    def settings(*args, **kwargs):
-        def decorator(f): return f
-        return decorator
-    assume = None
-    class _StubHealthCheck:
-        too_slow = "too_slow"
-    HealthCheck = _StubHealthCheck
-    class _StubStrategies:
-        @staticmethod
-        def integers(*args, **kwargs): return None
-        @staticmethod
-        def lists(*args, **kwargs): return None
-    st = _StubStrategies()
+from hypothesis import given, strategies as st
+
+from app.core.circulation_config import HOLD_EXPIRY_DAYS
+from app.models.circulation import Hold, HoldStatus
+from app.services.hold_service import get_effective_expiration, is_hold_expired
 
 pytestmark = pytest.mark.property
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(positions=st.lists(st.integers(min_value=0, max_value=20), min_size=1, max_size=10, unique=True))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_fifo_ordering(positions):
-    """First hold in queue served before later holds."""
-    if len(positions) > 1:
-        first_pos = min(positions)
-        second_pos = sorted(positions)[1]
-        assert first_pos < second_pos
+aware_dts = st.datetimes(
+    min_value=datetime(2020, 1, 1),
+    max_value=datetime(2035, 12, 31),
+    timezones=st.just(timezone.utc),
+)
+naive_dts = st.datetimes(
+    min_value=datetime(2020, 1, 1),
+    max_value=datetime(2035, 12, 31),
+)
+non_ready_statuses = st.sampled_from(
+    [s for s in HoldStatus if s != HoldStatus.ready]
+)
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(ready_day=st.integers(min_value=0, max_value=30), exp_day=st.integers(min_value=0, max_value=90))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_expiration_monotonicity(ready_day, exp_day):
-    """Hold expiration dates always >= ready date."""
-    assume(exp_day >= ready_day)
-    assert exp_day >= ready_day
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(dates=st.lists(st.integers(min_value=0, max_value=365), min_size=1, max_size=5, unique=True))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_queue_progression(dates):
-    """Queue progression monotonic forward in time."""
-    if len(dates) > 1:
-        sorted_dates = sorted(dates)
-        for i in range(len(sorted_dates) - 1):
-            assert sorted_dates[i+1] >= sorted_dates[i]
+def make_hold(status, expires_at=None, notified_at=None) -> Hold:
+    return Hold(status=status, expires_at=expires_at, notified_at=notified_at)
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(hold_count=st.integers(min_value=1, max_value=20))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_queue_size_tracking(hold_count):
-    """Queue size decreases when holds removed."""
-    size_before = hold_count
-    size_after = max(0, hold_count - 1)
-    assert size_after <= size_before
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(priorities=st.lists(st.integers(min_value=1, max_value=5), min_size=2, max_size=5, unique=False))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_priority_preservation(priorities):
-    """Higher priority holds processed first."""
-    if len(priorities) >= 2:
-        max_priority = max(priorities)
-        assert max_priority >= min(priorities)
+@given(
+    status=non_ready_statuses,
+    expires_at=st.one_of(st.none(), aware_dts),
+    notified_at=st.one_of(st.none(), aware_dts),
+    now=aware_dts,
+)
+def test_non_ready_hold_never_expired(status, expires_at, notified_at, now):
+    """Only ready holds can expire off the shelf; pending/fulfilled/cancelled/
+    expired holds must not flip, no matter what their timestamps say."""
+    hold = make_hold(status, expires_at, notified_at)
+    assert is_hold_expired(hold, now=now) is False
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(hold_id=st.integers(min_value=1, max_value=1000))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_hold_idempotence(hold_id):
-    """Fulfilling same hold twice is prevented."""
-    fulfilled_once = True
-    can_fulfill_again = not fulfilled_once
-    assert not can_fulfill_again
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(exp_day=st.integers(min_value=0, max_value=365), today=st.integers(min_value=0, max_value=365))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_expiration_detection(exp_day, today):
-    """Expired holds detected correctly."""
-    assume(today >= 0)
-    is_expired = today >= exp_day
-    _ = not is_expired
-    assert is_expired == (today >= exp_day)
+@given(expires_at=aware_dts, notified_at=st.one_of(st.none(), aware_dts))
+def test_explicit_expiration_wins(expires_at, notified_at):
+    """An explicit expires_at always takes precedence over the notified_at
+    fallback."""
+    hold = make_hold(HoldStatus.ready, expires_at, notified_at)
+    assert get_effective_expiration(hold) == expires_at
+
+
+@given(notified_at=aware_dts)
+def test_notified_fallback_adds_expiry_window(notified_at):
+    """Ready hold with NULL expires_at falls back to notified_at +
+    HOLD_EXPIRY_DAYS (legacy rows from before expires_at was stamped)."""
+    hold = make_hold(HoldStatus.ready, None, notified_at)
+    assert get_effective_expiration(hold) == notified_at + timedelta(
+        days=HOLD_EXPIRY_DAYS
+    )
+
+
+@given(now=aware_dts)
+def test_no_timestamps_means_never_expired(now):
+    hold = make_hold(HoldStatus.ready)
+    assert get_effective_expiration(hold) is None
+    assert is_hold_expired(hold, now=now) is False
+
+
+@given(expires_at=aware_dts, now=aware_dts)
+def test_expired_iff_strictly_past(expires_at, now):
+    """A ready hold is expired exactly when its expiration is strictly before
+    now -- at the boundary instant the patron can still pick up."""
+    hold = make_hold(HoldStatus.ready, expires_at)
+    assert is_hold_expired(hold, now=now) is (expires_at < now)
+
+
+@given(
+    expires_at=aware_dts,
+    now=aware_dts,
+    later_by=st.timedeltas(min_value=timedelta(0), max_value=timedelta(days=3650)),
+)
+def test_expiry_monotonic_in_time(expires_at, now, later_by):
+    """Once expired, a hold stays expired as the clock advances."""
+    hold = make_hold(HoldStatus.ready, expires_at)
+    if is_hold_expired(hold, now=now):
+        assert is_hold_expired(hold, now=now + later_by)
+
+
+@given(expires_at=naive_dts, now=aware_dts)
+def test_naive_expiration_treated_as_utc(expires_at, now):
+    """Legacy naive datetimes must behave exactly like the same instant
+    tagged UTC (hold_service.py:93 _ensure_utc)."""
+    naive_hold = make_hold(HoldStatus.ready, expires_at)
+    aware_hold = make_hold(
+        HoldStatus.ready, expires_at.replace(tzinfo=timezone.utc)
+    )
+    assert is_hold_expired(naive_hold, now=now) == is_hold_expired(
+        aware_hold, now=now
+    )
