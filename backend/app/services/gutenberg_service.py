@@ -163,7 +163,7 @@ class GutenbergService:
 
         books = []
         for book in books_db:
-            authors = json.loads(book.authors) if book.authors else []
+            authors = self._safe_json_loads(book.authors) or []
             primary_author = authors[0].get("name") if authors else None
 
             books.append(GutenbergBookSummary(
@@ -247,14 +247,14 @@ class GutenbergService:
         authors = None
         if book.authors:
             try:
-                authors_data = json.loads(book.authors)
+                authors_data = (self._safe_json_loads(book.authors) or [])
                 authors = [GutenbergAuthorResponse(**a) for a in authors_data]
             except (json.JSONDecodeError, TypeError):
                 authors = None
 
         # Parse formats
         try:
-            formats = json.loads(book.formats) if book.formats else {}
+            formats = self._safe_json_loads(book.formats) or {}
         except (json.JSONDecodeError, TypeError):
             formats = {}
 
@@ -355,7 +355,7 @@ class GutenbergService:
 
         books = []
         for book in books_db:
-            authors = json.loads(book.authors) if book.authors else []
+            authors = self._safe_json_loads(book.authors) or []
             primary_author = authors[0].get("name") if authors else None
 
             books.append(GutenbergBookSummary(
@@ -473,7 +473,7 @@ class GutenbergService:
         self.db.add(favorite)
         await self.db.flush()
 
-        authors = json.loads(book.authors) if book.authors else []
+        authors = self._safe_json_loads(book.authors) or []
         primary_author = authors[0].get("name") if authors else None
 
         return GutenbergFavoriteResponse(
@@ -520,7 +520,7 @@ class GutenbergService:
         for fav in favorites:
             book_summary = None
             if fav.book:
-                authors = json.loads(fav.book.authors) if fav.book.authors else []
+                authors = self._safe_json_loads(fav.book.authors) or []
                 primary_author = authors[0].get("name") if authors else None
 
                 book_summary = GutenbergBookSummary(
@@ -587,7 +587,7 @@ class GutenbergService:
 
         recommended = []
         for book in recommended_books_db:
-            authors = json.loads(book.authors) if book.authors else []
+            authors = self._safe_json_loads(book.authors) or []
             primary_author = authors[0].get("name") if authors else None
 
             recommended.append(GutenbergBookSummary(
