@@ -23,8 +23,8 @@ export default function AboutApproachContent(): React.ReactElement {
 
       <div className="space-y-5 text-base text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
         <p>
-          There is no Little Schitt Creek. No Marlene at the front desk. No
-          Eleanor coming in three times a week. We made them up.
+          There is no Little Schitt Creek. No Marlene in the director&rsquo;s
+          office. No Eleanor coming in three times a week. We made them up.
         </p>
 
         <p className="font-medium text-lsc-dark dark:text-lsc-cream">
