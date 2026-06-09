@@ -48,7 +48,7 @@ class NotificationTrigger(str, Enum):
 
 
 class WaitlistStatus(str, Enum):
-    active = "active"           # Waiting for book
+    active = "waiting"          # Waiting for book (PG enum label is "waiting")
     notified = "notified"       # Notified, waiting for patron action
     fulfilled = "fulfilled"     # Patron obtained book
     cancelled = "cancelled"     # Patron cancelled
