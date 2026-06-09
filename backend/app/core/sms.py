@@ -7,8 +7,6 @@ from datetime import datetime, time, timedelta, timezone
 from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-import httpx
-
 from .config import get_settings
 from .branding import branding
 from .logging import get_logger
@@ -33,6 +31,10 @@ GSM_BASIC_CHARS = set(
 
 # Extended GSM characters (count as 2 characters)
 GSM_EXTENDED_CHARS = set("^{}\\[~]|€")
+
+# Verification-code policy (no Settings fields exist for these; see test_sms_seam.py)
+SMS_VERIFICATION_CODE_LENGTH = 6
+SMS_VERIFICATION_EXPIRY_MINUTES = 10
 
 
 class SMSError(Exception):
@@ -224,11 +226,7 @@ def verify_code(code: str, code_hash: str) -> bool:
     return hashlib.sha256(code.encode()).hexdigest() == code_hash
 
 
-async def send_sms(
-    to_phone: str,
-    message: str,
-    status_callback_url: Optional[str] = None
-) -> dict:
+async def send_sms(to_phone: str, message: str) -> dict:
     if not settings.sms_enabled:
         logger.info(
             "SMS disabled - message not sent",
@@ -241,107 +239,14 @@ async def send_sms(
             "cost_cents": 0
         }
 
-    if not settings.twilio_account_sid or not settings.twilio_auth_token:
-        raise SMSConfigurationError("Twilio credentials not configured")
-
-    if not settings.twilio_phone_number and not settings.twilio_messaging_service_sid:
-        raise SMSConfigurationError("Twilio phone number or messaging service not configured")
-
-    # Validate and normalize phone number
+    # sms_enabled is on but no SMS provider is wired (Twilio integration was
+    # removed 2026-06; see git history if reintroducing a provider).
     to_phone = normalize_phone_number(to_phone)
-
-    # Calculate segments for cost tracking
-    segments = calculate_segments(message)
-
-    try:
-        # Build request payload
-        payload = {
-            "To": to_phone,
-            "Body": message,
-        }
-
-        # Use messaging service if available, otherwise use phone number
-        if settings.twilio_messaging_service_sid:
-            payload["MessagingServiceSid"] = settings.twilio_messaging_service_sid
-        else:
-            payload["From"] = settings.twilio_phone_number
-
-        # Add status callback if provided
-        if status_callback_url:
-            payload["StatusCallback"] = status_callback_url
-        elif settings.twilio_webhook_url:
-            payload["StatusCallback"] = f"{settings.twilio_webhook_url}/status"
-
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Messages.json",
-                auth=(settings.twilio_account_sid, settings.twilio_auth_token),
-                data=payload
-            )
-
-            if response.status_code in (200, 201):
-                data = response.json()
-                cost_cents = settings.sms_cost_per_segment_cents * segments
-
-                logger.info(
-                    "SMS sent successfully",
-                    extra={
-                        "twilio_sid": data.get("sid"),
-                        "to_phone": to_phone[-4:],
-                        "segments": segments,
-                        "status": data.get("status")
-                    }
-                )
-
-                await _track_sms("sms_send", to_phone, success=True)
-
-                return {
-                    "sid": data.get("sid"),
-                    "status": data.get("status"),
-                    "segments": segments,
-                    "cost_cents": cost_cents,
-                    "error_code": None,
-                    "error_message": None
-                }
-            else:
-                error_data = response.json()
-                error_code = error_data.get("code")
-                error_message = error_data.get("message", "Unknown error")
-
-                logger.error(
-                    "Twilio API error",
-                    extra={
-                        "status_code": response.status_code,
-                        "error_code": error_code,
-                        "error_message": error_message,
-                        "to_phone": to_phone[-4:]
-                    }
-                )
-
-                await _track_sms(
-                    "sms_send", to_phone, success=False,
-                    error=f"Twilio error {error_code}: {error_message}",
-                    error_type="api_error", http_status_code=response.status_code,
-                )
-                raise SMSDeliveryError(f"Twilio error {error_code}: {error_message}")
-
-    except httpx.TimeoutException:
-        logger.error("Twilio request timeout", extra={"to_phone": to_phone[-4:]})
-        await _track_sms(
-            "sms_send", to_phone, success=False,
-            error="Twilio request timeout", error_type="timeout",
-        )
-        raise SMSDeliveryError("Request timeout") from None
-    except httpx.RequestError as e:
-        logger.error(
-            "Twilio request error",
-            extra={"to_phone": to_phone[-4:], "error": str(e)}
-        )
-        await _track_sms(
-            "sms_send", to_phone, success=False,
-            error=str(e), error_type="request_error",
-        )
-        raise SMSDeliveryError(f"Request error: {e}") from e
+    await _track_sms(
+        "sms_send", to_phone, success=False,
+        error="No SMS provider configured", error_type="configuration",
+    )
+    raise SMSConfigurationError("No SMS provider configured")
 
 
 async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) -> None:
@@ -357,38 +262,5 @@ async def send_verification_sms(
     verification_code: str,
     library_name: str = branding.library_name
 ) -> dict:
-    message = f"{library_name}: Your verification code is {verification_code}. Valid for {settings.sms_verification_expiry_minutes} minutes."
+    message = f"{library_name}: Your verification code is {verification_code}. Valid for {SMS_VERIFICATION_EXPIRY_MINUTES} minutes."
     return await send_sms(to_phone, message)
-
-
-def parse_twilio_webhook(payload: dict) -> dict:
-    return {
-        "message_sid": payload.get("MessageSid"),
-        "message_status": payload.get("MessageStatus"),
-        "to": payload.get("To"),
-        "from_": payload.get("From"),
-        "error_code": payload.get("ErrorCode"),
-        "error_message": payload.get("ErrorMessage"),
-        "account_sid": payload.get("AccountSid"),
-    }
-
-
-def parse_incoming_sms(payload: dict) -> dict:
-    body = payload.get("Body", "").strip().upper()
-
-    # Check for opt-out/opt-in keywords
-    opt_out_keywords = {"STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"}
-    opt_in_keywords = {"START", "YES", "UNSTOP"}
-
-    is_opt_out = body in opt_out_keywords
-    is_opt_in = body in opt_in_keywords
-
-    return {
-        "message_sid": payload.get("MessageSid"),
-        "from_": payload.get("From"),
-        "to": payload.get("To"),
-        "body": payload.get("Body", ""),
-        "is_opt_out": is_opt_out,
-        "is_opt_in": is_opt_in,
-        "account_sid": payload.get("AccountSid"),
-    }
