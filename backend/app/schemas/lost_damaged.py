@@ -251,7 +251,9 @@ class SendToMendingRequest(StrictInputSchema):
 
 class MendingQueueEntryResponse(BaseModel):
     id: int
-    damaged_item_record_id: int
+    # Nullable FK in the DB (ON DELETE CASCADE leaves orphan-safe rows / older
+    # entries hold NULL); declaring it required 500s the GET list.
+    damaged_item_record_id: Optional[int] = None
     item_copy_id: Optional[int]
     priority: int
     queue_position: Optional[int]
@@ -345,7 +347,9 @@ class FileClaimRequest(StrictInputSchema):
 
 class ClaimsReturnedDisputeResponse(BaseModel):
     id: int
-    lost_item_record_id: int
+    # Nullable FK in the DB (claims can be filed without a linked lost-item
+    # record); declaring it required 500s the GET list on those rows.
+    lost_item_record_id: Optional[int] = None
     item_copy_id: Optional[int]
     checkout_id: Optional[int]
     patron_id: Optional[int]

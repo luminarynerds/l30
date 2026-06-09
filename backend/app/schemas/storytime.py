@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date, datetime
-from typing import List, Optional
+from typing import ClassVar, List, Optional
 
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
@@ -136,6 +136,19 @@ class StorytimeSessionResponse(BaseModel):
     cancellation_notification_sent_at: Optional[datetime]
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    # is_cancelled is nullable in the DB but declared non-null here; rows hold
+    # NULL, which from_attributes hands pydantic as an explicit None and the
+    # response 500s. Coerce None back to the default.
+    _NULL_DEFAULTS: ClassVar[dict] = {"is_cancelled": False}
+
+    @field_validator("is_cancelled", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
+
     class Config:
         from_attributes = True
 

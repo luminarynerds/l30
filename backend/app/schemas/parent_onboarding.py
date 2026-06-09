@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import date, datetime
-from typing import Optional
+from typing import ClassVar, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -68,6 +68,23 @@ class ParentOnboardingSessionResponse(BaseModel):
     updated_at: datetime | None = None
     class Config:
         from_attributes = True
+
+    # These columns are nullable jsonb in the DB but carry a non-null list
+    # default here. from_attributes hands pydantic an explicit None, which the
+    # declared default does NOT cover, so the response 500s with a
+    # ResponseValidationError on rows that hold NULL. Coerce None back to [].
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "languages_spoken": [],
+        "needs_identified": [],
+        "services_referred": [],
+    }
+
+    @field_validator("languages_spoken", "needs_identified", "services_referred", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
 
 class ParentOnboardingSessionListResponse(BaseModel):
@@ -961,6 +978,22 @@ class ParentHomeVisitResponse(BaseModel):
     updated_at: datetime | None = None
     class Config:
         from_attributes = True
+
+    # Nullable jsonb columns with a non-null list default here. from_attributes
+    # hands pydantic an explicit None, which the declared default does NOT
+    # cover, so the response 500s with a ResponseValidationError on NULL rows.
+    # Coerce None back to [].
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "items_brought": [],
+        "services_discussed": [],
+    }
+
+    @field_validator("items_brought", "services_discussed", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
 
 class ParentHomeVisitListResponse(BaseModel):

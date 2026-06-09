@@ -168,6 +168,16 @@ class SIP2DeviceResponse(BaseModel):
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
+    # sort_bin_mapping is nullable in the DB (default {}, no NOT NULL); legacy
+    # rows hold NULL, which from_attributes passes through as None and 500s the
+    # response. Coerce None back to an empty dict at the boundary.
+    @field_validator("sort_bin_mapping", mode="before")
+    @classmethod
+    def _coerce_null_sort_bin_mapping(cls, v):
+        if v is None:
+            return {}
+        return v
+
     class Config:
         from_attributes = True
 

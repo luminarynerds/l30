@@ -3,7 +3,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -91,8 +91,10 @@ class FoundItemMatchResponse(BaseModel):
     lost_item_record_id: int
     confidence_level: MatchConfidenceLevel
     match_score: Decimal
-    matching_factors: Optional[dict]
-    non_matching_factors: Optional[dict]
+    # DB stores these as JSON that may be a list or an object; accept either
+    # (was Optional[dict], which 500'd on list-valued rows).
+    matching_factors: Optional[Any] = None
+    non_matching_factors: Optional[Any] = None
     is_confirmed: bool
     confirmation_notes: Optional[str]
     patron_notified: bool
@@ -235,7 +237,7 @@ class FoundItemResponse(BaseModel):
     photos: List[FoundItemPhotoResponse] = []
     matches: List[FoundItemMatchResponse] = []
     claim: Optional[ClaimVerificationResponse] = None
-    found_by_id: int
+    found_by_id: Optional[int] = None
     logged_by_id: int
     created_at: datetime | None = None
     updated_at: datetime | None = None

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from typing import Optional
+from typing import ClassVar, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -332,6 +332,18 @@ class StaffExpertiseResponse(BaseModel):
     is_public: bool
     created_at: datetime | None = None
     updated_at: Optional[datetime]
+
+    # relevant_credentials is nullable in the DB but declared non-null here; rows
+    # hold NULL, which from_attributes hands pydantic as an explicit None and the
+    # response 500s. Coerce None back to the default.
+    _NULL_DEFAULTS: ClassVar[dict] = {"relevant_credentials": []}
+
+    @field_validator("relevant_credentials", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
     class Config:
         from_attributes = True

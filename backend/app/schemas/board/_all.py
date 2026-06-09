@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from typing import List, Optional
+from typing import ClassVar, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 from .._base import StrictInputSchema
@@ -402,8 +402,31 @@ class BoardVoteResponse(BoardVoteBase):
     closed_at_actual: Optional[datetime] = None
     closed_by_id: Optional[int] = None
     created_at: datetime | None = None
-    created_by_id: int
+    created_by_id: Optional[int] = None
     updated_at: Optional[datetime] = None
+
+    # The tally columns are nullable in the DB (default 0, no NOT NULL); seeded/
+    # legacy rows hold NULL, and from_attributes hands pydantic the explicit None,
+    # which the declared default does NOT cover -> ResponseValidationError 500.
+    # Coerce None back to 0 at the boundary. created_by_id is a nullable audit FK
+    # (AuditMixin) and is handled by the Optional type above, not coercion.
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "final_tally_yes": 0,
+        "final_tally_no": 0,
+        "final_tally_abstain": 0,
+        "final_tally_recusal": 0,
+    }
+
+    @field_validator(
+        "final_tally_yes", "final_tally_no", "final_tally_abstain",
+        "final_tally_recusal",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
     class Config:
         from_attributes = True
@@ -525,6 +548,16 @@ class ActionItemResponse(ActionItemBase):
     board_update_meeting_id: Optional[int] = None
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
+
+    # board_update_provided is nullable in the DB (default False, no NOT NULL);
+    # legacy rows hold NULL, which from_attributes passes through as None and
+    # 500s the response. Coerce None back to False at the boundary.
+    @field_validator("board_update_provided", mode="before")
+    @classmethod
+    def _coerce_null_board_update_provided(cls, v):
+        if v is None:
+            return False
+        return v
 
     class Config:
         from_attributes = True
