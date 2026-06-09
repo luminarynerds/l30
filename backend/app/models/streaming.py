@@ -25,6 +25,8 @@ from ..core.database import Base
 
 class StreamingService(str, PyEnum):
     PALACE = "palace"
+    KANOPY = "kanopy"
+    HOOPLA = "hoopla"
 
 
 class StreamingContentType(str, PyEnum):

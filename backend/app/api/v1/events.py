@@ -687,9 +687,10 @@ async def get_moderation_queue(
     )
 
     # Filter by status
-    if status_filter in ["PENDING", "APPROVED", "REJECTED"]:
-        query = query.where(EventReview.moderation_status == status_filter)
-        count_query = count_query.where(EventReview.moderation_status == status_filter)
+    if status_filter.upper() in ["PENDING", "APPROVED", "REJECTED"]:
+        _status = status_filter.lower()
+        query = query.where(EventReview.moderation_status == _status)
+        count_query = count_query.where(EventReview.moderation_status == _status)
 
     # Count
     total_result = await db.execute(count_query)
