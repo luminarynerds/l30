@@ -16,7 +16,7 @@ type TabSlug = 'library' | 'story' | 'approach' | 'stats';
 const TABS: { slug: TabSlug; label: string }[] = [
   { slug: 'library', label: 'Our Library' },
   { slug: 'story', label: 'Our Story' },
-  { slug: 'approach', label: 'How We\'re Different' },
+  { slug: 'approach', label: 'Is This Real?' },
   { slug: 'stats', label: 'By the Numbers' },
 ];
 
@@ -36,7 +36,7 @@ export default function AboutPage(): React.ReactElement {
   const titles: Record<TabSlug, string> = {
     library: 'About Us',
     story: 'Our Story',
-    approach: 'How We\'re Different',
+    approach: 'Is This Real?',
     stats: 'By the Numbers',
   };
   usePageTitle(titles[activeTab]);
