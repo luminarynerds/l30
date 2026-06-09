@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from typing import List, Optional
+from typing import ClassVar, List, Optional
 from datetime import date, datetime
-from pydantic import BaseModel, Field, EmailStr, HttpUrl
+from pydantic import BaseModel, Field, EmailStr, HttpUrl, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -398,6 +398,19 @@ class CulturalProgramResponse(BaseModel):
     contact_phone: Optional[str]
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    # partners_involved is nullable in the DB but declared non-null here; seeded
+    # rows hold NULL, which from_attributes hands pydantic as an explicit None and
+    # the response 500s. Coerce None back to the intended default.
+    _NULL_DEFAULTS: ClassVar[dict] = {"partners_involved": []}
+
+    @field_validator("partners_involved", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -789,6 +802,19 @@ class PartnerOrganizationResponse(BaseModel):
     notes: Optional[str]
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    # volunteer_hours_contributed is nullable in the DB but declared non-null
+    # here; seeded rows hold NULL, which from_attributes hands pydantic as an
+    # explicit None and the response 500s. Coerce None back to the default.
+    _NULL_DEFAULTS: ClassVar[dict] = {"volunteer_hours_contributed": 0.0}
+
+    @field_validator("volunteer_hours_contributed", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -867,6 +893,19 @@ class ImpactStoryResponse(BaseModel):
     review_notes: Optional[str]
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    # reach_count is nullable in the DB but declared non-null here; seeded rows
+    # hold NULL, which from_attributes hands pydantic as an explicit None and the
+    # response 500s. Coerce None back to the default.
+    _NULL_DEFAULTS: ClassVar[dict] = {"reach_count": 0}
+
+    @field_validator("reach_count", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
+
     class Config:
         from_attributes = True
 

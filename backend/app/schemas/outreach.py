@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date, datetime
-from typing import Optional
+from typing import ClassVar, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -187,6 +187,28 @@ class OutreachPartnerResponse(BaseModel):
     active_institutional_cards: int = 0
     total_visits: int = 0
     pending_deposits: float = 0.0
+
+    # These columns are nullable in the DB but declared non-null here; seeded
+    # rows hold NULL, which from_attributes hands pydantic as an explicit None
+    # and the response 500s. Coerce None back to each field's intended default.
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "default_deposit_amount": 0.0,
+        "checkout_limit": 0,
+        "loan_period_days": 0,
+        "tags": [],
+        "custom_fields": {},
+    }
+
+    @field_validator(
+        "default_deposit_amount", "checkout_limit", "loan_period_days",
+        "tags", "custom_fields",
+        mode="before",
+    )
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
     class Config:
         from_attributes = True
@@ -700,6 +722,18 @@ class BulkCheckoutItemResponse(BaseModel):
     created_at: datetime | None = None
     updated_at: Optional[datetime] = None
 
+    # fine_amount is nullable in the DB but declared non-null here; rows hold
+    # NULL, which from_attributes hands pydantic as an explicit None and the
+    # response 500s. Coerce None back to the default.
+    _NULL_DEFAULTS: ClassVar[dict] = {"fine_amount": 0.0}
+
+    @field_validator("fine_amount", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -751,6 +785,21 @@ class BulkCheckoutResponse(BaseModel):
     updated_at: Optional[datetime] = None
 
     items: list[BulkCheckoutItemResponse] = []
+
+    # These columns are nullable in the DB but declared non-null here; rows hold
+    # NULL, which from_attributes hands pydantic as an explicit None and the
+    # response 500s. Coerce None back to each field's intended default.
+    _NULL_DEFAULTS: ClassVar[dict] = {
+        "deposit_amount": 0.0,
+        "format_preferences": [],
+    }
+
+    @field_validator("deposit_amount", "format_preferences", mode="before")
+    @classmethod
+    def _coerce_null_to_default(cls, v, info):
+        if v is None:
+            return cls._NULL_DEFAULTS.get(info.field_name)
+        return v
 
     class Config:
         from_attributes = True

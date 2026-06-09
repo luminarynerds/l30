@@ -18,7 +18,7 @@ from datetime import date, datetime
 from typing import Optional, List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -57,6 +57,17 @@ class EODTaskResponse(BaseModel):
     assigned_to_id: Optional[int]
     completed_by_id: Optional[int]
     error_message: Optional[str]
+
+    # NULL in DB on these required fields 500'd serialization; coerce to defaults.
+    @field_validator("task_data", mode="before")
+    @classmethod
+    def _task_data_default(cls, v):
+        return {} if v is None else v
+
+    @field_validator("duration_seconds", mode="before")
+    @classmethod
+    def _duration_default(cls, v):
+        return 0 if v is None else v
 
     class Config:
         from_attributes = True
@@ -100,6 +111,17 @@ class EODSessionResponse(BaseModel):
     auto_logout_at: Optional[datetime]
     auto_logout_performed: bool
     tasks: List[EODTaskResponse]
+
+    # NULL in DB on these required fields 500'd serialization; coerce to defaults.
+    @field_validator("assisted_by_ids", mode="before")
+    @classmethod
+    def _assisted_default(cls, v):
+        return [] if v is None else v
+
+    @field_validator("auto_logout_performed", mode="before")
+    @classmethod
+    def _auto_logout_default(cls, v):
+        return False if v is None else v
 
     class Config:
         from_attributes = True

@@ -3,7 +3,7 @@
 
 from datetime import datetime
 from typing import List, Optional, Dict, Any
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -45,7 +45,10 @@ class BuildingStatusLogResponse(BaseModel):
 
 class BuildingStatusQueryResponse(BaseModel):
     current_status: BuildingStatus
-    status_changed_at: datetime
+    # No status log exists until the first building-status change, and the
+    # handler passes None for status_changed_at in that case. It's a timestamp
+    # with no meaningful default, so it's genuinely nullable here.
+    status_changed_at: Optional[datetime] = None
     changed_by_id: Optional[int] = None
     recent_history: List[BuildingStatusLogResponse] = Field(
         default_factory=list,
@@ -374,6 +377,17 @@ class SystemSecurityCheckResponse(BaseModel):
     access_log_url: Optional[str] = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
+
+    # These JSON columns are nullable in the DB (default {}, no NOT NULL); seeded
+    # rows hold NULL, which from_attributes passes through as None and 500s the
+    # response. Coerce None back to an empty dict at the boundary.
+    @field_validator("door_status", "camera_status", "alarm_status_details", mode="before")
+    @classmethod
+    def _coerce_null_to_empty_dict(cls, v):
+        if v is None:
+            return {}
+        return v
+
     class Config:
         from_attributes = True
 

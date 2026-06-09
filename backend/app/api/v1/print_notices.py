@@ -843,12 +843,16 @@ async def get_cost_config(
         first_class_large_envelope=config.first_class_large_envelope,
         presort_standard=config.presort_standard,
         large_envelope_page_threshold=config.large_envelope_page_threshold,
-        is_active=config.is_active if hasattr(config, 'is_active') else True,
-        effective_from=config.effective_from if hasattr(config, 'effective_from') else datetime.now(timezone.utc),
-        effective_to=config.effective_to if hasattr(config, 'effective_to') else None,
-        notes=config.notes if hasattr(config, 'notes') else None,
-        created_at=config.created_at if hasattr(config, 'created_at') else datetime.now(timezone.utc),
-        updated_at=config.updated_at if hasattr(config, 'updated_at') else None,
+        # An unsaved default config object HAS these attrs but they're None
+        # (Python-side column defaults only apply on flush), so hasattr passed
+        # None through and 500'd the required bool/datetime fields. Guard on the
+        # value, not attribute existence.
+        is_active=config.is_active if getattr(config, 'is_active', None) is not None else True,
+        effective_from=config.effective_from if getattr(config, 'effective_from', None) is not None else datetime.now(timezone.utc),
+        effective_to=getattr(config, 'effective_to', None),
+        notes=getattr(config, 'notes', None),
+        created_at=config.created_at if getattr(config, 'created_at', None) is not None else datetime.now(timezone.utc),
+        updated_at=getattr(config, 'updated_at', None),
     )
 
 
