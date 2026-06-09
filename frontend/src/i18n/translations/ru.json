@@ -2614,6 +2614,7 @@
     "verification": "Verification"
   },
   "navigation": {
+    "blog": "Полевые заметки",
     "account": "Account",
     "acquisitions": "Acquisitions",
     "administration": "Administration",
@@ -11376,7 +11377,7 @@
     "endpointNotReady": "Сервис настроек ещё не доступен"
   },
   "blog": {
-    "pageTitle": "Blog",
+    "pageTitle": "Полевые заметки",
     "pageSubtitle": "Practical insights on library technology, vendor strategy, and digital literacy.",
     "searchPlaceholder": "Search posts...",
     "noPosts": "No posts found.",
