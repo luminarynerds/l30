@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.attendance import AttendanceSession, AttendanceCheckIn
 from app.models.catalog import CatalogItem
-from app.models.circulation import Checkout
+from app.models.circulation import Checkout, Hold, HoldStatus
 from app.models.community_metrics import CommunityMetricsSnapshot
 from app.models.event import Event
 from app.models.outreach import OutreachPartner, OutreachVisit
@@ -46,7 +46,62 @@ class CommunityMetricsService:
         return {
             "period_start": start.isoformat(),
             "period_end": end.isoformat(),
+            "transactional": await self._transactional(start, end),
             "categories": categories,
+        }
+
+    async def _transactional(self, start: date, end: date) -> Dict[str, Any]:
+        """Transactional volume for the same period: the high-volume,
+        low-touch counters shown as context above the mission categories."""
+        start_dt = datetime.combine(start, datetime.min.time()).replace(tzinfo=timezone.utc)
+        end_dt = datetime.combine(end, datetime.max.time()).replace(tzinfo=timezone.utc)
+
+        checkouts = (
+            await self.db.execute(
+                select(func.count(Checkout.id)).where(
+                    and_(Checkout.checked_out_at >= start_dt, Checkout.checked_out_at <= end_dt)
+                )
+            )
+        ).scalar() or 0
+        returns = (
+            await self.db.execute(
+                select(func.count(Checkout.id)).where(
+                    and_(Checkout.returned_at >= start_dt, Checkout.returned_at <= end_dt)
+                )
+            )
+        ).scalar() or 0
+        renewals = (
+            await self.db.execute(
+                select(func.coalesce(func.sum(Checkout.renewal_count), 0)).where(
+                    and_(Checkout.checked_out_at >= start_dt, Checkout.checked_out_at <= end_dt)
+                )
+            )
+        ).scalar() or 0
+        holds_placed = (
+            await self.db.execute(
+                select(func.count(Hold.id)).where(
+                    and_(Hold.created_at >= start_dt, Hold.created_at <= end_dt)
+                )
+            )
+        ).scalar() or 0
+        holds_filled = (
+            await self.db.execute(
+                select(func.count(Hold.id)).where(
+                    and_(
+                        Hold.status == HoldStatus.fulfilled,
+                        Hold.created_at >= start_dt,
+                        Hold.created_at <= end_dt,
+                    )
+                )
+            )
+        ).scalar() or 0
+
+        return {
+            "checkouts": checkouts,
+            "returns": returns,
+            "renewals": int(renewals),
+            "holds_placed": holds_placed,
+            "holds_filled": holds_filled,
         }
 
     async def get_trends(
