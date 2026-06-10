@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Staff presence/status tracking -- who is available, on break, needs help."""
 from app.core.logging import get_logger
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -14,7 +14,7 @@ from ....core.database import get_db
 from ....models.staff_presence import PresenceStatus, StaffPresence
 from ....models.user import User
 from ..dependencies import require_staff
-from ....services.time_entry_service import record_transition
+from ....services.time_entry_service import LIBRARY_TZ, record_transition
 
 router = APIRouter(prefix="/staff/presence", tags=["staff-presence"])
 logger = get_logger(__name__)
@@ -69,8 +69,10 @@ async def get_my_presence(
 
         return _presence_to_response(presence)
     except Exception:
+        # Only the row-missing case above is a legitimate off_duty; a database
+        # fault must surface as a 500, not read as "not clocked in".
         logger.exception("Failed to fetch presence for user %s", staff_user.id)
-        return PresenceResponse(status=PresenceStatus.OFF_DUTY.value)
+        raise
 
 
 @router.put("/status", response_model=PresenceResponse)
@@ -140,10 +142,19 @@ async def get_on_duty_staff(
 ):
     """Get all staff currently not off_duty."""
     try:
+        # Presence rows persist across days. One left non-off_duty by a missed
+        # clock-out would otherwise keep its owner on this list forever, so
+        # rows last touched before the current local day read as off duty
+        # (the nightly sweeper resets the rows themselves).
+        local_today = datetime.now(timezone.utc).astimezone(LIBRARY_TZ).date()
+        day_start = datetime.combine(local_today, time.min, tzinfo=LIBRARY_TZ).astimezone(timezone.utc)
         result = await db.execute(
             select(StaffPresence)
             .options(selectinload(StaffPresence.staff))
-            .where(StaffPresence.status != PresenceStatus.OFF_DUTY)
+            .where(
+                StaffPresence.status != PresenceStatus.OFF_DUTY,
+                StaffPresence.status_changed_at >= day_start,
+            )
             .order_by(StaffPresence.status_changed_at.desc())
         )
         rows = result.scalars().all()
@@ -159,4 +170,4 @@ async def get_on_duty_staff(
         ]
     except Exception:
         logger.exception("Failed to fetch on-duty staff")
-        return []
+        raise
