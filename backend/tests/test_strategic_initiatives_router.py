@@ -184,7 +184,7 @@ async def test_create_milestone_and_complete(initiative_staff_client, test_plan)
     assert ms_data["title"] == "First Deliverable"
     assert ms_data["completed"] is False
 
-    # Complete milestone
+    # Complete milestone without notes (backward-compat)
     complete_resp = await initiative_staff_client.post(
         f"/api/v1/strategic/milestones/{ms_data['id']}/complete",
     )
@@ -192,6 +192,23 @@ async def test_create_milestone_and_complete(initiative_staff_client, test_plan)
     completed = complete_resp.json()
     assert completed["completed"] is True
     assert completed["completion_date"] is not None
+
+    # Add a second milestone and complete it with notes
+    ms2_resp = await initiative_staff_client.post(
+        f"/api/v1/strategic/initiatives/{initiative_id}/milestones",
+        json={"title": "Second Deliverable"},
+    )
+    assert ms2_resp.status_code == 201, ms2_resp.text
+    ms2_id = ms2_resp.json()["id"]
+
+    complete2_resp = await initiative_staff_client.post(
+        f"/api/v1/strategic/milestones/{ms2_id}/complete",
+        json={"completion_notes": "Wrapped up ahead of schedule"},
+    )
+    assert complete2_resp.status_code == 200, complete2_resp.text
+    completed2 = complete2_resp.json()
+    assert completed2["completed"] is True
+    assert completed2["completion_notes"] == "Wrapped up ahead of schedule"
 
 
 @pytest.mark.asyncio

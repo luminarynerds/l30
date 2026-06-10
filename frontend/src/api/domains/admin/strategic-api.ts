@@ -1486,7 +1486,7 @@ export async function completeInitiativeMilestone(
   try {
     return await fetchApi<InitiativeMilestone>(
       `/strategic/milestones/${milestoneId}/complete`,
-      { method: 'POST', ...(token ? { token } : {}), body: notes ? { notes } : {} }
+      { method: 'POST', ...(token ? { token } : {}), body: { completion_notes: notes ?? null } }
     )
   } catch (error: unknown) {
     if (isApiError(error)) {

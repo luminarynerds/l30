@@ -62,6 +62,7 @@ function blankInitiative(): InitiativeForm {
 export default function InitiativesTab({ planId, isAdmin }: Props) {
   const [initiatives, setInitiatives] = useState<StrategicInitiative[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<InitiativeForm>(blankInitiative());
@@ -78,11 +79,14 @@ export default function InitiativesTab({ planId, isAdmin }: Props) {
   >({ meeting_date: "", decision_type: "approval" });
 
   const load = useCallback(async () => {
+    setLoadError(null);
+    setLoading(true);
     try {
       const data = await getInitiatives(planId);
       setInitiatives(data);
     } catch (err) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
+      setLoadError(err instanceof Error ? err.message : "Failed to load initiatives");
     } finally {
       setLoading(false);
     }
@@ -234,6 +238,16 @@ export default function InitiativesTab({ planId, isAdmin }: Props) {
       <div className="divide-y divide-lsc-border dark:divide-earth-700">
         {loading ? (
           <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">Loading initiatives...</div>
+        ) : loadError ? (
+          <div className="p-8 text-center">
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mb-3">{loadError}</p>
+            <button
+              onClick={load}
+              className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-rose hover:text-white"
+            >
+              Retry
+            </button>
+          </div>
         ) : initiatives.length === 0 ? (
           <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
             No initiatives yet. Add your first strategic initiative.

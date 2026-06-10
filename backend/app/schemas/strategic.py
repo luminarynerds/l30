@@ -537,6 +537,10 @@ class InitiativeMilestoneCreate(StrictInputSchema):
     deliverables: List[str] = []
 
 
+class MilestoneCompleteRequest(StrictInputSchema):
+    completion_notes: Optional[str] = None
+
+
 class BoardDecisionLinkCreate(StrictInputSchema):
     meeting_date: datetime
     decision_type: str

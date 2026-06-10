@@ -19,6 +19,7 @@ from app.schemas.strategic import (
     InitiativeUpdate,
     InitiativeMilestoneCreate,
     InitiativeMilestoneResponse,
+    MilestoneCompleteRequest,
     BoardDecisionLinkCreate,
     BoardDecisionLinkResponse,
 )
@@ -130,6 +131,7 @@ async def create_milestone_endpoint(
 @router.post("/milestones/{milestone_id}/complete", response_model=InitiativeMilestoneResponse)
 async def complete_milestone_endpoint(
     milestone_id: int,
+    body: MilestoneCompleteRequest = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -138,7 +140,8 @@ async def complete_milestone_endpoint(
     milestone = await db.get(InitiativeMilestone, milestone_id)
     if milestone is None:
         raise HTTPException(status_code=404, detail="Milestone not found")
-    return await complete_milestone(db, milestone_id)
+    notes = body.completion_notes if body is not None else None
+    return await complete_milestone(db, milestone_id, notes)
 
 
 @router.post("/initiatives/{initiative_id}/board-decisions", response_model=BoardDecisionLinkResponse, status_code=201)
