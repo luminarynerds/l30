@@ -28,7 +28,7 @@ function fmtDate(iso: string): string {
   return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
 }
 
-export default function ClockInOutButton() {
+export default function ClockInOutButton({ onPunch }: { onPunch?: () => void }) {
   const [today, setToday] = useState<TimesheetDayResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -59,6 +59,7 @@ export default function ClockInOutButton() {
       const fresh = await getTimesheetToday()
       setToday(fresh)
       getMyOpenShifts(7).then(setOpenShifts).catch(() => {})
+      onPunch?.()
       // Reconcile: presence may have flipped while the punch failed to record.
       if (!isClockedIn && fresh.status !== "in_progress") {
         setErr("Clock-in didn't record — try again, or ask a manager to fix it.")
