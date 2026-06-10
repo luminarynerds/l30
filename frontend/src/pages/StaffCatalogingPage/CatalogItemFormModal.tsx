@@ -171,7 +171,7 @@ const CatalogItemFormModal: React.FC<CatalogItemFormModalProps> = ({
               <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{filledFieldCount} {t('staff.cataloging.fieldsEnteredShort', 'fields entered')}</span>
             )}
           </div>
-          <button onClick={onClose} aria-label="Close" className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-rose">
+          <button onClick={onClose} aria-label="Close" className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 text-lsc-dark/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl focus:outline-none focus:ring-2 focus:ring-lsc-rose">
             <X aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
