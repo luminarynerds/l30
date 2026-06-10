@@ -43,7 +43,7 @@ SEED_QUOTES_EN = [
         "Caroline Bingley, Pride and Prejudice",
     ),
     ("So many books, so little time.", "Frank Zappa"),
-    ("I love libraries. They're very accepting places.", "J.K. Rowling"),
+    ("You don't need a reason to come in. That's the reason.", "Eunice Tibbett, cardholder since 1962"),
 ]
 
 SEED_QUOTES_ES = [

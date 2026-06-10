@@ -15,16 +15,27 @@ import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
 import { t } from '@/i18n'
 
+interface FY2025Comparison {
+  fy2025_allocated: number
+  fy2025_spent: number
+  allocation_change_pct: number
+  spending_change_pct: number | null
+}
+
 interface FundIntelligence {
-  id: number
-  name: string
-  allocated: number
-  spent: number
-  available: number
+  fund_id: number
+  fund_code: string
+  fund_name: string
+  fiscal_year: number
+  allocated_amount: number
+  spent_amount: number
+  encumbered_amount: number
+  available_amount: number
   spending_velocity: number
   projected_exhaustion_date: string | null
-  status: "ok" | "warning" | "critical"
-  burn_rate: number
+  months_remaining: number | null
+  warning_level: "ok" | "warning" | "critical"
+  fy2025_comparison: FY2025Comparison | null
 }
 
 interface FYComparison {
@@ -37,7 +48,10 @@ interface FYComparison {
 
 interface IntelligenceResponse {
   funds: FundIntelligence[]
-  fy_comparison?: FYComparison[]
+  alerts: string[]
+  total_allocated: number
+  total_spent: number
+  total_available: number
 }
 
 interface Props {
@@ -115,7 +129,17 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
     )
   }
 
-  const alertFunds = data.funds.filter((f) => f.status === "critical" || f.status === "warning")
+  const alertFunds = data.funds.filter((f) => f.warning_level === "critical" || f.warning_level === "warning")
+
+  const fyComparison: FYComparison[] = data.funds
+    .filter((f) => f.fy2025_comparison)
+    .map((f) => ({
+      fund_name: f.fund_name,
+      fy2025_allocated: f.fy2025_comparison!.fy2025_allocated,
+      fy2025_spent: f.fy2025_comparison!.fy2025_spent,
+      fy2026_allocated: f.allocated_amount,
+      fy2026_spent: f.spent_amount,
+    }))
 
   return (
     <div className="space-y-6">
@@ -135,25 +159,25 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
       {alertFunds.length > 0 && (
         <div className="space-y-2">
           {alertFunds.map((fund) => {
-            const colors = getStatusColor(fund.status)
+            const colors = getStatusColor(fund.warning_level)
             return (
               <div
-                key={`alert-${fund.id}`}
+                key={`alert-${fund.fund_id}`}
                 className={`flex items-start gap-3 p-3 rounded-xl border ${colors.border} ${colors.bg}`}
               >
                 <AlertTriangle
                   className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
-                    fund.status === "critical"
+                    fund.warning_level === "critical"
                       ? "text-status-danger-500"
                       : "text-status-warning-500"
                   }`}
                 />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                    {fund.name} — {fund.status === "critical" ? "Critical" : "Warning"}
+                    {fund.fund_name} — {fund.warning_level === "critical" ? "Critical" : "Warning"}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-0.5">
-                    {formatMoney(fund.available)} remaining at {formatMoney(fund.spending_velocity)}/month.
+                    {formatMoney(fund.available_amount)} remaining at {formatMoney(fund.spending_velocity)}/month.
                     {fund.projected_exhaustion_date
                       ? ` Projected exhaustion: ${formatDate(fund.projected_exhaustion_date)}.`
                       : " Exhaustion date unavailable."}
@@ -197,25 +221,26 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
           </thead>
           <tbody>
             {data.funds.map((fund) => {
-              const colors = getStatusColor(fund.status)
-              const burnPct = Math.min(fund.burn_rate * 100, 100)
+              const colors = getStatusColor(fund.warning_level)
+              const burnRate = fund.allocated_amount > 0 ? fund.spent_amount / fund.allocated_amount : 0
+              const burnPct = Math.min(burnRate * 100, 100)
 
               return (
                 <tr
-                  key={fund.id}
+                  key={fund.fund_id}
                   className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                 >
                   <td className="py-2.5 px-3 font-medium text-lsc-dark dark:text-lsc-cream">
-                    {fund.name}
+                    {fund.fund_name}
                   </td>
                   <td className="py-2.5 px-3 text-right text-lsc-dark dark:text-lsc-cream">
-                    {formatMoney(fund.allocated)}
+                    {formatMoney(fund.allocated_amount)}
                   </td>
                   <td className="py-2.5 px-3 text-right text-lsc-dark dark:text-lsc-cream">
-                    {formatMoney(fund.spent)}
+                    {formatMoney(fund.spent_amount)}
                   </td>
                   <td className="py-2.5 px-3 text-right font-medium text-lsc-dark dark:text-lsc-cream">
-                    {formatMoney(fund.available)}
+                    {formatMoney(fund.available_amount)}
                   </td>
                   <td className="py-2.5 px-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
                     {formatMoney(fund.spending_velocity)}/mo
@@ -230,7 +255,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                     <span
                       className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${colors.badge}`}
                     >
-                      {fund.status.charAt(0).toUpperCase() + fund.status.slice(1)}
+                      {fund.warning_level.charAt(0).toUpperCase() + fund.warning_level.slice(1)}
                     </span>
                   </td>
                   <td className="py-2.5 px-3">
@@ -253,7 +278,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
         </table>
       </div>
 
-      {data.fy_comparison && data.fy_comparison.length > 0 && (
+      {fyComparison.length > 0 && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-lsc-rose" />
@@ -284,7 +309,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {data.fy_comparison.map((row) => {
+                {fyComparison.map((row) => {
                   const allocChange =
                     (row.fy2025_allocated ?? 0) > 0
                       ? (((row.fy2026_allocated ?? 0) - (row.fy2025_allocated ?? 0)) / (row.fy2025_allocated ?? 1)) * 100

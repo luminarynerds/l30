@@ -20,7 +20,7 @@
  */
 import { useState, useEffect, useRef, useCallback, useId, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, CornerDownLeft, X } from 'lucide-react'
+import { Search, CornerDownLeft, X, Mic, MicOff } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useTranslation } from '@/i18n'
@@ -160,6 +160,11 @@ function scoreStatic(query: string, cmd: StaticCommand): number {
   return total
 }
 
+const checkSpeechSupport = (): boolean => {
+  if (typeof window === 'undefined') return false
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+}
+
 interface CommandPaletteProps {
   isOpen: boolean
   onClose: () => void
@@ -174,6 +179,9 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const [isListening, setIsListening] = useState(false)
+  const recognitionRef = useRef<SpeechRecognition | null>(null)
+  const speechSupported = checkSpeechSupport()
   const headingId = useId()
   const listboxId = useId()
   const optionIdBase = useId()
@@ -264,8 +272,45 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
       const timer = setTimeout(() => inputRef.current?.focus(), 50)
       return () => clearTimeout(timer)
     }
+    recognitionRef.current?.stop()
     return undefined
   }, [isOpen])
+
+  const startListening = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SpeechRecognition) return
+
+    const recognition = new SpeechRecognition()
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognition.lang = 'en-US'
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(recognition as any).onstart = () => setIsListening(true)
+
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      const transcript = Array.from(event.results)
+        .map((result) => result[0]?.transcript ?? '')
+        .join('')
+      setQuery(transcript)
+    }
+
+    recognition.onerror = () => setIsListening(false)
+    recognition.onend = () => setIsListening(false)
+
+    recognitionRef.current = recognition
+    recognition.start()
+  }
+
+  const stopListening = () => {
+    recognitionRef.current?.stop()
+    setIsListening(false)
+  }
+
+  const toggleVoice = () => {
+    if (isListening) stopListening()
+    else startListening()
+  }
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     switch (e.key) {
@@ -356,6 +401,20 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
                 autoComplete="off"
                 spellCheck={false}
               />
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleVoice}
+                  className={`p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${
+                    isListening ? 'text-status-danger-600 motion-safe:animate-pulse' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                  }`}
+                  aria-label={isListening
+                    ? t('commandPalette.stopListening', 'Stop listening')
+                    : t('commandPalette.voiceSearch', 'Voice search')}
+                >
+                  {isListening ? <MicOff className="w-4 h-4" aria-hidden="true" /> : <Mic className="w-4 h-4" aria-hidden="true" />}
+                </button>
+              )}
               <button
                 onClick={onClose}
                 className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"

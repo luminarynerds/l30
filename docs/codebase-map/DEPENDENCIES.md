@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# L/30 Dependency Inventory
+# L30 Dependency Inventory
 
 > From manifests + lockfiles in a clean `origin/main` worktree.
 > Backend: `backend/pyproject.toml` + `backend/uv.lock`.

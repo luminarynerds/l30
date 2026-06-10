@@ -4964,7 +4964,7 @@
     "heroSubtitle": "Funciona en un servidor en nuestra trastienda. Nada sale del edificio. Construido por Stevie, nuestra bibliotecaria de sistemas, para que Marlene pueda dedicar sus treinta años de asesoría lectora a las personas que más la necesitan.",
     "howItWorksCtaSubtitle": "La versión larga: la política, las ocho preguntas que hacemos, el hardware y lo que nos salió mal.",
     "howItWorksSubtitle": "La versión larga. Filosofía, recibos y las ocho preguntas que nos hacemos antes de desplegar cualquier cosa.",
-    "howItWorksTitle": "Cómo funciona la IA en l/30",
+    "howItWorksTitle": "Cómo funciona la IA en L30",
     "matrixColLeaves": "¿Sale de nuestra red?",
     "matrixColModel": "Modelo",
     "matrixColOptOut": "Renuncia",
@@ -12703,7 +12703,7 @@
   },
   "publicRecords": {
     "pageTitle": "Public Records Requests",
-    "pageIntro": "Submit a request for L/30 Library public records. We respond within the timeframe set by Ohio's Public Records Act.",
+    "pageIntro": "Submit a request for L30 Library public records. We respond within the timeframe set by Ohio's Public Records Act.",
     "form": {
       "nameLabel": "Your name",
       "emailLabel": "Email address",

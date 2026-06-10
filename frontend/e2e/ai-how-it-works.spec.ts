@@ -52,7 +52,7 @@ test.describe("AI How It Works — Structure", () => {
 
     const h1 = page.getByRole("heading", { level: 1 })
     await expect(h1).toHaveCount(1)
-    // Tolerant match — the i18n default is "How AI works at l/30".
+    // Tolerant match — the i18n default is "How AI works at L30".
     await expect(h1).toHaveText(/How AI works/i)
   })
 

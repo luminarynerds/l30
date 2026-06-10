@@ -14,7 +14,7 @@
   font-weight: 400;
   color-scheme: dark;
 
-  /* L/30 — Nordic Cultural Institution */
+  /* L30 — Nordic Cultural Institution */
   --bg-cream: #1E1A24;
   --text-dark: #F0ECF0;
   --brown-header: #14111A;
@@ -820,7 +820,7 @@ textarea:focus-visible,
 }
 
 /* ============================================================================
-   L/30 Identity Overrides
+   L30 Identity Overrides
    Remap blue/violet/purple/indigo/cyan to dusty rose palette.
    ============================================================================ */
 
@@ -1040,7 +1040,7 @@ span.rounded-full, .rounded-full[aria-hidden="true"] {
 }
 
 /* ============================================================================
-   L/30 Specific — editorial flourishes
+   L30 Specific — editorial flourishes
    ============================================================================ */
 
 /* Subtle grain texture overlay for depth */

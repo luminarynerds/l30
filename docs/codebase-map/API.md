@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# L/30 API Endpoint Inventory
+# L30 API Endpoint Inventory
 
 > Derived **from router code** (`@router.<method>` decorators under
 > `backend/app/api/`), not from `openapi.json` — that file is a generated

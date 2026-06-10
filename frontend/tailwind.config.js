@@ -28,7 +28,7 @@ export default {
         },
       },
       colors: {
-        // L/30 — Nordic Cultural Institution palette
+        // L30 — Nordic Cultural Institution palette
         // Deep plum base with dusty rose accent
         'lsc-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
         'lsc-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)

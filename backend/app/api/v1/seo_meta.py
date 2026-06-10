@@ -44,12 +44,12 @@ _INDEX_HTML: Optional[str] = None
 # new body-injecting handlers needs both head- and body-side placeholders in
 # this tuple so the drift validator covers the body-content path too.
 _REQUIRED_PLACEHOLDERS: tuple[str, ...] = (
-    "<title>l/30 - Community Library</title>",
-    'og:title" content="l/30 - Community Library"',
-    'og:description" content="Search the catalog, reserve a room, check your holds, find events."',
-    'twitter:title" content="l/30 - Community Library"',
-    'twitter:description" content="Search the catalog, reserve a room, check your holds, find events."',
-    'name="description" content="l/30 Library - Search the catalog, reserve a room, check your holds, find events."',
+    "<title>L30 - Community Library</title>",
+    'og:title" content="L30. A complete library system. Free, open-source, yours."',
+    'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
+    'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
+    'twitter:description" content="Tour a full working demo library. The community is fictional. The software is real."',
+    'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
     'og:url" content="https://l30.org/"',
     'og:type" content="website"',
     '<link rel="canonical" href="https://l30.org/" />',
@@ -108,17 +108,17 @@ async def _get_index_html() -> str:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="l/30 Library - Search the catalog, reserve a room, check your holds, find events." />
-<title>l/30 - Community Library</title>
+<meta name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events." />
+<title>L30 - Community Library</title>
 <meta property="og:site_name" content="L30 Library">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://l30.org/">
-<meta property="og:title" content="l/30 - Community Library">
-<meta property="og:description" content="Search the catalog, reserve a room, check your holds, find events.">
+<meta property="og:title" content="L30. A complete library system. Free, open-source, yours.">
+<meta property="og:description" content="Tour a full working demo library. The community is fictional. The software is real.">
 <meta property="og:image" content="https://l30.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="l/30 - Community Library">
-<meta name="twitter:description" content="Search the catalog, reserve a room, check your holds, find events.">
+<meta name="twitter:title" content="L30. A complete library system. Free, open-source, yours.">
+<meta name="twitter:description" content="Tour a full working demo library. The community is fictional. The software is real.">
 <meta name="twitter:image" content="https://l30.org/og-image.png">
 <link rel="alternate" type="text/calendar" title="L30 Library Events" href="/api/v1/events/calendar.ics" />
 <link rel="canonical" href="https://l30.org/" />
@@ -145,27 +145,27 @@ async def _inject_meta(
 ) -> str:
     html = await _get_index_html()
     html = html.replace(
-        "<title>l/30 - Community Library</title>",
+        "<title>L30 - Community Library</title>",
         f"<title>{_escape(title)}</title>",
     )
     html = html.replace(
-        'og:title" content="l/30 - Community Library"',
+        'og:title" content="L30. A complete library system. Free, open-source, yours."',
         f'og:title" content="{_escape(title)}"',
     )
     html = html.replace(
-        'og:description" content="Search the catalog, reserve a room, check your holds, find events."',
+        'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
         f'og:description" content="{_escape(description)}"',
     )
     html = html.replace(
-        'twitter:title" content="l/30 - Community Library"',
+        'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
         f'twitter:title" content="{_escape(title)}"',
     )
     html = html.replace(
-        'twitter:description" content="Search the catalog, reserve a room, check your holds, find events."',
+        'twitter:description" content="Tour a full working demo library. The community is fictional. The software is real."',
         f'twitter:description" content="{_escape(description)}"',
     )
     html = html.replace(
-        'name="description" content="l/30 Library - Search the catalog, reserve a room, check your holds, find events."',
+        'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
         f'name="description" content="{_escape(description)}"',
     )
     html = html.replace(
@@ -243,7 +243,7 @@ def _summarize_for_card(meeting: BoardMeeting) -> str:
     raw = (meeting.description or "").strip()
     if not raw:
         date_str = meeting.scheduled_date.strftime("%B %d, %Y") if meeting.scheduled_date else "an upcoming date"
-        return f"L/30 Board {meeting.meeting_type or 'meeting'} on {date_str}"
+        return f"L30 Board {meeting.meeting_type or 'meeting'} on {date_str}"
     if len(raw) <= 200:
         return raw
     # word-boundary truncate
@@ -272,7 +272,7 @@ def _meeting_event_jsonld(meeting: BoardMeeting) -> dict:
         ),
         "organizer": {
             "@type": "GovernmentOrganization",
-            "name": "L/30 Community Library",
+            "name": "L30 Community Library",
             "url": "https://l30.org",
         },
     }
@@ -336,7 +336,7 @@ async def seo_board_meeting_detail(meeting_id: int, db: AsyncSession = Depends(g
     if meeting is None:
         return HTMLResponse(
             await _inject_meta(
-                title="Meeting not found \u2014 l/30",
+                title="Meeting not found \u2014 L30",
                 description="This board meeting could not be found.",
                 canonical_url=f"{settings.frontend_url.rstrip('/')}/board/meetings",
                 og_type="website",
@@ -345,7 +345,7 @@ async def seo_board_meeting_detail(meeting_id: int, db: AsyncSession = Depends(g
             status_code=404,
         )
 
-    title = f"{meeting.title} \u2014 Board meeting \u2014 l/30"
+    title = f"{meeting.title} \u2014 Board meeting \u2014 L30"
     description = _summarize_for_card(meeting)
     canonical_url = f"{settings.frontend_url.rstrip('/')}/board/meetings/{meeting_id}"
     return HTMLResponse(
@@ -391,8 +391,8 @@ async def seo_indie_author_detail(slug: str, db: AsyncSession = Depends(get_db))
             return HTMLResponse(await _get_index_html())
 
         if author and author.pen_name:
-            title = f"{author.pen_name} — Indie Author — l/30 Library"
-            description = (author.bio or f"Discover books by {author.pen_name} at l/30 Library.")[:200]
+            title = f"{author.pen_name} — Indie Author — L30 Library"
+            description = (author.bio or f"Discover books by {author.pen_name} at L30 Library.")[:200]
             image = author.profile_image_url
             return HTMLResponse(await _inject_meta(
                 title,
@@ -422,8 +422,8 @@ async def seo_indie_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
             try:
                 client = get_metislib_client()
                 data = await client.get_ebook(ebook_id)
-                title = f"{data.get('title', 'Ebook')} by {data.get('author_name') or data.get('author_pen_name', 'Unknown')} | l/30 Library"
-                desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from l/30 Library.")[:200]
+                title = f"{data.get('title', 'Ebook')} by {data.get('author_name') or data.get('author_pen_name', 'Unknown')} | L30 Library"
+                desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Library.")[:200]
                 image = data.get("cover_url")
                 return HTMLResponse(await _inject_meta(
                     title,
@@ -816,10 +816,10 @@ async def seo_discover(db: AsyncSession = Depends(get_db)):
     """Return the /discover landing shell with route-specific meta + LCP preloads."""
     settings = get_settings()
     library = settings.library_name
-    title = f"Discover — Staff picks & new arrivals — l/30 — {library}"
+    title = f"Discover — Staff picks & new arrivals — L30 — {library}"
     description = (
         f"Browse staff picks, new arrivals, and curated shelves at {library}. "
-        "Start your next read on the l/30 discovery storefront."
+        "Start your next read on the L30 discovery storefront."
     )
     canonical_url = f"{settings.frontend_url.rstrip('/')}/discover"
 

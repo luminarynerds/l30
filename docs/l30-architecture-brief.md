@@ -3,13 +3,13 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# L/30 Architecture Brief
+# L30 Architecture Brief
 
 *Privacy, cataloging, and standards. What is built, what is scaffolded, what is on the roadmap.*
 
 ---
 
-**Most library systems handle privacy as a policy question and treat cataloging as a back-office afterthought. L/30 handles privacy as an architectural one and treats cataloging as a first-class concern.**
+**Most library systems handle privacy as a policy question and treat cataloging as a back-office afterthought. L30 handles privacy as an architectural one and treats cataloging as a first-class concern.**
 
 On privacy: AGPL-licensed self-hosting means patron data lives on infrastructure the library controls. AI runs locally via Ollama, so patron queries never reach a third-party AI provider. Analytics use the open-source Umami platform on the library's own server. Where policy is required, the defaults favor patron control over institutional convenience.
 
@@ -27,7 +27,7 @@ On cataloging: MARC21 is the canonical bibliographic store. BIBFRAME 2.0 is deri
 
 ### 1. WHAT IS COLLECTED, WHAT IS NOT
 
-**L/30 collects:**
+**L30 collects:**
 
 - Patron registration data (name, address, contact, library card number) as required to operate as a library system
 - Circulation records (items checked out, returned, holds placed) for the duration of the transaction
@@ -36,7 +36,7 @@ On cataloging: MARC21 is the canonical bibliographic store. BIBFRAME 2.0 is deri
 - Reading history, only if the patron opts in
 - Authentication and access logs
 
-**L/30 does not collect by default:**
+**L30 does not collect by default:**
 
 - Reading history (off by default for all users, including minors)
 - Search query logs tied to patron identity
@@ -47,15 +47,15 @@ On cataloging: MARC21 is the canonical bibliographic store. BIBFRAME 2.0 is deri
 
 ### 2. WHERE DATA LIVES
 
-L/30 is open source under AGPL-3.0-or-later and runs on infrastructure the library controls. Patron data stays on the library's instance. There is no central L/30 cloud collecting patron data across libraries. There is no required external service that stores patron information. The local-first architecture is not a marketing claim; it is the deployment model.
+L30 is open source under AGPL-3.0-or-later and runs on infrastructure the library controls. Patron data stays on the library's instance. There is no central L30 cloud collecting patron data across libraries. There is no required external service that stores patron information. The local-first architecture is not a marketing claim; it is the deployment model.
 
 **Encryption at rest:** Fernet (AES-128-CBC + HMAC) field-level PII encryption via `encrypt_pii()`/`decrypt_pii()` with key rotation support (`PII_ENCRYPTION_KEY_PREVIOUS`). Enabled by default (`pii_encryption_enabled = True`). TOTP secrets also encrypted at rest. Separate `evidence_encryption_key` for compliance data. **Encryption in transit:** SIP2 TLS enabled by default. Database SSL and Redis SSL configurable but off by default. **Backup posture:** Daily automated `pg_dump` via `scripts/automated-backup.sh` (cron, 2:00 AM). 30-day local retention with 5GB disk space pre-check. Optional age encryption (`BACKUP_AGE_RECIPIENTS_FILE`) -- when set, backups are streamed through `age -R` so plaintext never touches disk; the private key is stored off-host. Optional S3 off-site replication (`BACKUP_S3_BUCKET`). Integrity verified post-write (gzip check or age header check). Weekly verification cron (`verify-backups.sh`, Sundays 3:00 AM) checks recency, size, and integrity. Monthly restore drill (`verify-backup-restore.sh`, 1st of month) spins up a throwaway Postgres container and validates critical tables. Quarterly off-host recovery drill script (`recovery-drill.sh`) for encrypted backups. A LUKS2 + Tang/Clevis (NBDE) disk encryption overlay (`docker-compose.encrypted.yml` + `setup-luks-nbde.sh`) is available to move Postgres, Redis, uploads, and audit logs to an encrypted block volume. Webhook and Slack notifications on success/failure.
 
 ### 3. AI DATA HANDLING
 
-L/30's AI features (reference chat, support agent, content tools, recommendations) run locally via **Ollama** on the library's own infrastructure. No patron query is sent to OpenAI, Anthropic, Google, or any other third-party AI provider. The model runs in the library's deployment environment.
+L30's AI features (reference chat, support agent, content tools, recommendations) run locally via **Ollama** on the library's own infrastructure. No patron query is sent to OpenAI, Anthropic, Google, or any other third-party AI provider. The model runs in the library's deployment environment.
 
-When the AI support agent cannot resolve a staff issue, it autocreates a support ticket with the steps already taken and sends it to the L/30 support team. The ticket generator (`services/support_agent/ticket_generator.py`) creates tickets with: transcript, summary, description, attempted_steps, config_excerpts, reporter_name/email/role (staff, not patron), priority, and category. The `AnonymizationService` scrubs the three highest-risk fields (transcript, summary, description) using regex and Ollama NER before database storage. **Fixed (commit 5fcdd5f):** `attempted_steps` and `config_excerpts` are now anonymized before persistence. The full user message is anonymized before the Anthropic API call in `generate_draft()`, so patron PII no longer leaves the instance. Tickets include `_scrub_metadata` recording whether Ollama NER was available, so staff reviewers know when scrubbing was regex-only. **Remaining limitation:** if Ollama is down, patron names may survive regex-only scrubbing (logged but not blocked). Reporter fields (name/email/role) are staff credentials, not patron PII.
+When the AI support agent cannot resolve a staff issue, it autocreates a support ticket with the steps already taken and sends it to the L30 support team. The ticket generator (`services/support_agent/ticket_generator.py`) creates tickets with: transcript, summary, description, attempted_steps, config_excerpts, reporter_name/email/role (staff, not patron), priority, and category. The `AnonymizationService` scrubs the three highest-risk fields (transcript, summary, description) using regex and Ollama NER before database storage. **Fixed (commit 5fcdd5f):** `attempted_steps` and `config_excerpts` are now anonymized before persistence. The full user message is anonymized before the Anthropic API call in `generate_draft()`, so patron PII no longer leaves the instance. Tickets include `_scrub_metadata` recording whether Ollama NER was available, so staff reviewers know when scrubbing was regex-only. **Remaining limitation:** if Ollama is down, patron names may survive regex-only scrubbing (logged but not blocked). Reporter fields (name/email/role) are staff credentials, not patron PII.
 
 Web analytics use the open-source **Umami** platform self-hosted on the library's instance. Page-level usage data is collected for the library's own use and does not leave the library's environment.
 
@@ -77,7 +77,7 @@ Web analytics use the open-source **Umami** platform self-hosted on the library'
 
 ### 5. STAFF ACCESS AND AUDIT
 
-L/30 implements role-based access control with 9 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, STAFF, BOOKMOBILE, HOMEBOND, PATRON, CHILD. Staff see only the patron data their role requires. DIRECTOR and LEGAL roles gate access to the law enforcement request system; additional operational roles govern circulation, cataloging, and administrative functions.
+L30 implements role-based access control with 9 roles (highest to lowest privilege): SUPER_ADMIN, ADMIN, DIRECTOR, LEGAL, STAFF, BOOKMOBILE, HOMEBOND, PATRON, CHILD. Staff see only the patron data their role requires. DIRECTOR and LEGAL roles gate access to the law enforcement request system; additional operational roles govern circulation, cataloging, and administrative functions.
 
 **Audit logging.** Access logs retained for 365 days (configurable via `ACCESS_LOG_RETENTION_DAYS`). PII access is logged. The retention service enforces configured periods with litigation hold exceptions. Staff access to patron records is logged via the audit trail.
 
@@ -123,13 +123,13 @@ Note: the CIPA module also differentiates for internet filtering, auto-upgrading
 
 **Intentional PII crossings:** Staff names are sent via `X-Staff-Name` header for AMA moderation (by design). Author email is sent during indie publish registration (authors opt in).
 
-**Third-party integrations.** Current vendor integrations: SIP2 (full TCP server with TLS for self-checkout and third-party circ interop), NCIP 2.02 (server and client for ILL/consortium), OCLC WorldCat (Z39.50 copy cataloging, OCLC number preservation), and content metadata APIs (OpenLibrary, Google Books, iTunes Search, MusicBrainz, OMDB, Project Gutenberg). Purchase order system with vendor relationships, database subscription vendor tracking, and equipment maintenance vendor tracking are implemented internally. **Not implemented:** OverDrive, CloudLibrary, Hoopla, Bibliotheca, Baker & Taylor, Midwest Tape, or SUSHI/COUNTER harvesting. Where a library connects L/30 to external services, data sharing is governed by the library's agreement with that vendor.
+**Third-party integrations.** Current vendor integrations: SIP2 (full TCP server with TLS for self-checkout and third-party circ interop), NCIP 2.02 (server and client for ILL/consortium), OCLC WorldCat (Z39.50 copy cataloging, OCLC number preservation), and content metadata APIs (OpenLibrary, Google Books, iTunes Search, MusicBrainz, OMDB, Project Gutenberg). Purchase order system with vendor relationships, database subscription vendor tracking, and equipment maintenance vendor tracking are implemented internally. **Not implemented:** OverDrive, CloudLibrary, Hoopla, Bibliotheca, Baker & Taylor, Midwest Tape, or SUSHI/COUNTER harvesting. Where a library connects L30 to external services, data sharing is governed by the library's agreement with that vendor.
 
 ### 9. COMPLIANCE POSTURE
 
 **Subpoena and law enforcement response.**
 
-**Implemented:** L/30 includes a comprehensive law enforcement request system supporting subpoena, warrant, National Security Letter, and court order. The workflow enforces a 12-step compliance checklist with role-restricted access (DIRECTOR and LEGAL roles only). Every request and action is recorded in an immutable audit log. The system supports patron notification tracking, gag order handling, transparency reporting, and data export with date-range filtering and a minimization step.
+**Implemented:** L30 includes a comprehensive law enforcement request system supporting subpoena, warrant, National Security Letter, and court order. The workflow enforces a 12-step compliance checklist with role-restricted access (DIRECTOR and LEGAL roles only). Every request and action is recorded in an immutable audit log. The system supports patron notification tracking, gag order handling, transparency reporting, and data export with date-range filtering and a minimization step.
 
 **Implemented:** Litigation hold is enforced. The data retention service checks for active litigation holds before anonymizing or purging patron records. Patrons under litigation hold are automatically excluded from retention jobs.
 
@@ -141,15 +141,15 @@ Note: the CIPA module also differentiates for internet filtering, auto-upgrading
 
 **FERPA.**
 
-**Partial.** FERPA exists as a compliance reporting and audit category: an enum value in `PublicRecordsRequestType`, an audit type in the unified compliance model, and a `ferpa_audit` report type. A "FERPA & COPPA Overview" training module exists in seed data. **Gap:** No FERPA-specific enforcement logic (no educational records model, no student directory information classification, no annual notification mechanism, no parent inspect-and-challenge rights workflow). Given that L/30 is a public library system, not a school, FERPA primarily applies to K-12-integrated contexts. Libraries deploying L/30 in such contexts should not rely on L/30 for FERPA compliance.
+**Partial.** FERPA exists as a compliance reporting and audit category: an enum value in `PublicRecordsRequestType`, an audit type in the unified compliance model, and a `ferpa_audit` report type. A "FERPA & COPPA Overview" training module exists in seed data. **Gap:** No FERPA-specific enforcement logic (no educational records model, no student directory information classification, no annual notification mechanism, no parent inspect-and-challenge rights workflow). Given that L30 is a public library system, not a school, FERPA primarily applies to K-12-integrated contexts. Libraries deploying L30 in such contexts should not rely on L30 for FERPA compliance.
 
 **State library record confidentiality.**
 
-L/30's data architecture (local-first, role-based access, audit logging, subpoena workflow) supports compliance with state library record confidentiality laws. Specifics vary by jurisdiction; the library remains the responsible party for compliance with its own state's law.
+L30's data architecture (local-first, role-based access, audit logging, subpoena workflow) supports compliance with state library record confidentiality laws. Specifics vary by jurisdiction; the library remains the responsible party for compliance with its own state's law.
 
 **ALA Library Bill of Rights and Privacy Principles.**
 
-L/30's architecture aligns with the ALA principles of patron privacy: local control of patron data, minimal collection, and patron-controlled retention. Implementation gaps in youth privacy (above) should be considered against ALA principles by libraries serving minors.
+L30's architecture aligns with the ALA principles of patron privacy: local control of patron data, minimal collection, and patron-controlled retention. Implementation gaps in youth privacy (above) should be considered against ALA principles by libraries serving minors.
 
 ### 10. INCIDENT RESPONSE
 
@@ -163,7 +163,7 @@ L/30's architecture aligns with the ALA principles of patron privacy: local cont
 
 ### 11. BIBLIOGRAPHIC DATA MODEL
 
-L/30 supports MARC21 and BIBFRAME 2.0 as parallel formats. **MARC21 is the canonical store.** Staff create and edit records through a form-based cataloging interface that writes to the MARC-oriented CatalogItem model. BIBFRAME entities are derived automatically via a dual-write sync layer: every CatalogItem create, update, or delete propagates to a corresponding BIBFRAME Work/Instance/Item hierarchy. Corrections are always made on the MARC side; BIBFRAME is read-only output.
+L30 supports MARC21 and BIBFRAME 2.0 as parallel formats. **MARC21 is the canonical store.** Staff create and edit records through a form-based cataloging interface that writes to the MARC-oriented CatalogItem model. BIBFRAME entities are derived automatically via a dual-write sync layer: every CatalogItem create, update, or delete propagates to a corresponding BIBFRAME Work/Instance/Item hierarchy. Corrections are always made on the MARC side; BIBFRAME is read-only output.
 
 **MARC variant.** MARC21 only. No UNIMARC support.
 
@@ -175,7 +175,7 @@ L/30 supports MARC21 and BIBFRAME 2.0 as parallel formats. **MARC21 is the canon
 
 ### 12. AUTHORITY CONTROL
 
-L/30 does not hold NACO contributor status. This is an institutional commitment requiring a memorandum with the Library of Congress and is addressed in Section 18.
+L30 does not hold NACO contributor status. This is an institutional commitment requiring a memorandum with the Library of Congress and is addressed in Section 18.
 
 **Authority files supported:**
 
@@ -219,7 +219,7 @@ Staff catalog through a form-based interface with fields for title, author, ISBN
 
 ### 14. STANDARDS AND VERSIONS
 
-Confirmed versions, scope notes, and roadmap items for the protocols and formats L/30 implements.
+Confirmed versions, scope notes, and roadmap items for the protocols and formats L30 implements.
 
 | Standard | Version | Notes |
 |----------|---------|-------|
@@ -271,7 +271,7 @@ Confirmed versions, scope notes, and roadmap items for the protocols and formats
 
 **BIBFRAME and linked data export.** **Implemented.** BIBFRAME entities are available as JSON-LD, Turtle, N-Triples, and RDF/XML through a REST API with HTTP content negotiation. A SPARQL endpoint accepts SELECT queries against BIBFRAME data, returning JSON, XML, or CSV. The SPARQL service translates a supported subset of SPARQL to SQL queries against the relational BIBFRAME tables. Rate-limited to 30 requests/minute, 1,000 results per query.
 
-**OCLC posture.** L/30 searches OCLC WorldCat via Z39.50 for copy cataloging and preserves OCLC numbers on imported records. A submission queue exists in the data model (gated by a per-deployment configuration flag, currently off) but the outbound batch submission to OCLC is not yet implemented. **Gap:** Holdings reporting, batch reclamation, and OCLC's modern WorldCat Metadata API are not supported. These capabilities require an OCLC contract and are addressed in Section 18.
+**OCLC posture.** L30 searches OCLC WorldCat via Z39.50 for copy cataloging and preserves OCLC numbers on imported records. A submission queue exists in the data model (gated by a per-deployment configuration flag, currently off) but the outbound batch submission to OCLC is not yet implemented. **Gap:** Holdings reporting, batch reclamation, and OCLC's modern WorldCat Metadata API are not supported. These capabilities require an OCLC contract and are addressed in Section 18.
 
 **Federated search.** **Implemented.** A multi-source search endpoint queries the local catalog alongside configured Z39.50 and SRU sources simultaneously, deduplicates results, and returns a unified result set.
 
@@ -285,10 +285,10 @@ The following capabilities are not code gaps. They are institutional commitments
 > Requires a memorandum of understanding with the Library of Congress and ongoing quality work as part of the Program for Cooperative Cataloging. This is a yes/no institutional decision with staffing and training implications.
 
 > **OCLC reclamation and holdings sync.**
-> Requires an OCLC contract and symbol assignment. The submission queue infrastructure exists in L/30 but the outbound connection is not built. Scope: holdings reporting, batch reclamation, and whether to use OCLC's legacy or modern APIs.
+> Requires an OCLC contract and symbol assignment. The submission queue infrastructure exists in L30 but the outbound connection is not built. Scope: holdings reporting, batch reclamation, and whether to use OCLC's legacy or modern APIs.
 
 > **RDA Toolkit integration.**
-> The RDA Toolkit is a licensed product from ALA. Integrating RDA-aware field validation or linking to Toolkit documentation requires a subscription. L/30 uses RDA vocabulary structurally but does not connect to the Toolkit.
+> The RDA Toolkit is a licensed product from ALA. Integrating RDA-aware field validation or linking to Toolkit documentation requires a subscription. L30 uses RDA vocabulary structurally but does not connect to the Toolkit.
 
 > **Public SPARQL endpoint.**
 > The SPARQL endpoint exists and works. Making it publicly accessible without authentication is an architectural decision about linked data publication strategy, crawlability, and resource commitment. The infrastructure is ready; the policy is not.
@@ -371,12 +371,12 @@ Start at `runbooks/incident-triage.md` for any unfamiliar incident.
 
 ### ABOUT THIS BRIEF
 
-This brief is intentionally honest about gaps because L/30 is built in public under AGPL. Libraries evaluating L/30 deserve an accurate picture of what is production-ready, what requires additional process or configuration, and what requires institutional commitment before it can be built.
+This brief is intentionally honest about gaps because L30 is built in public under AGPL. Libraries evaluating L30 deserve an accurate picture of what is production-ready, what requires additional process or configuration, and what requires institutional commitment before it can be built.
 
-Both Part I (Privacy and Data Architecture) and Part II (Cataloging and Metadata) reflect a code-level audit of the current L/30 codebase. Roadmap items in the standards table are planned but not yet built. Section 18 identifies items that require institutional decisions before they can proceed. Catalogers and privacy-conscious librarians evaluating L/30 should send specific questions to the contact below.
+Both Part I (Privacy and Data Architecture) and Part II (Cataloging and Metadata) reflect a code-level audit of the current L30 codebase. Roadmap items in the standards table are planned but not yet built. Section 18 identifies items that require institutional decisions before they can proceed. Catalogers and privacy-conscious librarians evaluating L30 should send specific questions to the contact below.
 
 ---
 
 l30.org -- Architecture questions: [contact]
 
-L/30 is licensed under the GNU Affero General Public License version 3.0 or later. SPDX-License-Identifier: AGPL-3.0-or-later
+L30 is licensed under the GNU Affero General Public License version 3.0 or later. SPDX-License-Identifier: AGPL-3.0-or-later

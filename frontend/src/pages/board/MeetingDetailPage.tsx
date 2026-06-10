@@ -140,7 +140,7 @@ export default function MeetingDetailPage() {
         : "https://schema.org/OfflineEventAttendanceMode",
       organizer: {
         "@type": "GovernmentOrganization",
-        name: "L/30 Community Library",
+        name: "L30 Community Library",
         url: "https://l30.org",
       },
     };

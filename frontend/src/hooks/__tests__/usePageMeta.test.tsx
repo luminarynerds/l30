@@ -18,7 +18,7 @@ vi.mock('@/contexts/BrandingContext', () => ({
 
 function setupHead(): void {
   document.head.innerHTML = `
-    <title>l/30 - Community Library</title>
+    <title>L30 - Community Library</title>
     <meta name="description" content="default" />
     <link rel="canonical" href="https://l30.org/" />
     <meta property="og:url" content="https://l30.org/" />
@@ -33,7 +33,7 @@ function setupHead(): void {
 describe('usePageMeta', () => {
   beforeEach(() => {
     setupHead()
-    document.title = 'l/30 - Community Library'
+    document.title = 'L30 - Community Library'
   })
 
   it('updates canonical link to match canonicalPath against the branding origin', () => {

@@ -76,7 +76,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   useEffect(() => {
     const prevTitle = document.title
     const label = TABS.find((tab) => tab.id === activeTab)?.label ?? "Acquisitions"
-    document.title = `${label} — Acquisitions — l/30`
+    document.title = `${label} — Acquisitions — L30`
     return () => {
       document.title = prevTitle
     }

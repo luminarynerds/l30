@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-spdx_header.py - Add SPDX license headers to L/30 source files.
+spdx_header.py - Add SPDX license headers to L30 source files.
 
 Walks a source tree and adds an SPDX header to every recognized source file
 that doesn't already have one. Idempotent: re-running is safe.
@@ -239,7 +239,7 @@ def walk_files(root: Path):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Add SPDX headers to L/30 source files.",
+        description="Add SPDX headers to L30 source files.",
     )
     parser.add_argument("--root", type=Path, default=Path("."),
                         help="Root directory to scan (default: current dir)")

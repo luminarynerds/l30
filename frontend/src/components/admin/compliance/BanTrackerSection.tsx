@@ -406,8 +406,8 @@ export function BanTrackerSection({ onBack }: { onBack: () => void }) {
   const fetchMatches = useCallback(async () => {
     setMatchesLoading(true)
     try {
-      const data = (await api.get(`${API_BASE}/ban-tracker/reports/matches`)) as BanReportMatch[]
-      setMatches(data)
+      const data = (await api.get(`${API_BASE}/ban-tracker/reports/matches`)) as PaginatedResponse<BanReportMatch>
+      setMatches(data.items)
     } catch (err: unknown) {
       const message = (err as { message?: string })?.message || 'Failed to load matches'
       toast.error(message)
