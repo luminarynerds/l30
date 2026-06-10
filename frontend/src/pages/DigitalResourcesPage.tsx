@@ -713,36 +713,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
         dataRemoval: t('digitalResources.palaceProject.dataRemoval'),
       },
     },
-    {
-      name: 'Project Gutenberg',
-      category: 'books',
-      description: t('digitalResources.projectGutenberg.description'),
-      icon: BookOpen,
-      details: t('digitalResources.projectGutenberg.details'),
-      timeEstimate: t('digitalResources.projectGutenberg.timeEstimate'),
-      difficulty: 'easy',
-      accountRequirements: t('digitalResources.projectGutenberg.accountRequirements'),
-      deviceSupport: t('digitalResources.projectGutenberg.deviceSupport'),
-      features: [
-        t('digitalResources.projectGutenberg.feature1'),
-        t('digitalResources.projectGutenberg.feature2'),
-        t('digitalResources.projectGutenberg.feature3'),
-        t('digitalResources.projectGutenberg.feature4'),
-      ],
-      offlineAccess: true,
-      noSignupRequired: true,
-      tryItUrl: 'https://www.gutenberg.org',
-      downloadLimits: t('digitalResources.projectGutenberg.downloadLimits'),
-      usageGuide: {
-        service: 'Project Gutenberg',
-        getStarted: [
-          t('digitalResources.projectGutenberg.guideStep1'),
-          t('digitalResources.projectGutenberg.guideStep2'),
-          t('digitalResources.projectGutenberg.guideStep3'),
-        ],
-        dataRemoval: t('digitalResources.projectGutenberg.dataRemoval'),
-      },
-    },
 
   ], [t])
 
