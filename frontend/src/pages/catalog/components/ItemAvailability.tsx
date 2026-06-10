@@ -9,6 +9,7 @@ import { formatItemType } from './ItemOverview'
 import { Button } from '@/components/ui/Button'
 import { CircleCheck, Clock, Users, Truck, PackageSearch } from 'lucide-react'
 import { getStatusConfig } from '@/pages/catalog/utils/catalogItemUtils'
+import { useTranslation } from '@/i18n/I18nContext'
 
 const UNKNOWN_VALUE = '—'
 
@@ -49,6 +50,8 @@ function formatStatusLabel(status: CatalogItem['status']): string {
 interface ItemAvailabilityProps {
   item: CatalogItem
   isStaffUser: boolean
+  /** Copy-level totals (e.g. summed from /items/{id}/availability). */
+  copySummary?: { available: number; total: number }
   /** Content source (e.g. 'local', 'indie'). Defaults to 'local'. */
   source?: string
   onRequestFromShelf?: () => void
@@ -61,9 +64,11 @@ function isDigitalSource(source: string | undefined): boolean {
 export function ItemAvailability({
   item,
   isStaffUser,
+  copySummary,
   source,
   onRequestFromShelf,
 }: ItemAvailabilityProps): React.ReactElement {
+  const { t } = useTranslation()
   const { branchName, shelfLocation } = getLocationDetails(item)
   const statusLabel = formatStatusLabel(item.status)
   const digital = isDigitalSource(source)
@@ -117,6 +122,15 @@ export function ItemAvailability({
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
           Availability
         </h2>
+        {/* Copy counts for multi-copy titles. The single status word below is
+            the title-level status and reads "Checked Out" even when other
+            copies are in; the count is the accurate signal. Single-copy
+            items skip it ("1 of 1" is noise). */}
+        {!digital && copySummary && copySummary.total > 1 && (
+          <p className="mb-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            {t('catalog.availableCopies', { available: copySummary.available, total: copySummary.total })}
+          </p>
+        )}
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm text-left">
             <caption className="sr-only">

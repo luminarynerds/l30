@@ -45,6 +45,7 @@ import {
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
+import type { ItemAvailabilityInfo } from '@/hooks/useAvailabilityMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { AddToListDropdown } from '@/components/reading-lists/AddToListDropdown'
 import { LexileBadge } from '@/components/LexileBadge'
@@ -113,6 +114,8 @@ interface CatalogListCardProps {
   onStopSpeak: () => void
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined
+  /** Batched copy-level availability for this item (local items only). */
+  copyAvailability?: ItemAvailabilityInfo | undefined
   hasChallengeOrBan?: boolean | undefined
 }
 
@@ -126,6 +129,7 @@ export default memo(function CatalogListCard({
   onSpeak,
   onStopSpeak,
   shelfStatus,
+  copyAvailability,
   hasChallengeOrBan,
 }: CatalogListCardProps): React.ReactElement {
   const { t } = useTranslation()
@@ -165,6 +169,15 @@ export default memo(function CatalogListCard({
   const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
   const statusText = statusLabel(item.status)
+  // Copy-count line for multi-copy titles. Single-copy items keep the plain
+  // status word; "1 of 1" is noise.
+  const copyCountText =
+    copyAvailability && copyAvailability.total_copies > 1
+      ? t('catalog.availableCopies', {
+          available: copyAvailability.available_copies,
+          total: copyAvailability.total_copies,
+        })
+      : null
 
   const shelfBorderClass = shelfStatus
     ? SHELF_BORDER_COLORS[shelfStatus as ShelfStatus] || 'border-l-transparent'
@@ -197,6 +210,7 @@ export default memo(function CatalogListCard({
           The visible status text in the body remains for sighted users. */}
       <span id={statusId} className="sr-only">
         {statusText}
+        {copyCountText ? `, ${copyCountText}` : ''}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
       <div className="flex gap-[18px] items-start">
@@ -277,6 +291,13 @@ export default memo(function CatalogListCard({
               >
                 {statusText}
               </span>
+              {/* Hidden in quiet mode, matching the other secondary metadata
+                  (moods, description, shelf location). */}
+              {!quietMode && copyCountText && (
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  · {copyCountText}
+                </span>
+              )}
             </div>
             {source && source !== 'local' && (
               <span
