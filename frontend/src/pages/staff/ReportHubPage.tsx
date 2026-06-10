@@ -130,7 +130,6 @@ export default function ReportHubPage() {
         items: [
           { label: t("reportHub.items.homeDeliveryReports.label"), to: "/staff/home-delivery/reports", description: t("reportHub.items.homeDeliveryReports.description"), icon: Truck, keywords: ["delivery", "homebound", "route", "volunteer"] },
           { label: t("reportHub.items.roomReservationReports.label"), to: "/staff/reports/rooms", description: t("reportHub.items.roomReservationReports.description"), icon: DoorOpen, keywords: ["room", "reservation", "booking", "meeting"] },
-          { label: t("reportHub.items.makerspaceReports.label"), to: "/staff/reports/makerspace", description: t("reportHub.items.makerspaceReports.description"), icon: Wrench, keywords: ["makerspace", "equipment", "maker"] },
           { label: t("reportHub.items.customReportBuilder.label"), to: "/staff/custom-reports", description: t("reportHub.items.customReportBuilder.description"), icon: Layers, keywords: ["custom", "ad-hoc", "builder"] },
           { label: t("reportHub.items.reportAuditLog.label"), to: "/staff/reports/audit-log", description: t("reportHub.items.reportAuditLog.description"), icon: ScrollText, keywords: ["audit", "log", "history", "export"] },
         ],
