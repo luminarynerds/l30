@@ -219,7 +219,10 @@ async def process_child_to_adult_transitions() -> None:
                 today.year - transition_age, today.month, today.day
             )
 
-            # Find all CHILD users who have reached the transition age
+            # Find all CHILD users who have reached the transition age.
+            # date_of_birth is encrypted at rest, so the "born on/before cutoff"
+            # comparison can't run in SQL -- fetch active CHILD users with a DOB
+            # and filter app-side (the CHILD cohort is small).
             stmt = (
                 select(User)
                 .where(
@@ -227,14 +230,16 @@ async def process_child_to_adult_transitions() -> None:
                         User.role == UserRole.CHILD,
                         User.is_active == True,
                         User.date_of_birth.isnot(None),
-                        User.date_of_birth <= cutoff_birth_date,
                     )
                 )
                 .with_for_update(skip_locked=True)
             )
 
             result = await db.execute(stmt)
-            users_to_transition = result.scalars().all()
+            users_to_transition = [
+                u for u in result.scalars().all()
+                if u.date_of_birth is not None and u.date_of_birth <= cutoff_birth_date
+            ]
 
             logger.info(
                 f"Found {len(users_to_transition)} child accounts eligible for transition",

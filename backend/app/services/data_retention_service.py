@@ -73,10 +73,9 @@ async def _get_minor_patron_ids(db: AsyncSession) -> set[int]:
                 User.is_active == True,
                 or_(
                     User.role == UserRole.CHILD.value,
-                    and_(
-                        User.date_of_birth.isnot(None),
-                        User.date_of_birth > coppa_cutoff,
-                    ),
+                    # date_of_birth is encrypted; use the maintained under_18 flag
+                    # instead of a SQL date comparison against coppa_cutoff.
+                    User.under_18.is_(True),
                 ),
             )
         )

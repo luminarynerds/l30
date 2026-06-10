@@ -199,6 +199,34 @@ class EncryptedString(_TypeDecorator):
         return decrypt_pii(value)
 
 
+class EncryptedDate(_TypeDecorator):
+    """Transparent Fernet encryption for a date column.
+
+    Stored as the Fernet ciphertext of the ISO date string; reads return a
+    datetime.date. Equality/ordering/extract in SQL operate on ciphertext and
+    are not supported -- derive a boolean column (e.g. under_18) for filtering.
+    """
+
+    impl = _String
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        iso = value.isoformat() if hasattr(value, "isoformat") else str(value)
+        return encrypt_pii(iso)
+
+    def process_result_value(self, value, dialect):
+        plain = decrypt_pii(value)
+        if not plain:
+            return None
+        from datetime import date
+        try:
+            return date.fromisoformat(plain)
+        except ValueError:
+            return None
+
+
 
 def hash_pii(value: str, *, field: str = "") -> str:
     from .config import get_settings
