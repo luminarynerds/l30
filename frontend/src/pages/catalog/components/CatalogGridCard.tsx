@@ -120,32 +120,17 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
   const statusId = useId()
 
   return (
-    <Link
-      to={catalogItemLink(item.id, item.title, source)}
-      state={{ fromCatalog: true }}
-      onMouseEnter={prefetchItem}
-      onFocus={prefetchItem}
+    // Overlay-link pattern: the card is a plain positioned container; the
+    // title <Link> stretches over it via an ::after overlay. Interactive
+    // children (shelf bookmark, hold/sign-in buttons) are siblings of the
+    // anchor, lifted above the overlay with z-index — never nested inside it.
+    <div
       className={clsx(
-        'group block rounded-xl motion-safe:transition-all motion-safe:duration-150',
+        'group relative block rounded-xl motion-safe:transition-all motion-safe:duration-150',
         'hover:shadow-lg motion-safe:hover:-translate-y-0.5',
-        'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2',
-        'dark:focus:ring-offset-lsc-dark',
         shelfStatus && 'border-t-[3px]',
         shelfBorderClass,
       )}
-      aria-label={
-        (item.author && shelfLabel
-          ? t('catalog.card.ariaLabelFull', { title: item.title, author: item.author, status: statusLabel(item.status), shelfLabel })
-          : item.author
-          ? t('catalog.card.ariaLabelNoShelf', { title: item.title, author: item.author, status: statusLabel(item.status) })
-          : shelfLabel
-          ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
-          : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
-        + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
-        + `, ${FORMAT_LABELS[item.item_type] || item.item_type}`
-        + (copyCountText ? `, ${copyCountText}` : '')
-        + (item.is_large_print ? `, ${t('catalog.card.largePrint', 'Large print')}` : '')
-      }
     >
       {/* Visually-hidden status text used for the link's accessible name. */}
       <span id={statusId} className="sr-only">
@@ -209,14 +194,39 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
             from the cover overlay because the dropdown menu was clipped by
             the cover's overflow-hidden container. Adding to a list lives on
             the item detail page. */}
-        <div className="absolute top-2 left-2 flex items-center gap-1">
+        <div className="absolute top-2 left-2 z-[1] flex items-center gap-1">
           <ShelfBookmark catalogItemId={item.id} />
         </div>
       </div>
 
       {/* Title & author */}
-      <h3 id={titleId} className="font-serif text-lg text-lsc-dark dark:text-lsc-cream leading-[1.15] mb-1 line-clamp-2" title={item.title}>
-        {item.title}
+      <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream leading-[1.15] mb-1 line-clamp-2" title={item.title}>
+        {/* The card's single navigation link. The ::after overlay stretches its
+            hit area over the whole card (nearest positioned ancestor = the card
+            container). Focus ring is drawn on the overlay so the whole card
+            shows the indicator, matching the old behavior. */}
+        <Link
+          to={catalogItemLink(item.id, item.title, source)}
+          state={{ fromCatalog: true }}
+          onMouseEnter={prefetchItem}
+          onFocus={prefetchItem}
+          className="focus:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-xl focus:after:ring-2 focus:after:ring-lsc-rose focus:after:ring-offset-2 dark:focus:after:ring-offset-lsc-dark"
+          aria-label={
+            (item.author && shelfLabel
+              ? t('catalog.card.ariaLabelFull', { title: item.title, author: item.author, status: statusLabel(item.status), shelfLabel })
+              : item.author
+              ? t('catalog.card.ariaLabelNoShelf', { title: item.title, author: item.author, status: statusLabel(item.status) })
+              : shelfLabel
+              ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
+              : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
+            + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
+            + `, ${FORMAT_LABELS[item.item_type] || item.item_type}`
+            + (copyCountText ? `, ${copyCountText}` : '')
+            + (item.is_large_print ? `, ${t('catalog.card.largePrint', 'Large print')}` : '')
+          }
+        >
+          <span id={titleId}>{item.title}</span>
+        </Link>
       </h3>
       {item.author && (
         <p id={authorId} className="text-sm text-earth-600 dark:text-lsc-cream/70 mb-1.5 truncate" title={item.author}>
@@ -235,12 +245,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
       {canPlaceHold && (
         <button
           type="button"
-          className="mt-2 w-full h-9 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white motion-safe:transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            setShowHoldModal(true)
-          }}
+          className="relative z-[1] mt-2 w-full h-9 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white motion-safe:transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100"
+          onClick={() => setShowHoldModal(true)}
           aria-label={t('catalog.card.placeHoldFor', 'Place hold on this item')}
           title={t('catalog.card.placeHold', 'Place hold')}
         >
@@ -250,10 +256,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
       {!user && isHoldable && (
         <button
           type="button"
-          className="mt-2 w-full h-9 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white motion-safe:transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
+          className="relative z-[1] mt-2 w-full h-9 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white motion-safe:transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100"
+          onClick={() => {
             // Sign-in-and-return: LoginPage honors location.state.from, and
             // /catalog/{id}?action=hold re-opens the hold modal after auth.
             const { pathname, state } = catalogSignInPath(item.id, { action: 'hold' })
@@ -266,21 +270,18 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
         </button>
       )}
       {showHoldModal && createPortal(
-        // Portal out of this card's <Link>: the link applies a `transform` on
+        // Portal out of the card: the card container applies a `transform` on
         // hover, which would make it the containing block for the modal's
-        // `position: fixed` backdrop (squashing the dialog into the card). The
-        // stopPropagation wrapper keeps clicks inside the modal from bubbling
-        // through the React tree to the Link's onClick and navigating away —
-        // a portal alone does not change React-tree event propagation.
-        <div onClick={(e) => e.stopPropagation()}>
-          <PlaceHoldModal
-            item={item}
-            onClose={() => setShowHoldModal(false)}
-            onSuccess={() => setShowHoldModal(false)}
-          />
-        </div>,
+        // `position: fixed` backdrop (squashing the dialog into the card).
+        // The card is no longer an anchor, so clicks inside the modal cannot
+        // trigger a navigation — no stopPropagation needed.
+        <PlaceHoldModal
+          item={item}
+          onClose={() => setShowHoldModal(false)}
+          onSuccess={() => setShowHoldModal(false)}
+        />,
         document.body,
       )}
-    </Link>
+    </div>
   )
 })

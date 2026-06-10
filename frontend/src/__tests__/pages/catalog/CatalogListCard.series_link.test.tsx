@@ -2,8 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 import { I18nProvider } from '@/i18n/I18nContext'
@@ -93,19 +93,12 @@ describe('CatalogListCard -- series link', () => {
     expect(screen.queryByRole('link', { name: /view all in series/i })).toBeNull()
   })
 
-  it('series-link click stops propagation so outer card link is not triggered', () => {
+  it('series link is a sibling of the card link, not nested inside an anchor', () => {
+    // Overlay-link pattern: the card link no longer wraps the card content,
+    // so the series link must not sit inside any anchor. Clicking it can
+    // only ever trigger its own navigation — no stopPropagation needed.
     renderCard(makeItem({ series_name: 'Maus' }))
     const link = screen.getByRole('link', { name: /view all in series: maus/i })
-    const handler = vi.fn()
-    // Listen on the document so we observe the bubble phase.
-    document.addEventListener('click', handler, false)
-    fireEvent.click(link)
-    // The click event should still reach document (default DOM bubble) but
-    // the React onClick handler on the outer Link should not have fired.
-    // We can't easily distinguish those here without a router spy, so the
-    // important assertion is that the inner element's stopPropagation is
-    // wired; we sanity-check by inspecting the dataset hook.
-    expect(link.getAttribute('data-stops-propagation')).toBe('true')
-    document.removeEventListener('click', handler, false)
+    expect(link.parentElement?.closest('a')).toBeNull()
   })
 })
