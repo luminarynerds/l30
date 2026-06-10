@@ -612,3 +612,105 @@ class InitiativeResponse(BaseModel):
     completion_percentage: Optional[int] = None
     milestones: List[InitiativeMilestoneResponse] = []
     board_decisions: List[BoardDecisionLinkResponse] = []
+
+
+# ============ Phase 2: KPI Schemas ============
+
+
+class KPICreate(StrictInputSchema):
+    name: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    unit_of_measure: Optional[str] = None
+    target_value: Optional[Decimal] = None
+    baseline_value: Optional[Decimal] = None
+    threshold_red: Optional[Decimal] = None
+    threshold_yellow: Optional[Decimal] = None
+    threshold_green: Optional[Decimal] = None
+    frequency: str = "monthly"
+    data_source: Optional[str] = None
+    outcome_indicator_id: Optional[int] = None
+
+
+class KPIUpdate(StrictInputSchema):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    unit_of_measure: Optional[str] = None
+    target_value: Optional[Decimal] = None
+    baseline_value: Optional[Decimal] = None
+    threshold_red: Optional[Decimal] = None
+    threshold_yellow: Optional[Decimal] = None
+    threshold_green: Optional[Decimal] = None
+    frequency: Optional[str] = None
+    data_source: Optional[str] = None
+    outcome_indicator_id: Optional[int] = None
+    is_active: Optional[bool] = None
+
+
+class KPIValueCreate(StrictInputSchema):
+    value: Decimal
+    notes: Optional[str] = None
+    is_estimated: bool = False
+
+
+class KPIAlertResolve(StrictInputSchema):
+    resolution_notes: Optional[str] = None
+
+
+class KPIValueResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kpi_id: int
+    value: Decimal
+    recorded_date: Optional[datetime] = None
+    notes: Optional[str] = None
+    recorded_by_id: Optional[int] = None
+    is_estimated: bool = False
+    data_quality_score: Optional[int] = None
+
+
+class KPIAlertResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kpi_id: int
+    severity: str
+    message: str
+    triggered_at: datetime
+    threshold_violated: Optional[str] = None
+    actual_value: Optional[Decimal] = None
+    expected_value: Optional[Decimal] = None
+    acknowledged: bool = False
+    acknowledged_by_id: Optional[int] = None
+    acknowledged_at: Optional[datetime] = None
+    resolved: bool = False
+    resolution_notes: Optional[str] = None
+
+
+class KPIResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    plan_id: int
+    name: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    unit_of_measure: Optional[str] = None
+    target_value: Optional[Decimal] = None
+    baseline_value: Optional[Decimal] = None
+    current_value: Optional[Decimal] = None
+    threshold_red: Optional[Decimal] = None
+    threshold_yellow: Optional[Decimal] = None
+    threshold_green: Optional[Decimal] = None
+    frequency: Optional[str] = None
+    data_source: Optional[str] = None
+    responsible_person_id: Optional[int] = None
+    outcome_indicator_id: Optional[int] = None
+    is_active: bool = True
+    last_updated: Optional[datetime] = None
+    trend_direction: Optional[str] = None
+    variance_percentage: Optional[Decimal] = None
+    values: List[KPIValueResponse] = []
+    alerts: List[KPIAlertResponse] = []
