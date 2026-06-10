@@ -241,8 +241,9 @@ class CatalogItem(Base, TimestampMixin):
     barcode = Column(String(50), unique=True, nullable=True)
 
     # Home-page curation (see app/models/home.py + alembic home_page_001).
-    # `staff_pick=True` exposes an item to the staff_picks shelf; `featured_at`
-    # is the sort key (most-recently-featured first).
+    # ORPHANED as of feat/home-staff-picks-shelf: the staff_picks home shelf
+    # now reads staff_picks_lists, not these columns. Kept pending a dead-code
+    # /migration sweep; no current reader.
     staff_pick = Column(Boolean, nullable=False, server_default="false", default=False)
     featured_at = Column(DateTime(timezone=True), nullable=True)
 

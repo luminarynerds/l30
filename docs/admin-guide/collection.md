@@ -72,13 +72,19 @@ Shelf-reading assignments and tracking. Use to coordinate inventory
 sweeps across staff.
 
 ### Staff Picks (`/staff/picks`)
-Curate staff-pick lists shown to patrons.
+Curate staff-pick lists shown to patrons. Active lists appear on the
+public `/picks` page, feed the home page "Staff picks" shelf (newest
+additions across all active lists), and the first active list is
+highlighted on the catalog landing page. Any staff role can edit.
 
 ### Reading Lists (`/staff/reading-lists`)
 Editorial reading lists for the patron-facing catalog.
 
 ### Curated Shelves (`/staff/curated-shelves`)
-Themed "virtual shelves" surfaced on the patron homepage.
+Not currently in use: shelves saved here are not rendered anywhere on
+the public site. Use Staff Picks or the Home Page admin
+(`/staff/home-page`) instead. Queued for removal in the next dead-code
+sweep.
 
 ### Collection Analytics (`/staff/collection-analytics`)
 Usage metrics, condition trends, cost efficiency. Format distribution
