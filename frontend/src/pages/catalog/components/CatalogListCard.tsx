@@ -5,7 +5,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState, useId, useCallback, memo } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -131,7 +131,9 @@ export default memo(function CatalogListCard({
   const [imageError, setImageError] = useState(false)
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
-  const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
+  const navigate = useNavigate()
+  const isHoldable = !NON_HOLDABLE_STATUSES.has(item.status)
+  const canPlaceHold = !!user && isHoldable
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
   // Prefetch item detail on hover/focus so the navigation feels instant.
@@ -374,6 +376,23 @@ export default memo(function CatalogListCard({
                 title={t('catalog.card.placeHold', 'Place hold')}
               >
                 {t('catalog.card.placeHold', 'Place hold')}
+              </button>
+            )}
+            {!user && isHoldable && (
+              <button
+                type="button"
+                className="h-9 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  // Sign-in-and-return: LoginPage honors location.state.from,
+                  // and /catalog/{id}?action=hold re-opens the hold modal.
+                  navigate('/login', { state: { from: `/catalog/${item.id}?action=hold` } })
+                }}
+                aria-label={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
+                title={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
+              >
+                {t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
               </button>
             )}
           </div>

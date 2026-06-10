@@ -5,7 +5,6 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MapPin, ChevronDown } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import type { CatalogItem } from '@/api/api'
@@ -100,19 +99,21 @@ export function FormatTabs({
 
   const handlePlaceHoldOrWaitlist = useCallback(() => {
     if (!isLoggedIn) {
-      toast.error(t('toast.formatTabs.signInToPlaceA'))
+      // Sign-in-and-return: LoginPage honors location.state.from, and the
+      // ?action=hold deeplink re-opens the hold modal after auth.
+      navigate('/login', { state: { from: `/catalog/${currentItem.id}?action=hold` } })
       return
     }
     onPlaceHold()
-  }, [isLoggedIn, onPlaceHold])
+  }, [isLoggedIn, onPlaceHold, navigate, currentItem.id])
 
   const handleBorrowEbook = useCallback(() => {
     if (!isLoggedIn) {
-      toast.error(t('toast.formatTabs.signInToBorrowThis'))
+      navigate('/login', { state: { from: `/catalog/${currentItem.id}` } })
       return
     }
     onBorrowEbook()
-  }, [isLoggedIn, onBorrowEbook])
+  }, [isLoggedIn, onBorrowEbook, navigate, currentItem.id])
 
   const activeFormat = formats[activeTab] ?? formats[0]
   if (!activeFormat) return <></>
@@ -202,7 +203,11 @@ export function FormatTabs({
               size="lg"
               onClick={activeFormat.item_type === 'ebook' && activeFormat.status === 'available' ? handleBorrowEbook : handlePlaceHoldOrWaitlist}
             >
-              {action.label}
+              {isLoggedIn
+                ? action.label
+                : activeFormat.item_type === 'ebook' && activeFormat.status === 'available'
+                  ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
+                  : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
             </Button>
 
             {isPhysical && (
