@@ -15024,6 +15024,18 @@
       "overview": "Overview",
       "new": "New Onboarding",
       "noRecords": "No onboarding records found."
+    },
+    "cataloging": {
+      "barcodeHint": "Auto-generate creates an LSC- code",
+      "entered": "entered",
+      "fieldsEntered": "fields entered",
+      "fieldsEnteredShort": "fields entered",
+      "isbnHint": "10 or 13 digits, no dashes — triggers auto-lookup",
+      "locImportSearchLabel": "ISBN or title to import from Library of Congress",
+      "saveAndAddAnother": "Save & add another",
+      "searchingByIsbn": "Searching by ISBN",
+      "searchingByTitle": "Searching by title",
+      "yearHint": "4-digit year"
     }
   },
   "section": {
