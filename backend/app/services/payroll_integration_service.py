@@ -31,6 +31,16 @@ logger = get_logger(__name__)
 # stable even if a later punch resync flips the shift's status.
 _UNSCHEDULED_SHIFT_NOTE = "Auto-created by payroll from time clock punches (no scheduled shift)"
 
+# Pay policy multipliers read from the PayrollRecord column defaults, the single
+# source of truth, so the generation math, the stored record, and the export can
+# never disagree. Overtime/holiday multiply the full rate; weekend/evening are
+# stored as multipliers (1.1 = +10%) and paid as the add-on portion.
+_RECORD_DEFAULTS = PayrollRecord.__table__.columns
+OVERTIME_MULTIPLIER = Decimal(str(_RECORD_DEFAULTS["overtime_multiplier"].default.arg))
+HOLIDAY_MULTIPLIER = Decimal(str(_RECORD_DEFAULTS["holiday_multiplier"].default.arg))
+WEEKEND_DIFFERENTIAL = Decimal(str(_RECORD_DEFAULTS["weekend_differential"].default.arg))
+EVENING_DIFFERENTIAL = Decimal(str(_RECORD_DEFAULTS["evening_differential"].default.arg))
+
 
 class _PayableDay(NamedTuple):
     staff_id: int
@@ -132,9 +142,15 @@ class PayrollIntegrationService:
             holiday_hours = actual_hours if shift.is_holiday else 0.0
             weekend_diff_hours = actual_hours if shift.is_weekend and not shift.is_holiday else 0.0
 
-            # Evening differential (shifts ending after 6pm)
+            # Evening differential (work ending after 6pm). Use the actual worked
+            # window when punches synced one; an end earlier than the start means
+            # the shift crossed midnight, which is also evening work. Applies to
+            # the whole day's hours, not just the post-6pm slice -- punch data
+            # carries no break positions inside the window.
             evening_diff_hours = 0.0
-            if shift.scheduled_end and shift.scheduled_end.hour >= 18:
+            end_t = shift.actual_end or shift.scheduled_end
+            start_t = shift.actual_start or shift.scheduled_start
+            if end_t and (end_t.hour >= 18 or (start_t and end_t < start_t)):
                 evening_diff_hours = actual_hours
 
             # If holiday, all hours are holiday (not regular/OT)
@@ -146,10 +162,10 @@ class PayrollIntegrationService:
             if rate is not None:
                 D = Decimal
                 regular_pay = (D(regular_hours) * rate).quantize(D("0.01"))
-                overtime_pay_val = (D(overtime_hours) * rate * D("1.5")).quantize(D("0.01"))
-                holiday_pay_val = (D(holiday_hours) * rate * D("1.5")).quantize(D("0.01"))
-                weekend_diff_pay = (D(weekend_diff_hours) * rate * D("0.10")).quantize(D("0.01"))
-                evening_diff_pay = (D(evening_diff_hours) * rate * D("0.05")).quantize(D("0.01"))
+                overtime_pay_val = (D(overtime_hours) * rate * OVERTIME_MULTIPLIER).quantize(D("0.01"))
+                holiday_pay_val = (D(holiday_hours) * rate * HOLIDAY_MULTIPLIER).quantize(D("0.01"))
+                weekend_diff_pay = (D(weekend_diff_hours) * rate * (WEEKEND_DIFFERENTIAL - 1)).quantize(D("0.01"))
+                evening_diff_pay = (D(evening_diff_hours) * rate * (EVENING_DIFFERENTIAL - 1)).quantize(D("0.01"))
                 total_pay = regular_pay + overtime_pay_val + holiday_pay_val + weekend_diff_pay + evening_diff_pay
                 no_rate_flag = None
             else:
@@ -194,6 +210,10 @@ class PayrollIntegrationService:
                 holiday_hours=round(holiday_hours, 2),
                 weekend_differential_hours=round(weekend_diff_hours, 2),
                 evening_differential_hours=round(evening_diff_hours, 2),
+                overtime_multiplier=float(OVERTIME_MULTIPLIER),
+                holiday_multiplier=float(HOLIDAY_MULTIPLIER),
+                weekend_differential=float(WEEKEND_DIFFERENTIAL),
+                evening_differential=float(EVENING_DIFFERENTIAL),
                 scheduled_hours=shift.scheduled_hours,
                 actual_hours=record_actual,
                 hourly_rate_at_pay=rate,
@@ -541,8 +561,13 @@ class PayrollIntegrationService:
             "Weekend Diff Hours", "Evening Diff Hours",
             "OT Multiplier", "Holiday Multiplier",
             "Weekend Diff Rate", "Evening Diff Rate",
+            "Hourly Rate", "Regular Pay", "Overtime Pay", "Holiday Pay",
+            "Weekend Diff Pay", "Evening Diff Pay", "Total Pay",
             "Scheduled Hours", "Actual Hours", "Discrepancy Notes",
         ])
+
+        def money(value):
+            return value if value is not None else ""
 
         for r in records:
             writer.writerow([
@@ -551,6 +576,10 @@ class PayrollIntegrationService:
                 r.weekend_differential_hours, r.evening_differential_hours,
                 r.overtime_multiplier, r.holiday_multiplier,
                 r.weekend_differential, r.evening_differential,
+                money(r.hourly_rate_at_pay), money(r.regular_pay),
+                money(r.overtime_pay), money(r.holiday_pay),
+                money(r.weekend_differential_pay), money(r.evening_differential_pay),
+                money(r.total_pay),
                 r.scheduled_hours, r.actual_hours or "", r.discrepancy_notes or "",
             ])
 
@@ -575,6 +604,13 @@ class PayrollIntegrationService:
                     "holiday_multiplier": r.holiday_multiplier,
                     "weekend_differential": r.weekend_differential,
                     "evening_differential": r.evening_differential,
+                    "hourly_rate_at_pay": r.hourly_rate_at_pay,
+                    "regular_pay": r.regular_pay,
+                    "overtime_pay": r.overtime_pay,
+                    "holiday_pay": r.holiday_pay,
+                    "weekend_differential_pay": r.weekend_differential_pay,
+                    "evening_differential_pay": r.evening_differential_pay,
+                    "total_pay": r.total_pay,
                     "scheduled_hours": r.scheduled_hours,
                     "actual_hours": r.actual_hours,
                 }
