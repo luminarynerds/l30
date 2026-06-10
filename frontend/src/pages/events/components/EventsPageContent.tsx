@@ -181,6 +181,9 @@ export default function EventsPage(): React.ReactElement {
       ...rest,
       ...(debouncedSearch ? { search: debouncedSearch } : {}),
       upcoming: !showPastEvents,
+      // Backend caps page_size at 100; without this the API defaults to 20
+      // and list/calendar/print/export silently drop events past the first page.
+      per_page: 100,
     }
   }, [filters, debouncedSearch, showPastEvents])
 
