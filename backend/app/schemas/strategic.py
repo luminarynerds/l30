@@ -3,9 +3,10 @@
 
 import os
 from datetime import datetime
+from decimal import Decimal
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -473,3 +474,137 @@ class TemplateResponse(TemplateBase):
 
     class Config:
         from_attributes = True
+
+
+# ============ Phase 1: Initiative Schemas ============
+
+_INITIATIVE_STATUSES = {"planning", "approved", "in_progress", "on_hold", "completed", "cancelled"}
+_DECISION_TYPES = {"approval", "funding", "amendment", "closure"}
+
+
+class InitiativeCreate(StrictInputSchema):
+    title: str
+    description: Optional[str] = None
+    business_case: Optional[str] = None
+    expected_outcomes: List[str] = []
+    status: str = "planning"
+    start_date: Optional[datetime] = None
+    target_completion_date: Optional[datetime] = None
+    estimated_budget: Optional[Decimal] = None
+    assigned_leader_id: Optional[int] = None
+    team_members: List[int] = []
+    priority: int = Field(default=3, ge=1, le=5)
+    strategic_alignment_score: Optional[int] = Field(default=None, ge=1, le=10)
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in _INITIATIVE_STATUSES:
+            raise ValueError(f"status must be one of {_INITIATIVE_STATUSES}")
+        return v
+
+
+class InitiativeUpdate(StrictInputSchema):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    business_case: Optional[str] = None
+    expected_outcomes: Optional[List[str]] = None
+    status: Optional[str] = None
+    start_date: Optional[datetime] = None
+    target_completion_date: Optional[datetime] = None
+    actual_completion_date: Optional[datetime] = None
+    estimated_budget: Optional[Decimal] = None
+    actual_cost: Optional[Decimal] = None
+    assigned_leader_id: Optional[int] = None
+    team_members: Optional[List[int]] = None
+    priority: Optional[int] = Field(default=None, ge=1, le=5)
+    strategic_alignment_score: Optional[int] = Field(default=None, ge=1, le=10)
+    completion_percentage: Optional[int] = Field(default=None, ge=0, le=100)
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in _INITIATIVE_STATUSES:
+            raise ValueError(f"status must be one of {_INITIATIVE_STATUSES}")
+        return v
+
+
+class MilestoneCreate(StrictInputSchema):
+    title: str
+    description: Optional[str] = None
+    target_date: Optional[datetime] = None
+    dependencies: List[int] = []
+    deliverables: List[str] = []
+
+
+class BoardDecisionLinkCreate(StrictInputSchema):
+    meeting_date: datetime
+    decision_type: str
+    meeting_reference: Optional[str] = None
+    decision_summary: Optional[str] = None
+    vote_result: Optional[str] = None
+    minutes_url: Optional[str] = None
+    resolution_number: Optional[str] = None
+
+    @field_validator("decision_type")
+    @classmethod
+    def validate_decision_type(cls, v: str) -> str:
+        if v not in _DECISION_TYPES:
+            raise ValueError(f"decision_type must be one of {_DECISION_TYPES}")
+        return v
+
+
+class InitiativeMilestoneResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    initiative_id: int
+    title: str
+    description: Optional[str] = None
+    target_date: Optional[datetime] = None
+    completion_date: Optional[datetime] = None
+    dependencies: Optional[List[int]] = []
+    completed: Optional[bool] = False
+    completion_notes: Optional[str] = None
+    deliverables: Optional[List[str]] = []
+
+
+class BoardDecisionLinkResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    initiative_id: int
+    meeting_date: datetime
+    meeting_reference: Optional[str] = None
+    decision_type: Optional[str] = None
+    decision_summary: Optional[str] = None
+    vote_result: Optional[str] = None
+    minutes_url: Optional[str] = None
+    resolution_number: Optional[str] = None
+
+
+class InitiativeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    plan_id: int
+    title: str
+    description: Optional[str] = None
+    business_case: Optional[str] = None
+    expected_outcomes: Optional[List[str]] = []
+    status: str
+    start_date: Optional[datetime] = None
+    target_completion_date: Optional[datetime] = None
+    actual_completion_date: Optional[datetime] = None
+    estimated_budget: Optional[Decimal] = None
+    actual_cost: Optional[Decimal] = None
+    assigned_leader_id: Optional[int] = None
+    team_members: Optional[List[int]] = []
+    priority: Optional[int] = None
+    strategic_alignment_score: Optional[int] = None
+    board_approved: Optional[bool] = None
+    board_approval_date: Optional[datetime] = None
+    board_meeting_reference: Optional[str] = None
+    completion_percentage: Optional[int] = None
+    milestones: List[InitiativeMilestoneResponse] = []
+    board_decisions: List[BoardDecisionLinkResponse] = []

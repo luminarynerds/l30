@@ -64,6 +64,39 @@ async def get_initiatives_for_plan(
     return result.scalars().all()
 
 
+async def create_milestone(
+    db: AsyncSession,
+    initiative_id: int,
+    data: Dict[str, Any]
+) -> InitiativeMilestone:
+    milestone = InitiativeMilestone(
+        initiative_id=initiative_id,
+        **data
+    )
+    db.add(milestone)
+    await db.commit()
+    await db.refresh(milestone)
+    return milestone
+
+
+async def complete_milestone(
+    db: AsyncSession,
+    milestone_id: int,
+    completion_notes: Optional[str] = None
+) -> InitiativeMilestone:
+    result = await db.execute(
+        select(InitiativeMilestone).where(InitiativeMilestone.id == milestone_id)
+    )
+    milestone = result.scalar_one()
+    milestone.completed = True
+    milestone.completion_date = datetime.utcnow()
+    if completion_notes is not None:
+        milestone.completion_notes = completion_notes
+    await db.commit()
+    await db.refresh(milestone)
+    return milestone
+
+
 async def link_board_decision(
     db: AsyncSession,
     initiative_id: int,
