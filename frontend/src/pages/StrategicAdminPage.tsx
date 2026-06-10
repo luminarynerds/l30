@@ -455,7 +455,7 @@ export default function StrategicAdminPage() {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
               activeTab === tab.id
                 ? "text-lsc-rose border-b-2 border-earth-600"
-                : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-border"
+                : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
             }`}
           >
             <tab.icon className="h-4 w-4" />
