@@ -1229,6 +1229,9 @@
       "strategyType": "By Type",
       "strategyTypeDesc": "Match by item type only"
     },
+    "readAlikes": {
+      "title": "Anderen Leserinnen und Lesern gefiel auch"
+    },
     "relatedItems": {
       "title": "Similar available now",
       "availableNow": "Available now",

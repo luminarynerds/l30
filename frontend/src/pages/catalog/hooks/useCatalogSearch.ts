@@ -60,6 +60,7 @@ export function useCatalogSearch() {
     showImages: accessibilityShowImages,
     preferPagination,
     noFOMO,
+    keyboardShortcutsEnabled,
     announceToScreenReader,
     updateSetting: updateA11ySetting,
   } = useUnifiedAccessibility()
@@ -290,6 +291,7 @@ export function useCatalogSearch() {
     updateA11ySetting,
     announceToScreenReader,
     reduceMotion,
+    shortcutsEnabled: keyboardShortcutsEnabled,
   })
 
   // -----------------------------------------------------------------------

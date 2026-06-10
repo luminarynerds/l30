@@ -22,9 +22,12 @@ import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
 import { useRelatedFormats } from './hooks/useRelatedFormats'
+import { useItemRecommendations } from './hooks/useItemRecommendations'
 import { useHoldPosition } from './hooks/useHoldPosition'
 import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating, getPatronMoodLabels } from './utils/catalogItemUtils'
+import { catalogSignInPath } from './utils/catalogHelpers'
 import { MoodIcon } from './utils/catalogLandingConfig'
+import { HoldQueueInfo } from './components/HoldQueueInfo'
 import { ItemHeader } from './components/ItemHeader'
 import { FormatTabs } from './components/FormatTabs'
 import { ItemActions } from './components/ItemActions'
@@ -39,8 +42,10 @@ import { useRecentlyViewed } from './hooks/useRecentlyViewed'
 import { searchCatalog } from '@/api'
 import type { CatalogItem } from '@/api'
 import { RelatedItems } from './components/RelatedItems'
+import { ReadAlikes } from './components/ReadAlikes'
 import { ReadingTimeline } from './components/ReadingTimeline'
 import { NotifyWhenAvailable } from './components/NotifyWhenAvailable'
+import { IndieEbookAvailability } from './components/IndieEbookAvailability'
 import { ShelfNotes } from './components/ShelfNotes'
 import { useChallengeNotice } from './hooks/useChallengeNotice'
 
@@ -63,39 +68,6 @@ function stopSpeaking(): void {
 }
 
 // eslint-disable-next-line complexity
-
-function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
-  const [info, setInfo] = useState<{ queue_size: number; estimated_wait_days: number; total_copies: number } | null>(null)
-
-  useEffect(() => {
-    if (status !== 'checked_out' && status !== 'on_hold') return
-    fetchApi(`/catalog/items/${itemId}/hold-queue`)
-      .then(setInfo)
-      .catch(() => setInfo(null))
-  }, [itemId, status])
-
-  if (!info) return null
-
-  if (info.total_copies === 0) {
-    return (
-      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-        Not currently in our collection -- your hold reserves a spot if a copy is added.
-      </p>
-    )
-  }
-
-  if (info.queue_size === 0) {
-    return <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-1">No wait -- you would be first in line!</p>
-  }
-
-  const weeks = Math.ceil(info.estimated_wait_days / 7)
-  return (
-    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-      {info.queue_size} {info.queue_size === 1 ? 'person' : 'people'} waiting -- ~{weeks} {weeks === 1 ? 'week' : 'weeks'} estimated
-    </p>
-  )
-}
-
 export default function CatalogItemPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -121,7 +93,7 @@ export default function CatalogItemPage(): React.ReactElement {
   // so the catalog landing strip can surface "Pick up where you left off".
   useEffect(() => {
     if (item) {
-      trackStage("item_selected", { item_id: item.id, title: item.title })
+      trackStage("item_selected")
       addRecentlyViewed(item.id)
     }
   }, [item?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -134,14 +106,22 @@ export default function CatalogItemPage(): React.ReactElement {
   // doesn't have to duplicate the modal's branch/pickup logic.
   useEffect(() => {
     if (!item) return
+    // Auth guard: PlaceHoldModal needs a token, and the sign-in-and-return
+    // flow lands logged-out users on this URL before they authenticate.
+    if (!user || !token) return
     const params = new URLSearchParams(location.search)
     if (params.get('action') === 'hold') {
       itemActions.setShowHoldModal(true)
+      // Consume the param so later re-runs (e.g. token refresh giving `token`
+      // a new identity) don't re-open the modal unprompted.
+      params.delete('action')
+      navigate({ search: params.toString() }, { replace: true })
     }
-  }, [item?.id, location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item?.id, location.search, user, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Related formats
   const { formats } = useRelatedFormats(item)
+  const { items: readAlikes } = useItemRecommendations(item?.id)
 
   // Hold position
   const holdPosition = useHoldPosition(item?.id, token)
@@ -608,6 +588,7 @@ export default function CatalogItemPage(): React.ReactElement {
           <BranchAvailability itemId={item.id} />
           <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
           <HoldQueueInfo itemId={item.id} status={item.status} />
+          <IndieEbookAvailability item={item} noFOMO={noFOMO} />
           <StreamingAvailability catalogItemId={item.id} catalogItemTitle={item.title} />
         </div>
         {/* Reading Status + Rating */}
@@ -822,6 +803,9 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
       )}
 
+      {/* Read-alikes: curated + algorithmic recommendations for this item */}
+      {!quietMode && <ReadAlikes items={readAlikes} />}
+
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
         <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
@@ -939,18 +923,13 @@ export default function CatalogItemPage(): React.ReactElement {
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 onClick={() => {
-                  // Mobile sticky bar previously disabled this primary CTA
-                  // for logged-out users with no in-band explanation -- an
-                  // opaque disabled state on the most prominent control on
-                  // mobile. Route through the same sign-in-toast flow that
-                  // ``FormatTabs.handlePlaceHoldOrWaitlist`` /
-                  // ``handleBorrowEbook`` already use.
                   const isEbookBorrow = item.item_type === 'ebook' && item.status === 'available'
                   if (!user || !token) {
-                    toast.error(t(
-                      isEbookBorrow ? 'toast.formatTabs.signInToBorrowThis' : 'toast.formatTabs.signInToPlaceA',
-                      isEbookBorrow ? 'Please sign in to borrow this eBook.' : 'Please sign in to place a hold.',
-                    ))
+                    // Sign-in-and-return: LoginPage honors location.state.from,
+                    // and the ?action=hold deeplink re-opens the hold modal
+                    // after auth (auth-guarded above).
+                    const { pathname, state } = catalogSignInPath(item.id, isEbookBorrow ? undefined : { action: 'hold' })
+                    navigate(pathname, { state })
                     return
                   }
                   if (isEbookBorrow) {
@@ -962,7 +941,11 @@ export default function CatalogItemPage(): React.ReactElement {
                 disabled={isBorrowing}
                 className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
-                {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
+                {!user || !token
+                  ? item.item_type === 'ebook' && item.status === 'available'
+                    ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
+                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')
+                  : item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
               </button>
               <button
                 onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })}
