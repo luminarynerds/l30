@@ -252,7 +252,7 @@ jobs:
     if: failure() && github.event_name == 'pull_request'
     steps:
       - name: Send Slack notification on failure
-        uses: slackapi/slack-github-action@v1.24.0
+        uses: slackapi/slack-github-action@v3.0.3
         env:
           WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         with:
