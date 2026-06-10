@@ -12,7 +12,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
-from ..core.encryption import EncryptedPIIField, EncryptedString
+from ..core.encryption import EncryptedPIIField, EncryptedString, EncryptedDate
 
 
 # COPPA age threshold - users under this age require parental consent
@@ -194,7 +194,13 @@ class User(Base):
     ui_mode = Column(String(50), default='full', nullable=False)  # 'essentials' or 'full'
 
     # COPPA Compliance - Age verification and parental consent
-    date_of_birth = Column(Date, nullable=True)
+    # date_of_birth is encrypted at rest; SQL date comparisons are impossible,
+    # so under_18 is a maintained boolean for age-gate queries. NOTE: under_18
+    # is computed at write/backfill time. Recompute cadence and the exact
+    # 18th-birthday boundary semantics are PENDING Sam's decision (test_08); no
+    # recompute job is built here.
+    date_of_birth = Column(EncryptedDate, nullable=True)
+    under_18 = Column(Boolean, nullable=True, index=True)
     parent_guardian_id = Column(
         Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
     )
@@ -788,6 +794,13 @@ def _recompute_email_hash(user: "User") -> None:
     user.email_hash = email_blind_hash(normalized) if normalized else None
 
 
+def _recompute_under_18(user: "User") -> None:
+    # date_of_birth is encrypted; precompute the age gate. Computed at write
+    # time only -- see the date_of_birth column note re: recompute cadence.
+    age = user.age
+    user.under_18 = (age < TEEN_AGE_THRESHOLD) if age is not None else None
+
+
 def _recompute_phone_hash(user: "User") -> None:
     # Mirror set_phone() so a phone supplied via constructor kwarg or attribute
     # assignment still gets a searchable blind index / last4. Without this, any
@@ -813,3 +826,4 @@ def _user_before_write(mapper, connection, target: "User") -> None:
     _recompute_name_hashes(target)
     _recompute_email_hash(target)
     _recompute_phone_hash(target)
+    _recompute_under_18(target)
