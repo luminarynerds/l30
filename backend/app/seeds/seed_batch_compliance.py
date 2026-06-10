@@ -1030,7 +1030,7 @@ async def seed_batch_compliance(session: AsyncSession) -> bool:
             ("State Interlibrary Loan Network", "library_consortium", "interlibrary_loan", "Patron name and card number for ILL fulfillment.", "ILL protocol agreement", True),
             ("Payment Processing (Stripe)", "payment_processor", "payment_processing", "Card payment for fine/fee collection.", "PCI compliance agreement", True),
             ("Email Service (Resend)", "email_provider", "email_delivery", "Patron email for hold notifications.", "Data processing agreement", False),
-            ("SMS Provider (Twilio)", "sms_provider", "sms_delivery", "Patron phone for text notifications.", "Data processing agreement", False),
+            ("SMS Provider", "sms_provider", "sms_delivery", "Patron phone for text notifications.", "Data processing agreement", False),
             ("Collection Agency (ABC Collections)", "collection_agency", "collection_agency", "Patron name and amount owed for accounts over $25.", "Collection agreement", True),
             ("State Library Annual Report", "state_agency", "analytics", "Aggregated, anonymized circulation and usage statistics.", "State reporting requirement", False),
             ("Insurance Provider (after incident)", "insurance_company", "insurance_claim", "Incident details for property damage claim.", "Insurance policy terms", True),

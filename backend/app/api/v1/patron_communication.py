@@ -971,7 +971,7 @@ async def send_patron_message(
             message.delivery_error = str(e)[:500]
             logger.error(f"Email send error for patron {patron_id}: {e}")
     elif message_in.channel == MessageChannel.SMS and patron.phone:
-        # SMS delivery requires a provider (Twilio, AWS SNS, etc.)
+        # SMS delivery requires an SMS provider (none wired)
         # Record the message and mark as not yet delivered
         from ...core.config import get_settings as _get_settings
         _settings = _get_settings()
