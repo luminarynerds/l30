@@ -78,7 +78,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   useEffect(() => { trackStage("checkin_started") }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSelectPatron = useCallback((patron: Parameters<typeof search.selectPatron>[0]) => {
-    trackStage('patron_identified', { patron_id: patron.id })
+    trackStage('patron_identified')
     search.selectPatron(patron, () => {
       if (patron.is_active) {
         setTimeout(() => checkoutInputRef.current?.focus(), 100)
@@ -102,7 +102,7 @@ export default function StaffCirculationPage(): React.ReactElement {
   // Wire up checkout to refresh checkouts on complete
   const handleCheckoutRefresh = useCallback(async (patronId: number) => {
     if (!token) return
-    trackStage('items_scanned', { patron_id: patronId })
+    trackStage('items_scanned')
     const last = checkout.lastCheckout
     if (last) {
       appendActivity({

@@ -504,6 +504,30 @@ class JourneyEventBatchIngest(IngestBaseModel):
     events: TypingList[JourneyEventIngest] = PydanticField(..., max_length=50)
 
 
+# Content-identifying keys are scrubbed before persisting: journey rows carry a
+# stable hashed user_id, so storing what a patron viewed/searched would create a
+# server-side reading record (ORC 149.432). Funnel analytics only needs stage
+# names and timings.
+CONTENT_IDENTIFIER_KEYS = frozenset({
+    "title",
+    "item_id",
+    "isbn",
+    "author",
+    "query",
+    "search_term",
+    "checkout_id",
+    "patron_id",
+    "barcode",
+})
+
+
+def _scrub_properties(properties: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if not properties:
+        return properties
+    scrubbed = {k: v for k, v in properties.items() if k.lower() not in CONTENT_IDENTIFIER_KEYS}
+    return scrubbed or None
+
+
 @router.post(
     "/events",
     status_code=status.HTTP_202_ACCEPTED,
@@ -553,7 +577,7 @@ async def ingest_journey_event(  # noqa: role-check -- public analytics ingest, 
         accessibility_mode=accessibility_mode,
         browser_type=browser_type,
         os_type=os_type,
-        properties=event.properties,
+        properties=_scrub_properties(event.properties),
         error_code=event.error_code,
     )
 
@@ -616,7 +640,7 @@ async def ingest_journey_events_batch(  # noqa: role-check -- public analytics b
             accessibility_mode=accessibility_mode,
             browser_type=browser_type,
             os_type=os_type,
-            properties=event.properties,
+            properties=_scrub_properties(event.properties),
             error_code=event.error_code,
         )
         db.add(db_event)

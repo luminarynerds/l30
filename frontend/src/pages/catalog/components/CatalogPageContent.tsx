@@ -141,7 +141,7 @@ export default function CatalogPage(): React.ReactElement {
   // Track search_initiated when user submits a search
   useEffect(() => {
     if (activeQuery && !searchTrackedRef.current) {
-      trackStage("search_initiated", { query: activeQuery })
+      trackStage("search_initiated")
       searchTrackedRef.current = true
     }
     if (!activeQuery) searchTrackedRef.current = false
@@ -150,7 +150,7 @@ export default function CatalogPage(): React.ReactElement {
   // Track results_displayed when data arrives
   useEffect(() => {
     if (data && activeQuery) {
-      trackStage("results_displayed", { results_count: filteredItems.length, query: activeQuery })
+      trackStage("results_displayed", { results_count: filteredItems.length })
     }
   }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 

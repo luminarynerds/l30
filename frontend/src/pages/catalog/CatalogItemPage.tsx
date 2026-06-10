@@ -121,7 +121,7 @@ export default function CatalogItemPage(): React.ReactElement {
   // so the catalog landing strip can surface "Pick up where you left off".
   useEffect(() => {
     if (item) {
-      trackStage("item_selected", { item_id: item.id, title: item.title })
+      trackStage("item_selected")
       addRecentlyViewed(item.id)
     }
   }, [item?.id]) // eslint-disable-line react-hooks/exhaustive-deps
