@@ -157,15 +157,20 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
           </p>
         )}
 
-        {/* Series badge */}
+        {/* Series context -- renders nothing when the item has no series */}
         {item.series_name && (
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
             <Link
-              to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
+              to={`/catalog?series_facets=${encodeURIComponent(item.series_name)}`}
               className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-lsc-cream dark:bg-lsc-dark rounded-full text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium"
+              aria-label={t('aria.itemHeader.viewSeries', { seriesName: item.series_name })}
             >
-              {item.series_name}
-              {item.series_number && <span>#{item.series_number}</span>}
+              {item.series_number
+                ? t('catalogItem.series.partOfNumbered', {
+                    seriesName: item.series_name,
+                    seriesNumber: /^\d+$/.test(item.series_number) ? `#${item.series_number}` : item.series_number,
+                  })
+                : t('catalogItem.series.partOf', { seriesName: item.series_name })}
             </Link>
           </p>
         )}
