@@ -17,7 +17,7 @@ from app.schemas.strategic import (
     InitiativeCreate,
     InitiativeResponse,
     InitiativeUpdate,
-    MilestoneCreate,
+    InitiativeMilestoneCreate,
     InitiativeMilestoneResponse,
     BoardDecisionLinkCreate,
     BoardDecisionLinkResponse,
@@ -115,7 +115,7 @@ async def delete_initiative(
 @router.post("/initiatives/{initiative_id}/milestones", response_model=InitiativeMilestoneResponse, status_code=201)
 async def create_milestone_endpoint(
     initiative_id: int,
-    milestone_data: MilestoneCreate,
+    milestone_data: InitiativeMilestoneCreate,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):

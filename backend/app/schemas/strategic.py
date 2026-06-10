@@ -529,7 +529,7 @@ class InitiativeUpdate(StrictInputSchema):
         return v
 
 
-class MilestoneCreate(StrictInputSchema):
+class InitiativeMilestoneCreate(StrictInputSchema):
     title: str
     description: Optional[str] = None
     target_date: Optional[datetime] = None
