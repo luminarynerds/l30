@@ -58,7 +58,7 @@ export function PlaceHoldModal({
   // Track hold initiation
   useEffect(() => {
     trackStage('hold_initiated')
-  }, [item.id, item.title, trackStage])
+  }, [item.id, trackStage])
 
   const { token } = useAuth()
 

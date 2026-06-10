@@ -155,3 +155,125 @@ class TestJourneyEventRetention:
         remaining = {row[0] for row in result.all()}
         assert "sess_old" not in remaining
         assert "sess_recent" in remaining
+
+
+class TestScrubbingNormalization:
+    """camelCase and hyphenated key variants are caught by normalization."""
+
+    @pytest.mark.asyncio
+    async def test_camelcase_keys_are_scrubbed(
+        self, client: TestClient, db: AsyncSession
+    ):
+        response = await client.post(
+            "/api/v1/analytics/journeys/events",
+            json=_event_payload(
+                session_id="sess_camel",
+                properties={
+                    "itemId": 42,
+                    "patronId": 3,
+                    "searchTerm": "dragons",
+                    "checkoutId": 7,
+                    "safe_key": "keep_me",
+                },
+            ),
+        )
+
+        assert response.status_code == 202
+
+        result = await db.execute(
+            select(JourneyEvent).where(JourneyEvent.session_id == "sess_camel")
+        )
+        event = result.scalar_one()
+        assert event.properties == {"safe_key": "keep_me"}
+
+    @pytest.mark.asyncio
+    async def test_hyphenated_keys_are_scrubbed(
+        self, client: TestClient, db: AsyncSession
+    ):
+        response = await client.post(
+            "/api/v1/analytics/journeys/events",
+            json=_event_payload(
+                session_id="sess_hyphen",
+                properties={
+                    "patron-id": 5,
+                    "item-id": 9,
+                    "search-term": "mystery",
+                    "results_count": 10,
+                },
+            ),
+        )
+
+        assert response.status_code == 202
+
+        result = await db.execute(
+            select(JourneyEvent).where(JourneyEvent.session_id == "sess_hyphen")
+        )
+        event = result.scalar_one()
+        assert event.properties == {"results_count": 10}
+
+
+class TestScrubbingNested:
+    """Denylist keys inside nested dicts and lists-of-dicts are scrubbed recursively."""
+
+    @pytest.mark.asyncio
+    async def test_nested_dict_keys_scrubbed(
+        self, client: TestClient, db: AsyncSession
+    ):
+        response = await client.post(
+            "/api/v1/analytics/journeys/events",
+            json=_event_payload(
+                session_id="sess_nested_dict",
+                properties={
+                    "item": {
+                        "item_id": 42,
+                        "title": "Dune",
+                        "shelf": "SF",
+                    },
+                    "stage": "selected",
+                },
+            ),
+        )
+
+        assert response.status_code == 202
+
+        result = await db.execute(
+            select(JourneyEvent).where(
+                JourneyEvent.session_id == "sess_nested_dict"
+            )
+        )
+        event = result.scalar_one()
+        assert event.properties == {
+            "item": {"shelf": "SF"},
+            "stage": "selected",
+        }
+
+    @pytest.mark.asyncio
+    async def test_list_of_dicts_keys_scrubbed(
+        self, client: TestClient, db: AsyncSession
+    ):
+        response = await client.post(
+            "/api/v1/analytics/journeys/events",
+            json=_event_payload(
+                session_id="sess_nested_list",
+                properties={
+                    "results": [
+                        {"item_id": 1, "title": "A", "format": "book"},
+                        {"item_id": 2, "title": "B", "format": "ebook"},
+                    ],
+                    "count": 2,
+                },
+            ),
+        )
+
+        assert response.status_code == 202
+
+        result = await db.execute(
+            select(JourneyEvent).where(
+                JourneyEvent.session_id == "sess_nested_list"
+            )
+        )
+        event = result.scalar_one()
+        assert event.properties == {
+            "results": [{"format": "book"}, {"format": "ebook"}],
+            "count": 2,
+        }
