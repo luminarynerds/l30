@@ -2138,6 +2138,8 @@
       "allTags": "All Tags",
       "browsingArchive": "Browsing historical events from the archive",
       "clearAll": "Clear All",
+      "filterByLanguage": "Program language",
+      "clearLanguages": "Clear all language filters",
       "filterByAudience": "Filter by audience",
       "filterByCategory": "Filter by category",
       "filterByTag": "Filter by tag",
@@ -2156,7 +2158,9 @@
         "assistiveListening": "Assistive listening",
         "sensory": "Sensory-friendly",
         "largePrint": "Large print available"
-      }
+      },
+      "filterByBranch": "Location / branch",
+      "clearBranches": "Clear all branch filters"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -2220,9 +2224,11 @@
     "spotsLeft": "{count} spots left",
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
+    "inLanguage": "In {language}",
     "startsIn": "Starts in {time}!",
     "status": {
-      "loading": "Loading events..."
+      "loading": "Loading events...",
+      "resultsFound": "{count, plural, =1 {1 event found} other {# events found}}"
     },
     "thisWeek": {
       "title": "This week",
@@ -2362,7 +2368,8 @@
       "quietSpace": "A quiet space is available"
     },
     "linear": "Linear",
-    "linearView": "Linear view"
+    "linearView": "Linear view",
+    "todayThisWeek": "Today & this week"
   },
   "faq": {
     "all": "All",
@@ -8750,9 +8757,9 @@
     },
     "eventFull": "Event is full - join waitlist",
     "field": {
-      "email": "Email Address *",
+      "email": "Email Address",
       "fullName": "Full Name *",
-      "phone": "Phone Number (optional)",
+      "phone": "Phone Number",
       "reminderRequested": "Send me a reminder 24 hours before this event",
       "photoRelease": "I consent to being photographed at this event."
     },
@@ -8772,7 +8779,14 @@
       "register": "Register for Event"
     },
     "help": {
-      "reminderRequested": "We'll send one email the day before. You can opt out anytime."
+      "reminderRequested": "We'll send one email the day before. You can opt out anytime.",
+      "contactMethod": "Share an email or a phone number — whichever works for you. We just need one way to reach you.",
+      "noContactNote": "No email or phone? No problem — call us at {{phone}} or stop by the desk and we'll sign you up.",
+      "noContactNoteGeneric": "No email or phone? No problem — call the library or stop by the desk and we'll sign you up."
+    },
+    "error": {
+      "contactRequired": "Please add an email or a phone number so we can reach you about this event.",
+      "waitlistNeedsEmail": "Waitlist invitations go out by email, so we need an email address for this one."
     }
   },
   "releaseRadar": {
@@ -15029,6 +15043,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select a category...",
       "audience": "Audience",
+      "eventLanguage": "Program language",
+      "eventLanguagePlaceholder": "Not specified",
       "audiencePlaceholder": "Select an audience...",
       "location": "Location",
       "branch": "Branch",

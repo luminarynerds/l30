@@ -35,6 +35,11 @@ class Event(Base, TimestampMixin):
         String(100), nullable=True
     )  # e.g., "Book Club", "Story Time", "Workshop"
 
+    # Language the program is conducted in, as an ISO 639-1 code ("es", "zh").
+    # NULL = unspecified (most events; historically English-default). Distinct
+    # from the ASL accessibility flag — this is the spoken program language.
+    event_language = Column(String(20), nullable=True, index=True)
+
     # Tags for granular filtering (e.g., "crafts", "stem", "music", "outdoor")
     tags = Column(ARRAY(String(50)), nullable=True, default=list)
 

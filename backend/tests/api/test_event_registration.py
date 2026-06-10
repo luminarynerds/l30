@@ -182,3 +182,106 @@ async def test_event_registration_model_round_trips_photo_release(test_db):
     await test_db.commit()
     await test_db.refresh(reg2)
     assert reg2.photo_release_granted is None
+
+
+# ============================================================================
+# Email-or-phone contact requirement (registration escape hatch). Patrons
+# without email can register phone-only; neither contact method is a 422.
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_registration_create_schema_requires_email_or_phone():
+    """Direct schema test — does not depend on DB dialect."""
+    from pydantic import ValidationError
+
+    from app.schemas.event_registration import RegistrationCreate
+
+    # Phone-only is valid.
+    phone_only = RegistrationCreate(patron_name="P", patron_phone="555-867-5309")
+    assert phone_only.patron_email is None
+
+    # Email-only stays valid (the historical shape).
+    email_only = RegistrationCreate(patron_name="E", patron_email="e@example.com")
+    assert email_only.patron_phone is None
+
+    # Neither is rejected.
+    with pytest.raises(ValidationError):
+        RegistrationCreate(patron_name="N")
+
+
+@pytest.mark.asyncio
+async def test_register_neither_contact_method_is_422(test_db, client):
+    """HTTP path: missing both email and phone fails request validation
+    (422) before the handler runs — works on either DB backend."""
+    event = await _create_event(test_db, photos_will_be_taken=False)
+
+    resp = await client.post(
+        f"/api/v1/events/{event.id}/register",
+        json={"patron_name": "No Contact"},
+    )
+    assert resp.status_code == 422, resp.text
+
+
+@pytest.mark.asyncio
+async def test_register_phone_only_succeeds(test_db, client, monkeypatch):
+    """Phone-only registration persists with NULL email and skips the
+    confirmation email path without erroring."""
+    if _is_sqlite(test_db):
+        pytest.skip(
+            "Register endpoint requires tz-aware datetimes; "
+            "run with Postgres test DB."
+        )
+    from app.api.v1 import events as events_module
+
+    async def _fake_verify(*_args, **_kwargs):
+        return True
+
+    monkeypatch.setattr(events_module, "verify_turnstile", _fake_verify)
+
+    event = await _create_event(test_db, photos_will_be_taken=False)
+
+    resp = await client.post(
+        f"/api/v1/events/{event.id}/register",
+        json={"patron_name": "Phone Patron", "patron_phone": "555-867-5309"},
+    )
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert body["patron_email"] is None
+    assert body["patron_phone"] == "555-867-5309"
+    assert body["status"] == "confirmed"
+
+    # Same phone again is a duplicate (phone-keyed dedup for phone-only).
+    resp2 = await client.post(
+        f"/api/v1/events/{event.id}/register",
+        json={"patron_name": "Phone Patron", "patron_phone": "555-867-5309"},
+    )
+    assert resp2.status_code == 409, resp2.text
+
+
+@pytest.mark.asyncio
+async def test_event_registration_model_allows_null_email(test_db):
+    """ORM-level: patron_email column is nullable (phone-only rows)."""
+    n = datetime.now(timezone.utc)
+    if _is_sqlite(test_db):
+        n = n.replace(tzinfo=None)
+    event = Event(
+        title="Phone only",
+        start_time=n + timedelta(days=7),
+        is_published=True,
+    )
+    test_db.add(event)
+    await test_db.commit()
+    await test_db.refresh(event)
+
+    reg = EventRegistration(
+        event_id=event.id,
+        patron_name="Phone Patron",
+        patron_email=None,
+        patron_phone="555-867-5309",
+    )
+    test_db.add(reg)
+    await test_db.commit()
+    await test_db.refresh(reg)
+    assert reg.patron_email is None
+    assert reg.patron_phone == "555-867-5309"

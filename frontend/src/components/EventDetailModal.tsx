@@ -670,12 +670,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               </div>
 
               {/* Location */}
-              {event.location && (
+              {(event.location || event.branch_name) && (
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.location')}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{event.location}</p>
+                    {event.location && (
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{event.location}</p>
+                    )}
+                    {event.branch_name && event.branch_name !== event.location && (
+                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{event.branch_name}</p>
+                    )}
                     {event.is_virtual && (
                       <span className="inline-block mt-1 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light rounded">
                         {t('events.detail.virtualEvent')}

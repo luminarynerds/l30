@@ -1950,6 +1950,8 @@
       "allTags": "Toutes les étiquettes",
       "browsingArchive": "Parcours des événements historiques des archives",
       "clearAll": "Tout effacer",
+      "filterByLanguage": "Langue du programme",
+      "clearLanguages": "Effacer tous les filtres de langue",
       "filterByAudience": "Filtrer par public",
       "filterByCategory": "Filtrer par catégorie",
       "filterByTag": "Filtrer par étiquette",
@@ -1957,7 +1959,9 @@
       "showPastEvents": "Afficher les événements passés",
       "showingPastEvents": "Affichage des événements passés",
       "title": "Filtres",
-      "clearAudiences": "Effacer les publics"
+      "clearAudiences": "Effacer les publics",
+      "filterByBranch": "Lieu / succursale",
+      "clearBranches": "Effacer tous les filtres de succursale"
     },
     "freeEvent": "Événement gratuit",
     "happeningToday": "Aujourd'hui",
@@ -2010,9 +2014,11 @@
     "spotsLeft": "{count} places restantes",
     "spotsOfTotal": "{remaining} places restantes sur {total}",
     "spotsRemaining": "{count, plural, =0 {Aucune place restante} =1 {1 place restante} other {# places restantes}}",
+    "inLanguage": "En {language}",
     "startsIn": "Commence dans {time} !",
     "status": {
-      "loading": "Loading events..."
+      "loading": "Loading events...",
+      "resultsFound": "{count, plural, =1 {1 événement trouvé} other {# événements trouvés}}"
     },
     "thisWeek": "Cette semaine",
     "ticketsRequired": "Billets requis",
@@ -2095,7 +2101,8 @@
       "title": "Vos événements",
       "expand": "Afficher",
       "collapse": "Masquer"
-    }
+    },
+    "todayThisWeek": "Aujourd'hui et cette semaine"
   },
   "faq": {
     "all": "Toutes",
@@ -7163,9 +7170,9 @@
     },
     "eventFull": "Event is full - join waitlist",
     "field": {
-      "email": "Email Address *",
+      "email": "Adresse e-mail",
       "fullName": "Full Name *",
-      "phone": "Phone Number (optional)",
+      "phone": "Numéro de téléphone",
       "reminderRequested": "Send me a reminder 24 hours before this event",
       "photoRelease": "I consent to being photographed at this event."
     },
@@ -7185,7 +7192,14 @@
       "register": "Register for Event"
     },
     "help": {
-      "reminderRequested": "We'll send one email the day before. You can opt out anytime."
+      "reminderRequested": "We'll send one email the day before. You can opt out anytime.",
+      "contactMethod": "Indiquez un e-mail ou un numéro de téléphone, à votre convenance. Il nous suffit d'un moyen de vous joindre.",
+      "noContactNote": "Ni e-mail ni téléphone ? Pas de souci : appelez-nous au {{phone}} ou passez au comptoir et nous vous inscrirons.",
+      "noContactNoteGeneric": "Ni e-mail ni téléphone ? Pas de souci : appelez la bibliothèque ou passez au comptoir et nous vous inscrirons."
+    },
+    "error": {
+      "contactRequired": "Veuillez ajouter un e-mail ou un numéro de téléphone afin que nous puissions vous joindre au sujet de cet événement.",
+      "waitlistNeedsEmail": "Les invitations de la liste d'attente sont envoyées par e-mail ; il nous faut donc une adresse e-mail pour celle-ci."
     }
   },
   "releaseRadar": {
@@ -12392,6 +12406,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select a category...",
       "audience": "Audience",
+      "eventLanguage": "Langue du programme",
+      "eventLanguagePlaceholder": "Non précisée",
       "audiencePlaceholder": "Select an audience...",
       "location": "Location",
       "branch": "Branch",

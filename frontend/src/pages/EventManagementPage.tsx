@@ -132,6 +132,7 @@ export default function EventManagementPage(): React.ReactElement {
     if (formData.description) eventData.description = formData.description
     if (formData.category) eventData.category = formData.category
     if (formData.audience) eventData.audience = formData.audience
+    if (formData.event_language) eventData.event_language = formData.event_language
     if (formData.location) eventData.location = formData.location
     if (formData.end_time) eventData.end_time = toApiDateTime(formData.end_time)
 
@@ -440,6 +441,7 @@ export default function EventManagementPage(): React.ReactElement {
                     description: editingEvent.description || '',
                     category: editingEvent.category || '',
                     audience: editingEvent.audience || '',
+                    event_language: editingEvent.event_language || '',
                     location: editingEvent.location || '',
                     start_time: toDateTimeLocalValue(editingEvent.start_time),
                     end_time: editingEvent.end_time ? toDateTimeLocalValue(editingEvent.end_time) : '',

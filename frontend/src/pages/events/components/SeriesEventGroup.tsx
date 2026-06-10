@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { CalendarPlus, Clock, MapPin, Repeat } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
-import { formatTime } from '@/pages/events/utils/formatters'
+import { formatTime, getDateLocale } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
 import type { SeriesGroup } from '@/pages/events/utils/eventsPageUtils'
 
@@ -73,7 +73,7 @@ export default function SeriesEventGroup({
           >
             <div className="w-12 h-12 flex-shrink-0 bg-lsc-cream dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
-                {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                {new Date(event.start_time).toLocaleDateString(getDateLocale(), { month: 'short' })}
               </span>
               <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                 {new Date(event.start_time).getDate()}

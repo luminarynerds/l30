@@ -2,23 +2,32 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { getCurrentLanguage } from '@/i18n/translations'
+
 // Library wall-clock zone. l/30 lives in Eastern. Anchored here so every
 // /events render shows local time regardless of the viewer's browser tz.
 // If we ever expose a server-side tz config, swap this for a runtime read.
 export const LIBRARY_TIMEZONE = 'America/New_York'
 
-export function formatTime(dateStr: string): string {
+// Active UI locale for date rendering. Reads the i18n module-level language
+// (kept in sync by I18nProvider); components re-render on language change so
+// render-time calls always see the fresh value.
+export function getDateLocale(): string {
+  return getCurrentLanguage()
+}
+
+export function formatTime(dateStr: string, locale: string = getDateLocale()): string {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString(locale, {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: LIBRARY_TIMEZONE,
   })
 }
 
-export function formatFullDate(dateStr: string): string {
+export function formatFullDate(dateStr: string, locale: string = getDateLocale()): string {
   const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(locale, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -27,15 +36,15 @@ export function formatFullDate(dateStr: string): string {
   })
 }
 
-function formatShortDay(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+function formatShortDay(date: Date, locale: string = getDateLocale()): string {
+  return date.toLocaleDateString(locale, {
     weekday: 'short',
     timeZone: LIBRARY_TIMEZONE,
   })
 }
 
-function formatShortDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+function formatShortDate(date: Date, locale: string = getDateLocale()): string {
+  return date.toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -44,6 +53,7 @@ function formatShortDate(date: Date): string {
 }
 
 function sameLibraryDay(a: Date, b: Date): boolean {
+  // 'en-US' on purpose: output is only compared with itself, never rendered.
   const fmt = new Intl.DateTimeFormat('en-US', {
     timeZone: LIBRARY_TIMEZONE,
     year: 'numeric',
@@ -94,6 +104,7 @@ export function formatEventDateTimeRange(
 
   // "All-day" heuristic: starts at library-local 00:00 and runs >= 23h.
   // Avoids labeling a normal 9am-5pm event as all-day.
+  // 'en-US' on purpose: numeric-hour extraction, never rendered.
   const localHour = Number(
     new Intl.DateTimeFormat('en-US', {
       timeZone: LIBRARY_TIMEZONE,
@@ -110,4 +121,17 @@ export function formatEventDateTimeRange(
   return duration
     ? `${dayLabel}, ${formatTime(startStr)} (${duration})`
     : `${dayLabel}, ${formatTime(startStr)}`
+}
+
+/**
+ * Human-readable name for an ISO 639-1 program-language code ("es" ->
+ * "Spanish" / "español" depending on the active locale). Falls back to the
+ * raw code if Intl can't resolve it (bad/legacy value).
+ */
+export function formatLanguageName(code: string, locale: string = getDateLocale()): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'language' }).of(code) ?? code
+  } catch {
+    return code
+  }
 }

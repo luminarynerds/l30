@@ -15,6 +15,8 @@ interface ThisWeekStripProps {
   isLoading?: boolean
   /** Scroll target when an empty day column is clicked. */
   scrollTargetRef?: RefObject<HTMLElement | null>
+  /** Rendered inside the merged "Today & this week" band: no own border/heading. */
+  embedded?: boolean
 }
 
 // Local audience color band — patron-side, not a shared concern with category colors.
@@ -51,7 +53,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
-export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: ThisWeekStripProps): React.ReactElement {
+export default function ThisWeekStrip({ events, isLoading, scrollTargetRef, embedded = false }: ThisWeekStripProps): React.ReactElement {
   const { t } = useTranslation()
   const { settings } = useAccessibility()
 
@@ -83,7 +85,7 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
     return (
       <section
         aria-label={t('events.thisWeek.title', 'This week')}
-        className="rounded-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/40 p-3"
+        className={embedded ? '' : 'rounded-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/40 p-3'}
         data-testid="this-week-strip-skeleton"
       >
         <div className="flex md:grid md:grid-cols-7 gap-2 overflow-x-auto snap-x">
@@ -109,14 +111,16 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef }: Th
   return (
     <section
       aria-label={t('events.thisWeek.title', 'This week')}
-      className="rounded-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/40 p-3"
+      className={embedded ? '' : 'rounded-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/40 p-3'}
     >
-      <div className="flex items-center gap-2 mb-3">
-        <Calendar aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
-        <h2 className="text-sm font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-          {t('events.thisWeek.title', 'This week')}
-        </h2>
-      </div>
+      {!embedded && (
+        <div className="flex items-center gap-2 mb-3">
+          <Calendar aria-hidden="true" className="w-4 h-4 text-lsc-rose dark:text-lsc-rose-light" />
+          <h2 className="text-sm font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            {t('events.thisWeek.title', 'This week')}
+          </h2>
+        </div>
+      )}
       <div className="flex md:grid md:grid-cols-7 gap-2 overflow-x-auto snap-x pb-1">
         {days.map((d) => {
           const key = dayKey(d)

@@ -1393,6 +1393,164 @@ async def test_list_events_accessibility_unknown_token_ignored(test_db, client):
 
 
 # ============================================================================
+# GET /events filtering: program language (event_language, OR semantics)
+# ============================================================================
+
+
+@pytest.mark.asyncio
+async def test_list_events_language_single(test_db, client):
+    """`languages=es` returns only events conducted in Spanish."""
+    await _create_event_at(
+        test_db, title="Cuentos", start_offset_days=2, event_language="es"
+    )
+    await _create_event_at(
+        test_db, title="Story Time", start_offset_days=3, event_language="en"
+    )
+    await _create_event_at(test_db, title="Unspecified", start_offset_days=4)
+
+    resp = await client.get("/api/v1/events?languages=es")
+    assert resp.status_code == 200, resp.text
+    titles = {r["title"] for r in resp.json()["data"]}
+    assert titles == {"Cuentos"}, titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_language_multiple_is_or_semantics(test_db, client):
+    """Multiple `languages` values match ANY (OR), mirroring `audiences`."""
+    await _create_event_at(
+        test_db, title="Cuentos", start_offset_days=2, event_language="es"
+    )
+    await _create_event_at(
+        test_db, title="Gushi", start_offset_days=3, event_language="zh"
+    )
+    await _create_event_at(
+        test_db, title="Story Time", start_offset_days=4, event_language="en"
+    )
+
+    resp = await client.get("/api/v1/events?languages=es&languages=zh")
+    assert resp.status_code == 200, resp.text
+    titles = {r["title"] for r in resp.json()["data"]}
+    assert titles == {"Cuentos", "Gushi"}, titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_language_in_public_response(test_db, client):
+    """event_language is exposed on the public list payload (not sensitive)."""
+    await _create_event_at(
+        test_db, title="Cuentos", start_offset_days=2, event_language="es"
+    )
+
+    resp = await client.get("/api/v1/events")
+    assert resp.status_code == 200, resp.text
+    row = next(r for r in resp.json()["data"] if r["title"] == "Cuentos")
+    assert row["event_language"] == "es"
+
+
+# ============================================================================
+# GET /events filtering: hosting branch (branch_ids, OR semantics)
+# ============================================================================
+
+
+async def _create_branch(db, *, name: str):
+    from app.models.multi_branch import Branch, LibrarySystem
+
+    system = (
+        await db.execute(_bulk_select(LibrarySystem).limit(1))
+    ).scalar_one_or_none()
+    if system is None:
+        system = LibrarySystem(code="TST", name="Test System")
+        db.add(system)
+        await db.flush()
+    branch = Branch(
+        library_system_id=system.id,
+        code=name[:10].upper().replace(" ", ""),
+        name=name,
+    )
+    db.add(branch)
+    await db.commit()
+    await db.refresh(branch)
+    return branch
+
+
+@pytest.mark.asyncio
+async def test_list_events_branch_filter_single(test_db, client):
+    """`branch_ids=N` returns only events hosted at that branch; events with
+    no branch assigned are excluded while the filter is active."""
+    main = await _create_branch(test_db, name="Main Library")
+    north = await _create_branch(test_db, name="North Branch")
+    await _create_event_at(
+        test_db, title="At Main", start_offset_days=2, branch_id=main.id
+    )
+    await _create_event_at(
+        test_db, title="At North", start_offset_days=3, branch_id=north.id
+    )
+    await _create_event_at(test_db, title="No Branch", start_offset_days=4)
+
+    resp = await client.get(f"/api/v1/events?branch_ids={main.id}")
+    assert resp.status_code == 200, resp.text
+    titles = {r["title"] for r in resp.json()["data"]}
+    assert titles == {"At Main"}, titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_branch_filter_multiple_is_or_semantics(test_db, client):
+    """Multiple `branch_ids` values match ANY (OR), mirroring `audiences`."""
+    main = await _create_branch(test_db, name="Main Library")
+    north = await _create_branch(test_db, name="North Branch")
+    south = await _create_branch(test_db, name="South Branch")
+    await _create_event_at(
+        test_db, title="At Main", start_offset_days=2, branch_id=main.id
+    )
+    await _create_event_at(
+        test_db, title="At North", start_offset_days=3, branch_id=north.id
+    )
+    await _create_event_at(
+        test_db, title="At South", start_offset_days=4, branch_id=south.id
+    )
+
+    resp = await client.get(
+        f"/api/v1/events?branch_ids={main.id}&branch_ids={north.id}"
+    )
+    assert resp.status_code == 200, resp.text
+    titles = {r["title"] for r in resp.json()["data"]}
+    assert titles == {"At Main", "At North"}, titles
+
+
+@pytest.mark.asyncio
+async def test_list_events_branch_id_and_name_in_public_response(test_db, client):
+    """branch_id and the resolved branch_name are exposed on the public list
+    payload; branchless events carry nulls."""
+    main = await _create_branch(test_db, name="Main Library")
+    await _create_event_at(
+        test_db, title="At Main", start_offset_days=2, branch_id=main.id
+    )
+    await _create_event_at(test_db, title="No Branch", start_offset_days=3)
+
+    resp = await client.get("/api/v1/events")
+    assert resp.status_code == 200, resp.text
+    rows = {r["title"]: r for r in resp.json()["data"]}
+    assert rows["At Main"]["branch_id"] == main.id
+    assert rows["At Main"]["branch_name"] == "Main Library"
+    assert rows["No Branch"]["branch_id"] is None
+    assert rows["No Branch"]["branch_name"] is None
+
+
+@pytest.mark.asyncio
+async def test_get_event_detail_exposes_branch_name(test_db, client):
+    """The single-event endpoint resolves branch_name too."""
+    main = await _create_branch(test_db, name="Main Library")
+    event = await _create_event_at(
+        test_db, title="At Main", start_offset_days=2, branch_id=main.id
+    )
+
+    resp = await client.get(f"/api/v1/events/{event.id}")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["branch_id"] == main.id
+    assert body["branch_name"] == "Main Library"
+
+
+# ============================================================================
 # Structured sensory fields (events review enhancement #2): lighting,
 # noise_level, crowd_size, quiet_space_available — staff-set descriptors that
 # let sensory-sensitive patrons pre-assess an event.

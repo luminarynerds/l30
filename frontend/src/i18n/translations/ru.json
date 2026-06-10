@@ -1915,6 +1915,8 @@
       "allTags": "All Tags",
       "browsingArchive": "Browsing historical events from the archive",
       "clearAll": "Clear All",
+      "filterByLanguage": "Язык программы",
+      "clearLanguages": "Сбросить все фильтры языка",
       "filterByAudience": "Filter by audience",
       "filterByCategory": "Filter by category",
       "filterByTag": "Filter by tag",
@@ -1922,7 +1924,9 @@
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
       "title": "Filters",
-      "clearAudiences": "Clear audiences"
+      "clearAudiences": "Clear audiences",
+      "filterByBranch": "Местоположение / филиал",
+      "clearBranches": "Сбросить все фильтры филиалов"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1975,9 +1979,11 @@
     "spotsLeft": "{count} spots left",
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
+    "inLanguage": "На языке: {language}",
     "startsIn": "Starts in {time}!",
     "status": {
-      "loading": "Loading events..."
+      "loading": "Loading events...",
+      "resultsFound": "{count, plural, =1 {Найдено 1 мероприятие} other {Найдено мероприятий: #}}"
     },
     "thisWeek": "This Week",
     "ticketsRequired": "Tickets Required",
@@ -2060,7 +2066,8 @@
       "title": "Ваши события",
       "expand": "Показать",
       "collapse": "Скрыть"
-    }
+    },
+    "todayThisWeek": "Сегодня и на этой неделе"
   },
   "faq": {
     "all": "Все",
@@ -6800,9 +6807,9 @@
     },
     "eventFull": "Event is full - join waitlist",
     "field": {
-      "email": "Email Address *",
+      "email": "Адрес электронной почты",
       "fullName": "Full Name *",
-      "phone": "Phone Number (optional)",
+      "phone": "Номер телефона",
       "reminderRequested": "Send me a reminder 24 hours before this event",
       "photoRelease": "I consent to being photographed at this event."
     },
@@ -6822,7 +6829,14 @@
       "register": "Register for Event"
     },
     "help": {
-      "reminderRequested": "We'll send one email the day before. You can opt out anytime."
+      "reminderRequested": "We'll send one email the day before. You can opt out anytime.",
+      "contactMethod": "Укажите электронную почту или номер телефона — как вам удобнее. Нам нужен лишь один способ связаться с вами.",
+      "noContactNote": "Нет почты и телефона? Не беда — позвоните нам по номеру {{phone}} или подойдите к стойке, и мы вас запишем.",
+      "noContactNoteGeneric": "Нет почты и телефона? Не беда — позвоните в библиотеку или подойдите к стойке, и мы вас запишем."
+    },
+    "error": {
+      "contactRequired": "Пожалуйста, укажите электронную почту или номер телефона, чтобы мы могли связаться с вами по поводу этого события.",
+      "waitlistNeedsEmail": "Приглашения из листа ожидания отправляются по электронной почте, поэтому здесь нужен адрес почты."
     }
   },
   "releaseRadar": {
@@ -11595,6 +11609,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select a category...",
       "audience": "Audience",
+      "eventLanguage": "Язык программы",
+      "eventLanguagePlaceholder": "Не указан",
       "audiencePlaceholder": "Select an audience...",
       "location": "Location",
       "branch": "Branch",

@@ -1915,6 +1915,8 @@
       "allTags": "All Tags",
       "browsingArchive": "Browsing historical events from the archive",
       "clearAll": "Clear All",
+      "filterByLanguage": "لغة البرنامج",
+      "clearLanguages": "مسح جميع عوامل تصفية اللغة",
       "filterByAudience": "Filter by audience",
       "filterByCategory": "Filter by category",
       "filterByTag": "Filter by tag",
@@ -1922,7 +1924,9 @@
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
       "title": "Filters",
-      "clearAudiences": "Clear audiences"
+      "clearAudiences": "Clear audiences",
+      "filterByBranch": "الموقع / الفرع",
+      "clearBranches": "مسح جميع عوامل تصفية الفروع"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1975,9 +1979,11 @@
     "spotsLeft": "{count} spots left",
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
+    "inLanguage": "باللغة {language}",
     "startsIn": "Starts in {time}!",
     "status": {
-      "loading": "Loading events..."
+      "loading": "Loading events...",
+      "resultsFound": "{count, plural, =1 {تم العثور على فعالية واحدة} other {تم العثور على # فعاليات}}"
     },
     "thisWeek": "This Week",
     "ticketsRequired": "Tickets Required",
@@ -2060,7 +2066,8 @@
       "title": "فعالياتك",
       "expand": "عرض",
       "collapse": "إخفاء"
-    }
+    },
+    "todayThisWeek": "اليوم وهذا الأسبوع"
   },
   "faq": {
     "all": "الكل",
@@ -6797,9 +6804,9 @@
     },
     "eventFull": "Event is full - join waitlist",
     "field": {
-      "email": "Email Address *",
+      "email": "البريد الإلكتروني",
       "fullName": "Full Name *",
-      "phone": "Phone Number (optional)",
+      "phone": "رقم الهاتف",
       "reminderRequested": "Send me a reminder 24 hours before this event",
       "photoRelease": "I consent to being photographed at this event."
     },
@@ -6819,7 +6826,14 @@
       "register": "Register for Event"
     },
     "help": {
-      "reminderRequested": "We'll send one email the day before. You can opt out anytime."
+      "reminderRequested": "We'll send one email the day before. You can opt out anytime.",
+      "contactMethod": "شاركنا بريدًا إلكترونيًا أو رقم هاتف — أيهما يناسبك. نحتاج فقط إلى وسيلة واحدة للتواصل معك.",
+      "noContactNote": "لا بريد إلكتروني ولا هاتف؟ لا مشكلة — اتصل بنا على {{phone}} أو مرّ على مكتب الاستقبال وسنسجّلك.",
+      "noContactNoteGeneric": "لا بريد إلكتروني ولا هاتف؟ لا مشكلة — اتصل بالمكتبة أو مرّ على مكتب الاستقبال وسنسجّلك."
+    },
+    "error": {
+      "contactRequired": "يرجى إضافة بريد إلكتروني أو رقم هاتف حتى نتمكن من التواصل معك بشأن هذه الفعالية.",
+      "waitlistNeedsEmail": "تُرسل دعوات قائمة الانتظار عبر البريد الإلكتروني، لذا نحتاج هنا إلى عنوان بريد إلكتروني."
     }
   },
   "releaseRadar": {
@@ -11592,6 +11606,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select a category...",
       "audience": "Audience",
+      "eventLanguage": "لغة البرنامج",
+      "eventLanguagePlaceholder": "غير محددة",
       "audiencePlaceholder": "Select an audience...",
       "location": "Location",
       "branch": "Branch",
