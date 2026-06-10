@@ -33,7 +33,7 @@ from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
 from ....models.gamification import UserStats, UserAchievement, Achievement
 from ....models.patron_communication import PatronNote
-from ....models.user import User, UserRole, PatronStatus, name_blind_hash, name_search_clause
+from ....models.user import User, UserRole, PatronStatus, name_blind_hash, name_search_clause, email_match_clause, email_blind_hash
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
@@ -172,6 +172,11 @@ def _build_patron_search_filter(search: str):
     name_clause = name_search_clause(search_normalized)
     if name_clause is not None:
         text_filters.append(name_clause)
+
+    # Email encrypted: exact-match via hash (substring email search dropped).
+    email_clause = email_match_clause(search_normalized)
+    if email_clause is not None:
+        text_filters.append(email_clause)
 
     if compact_search:
         text_filters.extend(
@@ -1966,7 +1971,7 @@ async def staff_create_patron(
 
     if submitted_email:
         existing = await db.execute(
-            select(User.id).where(User.email == submitted_email)
+            select(User.id).where(User.email_hash == email_blind_hash(submitted_email))
         )
         if existing.scalar_one_or_none() is not None:
             raise HTTPException(

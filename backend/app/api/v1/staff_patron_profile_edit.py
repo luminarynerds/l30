@@ -21,7 +21,7 @@ from ...core.rate_limit import limiter
 from ...core.shortcuts import get_or_404
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.reading import ReadingLog, ReadingLogStatus
-from ...models.user import User, UserRole
+from ...models.user import User, UserRole, email_blind_hash
 from .dependencies import require_staff
 
 logger = get_logger(__name__)
@@ -114,7 +114,7 @@ async def staff_edit_patron_profile(
         new_email = update_data["email"].lower()
         if new_email != patron.email.lower():
             existing = await db.execute(
-                select(User).where(User.email == new_email, User.id != patron_id)
+                select(User).where(User.email_hash == email_blind_hash(new_email), User.id != patron_id)
             )
             if existing.scalar_one_or_none():
                 raise HTTPException(

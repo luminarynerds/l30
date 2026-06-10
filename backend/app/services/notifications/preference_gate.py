@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...models.notification import NotificationDigestQueue
 from ...models.notification_preference import UserNotificationPreference
-from ...models.user import User
+from ...models.user import User, email_blind_hash
 
 logger = get_logger(__name__)
 
@@ -159,8 +159,7 @@ async def should_send_email_by_email(
         return True
 
     try:
-        normalized = email.strip().lower()
-        stmt = select(User.id).where(func.lower(User.email) == normalized)
+        stmt = select(User.id).where(User.email_hash == email_blind_hash(email))
         result = await db.execute(stmt)
         user_id = result.scalar_one_or_none()
     except SQLAlchemyError:

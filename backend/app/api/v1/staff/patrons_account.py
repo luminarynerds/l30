@@ -41,7 +41,7 @@ from ....models.fine import Fine, FineStatus
 from ....models.notification import NotificationPreferences
 from ....models.patron_merge_audit import PatronMergeAudit
 from ....models.reading_list import ReadingList, ListItem
-from ....models.user import User, UserRole, PasswordHistory, PatronStatus, name_blind_hash
+from ....models.user import User, UserRole, PasswordHistory, PatronStatus, name_blind_hash, email_blind_hash
 from ....schemas.user import UserResponse
 from ..dependencies import require_staff, require_admin
 
@@ -257,8 +257,9 @@ async def find_duplicate_patrons(
     # Build OR conditions for matching
     conditions = []
 
-    # Exact email match (different casing)
-    conditions.append(func.lower(User.email) == func.lower(patron.email))
+    # Exact email match (different casing) via blind index (email is encrypted)
+    if patron.email:
+        conditions.append(User.email_hash == email_blind_hash(patron.email))
 
     # Same first and last name (names are encrypted; match via blind index)
     conditions.append(
