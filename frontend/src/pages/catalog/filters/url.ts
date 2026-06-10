@@ -98,7 +98,7 @@ export function parseFiltersFromUrl(params: URLSearchParams): Partial<CatalogFil
           if (v !== '') collected.push(v)
         }
       }
-      if (collected.length > 0) result[def.name] = collected
+      if (collected.length > 0) result[def.name] = collected.slice(0, 20)
       continue
     }
 
