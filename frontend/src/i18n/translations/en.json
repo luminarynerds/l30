@@ -1451,7 +1451,10 @@
       "ariaLabelMinimal": "{{title}}, {{status}}",
       "ariaLabelMoodSuffix": ", mood: {{moods}}",
       "placeHoldFor": "Place hold on this item",
-      "placeHold": "Place hold"
+      "placeHold": "Place hold",
+      "signInToPlaceHold": "Sign in to place hold",
+      "largePrint": "Large print",
+      "largePrintShort": "LP"
     },
     "filterAnnouncements": {
       "allCleared": "All filters cleared.",
@@ -1519,6 +1522,10 @@
       "toggle": "Dyslexia-friendly text",
       "announceOn": "Dyslexia-friendly text on",
       "announceOff": "Dyslexia-friendly text off"
+    },
+    "item": {
+      "signInToPlaceHold": "Sign in to place hold",
+      "signInToBorrow": "Sign in to borrow"
     }
   },
   "catalogItem": {

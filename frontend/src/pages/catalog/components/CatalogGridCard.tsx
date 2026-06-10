@@ -4,7 +4,7 @@
  */
 import { useState, useId, useCallback, memo } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, Clock, Users, Truck, PackageSearch, Shield } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -70,7 +70,9 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
   const [imageError, setImageError] = useState(false)
   const [showHoldModal, setShowHoldModal] = useState(false)
   const { user } = useAuth()
-  const canPlaceHold = !!user && !NON_HOLDABLE_STATUSES.has(item.status)
+  const navigate = useNavigate()
+  const isHoldable = !NON_HOLDABLE_STATUSES.has(item.status)
+  const canPlaceHold = !!user && isHoldable
   const moods = getMoodTags(item.id, item.subjects ?? null)
 
   // Prefetch item detail on hover/focus. See CatalogListCard for rationale.
@@ -230,6 +232,23 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           title={t('catalog.card.placeHold', 'Place hold')}
         >
           {t('catalog.card.placeHold', 'Place hold')}
+        </button>
+      )}
+      {!user && isHoldable && (
+        <button
+          type="button"
+          className="mt-2 w-full h-9 px-3 flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white motion-safe:transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:!opacity-100 group-focus-within:!opacity-100"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            // Sign-in-and-return: LoginPage honors location.state.from, and
+            // /catalog/{id}?action=hold re-opens the hold modal after auth.
+            navigate('/login', { state: { from: `/catalog/${item.id}?action=hold` } })
+          }}
+          aria-label={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
+          title={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
+        >
+          {t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
         </button>
       )}
       {showHoldModal && createPortal(

@@ -134,11 +134,14 @@ export default function CatalogItemPage(): React.ReactElement {
   // doesn't have to duplicate the modal's branch/pickup logic.
   useEffect(() => {
     if (!item) return
+    // Auth guard: PlaceHoldModal needs a token, and the sign-in-and-return
+    // flow lands logged-out users on this URL before they authenticate.
+    if (!user || !token) return
     const params = new URLSearchParams(location.search)
     if (params.get('action') === 'hold') {
       itemActions.setShowHoldModal(true)
     }
-  }, [item?.id, location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item?.id, location.search, user, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Related formats
   const { formats } = useRelatedFormats(item)
@@ -939,18 +942,14 @@ export default function CatalogItemPage(): React.ReactElement {
             <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 onClick={() => {
-                  // Mobile sticky bar previously disabled this primary CTA
-                  // for logged-out users with no in-band explanation -- an
-                  // opaque disabled state on the most prominent control on
-                  // mobile. Route through the same sign-in-toast flow that
-                  // ``FormatTabs.handlePlaceHoldOrWaitlist`` /
-                  // ``handleBorrowEbook`` already use.
                   const isEbookBorrow = item.item_type === 'ebook' && item.status === 'available'
                   if (!user || !token) {
-                    toast.error(t(
-                      isEbookBorrow ? 'toast.formatTabs.signInToBorrowThis' : 'toast.formatTabs.signInToPlaceA',
-                      isEbookBorrow ? 'Please sign in to borrow this eBook.' : 'Please sign in to place a hold.',
-                    ))
+                    // Sign-in-and-return: LoginPage honors location.state.from,
+                    // and the ?action=hold deeplink re-opens the hold modal
+                    // after auth (auth-guarded above).
+                    navigate('/login', {
+                      state: { from: `/catalog/${item.id}${isEbookBorrow ? '' : '?action=hold'}` },
+                    })
                     return
                   }
                   if (isEbookBorrow) {
@@ -962,7 +961,9 @@ export default function CatalogItemPage(): React.ReactElement {
                 disabled={isBorrowing}
                 className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
-                {item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
+                {!user || !token
+                  ? t('catalog.item.signInToPlaceHold', 'Sign in to place hold')
+                  : item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
               </button>
               <button
                 onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })}

@@ -1,10 +1,11 @@
+/// <reference types="@testing-library/jest-dom" />
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
 // FormatTabs imports standalone `t` from '@/i18n'; Button uses useTranslation hook.
 // Factories must be self-contained (vi.mock is hoisted; no outer-scope refs allowed).
@@ -39,7 +40,19 @@ function makeFormat(status: string): FormatVariant {
   } as unknown as FormatVariant
 }
 
-function renderTabs(status: string) {
+/** Surfaces the active route + login return target so tests can assert navigation. */
+function LocationProbe() {
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
+  return (
+    <>
+      <div data-testid="location">{location.pathname}</div>
+      <div data-testid="location-state-from">{from ?? ''}</div>
+    </>
+  )
+}
+
+function renderTabs(status: string, isLoggedIn = true, onPlaceHold: () => void = () => {}) {
   const item = { id: 1, title: 'Test Title', status } as unknown as CatalogItem
   render(
     <MemoryRouter>
@@ -47,12 +60,13 @@ function renderTabs(status: string) {
         currentItem={item}
         formats={[makeFormat(status)]}
         holdPosition={noHold}
-        onPlaceHold={() => {}}
+        onPlaceHold={onPlaceHold}
         onBorrowEbook={() => {}}
         onOpenWayfinding={() => {}}
         reduceMotion
-        isLoggedIn
+        isLoggedIn={isLoggedIn}
       />
+      <LocationProbe />
     </MemoryRouter>,
   )
 }
@@ -74,5 +88,25 @@ describe('FormatTabs hold wording', () => {
     renderTabs('on_hold')
     expect(screen.getByText('On shelf, reserved')).toBeInTheDocument()
     expect(screen.getByText(/next in line/i)).toBeInTheDocument()
+  })
+})
+
+describe('FormatTabs logged-out sign-in-and-return', () => {
+  it('labels the primary CTA as sign-in and routes to login with a hold return target', () => {
+    const onPlaceHold = vi.fn()
+    renderTabs('checked_out', false, onPlaceHold)
+    const btn = screen.getByRole('button', { name: 'catalog.item.signInToPlaceHold' })
+    fireEvent.click(btn)
+    expect(onPlaceHold).not.toHaveBeenCalled()
+    expect(screen.getByTestId('location').textContent).toBe('/login')
+    expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/1?action=hold')
+  })
+
+  it('calls onPlaceHold directly when logged in', () => {
+    const onPlaceHold = vi.fn()
+    renderTabs('checked_out', true, onPlaceHold)
+    fireEvent.click(screen.getByRole('button', { name: /place a hold/i }))
+    expect(onPlaceHold).toHaveBeenCalled()
+    expect(screen.getByTestId('location').textContent).toBe('/')
   })
 })
