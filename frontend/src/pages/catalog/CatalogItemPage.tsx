@@ -24,6 +24,7 @@ import { useItemActions } from './hooks/useItemActions'
 import { useRelatedFormats } from './hooks/useRelatedFormats'
 import { useHoldPosition } from './hooks/useHoldPosition'
 import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating, getPatronMoodLabels } from './utils/catalogItemUtils'
+import { catalogSignInPath } from './utils/catalogHelpers'
 import { MoodIcon } from './utils/catalogLandingConfig'
 import { ItemHeader } from './components/ItemHeader'
 import { FormatTabs } from './components/FormatTabs'
@@ -140,6 +141,10 @@ export default function CatalogItemPage(): React.ReactElement {
     const params = new URLSearchParams(location.search)
     if (params.get('action') === 'hold') {
       itemActions.setShowHoldModal(true)
+      // Consume the param so later re-runs (e.g. token refresh giving `token`
+      // a new identity) don't re-open the modal unprompted.
+      params.delete('action')
+      navigate({ search: params.toString() }, { replace: true })
     }
   }, [item?.id, location.search, user, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -947,9 +952,8 @@ export default function CatalogItemPage(): React.ReactElement {
                     // Sign-in-and-return: LoginPage honors location.state.from,
                     // and the ?action=hold deeplink re-opens the hold modal
                     // after auth (auth-guarded above).
-                    navigate('/login', {
-                      state: { from: `/catalog/${item.id}${isEbookBorrow ? '' : '?action=hold'}` },
-                    })
+                    const { pathname, state } = catalogSignInPath(item.id, isEbookBorrow ? undefined : { action: 'hold' })
+                    navigate(pathname, { state })
                     return
                   }
                   if (isEbookBorrow) {
@@ -962,7 +966,9 @@ export default function CatalogItemPage(): React.ReactElement {
                 className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {!user || !token
-                  ? t('catalog.item.signInToPlaceHold', 'Sign in to place hold')
+                  ? item.item_type === 'ebook' && item.status === 'available'
+                    ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
+                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')
                   : item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
               </button>
               <button

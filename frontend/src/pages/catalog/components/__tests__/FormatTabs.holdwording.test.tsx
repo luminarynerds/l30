@@ -102,6 +102,31 @@ describe('FormatTabs logged-out sign-in-and-return', () => {
     expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/1?action=hold')
   })
 
+  it('labels the ebook CTA as sign-in-to-borrow and routes to login WITHOUT an action param', () => {
+    const onBorrowEbook = vi.fn()
+    const item = { id: 1, title: 'Test Title', status: 'available' } as unknown as CatalogItem
+    render(
+      <MemoryRouter>
+        <FormatTabs
+          currentItem={item}
+          formats={[{ ...makeFormat('available'), item_type: 'ebook' } as FormatVariant]}
+          holdPosition={noHold}
+          onPlaceHold={() => {}}
+          onBorrowEbook={onBorrowEbook}
+          onOpenWayfinding={() => {}}
+          reduceMotion
+          isLoggedIn={false}
+        />
+        <LocationProbe />
+      </MemoryRouter>,
+    )
+    const btn = screen.getByRole('button', { name: 'catalog.item.signInToBorrow' })
+    fireEvent.click(btn)
+    expect(onBorrowEbook).not.toHaveBeenCalled()
+    expect(screen.getByTestId('location').textContent).toBe('/login')
+    expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/1')
+  })
+
   it('calls onPlaceHold directly when logged in', () => {
     const onPlaceHold = vi.fn()
     renderTabs('checked_out', true, onPlaceHold)

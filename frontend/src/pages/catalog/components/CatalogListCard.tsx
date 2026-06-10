@@ -41,6 +41,7 @@ import {
   FORMAT_LABELS,
   catalogItemLink,
   coverProxyUrl,
+  catalogSignInPath,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
@@ -387,7 +388,8 @@ export default memo(function CatalogListCard({
                   e.stopPropagation()
                   // Sign-in-and-return: LoginPage honors location.state.from,
                   // and /catalog/{id}?action=hold re-opens the hold modal.
-                  navigate('/login', { state: { from: `/catalog/${item.id}?action=hold` } })
+                  const { pathname, state } = catalogSignInPath(item.id, { action: 'hold' })
+                  navigate(pathname, { state })
                 }}
                 aria-label={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
                 title={t('catalog.card.signInToPlaceHold', 'Sign in to place hold')}
