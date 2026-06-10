@@ -5284,9 +5284,6 @@
     },
     "adminMailchimpSettings": {
       "emailMarketingSettingsUpdatedSuccessfully": "Email marketing settings updated successfully",
-      "enterMailchimpApiKey": "Enter Mailchimp API key",
-      "foundInYourMailchimpApi": "Found in your Mailchimp API key (e.g., us1, us2)",
-      "defaultAudienceForNewsletterSubscriptions": "Default audience for newsletter subscriptions",
       "maxEmailsPerDayTo": "Max emails per day to prevent storms",
       "suppressDuplicateEmailsWithinThis": "Suppress duplicate emails within this window",
       "alertAfterThisManyEmails": "Alert after this many emails in 1 hour"
@@ -10909,11 +10906,6 @@
     },
     "adminLinkHealth": {
       "httpsexamplecom": "[FR] https://example.com"
-    },
-    "adminMailchimpSettings": {
-      "abc123def4": "[FR] abc123def4",
-      "sg": "[FR] SG....",
-      "us1": "[FR] us1"
     },
     "adminMaterialCosts": {
       "categoryName": "[FR] Category Name",

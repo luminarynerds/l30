@@ -507,7 +507,7 @@ async def _send_text_notification(
     try:
         from ..core.sms import send_sms
 
-        # Send via Twilio/SMS provider
+        # Send via SMS provider
         response = await send_sms(
             to_phone=patron.phone,
             message=message,
@@ -518,7 +518,7 @@ async def _send_text_notification(
             extra={
                 "patron_id": patron.id,
                 "phone": patron.phone[-4:],  # Log last 4 digits only
-                "twilio_sid": response.get("sid"),
+                "sms_sid": response.get("sid"),
             }
         )
         return True

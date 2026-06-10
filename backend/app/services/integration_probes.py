@@ -90,25 +90,6 @@ async def _probe_resend(settings) -> ProbeResult:
         return ProbeResult("resend", name, category, True, "error", _now(), _truncate(f"{type(e).__name__}: {e}"))
 
 
-async def _probe_twilio(settings) -> ProbeResult:
-    name, category = "SMS (Twilio)", "SMS"
-    sid = (getattr(settings, "twilio_account_sid", "") or "").strip()
-    token = (getattr(settings, "twilio_auth_token", "") or "").strip()
-    if not sid or not token:
-        return ProbeResult("twilio", name, category, False, "unconfigured", None, "not configured")
-    try:
-        async with httpx.AsyncClient(timeout=PROBE_TIMEOUT_S, auth=(sid, token)) as client:
-            r = await client.get(f"https://api.twilio.com/2010-04-01/Accounts/{sid}.json")
-        if r.status_code == 200:
-            return ProbeResult("twilio", name, category, True, "ok", _now(), None)
-        if r.status_code in (401, 403):
-            return ProbeResult("twilio", name, category, True, "error", _now(), f"{r.status_code} -- invalid credentials")
-        return ProbeResult("twilio", name, category, True, "error", _now(), f"HTTP {r.status_code}")
-    except httpx.TimeoutException:
-        return ProbeResult("twilio", name, category, True, "error", _now(), "timeout")
-    except Exception as e:  # noqa: BLE001
-        return ProbeResult("twilio", name, category, True, "error", _now(), _truncate(f"{type(e).__name__}: {e}"))
-
 
 async def _probe_stripe(settings) -> ProbeResult:
     name, category = "Payments (Stripe)", "Payments"
@@ -274,7 +255,6 @@ async def _probe_webhook_signing(settings) -> ProbeResult:
 
 _PROBES: dict[str, Callable[[object], Awaitable[ProbeResult]]] = {
     "resend": _probe_resend,
-    "twilio": _probe_twilio,
     "stripe": _probe_stripe,
     "s3": _probe_s3,
     "sentry": _probe_sentry,
@@ -290,7 +270,6 @@ def _unconfigured_placeholder(integration_id: str, settings) -> ProbeResult:
     # minimal stub is not safe (could trigger network). Hard-code labels here.
     labels = {
         "resend": ("Email (Resend)", "Email", "resend_api_key"),
-        "twilio": ("SMS (Twilio)", "SMS", "twilio_account_sid"),
         "stripe": ("Payments (Stripe)", "Payments", "stripe_secret_key"),
         "s3": ("Object storage (S3 backups)", "Storage", "backup_s3_bucket"),
         "sentry": ("Error tracking (Sentry)", "Observability", "sentry_dsn"),

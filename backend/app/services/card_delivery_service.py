@@ -80,7 +80,7 @@ async def send_card_via_sms(
     logger.warning(
         "SMS delivery not configured: no SMS provider integrated. "
         f"Card {library_card_number} for {patron_name} was NOT sent to {phone_number}. "
-        "Configure an SMS provider (Twilio, AWS SNS, etc.) to enable this feature."
+        "Configure an SMS provider to enable this feature."
     )
     return False
 
