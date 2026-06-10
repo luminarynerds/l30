@@ -26,7 +26,7 @@ interface EmailMarketingConfig extends Record<string, unknown> {
   email_alert_threshold: number
 }
 
-type SendGridSource = 'env' | 'db' | 'none'
+type EmailKeySource = 'env' | 'db' | 'none'
 
 const DEFAULT_EMAIL_MARKETING_CONFIG: EmailMarketingConfig = {
   email_domain: '',
@@ -115,8 +115,8 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
   const { features } = useOrganizationFeatures()
   const emailMarketingMeta = (features?.configuration as Record<string, unknown> | null | undefined)
     ?.email_marketing as Record<string, unknown> | undefined
-  const sendgridSource = (emailMarketingMeta?.sendgrid_api_key_source as SendGridSource | undefined) ?? 'none'
-  const isSendgridEnvManaged = sendgridSource === 'env'
+  const emailKeySource = (emailMarketingMeta?.sendgrid_api_key_source as EmailKeySource | undefined) ?? 'none'
+  const isEnvManaged = emailKeySource === 'env'
 
   if (loading) {
     return (
@@ -156,17 +156,17 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
           <SettingsCard title="Transactional Email (Resend)" icon={Key}>
             <TextField
               label="Resend API Key"
-              type={isSendgridEnvManaged ? 'text' : 'password'}
-              value={isSendgridEnvManaged ? '' : config.sendgrid_api_key}
-              onChange={isSendgridEnvManaged ? () => {} : (v) => setField('sendgrid_api_key', v)}
+              type={isEnvManaged ? 'text' : 'password'}
+              value={isEnvManaged ? '' : config.sendgrid_api_key}
+              onChange={isEnvManaged ? () => {} : (v) => setField('sendgrid_api_key', v)}
               placeholder={
-                isSendgridEnvManaged
+                isEnvManaged
                   ? '<set via environment variable>'
                   : 're_...'
               }
-              disabled={isSendgridEnvManaged}
+              disabled={isEnvManaged}
               help={
-                isSendgridEnvManaged ? (
+                isEnvManaged ? (
                   <>
                     Configured via environment variable. Contact your system administrator to
                     change it.{' '}
