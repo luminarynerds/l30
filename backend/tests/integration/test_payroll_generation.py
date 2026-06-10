@@ -9,10 +9,11 @@ from datetime import date, datetime, time, timezone
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from app.models.fair_scheduling import (
-    EmploymentType, PayrollExportBatch, PayrollRecord, StaffSchedulingProfile,
+    EmploymentType, PayrollExportBatch, PayrollPolicy, PayrollRecord,
+    StaffSchedulingProfile,
 )
 from app.models.staff_pay_rate import StaffPayRate
 from app.models.staff_schedule_fairness import FairnessShiftType, ShiftStatus, StaffShift
@@ -21,6 +22,16 @@ from app.services.payroll_integration_service import PayrollIntegrationService
 
 PERIOD_START = date(2026, 6, 1)  # Monday
 PERIOD_END = date(2026, 6, 14)  # Sunday
+
+
+@pytest.fixture(autouse=True)
+async def _no_policy_row(test_db):
+    # Every test here starts from an absent policy row (the fallback path);
+    # tests that need an edited policy insert one themselves. Also shields
+    # this file from policy edits left behind by the access-control suite.
+    await test_db.execute(delete(PayrollPolicy))
+    await test_db.commit()
+    yield
 
 
 @pytest.fixture
@@ -284,6 +295,80 @@ async def test_evening_differential_follows_actual_worked_window(test_db, test_s
     assert by_shift[left_early.id].evening_differential_hours == 0.0
     assert by_shift[stayed_late.id].evening_differential_hours == 9.5
     assert by_shift[overnight.id].evening_differential_hours == 6.0
+
+
+async def test_generation_uses_edited_policy_values(test_db, test_staff):
+    """Generation reads multipliers, OT threshold, and evening start from the policy row."""
+    test_db.add(_rate(test_staff.id))
+    test_db.add(PayrollPolicy(
+        id=1,
+        overtime_multiplier=Decimal("1.75"),
+        holiday_multiplier=Decimal("2.50"),
+        weekend_differential=Decimal("1.25"),
+        evening_differential=Decimal("1.30"),
+        default_ot_threshold_hours=Decimal("30.0"),
+        evening_start_local=time(16, 0),
+    ))
+    # 30h Mon-Wed ending mid-afternoon, then 5h Thursday ending 17:00: evening
+    # under the edited 16:00 start (not the default 18:00), overtime past the
+    # edited 30h threshold (not the default 40h).
+    for d in (8, 9, 10):
+        s = _shift(test_staff.id, date(2026, 6, d), 10.0, ShiftStatus.COMPLETED, actual_hours=10.0)
+        s.scheduled_end = time(15, 0)
+        test_db.add(s)
+    late = _shift(test_staff.id, date(2026, 6, 11), 5.0, ShiftStatus.COMPLETED, actual_hours=5.0)
+    test_db.add(late)
+    await test_db.commit()
+
+    records = await PayrollIntegrationService(test_db).generate_payroll_records(
+        None, PERIOD_START, PERIOD_END
+    )
+
+    assert len(records) == 4
+    by_shift = {r.shift_id: r for r in records}
+    late_rec = by_shift[late.id]
+    assert late_rec.regular_hours == 0.0
+    assert late_rec.overtime_hours == 5.0
+    assert late_rec.overtime_multiplier == 1.75
+    assert late_rec.overtime_pay == Decimal("175.00")  # 5h * $20 * 1.75
+    assert late_rec.evening_differential_hours == 5.0  # ends 17:00 >= edited 16:00 start
+    assert late_rec.evening_differential == 1.30
+    assert late_rec.evening_differential_pay == Decimal("30.00")  # 5h * $20 * 30%
+    assert "30h/week" in late_rec.discrepancy_notes
+    early = [r for r in records if r.shift_id != late.id]
+    assert sum(r.regular_hours for r in early) == 30.0
+    assert all(r.evening_differential_hours == 0.0 for r in early)
+    assert all(r.holiday_multiplier == 2.5 and r.weekend_differential == 1.25 for r in records)
+
+
+async def test_generation_falls_back_to_defaults_without_policy_row(test_db, test_staff):
+    """An empty policy table (mid-upgrade) must pay with the shipped defaults."""
+    test_db.add(_rate(test_staff.id))
+    shift = _shift(test_staff.id, date(2026, 6, 5), 8.0, ShiftStatus.COMPLETED, actual_hours=8.0)
+    shift.is_holiday = True
+    test_db.add(shift)
+    await test_db.commit()
+
+    records = await PayrollIntegrationService(test_db).generate_payroll_records(
+        None, PERIOD_START, PERIOD_END
+    )
+
+    assert len(records) == 1
+    r = records[0]
+    assert r.overtime_multiplier == 1.5
+    assert r.holiday_multiplier == 2.0
+    assert r.weekend_differential == 1.1
+    assert r.evening_differential == 1.15
+    assert r.holiday_pay == Decimal("320.00")  # 8h * $20 * 2.0
+
+
+async def test_payroll_policy_is_single_row(test_db):
+    from sqlalchemy.exc import IntegrityError
+
+    test_db.add(PayrollPolicy(id=2))
+    with pytest.raises(IntegrityError):
+        await test_db.commit()
+    await test_db.rollback()
 
 
 async def test_generate_endpoint_returns_records(admin_client, test_db, test_staff):

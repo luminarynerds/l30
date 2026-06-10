@@ -40,6 +40,7 @@ from ...schemas.fair_scheduling import (
     # Payroll
     PayrollExportRequest, PayrollExportResponse, PayrollSummaryResponse,
     PayrollApproveRequest, PayrollRecordResponse,
+    PayrollPolicyResponse, PayrollPolicyUpdate,
     # Profiles
     StaffSchedulingProfileCreate, StaffSchedulingProfileUpdate,
     StaffSchedulingProfileResponse,
@@ -626,6 +627,48 @@ async def approve_payroll(
         staff_id=request.staff_id,
     )
     return {"approved_count": count}
+
+
+@router.get("/payroll/policy", response_model=PayrollPolicyResponse, dependencies=[Depends(require_admin)])
+async def get_payroll_policy(
+    current_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Current pay policy; lazily seeds the default row when missing."""
+    from ...models.fair_scheduling import PayrollPolicy
+
+    policy = await db.get(PayrollPolicy, 1)
+    if policy is None:
+        policy = PayrollPolicy(id=1)
+        db.add(policy)
+        await db.commit()
+        await db.refresh(policy)
+    return PayrollPolicyResponse.model_validate(policy)
+
+
+@router.put("/payroll/policy", response_model=PayrollPolicyResponse, dependencies=[Depends(require_admin)])
+async def update_payroll_policy(
+    update: PayrollPolicyUpdate,
+    current_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Partial update. Applies to future payroll runs only: generated records
+    keep the multipliers they were stamped with."""
+    from ...models.fair_scheduling import PayrollPolicy
+
+    policy = await db.get(PayrollPolicy, 1)
+    if policy is None:
+        policy = PayrollPolicy(id=1)
+        db.add(policy)
+
+    for key, value in update.model_dump(exclude_unset=True).items():
+        if value is not None:
+            setattr(policy, key, value)
+    policy.updated_by_id = current_user.id
+
+    await db.commit()
+    await db.refresh(policy)
+    return PayrollPolicyResponse.model_validate(policy)
 
 
 # ============================================================================

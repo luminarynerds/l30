@@ -5,15 +5,16 @@ import csv
 import io
 import json
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Dict, List, NamedTuple, Optional, Tuple
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy.exc import ProgrammingError
 from app.core.logging import get_logger
 
 from app.models.fair_scheduling import (
-    PayrollRecord, PayrollExportBatch, PayrollExportStatus,
+    PayrollRecord, PayrollExportBatch, PayrollExportStatus, PayrollPolicy,
     StaffSchedulingProfile, EmploymentType,
 )
 from app.models.staff_schedule_fairness import (
@@ -31,15 +32,34 @@ logger = get_logger(__name__)
 # stable even if a later punch resync flips the shift's status.
 _UNSCHEDULED_SHIFT_NOTE = "Auto-created by payroll from time clock punches (no scheduled shift)"
 
-# Pay policy multipliers read from the PayrollRecord column defaults, the single
-# source of truth, so the generation math, the stored record, and the export can
-# never disagree. Overtime/holiday multiply the full rate; weekend/evening are
-# stored as multipliers (1.1 = +10%) and paid as the add-on portion.
+# Pay policy lives in the single payroll_policy row (admin-edited). These
+# constants, read from the PayrollRecord column defaults, are the fallback when
+# the table or row is missing (e.g. mid-upgrade), so they can never drift from
+# what an unconfigured record would stamp. Overtime/holiday multiply the full
+# rate; weekend/evening are stored as multipliers (1.1 = +10%) and paid as the
+# add-on portion.
 _RECORD_DEFAULTS = PayrollRecord.__table__.columns
 OVERTIME_MULTIPLIER = Decimal(str(_RECORD_DEFAULTS["overtime_multiplier"].default.arg))
 HOLIDAY_MULTIPLIER = Decimal(str(_RECORD_DEFAULTS["holiday_multiplier"].default.arg))
 WEEKEND_DIFFERENTIAL = Decimal(str(_RECORD_DEFAULTS["weekend_differential"].default.arg))
 EVENING_DIFFERENTIAL = Decimal(str(_RECORD_DEFAULTS["evening_differential"].default.arg))
+DEFAULT_OT_THRESHOLD_HOURS = 40.0
+DEFAULT_EVENING_START = time(18, 0)
+
+
+class _PayPolicy(NamedTuple):
+    overtime_multiplier: Decimal
+    holiday_multiplier: Decimal
+    weekend_differential: Decimal
+    evening_differential: Decimal
+    default_ot_threshold_hours: float
+    evening_start_local: time
+
+
+_FALLBACK_POLICY = _PayPolicy(
+    OVERTIME_MULTIPLIER, HOLIDAY_MULTIPLIER, WEEKEND_DIFFERENTIAL,
+    EVENING_DIFFERENTIAL, DEFAULT_OT_THRESHOLD_HOURS, DEFAULT_EVENING_START,
+)
 
 
 class _PayableDay(NamedTuple):
@@ -55,12 +75,35 @@ class PayrollIntegrationService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    async def _load_pay_policy(self) -> _PayPolicy:
+        """The payroll_policy row's values, or the shipped defaults when the
+        table or row is missing (mid-upgrade safety)."""
+        try:
+            row = await self.db.get(PayrollPolicy, 1)
+        except ProgrammingError:
+            await self.db.rollback()
+            return _FALLBACK_POLICY
+        if row is None:
+            return _FALLBACK_POLICY
+        return _PayPolicy(
+            Decimal(row.overtime_multiplier),
+            Decimal(row.holiday_multiplier),
+            Decimal(row.weekend_differential),
+            Decimal(row.evening_differential),
+            float(row.default_ot_threshold_hours),
+            row.evening_start_local,
+        )
+
     async def generate_payroll_records(
         self,
         branch_id: Optional[int],
         pay_period_start: date,
         pay_period_end: date,
     ) -> List[PayrollRecord]:
+        # Load once per run, before any writes, so a missing-table rollback in
+        # the fallback path cannot discard work.
+        policy = await self._load_pay_policy()
+
         # Replace this period's unapproved records so a re-run reflects punch and
         # shift corrections instead of returning stale rows. Approved records are
         # kept untouched (full approval/period locking is a deferred enhancement).
@@ -130,27 +173,28 @@ class PayrollIntegrationService:
 
             # Calculate hours breakdown
             prior_weekly = weekly[week_start]
-            # Without a profile, default to the 40h/week threshold -- never the
-            # part-time 25h premium.
+            # Without a profile, default to the policy's weekly threshold --
+            # never the part-time 25h premium.
             if profile is not None and profile.employment_type != EmploymentType.FULL_TIME:
                 max_regular = 25.0
             else:
-                max_regular = 40.0
+                max_regular = policy.default_ot_threshold_hours
 
             regular_hours = min(actual_hours, max(0, max_regular - prior_weekly))
             overtime_hours = max(0, actual_hours - regular_hours)
             holiday_hours = actual_hours if shift.is_holiday else 0.0
             weekend_diff_hours = actual_hours if shift.is_weekend and not shift.is_holiday else 0.0
 
-            # Evening differential (work ending after 6pm). Use the actual worked
-            # window when punches synced one; an end earlier than the start means
-            # the shift crossed midnight, which is also evening work. Applies to
-            # the whole day's hours, not just the post-6pm slice -- punch data
-            # carries no break positions inside the window.
+            # Evening differential (work ending at/after the policy's evening
+            # start). Use the actual worked window when punches synced one; an
+            # end earlier than the start means the shift crossed midnight, which
+            # is also evening work. Applies to the whole day's hours, not just
+            # the evening slice -- punch data carries no break positions inside
+            # the window.
             evening_diff_hours = 0.0
             end_t = shift.actual_end or shift.scheduled_end
             start_t = shift.actual_start or shift.scheduled_start
-            if end_t and (end_t.hour >= 18 or (start_t and end_t < start_t)):
+            if end_t and (end_t >= policy.evening_start_local or (start_t and end_t < start_t)):
                 evening_diff_hours = actual_hours
 
             # If holiday, all hours are holiday (not regular/OT)
@@ -162,10 +206,10 @@ class PayrollIntegrationService:
             if rate is not None:
                 D = Decimal
                 regular_pay = (D(regular_hours) * rate).quantize(D("0.01"))
-                overtime_pay_val = (D(overtime_hours) * rate * OVERTIME_MULTIPLIER).quantize(D("0.01"))
-                holiday_pay_val = (D(holiday_hours) * rate * HOLIDAY_MULTIPLIER).quantize(D("0.01"))
-                weekend_diff_pay = (D(weekend_diff_hours) * rate * (WEEKEND_DIFFERENTIAL - 1)).quantize(D("0.01"))
-                evening_diff_pay = (D(evening_diff_hours) * rate * (EVENING_DIFFERENTIAL - 1)).quantize(D("0.01"))
+                overtime_pay_val = (D(overtime_hours) * rate * policy.overtime_multiplier).quantize(D("0.01"))
+                holiday_pay_val = (D(holiday_hours) * rate * policy.holiday_multiplier).quantize(D("0.01"))
+                weekend_diff_pay = (D(weekend_diff_hours) * rate * (policy.weekend_differential - 1)).quantize(D("0.01"))
+                evening_diff_pay = (D(evening_diff_hours) * rate * (policy.evening_differential - 1)).quantize(D("0.01"))
                 total_pay = regular_pay + overtime_pay_val + holiday_pay_val + weekend_diff_pay + evening_diff_pay
                 no_rate_flag = None
             else:
@@ -192,7 +236,8 @@ class PayrollIntegrationService:
                 unscheduled_note = "Shift was never completed or confirmed -- hours taken from the time clock"
 
             profile_note = (
-                "No scheduling profile on file -- overtime threshold defaulted to 40h/week"
+                "No scheduling profile on file -- overtime threshold defaulted to "
+                f"{policy.default_ot_threshold_hours:g}h/week"
                 if profile is None else None
             )
 
@@ -210,10 +255,10 @@ class PayrollIntegrationService:
                 holiday_hours=round(holiday_hours, 2),
                 weekend_differential_hours=round(weekend_diff_hours, 2),
                 evening_differential_hours=round(evening_diff_hours, 2),
-                overtime_multiplier=float(OVERTIME_MULTIPLIER),
-                holiday_multiplier=float(HOLIDAY_MULTIPLIER),
-                weekend_differential=float(WEEKEND_DIFFERENTIAL),
-                evening_differential=float(EVENING_DIFFERENTIAL),
+                overtime_multiplier=float(policy.overtime_multiplier),
+                holiday_multiplier=float(policy.holiday_multiplier),
+                weekend_differential=float(policy.weekend_differential),
+                evening_differential=float(policy.evening_differential),
                 scheduled_hours=shift.scheduled_hours,
                 actual_hours=record_actual,
                 hourly_rate_at_pay=rate,

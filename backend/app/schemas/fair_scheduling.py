@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date, datetime, time
+from decimal import Decimal
 from typing import Dict, List, Optional, Any
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas._base import StrictInputSchema
 
@@ -321,6 +322,37 @@ class PayrollApproveRequest(StrictInputSchema):
     pay_period_start: date
     pay_period_end: date
     staff_id: Optional[int] = None
+
+
+class PayrollPolicyResponse(BaseModel):
+    overtime_multiplier: float
+    holiday_multiplier: float
+    weekend_differential: float
+    evening_differential: float
+    default_ot_threshold_hours: float
+    evening_start_local: time
+    updated_by_id: Optional[int]
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class PayrollPolicyUpdate(StrictInputSchema):
+    # Decimal (not float) so values bind cleanly to the NUMERIC columns.
+    overtime_multiplier: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
+    holiday_multiplier: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
+    weekend_differential: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
+    evening_differential: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
+    default_ot_threshold_hours: Optional[Decimal] = Field(default=None, ge=Decimal("20.0"), le=Decimal("60.0"))
+    evening_start_local: Optional[time] = None
+
+    @field_validator("evening_start_local")
+    @classmethod
+    def _evening_start_in_window(cls, v: Optional[time]) -> Optional[time]:
+        if v is not None and not (time(16, 0) <= v <= time(22, 0)):
+            raise ValueError("evening_start_local must be between 16:00 and 22:00")
+        return v
 
 
 # =============================================================================
