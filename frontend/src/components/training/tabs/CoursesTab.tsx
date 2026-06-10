@@ -637,7 +637,7 @@ export function CoursesTab(): React.ReactElement {
                   </button>
                   <button
                     onClick={() => dismissAlert(alert.id)}
-                    className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                    className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
                     aria-label={t('aria.staff.dismissAlert')}
                   >
                     <X aria-hidden="true" className="w-4 h-4" />

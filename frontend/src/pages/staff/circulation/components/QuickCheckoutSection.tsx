@@ -42,7 +42,7 @@ export function QuickCheckoutSection({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
       <div className="flex items-start justify-between mb-3 md:mb-4">
         <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('staffCirculation.selectedPatron')} <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
-        <button aria-label={t('staffCirculation.deselectPatron')} onClick={clearPatron} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border rounded-lg"><X aria-hidden="true" className="w-5 h-5" /></button>
+        <button aria-label={t('staffCirculation.deselectPatron')} onClick={clearPatron} className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"><X aria-hidden="true" className="w-5 h-5" /></button>
       </div>
       <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
         <div className="w-12 h-12 md:w-16 md:h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-6 h-6 md:w-8 md:h-8 text-lsc-rose dark:text-lsc-rose-light" /></div>
