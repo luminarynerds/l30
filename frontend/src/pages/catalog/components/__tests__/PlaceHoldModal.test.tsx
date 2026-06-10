@@ -1,3 +1,4 @@
+/// <reference types="@testing-library/jest-dom" />
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -19,6 +20,11 @@ import { PlaceHoldModal } from '../PlaceHoldModal'
 const mocks = vi.hoisted(() => ({
   placeHold: vi.fn(),
   listBranches: vi.fn(),
+  fetchApi: vi.fn(),
+}))
+
+vi.mock('@/api/fetchApi', () => ({
+  fetchApi: mocks.fetchApi,
 }))
 
 vi.mock('@/api/api', async () => ({
@@ -86,12 +92,12 @@ const ITEM = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any
 
-function renderModal() {
+function renderModal(item = ITEM) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   mocks.listBranches.mockResolvedValue([])
   return render(
     <QueryClientProvider client={qc}>
-      <PlaceHoldModal item={ITEM} onClose={vi.fn()} onSuccess={vi.fn()} />
+      <PlaceHoldModal item={item} onClose={vi.fn()} onSuccess={vi.fn()} />
     </QueryClientProvider>,
   )
 }
@@ -129,5 +135,44 @@ describe('PlaceHoldModal — server-side NON_HOLDABLE_STATUSES (422) surfacing',
     await waitFor(() => {
       expect(alert).toHaveTextContent(/something went wrong on our end/i)
     })
+  })
+})
+
+
+// ---- Queue info in the modal --------------------------------------------
+
+describe('PlaceHoldModal — hold queue info', () => {
+  it('shows queue size and a rough wait estimate when the item has a queue', async () => {
+    mocks.fetchApi.mockResolvedValueOnce({
+      queue_size: 3,
+      estimated_wait_days: 21,
+      total_copies: 1,
+    })
+
+    renderModal({ ...ITEM, status: 'checked_out' })
+
+    expect(await screen.findByText(/3 people waiting/i)).toBeInTheDocument()
+    expect(screen.getByText(/roughly 3 weeks/i)).toBeInTheDocument()
+  })
+
+  it('still confirms the hold when queue info is unavailable', async () => {
+    const user = userEvent.setup()
+    mocks.fetchApi.mockRejectedValueOnce(new Error('network down'))
+    mocks.placeHold.mockResolvedValueOnce({ id: 1 })
+
+    renderModal({ ...ITEM, status: 'checked_out' })
+
+    await user.click(screen.getByRole('button', { name: /confirm hold/i }))
+
+    await waitFor(() => {
+      expect(mocks.placeHold).toHaveBeenCalledWith('test-token', ITEM.id, undefined)
+    })
+    expect(screen.queryByText(/waiting/i)).not.toBeInTheDocument()
+  })
+
+  it('does not fetch queue info for available items', () => {
+    mocks.fetchApi.mockClear()
+    renderModal()
+    expect(mocks.fetchApi).not.toHaveBeenCalled()
   })
 })

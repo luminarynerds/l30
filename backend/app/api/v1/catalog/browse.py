@@ -1091,6 +1091,30 @@ async def get_batch_availability(  # noqa: role-check -- public batch availabili
     return results
 
 
+DEFAULT_LOAN_DAYS = 21
+
+
+async def _loan_days_for_item_type(db: AsyncSession, item_type) -> int:
+    """Loan period for the wait estimate: the generic (no role/binding/collection)
+    circulation policy for the item type, falling back to DEFAULT_LOAN_DAYS."""
+    from ....models.circulation_policy import CirculationPolicy
+
+    q = (
+        select(CirculationPolicy.loan_period_days)
+        .where(
+            CirculationPolicy.active.is_(True),
+            CirculationPolicy.loan_period_days.isnot(None),
+            CirculationPolicy.item_type == item_type,
+            CirculationPolicy.role.is_(None),
+            CirculationPolicy.binding.is_(None),
+            CirculationPolicy.collection_id.is_(None),
+        )
+        .limit(1)
+    )
+    loan_days = (await db.execute(q)).scalar()
+    return loan_days or DEFAULT_LOAN_DAYS
+
+
 @router.get("/items/{item_id}/hold-queue")
 @limiter.limit("60/minute")
 async def get_hold_queue_info(
@@ -1112,6 +1136,7 @@ async def get_hold_queue_info(
         CatalogItem.id,
         CatalogItem.cataloging_status,
         CatalogItem.sensitivity_level,
+        CatalogItem.item_type,
     ).where(CatalogItem.id == item_id)
     item_row = (await db.execute(item_q)).first()
     if not item_row:
@@ -1144,7 +1169,8 @@ async def get_hold_queue_info(
     total_copies = copy_result.scalar() or 0
 
     if total_copies > 0 and queue_size > 0:
-        estimated_wait_days = int((queue_size / total_copies) * 21)
+        loan_days = await _loan_days_for_item_type(db, item_row.item_type)
+        estimated_wait_days = int((queue_size / total_copies) * loan_days)
     else:
         estimated_wait_days = 0
 
