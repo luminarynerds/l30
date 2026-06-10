@@ -24,6 +24,7 @@ import {
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
+import type { ItemAvailabilityInfo } from '@/hooks/useAvailabilityMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import { PlaceHoldModal } from './PlaceHoldModal'
 import { useAuth } from '@/contexts/AuthContext'
@@ -63,10 +64,12 @@ interface CatalogGridCardProps {
   source?: string | undefined
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined
+  /** Batched copy-level availability for this item (local items only). */
+  copyAvailability?: ItemAvailabilityInfo | undefined
   hasChallengeOrBan?: boolean | undefined
 }
 
-export default memo(function CatalogGridCard({ item, source, shelfStatus, hasChallengeOrBan }: CatalogGridCardProps) {
+export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAvailability, hasChallengeOrBan }: CatalogGridCardProps) {
   const { t } = useTranslation()
   const [imageError, setImageError] = useState(false)
   const [showHoldModal, setShowHoldModal] = useState(false)
@@ -95,6 +98,14 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
   const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
   const color = statusColor(item.status)
+  // Copy-count for multi-copy titles; single-copy keeps the plain status word.
+  const copyCountText =
+    copyAvailability && copyAvailability.total_copies > 1
+      ? t('catalog.availableCopies', {
+          available: copyAvailability.available_copies,
+          total: copyAvailability.total_copies,
+        })
+      : null
   // Placeholder icon — the cover image is the primary visual
 
   const shelfBorderClass = shelfStatus
@@ -132,6 +143,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
         + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
         + `, ${FORMAT_LABELS[item.item_type] || item.item_type}`
+        + (copyCountText ? `, ${copyCountText}` : '')
         + (item.is_large_print ? `, ${t('catalog.card.largePrint', 'Large print')}` : '')
       }
     >
@@ -170,7 +182,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, hasCha
           )}
         >
           <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
-          {statusLabel(item.status)}
+          {copyCountText ? `${statusLabel(item.status)} · ${copyCountText}` : statusLabel(item.status)}
         </span>
 
         {/* Source badge for non-local items */}

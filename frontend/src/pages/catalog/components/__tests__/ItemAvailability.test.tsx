@@ -1,3 +1,4 @@
+/// <reference types="@testing-library/jest-dom" />
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -110,6 +111,44 @@ describe('ItemAvailability', () => {
       )
 
       expect(screen.getByText(/Request from shelf/i)).toBeInTheDocument()
+    })
+  })
+  describe('copy counts', () => {
+    it('shows "X of Y available" when the title has multiple copies', () => {
+      render(
+        <ItemAvailability
+          item={createMockItem({ status: 'checked_out' })}
+          isStaffUser={false}
+          copySummary={{ available: 2, total: 3 }}
+        />
+      )
+
+      expect(screen.getByText(/2 of 3 available/)).toBeInTheDocument()
+    })
+
+    it('does not show a count for single-copy titles', () => {
+      render(
+        <ItemAvailability
+          item={createMockItem()}
+          isStaffUser={false}
+          copySummary={{ available: 1, total: 1 }}
+        />
+      )
+
+      expect(screen.queryByText(/1 of 1 available/)).not.toBeInTheDocument()
+    })
+
+    it('does not show a count for digital sources', () => {
+      render(
+        <ItemAvailability
+          item={createMockItem()}
+          isStaffUser={false}
+          source="indie"
+          copySummary={{ available: 2, total: 3 }}
+        />
+      )
+
+      expect(screen.queryByText(/2 of 3 available/)).not.toBeInTheDocument()
     })
   })
 })

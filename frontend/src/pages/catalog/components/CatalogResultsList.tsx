@@ -13,6 +13,7 @@ import { CatalogItemSkeletonList, CatalogItemSkeletonGrid } from '@/components/s
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import CatalogListCard from '@/pages/catalog/components/CatalogListCard'
 import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
+import type { ItemAvailabilityInfo } from '@/hooks/useAvailabilityMap'
 import ZeroResultsLanguageCTA from '@/pages/catalog/components/ZeroResultsLanguageCTA'
 
 const STAFF_ROLES = new Set(['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'])
@@ -74,6 +75,7 @@ interface CatalogResultsListProps {
   onRetry?: () => void
   /** Map of catalog item ID to user's shelf status. */
   shelfStatusMap: Map<number, string>
+  availabilityMap?: Map<number, ItemAvailabilityInfo>
   /** Set of catalog item IDs that have been challenged or banned. */
   challengedItemIds?: Set<number>
   /** Current language filter value (ISO 639-2/B code). */
@@ -108,6 +110,7 @@ export default function CatalogResultsList({
   onBrowseFormat,
   onRetry,
   shelfStatusMap,
+  availabilityMap = new Map<number, ItemAvailabilityInfo>(),
   challengedItemIds,
   languageFilter,
   currentUserRole,
@@ -124,6 +127,9 @@ export default function CatalogResultsList({
   // -----------------------------------------------------------------------
   // Render helpers
   // -----------------------------------------------------------------------
+
+  const copyAvailabilityFor = (item: CatalogDisplayItem) =>
+    !item.source || item.source === 'local' ? availabilityMap.get(item.id) : undefined
 
   const renderListItems = () => {
     // Note: If viewMode is 'grid', this function shouldn't be called.
@@ -147,6 +153,7 @@ export default function CatalogResultsList({
               onSpeak={(text) => onSpeak(text, item.id)}
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
+              copyAvailability={copyAvailabilityFor(item)}
               hasChallengeOrBan={challengedItemIds?.has(item.id)}
             />
           ))}
@@ -207,6 +214,7 @@ export default function CatalogResultsList({
                       onSpeak={(text) => onSpeak(text, item.id)}
                       onStopSpeak={onStopSpeak}
                       shelfStatus={shelfStatusMap.get(item.id)}
+                      copyAvailability={copyAvailabilityFor(item)}
                       hasChallengeOrBan={challengedItemIds?.has(item.id)}
                     />
                   </li>
@@ -232,6 +240,7 @@ export default function CatalogResultsList({
               onSpeak={(text) => onSpeak(text, item.id)}
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
+              copyAvailability={copyAvailabilityFor(item)}
               hasChallengeOrBan={challengedItemIds?.has(item.id)}
             />
           </li>
@@ -244,7 +253,7 @@ export default function CatalogResultsList({
     <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-9">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <li key={`${item.source}-${item.id}`}>
-          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} hasChallengeOrBan={challengedItemIds?.has(item.id)} />
+          <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} copyAvailability={copyAvailabilityFor(item)} hasChallengeOrBan={challengedItemIds?.has(item.id)} />
         </li>
       ))}
     </ul>

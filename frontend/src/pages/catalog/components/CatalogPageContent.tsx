@@ -14,6 +14,7 @@ import CatalogResultsList from '@/pages/catalog/components/CatalogResultsList'
 import CatalogLandingPanel from '@/pages/catalog/components/CatalogLandingPanel'
 import FilterChip from '@/pages/catalog/components/FilterChip'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
+import { useAvailabilityMap } from '@/hooks/useAvailabilityMap'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useChallengedItemIds } from '@/pages/catalog/hooks/useChallengedItemIds'
@@ -165,6 +166,11 @@ export default function CatalogPage(): React.ReactElement {
   })
 
   const shelfStatusMap = useShelfStatusMap()
+  // Copy-level availability for local items on the current results page.
+  // One batched POST per page (mirrors useShelfStatusMap's per-page pattern).
+  const availabilityMap = useAvailabilityMap(
+    filteredItems.filter((i) => !i.source || i.source === 'local').map((i) => i.id),
+  )
 
   const { isFeatureEnabled } = useOrganizationFeatures()
   const challengedItemIds = useChallengedItemIds(isFeatureEnabled('banned_books_tracking_enabled'))
@@ -523,6 +529,7 @@ export default function CatalogPage(): React.ReactElement {
             onClearFilters={handleClearFilters}
             onBrowseFormat={handleBrowseFormat}
             shelfStatusMap={shelfStatusMap}
+            availabilityMap={availabilityMap}
             challengedItemIds={challengedItemIds}
             languageFilter={filters.language}
             currentUserRole={user?.role}
