@@ -508,23 +508,39 @@ class JourneyEventBatchIngest(IngestBaseModel):
 # stable hashed user_id, so storing what a patron viewed/searched would create a
 # server-side reading record (ORC 149.432). Funnel analytics only needs stage
 # names and timings.
+# Keys are stored in normalized form: lowercase with non-alphanumerics stripped.
+# This catches camelCase (itemId), hyphenated (patron-id), and snake_case variants.
 CONTENT_IDENTIFIER_KEYS = frozenset({
     "title",
-    "item_id",
+    "itemid",
     "isbn",
     "author",
     "query",
-    "search_term",
-    "checkout_id",
-    "patron_id",
+    "searchterm",
+    "checkoutid",
+    "patronid",
     "barcode",
 })
+
+
+def _normalize_key(key: str) -> str:
+    """Lowercase and strip non-alphanumerics for denylist comparison."""
+    import re as _re
+    return _re.sub(r"[^a-z0-9]", "", key.lower())
 
 
 def _scrub_properties(properties: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     if not properties:
         return properties
-    scrubbed = {k: v for k, v in properties.items() if k.lower() not in CONTENT_IDENTIFIER_KEYS}
+    scrubbed: Dict[str, Any] = {}
+    for k, v in properties.items():
+        if _normalize_key(k) in CONTENT_IDENTIFIER_KEYS:
+            continue
+        if isinstance(v, dict):
+            v = _scrub_properties(v)
+        elif isinstance(v, list):
+            v = [_scrub_properties(item) if isinstance(item, dict) else item for item in v]
+        scrubbed[k] = v
     return scrubbed or None
 
 
