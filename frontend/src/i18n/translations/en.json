@@ -6825,7 +6825,7 @@
           "isActive": "Active"
         },
         "kindHelp": {
-          "staff_picks": "No parameters — pulls from staff picks.",
+          "staff_picks": "No parameters — shows the newest additions across all active Staff Picks lists (managed under Staff Picks).",
           "subject": "Matches catalog_items.subjects (comma- and semicolon-delimited subjects both supported by the backend).",
           "format": "Matches catalog_items.media_format enum (lowercase).",
           "circulation_top": "Backend resolver is a stub in PR #670; will populate when circulation data is wired."
