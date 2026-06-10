@@ -526,11 +526,22 @@ async def _execute_catalog_search(
             # that never rerank (and out of test discovery when mocked).
             from ....services.catalog_reranker import rerank as do_rerank
 
-            ranked = await do_rerank(parsed.residue, candidates)
-            ranked_ids = [iid for iid, _ in ranked]
-            by_id = {c.id: c for c in candidates}
-            ordered = [by_id[iid] for iid in ranked_ids if iid in by_id]
-            items = ordered[offset:offset + per_page]
+            try:
+                ranked = await do_rerank(parsed.residue, candidates)
+            except Exception:
+                # Model unavailable (e.g. empty l30_models volume on a fresh
+                # deploy). Patron search must not 500 over a ranking nicety:
+                # degrade to plain FTS order.
+                logger.warning(
+                    "catalog.rerank.unavailable -- falling back to FTS order",
+                    exc_info=True,
+                )
+                items = candidates[offset:offset + per_page]
+            else:
+                ranked_ids = [iid for iid, _ in ranked]
+                by_id = {c.id: c for c in candidates}
+                ordered = [by_id[iid] for iid in ranked_ids if iid in by_id]
+                items = ordered[offset:offset + per_page]
         else:
             # Tiny candidate pool -- skip the model load, use FTS order.
             items = candidates[offset:offset + per_page]
