@@ -2179,6 +2179,7 @@
     "stayUpdated": "Stay Updated",
     "subscribe": "Subscribe",
     "subscribeError": "We couldn't process your subscription right now. Please try again in a moment.",
+    "subscribeInvalid": "Please enter a valid email address.",
     "subscribeSuccess": "Thanks for subscribing! Check your email to confirm.",
     "subscribing": "Subscribing...",
     "supportLibrary": "Support the Library",

@@ -2215,6 +2215,7 @@
     "stayUpdated": "Manténgase al día",
     "subscribe": "Suscribirse",
     "subscribeError": "No pudimos procesar su suscripción. Inténtelo de nuevo en un momento.",
+    "subscribeInvalid": "Introduzca una dirección de correo electrónico válida.",
     "subscribeSuccess": "¡Gracias por suscribirse! Revise su correo para confirmar.",
     "subscribing": "Suscribiendo...",
     "supportLibrary": "Apoye a la biblioteca",
