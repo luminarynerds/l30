@@ -3,11 +3,12 @@
 
 import enum
 from datetime import date, datetime, time
+from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Float, ForeignKey, Integer,
-    Numeric, String, Text, Time, UniqueConstraint, Index, JSON,
+    Boolean, CheckConstraint, Column, Date, DateTime, Float, ForeignKey,
+    Integer, Numeric, String, Text, Time, UniqueConstraint, Index, JSON,
     Enum as SQLEnum
 )
 from sqlalchemy.orm import relationship
@@ -393,6 +394,31 @@ class PayrollRecord(Base):
         Index("ix_payroll_staff_period", "staff_id", "pay_period_start"),
         Index("ix_payroll_export_status", "export_status"),
         UniqueConstraint("staff_id", "shift_id", name="uq_payroll_staff_shift"),
+    )
+
+
+class PayrollPolicy(Base):
+    """Single-row, admin-edited pay policy. Generated PayrollRecords stamp the
+    values used at generation time, so editing this never rewrites history."""
+    __tablename__ = "payroll_policy"
+
+    id = Column(Integer, primary_key=True, default=1)
+    overtime_multiplier = Column(Numeric(4, 2), nullable=False, default=Decimal("1.50"), server_default="1.50")
+    holiday_multiplier = Column(Numeric(4, 2), nullable=False, default=Decimal("2.00"), server_default="2.00")
+    weekend_differential = Column(Numeric(4, 2), nullable=False, default=Decimal("1.10"), server_default="1.10")
+    evening_differential = Column(Numeric(4, 2), nullable=False, default=Decimal("1.15"), server_default="1.15")
+    default_ot_threshold_hours = Column(Numeric(4, 1), nullable=False, default=Decimal("40.0"), server_default="40.0")
+    evening_start_local = Column(Time, nullable=False, default=time(18, 0), server_default="18:00:00")
+
+    # Audit: who last touched the policy. Per-record multiplier stamps are the
+    # history; this row only carries the current values.
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    updated_by = relationship("User", foreign_keys=[updated_by_id])
+
+    __table_args__ = (
+        CheckConstraint("id = 1", name="ck_payroll_policy_single_row"),
     )
 
 

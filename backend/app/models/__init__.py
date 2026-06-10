@@ -817,7 +817,7 @@ from .event_marketing import (
 from .fair_scheduling import (
     ScheduleGeneration, ScheduleExplanation, LearnedPreference,
     StaffFatigueRecord, CalloutCoverageRequest, PayrollRecord,
-    PayrollExportBatch, StaffSchedulingProfile,
+    PayrollExportBatch, PayrollPolicy, StaffSchedulingProfile,
     ScheduleGenerationStatus, ScheduleExplanationType, FatigueLevel,
     CalloutStatus, CalloutUrgency, PayrollExportStatus, EmploymentType,
 )
