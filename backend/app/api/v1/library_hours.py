@@ -106,10 +106,41 @@ _IS_OPEN_CACHE_KEY = "library-hours:is-open"
 _IS_OPEN_TTL_S = 60
 
 
+def _next_open_time(
+    now: datetime,
+    weekly: dict[int, LibraryHours],
+    skip_today: bool = False,
+) -> time | None:
+    """The next *future* opening time from ``now``, scanning today (only if its
+    opening hasn't already passed) then forward up to a week.
+
+    ``weekly`` maps day_of_week (0=Sun..6=Sat) to a LibraryHours row. ``skip_today``
+    forces the scan to start tomorrow (used when today is overridden closed or its
+    override window is already over). Returns None if the library never opens in the
+    next week. Note: future-dated overrides are not considered here — this reflects
+    the regular weekly schedule, which is the common case.
+    """
+    start = 1 if skip_today else 0
+    for offset in range(start, 8):
+        day = now + timedelta(days=offset)
+        js_dow = (day.weekday() + 1) % 7  # Python Mon=0..Sun=6 -> JS Sun=0..Sat=6
+        hours = weekly.get(js_dow)
+        if not hours or hours.is_closed or not hours.open_time:
+            continue
+        if offset == 0 and now.time() >= hours.open_time:
+            continue  # today's regular opening already passed; look further forward
+        return hours.open_time
+    return None
+
+
 async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
     now = datetime.now(_get_library_tz())
     today = now.date()
     current_time = now.time()
+
+    # Full weekly schedule, loaded once — needed to compute the genuinely-next opening.
+    weekly_rows = (await db.execute(select(LibraryHours))).scalars().all()
+    weekly = {row.day_of_week: row for row in weekly_rows}
 
     override_result = await db.execute(
         select(LibraryHoursOverride).where(LibraryHoursOverride.date == today)
@@ -120,37 +151,50 @@ async def _compute_is_open(db: AsyncSession) -> IsOpenResponse:
         if override.is_closed:
             return IsOpenResponse(
                 is_open=False,
+                opens_at=_time_to_str(_next_open_time(now, weekly, skip_today=True)),
                 reason=override.reason or "Closed today",
             )
         if override.open_time and override.close_time:
             is_open = override.open_time <= current_time < override.close_time
+            if is_open:
+                return IsOpenResponse(
+                    is_open=True,
+                    closes_at=_time_to_str(override.close_time),
+                    reason=override.reason,
+                )
+            # Closed under today's override: its opening if still ahead, else next day.
+            opens = (
+                override.open_time
+                if current_time < override.open_time
+                else _next_open_time(now, weekly, skip_today=True)
+            )
             return IsOpenResponse(
-                is_open=is_open,
-                closes_at=_time_to_str(override.close_time) if is_open else None,
-                opens_at=_time_to_str(override.open_time) if not is_open else None,
+                is_open=False,
+                opens_at=_time_to_str(opens),
                 reason=override.reason,
             )
 
-    dow = now.weekday()  # Python: 0=Mon, 6=Sun
-    js_dow = (dow + 1) % 7  # Convert to JS: 0=Sun, 1=Mon, ..., 6=Sat
-
-    hours_result = await db.execute(
-        select(LibraryHours).where(LibraryHours.day_of_week == js_dow)
-    )
-    hours = hours_result.scalar_one_or_none()
+    js_dow = (now.weekday() + 1) % 7  # Python Mon=0..Sun=6 -> JS Sun=0..Sat=6
+    hours = weekly.get(js_dow)
 
     if not hours or hours.is_closed:
-        return IsOpenResponse(is_open=False)
+        return IsOpenResponse(
+            is_open=False,
+            opens_at=_time_to_str(_next_open_time(now, weekly)),
+        )
 
     if hours.open_time and hours.close_time:
         is_open = hours.open_time <= current_time < hours.close_time
         return IsOpenResponse(
             is_open=is_open,
             closes_at=_time_to_str(hours.close_time) if is_open else None,
-            opens_at=_time_to_str(hours.open_time) if not is_open else None,
+            opens_at=_time_to_str(_next_open_time(now, weekly)) if not is_open else None,
         )
 
-    return IsOpenResponse(is_open=False)
+    return IsOpenResponse(
+        is_open=False,
+        opens_at=_time_to_str(_next_open_time(now, weekly)),
+    )
 
 
 @router.api_route("/is-open", methods=["GET", "HEAD"], response_model=IsOpenResponse)
