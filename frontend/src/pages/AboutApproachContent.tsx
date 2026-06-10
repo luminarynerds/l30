@@ -34,7 +34,7 @@ export default function AboutApproachContent(): React.ReactElement {
           The catalog you just searched. The accessibility presets you just
           clicked. The challenge-review workflow, the AI scorecard, the stats
           counter updating daily, the indie ebook collection the library owns
-          outright. All of it is <strong>l/30</strong>, a complete, open-source
+          outright. All of it is <strong>L30</strong>, a complete, open-source
           library management system, running live right now on a server that
           costs less than a year of database subscriptions.
         </p>
@@ -102,7 +102,7 @@ export default function AboutApproachContent(): React.ReactElement {
           What happens next
         </h2>
         <p className="text-base text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
-          l/30 is recruiting pilot libraries: small public libraries serving
+          L30 is recruiting pilot libraries: small public libraries serving
           50,000 people or fewer, willing to be first.
         </p>
         <p className="text-base text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">

@@ -28,12 +28,14 @@ export function MatchesTab({
     )
   }
 
+  const items = Array.isArray(matches) ? matches : []
+
   return (
     <div className="space-y-4">
       {/* Actions row */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          {matches.length} book{matches.length !== 1 ? 's' : ''} in your catalog have been challenged elsewhere
+          {items.length} book{items.length !== 1 ? 's' : ''} in your catalog have been challenged elsewhere
         </p>
         <div className="flex items-center gap-2">
           {alertCount > 0 && (
@@ -56,7 +58,7 @@ export function MatchesTab({
       </div>
 
       {/* Match cards */}
-      {matches.length === 0 ? (
+      {items.length === 0 ? (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
           <BookOpen className="w-8 h-8 text-earth-600 mx-auto mb-2" />
           <p className="text-earth-800 dark:text-lsc-rose-light font-medium">
@@ -68,7 +70,7 @@ export function MatchesTab({
         </div>
       ) : (
         <div className="grid gap-3">
-          {matches.map((match) => (
+          {items.map((match) => (
             <div
               key={match.id}
               className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4 flex flex-col sm:flex-row sm:items-center gap-3"

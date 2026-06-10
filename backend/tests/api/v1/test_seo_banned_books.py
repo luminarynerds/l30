@@ -35,7 +35,7 @@ def test_drift_validator_flags_missing_root_div(caplog):
     # Shell missing the root div but otherwise intact.
     shell = "\n".join([
         "<!DOCTYPE html><html><head>",
-        "<title>l/30 - Community Library</title>",
+        "<title>L30 - Community Library</title>",
         "</head><body><div id=\"not-root\"></div></body></html>",
     ])
     seo_meta._validate_template_placeholders(shell)

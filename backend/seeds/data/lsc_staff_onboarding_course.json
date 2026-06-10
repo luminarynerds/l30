@@ -2,7 +2,7 @@
   "courses": [
     {
       "title": "LSC Staff Onboarding",
-      "description": "Welcome to the L/30 Library! This comprehensive course introduces new staff to our mission, culture, and practical systems. Includes role-specific learning paths for curators, event coordinators, and general staff members.",
+      "description": "Welcome to the L30 Library! This comprehensive course introduces new staff to our mission, culture, and practical systems. Includes role-specific learning paths for curators, event coordinators, and general staff members.",
       "estimated_minutes": 240,
       "difficulty": "beginner",
       "access_level": "staff",
@@ -16,7 +16,7 @@
               "title": "What is LSC?",
               "lesson_type": "article",
               "content": {
-                "text": "# What is LSC?\n\nThe L/30 Library (LSC) is a community-centered library serving the fictional town of Somewhere Up North. We believe in making knowledge, resources, and community connection accessible to everyone.\n\n## Our Core Values\n\n- **Inclusivity** - Everyone belongs here\n- **Access** - Free and open resources for the community\n- **Community** - We build connections and support local culture\n- **Growth** - We evolve with our community's needs\n- **Integrity** - We're honest, transparent, and trustworthy\n\n## What We Do\n\n- Curate and maintain a diverse collection of books, media, and digital resources\n- Host community events, workshops, and cultural programming\n- Provide reference services and research support\n- Create safe, welcoming spaces for learning and gathering\n- Support local authors, artists, and creators"
+                "text": "# What is LSC?\n\nThe L30 Library (LSC) is a community-centered library serving the fictional town of Somewhere Up North. We believe in making knowledge, resources, and community connection accessible to everyone.\n\n## Our Core Values\n\n- **Inclusivity** - Everyone belongs here\n- **Access** - Free and open resources for the community\n- **Community** - We build connections and support local culture\n- **Growth** - We evolve with our community's needs\n- **Integrity** - We're honest, transparent, and trustworthy\n\n## What We Do\n\n- Curate and maintain a diverse collection of books, media, and digital resources\n- Host community events, workshops, and cultural programming\n- Provide reference services and research support\n- Create safe, welcoming spaces for learning and gathering\n- Support local authors, artists, and creators"
               },
               "estimated_minutes": 10,
               "xp_reward": 10

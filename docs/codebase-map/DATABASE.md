@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# L/30 Database Schema Map
+# L30 Database Schema Map
 
 > Structural map of the persistence layer. Generated from a clean `origin/main`
 > worktree (read-only). Grouped by domain with counts and drill-down pointers —

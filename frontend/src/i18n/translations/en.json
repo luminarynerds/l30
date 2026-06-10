@@ -134,7 +134,7 @@
     "physicalVsEbook": "When you borrow a physical book, we buy it once and lend it until it falls apart. Simple. When you borrow an ebook through commercial platforms, we're renting access under terms set by publishers who charge libraries 3-5x the consumer price. Some publishers won't sell to libraries at all, or they embargo new releases for months. Pay-per-use models look simpler, but costs add up fast and we have no say in the catalog.",
     "platformControl": "Worse, these platforms control the relationship between our library and our patrons. The reading data, the recommendations, the interface: all of it belongs to a corporation, not to us and not to you. When major platforms changed hands through private equity acquisitions, that made the stakes even clearer. Our patrons' reading habits shouldn't be a line item on a leveraged buyout spreadsheet.",
     "poweredByOpenSource": "Powered by open source",
-    "poweredByOpenSourceText": "L/30 is AGPL-3.0 licensed — free to use, modify, and share, with the requirement that improvements stay open. Your data and your future belong to you, permanently. No vendor lock-in, no export fees, no surprises.",
+    "poweredByOpenSourceText": "L30 is AGPL-3.0 licensed — free to use, modify, and share, with the requirement that improvements stay open. Your data and your future belong to you, permanently. No vendor lock-in, no export fees, no surprises.",
     "presetADHD": "ADHD Focus",
     "presetCalm": "Calm Mode",
     "presetDyslexia": "Hyperlegible Reading",
@@ -5935,7 +5935,7 @@
     "wrongnessResponseLabel": "What we changed:",
     "wrongnessEmpty": "No incidents to report yet. When we find a mistake worth correcting, we will list it here with the date, the tool, what was wrong, and what we changed.",
     "wrongnessReviewedPrefix": "Page reviewed:",
-    "howItWorksTitle": "How AI works at l/30",
+    "howItWorksTitle": "How AI works at L30",
     "howItWorksSubtitle": "The long version. Philosophy, receipts, and the eight questions we ask before we deploy anything.",
     "howItWorksCtaSubtitle": "The long version: policy, the eight questions we ask, the hardware, and what we got wrong.",
     "backToAiTools": "Back to AI tools",
@@ -15333,7 +15333,7 @@
   },
   "publicRecords": {
     "pageTitle": "Public Records Requests",
-    "pageIntro": "Submit a request for L/30 Library public records. We respond within the timeframe set by Ohio's Public Records Act.",
+    "pageIntro": "Submit a request for L30 Library public records. We respond within the timeframe set by Ohio's Public Records Act.",
     "form": {
       "nameLabel": "Your name",
       "emailLabel": "Email address",

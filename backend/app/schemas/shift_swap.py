@@ -140,7 +140,7 @@ class ShiftSwapClaimResponse(BaseModel):
     id: int
     listing_id: int
     claimer_id: int
-    claimer_name: str
+    claimer_name: str = ""  # populated by handlers after model_validate; default lets validation pass on the ORM object
     status: ShiftSwapClaimStatus
     swap_shift_date: Optional[date]
     swap_shift_start_time: Optional[time]

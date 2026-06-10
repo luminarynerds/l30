@@ -1004,7 +1004,7 @@ async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> Non
         return
     settings = get_settings()
     body_html = f"""
-<p>Thank you for submitting a public records request to L/30 Library.</p>
+<p>Thank you for submitting a public records request to L30 Library.</p>
 <p>Your tracking number is <strong>{prr.tracking_number}</strong>.</p>
 <p>Expected response by: <strong>{prr.response_deadline.isoformat()}</strong></p>
 <p>You can review the status of public records requests at
@@ -1014,7 +1014,7 @@ async def _send_requester_confirmation_email(prr: "PublicRecordsRequest") -> Non
     try:
         await send_email(
             to_email=prr.requester_email,
-            subject=f"Public records request received — l/30 tracking #{prr.tracking_number}",
+            subject=f"Public records request received — L30 tracking #{prr.tracking_number}",
             html_content=body_html,
             categories=["public-records-requester-confirmation"],
         )

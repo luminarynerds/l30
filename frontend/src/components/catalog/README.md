@@ -1,6 +1,6 @@
 # Catalog Components
 
-This directory contains the L/30 Library Catalog UI components.
+This directory contains the L30 Library Catalog UI components.
 
 ## Components
 

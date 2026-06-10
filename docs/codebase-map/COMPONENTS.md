@@ -2,7 +2,7 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# L/30 Frontend Component Inventory
+# L30 Frontend Component Inventory
 
 > React 18 + Vite + TypeScript + TailwindCSS SPA under `frontend/src/`.
 > Structured map grouped by route area, component family, and shared

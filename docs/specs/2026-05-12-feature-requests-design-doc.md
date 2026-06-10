@@ -4,7 +4,7 @@
 -->
 # Feature Requests Design Doc — Five Proposals
 
-Five candidate features for L/30, each scoped to fit the existing stack
+Five candidate features for L30, each scoped to fit the existing stack
 (FastAPI + pgvector + Redis + React) with minimal new infrastructure.
 Each section is intentionally short — enough to estimate, not enough
 to skip a review.
@@ -120,7 +120,7 @@ end-of-shift. Reduces noise during cataloging or shelf-reading.
 
 ## 5. Interlibrary Loan (ILL) Workflow
 
-**Goal:** Let patrons request items L/30 doesn't own; give staff a
+**Goal:** Let patrons request items L30 doesn't own; give staff a
 kanban-style queue to source, receive, and notify.
 
 ### What changes

@@ -1,6 +1,6 @@
 # i18n (Internationalization) System
 
-This directory contains the complete internationalization system for the l/30 Library application.
+This directory contains the complete internationalization system for the L30 Library application.
 
 ## Overview
 

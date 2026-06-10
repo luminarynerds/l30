@@ -240,7 +240,7 @@ async def events_ical_feed(
     lines: list[str] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//l/30 Community Library//Events//EN",
+        "PRODID:-//L30 Community Library//Events//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{_ical_escape('L30 Library Events')}",
@@ -2652,7 +2652,7 @@ async def event_ical(
     lines: list[str] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//l/30 Community Library//Events//EN",
+        "PRODID:-//L30 Community Library//Events//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "BEGIN:VEVENT",
@@ -2714,7 +2714,7 @@ async def series_ical(
     lines: list[str] = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//l/30 Community Library//Events//EN",
+        "PRODID:-//L30 Community Library//Events//EN",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:{_ical_escape(f'L30 Library Series {series_id}')}",

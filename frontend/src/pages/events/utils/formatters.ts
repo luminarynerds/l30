@@ -4,7 +4,7 @@
  */
 import { getCurrentLanguage } from '@/i18n/translations'
 
-// Library wall-clock zone. l/30 lives in Eastern. Anchored here so every
+// Library wall-clock zone. L30 lives in Eastern. Anchored here so every
 // /events render shows local time regardless of the viewer's browser tz.
 // If we ever expose a server-side tz config, swap this for a runtime read.
 export const LIBRARY_TIMEZONE = 'America/New_York'
