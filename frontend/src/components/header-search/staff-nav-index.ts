@@ -316,13 +316,6 @@ export const staffNavIndex: StaffNavEntry[] = [
     category: 'tools',
   },
   {
-    title: 'Curated Shelves',
-    description: 'Create and manage virtual display shelves',
-    route: '/staff/curated-shelves',
-    keywords: ['shelves', 'display', 'curated', 'collection', 'feature', 'spotlight'],
-    category: 'tools',
-  },
-  {
     title: 'Home Page',
     description: 'Edit hero pick, shelves, and patron home-page chrome',
     route: '/staff/home-page',
