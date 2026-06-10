@@ -313,6 +313,8 @@ class PayrollSummaryResponse(BaseModel):
     staff_details: List[Dict[str, Any]]
     records_with_discrepancy: int
     pending_approval: int
+    # Preflight: period punches not covered by any qualifying shift
+    uncovered_punches: List[Dict[str, Any]] = []
 
 
 class PayrollApproveRequest(StrictInputSchema):
