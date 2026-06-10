@@ -128,3 +128,18 @@ export function catalogItemLink(id: number, title: string, source?: string): str
   }
   return `/catalog/${id}`
 }
+
+/**
+ * Sign-in-and-return navigation target for catalog actions. LoginPage honors
+ * `state.from`; `?action=hold` re-opens the place-hold modal after auth.
+ * Usage: `const { pathname, state } = catalogSignInPath(id, { action: 'hold' }); navigate(pathname, { state })`
+ */
+export function catalogSignInPath(
+  itemId: number | string,
+  opts?: { action?: 'hold' },
+): { pathname: string; state: { from: string } } {
+  return {
+    pathname: '/login',
+    state: { from: `/catalog/${itemId}${opts?.action ? `?action=${opts.action}` : ''}` },
+  }
+}

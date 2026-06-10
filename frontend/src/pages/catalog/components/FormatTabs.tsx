@@ -13,6 +13,7 @@ import type { HoldPositionInfo } from '../hooks/useHoldPosition'
 import { getStatusConfig } from '../utils/catalogItemUtils'
 import { WaitlistTimeline } from './WaitlistTimeline'
 import { t } from '@/i18n'
+import { catalogSignInPath } from '../utils/catalogHelpers'
 
 interface FormatTabsProps {
   currentItem: CatalogItem
@@ -101,7 +102,8 @@ export function FormatTabs({
     if (!isLoggedIn) {
       // Sign-in-and-return: LoginPage honors location.state.from, and the
       // ?action=hold deeplink re-opens the hold modal after auth.
-      navigate('/login', { state: { from: `/catalog/${currentItem.id}?action=hold` } })
+      const { pathname, state } = catalogSignInPath(currentItem.id, { action: 'hold' })
+      navigate(pathname, { state })
       return
     }
     onPlaceHold()
@@ -109,7 +111,8 @@ export function FormatTabs({
 
   const handleBorrowEbook = useCallback(() => {
     if (!isLoggedIn) {
-      navigate('/login', { state: { from: `/catalog/${currentItem.id}` } })
+      const { pathname, state } = catalogSignInPath(currentItem.id)
+      navigate(pathname, { state })
       return
     }
     onBorrowEbook()
