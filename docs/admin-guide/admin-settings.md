@@ -303,5 +303,15 @@ Build saved patron segments (e.g. "active teens", "lapsed cardholders")
 used by Marketing and Outreach to target campaigns.
 
 ### Homepage Manager (`/staff/homepage`)
-Compose the patron-facing homepage: featured items, banners, hero
-content. AdminAuth-adjacent — changes are public immediately.
+Quick links and the library-hours strip on the public homepage. Hero
+and book shelves moved to the Home Page admin (below). Changes are
+public immediately. Any staff role can edit.
+
+### Home Page (`/staff/home-page`)
+Hero pick and book shelves on the public home page. Admin-only (the
+hero/shelf/config APIs require an admin role). Shelves are saved queries
+(new arrivals, staff picks, subject, format, manual list) — the "staff
+picks" kind shows the newest additions across active Staff Picks lists.
+Hero and shelf items must be fully cataloged and public; the editor
+rejects items that are not. Empty shelves hide themselves. Public output
+is cached ~60s.
