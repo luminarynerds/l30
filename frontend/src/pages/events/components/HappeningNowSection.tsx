@@ -13,10 +13,13 @@ export default function HappeningNowSection({
   events,
   onEventClick,
   onRegister,
+  embedded = false,
 }: {
   events: Event[]
   onEventClick: (event: Event) => void
   onRegister: (event: Event) => void
+  /** Rendered inside the merged "Today & this week" band: no own <section>, demoted heading. */
+  embedded?: boolean
 }): React.ReactElement | null {
   const { t } = useTranslation()
   const { settings } = useAccessibility()
@@ -24,16 +27,18 @@ export default function HappeningNowSection({
 
   if (todayEvents.length === 0) return null
 
-  return (
-    <section className="mb-8 space-y-4" aria-label={t('events.upcomingEvents')}>
+  const HeadingTag = embedded ? 'h3' : 'h2'
+
+  const body = (
+    <>
       {/* Today's Events */}
       {todayEvents.length > 0 && (
         <div className={`rounded-xl p-4 border ${settings.quietMode ? "bg-lsc-cream dark:bg-earth-800 border-lsc-border dark:border-earth-700" : "bg-gradient-to-r from-red-50 via-orange-50 to-status-warning-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-status-warning-900/20 border-status-danger-200 dark:border-status-danger-800/50"}`}>
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-5 h-5 text-status-danger-500 dark:text-status-danger-400" aria-hidden="true" />
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <HeadingTag className={`font-serif font-bold text-lsc-dark dark:text-lsc-cream ${embedded ? 'text-base' : 'text-lg'}`}>
               {t('events.happeningToday')}
-            </h2>
+            </HeadingTag>
             {!settings.noFOMO && (
               <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-status-danger-700 text-white">
                 {t('events.eventCount', { count: todayEvents.length })}
@@ -86,6 +91,14 @@ export default function HappeningNowSection({
           </div>
         </div>
       )}
+    </>
+  )
+
+  if (embedded) return body
+
+  return (
+    <section className="mb-8 space-y-4" aria-label={t('events.upcomingEvents')}>
+      {body}
     </section>
   )
 }

@@ -246,12 +246,12 @@ describe('EventsPageContent — landing reorder', () => {
     getEventTagsMock.mockResolvedValue([])
   })
 
-  it('renders chips-nav AFTER HappeningNow and BEFORE the filters heading', async () => {
+  it('renders chips-nav AFTER the Today & this week band and BEFORE the filters heading', async () => {
     renderPage()
 
-    // HappeningNowSection only renders when at least one event matches
-    // today/this-week. With a single event ~24h out, "this week" matches.
-    const happening = await screen.findByRole('region', { name: /upcoming events/i })
+    // The merged "Today & this week" band (HappeningNow + day strip) renders
+    // above the quick chips.
+    const happening = await screen.findByRole('region', { name: /today & this week/i })
     const chipsNav = await screen.findByRole('navigation', { name: /event quick filters/i })
     const filtersHeading = await screen.findByRole('heading', { name: /filters/i })
 
@@ -392,15 +392,15 @@ describe('EventsPageContent — linear view (events review enhancement #5)', () 
     const user = userEvent.setup()
     renderPage()
 
-    // Default list view: the HappeningNow promotional rail is present.
-    expect(await screen.findByRole('region', { name: /upcoming events/i })).toBeInTheDocument()
+    // Default list view: the merged "Today & this week" band is present.
+    expect(await screen.findByRole('region', { name: /today & this week/i })).toBeInTheDocument()
 
     // Switch to Linear view.
     await user.click(screen.getByRole('button', { name: /linear view/i }))
 
-    // The rail is gone...
+    // The band is gone...
     await vi.waitFor(() => {
-      expect(screen.queryByRole('region', { name: /upcoming events/i })).toBeNull()
+      expect(screen.queryByRole('region', { name: /today & this week/i })).toBeNull()
     })
     // ...and the event still renders as a flat EventCard (title Link).
     expect(screen.getByRole('link', { name: 'Storytime' })).toBeInTheDocument()

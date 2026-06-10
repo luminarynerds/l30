@@ -73,6 +73,23 @@ def _ensure_aware_start(dt: datetime) -> datetime:
     return dt
 
 
+async def _branch_names_by_id(
+    db: AsyncSession, branch_ids: set[int | None]
+) -> dict[int, str]:
+    """Batch-resolve branch names for the public event payload. Looked up
+    explicitly (not via relationship) to avoid async-lazy-load during
+    Pydantic serialization."""
+    wanted = {b for b in branch_ids if b is not None}
+    if not wanted:
+        return {}
+    from ...models.multi_branch import Branch
+
+    result = await db.execute(
+        select(Branch.id, Branch.name).where(Branch.id.in_(wanted))
+    )
+    return dict(result.all())
+
+
 @router.get("/tags", response_model=list[str])
 @limiter.limit("60/minute")
 async def list_event_tags(
@@ -183,7 +200,7 @@ def _format_utc(dt: datetime) -> str:
 @router.get("/calendar.ics")
 async def events_ical_feed(
     request: Request,
-    branch: int | None = Query(None, description="Filter by branch id (currently no-op; reserved)"),
+    branch: int | None = Query(None, description="Filter by hosting branch id"),
     audience: str | None = Query(None, description="Filter by audience"),
     limit: int = Query(200, ge=1, le=500, description="Max events to include"),
     db: AsyncSession = Depends(get_db),
@@ -213,7 +230,8 @@ async def events_ical_feed(
     )
     if audience:
         query = query.where(Event.audience == audience)
-    # `branch` is accepted but Event has no branch FK in the current schema; no-op.
+    if branch is not None:
+        query = query.where(Event.branch_id == branch)
 
     result = await db.execute(query)
     events = result.scalars().all()
@@ -404,6 +422,22 @@ async def list_events(
             "Unknown tokens are ignored."
         ),
     ),
+    branch_ids: list[int] | None = Query(
+        None,
+        description=(
+            "Filter by hosting branch (OR semantics, like `audiences`). "
+            "Repeat the param: `?branch_ids=1&branch_ids=2`. Events with no "
+            "branch assigned are excluded when this filter is active."
+        ),
+    ),
+    languages: list[str] | None = Query(
+        None,
+        description=(
+            "Filter by program language (OR semantics, like `audiences`). "
+            "Values are ISO 639-1 codes matched against `event_language`. "
+            "Repeat the param: `?languages=es&languages=zh`."
+        ),
+    ),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
 ) -> PaginatedResponse[EventWithStats]:
@@ -476,6 +510,16 @@ async def list_events(
         query = query.where(Event.registration_required == False)
         count_query = count_query.where(Event.registration_required == False)
 
+    if languages:
+        # OR semantics, mirroring `audiences`: match any requested language.
+        query = query.where(Event.event_language.in_(languages))
+        count_query = count_query.where(Event.event_language.in_(languages))
+
+    if branch_ids:
+        # OR semantics, mirroring `audiences`: match any requested branch.
+        query = query.where(Event.branch_id.in_(branch_ids))
+        count_query = count_query.where(Event.branch_id.in_(branch_ids))
+
     if accessibility:
         # AND semantics: an event must provide EVERY requested provision.
         # Unknown tokens are skipped (the column map is the whitelist) so a
@@ -537,6 +581,8 @@ async def list_events(
     # runaway expansion of unbounded RRULEs while still covering ~6 months.
     expansion_window_end = datetime.now(timezone.utc) + timedelta(days=183)
 
+    branch_names = await _branch_names_by_id(db, {e.branch_id for e in events})
+
     items: list[EventWithStats] = []
     for e in events:
         reg_count = reg_counts.get(e.id, 0)
@@ -545,6 +591,7 @@ async def list_events(
             spots_remaining = max(0, e.max_attendees - reg_count)
 
         base_payload = EventResponse.model_validate(e).model_dump()
+        base_payload["branch_name"] = branch_names.get(e.branch_id)
 
         # When expand_recurrence is on AND this row has an RRULE, replace it
         # with its virtual instances. Otherwise it passes through unchanged.
@@ -1222,7 +1269,7 @@ async def get_event(
     average_rating = None
     review_count = 0
     now = datetime.now(timezone.utc)
-    if event.start_time < now:
+    if _ensure_aware_start(event.start_time) < now:
         rating_result = await db.execute(
             select(
                 func.avg(EventReview.rating),
@@ -1236,8 +1283,12 @@ async def get_event(
         average_rating = round(float(rating_row[0]), 1) if rating_row[0] else None
         review_count = rating_row[1] or 0
 
+    branch_names = await _branch_names_by_id(db, {event.branch_id})
+    payload = EventResponse.model_validate(event).model_dump()
+    payload["branch_name"] = branch_names.get(event.branch_id)
+
     return EventWithStats(
-        **EventResponse.model_validate(event).model_dump(),
+        **payload,
         registration_count=reg_count,
         spots_remaining=spots_remaining,
         average_rating=average_rating,
@@ -1505,20 +1556,29 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
             status_code=status.HTTP_400_BAD_REQUEST, detail="This event does not require registration"
         )
 
-    # Normalize email for consistent comparison and storage
-    normalized_email = normalize_email(registration.patron_email)
+    # Normalize email for consistent comparison and storage. Email is
+    # optional when a phone number is given (schema enforces at-least-one),
+    # so phone-only registrations dedupe on phone instead.
+    normalized_email = (
+        normalize_email(registration.patron_email)
+        if registration.patron_email
+        else None
+    )
 
     # Check for duplicate registration (confirmed or waitlisted)
+    active_statuses = [
+        EventRegistrationStatus.CONFIRMED.value,
+        EventRegistrationStatus.WAITLISTED.value,
+    ]
+    if normalized_email:
+        dup_filter = func.lower(EventRegistration.patron_email) == normalized_email
+    else:
+        dup_filter = EventRegistration.patron_phone == registration.patron_phone
     existing = await db.execute(
         select(EventRegistration)
         .where(EventRegistration.event_id == event_id)
-        .where(func.lower(EventRegistration.patron_email) == normalized_email)
-        .where(
-            EventRegistration.status.in_([
-                EventRegistrationStatus.CONFIRMED.value,
-                EventRegistrationStatus.WAITLISTED.value,
-            ])
-        )
+        .where(dup_filter)
+        .where(EventRegistration.status.in_(active_statuses))
     )
     if existing.scalar_one_or_none():
         raise HTTPException(

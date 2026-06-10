@@ -1,3 +1,4 @@
+/// <reference types="@testing-library/jest-dom" />
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -23,6 +24,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/api/events-api', () => ({
   registerForEvent: mocks.registerForEvent,
   joinEventWaitlist: mocks.joinEventWaitlist,
+}))
+
+vi.mock('@/contexts/BrandingContext', () => ({
+  useBranding: () => ({ phone: '555-0100' }),
 }))
 
 vi.mock('@/contexts/AuthContext', () => ({

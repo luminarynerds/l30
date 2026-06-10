@@ -107,7 +107,7 @@ export default function SeriesRegistrationModal({
   const mutation = useMutation({
     mutationFn: (data: RegistrationCreate) => registerForSeries(seriesId, data),
     onSuccess: (data: SeriesRegistrationResult) => {
-      personalization.setUserEmail(formData.patron_email)
+      personalization.setUserEmail(formData.patron_email ?? null)
       // Mirror each confirmed/waitlisted occurrence into client-side
       // personalization so MyEventsSection reflects the series immediately.
       for (const outcome of data.outcomes) {

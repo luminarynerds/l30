@@ -23,6 +23,8 @@ export interface Event {
   virtual_link?: string | null
   audience: string | null
   category: string | null
+  /** ISO 639-1 code of the language the program is conducted in; null = unspecified. */
+  event_language?: string | null
   tags: string[] | null
   max_attendees: number | null
   registration_required: boolean
@@ -36,6 +38,8 @@ export interface Event {
   average_rating: number | null
   review_count: number
   branch_id?: number | null
+  /** Display name of the hosting branch; resolved server-side from branch_id. */
+  branch_name?: string | null
   accessibility_notes?: string | null
   wheelchair_accessible?: boolean
   asl_provided?: boolean
@@ -123,7 +127,8 @@ function normalizeEventsResult(payload: EventsResult | Event[] | LegacyEventsRes
 
 export interface RegistrationCreate {
   patron_name: string
-  patron_email: string
+  /** Optional when a phone number is given — the API requires at least one. */
+  patron_email?: string
   patron_phone?: string
   reminder_requested?: boolean
   accommodation_requested?: boolean
@@ -272,6 +277,16 @@ export interface EventFilters {
    */
   accessibility?: string[]
   /**
+   * Program languages to match (OR semantics, like `audiences`). Values are
+   * ISO 639-1 codes sent as repeated `languages` query params.
+   */
+  languages?: string[]
+  /**
+   * Hosting branches to match (OR semantics, like `audiences`). Sent as
+   * repeated `branch_ids` query params.
+   */
+  branch_ids?: number[]
+  /**
    * When true, recurring events (those with `recurrence_rule`) are expanded
    * into virtual instances within a 183-day horizon by the backend.
    * Virtual instances have `id=null` and `is_virtual_instance=true`, with
@@ -291,6 +306,7 @@ export interface EventCreate {
   description?: string
   category?: string
   audience?: string
+  event_language?: string
   location?: string
   start_time: string
   end_time?: string
@@ -407,6 +423,12 @@ export async function getEvents(filters: EventFilters = {}): Promise<EventsResul
     if (filters.drop_in) params.set('drop_in', 'true')
     if (filters.accessibility && filters.accessibility.length > 0) {
       for (const a of filters.accessibility) params.append('accessibility', a)
+    }
+    if (filters.languages && filters.languages.length > 0) {
+      for (const l of filters.languages) params.append('languages', l)
+    }
+    if (filters.branch_ids && filters.branch_ids.length > 0) {
+      for (const b of filters.branch_ids) params.append('branch_ids', String(b))
     }
     if (filters.when) {
       const { starts_after, starts_before } = whenToRange(filters.when)

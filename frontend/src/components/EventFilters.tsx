@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers, Accessibility, Clock, DoorOpen } from 'lucide-react'
+import { Search, X, Filter, History, Tag, ChevronDown, Users, Layers, Accessibility, Clock, DoorOpen, Languages, MapPin } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import type { EventFilters, EventWhenWindow } from '@/api/api'
 import { getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
+import { formatLanguageName } from '@/pages/events/utils/formatters'
 import { t } from '@/i18n'
 
 // Accessibility provisions a patron can filter by. `value` is the Event
@@ -46,6 +47,17 @@ interface EventFiltersProps {
   availableTags?: string[]
   availableCategories?: string[]
   availableAudiences?: string[]
+  /**
+   * ISO 639-1 codes present on currently loaded events. The language facet
+   * renders only when non-empty (most events carry no language).
+   */
+  availableLanguages?: string[]
+  /**
+   * Branches hosting currently loaded events (plus any selected ids, so an
+   * active branch filter keeps its facet visible). The facet renders only
+   * when there are 2+ branches — a single-branch library never sees it.
+   */
+  availableBranches?: { id: number; name: string }[]
   /**
    * If true, the panel renders with its body collapsed on first mount.
    * Used by EventsPageContent to start mobile users with the filter section
@@ -132,6 +144,8 @@ export default function EventFilters({
   availableTags = [],
   availableCategories = [],
   availableAudiences = [],
+  availableLanguages = [],
+  availableBranches = [],
   initialCollapsed = false,
 }: EventFiltersProps): React.ReactElement {
   const { t } = useTranslation()
@@ -141,6 +155,8 @@ export default function EventFilters({
     category: true,
     audience: false,
     accessibility: false,
+    languages: false,
+    branches: false,
     tags: false,
   })
 
@@ -150,10 +166,15 @@ export default function EventFilters({
 
   const selectedAudiences = filters.audiences ?? []
   const selectedAccessibility = filters.accessibility ?? []
+  const selectedLanguages = filters.languages ?? []
+  const selectedBranches = filters.branch_ids ?? []
+  const branchNameById = new Map(availableBranches.map((b) => [b.id, b.name]))
   const activeFilterCount =
     [filters.category, filters.search, filters.tag, filters.when, filters.drop_in].filter(Boolean).length +
     (selectedAudiences.length > 0 ? 1 : 0) +
-    (selectedAccessibility.length > 0 ? 1 : 0)
+    (selectedAccessibility.length > 0 ? 1 : 0) +
+    (selectedLanguages.length > 0 ? 1 : 0) +
+    (selectedBranches.length > 0 ? 1 : 0)
 
   const handleClearFilters = () => {
     onChange({})
@@ -208,6 +229,49 @@ export default function EventFilters({
   const handleClearAccessibility = () => {
     const rest = { ...filters }
     delete rest.accessibility
+    onChange(rest)
+  }
+
+  // Program language: multi-select with OR semantics (match any selected
+  // language). Mirrors the audience handler.
+  const handleLanguageClick = (code: string) => {
+    const current = filters.languages ?? []
+    const next = current.includes(code)
+      ? current.filter(c => c !== code)
+      : [...current, code]
+    const rest = { ...filters }
+    if (next.length === 0) {
+      delete rest.languages
+    } else {
+      rest.languages = next
+    }
+    onChange(rest)
+  }
+
+  const handleClearLanguages = () => {
+    const rest = { ...filters }
+    delete rest.languages
+    onChange(rest)
+  }
+
+  // Hosting branch: multi-select with OR semantics. Mirrors the audience handler.
+  const handleBranchClick = (branchId: number) => {
+    const current = filters.branch_ids ?? []
+    const next = current.includes(branchId)
+      ? current.filter(b => b !== branchId)
+      : [...current, branchId]
+    const rest = { ...filters }
+    if (next.length === 0) {
+      delete rest.branch_ids
+    } else {
+      rest.branch_ids = next
+    }
+    onChange(rest)
+  }
+
+  const handleClearBranches = () => {
+    const rest = { ...filters }
+    delete rest.branch_ids
     onChange(rest)
   }
 
@@ -364,6 +428,44 @@ export default function EventFilters({
               </span>
             )
           })}
+          {selectedLanguages.map((code) => {
+            const label = formatLanguageName(code)
+            return (
+              <span
+                key={code}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              >
+                <Languages className="w-3 h-3" aria-hidden="true" />
+                {label}
+                <button
+                  onClick={() => handleLanguageClick(code)}
+                  className="ml-1 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-full p-0.5"
+                  aria-label={`Remove language filter: ${label}`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )
+          })}
+          {selectedBranches.map((branchId) => {
+            const label = branchNameById.get(branchId) ?? `#${branchId}`
+            return (
+              <span
+                key={branchId}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              >
+                <MapPin className="w-3 h-3" aria-hidden="true" />
+                {label}
+                <button
+                  onClick={() => handleBranchClick(branchId)}
+                  className="ml-1 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-full p-0.5"
+                  aria-label={`Remove branch filter: ${label}`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )
+          })}
           {filters.tag && (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300">
               <Tag className="w-3 h-3" aria-hidden="true" />
@@ -472,6 +574,73 @@ export default function EventFilters({
                   onClick={() => handleTagClick(tag)}
                 />
               ))}
+            </div>
+          </FilterSection>
+        )}
+
+        {/* Program Language Section — multi-select, OR semantics; only shown
+            when at least one loaded event declares a language. */}
+        {availableLanguages.length > 0 && (
+          <FilterSection
+            title={t('events.filters.filterByLanguage', 'Program language')}
+            icon={<Languages className="w-4 h-4" />}
+            isExpanded={expandedSections.languages ?? false}
+            onToggle={() => toggleSection('languages')}
+            hasActiveFilter={selectedLanguages.length > 0}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              {availableLanguages.map((code) => (
+                <FilterChip
+                  key={code}
+                  label={formatLanguageName(code)}
+                  isSelected={selectedLanguages.includes(code)}
+                  onClick={() => handleLanguageClick(code)}
+                />
+              ))}
+              {selectedLanguages.length > 0 && (
+                <button
+                  onClick={handleClearLanguages}
+                  className="ml-1 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                  aria-label={t('events.filters.clearLanguages', 'Clear all language filters')}
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                  {t('events.filters.clearLanguages', 'Clear')}
+                </button>
+              )}
+            </div>
+          </FilterSection>
+        )}
+
+        {/* Branch Section — multi-select, OR semantics; only shown when the
+            loaded events span 2+ branches (single-branch libraries never
+            see it). */}
+        {availableBranches.length >= 2 && (
+          <FilterSection
+            title={t('events.filters.filterByBranch', 'Location / branch')}
+            icon={<MapPin className="w-4 h-4" />}
+            isExpanded={expandedSections.branches ?? false}
+            onToggle={() => toggleSection('branches')}
+            hasActiveFilter={selectedBranches.length > 0}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              {availableBranches.map((branch) => (
+                <FilterChip
+                  key={branch.id}
+                  label={branch.name}
+                  isSelected={selectedBranches.includes(branch.id)}
+                  onClick={() => handleBranchClick(branch.id)}
+                />
+              ))}
+              {selectedBranches.length > 0 && (
+                <button
+                  onClick={handleClearBranches}
+                  className="ml-1 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                  aria-label={t('events.filters.clearBranches', 'Clear all branch filters')}
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                  {t('events.filters.clearBranches', 'Clear')}
+                </button>
+              )}
             </div>
           </FilterSection>
         )}

@@ -4,17 +4,41 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info } from 'lucide-react'
+import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info, Languages } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
-import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
-import { formatEventDateTimeRange } from '@/pages/events/utils/formatters'
+import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName, getCategoryAccentClasses } from '@/pages/events/utils/eventCategoryColors'
+import { formatEventDateTimeRange, formatLanguageName, getDateLocale } from '@/pages/events/utils/formatters'
 import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import ShareButton from '@/components/ShareButton'
 import QuickViewPopover from './QuickViewPopover'
-import EventImagePlaceholder from './EventImagePlaceholder'
 import type { Event } from '@/api/api'
+
+/**
+ * Typographic date plate shown in the thumbnail slot when an event has no
+ * image. The date is the strongest scannable element on the card; the thin
+ * top rule carries the category hue. Multi-day events show the start date.
+ */
+function EventDatePlate({ startTime, category }: { startTime: string; category: string | null }): React.ReactElement {
+  const date = new Date(startTime)
+  return (
+    <div className="relative w-full h-full flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-3 py-4">
+      <span className={`absolute inset-x-0 top-0 h-1 ${getCategoryAccentClasses(category)}`} aria-hidden="true" />
+      <time dateTime={startTime} className="flex flex-col items-center leading-none">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-lsc-dark/70 dark:text-lsc-cream/70">
+          {date.toLocaleDateString(getDateLocale(), { month: 'short' })}
+        </span>
+        <span className="font-serif text-5xl text-lsc-dark dark:text-lsc-cream mt-1">
+          {date.getDate()}
+        </span>
+        <span className="text-[11px] uppercase tracking-[0.15em] text-lsc-dark/60 dark:text-lsc-cream/60 mt-1.5">
+          {date.toLocaleDateString(getDateLocale(), { weekday: 'short' })}
+        </span>
+      </time>
+    </div>
+  )
+}
 
 export interface EventCardProps {
   event: Event
@@ -160,13 +184,13 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
           {event.image_url && !imageError ? (
             <img
               src={event.image_url}
-              alt={event.title}
+              alt=""
               className="w-full h-full object-cover"
               onError={() => setImageError(true)}
               loading="lazy"
             />
           ) : (
-            <EventImagePlaceholder category={event.category} />
+            <EventDatePlate startTime={event.start_time} category={event.category} />
           )}
         </div>
 
@@ -175,19 +199,23 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
           <div className="flex flex-col sm:flex-row gap-4">
             {/* Date badge + Content */}
             <div className="flex gap-4 flex-1 min-w-0">
-              <div className="text-center flex-shrink-0">
-                <time
-                  dateTime={event.start_time}
-                  className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center"
-                >
-                  <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
-                    {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
-                  </span>
-                  <span className="text-lg sm:text-xl font-bold text-lsc-rose dark:text-lsc-cream">
-                    {new Date(event.start_time).getDate()}
-                  </span>
-                </time>
-              </div>
+              {/* Small date badge only when a real image fills the thumbnail
+                  slot; otherwise the date plate already owns the date. */}
+              {event.image_url && !imageError && (
+                <div className="text-center flex-shrink-0">
+                  <time
+                    dateTime={event.start_time}
+                    className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center"
+                  >
+                    <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
+                      {new Date(event.start_time).toLocaleDateString(getDateLocale(), { month: 'short' })}
+                    </span>
+                    <span className="text-lg sm:text-xl font-bold text-lsc-rose dark:text-lsc-cream">
+                      {new Date(event.start_time).getDate()}
+                    </span>
+                  </time>
+                </div>
+              )}
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2">
                   <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2 min-w-0" title={event.title}>
@@ -201,7 +229,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                   {/* New This Week Badge */}
                   {isNew && !isPast && (
                     <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-gradient-to-r from-status-warning-400 to-orange-500 text-white shadow-sm motion-safe:animate-none"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-status-warning-700 text-white shadow-sm motion-safe:animate-none"
                       role="status"
                       aria-label={t('events.newEventLabel')}
                     >
@@ -233,9 +261,6 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                         ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
                         : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
                     }`}
-                    role="timer"
-                    aria-live="polite"
-                    aria-label={t('events.eventStartsIn', { time: timeLeft })}
                   >
                     <Timer aria-hidden="true" className="w-3.5 h-3.5" />
                     {t('events.startsIn', { time: timeLeft })}
@@ -251,6 +276,12 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                     <span className="flex items-center gap-1">
                       <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span className="truncate max-w-[180px] sm:max-w-none" title={event.location}>{event.location}</span>
+                    </span>
+                  )}
+                  {event.branch_name && event.branch_name !== event.location && (
+                    <span className="flex items-center gap-1" data-testid="event-branch-chip">
+                      <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span className="truncate max-w-[180px] sm:max-w-none" title={event.branch_name}>{event.branch_name}</span>
                     </span>
                   )}
                   {(ageRangeText || event.audience) && (
@@ -271,6 +302,14 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                         </li>
                       ))}
                     </ul>
+                  )}
+                  {event.event_language && (
+                    <span className="flex items-center gap-1" data-testid="event-language-chip">
+                      <Languages aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-forest-700 dark:text-forest-300" />
+                      <span lang={event.event_language}>
+                        {t('events.inLanguage', { language: formatLanguageName(event.event_language) })}
+                      </span>
+                    </span>
                   )}
                 </div>
                 {event.description && (
@@ -391,9 +430,6 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                           ? 'bg-earth-200 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 font-semibold'
                           : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/70'
                       }`}
-                      role="status"
-                      aria-live="polite"
-                      aria-label={capacityInfo.ariaLabel || undefined}
                     >
                       {(capacityInfo.level === 'critical' || capacityInfo.level === 'urgent') && (
                         <AlertTriangle className="w-3 h-3" aria-hidden="true" />

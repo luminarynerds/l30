@@ -9,6 +9,11 @@ import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { listBranches, type Branch } from '@/api/branch-api'
+import { formatLanguageName } from '@/pages/events/utils/formatters'
+
+// Program-language options offered to staff: the UI's supported i18n locales.
+// Stored as ISO 639-1 codes; '' = unspecified (the common case).
+const PROGRAM_LANGUAGE_CODES = ['en', 'es', 'fr', 'de', 'ru', 'zh', 'ar'] as const
 
 export interface Presenter {
   name: string
@@ -26,6 +31,7 @@ export interface EventFormData {
   description: string
   category: string
   audience: string
+  event_language: string
   location: string
   start_time: string
   end_time: string
@@ -124,6 +130,7 @@ function makeDefaultFormData(initial?: Partial<EventFormData>): EventFormData {
     description: initial?.description || '',
     category: initial?.category || '',
     audience: initial?.audience || '',
+    event_language: initial?.event_language || '',
     location: initial?.location || '',
     start_time: initial?.start_time || '',
     end_time: initial?.end_time || '',
@@ -504,6 +511,29 @@ export default function EventForm({
             {availableAudiences.map((audience) => (
               <option key={audience} value={audience}>
                 {audience}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="event_language"
+            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+          >
+            {t('eventForm.field.eventLanguage', 'Program language')}
+          </label>
+          <select
+            id="event_language"
+            name="event_language"
+            value={formData.event_language}
+            onChange={handleChange}
+            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+          >
+            <option value="">{t('eventForm.field.eventLanguagePlaceholder', 'Not specified')}</option>
+            {PROGRAM_LANGUAGE_CODES.map((code) => (
+              <option key={code} value={code}>
+                {formatLanguageName(code)}
               </option>
             ))}
           </select>

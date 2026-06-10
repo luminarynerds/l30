@@ -197,6 +197,37 @@ export default function EventsPage(): React.ReactElement {
     return new Date(event.start_time) < new Date()
   }, [])
 
+  // Language codes present on loaded events. Derived client-side (no
+  // /events/languages endpoint exists); when a language filter is active the
+  // option list shrinks to the matching events, but the active-filter pills
+  // keep the selected codes removable. Sorted for stable chip order.
+  const availableLanguages = useMemo(() => {
+    if (!data) return []
+    const codes = new Set<string>()
+    for (const e of data.data) {
+      if (e.event_language) codes.add(e.event_language)
+    }
+    return Array.from(codes).sort()
+  }, [data])
+
+  // Branches hosting the loaded events, derived client-side like languages
+  // (branch_id + branch_name ride on the event payload). Selected ids stay
+  // in the list even when filtering shrinks results to one branch, so the
+  // facet remains visible and toggleable. The facet itself renders only when
+  // 2+ branches are present (single-branch libraries never see it).
+  const availableBranches = useMemo(() => {
+    const byId = new Map<number, string>()
+    for (const e of data?.data ?? []) {
+      if (e.branch_id != null) byId.set(e.branch_id, e.branch_name ?? `#${e.branch_id}`)
+    }
+    for (const id of filters.branch_ids ?? []) {
+      if (!byId.has(id)) byId.set(id, `#${id}`)
+    }
+    return Array.from(byId.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }, [data, filters.branch_ids])
+
   // Find the first staff-featured event for the hero banner (list view, upcoming only)
   const heroEvent = useMemo(() => {
     if (showPastEvents || viewMode !== 'list') return null
@@ -278,30 +309,38 @@ export default function EventsPage(): React.ReactElement {
         <ViewToggle viewMode={viewMode} onChange={setViewMode} />
       </div>
 
-      {/* Happening today / this week — promoted above filters so a patron
-          on mobile sees today's storytime in the first viewport without
-          tapping through the utility bar. Renders null when empty.
-          Suppressed in linear view (a promotional rail). */}
-      {data && !showPastEvents && viewMode !== 'linear' && (
-        <HappeningNowSection
-          events={data.data}
-          onEventClick={setDetailEvent}
-          onRegister={setSelectedEvent}
-        />
+      {/* Today & this week — HappeningNow + the day strip merged into one
+          band (one section, one heading) so the stack above the first event
+          card stays short. Promoted above filters so a patron on mobile sees
+          today's storytime in the first viewport. Suppressed in linear view
+          (a promotional rail). */}
+      {viewMode !== 'linear' && (
+        <section
+          aria-labelledby="today-week-heading"
+          className="rounded-xl border-2 border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/40 p-4 space-y-4"
+        >
+          <h2 id="today-week-heading" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            {t('events.todayThisWeek', 'Today & this week')}
+          </h2>
+          {data && !showPastEvents && (
+            <HappeningNowSection
+              events={data.data}
+              onEventClick={setDetailEvent}
+              onRegister={setSelectedEvent}
+              embedded
+            />
+          )}
+          <ThisWeekStrip
+            events={data?.data ?? []}
+            isLoading={isLoading}
+            scrollTargetRef={filterSectionRef}
+            embedded
+          />
+        </section>
       )}
 
       {/* Quick chips (when/audience/drop-in) — first-tier filtering. */}
       <EventQuickChips filters={filters} setFilters={setFilters} />
-
-      {/* This Week day-strip — Mon-Sun outlook complementing HappeningNow's
-          today focus. A promotional rail; suppressed in linear view. */}
-      {viewMode !== 'linear' && (
-        <ThisWeekStrip
-          events={data?.data ?? []}
-          isLoading={isLoading}
-          scrollTargetRef={filterSectionRef}
-        />
-      )}
 
       {/* Sticky filter bar (shows when the inline filter section scrolls
           out of view — always-accessible escape hatch on mobile). */}
@@ -325,6 +364,8 @@ export default function EventsPage(): React.ReactElement {
           availableTags={availableTags}
           availableCategories={availableCategories}
           availableAudiences={availableAudiences}
+          availableLanguages={availableLanguages}
+          availableBranches={availableBranches}
           initialCollapsed={filtersInitialCollapsed}
         />
       </div>
@@ -424,7 +465,7 @@ export default function EventsPage(): React.ReactElement {
         {isLoading
           ? t('events.status.loading', 'Loading events...')
           : data
-            ? `${data.data.length} ${data.data.length === 1 ? 'event' : 'events'} found`
+            ? t('events.status.resultsFound', { count: data.data.length })
             : ''}
       </div>
 
@@ -481,18 +522,23 @@ export default function EventsPage(): React.ReactElement {
                       ))}
 
                       {/* Standalone Events */}
-                      {nonFeaturedStandalone.map((event) => (
-                        <EventCard
-                          key={event.id}
-                          event={event}
-                          onRegister={setSelectedEvent}
-                          isPast={showPastEvents || isPastEvent(event)}
-                          isBookmarked={personalization.isBookmarked(event.id)}
-                          onToggleBookmark={personalization.toggleBookmark}
-                          isRegistered={personalization.isRegistered(event.id)}
-                          onTagClick={(tag) => setFilters(prev => ({ ...prev, tag }))}
-                        />
-                      ))}
+                      {nonFeaturedStandalone.length > 0 && (
+                        <ul className="list-none p-0 m-0 space-y-4">
+                          {nonFeaturedStandalone.map((event) => (
+                            <li key={event.id}>
+                              <EventCard
+                                event={event}
+                                onRegister={setSelectedEvent}
+                                isPast={showPastEvents || isPastEvent(event)}
+                                isBookmarked={personalization.isBookmarked(event.id)}
+                                onToggleBookmark={personalization.toggleBookmark}
+                                isRegistered={personalization.isRegistered(event.id)}
+                                onTagClick={(tag) => setFilters(prev => ({ ...prev, tag }))}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </>
                   )
                 })()}
@@ -530,25 +576,26 @@ export default function EventsPage(): React.ReactElement {
               not lost. No featured/recommended exclusion — with the rails
               gone, every event must appear here exactly once. */}
           {viewMode === 'linear' && (
-            <div className="space-y-4">
+            <ul className="list-none p-0 m-0 space-y-4">
               {[...data.data]
                 .sort(
                   (a, b) =>
                     new Date(a.start_time).getTime() - new Date(b.start_time).getTime(),
                 )
                 .map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    onRegister={setSelectedEvent}
-                    isPast={showPastEvents || isPastEvent(event)}
-                    isBookmarked={personalization.isBookmarked(event.id)}
-                    onToggleBookmark={personalization.toggleBookmark}
-                    isRegistered={personalization.isRegistered(event.id)}
-                    onTagClick={(tag) => setFilters((prev) => ({ ...prev, tag }))}
-                  />
+                  <li key={event.id}>
+                    <EventCard
+                      event={event}
+                      onRegister={setSelectedEvent}
+                      isPast={showPastEvents || isPastEvent(event)}
+                      isBookmarked={personalization.isBookmarked(event.id)}
+                      onToggleBookmark={personalization.toggleBookmark}
+                      isRegistered={personalization.isRegistered(event.id)}
+                      onTagClick={(tag) => setFilters((prev) => ({ ...prev, tag }))}
+                    />
+                  </li>
                 ))}
-            </div>
+            </ul>
           )}
         </div>
       )}

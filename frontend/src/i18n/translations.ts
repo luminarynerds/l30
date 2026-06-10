@@ -262,6 +262,10 @@ export function setCurrentLanguage(lang: Language): void {
   currentLanguage = lang
 }
 
+export function getCurrentLanguage(): Language {
+  return currentLanguage
+}
+
 export function t(
   key: string,
   paramsOrFallback?: Record<string, unknown> | string,

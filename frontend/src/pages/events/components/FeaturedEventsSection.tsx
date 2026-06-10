@@ -5,7 +5,7 @@
 import { Calendar, Clock, Star, UserPlus } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { getCategoryColorClasses, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
-import { formatTime } from '@/pages/events/utils/formatters'
+import { formatTime, getDateLocale } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
@@ -67,7 +67,7 @@ export default function FeaturedEventsSection({
                   <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1">
                       <Calendar aria-hidden="true" className="w-3.5 h-3.5" />
-                      {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {new Date(event.start_time).toLocaleDateString(getDateLocale(), { month: 'short', day: 'numeric' })}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock aria-hidden="true" className="w-3.5 h-3.5" />

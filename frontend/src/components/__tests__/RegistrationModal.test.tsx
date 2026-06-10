@@ -1,3 +1,4 @@
+/// <reference types="@testing-library/jest-dom" />
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -23,6 +24,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/api/events-api', () => ({
   registerForEvent: mocks.registerForEvent,
+}))
+
+vi.mock('@/contexts/BrandingContext', () => ({
+  useBranding: () => ({ phone: '555-0100' }),
 }))
 
 vi.mock('@/contexts/AuthContext', () => ({
@@ -348,5 +353,55 @@ describe('RegistrationModal', () => {
     // Modal sends null (server treats null as 'not asked'); never sends true
     // when the event hasn't enabled photo-release prompting.
     expect(payload.photo_release_granted).toBeNull()
+  })
+})
+
+describe('RegistrationModal email-or-phone contact requirement', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('submits successfully with phone only (no email)', async () => {
+    mocks.registerForEvent.mockResolvedValue({
+      id: 1002,
+      event_id: 42,
+      patron_name: 'Phone Patron',
+      patron_email: null,
+      patron_phone: '555-867-5309',
+      registered_at: '2026-05-15T12:00:00Z',
+      status: 'confirmed',
+      reminder_requested: false,
+      waitlist_position: null,
+    })
+    renderModal()
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText(/Full Name/i), 'Phone Patron')
+    await user.type(screen.getByLabelText(/Phone Number/i), '555-867-5309')
+    await user.click(screen.getByRole('button', { name: /Register/i }))
+
+    await waitFor(() => expect(mocks.registerForEvent).toHaveBeenCalled())
+    const payload = mocks.registerForEvent.mock.calls[0]![1]
+    expect(payload.patron_phone).toBe('555-867-5309')
+    // Phone-only: email-keyed personalization is skipped gracefully.
+    expect(mocks.setUserEmail).not.toHaveBeenCalled()
+  })
+
+  it('blocks submit with an inline error when neither email nor phone is given', async () => {
+    renderModal()
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText(/Full Name/i), 'No Contact')
+    await user.click(screen.getByRole('button', { name: /Register/i }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/email or a phone number/i)
+    expect(mocks.registerForEvent).not.toHaveBeenCalled()
+  })
+
+  it('shows the no-email-no-phone escape-hatch note with the library phone', () => {
+    renderModal()
+    // Branding phone is set in the mock, so the {{phone}} variant key is used
+    // (params-object form renders as `key:{json}` in the test t() shim).
+    expect(
+      screen.getByText(/registration\.help\.noContactNote/),
+    ).toBeInTheDocument()
   })
 })

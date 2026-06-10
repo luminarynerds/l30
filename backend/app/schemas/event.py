@@ -68,6 +68,11 @@ class EventBase(BaseModel):
     virtual_link: str | None = Field(None, max_length=2048)
     audience: str | None = Field(None, max_length=255)
     category: str | None = Field(None, max_length=100)
+    event_language: str | None = Field(
+        None,
+        max_length=20,
+        description="ISO 639-1 code of the language the program is conducted in (e.g. 'es'); null = unspecified",
+    )
     tags: list[str] | None = Field(None, description="Tags for granular filtering")
     max_attendees: int | None = Field(None, gt=0)
     registration_required: bool = False
@@ -204,6 +209,11 @@ class EventUpdate(StrictInputSchema):
     virtual_link: str | None = Field(None, max_length=2048)
     audience: str | None = Field(None, max_length=255)
     category: str | None = Field(None, max_length=100)
+    event_language: str | None = Field(
+        None,
+        max_length=20,
+        description="ISO 639-1 code of the language the program is conducted in (e.g. 'es'); null = unspecified",
+    )
     tags: list[str] | None = Field(None, description="Tags for granular filtering")
     max_attendees: int | None = Field(None, gt=0)
     registration_required: bool | None = None
@@ -300,6 +310,10 @@ class EventResponse(EventBase):
     created_at: datetime | None = None
     # Column on Event; NULL means staff haven't entered actual attendance yet.
     attended_count: int | None = None
+    # Display name of the hosting branch. Not an ORM attribute — resolved by
+    # an explicit batch lookup in the events endpoints (never a relationship
+    # access during serialization).
+    branch_name: str | None = None
     class Config:
         from_attributes = True
 

@@ -2,14 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator, EmailStr
+from pydantic import BaseModel, Field, field_validator, model_validator, EmailStr
 
 from ._base import StrictInputSchema
 
 
 class RegistrationCreate(StrictInputSchema):
     patron_name: str = Field(..., min_length=1, max_length=255, description="Patron's full name")
-    patron_email: EmailStr = Field(..., description="Patron's email address")
+    patron_email: EmailStr | None = Field(
+        None,
+        description="Patron's email address. Optional when a phone number is given.",
+    )
     patron_phone: str | None = Field(None, max_length=20, description="Patron's phone number")
     reminder_requested: bool = Field(False, description="Whether patron requested event reminders")
     accommodation_requested: bool = Field(
@@ -41,12 +44,20 @@ class RegistrationCreate(StrictInputSchema):
             raise ValueError("Phone number must have at least 7 digits")
         return v
 
+    @model_validator(mode="after")
+    def require_email_or_phone(self) -> "RegistrationCreate":
+        # Patrons without email may register phone-only; we just need one
+        # way to reach them.
+        if not self.patron_email and not self.patron_phone:
+            raise ValueError("Provide an email address or a phone number")
+        return self
+
 
 class RegistrationResponse(BaseModel):
     id: int
     event_id: int
     patron_name: str
-    patron_email: str
+    patron_email: str | None = None
     patron_phone: str | None
     registered_at: datetime
     status: str

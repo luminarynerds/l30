@@ -1915,6 +1915,8 @@
       "allTags": "All Tags",
       "browsingArchive": "Browsing historical events from the archive",
       "clearAll": "Clear All",
+      "filterByLanguage": "活动语言",
+      "clearLanguages": "清除所有语言筛选",
       "filterByAudience": "Filter by audience",
       "filterByCategory": "Filter by category",
       "filterByTag": "Filter by tag",
@@ -1922,7 +1924,9 @@
       "showPastEvents": "Show Past Events",
       "showingPastEvents": "Showing Past Events",
       "title": "Filters",
-      "clearAudiences": "Clear audiences"
+      "clearAudiences": "Clear audiences",
+      "filterByBranch": "地点 / 分馆",
+      "clearBranches": "清除所有分馆筛选"
     },
     "freeEvent": "Free Event",
     "happeningToday": "Happening Today",
@@ -1975,9 +1979,11 @@
     "spotsLeft": "{count} spots left",
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
+    "inLanguage": "语言：{language}",
     "startsIn": "Starts in {time}!",
     "status": {
-      "loading": "Loading events..."
+      "loading": "Loading events...",
+      "resultsFound": "{count, plural, =1 {找到 1 个活动} other {找到 # 个活动}}"
     },
     "thisWeek": "This Week",
     "ticketsRequired": "Tickets Required",
@@ -2060,7 +2066,8 @@
       "title": "您的活动",
       "expand": "展开",
       "collapse": "收起"
-    }
+    },
+    "todayThisWeek": "今天与本周"
   },
   "faq": {
     "all": "全部",
@@ -6797,9 +6804,9 @@
     },
     "eventFull": "Event is full - join waitlist",
     "field": {
-      "email": "Email Address *",
+      "email": "电子邮箱",
       "fullName": "Full Name *",
-      "phone": "Phone Number (optional)",
+      "phone": "电话号码",
       "reminderRequested": "Send me a reminder 24 hours before this event",
       "photoRelease": "I consent to being photographed at this event."
     },
@@ -6819,7 +6826,14 @@
       "register": "Register for Event"
     },
     "help": {
-      "reminderRequested": "We'll send one email the day before. You can opt out anytime."
+      "reminderRequested": "We'll send one email the day before. You can opt out anytime.",
+      "contactMethod": "留下电子邮箱或电话号码均可，您方便哪个就用哪个。我们只需要一种联系方式。",
+      "noContactNote": "没有邮箱也没有电话？没关系——拨打 {{phone}} 或到服务台找我们，我们帮您登记。",
+      "noContactNoteGeneric": "没有邮箱也没有电话？没关系——致电图书馆或到服务台找我们，我们帮您登记。"
+    },
+    "error": {
+      "contactRequired": "请填写电子邮箱或电话号码，以便我们就此活动与您联系。",
+      "waitlistNeedsEmail": "候补名单的通知通过电子邮件发送，因此这里需要填写邮箱地址。"
     }
   },
   "releaseRadar": {
@@ -11592,6 +11606,8 @@
       "category": "Category",
       "categoryPlaceholder": "Select a category...",
       "audience": "Audience",
+      "eventLanguage": "活动语言",
+      "eventLanguagePlaceholder": "未指定",
       "audiencePlaceholder": "Select an audience...",
       "location": "Location",
       "branch": "Branch",
