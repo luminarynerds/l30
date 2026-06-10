@@ -32,6 +32,11 @@ const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
+/** Case-insensitive, trimmed, whitespace-collapsed comparison key. */
+function normalize(value: string | null | undefined): string {
+  return (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
 export function useRelatedFormats(item: CatalogItem | undefined) {
   const hasAuthor = !!item?.author?.trim()
 
@@ -66,14 +71,18 @@ export function useRelatedFormats(item: CatalogItem | undefined) {
     })
 
     if (data && hasAuthor) {
-      const authorLower = item.author!.toLowerCase()
+      // No work-level id is exposed on CatalogItem, so "same work" means
+      // exact normalized title AND author. Substring matching here previously
+      // fed wrong-work formats into the hold modal.
+      const titleKey = normalize(item.title)
+      const authorKey = normalize(item.author)
 
       // Group by item_type, pick best per type (prefer available)
       const byType = new Map<string, CatalogItem[]>()
       for (const candidate of data) {
         if (candidate.id === item.id) continue
-        if (!candidate.author?.toLowerCase().includes(authorLower) &&
-            !authorLower.includes(candidate.author?.toLowerCase() ?? '')) continue
+        if (normalize(candidate.title) !== titleKey) continue
+        if (normalize(candidate.author) !== authorKey) continue
 
         const existing = byType.get(candidate.item_type) || []
         existing.push(candidate)
