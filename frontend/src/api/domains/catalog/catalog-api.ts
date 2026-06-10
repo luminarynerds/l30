@@ -281,6 +281,27 @@ export async function getCatalogItem(id: number): Promise<CatalogItem> {
   }
 }
 
+// ==================== Item Recommendations (read-alikes) ====================
+
+export interface ItemRecommendation {
+  id: number
+  title: string
+  author: string | null
+  is_pinned: boolean
+  cover_image: string | null
+  available: boolean
+}
+
+export interface ItemRecommendationsResponse {
+  items: ItemRecommendation[]
+  total_pinned: number
+  algorithm_used: string
+}
+
+export async function getItemRecommendations(itemId: number): Promise<ItemRecommendationsResponse> {
+  return fetchApi<ItemRecommendationsResponse>(`/catalog/${itemId}/recommendations`)
+}
+
 // ==================== Cover Image Types ====================
 
 export interface CoverStats {

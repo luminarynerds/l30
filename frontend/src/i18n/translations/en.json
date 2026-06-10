@@ -1413,6 +1413,9 @@
       "ariaLabel": "Staff picks",
       "attribution": "-- {{name}}"
     },
+    "readAlikes": {
+      "title": "Readers also enjoyed"
+    },
     "relatedItems": {
       "title": "Similar available now",
       "availableNow": "Available now",
