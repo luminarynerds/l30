@@ -6,7 +6,9 @@ import { useState, useCallback } from 'react'
 import { useTranslation } from '../../i18n/I18nContext'
 import { subscribeToNewsletter } from '@/api/marketing-api'
 
-type SubscribeStatus = 'idle' | 'submitting' | 'success' | 'error'
+type SubscribeStatus = 'idle' | 'submitting' | 'success' | 'error' | 'invalid'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function FooterNewsletterForm() {
   const { t } = useTranslation()
@@ -15,10 +17,14 @@ export function FooterNewsletterForm() {
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email || status === 'submitting') return
+    if (status === 'submitting') return
+    if (!EMAIL_RE.test(email.trim())) {
+      setStatus('invalid')
+      return
+    }
     setStatus('submitting')
     try {
-      await subscribeToNewsletter({ email, consent_source: 'newsletter_form' })
+      await subscribeToNewsletter({ email: email.trim(), consent_source: 'newsletter_form' })
       setStatus('success')
       setEmail('')
     } catch {
@@ -36,15 +42,19 @@ export function FooterNewsletterForm() {
             type="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              if (status === 'invalid' || status === 'error') setStatus('idle')
+            }}
             placeholder={t('footer.emailPlaceholder')}
             disabled={status === 'submitting'}
+            aria-invalid={status === 'invalid'}
             aria-describedby="footer-newsletter-status"
             className="flex-1 min-w-0 bg-[#1a1a1a] text-white text-sm px-3 py-2 rounded-lg border border-[#2A2A28] placeholder:text-[#6B6B66] focus:outline-none focus:border-lsc-rose disabled:opacity-50"
           />
           <button
             type="submit"
-            disabled={status === 'submitting' || !email}
+            disabled={status === 'submitting'}
             className="px-4 py-2 bg-lsc-rose hover:bg-status-warning-600 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             {status === 'submitting' ? t('footer.subscribing') : t('footer.subscribe')}
@@ -53,6 +63,7 @@ export function FooterNewsletterForm() {
       </div>
       <p id="footer-newsletter-status" role="status" aria-live="polite" className="text-xs mt-2 min-h-[1rem]">
         {status === 'success' && <span className="text-[#4ADE80]">{t('footer.subscribeSuccess')}</span>}
+        {status === 'invalid' && <span className="text-[#E8836A]">{t('footer.subscribeInvalid')}</span>}
         {status === 'error' && <span className="text-[#E8836A]">{t('footer.subscribeError')}</span>}
       </p>
     </div>
