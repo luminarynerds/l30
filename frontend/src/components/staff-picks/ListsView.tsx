@@ -103,10 +103,11 @@ export function ListsView({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onLoadDetail(list.id)}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
-                title="View details"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors text-sm font-medium whitespace-nowrap"
+                title="Add or remove the books in this list"
               >
-                <FileText className="w-5 h-5" />
+                <FileText className="w-4 h-4" />
+                Manage items
               </button>
               <button
                 onClick={() => onToggleActive(list)}
