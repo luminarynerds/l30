@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Desk schedule -- who is on duty, on break, or missing from today's schedule."""
 from app.core.logging import get_logger
-from datetime import datetime, timezone
+from datetime import datetime, time, timezone
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -47,6 +47,7 @@ class DeskScheduleResponse(BaseModel):
     date: str
     on_duty: list[DeskScheduleStaff]
     on_break: list[DeskScheduleStaff]
+    needs_help: list[DeskScheduleStaff] = []
     scheduled_not_present: list[DeskScheduleStaff]
     present_unscheduled: list[DeskScheduleStaff]
     coverage_note: str | None = None
@@ -95,11 +96,16 @@ async def get_desk_schedule_today(
         shifts_by_staff = {s.staff_id: s for s in shifts}
         scheduled_ids = set(shifts_by_staff.keys())
 
-        # 2. Current presence (non-off-duty)
+        # 2. Current presence (non-off-duty, touched today -- rows persist
+        # across days, and yesterday's missed clock-out is not coverage)
+        day_start = datetime.combine(today, time.min, tzinfo=LIBRARY_TZ).astimezone(timezone.utc)
         presence_result = await db.execute(
             select(StaffPresence)
             .options(selectinload(StaffPresence.staff))
-            .where(StaffPresence.status != PresenceStatus.OFF_DUTY)
+            .where(
+                StaffPresence.status != PresenceStatus.OFF_DUTY,
+                StaffPresence.status_changed_at >= day_start,
+            )
         )
         presences = presence_result.scalars().all()
         presence_by_staff = {p.staff_id: p for p in presences}
@@ -121,6 +127,7 @@ async def get_desk_schedule_today(
         # 4. Categorize
         on_duty: list[DeskScheduleStaff] = []
         on_break: list[DeskScheduleStaff] = []
+        needs_help: list[DeskScheduleStaff] = []
         scheduled_not_present: list[DeskScheduleStaff] = []
         present_unscheduled: list[DeskScheduleStaff] = []
 
@@ -154,7 +161,10 @@ async def get_desk_schedule_today(
             is_scheduled = sid in scheduled_ids
             is_present = sid in present_ids
 
-            if is_present and pstatus == "on_break":
+            if is_present and pstatus == "needs_help":
+                # A colleague flagged as stuck must not read as plain coverage.
+                needs_help.append(entry)
+            elif is_present and pstatus == "on_break":
                 on_break.append(entry)
             elif is_scheduled and is_present:
                 on_duty.append(entry)
@@ -177,17 +187,13 @@ async def get_desk_schedule_today(
             date=today.isoformat(),
             on_duty=on_duty,
             on_break=on_break,
+            needs_help=needs_help,
             scheduled_not_present=scheduled_not_present,
             present_unscheduled=present_unscheduled,
             coverage_note=coverage_note,
         )
     except Exception:
+        # An all-empty 200 here renders as "no staff today"; a database fault
+        # must surface as a real 500 instead.
         logger.exception("Failed to build desk schedule")
-        return DeskScheduleResponse(
-            date=today.isoformat(),
-            on_duty=[],
-            on_break=[],
-            scheduled_not_present=[],
-            present_unscheduled=[],
-            coverage_note=None,
-        )
+        raise

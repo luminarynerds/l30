@@ -44,7 +44,7 @@ class TimesheetDayResponse(BaseModel):
     total_worked_hours: float | None = None
     total_break_minutes: float = 0
     scheduled_hours: float | None = None
-    status: str  # "in_progress" | "completed" | "not_started"
+    status: str  # "in_progress" | "completed" | "not_started" | "incomplete"
 
 
 class TimesheetSummaryResponse(BaseModel):
@@ -94,14 +94,31 @@ async def _get_day_summary(
     current_break_start: datetime | None = None
     total_break_minutes: float = 0
 
+    # Pair punches into segments (mirroring sync_shift_actuals): each closed
+    # segment contributes its span minus its own breaks, so a split shift
+    # never counts the midday gap as worked.
+    open_since: datetime | None = None
+    seg_break_minutes: float = 0.0
+    closed_minutes: float = 0.0
+    has_closed_segment = False
+
     for entry in entries:
         etype = entry.entry_type
         if isinstance(etype, TimeEntryType):
             etype = etype.value
-        if etype == "clock_in" and clock_in is None:
-            clock_in = entry.recorded_at
+        if etype == "clock_in":
+            if clock_in is None:
+                clock_in = entry.recorded_at
+            if open_since is None:
+                open_since = entry.recorded_at
+                seg_break_minutes = 0.0
         elif etype == "clock_out":
             clock_out = entry.recorded_at
+            if open_since is not None:
+                span = (entry.recorded_at - open_since).total_seconds() / 60
+                closed_minutes += span - seg_break_minutes
+                has_closed_segment = True
+                open_since = None
         elif etype == "break_start":
             current_break_start = entry.recorded_at
         elif etype == "break_end":
@@ -116,6 +133,8 @@ async def _get_day_summary(
                 )
             if brk.duration_minutes:
                 total_break_minutes += brk.duration_minutes
+                if open_since is not None:
+                    seg_break_minutes += brk.duration_minutes
             breaks.append(brk)
             current_break_start = None
 
@@ -123,18 +142,23 @@ async def _get_day_summary(
     if current_break_start is not None:
         breaks.append(BreakEntry(start=current_break_start.isoformat()))
 
-    # Calculate status and worked hours
+    # Calculate status and worked hours. Live elapsed time applies only to
+    # today: on a past day an unclosed punch is a missed clock-out, not a
+    # multi-hundred-hour shift, so the day reads 'incomplete' and only its
+    # closed segments count.
     if clock_in is None:
         status = "not_started"
         total_worked_hours = None
-    elif clock_out is None:
-        status = "in_progress"
-        elapsed = (datetime.now(timezone.utc) - clock_in).total_seconds() / 3600
-        total_worked_hours = round(max(elapsed - total_break_minutes / 60, 0), 2)
-    else:
+    elif open_since is None:
         status = "completed"
-        elapsed = (clock_out - clock_in).total_seconds() / 3600
-        total_worked_hours = round(max(elapsed - total_break_minutes / 60, 0), 2)
+        total_worked_hours = round(max(closed_minutes / 60, 0), 2)
+    elif day == _today():
+        status = "in_progress"
+        live = (datetime.now(timezone.utc) - open_since).total_seconds() / 60 - seg_break_minutes
+        total_worked_hours = round(max((closed_minutes + max(live, 0)) / 60, 0), 2)
+    else:
+        status = "incomplete"
+        total_worked_hours = round(max(closed_minutes / 60, 0), 2) if has_closed_segment else None
 
     return TimesheetDayResponse(
         shift_date=day.isoformat(),
@@ -171,11 +195,10 @@ async def get_today_timesheet(
 
         return await _get_day_summary(db, staff_user.id, today, scheduled_hours)
     except Exception:
+        # A fabricated empty 200 here reads as "not clocked in" and makes the
+        # button's reconcile branch lie; let it surface as a real 500.
         logger.exception("Failed to fetch today timesheet for user %s", staff_user.id)
-        return TimesheetDayResponse(
-            shift_date=today.isoformat(),
-            status="not_started",
-        )
+        raise
 
 
 @router.get("/summary", response_model=TimesheetSummaryResponse)
@@ -232,14 +255,7 @@ async def get_timesheet_summary(
         raise
     except Exception:
         logger.exception("Failed to fetch timesheet summary for user %s", staff_user.id)
-        return TimesheetSummaryResponse(
-            start_date=start_date,
-            end_date=end_date,
-            days=[],
-            total_worked_hours=0,
-            total_scheduled_hours=0,
-            total_break_minutes=0,
-        )
+        raise
 
 
 @router.get("/entries", response_model=list[TimeEntryResponse])
@@ -282,7 +298,7 @@ async def get_timesheet_entries(
         raise
     except Exception:
         logger.exception("Failed to fetch time entries for user %s", staff_user.id)
-        return []
+        raise
 
 
 # ---------------------------------------------------------------------------
@@ -293,6 +309,7 @@ class OpenShiftEntry(BaseModel):
     shift_date: str
     clock_in: str
     days_ago: int
+    auto_closed: bool = False
 
 
 @router.get("/open-shifts/me", response_model=list[OpenShiftEntry])
@@ -302,6 +319,8 @@ async def get_my_open_shifts(
     db: AsyncSession = Depends(get_db),
 ):
     """Days in the last `days` where the current user clocked in but never clocked out."""
+    from ....services.time_entry_service import is_unreviewed_auto_close
+
     today = _today()
     cutoff = today - timedelta(days=days)
     try:
@@ -318,11 +337,16 @@ async def get_my_open_shifts(
         by_day: dict[date, dict] = {}
         for e in entries:
             day = e.shift_date
-            slot = by_day.setdefault(day, {"clock_in": None, "clock_out": False})
+            slot = by_day.setdefault(day, {"clock_in": None, "clock_out": False, "auto_closed": False})
             if e.entry_type == TimeEntryType.CLOCK_IN and slot["clock_in"] is None:
                 slot["clock_in"] = e.recorded_at
             elif e.entry_type == TimeEntryType.CLOCK_OUT:
-                slot["clock_out"] = True
+                # The sweeper's guessed clock-out keeps the day surfaced for
+                # review until a manager confirms or corrects it.
+                if is_unreviewed_auto_close(e.notes):
+                    slot["auto_closed"] = True
+                else:
+                    slot["clock_out"] = True
         out: list[OpenShiftEntry] = []
         for day, slot in sorted(by_day.items()):
             if slot["clock_in"] is not None and not slot["clock_out"]:
@@ -330,11 +354,12 @@ async def get_my_open_shifts(
                     shift_date=day.isoformat(),
                     clock_in=slot["clock_in"].isoformat(),
                     days_ago=(today - day).days,
+                    auto_closed=slot["auto_closed"],
                 ))
         return out
     except Exception:
         logger.exception("Failed to fetch open shifts for user %s", staff_user.id)
-        return []
+        raise
 
 
 # ---------------------------------------------------------------------------
@@ -394,7 +419,7 @@ async def admin_list_entries(
         ]
     except Exception:
         logger.exception("admin_list_entries failed for staff %s on %s", staff_id, target)
-        return []
+        raise
 
 
 @router.post("/entries", response_model=TimeEntryResponse, status_code=201)
@@ -419,6 +444,26 @@ async def admin_create_entry(
     except ValueError:
         raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD") from None
 
+    from ....services.time_entry_service import (
+        manual_change_creates_orphan_clock_out,
+        reset_presence_if_no_open_segment,
+        sync_shift_actuals,
+    )
+
+    now = datetime.now(timezone.utc)
+    if recorded > now:
+        raise HTTPException(
+            status_code=422,
+            detail="That time is in the future. Punches can only be recorded for times that have already happened.",
+        )
+    if await manual_change_creates_orphan_clock_out(
+        db, payload.staff_id, shift_d, add=(recorded, etype)
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="That entry would leave a clock-out with no clock-in before it. Add or fix the clock-in first.",
+        )
+
     note = (payload.notes or "").strip()
     audit = f"manual entry by {admin_user.first_name} (admin id={admin_user.id})"
     full_note = f"{note} -- {audit}" if note else audit
@@ -433,13 +478,14 @@ async def admin_create_entry(
     db.add(entry)
     await db.flush()
 
-    # If this is a CLOCK_OUT, re-sync the shift actuals so payroll/reports update.
-    if etype == TimeEntryType.CLOCK_OUT:
-        try:
-            from ....services.time_entry_service import sync_shift_actuals
-            await sync_shift_actuals(db, payload.staff_id, shift_d)
-        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
-            logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
+    # Re-sync shift actuals for every entry type -- a backfilled break or a
+    # corrected clock-in changes payroll hours just like a clock-out does.
+    try:
+        await sync_shift_actuals(db, payload.staff_id, shift_d)
+    except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
+        logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
+
+    await reset_presence_if_no_open_segment(db, payload.staff_id, now)
 
     return TimeEntryResponse(
         id=entry.id,
@@ -465,11 +511,32 @@ async def admin_update_entry(
     if entry is None:
         raise HTTPException(status_code=404, detail="Time entry not found")
 
+    from ....services.time_entry_service import (
+        manual_change_creates_orphan_clock_out,
+        reset_presence_if_no_open_segment,
+        sync_shift_actuals,
+    )
+
+    now = datetime.now(timezone.utc)
     if payload.recorded_at is not None:
         try:
-            entry.recorded_at = _parse_iso_utc(payload.recorded_at)
+            new_recorded = _parse_iso_utc(payload.recorded_at)
         except ValueError:
             raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601") from None
+        # Validate before mutating: a rejected edit must leave the entry untouched.
+        if new_recorded > now:
+            raise HTTPException(
+                status_code=422,
+                detail="That time is in the future. Punches can only be recorded for times that have already happened.",
+            )
+        if await manual_change_creates_orphan_clock_out(
+            db, entry.staff_id, entry.shift_date, move=(entry.id, new_recorded)
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="That change would leave a clock-out with no clock-in before it. Adjust the times so each clock-out follows its clock-in.",
+            )
+        entry.recorded_at = new_recorded
 
     audit = f"edited by {admin_user.first_name} (admin id={admin_user.id})"
     if payload.notes is not None:
@@ -482,12 +549,12 @@ async def admin_update_entry(
 
     await db.flush()
 
-    if entry.entry_type == TimeEntryType.CLOCK_OUT:
-        try:
-            from ....services.time_entry_service import sync_shift_actuals
-            await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
-        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
-            logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
+    try:
+        await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
+    except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
+        logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
+
+    await reset_presence_if_no_open_segment(db, entry.staff_id, now)
 
     return TimeEntryResponse(
         id=entry.id,
@@ -514,16 +581,20 @@ async def admin_delete_entry(
 
     staff_id = entry.staff_id
     shift_d = entry.shift_date
-    was_clock_out = entry.entry_type == TimeEntryType.CLOCK_OUT
 
     await db.delete(entry)
     await db.flush()
 
-    if was_clock_out:
-        try:
-            from ....services.time_entry_service import sync_shift_actuals
-            await sync_shift_actuals(db, staff_id, shift_d)
-        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already deleted
-            logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
+    from ....services.time_entry_service import (
+        reset_presence_if_no_open_segment,
+        sync_shift_actuals,
+    )
+
+    try:
+        await sync_shift_actuals(db, staff_id, shift_d)
+    except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already deleted
+        logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
+
+    await reset_presence_if_no_open_segment(db, staff_id, datetime.now(timezone.utc))
 
     return None
