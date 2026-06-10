@@ -3123,6 +3123,10 @@
         "label": "Reading Lists",
         "description": "Themed reading lists for patrons"
       },
+      "homePage": {
+        "label": "Home Page",
+        "description": "Hero pick and book shelves on the public home page"
+      },
       "curatedShelves": {
         "label": "Curated Shelves",
         "description": "Rotating display collections"
