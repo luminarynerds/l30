@@ -144,7 +144,7 @@ const RAW_HUBS: RawHub[] = [
         items: [
           { label: 'Staff Picks', to: '/staff/picks', description: 'Curate staff recommendation displays' },
           { label: 'Reading Lists', to: '/staff/reading-lists', description: 'Themed reading lists for patrons' },
-          { label: 'Curated Shelves', to: '/staff/curated-shelves', description: 'Rotating display collections' },
+          { label: 'Home Page', to: '/staff/home-page', description: 'Hero pick and book shelves on the public home page', roleAllowList: ['admin', 'super_admin'] },
           { label: 'Processing Queue', to: '/staff/processing', description: 'New items awaiting processing', featureFlag: 'processing_queue_enabled' },
           { label: 'Weeding', to: '/staff/weeding', description: 'Collection maintenance and deselection' },
           { label: 'Repair Queue', to: '/staff/repair-queue', description: 'Damaged item triage with cost-benefit analysis' },

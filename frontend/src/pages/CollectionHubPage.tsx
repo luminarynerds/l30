@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import {
   Library,
   BookPlus, ShoppingCart, Package, ScanLine, History, Newspaper,
-  ListChecks, BookMarked, BookOpen, ClipboardCheck, Leaf, Wrench,
+  ListChecks, BookMarked, LayoutTemplate, ClipboardCheck, Leaf, Wrench,
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
@@ -39,7 +39,7 @@ export default function CollectionHubPage() {
         items: [
           { label: t("collectionHub.items.staffPicks.label"), to: "/staff/picks", description: t("collectionHub.items.staffPicks.description"), icon: ListChecks },
           { label: t("collectionHub.items.readingLists.label"), to: "/staff/reading-lists", description: t("collectionHub.items.readingLists.description"), icon: BookMarked },
-          { label: t("collectionHub.items.curatedShelves.label"), to: "/staff/curated-shelves", description: t("collectionHub.items.curatedShelves.description"), icon: BookOpen },
+          { label: t("collectionHub.items.homePage.label"), to: "/staff/home-page", description: t("collectionHub.items.homePage.description"), icon: LayoutTemplate },
           { label: t("collectionHub.items.processingQueue.label"), to: "/staff/processing", description: t("collectionHub.items.processingQueue.description"), icon: ClipboardCheck, featureFlag: "processing_queue_enabled" },
           { label: t("collectionHub.items.weeding.label"), to: "/staff/weeding", description: t("collectionHub.items.weeding.description"), icon: Leaf },
           { label: t("collectionHub.items.repairQueue.label"), to: "/staff/repair-queue", description: t("collectionHub.items.repairQueue.description"), icon: Wrench },

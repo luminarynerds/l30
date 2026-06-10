@@ -20,6 +20,7 @@ from ..models.home import (
     HomeShelf,
     HomeShelfQueryKind,
 )
+from ..models.staff_picks import StaffPicksItem, StaffPicksList
 from ..schemas.home import (
     HeroPickRead,
     HomeItemCard,
@@ -165,11 +166,32 @@ async def _resolve_shelf_items(
     if kind == HomeShelfQueryKind.new_arrivals:
         stmt = base.order_by(CatalogItem.created_at.desc()).limit(limit)
     elif kind == HomeShelfQueryKind.staff_picks:
+        # Aggregate the staff-picks lists curated at /staff/picks (the same
+        # data /picks renders), newest additions first. The legacy
+        # CatalogItem.staff_pick flag is orphaned: no UI ever set it.
         stmt = (
-            base.where(CatalogItem.staff_pick.is_(True))
-            .order_by(CatalogItem.featured_at.desc().nullslast())
-            .limit(limit)
+            base.join(
+                StaffPicksItem, StaffPicksItem.catalog_item_id == CatalogItem.id
+            )
+            .join(StaffPicksList, StaffPicksItem.list_id == StaffPicksList.id)
+            .where(StaffPicksList.is_active.is_(True))
+            .order_by(StaffPicksItem.added_at.desc())
+            # Over-fetch (an item may sit in several active lists) so the
+            # post-dedupe result can still fill the shelf; capped to `limit`
+            # in the loop below. 200 is ample headroom for realistic list sizes.
+            .limit(200)
         )
+        res = await db.execute(stmt)
+        seen: set[int] = set()
+        items: List[CatalogItem] = []
+        for item in res.scalars().all():
+            if item.id in seen:
+                continue
+            seen.add(item.id)
+            items.append(item)
+            if len(items) >= limit:
+                break
+        return items
     elif kind == HomeShelfQueryKind.subject:
         subject = (params.get("subject") or "").strip()
         if not subject:

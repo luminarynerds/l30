@@ -262,7 +262,7 @@ function QueryParamsForm({ kind, params, maxItems, onChange }: ParamsFormProps) 
   if (kind === 'staff_picks') {
     return (
       <p className="text-xs text-earth-500 dark:text-earth-400">
-        {t('admin.adminHomePage.shelves.kindHelp.staff_picks', 'No parameters — pulls from staff picks.')}
+        {t('admin.adminHomePage.shelves.kindHelp.staff_picks', 'No parameters — shows the newest additions across all active staff-picks lists (managed under Staff Picks).')}
       </p>
     )
   }
