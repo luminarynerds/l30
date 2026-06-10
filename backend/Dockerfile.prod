@@ -26,16 +26,15 @@ RUN pip install --user --no-cache-dir --upgrade pip setuptools wheel hatchling &
         --extra-index-url https://download.pytorch.org/whl/cpu \
         ".[rerank]"
 
-# Bake the bge-reranker-v2-m3 weights into the image at build time. This
-# adds ~600MB to the runtime layer but avoids a cold-start network fetch
-# the first time a patron triggers ?rerank=true (which would otherwise
-# 500 until the download finished). Matches the rest of the L30 baked-
-# image workflow per the team's compose patterns.
-ENV HF_HOME=/tmp/hf-cache
-RUN PYTHONPATH=/root/.local/lib/python3.12/site-packages \
-    python -c "from sentence_transformers import CrossEncoder; \
-CrossEncoder('BAAI/bge-reranker-v2-m3').save('/app/models/bge-reranker-v2-m3')" \
-    && rm -rf /tmp/hf-cache
+# Reranker weights are NOT baked into the image. They live in the
+# l30-models named volume (mounted at /app/models by docker-compose) so
+# each image is ~2.2GB smaller and rebuilds skip the model download +
+# chown that repeatedly filled the VPS disk. Populate the volume once:
+#   docker run --rm -v l30_l30_models:/app/models l30-l30-backend:latest \
+#     python -c "from sentence_transformers import CrossEncoder; \
+#       CrossEncoder('BAAI/bge-reranker-v2-m3').save('/app/models/bge-reranker-v2-m3')"
+# If the volume is empty, reranked search degrades to FTS order (see
+# catalog/helpers.py) instead of 500ing.
 
 # Stage 2: Runtime
 FROM python:3.12-slim
@@ -53,11 +52,10 @@ WORKDIR /app
 
 # Copy Python packages from builder
 COPY --from=builder /root/.local /home/appuser/.local
-# Carry the pre-baked cross-encoder weights into the runtime image so
-# the reranker has its model on disk at process start (no cold-start
-# network fetch on the first reranked query).
-COPY --from=builder /app/models /app/models
-RUN chown -R appuser:appuser /home/appuser /app/models
+# /app/models is the mountpoint for the l30-models volume (reranker
+# weights). Created empty + appuser-owned so dev runs without the volume
+# still have a sane path.
+RUN mkdir -p /app/models && chown -R appuser:appuser /home/appuser /app/models
 
 # Remove build tools not needed at runtime (~22MB)
 RUN rm -rf /home/appuser/.local/lib/python3.12/site-packages/pip \

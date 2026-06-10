@@ -182,6 +182,10 @@ services:
       - ./backend/scripts:/app/scripts:ro
       - l30_audit_logs:/var/log/l30
       - l30_nginx_logs:/var/log/l30-nginx:ro
+      # Reranker weights (un-baked from the image; see backend/Dockerfile.prod
+      # for the one-time populate command). Empty volume = search degrades to
+      # FTS order, no 500.
+      - l30_models:/app/models
     depends_on:
       database:
         condition: service_healthy
@@ -315,6 +319,9 @@ volumes:
     driver: local
   l30_audit_logs:
     name: l30_l30_audit_logs
+    driver: local
+  l30_models:
+    name: l30_l30_models
     driver: local
 
 networks:
