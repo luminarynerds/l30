@@ -17,8 +17,13 @@ export async function fetchApi(path: string, init?: RequestInit): Promise<any> {
 
   const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Request failed' }));
-    throw { status: res.status, message: err.detail || 'Request failed' };
+    const err = await res.json().catch(() => ({}));
+    // Backend wraps HTTPException as {error: {message}}; bare FastAPI uses {detail}.
+    const message =
+      err?.error?.message ||
+      (typeof err?.detail === 'string' ? err.detail : undefined) ||
+      'Request failed';
+    throw { status: res.status, message };
   }
   return res.json();
 }

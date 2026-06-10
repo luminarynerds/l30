@@ -94,7 +94,7 @@ async def bust_home_page_cache() -> None:
 # ---------------------------------------------------------------------------
 
 
-def _is_public_item(item: CatalogItem) -> bool:
+def is_public_item(item: CatalogItem) -> bool:
     return (
         item.cataloging_status == CatalogingStatus.CATALOGED
         and item.sensitivity_level == SensitivityLevel.PUBLIC
@@ -133,7 +133,7 @@ async def _resolve_hero(db: AsyncSession) -> Optional[HeroPickRead]:
     pick = res.scalars().first()
     if pick is None or pick.item is None:
         return None
-    if not _is_public_item(pick.item):
+    if not is_public_item(pick.item):
         # Active hero references a non-public item (uncataloged or sensitive);
         # treat as "no hero" rather than render a card with a broken cover.
         return None
