@@ -170,3 +170,28 @@ export const fairSchedulingApi = {
     return await api.put(`${API_BASE}/fair-scheduling/profiles/${staffId}`, data)
   },
 }
+
+// ---------------------------------------------------------------------------
+// Payroll policy (admin-only, single row)
+// ---------------------------------------------------------------------------
+
+export interface PayrollPolicy {
+  overtime_multiplier: number
+  holiday_multiplier: number
+  weekend_differential: number
+  evening_differential: number
+  default_ot_threshold_hours: number
+  evening_start_local: string
+  updated_by_id: number | null
+  updated_at: string
+}
+
+export type PayrollPolicyUpdate = Partial<Omit<PayrollPolicy, 'updated_by_id' | 'updated_at'>>
+
+export async function getPayrollPolicy(): Promise<PayrollPolicy> {
+  return await api.get(`${API_BASE}/fair-scheduling/payroll/policy`)
+}
+
+export async function updatePayrollPolicy(input: PayrollPolicyUpdate): Promise<PayrollPolicy> {
+  return await api.put(`${API_BASE}/fair-scheduling/payroll/policy`, input)
+}
