@@ -740,6 +740,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
       <aside
         className="hidden lg:block w-[260px] flex-shrink-0 sticky top-[90px] self-start max-h-[calc(100vh-110px)] overflow-y-auto pb-6 scrollbar-thin scrollbar-thumb-lsc-border dark:scrollbar-thumb-earth-600"
         aria-label={t('catalog.filters')}
+        data-catalog-filters
       >
         <FilterContent {...filterContentProps} />
         {clearHistoryButton}

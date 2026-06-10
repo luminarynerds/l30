@@ -5,7 +5,6 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MapPin, ChevronDown } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import type { CatalogItem } from '@/api/api'
@@ -14,6 +13,7 @@ import type { HoldPositionInfo } from '../hooks/useHoldPosition'
 import { getStatusConfig } from '../utils/catalogItemUtils'
 import { WaitlistTimeline } from './WaitlistTimeline'
 import { t } from '@/i18n'
+import { catalogSignInPath } from '../utils/catalogHelpers'
 
 interface FormatTabsProps {
   currentItem: CatalogItem
@@ -100,19 +100,23 @@ export function FormatTabs({
 
   const handlePlaceHoldOrWaitlist = useCallback(() => {
     if (!isLoggedIn) {
-      toast.error(t('toast.formatTabs.signInToPlaceA'))
+      // Sign-in-and-return: LoginPage honors location.state.from, and the
+      // ?action=hold deeplink re-opens the hold modal after auth.
+      const { pathname, state } = catalogSignInPath(currentItem.id, { action: 'hold' })
+      navigate(pathname, { state })
       return
     }
     onPlaceHold()
-  }, [isLoggedIn, onPlaceHold])
+  }, [isLoggedIn, onPlaceHold, navigate, currentItem.id])
 
   const handleBorrowEbook = useCallback(() => {
     if (!isLoggedIn) {
-      toast.error(t('toast.formatTabs.signInToBorrowThis'))
+      const { pathname, state } = catalogSignInPath(currentItem.id)
+      navigate(pathname, { state })
       return
     }
     onBorrowEbook()
-  }, [isLoggedIn, onBorrowEbook])
+  }, [isLoggedIn, onBorrowEbook, navigate, currentItem.id])
 
   const activeFormat = formats[activeTab] ?? formats[0]
   if (!activeFormat) return <></>
@@ -202,7 +206,11 @@ export function FormatTabs({
               size="lg"
               onClick={activeFormat.item_type === 'ebook' && activeFormat.status === 'available' ? handleBorrowEbook : handlePlaceHoldOrWaitlist}
             >
-              {action.label}
+              {isLoggedIn
+                ? action.label
+                : activeFormat.item_type === 'ebook' && activeFormat.status === 'available'
+                  ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
+                  : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
             </Button>
 
             {isPhysical && (

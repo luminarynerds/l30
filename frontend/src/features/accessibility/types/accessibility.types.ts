@@ -198,6 +198,9 @@ export interface AccessibilitySettings {
   /** Quiet Mode Lite - quiet mode but keeps functional animations */
   quietModeLite: boolean;
 
+  /** Single-key keyboard shortcuts on the catalog (WCAG 2.1.4 opt-out) */
+  keyboardShortcutsEnabled: boolean;
+
   /** Reduced Cognitive Load - simplifies layouts, removes decorative elements */
   reducedCognitiveLoad: boolean;
 
@@ -483,6 +486,7 @@ export function isSettingKey(value: unknown): value is SettingKey {
     'focusMode',
     'quietMode',
     'quietModeLite',
+    'keyboardShortcutsEnabled',
     'reducedCognitiveLoad',
     'predictableNavigation',
     'enhancedFocus',

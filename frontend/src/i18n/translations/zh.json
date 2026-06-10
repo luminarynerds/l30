@@ -1229,6 +1229,9 @@
       "strategyType": "By Type",
       "strategyTypeDesc": "Match by item type only"
     },
+    "readAlikes": {
+      "title": "读者还喜欢"
+    },
     "relatedItems": {
       "title": "Similar available now",
       "availableNow": "Available now",

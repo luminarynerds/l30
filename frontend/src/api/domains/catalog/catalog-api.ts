@@ -93,7 +93,7 @@ export interface CatalogItem {
   page_count: number | null
   location: string | null
   barcode: string | null
-  created_at: string
+  created_at: string | null
   updated_at: string | null
   is_large_print: boolean
   /**
@@ -279,6 +279,27 @@ export async function getCatalogItem(id: number): Promise<CatalogItem> {
     }
     throw new Error('Failed to fetch catalog item')
   }
+}
+
+// ==================== Item Recommendations (read-alikes) ====================
+
+export interface ItemRecommendation {
+  id: number
+  title: string
+  author: string | null
+  is_pinned: boolean
+  cover_image: string | null
+  available: boolean
+}
+
+export interface ItemRecommendationsResponse {
+  items: ItemRecommendation[]
+  total_pinned: number
+  algorithm_used: string
+}
+
+export async function getItemRecommendations(itemId: number): Promise<ItemRecommendationsResponse> {
+  return fetchApi<ItemRecommendationsResponse>(`/catalog/${itemId}/recommendations`)
 }
 
 // ==================== Cover Image Types ====================

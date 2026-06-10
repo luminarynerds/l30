@@ -11,6 +11,7 @@ import { listBranches } from '@/api/branch-api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { formatItemType } from './ItemOverview'
+import { HoldQueueInfo } from './HoldQueueInfo'
 import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -18,6 +19,7 @@ import { ApiError } from '@/lib/api-client'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { statusLabelI18n } from '../utils/catalogHelpers'
 
 interface PlaceHoldModalProps {
   item: CatalogItem
@@ -57,22 +59,22 @@ export function PlaceHoldModal({
 
   // Track hold initiation
   useEffect(() => {
-    trackStage('hold_initiated', { item_id: item.id, title: item.title })
-  }, [item.id, item.title, trackStage])
+    trackStage('hold_initiated')
+  }, [item.id, trackStage])
 
   const { token } = useAuth()
 
   const mutation = useMutation({
     mutationFn: () => placeHold(token!, selectedItemId, selectedBranchId),
     onSuccess: () => {
-      trackStage('hold_placed', { item_id: selectedItemId })
+      trackStage('hold_placed')
       toast.success(t('toast.indie.holdPlacedSuccessfully'))
-      announceToScreenReader('Hold placed successfully')
+      announceToScreenReader(t('catalog.placeHoldModal.holdPlacedAnnouncement'))
       onSuccess()
       onClose()
     },
     onError: (error: Error) => {
-      trackStage('hold_initiated', { item_id: selectedItemId }, 'HOLD_FAILED')
+      trackStage('hold_initiated', undefined, 'HOLD_FAILED')
       // 422 from /holds is a business-rule rejection (e.g. ITEM_NOT_HOLDABLE for
       // lost/withdrawn items). Surface the server's user-facing detail directly
       // instead of collapsing to a generic friendly fallback.
@@ -82,30 +84,30 @@ export function PlaceHoldModal({
           : friendlyErrorMessage(error)
       setMutationError(msg)
       toast.error(msg)
-      announceToScreenReader('Failed to place hold')
+      announceToScreenReader(t('catalog.placeHoldModal.holdFailedAnnouncement'))
     },
   })
 
   return (
-    <ModalBackdrop onClose={onClose} title="Place Hold">
+    <ModalBackdrop onClose={onClose} title={t('catalog.placeHold')}>
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
       >
         <h2 id="hold-modal-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-          Place Hold
+          {t('catalog.placeHold')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          Would you like to place a hold on "{item.title}"?
+          {t('catalog.placeHoldModal.prompt', { title: item.title })}
         </p>
         {item.status !== 'available' && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-            This item is currently {item.status.replace('_', ' ')}. You will be notified when it
-            becomes available. No pressure - take your time deciding.
+            {t('catalog.placeHoldModal.statusNotice', { status: statusLabelI18n(item.status) })}
           </p>
         )}
+        <HoldQueueInfo itemId={item.id} status={item.status} />
         {explicitConfirmations && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
-            You can cancel this hold at any time from your account page.
+            {t('catalog.placeHoldModal.cancelAnytime')}
           </p>
         )}
         {mutationError && (
@@ -122,7 +124,7 @@ export function PlaceHoldModal({
         <div className="space-y-4 mb-4">
           <div>
             <label htmlFor="hold-format" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Format
+              {t('catalog.placeHoldModal.formatLabel')}
             </label>
             <select
               id="hold-format"
@@ -134,7 +136,7 @@ export function PlaceHoldModal({
               {formats.length > 0 ? (
                 formats.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {f.label}{f.status === 'available' ? ' — Available' : ''}
+                    {f.label}{f.status === 'available' ? ` — ${statusLabelI18n('available')}` : ''}
                   </option>
                 ))
               ) : (
@@ -144,7 +146,7 @@ export function PlaceHoldModal({
           </div>
           <div>
             <label htmlFor="pickup-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-              Pickup location
+              {t('catalog.placeHoldModal.pickupLocationLabel')}
             </label>
             <select
               id="pickup-location"
@@ -153,7 +155,7 @@ export function PlaceHoldModal({
               aria-describedby={mutationError ? holdErrorId : undefined}
               className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
-              <option value="">Default (home branch)</option>
+              <option value="">{t('catalog.placeHoldModal.defaultBranch')}</option>
               {branches?.map((branch) => (
                 <option key={branch.id} value={branch.id}>
                   {branch.name}
@@ -166,7 +168,7 @@ export function PlaceHoldModal({
           <Button variant="secondary"
             onClick={onClose}
           >
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button variant="primary"
             onClick={() => mutation.mutate()}
@@ -175,12 +177,12 @@ export function PlaceHoldModal({
             {mutation.isPending ? (
               <>
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
-                Placing Hold...
+                {t('catalog.placeHoldModal.placingHold')}
               </>
             ) : (
               <>
                 <Check aria-hidden="true" className="w-4 h-4" />
-                Confirm Hold
+                {t('catalog.placeHoldModal.confirmHold')}
               </>
             )}
           </Button>

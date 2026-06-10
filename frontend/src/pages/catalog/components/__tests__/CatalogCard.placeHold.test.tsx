@@ -64,7 +64,13 @@ const baseItem: CatalogItem = {
 /** Surfaces the active route so tests can assert (no) navigation. */
 function LocationProbe() {
   const location = useLocation()
-  return <div data-testid="location">{location.pathname}</div>
+  const from = (location.state as { from?: string } | null)?.from
+  return (
+    <>
+      <div data-testid="location">{location.pathname}</div>
+      <div data-testid="location-state-from">{from ?? ''}</div>
+    </>
+  )
 }
 
 function withProviders(ui: React.ReactNode) {
@@ -120,9 +126,21 @@ describe('Fix 3: Place Hold button on list card', () => {
     expect(screen.getByTestId('hold-modal-stub').getAttribute('data-item-id')).toBe('33')
   })
 
-  it('is hidden for unauthenticated users', () => {
+  it('shows a sign-in CTA for unauthenticated users that routes to login with a return target', () => {
     auth.value = { user: null, token: null }
     renderList()
+    expect(screen.queryByRole('button', { name: /^place hold/i })).toBeNull()
+    const btn = screen.getByRole('button', { name: /sign in to place hold/i })
+    fireEvent.click(btn)
+    expect(screen.getByTestId('location').textContent).toBe('/login')
+    expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/33?action=hold')
+    // Modal must not open for logged-out users.
+    expect(screen.queryByTestId('hold-modal-stub')).toBeNull()
+  })
+
+  it('shows no hold CTA at all for unauthenticated users on non-holdable items', () => {
+    auth.value = { user: null, token: null }
+    renderList({ ...baseItem, status: 'withdrawn' } as CatalogItem)
     expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
   })
 
@@ -154,10 +172,14 @@ describe('Fix 3: Place Hold button on grid card', () => {
     expect(screen.getByTestId('hold-modal-stub')).toBeTruthy()
   })
 
-  it('is hidden for unauthenticated users', () => {
+  it('shows a sign-in CTA for unauthenticated users that routes to login with a return target', () => {
     auth.value = { user: null, token: null }
     renderGrid()
-    expect(screen.queryByRole('button', { name: /hold/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^place hold/i })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /sign in to place hold/i }))
+    expect(screen.getByTestId('location').textContent).toBe('/login')
+    expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/33?action=hold')
+    expect(screen.queryByTestId('hold-modal-stub')).toBeNull()
   })
 
   it('does not navigate when clicking inside the opened modal', () => {

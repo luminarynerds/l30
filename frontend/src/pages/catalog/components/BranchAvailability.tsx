@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { ChevronDown, ChevronUp, MapPin } from "lucide-react"
+import { useTranslation } from "@/i18n/I18nContext"
 import { fetchApi } from "@/lib/api-client"
 
-interface BranchAvailabilityData {
+export interface BranchAvailabilityData {
   branch_id: number | null
   branch_name: string
   total_copies: number
@@ -10,32 +12,40 @@ interface BranchAvailabilityData {
   call_number: string | null
 }
 
+/**
+ * Per-branch copy availability for a catalog item. Fetched eagerly (react-query,
+ * shared key) so the copy-count summary can render without expanding the panel.
+ */
+export function useItemBranchAvailability(itemId: number) {
+  return useQuery({
+    queryKey: ["item-branch-availability", itemId],
+    queryFn: () => fetchApi<BranchAvailabilityData[]>(`/catalog/items/${itemId}/availability`),
+    staleTime: 60 * 1000,
+  })
+}
+
 interface BranchAvailabilityProps {
   itemId: number
 }
 
 export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
-  const [branches, setBranches] = useState<BranchAvailabilityData[]>([])
+  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { data: branches = [], isLoading, isError } = useItemBranchAvailability(itemId)
 
-  useEffect(() => {
-    if (!isOpen) return
-    setIsLoading(true)
-    setError(null)
-    fetchApi<BranchAvailabilityData[]>(`/catalog/items/${itemId}/availability`)
-      .then((data) => setBranches(data))
-      .catch(() => setError("Could not load branch availability"))
-      .finally(() => setIsLoading(false))
-  }, [isOpen, itemId])
-
-  if (branches.length === 0 && !isOpen) {
-    // Render collapsed toggle; data loads on expand
-  }
+  const totalCopies = branches.reduce((sum, b) => sum + b.total_copies, 0)
+  const availableCopies = branches.reduce((sum, b) => sum + b.available, 0)
 
   return (
     <div className="mb-6">
+      {/* Copy-count summary for multi-copy titles. The single item.status word
+          elsewhere on the page can read "Checked Out" while other copies sit on
+          the shelf; this is the corrective. Single-copy items stay quiet. */}
+      {totalCopies > 1 && (
+        <p className="mb-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+          {t('catalog.availableCopies', { available: availableCopies, total: totalCopies })}
+        </p>
+      )}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
@@ -55,13 +65,13 @@ export function BranchAvailability({ itemId }: BranchAvailabilityProps) {
           {isLoading && (
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Loading...</p>
           )}
-          {error && (
-            <p className="text-sm text-status-danger-600 dark:text-status-danger-400">{error}</p>
+          {isError && (
+            <p className="text-sm text-status-danger-600 dark:text-status-danger-400">Could not load branch availability</p>
           )}
-          {!isLoading && !error && branches.length === 0 && (
+          {!isLoading && !isError && branches.length === 0 && (
             <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">No copy information available.</p>
           )}
-          {!isLoading && !error && branches.length > 0 && (
+          {!isLoading && !isError && branches.length > 0 && (
             <table className="min-w-full text-sm text-left">
               <caption className="sr-only">Copy availability by branch</caption>
               <thead className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70">

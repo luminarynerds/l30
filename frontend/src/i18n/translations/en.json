@@ -1413,6 +1413,9 @@
       "ariaLabel": "Staff picks",
       "attribution": "-- {{name}}"
     },
+    "readAlikes": {
+      "title": "Readers also enjoyed"
+    },
     "relatedItems": {
       "title": "Similar available now",
       "availableNow": "Available now",
@@ -1451,7 +1454,10 @@
       "ariaLabelMinimal": "{{title}}, {{status}}",
       "ariaLabelMoodSuffix": ", mood: {{moods}}",
       "placeHoldFor": "Place hold on this item",
-      "placeHold": "Place hold"
+      "placeHold": "Place hold",
+      "signInToPlaceHold": "Sign in to place hold",
+      "largePrint": "Large print",
+      "largePrintShort": "LP"
     },
     "filterAnnouncements": {
       "allCleared": "All filters cleared.",
@@ -1519,6 +1525,38 @@
       "toggle": "Dyslexia-friendly text",
       "announceOn": "Dyslexia-friendly text on",
       "announceOff": "Dyslexia-friendly text off"
+    },
+    "item": {
+      "signInToPlaceHold": "Sign in to place hold",
+      "signInToBorrow": "Sign in to borrow"
+    },
+    "availableNowAsEbook": "Available now as an ebook",
+    "alsoAvailableAsEbook": "Also available as an ebook",
+    "statusLabels": {
+      "available": "Available",
+      "checked_out": "Checked Out",
+      "on_hold": "On Hold",
+      "in_transit": "In Transit",
+      "on_order": "On Order",
+      "in_processing": "In Processing",
+      "missing": "Missing",
+      "lost": "Lost",
+      "damaged": "Damaged",
+      "withdrawn": "Withdrawn",
+      "reference": "Reference Only",
+      "restricted": "Restricted"
+    },
+    "placeHoldModal": {
+      "prompt": "Would you like to place a hold on \"{{title}}\"?",
+      "statusNotice": "This item is currently {{status}}. You will be notified when it becomes available. No pressure - take your time deciding.",
+      "cancelAnytime": "You can cancel this hold at any time from your account page.",
+      "formatLabel": "Format",
+      "pickupLocationLabel": "Pickup location",
+      "defaultBranch": "Default (home branch)",
+      "placingHold": "Placing Hold...",
+      "confirmHold": "Confirm Hold",
+      "holdPlacedAnnouncement": "Hold placed successfully",
+      "holdFailedAnnouncement": "Failed to place hold"
     }
   },
   "catalogItem": {
@@ -1588,6 +1626,10 @@
     "challengeNotice": {
       "message": "This title has been challenged or banned in some communities.",
       "learnMore": "Learn more about intellectual freedom →"
+    },
+    "series": {
+      "partOf": "Part of the {{seriesName}} series",
+      "partOfNumbered": "{{seriesName}} series · {{seriesNumber}}"
     }
   },
   "circulation": {
@@ -12771,7 +12813,8 @@
       "searchReadingOrders": "Search reading orders"
     },
     "browseSeries": {
-      "searchSeries": "Search series"
+      "searchSeries": "Search series",
+      "seeTitlesIn": "See titles in the {{seriesName}} series"
     },
     "browseStoryArcs": {
       "searchStoryArcs": "Search story arcs"
@@ -13014,7 +13057,8 @@
     },
     "itemHeader": {
       "nextImage": "Next image",
-      "previousImage": "Previous image"
+      "previousImage": "Previous image",
+      "viewSeries": "View all titles in the {{seriesName}} series"
     },
     "itemRequests": {
       "cancelItemRequest": "Cancel item request",
@@ -15553,5 +15597,19 @@
     "title": "Transparency",
     "listLabel": "Transparency resources",
     "openLink": "Open"
+  },
+  "browseSeries": {
+    "badge": "Series browser",
+    "heading": "Browse Series",
+    "subtitle": "The most collected series in our catalog. Pick one to see every title we hold.",
+    "searchPlaceholder": "Filter series by name...",
+    "loading": "Loading series...",
+    "foundCount": "Found {{count}} series",
+    "titleCount": "{count, plural, one {# title} other {# titles}}",
+    "seeTitles": "See titles in this series",
+    "emptyHeading": "No series found",
+    "emptyFiltered": "No series match that name. Try a shorter search, or search the full catalog.",
+    "emptyNone": "No items in the catalog have series information yet.",
+    "browseCatalog": "Browse the full catalog"
   }
 }

@@ -17,37 +17,39 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
     <div
       className={clsx(
         'flex items-center gap-1.5 bg-lsc-cream/80 dark:bg-earth-800 rounded-lg p-[2px] pl-2.5 border border-lsc-border dark:border-earth-600',
-        disabled && 'opacity-40 pointer-events-none'
+        disabled && 'opacity-40'
       )}
-      role="tablist"
+      role="group"
       aria-label={t('aria.boardMembers.viewMode')}
     >
       <span className="text-xs font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide select-none" aria-hidden="true">View</span>
       <button
+        type="button"
         className={clsx(
           'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-rose',
           viewMode === 'list'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
         )}
-        role="tab"
-        aria-selected={viewMode === 'list'}
+        aria-pressed={viewMode === 'list'}
         aria-label={t('aria.notifications.listView')}
+        disabled={disabled}
         onClick={() => onViewChange('list')}
       >
         <List className="w-4 h-4" aria-hidden="true" />
         List
       </button>
       <button
+        type="button"
         className={clsx(
           'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-lg text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-rose',
           viewMode === 'grid'
             ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
             : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
         )}
-        role="tab"
-        aria-selected={viewMode === 'grid'}
+        aria-pressed={viewMode === 'grid'}
         aria-label={t('aria.catalogViewToggle.gridView')}
+        disabled={disabled}
         onClick={() => onViewChange('grid')}
       >
         <LayoutGrid className="w-4 h-4" aria-hidden="true" />

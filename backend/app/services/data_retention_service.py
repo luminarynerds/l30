@@ -16,6 +16,7 @@ from ..models.attendance import AttendanceCheckIn, AttendanceSession
 from ..models.audit_log import AuditAction, AuditLog
 from ..models.cipa_compliance import ComputerSession
 from ..models.circulation import Checkout, Hold
+from ..models.journey_instrumentation import JourneyEvent
 from ..models.computer import ComputerReservation
 from ..models.equipment import EquipmentCheckout
 from ..models.event import Event
@@ -44,6 +45,7 @@ INACTIVE_ACCOUNT_YEARS = 3  # Archive accounts inactive for 3 years
 CHECKOUT_ANONYMIZE_YEARS = 7  # Anonymize checkout records after 7 years
 EMAIL_BLOCK_PERIOD_DAYS = 90  # Re-registration block period
 ACCESS_LOG_RETENTION_DAYS = int(os.getenv("DATABASE_ACCESS_LOG_RETENTION_DAYS", "365"))
+JOURNEY_EVENT_RETENTION_DAYS = 90
 DEFAULT_MINOR_RETENTION_MONTHS = 12  # COPPA default if no COPPACompliance record exists
 
 
@@ -186,6 +188,20 @@ async def cleanup_expired_email_blocks(db: AsyncSession) -> int:
     deleted_count = result.rowcount
     if deleted_count > 0:
         logger.info(f"Cleaned up {deleted_count} expired email re-registration blocks")
+
+    return deleted_count
+
+
+async def cleanup_old_journey_events(db: AsyncSession) -> int:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=JOURNEY_EVENT_RETENTION_DAYS)
+
+    result = await db.execute(
+        delete(JourneyEvent).where(JourneyEvent.event_timestamp < cutoff)
+    )
+
+    deleted_count = result.rowcount
+    if deleted_count > 0:
+        logger.info(f"Deleted {deleted_count} journey events older than {JOURNEY_EVENT_RETENTION_DAYS} days")
 
     return deleted_count
 
@@ -1059,6 +1075,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "password_history_cleaned": 0,
         "consent_tokens_cleared": 0,
         "email_blocks_cleaned": 0,
+        "journey_events_deleted": 0,
         "scheduled_deletions_processed": 0,
         "checkouts_anonymized": 0,
         "inactive_accounts_flagged": 0,
@@ -1084,6 +1101,7 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         ("password_history_cleaned", cleanup_excess_password_history),
         ("consent_tokens_cleared", cleanup_expired_consent_tokens),
         ("email_blocks_cleaned", cleanup_expired_email_blocks),
+        ("journey_events_deleted", cleanup_old_journey_events),
         ("scheduled_deletions_processed", process_scheduled_deletions),
         ("checkouts_anonymized", anonymize_old_checkouts),
         ("inactive_accounts_flagged", flag_inactive_accounts),

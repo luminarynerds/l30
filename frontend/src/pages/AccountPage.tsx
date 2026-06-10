@@ -354,10 +354,10 @@ export default function AccountPage(): React.ReactElement {
   const handleRenew = async (checkoutId: number) => {
     if (!token) return
     setRenewingId(checkoutId)
-    renewalTracker.trackStage('renewal_initiated', { checkout_id: checkoutId })
+    renewalTracker.trackStage('renewal_initiated')
     try {
       await renewCheckout(token, checkoutId)
-      renewalTracker.trackStage('renewal_confirmed', { checkout_id: checkoutId })
+      renewalTracker.trackStage('renewal_confirmed')
       await fetchCheckouts()
     } catch (err) {
       throw err
