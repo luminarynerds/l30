@@ -11,21 +11,37 @@ import {
 
 function formatTime(raw: string | null): string {
   if (!raw) return ''
+  // clock_in_time arrives as a full ISO datetime; schedule fields as HH:MM:SS.
+  if (raw.includes('T')) {
+    const d = new Date(raw)
+    if (isNaN(d.getTime())) return ''
+    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  }
   const [h, m] = raw.split(':').map(Number)
-  if (h === undefined || m === undefined) return ''
+  if (h === undefined || m === undefined || Number.isNaN(h) || Number.isNaN(m)) return ''
   const suffix = h >= 12 ? 'PM' : 'AM'
   const hour = h % 12 || 12
   return `${hour}:${String(m).padStart(2, '0')} ${suffix}`
 }
 
-function Badge({ variant, children }: { variant: 'available' | 'break' | 'expected'; children: React.ReactNode }) {
+function Badge({ variant, children }: { variant: 'available' | 'break' | 'expected' | 'help'; children: React.ReactNode }) {
   const cls =
     variant === 'available'
       ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400'
       : variant === 'break'
         ? 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400'
-        : 'bg-earth-100 dark:bg-earth-700/30 text-earth-600 dark:text-earth-400'
+        : variant === 'help'
+          ? 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400'
+          : 'bg-earth-100 dark:bg-earth-700/30 text-earth-600 dark:text-earth-400'
   return <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cls}`}>{children}</span>
+}
+
+function presenceBadge(staff: DeskScheduleStaff) {
+  // Older backends may not surface needs_help; anything else reads Available.
+  if (staff.presence_status === 'needs_help') {
+    return <Badge variant="help">Needs help</Badge>
+  }
+  return <Badge variant="available">Available</Badge>
 }
 
 function StaffRow({ staff, badge }: { staff: DeskScheduleStaff; badge: React.ReactNode }) {
@@ -85,7 +101,7 @@ export default function DeskSchedulePanel() {
         <>
           <SectionHeader>On duty</SectionHeader>
           {data.on_duty.map(s => (
-            <StaffRow key={s.staff_id} staff={s} badge={<Badge variant="available">Available</Badge>} />
+            <StaffRow key={s.staff_id} staff={s} badge={presenceBadge(s)} />
           ))}
         </>
       )}
@@ -125,7 +141,7 @@ export default function DeskSchedulePanel() {
         <>
           <SectionHeader>Unscheduled</SectionHeader>
           {data.present_unscheduled.map(s => (
-            <StaffRow key={s.staff_id} staff={s} badge={<Badge variant="available">Available</Badge>} />
+            <StaffRow key={s.staff_id} staff={s} badge={presenceBadge(s)} />
           ))}
         </>
       )}
