@@ -33,7 +33,7 @@ from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
 from ....models.gamification import UserStats, UserAchievement, Achievement
 from ....models.patron_communication import PatronNote
-from ....models.user import User, UserRole, PatronStatus
+from ....models.user import User, UserRole, PatronStatus, name_blind_hash, name_search_clause
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
@@ -155,10 +155,11 @@ def _build_patron_search_filter(search: str):
     safe_search = _escape_ilike(search_normalized)
     compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
 
+    # first_name/last_name are encrypted at rest: ilike on ciphertext can't
+    # work. Name matching is now exact-first/exact-last/last-name-prefix via
+    # blind index (substring-anywhere dropped). The remaining fields are not
+    # encrypted and keep substring search.
     fields = [
-        User.first_name,
-        User.last_name,
-        User.email,
         User.library_card,
         User.phone_last4,
         User.city,
@@ -167,6 +168,10 @@ def _build_patron_search_filter(search: str):
     ]
 
     text_filters = [field.ilike(f"%{safe_search}%") for field in fields]
+
+    name_clause = name_search_clause(search_normalized)
+    if name_clause is not None:
+        text_filters.append(name_clause)
 
     if compact_search:
         text_filters.extend(
@@ -525,11 +530,13 @@ async def list_patrons(
             )
 
     # Apply sorting
+    sort_name_app_side = False
     if sort_by == PatronSortField.name:
-        if sort_direction == SortDirection.asc:
-            query = query.order_by(User.last_name.asc(), User.first_name.asc())
-        else:
-            query = query.order_by(User.last_name.desc(), User.first_name.desc())
+        # Names are encrypted: DB order_by would sort ciphertext. Paginate on a
+        # stable id order and sort the returned PAGE app-side by decrypted name.
+        # This means name-sort is per-page (global cross-page order shifts).
+        sort_name_app_side = True
+        query = query.order_by(User.id.asc())
     elif sort_by == PatronSortField.member_date:
         if sort_direction == SortDirection.asc:
             query = query.order_by(User.created_at.asc())
@@ -583,7 +590,13 @@ async def list_patrons(
 
     # Execute main query with pagination
     result = await db.execute(query.offset(offset).limit(limit))
-    patrons = result.scalars().all()
+    patrons = list(result.scalars().all())
+
+    if sort_name_app_side:
+        patrons.sort(
+            key=lambda p: ((p.last_name or "").lower(), (p.first_name or "").lower()),
+            reverse=(sort_direction == SortDirection.desc),
+        )
 
     # Fuzzy fallback for minor misspellings in names when normal search has no results.
     if not patrons and normalized_search and len(normalized_search) >= 3:
@@ -593,11 +606,13 @@ async def list_patrons(
         if card_status_clause is not None:
             fuzzy_base_query = fuzzy_base_query.where(card_status_clause)
 
+        # Names are encrypted: prefilter fuzzy candidates by last-name first-char
+        # via the prefix blind index (first_name has no prefix index, so
+        # first-name-only misspellings narrow slightly — acceptable for a
+        # best-effort fuzzy fallback).
+        first_char_hash = name_blind_hash(normalized_search[0].lower())
         candidate_query = fuzzy_base_query.where(
-            or_(
-                func.lower(User.first_name).startswith(normalized_search[0].lower()),
-                func.lower(User.last_name).startswith(normalized_search[0].lower()),
-            )
+            User.last_name_prefix_hash.op("?")(first_char_hash)
         ).limit(50)
 
         candidate_result = await db.execute(candidate_query)

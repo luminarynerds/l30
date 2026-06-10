@@ -235,17 +235,19 @@ class StaffSearchService:
         search_term = f"%{safe_search}%"
         compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
 
+        # Names encrypted at rest: ilike on ciphertext is meaningless. Match
+        # names via exact/last-prefix blind index instead of substring.
         text_filters = [
-            User.first_name.ilike(search_term),
-            User.last_name.ilike(search_term),
             User.email.ilike(search_term),
             User.phone_last4.ilike(search_term),
             User.library_card.ilike(search_term),
-            func.concat(User.first_name, " ", User.last_name).ilike(search_term),
             User.city.ilike(search_term),
             User.state.ilike(search_term),
             User.zip_code.ilike(search_term),
         ]
+        _name_clause = name_search_clause(search_normalized)
+        if _name_clause is not None:
+            text_filters.append(_name_clause)
 
         if compact_search:
             text_filters.extend([

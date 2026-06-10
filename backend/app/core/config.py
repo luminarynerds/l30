@@ -285,6 +285,11 @@ class Settings(BaseSettings):
     pii_encryption_enabled: bool = Field(default=True, alias="PII_ENCRYPTION_ENABLED")
     pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
     pii_encryption_key_previous: str = Field(default="", alias="PII_ENCRYPTION_KEY_PREVIOUS")
+    # HMAC key for blind-index hashes (email_hash, name hashes, phone_hash).
+    # Falls back to secret_key when unset so existing phone_hash values stay
+    # valid. Set PII_HASH_KEY in .env.prod before deploy; rotating it
+    # invalidates every blind index and requires a rehash backfill.
+    pii_hash_key: str = Field(default="", alias="PII_HASH_KEY")
 
     # Audit Logging
     # Immutable audit log for security-critical events (logins, payments, permission changes)

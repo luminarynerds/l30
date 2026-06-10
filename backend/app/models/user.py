@@ -4,14 +4,15 @@ import re
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, JSON
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, Index, JSON
 from sqlalchemy import Enum as SQLEnum
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import ForeignKey, Integer, String, Text, event
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from ..core.database import Base
-from ..core.encryption import EncryptedPIIField
+from ..core.encryption import EncryptedPIIField, EncryptedString
 
 
 # COPPA age threshold - users under this age require parental consent
@@ -65,8 +66,16 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=True)
 
-    first_name = Column(String(100), nullable=False)
-    last_name = Column(String(100), nullable=False)
+    first_name = Column(EncryptedString(500), nullable=False)
+    last_name = Column(EncryptedString(500), nullable=False)
+    # Blind indexes for exact / prefix name lookup. first_name_hash and
+    # last_name_hash are HMACs of the normalized full value; last_name_prefix_hash
+    # holds HMACs of each 1..N-char lowercased prefix of the last name so staff
+    # last-name PREFIX search ("joh" -> "Johnson") works without exposing
+    # plaintext. Substring-anywhere matching is intentionally dropped.
+    first_name_hash = Column(String(64), nullable=True, index=True)
+    last_name_hash = Column(String(64), nullable=True, index=True)
+    last_name_prefix_hash = Column(JSONB, nullable=True)
 
     role = Column(SQLEnum(UserRole, values_callable=lambda x: [e.value for e in x]), default=UserRole.PATRON, nullable=False, index=True)
     staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
@@ -334,6 +343,11 @@ class User(Base):
             "room_reservation_no_show_count >= 0",
             name="ck_user_room_no_show_count_non_negative",
         ),
+        Index(
+            "ix_users_last_name_prefix_hash",
+            "last_name_prefix_hash",
+            postgresql_using="gin",
+        ),
     )
 
     # Relationships
@@ -495,6 +509,14 @@ class User(Base):
         else:
             self.phone_hash = None
             self.phone_last4 = None
+
+    def set_name(self, first_name: str | None, last_name: str | None) -> None:
+        """Set name + maintain blind indexes. Construction sites can keep using
+        the first_name=/last_name= kwargs; the before_insert/before_update event
+        below recomputes these hashes on every flush regardless."""
+        self.first_name = first_name
+        self.last_name = last_name
+        _recompute_name_hashes(self)
 
     @property
     def full_name(self) -> str:
@@ -663,3 +685,93 @@ class DeletedEmail(Base):
 
     # Optional: Staff member who processed the deletion (null for self-service)
     processed_by_staff_id = Column(Integer, nullable=True)
+
+
+# Max prefix length stored for last-name prefix blind index. 12 covers
+# essentially all surnames staff would prefix-search; longer names still get
+# an exact-match hash via last_name_hash.
+_LAST_NAME_PREFIX_MAX = 12
+
+
+def name_blind_hash(value: str) -> str:
+    from ..core.encryption import hash_pii
+    return hash_pii(value, field="name")
+
+
+def _norm_name(value) -> str:
+    return (value or "").strip().lower()
+
+
+def last_name_prefix_hashes(last_name) -> list[str]:
+    """HMACs of each 1..N-char lowercased prefix of the last name."""
+    normalized = _norm_name(last_name)
+    if not normalized:
+        return []
+    upper = min(len(normalized), _LAST_NAME_PREFIX_MAX)
+    return [name_blind_hash(normalized[:i]) for i in range(1, upper + 1)]
+
+
+def name_search_clause(search: str):
+    """Blind-index search clause for a name query. Matches:
+      - the whole query as an exact first OR last name,
+      - the whole query as a last-name PREFIX,
+      - for multi-token queries ("First Last"), exact first AND last name.
+    Substring-anywhere is intentionally not supported (Sam's decision).
+    Returns None when the query is empty."""
+    from sqlalchemy import and_, or_
+
+    normalized = _norm_name(search)
+    if not normalized:
+        return None
+    whole = name_blind_hash(normalized)
+    clauses = [
+        User.first_name_hash == whole,
+        User.last_name_hash == whole,
+        User.last_name_prefix_hash.op("?")(whole),
+    ]
+    tokens = normalized.split()
+    if len(tokens) >= 2:
+        # Treat first token as first name and the remainder as last name.
+        first_h = name_blind_hash(tokens[0])
+        last_h = name_blind_hash(" ".join(tokens[1:]))
+        clauses.append(
+            and_(
+                User.first_name_hash == first_h,
+                User.last_name_hash == last_h,
+            )
+        )
+    return or_(*clauses)
+
+
+def _recompute_name_hashes(user: "User") -> None:
+    first = _norm_name(user.first_name)
+    last = _norm_name(user.last_name)
+    user.first_name_hash = name_blind_hash(first) if first else None
+    user.last_name_hash = name_blind_hash(last) if last else None
+    user.last_name_prefix_hash = last_name_prefix_hashes(last) or None
+
+
+def _recompute_phone_hash(user: "User") -> None:
+    # Mirror set_phone() so a phone supplied via constructor kwarg or attribute
+    # assignment still gets a searchable blind index / last4. Without this, any
+    # User built without calling set_phone() has an unsearchable phone.
+    value = user.phone
+    if value:
+        from ..core.encryption import hash_pii
+        stripped = re.sub(r"\D", "", value)
+        user.phone_hash = hash_pii(stripped, field="phone") if stripped else None
+        user.phone_last4 = (stripped[-4:] if len(stripped) >= 4 else stripped) or None
+    else:
+        user.phone_hash = None
+        user.phone_last4 = None
+
+
+@event.listens_for(User, "before_insert")
+@event.listens_for(User, "before_update")
+def _user_before_write(mapper, connection, target: "User") -> None:
+    # Keep blind indexes in sync no matter how first_name/last_name/phone were
+    # set (constructor kwargs, attribute assignment, or set_name/set_phone).
+    # Reading the encrypted attrs here is greenlet-safe: values are already
+    # loaded, no DB I/O.
+    _recompute_name_hashes(target)
+    _recompute_phone_hash(target)

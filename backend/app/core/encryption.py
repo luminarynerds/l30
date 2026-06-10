@@ -170,11 +170,43 @@ class EncryptedPIIField:
         setattr(obj, self.storage_attr, encrypted)
 
 
+def _sqlalchemy_types():
+    from sqlalchemy.types import String, TypeDecorator
+    return String, TypeDecorator
+
+
+_String, _TypeDecorator = _sqlalchemy_types()
+
+
+class EncryptedString(_TypeDecorator):
+    """Transparent column-level Fernet encryption.
+
+    Encrypts on write (bind param) and decrypts on read (result value), so the
+    mapped attribute keeps its name and ordinary reads -- including
+    ``select(User.first_name)`` and instance access -- return plaintext without
+    touching call sites. Equality/substring/ORDER BY in SQL operate on
+    ciphertext and are intentionally NOT supported for encrypted columns; use a
+    blind-index hash for lookup and sort/concat app-side.
+    """
+
+    impl = _String
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return encrypt_pii(value)
+
+    def process_result_value(self, value, dialect):
+        return decrypt_pii(value)
+
+
 
 def hash_pii(value: str, *, field: str = "") -> str:
     from .config import get_settings
     settings = get_settings()
-    key = f"{settings.secret_key}:pii:{field}".encode()
+    # Fall back to secret_key so existing phone_hash values stay valid until
+    # PII_HASH_KEY is set. See Settings.pii_hash_key.
+    hash_key = settings.pii_hash_key or settings.secret_key
+    key = f"{hash_key}:pii:{field}".encode()
     return hmac.new(key, value.lower().strip().encode(), hashlib.sha256).hexdigest()
 
 

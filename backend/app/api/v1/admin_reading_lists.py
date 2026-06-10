@@ -56,7 +56,9 @@ async def list_all_reading_lists(
             ReadingList,
             func.count(ListItem.id).label("item_count"),
             User.email.label("owner_email"),
-            func.concat(User.first_name, " ", User.last_name).label("owner_name"),
+            # Names encrypted; select columns (auto-decrypted) and concat app-side.
+            User.first_name.label("owner_first_name"),
+            User.last_name.label("owner_last_name"),
         )
         .join(User, ReadingList.user_id == User.id)
         .outerjoin(ListItem, ListItem.list_id == ReadingList.id)
@@ -81,7 +83,7 @@ async def list_all_reading_lists(
             is_public=row[0].is_public,
             item_count=row[1],
             owner_email=row[2] or "",
-            owner_name=(row[3] or "").strip(),
+            owner_name=f"{row[3] or ''} {row[4] or ''}".strip(),
             owner_id=row[0].user_id,
             created_at=row[0].created_at.isoformat() if row[0].created_at else None,
             updated_at=row[0].updated_at.isoformat() if row[0].updated_at else None,
@@ -119,7 +121,8 @@ async def update_reading_list(
             ReadingList,
             func.count(ListItem.id).label("item_count"),
             User.email,
-            func.concat(User.first_name, " ", User.last_name),
+            User.first_name,
+            User.last_name,
         )
         .join(User, ReadingList.user_id == User.id)
         .outerjoin(ListItem, ListItem.list_id == ReadingList.id)
@@ -134,7 +137,7 @@ async def update_reading_list(
         is_public=row[0].is_public,
         item_count=row[1],
         owner_email=row[2] or "",
-        owner_name=(row[3] or "").strip(),
+        owner_name=f"{row[3] or ''} {row[4] or ''}".strip(),
         owner_id=row[0].user_id,
         created_at=row[0].created_at.isoformat() if row[0].created_at else None,
         updated_at=row[0].updated_at.isoformat() if row[0].updated_at else None,

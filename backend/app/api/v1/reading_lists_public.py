@@ -12,7 +12,7 @@ from enum import Enum
 from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, false, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -20,7 +20,7 @@ from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...models.reading_list import ReadingList, ListItem
-from ...models.user import User
+from ...models.user import User, name_search_clause
 from ...models.social_sharing import ShareStatistics, ShareableResourceType
 
 logger = get_logger(__name__)
@@ -99,7 +99,10 @@ async def browse_public_reading_lists(
         query = (
             select(
                 ReadingList,
-                func.concat(User.first_name, ' ', User.last_name).label('creator_name'),
+                # Names are encrypted; select columns (auto-decrypted) and
+                # concat app-side instead of DB-concat of ciphertext.
+                User.first_name,
+                User.last_name,
                 User.photo_url,
                 func.count(ListItem.id).label("item_count"),
             )
@@ -113,11 +116,14 @@ async def browse_public_reading_lists(
         # Apply search filters
         if search:
             search_term = f"%{search.lower()}%"
+            # Name match via blind index (encrypted); list name/description stay substring.
+            _name_clause = name_search_clause(search)
+            _name_filters = [_name_clause] if _name_clause is not None else []
             query = query.where(
                 or_(
                     func.lower(ReadingList.name).like(search_term),
                     func.lower(ReadingList.description).like(search_term),
-                    func.lower(func.concat(User.first_name, ' ', User.last_name)).like(search_term),
+                    *_name_filters,
                 )
             )
 
@@ -144,11 +150,13 @@ async def browse_public_reading_lists(
         )
 
         if search:
+            _cname_clause = name_search_clause(search)
+            _cname_filters = [_cname_clause] if _cname_clause is not None else []
             count_query = count_query.where(
                 or_(
                     func.lower(ReadingList.name).like(f"%{search.lower()}%"),
                     func.lower(ReadingList.description).like(f"%{search.lower()}%"),
-                    func.lower(func.concat(User.first_name, ' ', User.last_name)).like(f"%{search.lower()}%"),
+                    *_cname_filters,
                 )
             )
 
@@ -187,9 +195,9 @@ async def browse_public_reading_lists(
         lists = []
         for row in rows:
             reading_list = row[0]
-            creator_name = row[1]
-            creator_avatar = row[2]
-            item_count = row[3] or 0
+            creator_name = f"{row[1] or ''} {row[2] or ''}".strip()
+            creator_avatar = row[3]
+            item_count = row[4] or 0
 
             # Get share statistics from dictionary (already loaded)
             share_stat = share_stats_dict.get(reading_list.id)
@@ -256,13 +264,13 @@ async def search_creators(
     try:
         # Find users with public reading lists matching the query
         result = await db.execute(
-            select(User.id, func.concat(User.first_name, ' ', User.last_name).label('creator_name'), User.photo_url)
+            select(User.id, User.first_name, User.last_name, User.photo_url)
             .distinct()
             .join(ReadingList, User.id == ReadingList.user_id)
             .where(
                 and_(
                     ReadingList.is_public == True,
-                    func.lower(func.concat(User.first_name, ' ', User.last_name)).like(f"%{query.lower()}%"),
+                    name_search_clause(query) if name_search_clause(query) is not None else false(),
                 )
             )
             .limit(limit)
@@ -272,8 +280,8 @@ async def search_creators(
         for row in result:
             creators.append({
                 "id": row[0],
-                "name": row[1],
-                "avatar": row[2],
+                "name": f"{row[1] or ''} {row[2] or ''}".strip(),
+                "avatar": row[3],
                 "public_lists_count": await _get_creator_public_list_count(db, row[0]),
             })
 
@@ -397,7 +405,8 @@ async def get_trending_lists(
         result = await db.execute(
             select(
                 ReadingList,
-                func.concat(User.first_name, ' ', User.last_name).label('creator_name'),
+                User.first_name,
+                User.last_name,
                 User.photo_url,
                 func.count(ListItem.id).label("item_count"),
             )
@@ -413,9 +422,9 @@ async def get_trending_lists(
         trending = []
         for row in result:
             reading_list = row[0]
-            creator_name = row[1]
-            creator_avatar = row[2]
-            item_count = row[3] or 0
+            creator_name = f"{row[1] or ''} {row[2] or ''}".strip()
+            creator_avatar = row[3]
+            item_count = row[4] or 0
 
             trending.append({
                 "id": reading_list.id,
