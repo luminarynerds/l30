@@ -4,9 +4,11 @@
 import csv
 import io
 import json
+import uuid
 from datetime import date, datetime, time, timezone
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import func, select
 
 from app.models.fair_scheduling import (
@@ -19,6 +21,29 @@ from app.services.payroll_integration_service import PayrollIntegrationService
 
 PERIOD_START = date(2026, 6, 1)  # Monday
 PERIOD_END = date(2026, 6, 14)  # Sunday
+
+
+@pytest.fixture
+async def test_staff(test_db):
+    # Shadows the global test_staff: this module commits durably through the
+    # integration session, and the shared staff@example.com row then collides
+    # with (or pollutes) other files in the same run. Unique email per run.
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    user = User(
+        email=f"payroll-gen-{uuid.uuid4().hex[:10]}@example.com",
+        password_hash=hash_password("PayrollGen123!"),
+        first_name="Payroll",
+        last_name="Gen",
+        role=UserRole.STAFF,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
 
 
 def _entry(staff_id, entry_type, day, hour, minute=0, duration=None):
