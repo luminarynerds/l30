@@ -271,7 +271,7 @@ export function LessonViewer({
         </div>
         <button
           onClick={dismissBreakReminder}
-          className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:hover:text-lsc-border"
+          className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:hover:text-lsc-cream"
           aria-label={t('aria.training.dismissReminder')}
         >
           <X aria-hidden="true" className="w-4 h-4" />
