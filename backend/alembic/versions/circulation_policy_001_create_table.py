@@ -64,6 +64,27 @@ ITEM_TYPES = (
     "other",
 )
 
+# Differentiated starter policies seeded per library_system. Grouped by tier so
+# a fresh install ships with meaningful circulation rules (and a working example
+# of fine collection) instead of one identical clone per item_type. NULL columns
+# (max_fine, grace, hold pickup, fine_free) fall through to system_settings.
+# Item types not listed here (e.g. "other") get no row and fall through entirely.
+# Tuple shape: (item_type, loan_period_days, max_renewals, overdue_fine_per_day)
+STARTER_POLICIES = (
+    ("book", 21, 2, "0.25"),
+    ("audiobook", 21, 2, "0.25"),
+    ("ebook", 21, 2, "0.25"),
+    ("magazine", 14, 1, "0.10"),
+    ("cd", 14, 1, "0.25"),
+    ("vinyl", 14, 1, "0.25"),
+    ("dvd", 7, 1, "1.00"),
+    ("bluray", 7, 1, "1.00"),
+    ("game", 7, 1, "1.00"),
+    ("equipment", 7, 0, "1.00"),
+    ("tool", 7, 0, "1.00"),
+    ("kit", 7, 0, "1.00"),
+)
+
 
 def upgrade():
     bind = op.get_bind()
@@ -123,42 +144,43 @@ def upgrade():
         "WHERE active = TRUE"
     )
 
-    # 6. Seed format-only defaults per library_system from system_settings.
-    #    WHERE NOT EXISTS guards re-runs.
+    # 6. Seed differentiated format-only starter policies per library_system.
+    #    Grouped tiers (see STARTER_POLICIES), not one clone per item_type.
+    #    NULL fields (max_fine, grace, hold pickup, fine_free) fall through to
+    #    system_settings. WHERE NOT EXISTS guards re-runs.
+    starter_values = ", ".join(
+        f"('{it}', {loan}, {renew}, {fine})"
+        for it, loan, renew, fine in STARTER_POLICIES
+    )
     seed_sql = """
         INSERT INTO circulation_policy (
             library_system_id, role, item_type, binding, collection_id,
-            loan_period_days, max_renewals,
-            overdue_fine_per_day, max_fine,
-            grace_period_days, hold_pickup_days, fine_free,
+            loan_period_days, max_renewals, overdue_fine_per_day,
             active, notes
         )
         SELECT
             ss.library_system_id,
             NULL::userrole,
-            it.item_type::itemtype,
+            v.item_type::itemtype,
             NULL::bookbinding,
             NULL::integer,
-            ss.default_loan_period_days,
-            ss.default_renewal_limit,
-            ss.default_overdue_fine_per_day,
-            ss.default_max_fine,
-            ss.grace_period_days,
-            ss.hold_pickup_days,
-            FALSE,
+            v.loan_period_days,
+            v.max_renewals,
+            v.overdue_fine_per_day,
             TRUE,
-            'Seeded from system_settings on ' || now()::date
+            'Starter policy (differentiated defaults)'
         FROM system_settings ss
-        CROSS JOIN (VALUES {item_type_values}) AS it(item_type)
+        CROSS JOIN (VALUES {starter_values})
+            AS v(item_type, loan_period_days, max_renewals, overdue_fine_per_day)
         WHERE NOT EXISTS (
             SELECT 1 FROM circulation_policy cp
             WHERE cp.library_system_id = ss.library_system_id
               AND cp.role IS NULL
-              AND cp.item_type = it.item_type::itemtype
+              AND cp.item_type = v.item_type::itemtype
               AND cp.binding IS NULL
               AND cp.collection_id IS NULL
         )
-    """.format(item_type_values=", ".join(f"('{t}')" for t in ITEM_TYPES))
+    """.format(starter_values=starter_values)
     op.execute(seed_sql)
 
     # 7. Backfill fine_free_juvenile -> (role='child', fine_free=TRUE) row.
