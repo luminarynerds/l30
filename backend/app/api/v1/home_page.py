@@ -92,13 +92,10 @@ async def _load_hero_with_item(
     return pick
 
 
+# _resolve_hero drops heroes whose item is not cataloged + public, so
+# accepting such an item here would save a hero that never renders,
+# with no feedback anywhere.
 async def _require_featurable_item(db: AsyncSession, item_id: int) -> None:
-    """Reject hero items the public resolver would silently suppress.
-
-    ``_resolve_hero`` drops heroes whose item is not cataloged + public, so
-    accepting such an item here means the admin saves a hero that never
-    renders, with no feedback anywhere.
-    """
     item = await db.get(CatalogItem, item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Catalog item not found")
