@@ -26,6 +26,7 @@ from .templates import router as templates_router
 from .collaboration import router as collaboration_router
 from .attachments import router as attachments_router
 from .analytics import router as analytics_router
+from .initiatives import router as initiatives_router
 
 # Aggregate all routers into a single strategic planning router
 router = APIRouter(prefix="/strategic", tags=["strategic-planning"])
@@ -38,5 +39,6 @@ router.include_router(templates_router)
 router.include_router(collaboration_router)
 router.include_router(attachments_router)
 router.include_router(analytics_router)
+router.include_router(initiatives_router)
 
 __all__ = ["router"]

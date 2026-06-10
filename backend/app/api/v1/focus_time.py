@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.logging import get_logger
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .dependencies import require_staff, require_admin
@@ -29,6 +30,9 @@ from ...models.focus_time import (
 )
 from ...models.user import User, UserRole
 from app.core.datetime_utils import utc_now
+from ...services.focus_time_notifications import FocusTimeNotificationService
+
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -84,7 +88,7 @@ async def create_focus_block(
         approval = FocusTimeApproval(
             focus_block_id=focus_block.id,
             status=ApprovalStatus.PENDING,
-            requested_at=utc_now(),
+            requested_at=utc_now().replace(tzinfo=None),
         )
         db.add(approval)
         await db.commit()
@@ -253,7 +257,7 @@ async def cancel_focus_block(
         raise HTTPException(status_code=404, detail="Focus block not found")
 
     block.status = FocusTimeStatus.CANCELLED
-    block.cancelled_at = utc_now()
+    block.cancelled_at = utc_now().replace(tzinfo=None)
 
     await db.commit()
 
@@ -310,7 +314,7 @@ async def approve_focus_time(
 
     approval.status = ApprovalStatus.APPROVED
     approval.manager_id = current_user.id
-    approval.decided_at = utc_now()
+    approval.decided_at = utc_now().replace(tzinfo=None)
     approval.decision_comment = decision_comment
     approval.conditions = conditions
 
@@ -323,6 +327,13 @@ async def approve_focus_time(
         block.status = FocusTimeStatus.APPROVED
 
     await db.commit()
+
+    if block:
+        try:
+            svc = FocusTimeNotificationService(db)
+            await svc.notify_focus_time_approved(block, current_user, decision_comment)
+        except Exception:  # noqa: BLE001 - notification boundary
+            logger.error("Failed to send focus-time approved notification for block %s", block.id)
 
     return {
         "message": "Focus time approved",
@@ -342,7 +353,7 @@ async def reject_focus_time(
 
     approval.status = ApprovalStatus.REJECTED
     approval.manager_id = current_user.id
-    approval.decided_at = utc_now()
+    approval.decided_at = utc_now().replace(tzinfo=None)
     approval.decision_comment = decision_comment
 
     # Update focus block status
@@ -354,6 +365,13 @@ async def reject_focus_time(
         block.status = FocusTimeStatus.REJECTED
 
     await db.commit()
+
+    if block:
+        try:
+            svc = FocusTimeNotificationService(db)
+            await svc.notify_focus_time_rejected(block, current_user, decision_comment)
+        except Exception:  # noqa: BLE001 - notification boundary
+            logger.error("Failed to send focus-time rejected notification for block %s", block.id)
 
     return {
         "message": "Focus time rejected",
@@ -401,6 +419,31 @@ async def create_override(
     await db.commit()
     await db.refresh(override)
 
+    try:
+        svc = FocusTimeNotificationService(db)
+        await svc.notify_focus_time_override(block, override)
+    except Exception:  # noqa: BLE001 - notification boundary
+        logger.error("Failed to send focus-time override notification for block %s", block.id)
+
+    try:
+        svc = FocusTimeNotificationService(db)
+        # Notify the manager who approved the block, if one exists.
+        approval_result = await db.execute(
+            select(FocusTimeApproval).where(
+                and_(
+                    FocusTimeApproval.focus_block_id == focus_block_id,
+                    FocusTimeApproval.manager_id.isnot(None),
+                )
+            )
+        )
+        approval_with_manager = approval_result.scalars().first()
+        if approval_with_manager:
+            manager = await db.get(User, approval_with_manager.manager_id)
+            if manager:
+                await svc.notify_manager_of_override(block, override, manager)
+    except Exception:  # noqa: BLE001 - notification boundary
+        logger.error("Failed to send manager override notification for block %s", block.id)
+
     return {
         "message": "Override created",
         "override": {
@@ -423,7 +466,7 @@ async def resolve_override(
     override = await get_or_404(db, FocusTimeOverride, override_id, "Override not found")
 
     override.is_resolved = True
-    override.resolved_at = utc_now()
+    override.resolved_at = utc_now().replace(tzinfo=None)
     override.resolution_notes = resolution_notes
 
     await db.commit()
@@ -531,7 +574,7 @@ async def get_user_focus_status(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to view this user's focus status",
         )
-    now = utc_now()
+    now = utc_now().replace(tzinfo=None)
 
     result = await db.execute(
         select(FocusTimeBlock).where(
