@@ -950,13 +950,6 @@ async def get_new_arrivals(
     }
 
 
-@router.get("/bulk-update")
-async def get_bulk_update_status(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get status of /bulk-update operation."""
-    return {"status": "pending", "processed": 0, "total": 0}
 
 
 @router.get("/{item_id}", response_model=CatalogItemResponse)
