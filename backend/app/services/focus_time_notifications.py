@@ -35,7 +35,7 @@ class FocusTimeNotificationService:
         # Create notification
         subject = f"✓ Focus Time Approved: {focus_block.work_type.replace('_', ' ').title()}"
         body = f"""
-Your focus time has been approved by {manager.display_name or manager.email}.
+Your focus time has been approved by {manager.full_name or manager.email}.
 
 **Block Details:**
 - Work Type: {focus_block.work_type.replace('_', ' ').title()}
@@ -70,7 +70,7 @@ In case of emergency, your backup contact will be reached first.
 
         subject = "⚠ Focus Time Request Declined"
         body = f"""
-Your focus time request has been declined by {manager.display_name or manager.email}.
+Your focus time request has been declined by {manager.full_name or manager.email}.
 
 **Block Details:**
 - Work Type: {focus_block.work_type.replace('_', ' ').title()}
@@ -97,9 +97,9 @@ Feel free to schedule a different time or reach out to discuss.
         if not staff_member:
             return
 
-        subject = f"📋 Focus Time Approval Needed: {staff_member.display_name or staff_member.email}"
+        subject = f"📋 Focus Time Approval Needed: {staff_member.full_name or staff_member.email}"
         body = f"""
-{staff_member.display_name or staff_member.email} has requested focus time.
+{staff_member.full_name or staff_member.email} has requested focus time.
 
 **Block Details:**
 - Work Type: {focus_block.work_type.replace('_', ' ').title()}
@@ -163,7 +163,7 @@ Your focus time has been interrupted due to an emergency.
 **Emergency Details:**
 - Reason: {override.reason.replace('_', ' ').title()}
 - Urgency Level: {override.urgency_level}/5
-- Initiated By: {override_person.display_name if override_person else 'Staff'}
+- Initiated By: {override_person.full_name if override_person else 'Staff'}
 - Details: {override.description}
 
 This interruption has been logged. Your interruption metrics may be affected.
@@ -191,9 +191,9 @@ Thank you for your understanding during this emergency.
         if not staff_member:
             return
 
-        subject = f"🚨 Emergency Override - {staff_member.display_name or staff_member.email}"
+        subject = f"🚨 Emergency Override - {staff_member.full_name or staff_member.email}"
         body = f"""
-{staff_member.display_name or staff_member.email}'s focus time has been interrupted by an emergency override.
+{staff_member.full_name or staff_member.email}'s focus time has been interrupted by an emergency override.
 
 **Focus Block:**
 - Work Type: {focus_block.work_type.replace('_', ' ').title()}
@@ -202,7 +202,7 @@ Thank you for your understanding during this emergency.
 **Override Details:**
 - Reason: {override.reason.replace('_', ' ').title()}
 - Urgency: Level {override.urgency_level}/5
-- Initiated By: {override_person.display_name if override_person else 'Unknown'}
+- Initiated By: {override_person.full_name if override_person else 'Unknown'}
 - Description: {override.description}
 
 {"[ESCALATED] This override requires management attention." if override.requires_escalation else ""}
@@ -229,9 +229,9 @@ This interruption has been logged for workload and focus time analysis.
         if not backup_contact:
             return
 
-        subject = f"Query Routed - {original_recipient.display_name or original_recipient.email} in Focus Time"
+        subject = f"Query Routed - {original_recipient.full_name or original_recipient.email} in Focus Time"
         body = f"""
-A query or request has been routed to you because {original_recipient.display_name or original_recipient.email} is currently in protected focus time.
+A query or request has been routed to you because {original_recipient.full_name or original_recipient.email} is currently in protected focus time.
 
 **Focus Time Details:**
 - Work Type: {focus_block.work_type.replace('_', ' ').title()}
