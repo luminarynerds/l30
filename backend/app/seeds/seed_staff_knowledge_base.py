@@ -725,6 +725,81 @@ RENEWALS:
         "subcategory": "Checkout",
         "tags": "checkout,limit,how many,borrow,loan period,renewal",
     },
+    # --- Public home page curation (added 2026-06-10) ---
+    {
+        "title": "Who Controls What Patrons See on the Home Page",
+        "description": "Map of the staff pages that change the public home page: hero, shelves, picks, quick links, quotes",
+        "content": """WHO CONTROLS WHAT PATRONS SEE ON THE HOME PAGE
+
+The public home page (the page patrons land on) is assembled from a few
+different staff surfaces. Here is which page changes what, and who can
+use it.
+
+1. HOME PAGE ADMIN (/staff/home-page) — admins only
+   - The HERO (the big featured book at the top) and the BOOK SHELVES
+     ("New this month", "Staff picks", etc.).
+   - Shelves are saved searches, not hand-picked lists. Kinds: new
+     arrivals, staff picks, subject, format, manual list.
+   - A shelf with no matching items hides itself. That is by design.
+   - Hero and shelf items only display if the item is fully cataloged
+     and public. If you pick something still in processing, the system
+     tells you instead of silently showing nothing.
+
+2. STAFF PICKS (/staff/picks) — any staff member
+   - Hand-built recommendation lists ("Summer Picks", "Teen Must-Reads").
+   - These power the public /picks page AND the home page "Staff picks"
+     shelf, which shows the newest additions across all active lists.
+   - Deactivating a list removes it from both places.
+
+3. HOMEPAGE MANAGER (/staff/homepage) — admins only
+   - Quick links and the library-hours strip. Nothing else.
+
+4. HOMEPAGE QUOTES (/staff/admin/homepage-quotes) — admins only
+   - The rotating quote.
+
+Changes appear publicly within about a minute (the page is cached
+briefly). If something you set is not showing, check that the item is
+cataloged and public before assuming the save failed.""",
+        "content_type": "how_to",
+        "category": "Administration",
+        "subcategory": "Public Website",
+        "tags": "home page,hero,shelves,staff picks,homepage,public site,curation",
+    },
+    {
+        "title": "Staff Picks: Lists, the /picks Page, and the Home Shelf",
+        "description": "How staff-picks lists work and everywhere they appear on the public site",
+        "content": """STAFF PICKS: LISTS, THE /PICKS PAGE, AND THE HOME SHELF
+
+WHAT THEY ARE
+Staff picks are hand-built lists of titles you recommend, managed at
+/staff/picks. Any staff member can create and edit them.
+
+HOW TO ADD ONE
+1. Go to Staff Picks (/staff/picks).
+2. Create a list (title + a short description patrons will see).
+3. Search the catalog and add items. Add a staff note if you want to
+   say why you picked it.
+4. Keep the list ACTIVE. Inactive lists are hidden everywhere.
+
+WHERE PATRONS SEE THEM
+- /picks — every active list, with all its items.
+- Home page "Staff picks" shelf — the newest additions across all
+  active lists, combined. Adding an item to any active list puts it at
+  the front of the home shelf.
+- Catalog landing page — highlights the first active list.
+
+THINGS THAT TRIP PEOPLE UP
+- Items must be fully cataloged and public to appear on the home page
+  shelf. An item mid-processing stays off the public page even though
+  it shows inside your list view.
+- The same item in two lists appears once on the home shelf.
+- The home shelf caps at its configured size (default 6); the full
+  set is always on /picks.""",
+        "content_type": "how_to",
+        "category": "Collection",
+        "subcategory": "Staff Picks",
+        "tags": "staff picks,picks,recommendations,home page,shelf,curation",
+    },
 ]
 
 
