@@ -74,3 +74,62 @@ async def test_admin_token_reaches_payroll(client, admin_token, method, path):
     headers = {"Authorization": f"Bearer {admin_token}"}
     resp = await getattr(client, method)(path, params=PARAMS, headers=headers)
     assert resp.status_code not in (401, 403), f"{path}: {resp.status_code} {resp.text}"
+
+
+# Scheduling profiles hold the OT threshold payroll reads; writes are the
+# same pay-manipulation class as the payroll routes above.
+PROFILE_BODY = {
+    "employment_type": "part_time",
+    "contracted_hours_per_week": 20.0,
+    "min_hours_per_week": 10.0,
+    "max_hours_per_week": 25.0,
+}
+
+
+async def test_staff_token_cannot_write_scheduling_profiles(client, staff_token, test_db):
+    target = await _create_user(test_db, "staff")
+    headers = {"Authorization": f"Bearer {staff_token}"}
+
+    resp = await client.post(
+        "/api/v1/fair-scheduling/profiles",
+        json={**PROFILE_BODY, "staff_id": target.id},
+        headers=headers,
+    )
+    assert resp.status_code == 403, f"POST profiles: {resp.status_code} {resp.text}"
+    assert "admin" in resp.json()["error"]["message"].lower()
+
+    resp = await client.put(
+        f"/api/v1/fair-scheduling/profiles/{target.id}",
+        json={"max_hours_per_week": 60.0},
+        headers=headers,
+    )
+    assert resp.status_code == 403, f"PUT profiles: {resp.status_code} {resp.text}"
+    assert "admin" in resp.json()["error"]["message"].lower()
+
+
+async def test_admin_token_can_write_scheduling_profiles_and_staff_can_read(
+    client, admin_token, staff_token, test_db
+):
+    target = await _create_user(test_db, "staff")
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+
+    resp = await client.post(
+        "/api/v1/fair-scheduling/profiles",
+        json={**PROFILE_BODY, "staff_id": target.id},
+        headers=admin_headers,
+    )
+    assert resp.status_code not in (401, 403), f"POST profiles: {resp.status_code} {resp.text}"
+
+    resp = await client.put(
+        f"/api/v1/fair-scheduling/profiles/{target.id}",
+        json={"max_hours_per_week": 24.0},
+        headers=admin_headers,
+    )
+    assert resp.status_code not in (401, 403), f"PUT profiles: {resp.status_code} {resp.text}"
+
+    # Reads stay staff-accessible (scheduling views consume them).
+    resp = await client.get(
+        f"/api/v1/fair-scheduling/profiles/{target.id}",
+        headers={"Authorization": f"Bearer {staff_token}"},
+    )
+    assert resp.status_code not in (401, 403), f"GET profiles: {resp.status_code} {resp.text}"

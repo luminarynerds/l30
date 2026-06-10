@@ -632,10 +632,10 @@ async def approve_payroll(
 # Staff Scheduling Profiles
 # ============================================================================
 
-@router.post("/profiles", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
+@router.post("/profiles", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_admin)])
 async def create_scheduling_profile(
     profile: StaffSchedulingProfileCreate,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a scheduling profile for a staff member."""
@@ -664,11 +664,11 @@ async def get_scheduling_profile(
     return StaffSchedulingProfileResponse.model_validate(profile)
 
 
-@router.put("/profiles/{staff_id}", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_staff)])
+@router.put("/profiles/{staff_id}", response_model=StaffSchedulingProfileResponse, dependencies=[Depends(require_admin)])
 async def update_scheduling_profile(
     staff_id: int,
     update: StaffSchedulingProfileUpdate,
-    current_user: User = Depends(require_staff),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Update scheduling profile for a staff member."""
