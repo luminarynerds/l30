@@ -362,7 +362,7 @@ class EmergencyRoutingService:
             )
 
             # In a real implementation, this would integrate with:
-            # - SMS service (Twilio, Nexmo)
+            # - SMS service
             # - Phone service (CallRail, etc.)
             # - Email service (Resend, etc.)
 
