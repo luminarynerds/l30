@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from app.core.logging import get_logger
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
+from fastapi import HTTPException
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,16 +20,93 @@ except ImportError:
     LIBRARY_TZ = pytz.timezone("America/New_York")
 
 
-async def record_transition(
-    db: AsyncSession,
-    staff_id: int,
-    old_status: str | None,
-    new_status: str,
-    now: datetime,
-) -> StaffTimeEntry | None:
-    shift_date = now.astimezone(LIBRARY_TZ).date()
+async def _entries_for_day(
+    db: AsyncSession, staff_id: int, shift_date: date
+) -> list[StaffTimeEntry]:
+    result = await db.execute(
+        select(StaffTimeEntry)
+        .where(
+            and_(
+                StaffTimeEntry.staff_id == staff_id,
+                StaffTimeEntry.shift_date == shift_date,
+            )
+        )
+        .order_by(StaffTimeEntry.recorded_at, StaffTimeEntry.id)
+    )
+    return list(result.scalars().all())
 
-    # Find today's scheduled shift
+
+def _open_clock_in(entries: list[StaffTimeEntry]) -> StaffTimeEntry | None:
+    """Earliest CLOCK_IN of the still-open segment, or None when every segment
+    is closed. Duplicate CLOCK_INs inside one open segment are ignored."""
+    open_ci = None
+    for e in entries:
+        if e.entry_type == TimeEntryType.CLOCK_IN:
+            if open_ci is None:
+                open_ci = e
+        elif e.entry_type == TimeEntryType.CLOCK_OUT:
+            open_ci = None
+    return open_ci
+
+
+def _segment_tail(
+    entries: list[StaffTimeEntry], segment_ci: StaffTimeEntry
+) -> list[StaffTimeEntry]:
+    return entries[entries.index(segment_ci) + 1:]
+
+
+def _open_break_start(
+    entries: list[StaffTimeEntry], segment_ci: StaffTimeEntry
+) -> StaffTimeEntry | None:
+    """Earliest BREAK_START in the segment with no later BREAK_END."""
+    open_bs = None
+    for e in _segment_tail(entries, segment_ci):
+        if e.entry_type == TimeEntryType.BREAK_START:
+            if open_bs is None:
+                open_bs = e
+        elif e.entry_type == TimeEntryType.BREAK_END:
+            open_bs = None
+    return open_bs
+
+
+def _paired_break_minutes(
+    entries: list[StaffTimeEntry], segment_ci: StaffTimeEntry
+) -> float:
+    """Closed break minutes inside a segment. Derives from timestamps when a
+    backfilled BREAK_END carries no stored duration."""
+    total = 0.0
+    open_start = None
+    for e in _segment_tail(entries, segment_ci):
+        if e.entry_type == TimeEntryType.BREAK_START:
+            if open_start is None:
+                open_start = e
+        elif e.entry_type == TimeEntryType.BREAK_END:
+            if e.duration_minutes is not None:
+                total += e.duration_minutes
+            elif open_start is not None:
+                total += (e.recorded_at - open_start.recorded_at).total_seconds() / 60.0
+            open_start = None
+    return total
+
+
+async def _locate_open_segment(
+    db: AsyncSession, staff_id: int, today: date
+) -> tuple[date, list[StaffTimeEntry], StaffTimeEntry | None]:
+    """Find the open segment a punch belongs to: today's, or -- only while the
+    new local day has no punches yet -- the prior day's (a shift running past
+    local midnight). Returns (shift_date, that day's entries, open clock-in)."""
+    entries = await _entries_for_day(db, staff_id, today)
+    open_ci = _open_clock_in(entries)
+    if open_ci is None and not entries:
+        prev_day = today - timedelta(days=1)
+        prev_entries = await _entries_for_day(db, staff_id, prev_day)
+        prev_ci = _open_clock_in(prev_entries)
+        if prev_ci is not None:
+            return prev_day, prev_entries, prev_ci
+    return today, entries, open_ci
+
+
+async def _shift_id_for(db: AsyncSession, staff_id: int, shift_date: date) -> int | None:
     result = await db.execute(
         select(StaffShift).where(
             and_(
@@ -38,162 +116,126 @@ async def record_transition(
         )
     )
     shift = result.scalars().first()
-    shift_id = shift.id if shift else None
+    return shift.id if shift else None
 
-    entry = None
+
+async def record_transition(
+    db: AsyncSession,
+    staff_id: int,
+    old_status: str | None,
+    new_status: str,
+    now: datetime,
+) -> StaffTimeEntry | None:
+    today = now.astimezone(LIBRARY_TZ).date()
 
     if new_status == "on_break":
+        seg_date, entries, open_ci = await _locate_open_segment(db, staff_id, today)
+        if open_ci is None:
+            raise HTTPException(status_code=409, detail="Clock in before starting a break.")
+        if _open_break_start(entries, open_ci) is not None:
+            logger.info("Break already open for staff %d on %s", staff_id, seg_date)
+            return None
         entry = StaffTimeEntry(
             staff_id=staff_id,
             entry_type=TimeEntryType.BREAK_START,
             recorded_at=now,
-            shift_date=shift_date,
-            staff_shift_id=shift_id,
+            shift_date=seg_date,
+            staff_shift_id=await _shift_id_for(db, staff_id, seg_date),
         )
+        db.add(entry)
+        await db.flush()
+        return entry
 
-    elif new_status == "available":
+    if new_status == "available":
         # Going "available" is either ending a break or clocking in. Decide from
-        # TODAY's entries, never from the presence status -- presence persists
+        # the punch entries, never from the presence status -- presence persists
         # across days, so a stale "available"/"on_break" carried over from a prior
         # shift that never clocked out would otherwise mislabel (or silently drop)
         # today's punch and leave the user stuck on "Clock-in didn't record".
-        bs_result = await db.execute(
-            select(StaffTimeEntry)
-            .where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.BREAK_START,
+        seg_date, entries, open_ci = await _locate_open_segment(db, staff_id, today)
+        if open_ci is not None:
+            open_bs = _open_break_start(entries, open_ci)
+            if open_bs is not None:
+                # Break end -- close the open break in its own segment (which may
+                # be yesterday's, for a break running past local midnight).
+                entry = StaffTimeEntry(
+                    staff_id=staff_id,
+                    entry_type=TimeEntryType.BREAK_END,
+                    recorded_at=now,
+                    duration_minutes=(now - open_bs.recorded_at).total_seconds() / 60.0,
+                    shift_date=seg_date,
+                    staff_shift_id=await _shift_id_for(db, staff_id, seg_date),
                 )
-            )
-            .order_by(StaffTimeEntry.recorded_at.desc())
-        )
-        last_break_start = bs_result.scalars().first()
-        be_result = await db.execute(
-            select(StaffTimeEntry)
-            .where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.BREAK_END,
-                )
-            )
-            .order_by(StaffTimeEntry.recorded_at.desc())
-        )
-        last_break_end = be_result.scalars().first()
-        open_break = last_break_start is not None and (
-            last_break_end is None or last_break_start.recorded_at > last_break_end.recorded_at
-        )
-
-        if open_break:
-            # Break end -- close the open break today.
-            entry = StaffTimeEntry(
-                staff_id=staff_id,
-                entry_type=TimeEntryType.BREAK_END,
-                recorded_at=now,
-                duration_minutes=(now - last_break_start.recorded_at).total_seconds() / 60.0,
-                shift_date=shift_date,
-                staff_shift_id=shift_id,
-            )
-        else:
-            # Clock in -- only if no clock-in entry exists today (idempotent).
-            existing = await db.execute(
-                select(StaffTimeEntry).where(
-                    and_(
-                        StaffTimeEntry.staff_id == staff_id,
-                        StaffTimeEntry.shift_date == shift_date,
-                        StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN,
-                    )
-                )
-            )
-            if existing.scalars().first() is not None:
-                logger.info("Clock-in already exists for staff %d on %s", staff_id, shift_date)
+                db.add(entry)
+                await db.flush()
+                return entry
+            if seg_date == today:
+                # Already clocked in today with no open break -- idempotent no-op.
+                logger.info("Open clock-in already exists for staff %d on %s", staff_id, today)
                 return None
+            # Only a prior day's segment is open (forgotten clock-out): fall
+            # through so the new day still gets a fresh clock-in.
 
-            entry = StaffTimeEntry(
-                staff_id=staff_id,
-                entry_type=TimeEntryType.CLOCK_IN,
-                recorded_at=now,
-                shift_date=shift_date,
-                staff_shift_id=shift_id,
-            )
-
-    elif new_status == "off_duty":
-        # Clock out -- compute worked duration minus breaks
-        ci_result = await db.execute(
-            select(StaffTimeEntry).where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN,
-                )
-            )
+        # Clock in -- opens a new segment. A closed earlier segment today
+        # (split shift, accidental clock-out) does not block it.
+        entry = StaffTimeEntry(
+            staff_id=staff_id,
+            entry_type=TimeEntryType.CLOCK_IN,
+            recorded_at=now,
+            shift_date=today,
+            staff_shift_id=await _shift_id_for(db, staff_id, today),
         )
-        clock_in = ci_result.scalars().first()
+        db.add(entry)
+        await db.flush()
+        return entry
 
-        breaks_result = await db.execute(
-            select(StaffTimeEntry).where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.BREAK_END,
-                )
-            )
-        )
-        break_ends = breaks_result.scalars().all()
-        total_break_minutes = sum((be.duration_minutes or 0) for be in break_ends)
+    if new_status == "off_duty":
+        # Clock out -- only valid against an open segment. A duplicate clock-out
+        # (stale tab) or one with no clock-in must not write a row: the last
+        # clock-out defines paid hours downstream.
+        seg_date, entries, open_ci = await _locate_open_segment(db, staff_id, today)
+        if open_ci is None:
+            if any(e.entry_type == TimeEntryType.CLOCK_OUT for e in entries):
+                detail = "You're already clocked out. Clock in again to start a new shift segment."
+            else:
+                detail = "You're not clocked in, so there's nothing to clock out."
+            raise HTTPException(status_code=409, detail=detail)
+
+        shift_id = await _shift_id_for(db, staff_id, seg_date)
+        total_break_minutes = _paired_break_minutes(entries, open_ci)
 
         # Close a dangling break: clocking out while still on_break.
-        last_end = max((be.recorded_at for be in break_ends), default=None)
-        open_break_result = await db.execute(
-            select(StaffTimeEntry).where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                    StaffTimeEntry.entry_type == TimeEntryType.BREAK_START,
-                )
-            ).order_by(StaffTimeEntry.recorded_at.desc())
-        )
-        last_start = open_break_result.scalars().first()
-        if last_start is not None and (last_end is None or last_start.recorded_at > last_end):
-            open_minutes = (now - last_start.recorded_at).total_seconds() / 60.0
+        open_bs = _open_break_start(entries, open_ci)
+        if open_bs is not None:
+            open_minutes = (now - open_bs.recorded_at).total_seconds() / 60.0
             total_break_minutes += open_minutes
             db.add(StaffTimeEntry(
                 staff_id=staff_id,
                 entry_type=TimeEntryType.BREAK_END,
                 recorded_at=now,
                 duration_minutes=open_minutes,
-                shift_date=shift_date,
+                shift_date=seg_date,
                 staff_shift_id=shift_id,
             ))
 
-        worked_minutes = None
-        if clock_in:
-            worked_minutes = (
-                (now - clock_in.recorded_at).total_seconds() / 60.0
-                - total_break_minutes
-            )
+        worked_minutes = (
+            (now - open_ci.recorded_at).total_seconds() / 60.0 - total_break_minutes
+        )
 
         entry = StaffTimeEntry(
             staff_id=staff_id,
             entry_type=TimeEntryType.CLOCK_OUT,
             recorded_at=now,
             duration_minutes=worked_minutes,
-            shift_date=shift_date,
+            shift_date=seg_date,
             staff_shift_id=shift_id,
         )
-
         db.add(entry)
         await db.flush()
-        await sync_shift_actuals(db, staff_id, shift_date)
+        await sync_shift_actuals(db, staff_id, seg_date)
         return entry
 
-    if entry is None:
-        return None
-
-    db.add(entry)
-    await db.flush()
-    return entry
+    return None
 
 
 async def sync_shift_actuals(
@@ -214,41 +256,60 @@ async def sync_shift_actuals(
         if shift is None:
             return
 
-        entries_result = await db.execute(
-            select(StaffTimeEntry)
-            .where(
-                and_(
-                    StaffTimeEntry.staff_id == staff_id,
-                    StaffTimeEntry.shift_date == shift_date,
-                )
-            )
-            .order_by(StaffTimeEntry.recorded_at)
-        )
-        entries = entries_result.scalars().all()
+        entries = await _entries_for_day(db, staff_id, shift_date)
 
-        clock_in = None
-        clock_out = None
-        total_break_minutes = 0.0
+        # Pair punches into ordered segments; each closed segment contributes
+        # its own span minus its paired break minutes. A day can hold several
+        # segments (split shift, re-clock-in after an accidental clock-out).
+        first_clock_in = None
+        last_clock_out = None
+        open_ci = None
+        open_break = None
+        seg_break_minutes = 0.0
+        worked_minutes = 0.0
+        has_closed_segment = False
 
         for e in entries:
-            if e.entry_type == TimeEntryType.CLOCK_IN and clock_in is None:
-                clock_in = e
+            if e.entry_type == TimeEntryType.CLOCK_IN:
+                if first_clock_in is None:
+                    first_clock_in = e
+                if open_ci is None:
+                    open_ci = e
+                    open_break = None
+                    seg_break_minutes = 0.0
             elif e.entry_type == TimeEntryType.CLOCK_OUT:
-                clock_out = e
+                last_clock_out = e
+                if open_ci is not None:
+                    span = (e.recorded_at - open_ci.recorded_at).total_seconds() / 60.0
+                    worked_minutes += span - seg_break_minutes
+                    has_closed_segment = True
+                    open_ci = None
+            elif e.entry_type == TimeEntryType.BREAK_START:
+                if open_ci is not None and open_break is None:
+                    open_break = e
             elif e.entry_type == TimeEntryType.BREAK_END:
-                total_break_minutes += e.duration_minutes or 0
+                if open_ci is not None:
+                    if e.duration_minutes is not None:
+                        seg_break_minutes += e.duration_minutes
+                    elif open_break is not None:
+                        seg_break_minutes += (e.recorded_at - open_break.recorded_at).total_seconds() / 60.0
+                    open_break = None
 
-        if clock_in:
-            shift.actual_start = clock_in.recorded_at.astimezone(LIBRARY_TZ).time()
-        if clock_out:
-            shift.actual_end = clock_out.recorded_at.astimezone(LIBRARY_TZ).time()
+        shift.actual_start = (
+            first_clock_in.recorded_at.astimezone(LIBRARY_TZ).time() if first_clock_in else None
+        )
+        shift.actual_end = (
+            last_clock_out.recorded_at.astimezone(LIBRARY_TZ).time() if last_clock_out else None
+        )
+        shift.actual_hours = round(worked_minutes / 60.0, 2) if has_closed_segment else None
 
-        if clock_in and clock_out:
-            raw_hours = (clock_out.recorded_at - clock_in.recorded_at).total_seconds() / 3600.0
-            actual_hours = raw_hours - (total_break_minutes / 60.0)
-            shift.actual_hours = round(actual_hours, 2)
-
-        shift.status = ShiftStatus.COMPLETED
+        if has_closed_segment and open_ci is None:
+            shift.status = ShiftStatus.COMPLETED
+        elif shift.status == ShiftStatus.COMPLETED:
+            # The punches no longer show a finished day (clock-out deleted, or a
+            # segment reopened) -- staying COMPLETED would let payroll pay the
+            # stale hours. ASSIGNED keeps it out of payroll until re-confirmed.
+            shift.status = ShiftStatus.ASSIGNED
         await db.flush()
 
     except Exception:
