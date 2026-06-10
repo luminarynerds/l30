@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useMemo, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
 import FrontDeskSearchBar from "../panels/FrontDeskSearchBar"
 import FrontDeskPatronPin from "../panels/FrontDeskPatronPin"
@@ -19,7 +19,7 @@ import MyCourses from "../panels/MyCourses"
 import MyHoursPanel from "../panels/MyHoursPanel"
 import ClockInOutButton from "../panels/ClockInOutButton"
 import { fairSchedulingApi } from "@/api/fair-scheduling-api"
-import { getMyPresence } from "@/api/domains/staff/staff-presence-api"
+import { getTimesheetToday } from "@/api/domains/staff/staff-presence-api"
 
 const LIBRARY_TIMEZONE = "America/New_York"
 const HANDOFF_WINDOW_MIN = 30
@@ -70,13 +70,22 @@ function CollapsibleSection({ label, defaultOpen = false, children }: { label: s
 
 export default function FrontDeskDashboard() {
   const isNearShiftEnd = useNearShiftEnd()
-  const { data: presence } = useQuery({
-    queryKey: ["staff-presence", "me"],
-    queryFn: getMyPresence,
+  const queryClient = useQueryClient()
+  const [hoursRefreshKey, setHoursRefreshKey] = useState(0)
+  // Timesheet is the source of truth for clock state; presence rows can go
+  // stale across days and contradict the ClockInOutButton below.
+  const { data: timesheetToday } = useQuery({
+    queryKey: ["staff-timesheet", "today"],
+    queryFn: getTimesheetToday,
     staleTime: 60_000,
   })
-  const isClockedIn = presence?.status != null && presence.status !== "off_duty"
+  const isClockedIn = timesheetToday?.status === "in_progress"
   const shiftOpen = isNearShiftEnd || isClockedIn
+
+  const handlePunch = () => {
+    queryClient.invalidateQueries({ queryKey: ["staff-timesheet", "today"] })
+    setHoursRefreshKey(k => k + 1)
+  }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:gap-6">
@@ -127,10 +136,10 @@ export default function FrontDeskDashboard() {
             <FrontDeskHandoff />
           </div>
           <div className="md:col-span-2 lg:col-span-3">
-            <ClockInOutButton />
+            <ClockInOutButton onPunch={handlePunch} />
           </div>
           <div className="md:col-span-2 lg:col-span-3">
-            <MyHoursPanel compact />
+            <MyHoursPanel compact key={hoursRefreshKey} />
           </div>
         </div>
       </details>

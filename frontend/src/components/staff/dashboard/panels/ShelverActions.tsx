@@ -3,10 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useState } from 'react'
-import { Coffee, HelpCircle, LogOut } from 'lucide-react'
+import { Coffee, HelpCircle, Loader2, LogOut } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { ApiError } from '@/lib/api-client'
 import {
   getMyPresence,
+  getTimesheetToday,
   updatePresenceStatus,
   requestHelp,
   type StaffStatus,
@@ -15,14 +17,23 @@ import {
 export default function ShelverActions() {
   const [status, setStatus] = useState<StaffStatus>('available')
   const [loading, setLoading] = useState<string | null>(null)
+  // Timesheet is the source of truth for clock state, not presence.
+  const [todayStatus, setTodayStatus] = useState<string | null>(null)
+
+  const refreshToday = () =>
+    getTimesheetToday()
+      .then((t) => setTodayStatus(t.status))
+      .catch(() => {})
 
   useEffect(() => {
     getMyPresence()
       .then((res) => setStatus(res.status))
       .catch(() => {})
+    refreshToday()
   }, [])
 
   const onBreak = status === 'on_break'
+  const clockedIn = todayStatus === 'in_progress'
 
   const handleBreak = async () => {
     const target: StaffStatus = onBreak ? 'available' : 'on_break'
@@ -34,6 +45,7 @@ export default function ShelverActions() {
     } catch {
       toast.error('Could not update status. Try again.')
     } finally {
+      refreshToday()
       setLoading(null)
     }
   }
@@ -60,9 +72,16 @@ export default function ShelverActions() {
       const res = await updatePresenceStatus('off_duty')
       setStatus(res.status)
       toast.success('Shift ended. Great work today!')
-    } catch {
-      toast.error('Could not end shift. Try again.')
+    } catch (e) {
+      toast.error(
+        e instanceof ApiError && e.status < 500 && e.detail
+          ? e.detail
+          : 'Could not end shift. Try again.',
+      )
     } finally {
+      // Reconcile with the timesheet either way: a successful clock-out
+      // disables the button, and a 409 means another tab beat us to it.
+      refreshToday()
       setLoading(null)
     }
   }
@@ -91,10 +110,14 @@ export default function ShelverActions() {
       </button>
       <button
         onClick={handleEndShift}
-        disabled={loading !== null}
+        disabled={loading !== null || !clockedIn}
         className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl bg-lsc-cream/70 dark:bg-earth-700/70 text-lsc-dark/70 dark:text-lsc-cream/70 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.98] hover:bg-lsc-cream dark:hover:bg-earth-700 transition-all disabled:opacity-50"
       >
-        <LogOut className="w-4 h-4" aria-hidden="true" />
+        {loading === 'end' ? (
+          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <LogOut className="w-4 h-4" aria-hidden="true" />
+        )}
         End shift
       </button>
     </div>

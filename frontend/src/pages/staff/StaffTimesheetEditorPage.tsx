@@ -39,6 +39,40 @@ function localInputToISO(local: string): string {
   return d.toISOString()
 }
 
+function validatePunch(
+  entryType: string,
+  iso: string,
+  shiftDate: string,
+  others: Pick<TimeEntry, "entry_type" | "recorded_at">[],
+): string | null {
+  const t = new Date(iso).getTime()
+  if (Number.isNaN(t)) return "Pick a valid date and time."
+  if (t > Date.now() + 60_000) return "That time is in the future."
+  if (isoToLocalInput(iso).slice(0, 10) !== shiftDate) {
+    return "That time falls on a different day than the selected shift date."
+  }
+  const timesOf = (type: string) =>
+    others.filter(o => o.entry_type === type).map(o => new Date(o.recorded_at).getTime())
+  if (entryType === "clock_out") {
+    const clockIns = timesOf("clock_in")
+    if (clockIns.length > 0 && t <= Math.min(...clockIns)) {
+      return "Clock-out must be after clock-in."
+    }
+  }
+  if (entryType === "clock_in") {
+    const clockOuts = timesOf("clock_out")
+    if (clockOuts.length > 0 && t >= Math.max(...clockOuts)) {
+      return "Clock-in must be before clock-out."
+    }
+  }
+  if (entryType === "break_end") {
+    const breakStarts = timesOf("break_start")
+    if (breakStarts.length === 0) return "Add the break start first, then the break end."
+    if (!breakStarts.some(s => s < t)) return "Break end must be after its break start."
+  }
+  return null
+}
+
 export default function StaffTimesheetEditorPage() {
   const { token } = useAuth()
   const [staff, setStaff] = useState<StaffMember[]>([])
@@ -54,6 +88,7 @@ export default function StaffTimesheetEditorPage() {
     recorded_local: "",
     notes: "",
   })
+  const [draftError, setDraftError] = useState<string | null>(null)
   const [dirtyIds, setDirtyIds] = useState<Set<number>>(new Set())
   const hasUnsaved = dirtyIds.size > 0
 
@@ -132,9 +167,16 @@ export default function StaffTimesheetEditorPage() {
     [staff, staffId],
   )
 
-  const handleSaveTime = async (entry: TimeEntry, newLocal: string) => {
+  const handleSaveTime = async (entry: TimeEntry, newLocal: string): Promise<string | null> => {
     const iso = localInputToISO(newLocal)
-    if (!iso) return
+    if (!iso) return "Pick a valid date and time."
+    const validationError = validatePunch(
+      entry.entry_type,
+      iso,
+      shiftDate,
+      entries.filter(e => e.id !== entry.id),
+    )
+    if (validationError) return validationError
     setBusy(true)
     setErr(null)
     try {
@@ -145,6 +187,7 @@ export default function StaffTimesheetEditorPage() {
     } finally {
       setBusy(false)
     }
+    return null
   }
 
   const handleDelete = async (entry: TimeEntry) => {
@@ -166,9 +209,15 @@ export default function StaffTimesheetEditorPage() {
     if (staffId == null) return
     const iso = localInputToISO(draft.recorded_local)
     if (!iso) {
-      setErr("Pick a recorded time first.")
+      setDraftError("Pick a recorded time first.")
       return
     }
+    const validationError = validatePunch(draft.entry_type, iso, shiftDate, entries)
+    if (validationError) {
+      setDraftError(validationError)
+      return
+    }
+    setDraftError(null)
     setBusy(true)
     setErr(null)
     try {
@@ -200,8 +249,7 @@ export default function StaffTimesheetEditorPage() {
       <div>
         <h1 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">Timesheet editor</h1>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          Manager-only. Adjust missing or incorrect time entries. Edits to a clock-out automatically re-sync
-          shift totals and payroll.
+          Manager-only. Adjust missing or incorrect time entries. Edits update shift totals.
         </p>
       </div>
 
@@ -284,9 +332,19 @@ export default function StaffTimesheetEditorPage() {
               <input
                 type="datetime-local"
                 value={draft.recorded_local}
-                onChange={ev => setDraft(d => ({ ...d, recorded_local: ev.target.value }))}
+                onChange={ev => {
+                  setDraftError(null)
+                  setDraft(d => ({ ...d, recorded_local: ev.target.value }))
+                }}
+                aria-invalid={draftError ? true : undefined}
+                aria-describedby={draftError ? "draft-recorded-error" : undefined}
                 className="mt-1 block w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
               />
+              {draftError && (
+                <p id="draft-recorded-error" role="alert" className="mt-1 text-xs text-status-danger-600 dark:text-status-danger-400">
+                  {draftError}
+                </p>
+              )}
             </label>
             <label className="block sm:col-span-1">
               <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60">Reason / note</span>
@@ -322,11 +380,13 @@ function EntryRow({
 }: {
   entry: TimeEntry
   busy: boolean
-  onSaveTime: (newLocal: string) => void
+  onSaveTime: (newLocal: string) => Promise<string | null>
   onDelete: () => void
   onDirtyChange: (entryId: number, isDirty: boolean) => void
 }) {
   const [local, setLocal] = useState(isoToLocalInput(entry.recorded_at))
+  const [rowError, setRowError] = useState<string | null>(null)
+  const errorId = `entry-${entry.id}-time-error`
   const dirty = local !== isoToLocalInput(entry.recorded_at)
 
   useEffect(() => {
@@ -351,15 +411,25 @@ function EntryRow({
         <input
           type="datetime-local"
           value={local}
-          onChange={e => setLocal(e.target.value)}
+          onChange={e => {
+            setRowError(null)
+            setLocal(e.target.value)
+          }}
+          aria-invalid={rowError ? true : undefined}
+          aria-describedby={rowError ? errorId : undefined}
           className="block w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
         />
+        {rowError && (
+          <p id={errorId} role="alert" className="mt-1 text-xs text-status-danger-600 dark:text-status-danger-400">
+            {rowError}
+          </p>
+        )}
       </div>
       <div className="sm:col-span-4 flex justify-end gap-2">
         <button
           type="button"
           disabled={busy || !dirty}
-          onClick={() => onSaveTime(local)}
+          onClick={async () => setRowError(await onSaveTime(local))}
           className="px-3 py-2 text-xs font-medium rounded-lg bg-lsc-rose hover:bg-lsc-rose/90 text-lsc-white disabled:opacity-50"
         >
           Save
