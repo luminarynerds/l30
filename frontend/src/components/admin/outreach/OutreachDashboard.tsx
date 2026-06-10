@@ -20,8 +20,7 @@ interface StatusData {
   notificationsEnabled: boolean | null
   enabledNotifTypes: number | null
   smsProviderEnabled: boolean | null
-  mailchimpConnected: boolean | null
-  sendgridConnected: boolean | null
+  resendConnected: boolean | null
   savedContentCount: number | null
   activeEventCampaigns: number | null
 }
@@ -30,8 +29,7 @@ const EMPTY: StatusData = {
   notificationsEnabled: null,
   enabledNotifTypes: null,
   smsProviderEnabled: null,
-  mailchimpConnected: null,
-  sendgridConnected: null,
+  resendConnected: null,
   savedContentCount: null,
   activeEventCampaigns: null,
 }
@@ -72,16 +70,14 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
           d.enabledNotifTypes = 0
         }
 
-        // Email marketing settings. The GET endpoint redacts the raw SendGrid
-        // key and instead returns `sendgrid_api_key_present` (bool) +
+        // Email delivery settings. The GET endpoint redacts the raw key and
+        // instead returns `sendgrid_api_key_present` (bool) +
         // `sendgrid_api_key_source` ('env' | 'db' | 'none').
         const emailCfg = config.email_marketing
         if (emailCfg) {
-          d.mailchimpConnected = !!(emailCfg.mailchimp_api_key)
-          d.sendgridConnected = !!(emailCfg.sendgrid_api_key_present)
+          d.resendConnected = !!(emailCfg.sendgrid_api_key_present)
         } else {
-          d.mailchimpConnected = false
-          d.sendgridConnected = false
+          d.resendConnected = false
         }
       }
 
@@ -146,11 +142,8 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
   }
 
   function emailMarketingStatus(): string | null {
-    if (data.mailchimpConnected === null) return 'Not configured'
-    const parts: string[] = []
-    parts.push(data.mailchimpConnected ? 'Mailchimp connected' : 'Mailchimp not connected')
-    parts.push(data.sendgridConnected ? 'SendGrid configured' : 'SendGrid not configured')
-    return parts.join(' -- ')
+    if (data.resendConnected === null) return 'Not configured'
+    return data.resendConnected ? 'Resend configured' : 'Resend not configured'
   }
 
   function hubStatus(): string | null {
@@ -195,11 +188,11 @@ export function OutreachDashboard({ onSelectSection }: OutreachDashboardProps) {
     {
       id: 'email-marketing',
       icon: <Send className="w-5 h-5 text-lsc-rose" />,
-      title: 'Email Marketing (Mailchimp)',
-      description: 'Connect to Mailchimp for newsletters and bulk email. Also configures SendGrid for transactional mail delivery.',
+      title: 'Email Delivery',
+      description: 'Transactional email via Resend. Configure your API key, sender identity, and send safeguards.',
       channel: 'email',
       statusLine: emailMarketingStatus(),
-      statusError: data.mailchimpConnected === null,
+      statusError: data.resendConnected === null,
     },
   ]
 

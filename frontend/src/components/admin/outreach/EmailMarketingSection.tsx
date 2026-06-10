@@ -17,10 +17,7 @@ import { useConfigurationSection } from '@/hooks/useConfigurationSection'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { SectionShell } from '../ai-settings/SectionShell'
 
-interface MailchimpConfig extends Record<string, unknown> {
-  mailchimp_api_key: string
-  mailchimp_server_prefix: string
-  mailchimp_list_id: string
+interface EmailMarketingConfig extends Record<string, unknown> {
   email_domain: string
   sendgrid_api_key: string
   from_email: string
@@ -31,10 +28,7 @@ interface MailchimpConfig extends Record<string, unknown> {
 
 type SendGridSource = 'env' | 'db' | 'none'
 
-const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
-  mailchimp_api_key: '',
-  mailchimp_server_prefix: '',
-  mailchimp_list_id: '',
+const DEFAULT_EMAIL_MARKETING_CONFIG: EmailMarketingConfig = {
   email_domain: '',
   sendgrid_api_key: '',
   from_email: '',
@@ -109,7 +103,7 @@ interface EmailMarketingSectionProps {
 export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
   const { t } = useTranslation()
   const { value: config, setField, loading, saving, save } =
-    useConfigurationSection<MailchimpConfig>('email_marketing', DEFAULT_MAILCHIMP_CONFIG, {
+    useConfigurationSection<EmailMarketingConfig>('email_marketing', DEFAULT_EMAIL_MARKETING_CONFIG, {
       successMessage: t('admin.adminMailchimpSettings.emailMarketingSettingsUpdatedSuccessfully'),
       errorMessage: t('toast.adminMailchimpSettings.failedToUpdateEmailMarketing'),
       defaultReason: 'Admin update via email marketing settings UI',
@@ -127,9 +121,9 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
   if (loading) {
     return (
       <SectionShell
-        title="Email Marketing (Mailchimp)"
-        description="Mailchimp for newsletters and bulk email, SendGrid for transactional delivery."
-        tabs={[{ id: 'settings', label: 'Email Marketing Settings', icon: Send }]}
+        title="Email Delivery"
+        description="Transactional email (Resend), sender identity, and send safeguards."
+        tabs={[{ id: 'settings', label: 'Email Settings', icon: Send }]}
         defaultTab="settings"
         backLabel="Back to Outreach Dashboard"
         onBack={onBack}
@@ -145,9 +139,9 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
 
   return (
     <SectionShell
-      title="Email Marketing (Mailchimp)"
-      description="Mailchimp for newsletters and bulk email, SendGrid for transactional delivery."
-      tabs={[{ id: 'settings', label: 'Email Marketing Settings', icon: Send }]}
+      title="Email Delivery"
+      description="Transactional email (Resend), sender identity, and send safeguards."
+      tabs={[{ id: 'settings', label: 'Email Settings', icon: Send }]}
       defaultTab="settings"
       backLabel="Back to Outreach Dashboard"
       onBack={onBack}
@@ -155,46 +149,20 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
       {() => (
         <div className="space-y-6">
           <InfoBanner tone="info">
-            Configure Mailchimp integration for newsletter campaigns and SendGrid for transactional
-            emails. API keys are stored securely and never displayed in full after saving.
+            Configure the transactional email key and send safeguards. API keys are stored
+            securely and never displayed in full after saving.
           </InfoBanner>
 
-          <SettingsCard title="Mailchimp Integration" icon={Send}>
+          <SettingsCard title="Transactional Email (Resend)" icon={Key}>
             <TextField
-              label="API Key"
-              type="password"
-              value={config.mailchimp_api_key}
-              onChange={(v) => setField('mailchimp_api_key', v)}
-              placeholder={t('admin.adminMailchimpSettings.enterMailchimpApiKey')}
-            />
-            <SettingsGrid cols={2}>
-              <TextField
-                label="Server Prefix"
-                value={config.mailchimp_server_prefix}
-                onChange={(v) => setField('mailchimp_server_prefix', v)}
-                placeholder={t('placeholder.adminMailchimpSettings.us1')}
-                help={t('admin.adminMailchimpSettings.foundInYourMailchimpApi')}
-              />
-              <TextField
-                label="Audience/List ID"
-                value={config.mailchimp_list_id}
-                onChange={(v) => setField('mailchimp_list_id', v)}
-                placeholder={t('placeholder.adminMailchimpSettings.abc123def4')}
-                help={t('admin.adminMailchimpSettings.defaultAudienceForNewsletterSubscriptions')}
-              />
-            </SettingsGrid>
-          </SettingsCard>
-
-          <SettingsCard title="Transactional Email (SendGrid)" icon={Key}>
-            <TextField
-              label="SendGrid API Key"
+              label="Resend API Key"
               type={isSendgridEnvManaged ? 'text' : 'password'}
               value={isSendgridEnvManaged ? '' : config.sendgrid_api_key}
               onChange={isSendgridEnvManaged ? () => {} : (v) => setField('sendgrid_api_key', v)}
               placeholder={
                 isSendgridEnvManaged
                   ? '<set via environment variable>'
-                  : t('placeholder.adminMailchimpSettings.sg')
+                  : 're_...'
               }
               disabled={isSendgridEnvManaged}
               help={
@@ -269,7 +237,7 @@ export function EmailMarketingSection({ onBack }: EmailMarketingSectionProps) {
               ) : (
                 <Save className="w-5 h-5" aria-hidden="true" />
               )}
-              {saving ? 'Saving...' : 'Save Email Marketing Settings'}
+              {saving ? 'Saving...' : 'Save Email Settings'}
             </button>
           </div>
         </div>
