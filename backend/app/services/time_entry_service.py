@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..models.staff_presence import PresenceStatus, StaffPresence
 from ..models.staff_time_entry import StaffTimeEntry, TimeEntryType
 from ..models.staff_schedule_fairness import StaffShift, ShiftStatus
 
@@ -314,6 +315,74 @@ async def sync_shift_actuals(
 
     except Exception:
         logger.exception("Failed to sync shift actuals for staff %d on %s", staff_id, shift_date)
+
+
+async def manual_change_creates_orphan_clock_out(
+    db: AsyncSession,
+    staff_id: int,
+    shift_date: date,
+    add: tuple[datetime, TimeEntryType] | None = None,
+    move: tuple[int, datetime] | None = None,
+) -> bool:
+    """Simulate a manual-editor add/move against the day's punches with the same
+    segment rule the sync uses: does any clock-out stop closing an open segment?
+    A day that is already incoherent (legacy orphan rows) only fails when the
+    change adds a NEW orphan, so repairs and unrelated edits stay possible."""
+    entries = await _entries_for_day(db, staff_id, shift_date)
+
+    def orphan_count(rows: list[tuple[datetime, int, TimeEntryType]]) -> int:
+        orphans = 0
+        open_segment = False
+        for _, _, etype in sorted(rows, key=lambda r: (r[0], r[1])):
+            if etype == TimeEntryType.CLOCK_IN:
+                open_segment = True
+            elif etype == TimeEntryType.CLOCK_OUT:
+                if open_segment:
+                    open_segment = False
+                else:
+                    orphans += 1
+        return orphans
+
+    baseline = [(e.recorded_at, e.id, e.entry_type) for e in entries]
+    simulated = list(baseline)
+    if move is not None:
+        simulated = [
+            ((move[1], rid, etype) if rid == move[0] else (ts, rid, etype))
+            for ts, rid, etype in simulated
+        ]
+    if add is not None:
+        # A new row gets the highest id, so it sorts after same-timestamp rows.
+        next_id = max((e.id for e in entries), default=0) + 1
+        simulated.append((add[0], next_id, add[1]))
+    return orphan_count(simulated) > orphan_count(baseline)
+
+
+async def reset_presence_if_no_open_segment(
+    db: AsyncSession,
+    staff_id: int,
+    now: datetime,
+) -> bool:
+    """After a manual punch correction, clear a stale presence row: someone whose
+    timesheet shows no open segment cannot still be on duty. Keeps the desk
+    schedule and on-duty list honest once a manager resolves a dangling punch."""
+    result = await db.execute(
+        select(StaffPresence).where(StaffPresence.staff_id == staff_id)
+    )
+    presence = result.scalar_one_or_none()
+    if presence is None or presence.status == PresenceStatus.OFF_DUTY:
+        return False
+
+    today = now.astimezone(LIBRARY_TZ).date()
+    _, _, open_ci = await _locate_open_segment(db, staff_id, today)
+    if open_ci is not None:
+        return False
+
+    presence.status = PresenceStatus.OFF_DUTY
+    presence.status_changed_at = now
+    presence.shift_ended_at = now
+    presence.break_started_at = None
+    await db.flush()
+    return True
 
 
 async def get_day_summary(

@@ -419,6 +419,26 @@ async def admin_create_entry(
     except ValueError:
         raise HTTPException(status_code=422, detail="shift_date must be YYYY-MM-DD") from None
 
+    from ....services.time_entry_service import (
+        manual_change_creates_orphan_clock_out,
+        reset_presence_if_no_open_segment,
+        sync_shift_actuals,
+    )
+
+    now = datetime.now(timezone.utc)
+    if recorded > now:
+        raise HTTPException(
+            status_code=422,
+            detail="That time is in the future. Punches can only be recorded for times that have already happened.",
+        )
+    if await manual_change_creates_orphan_clock_out(
+        db, payload.staff_id, shift_d, add=(recorded, etype)
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="That entry would leave a clock-out with no clock-in before it. Add or fix the clock-in first.",
+        )
+
     note = (payload.notes or "").strip()
     audit = f"manual entry by {admin_user.first_name} (admin id={admin_user.id})"
     full_note = f"{note} -- {audit}" if note else audit
@@ -433,13 +453,14 @@ async def admin_create_entry(
     db.add(entry)
     await db.flush()
 
-    # If this is a CLOCK_OUT, re-sync the shift actuals so payroll/reports update.
-    if etype == TimeEntryType.CLOCK_OUT:
-        try:
-            from ....services.time_entry_service import sync_shift_actuals
-            await sync_shift_actuals(db, payload.staff_id, shift_d)
-        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
-            logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
+    # Re-sync shift actuals for every entry type -- a backfilled break or a
+    # corrected clock-in changes payroll hours just like a clock-out does.
+    try:
+        await sync_shift_actuals(db, payload.staff_id, shift_d)
+    except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
+        logger.warning("sync_shift_actuals failed after manual entry %s", entry.id, exc_info=True)
+
+    await reset_presence_if_no_open_segment(db, payload.staff_id, now)
 
     return TimeEntryResponse(
         id=entry.id,
@@ -465,11 +486,32 @@ async def admin_update_entry(
     if entry is None:
         raise HTTPException(status_code=404, detail="Time entry not found")
 
+    from ....services.time_entry_service import (
+        manual_change_creates_orphan_clock_out,
+        reset_presence_if_no_open_segment,
+        sync_shift_actuals,
+    )
+
+    now = datetime.now(timezone.utc)
     if payload.recorded_at is not None:
         try:
-            entry.recorded_at = _parse_iso_utc(payload.recorded_at)
+            new_recorded = _parse_iso_utc(payload.recorded_at)
         except ValueError:
             raise HTTPException(status_code=422, detail="recorded_at must be ISO 8601") from None
+        # Validate before mutating: a rejected edit must leave the entry untouched.
+        if new_recorded > now:
+            raise HTTPException(
+                status_code=422,
+                detail="That time is in the future. Punches can only be recorded for times that have already happened.",
+            )
+        if await manual_change_creates_orphan_clock_out(
+            db, entry.staff_id, entry.shift_date, move=(entry.id, new_recorded)
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="That change would leave a clock-out with no clock-in before it. Adjust the times so each clock-out follows its clock-in.",
+            )
+        entry.recorded_at = new_recorded
 
     audit = f"edited by {admin_user.first_name} (admin id={admin_user.id})"
     if payload.notes is not None:
@@ -482,12 +524,12 @@ async def admin_update_entry(
 
     await db.flush()
 
-    if entry.entry_type == TimeEntryType.CLOCK_OUT:
-        try:
-            from ....services.time_entry_service import sync_shift_actuals
-            await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
-        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
-            logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
+    try:
+        await sync_shift_actuals(db, entry.staff_id, entry.shift_date)
+    except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already saved
+        logger.warning("sync_shift_actuals failed after edit of entry %s", entry.id, exc_info=True)
+
+    await reset_presence_if_no_open_segment(db, entry.staff_id, now)
 
     return TimeEntryResponse(
         id=entry.id,
@@ -514,16 +556,20 @@ async def admin_delete_entry(
 
     staff_id = entry.staff_id
     shift_d = entry.shift_date
-    was_clock_out = entry.entry_type == TimeEntryType.CLOCK_OUT
 
     await db.delete(entry)
     await db.flush()
 
-    if was_clock_out:
-        try:
-            from ....services.time_entry_service import sync_shift_actuals
-            await sync_shift_actuals(db, staff_id, shift_d)
-        except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already deleted
-            logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
+    from ....services.time_entry_service import (
+        reset_presence_if_no_open_segment,
+        sync_shift_actuals,
+    )
+
+    try:
+        await sync_shift_actuals(db, staff_id, shift_d)
+    except Exception:  # noqa: BLE001  # best-effort sync_shift_actuals — entry already deleted
+        logger.warning("sync_shift_actuals failed after delete on shift %s/%s", staff_id, shift_d, exc_info=True)
+
+    await reset_presence_if_no_open_segment(db, staff_id, datetime.now(timezone.utc))
 
     return None
