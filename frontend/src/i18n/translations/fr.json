@@ -2215,6 +2215,7 @@
     "stayUpdated": "Restez informé",
     "subscribe": "S'abonner",
     "subscribeError": "Nous n'avons pas pu traiter votre abonnement. Veuillez réessayer dans un moment.",
+    "subscribeInvalid": "Veuillez saisir une adresse courriel valide.",
     "subscribeSuccess": "Merci de votre abonnement ! Vérifiez votre courriel pour confirmer.",
     "subscribing": "Abonnement en cours...",
     "supportLibrary": "Soutenir la bibliothèque",
