@@ -44,6 +44,7 @@ import { RelatedItems } from './components/RelatedItems'
 import { ReadAlikes } from './components/ReadAlikes'
 import { ReadingTimeline } from './components/ReadingTimeline'
 import { NotifyWhenAvailable } from './components/NotifyWhenAvailable'
+import { IndieEbookAvailability } from './components/IndieEbookAvailability'
 import { ShelfNotes } from './components/ShelfNotes'
 import { useChallengeNotice } from './hooks/useChallengeNotice'
 
@@ -619,6 +620,7 @@ export default function CatalogItemPage(): React.ReactElement {
           <BranchAvailability itemId={item.id} />
           <NotifyWhenAvailable itemId={item.id} itemStatus={item.status} />
           <HoldQueueInfo itemId={item.id} status={item.status} />
+          <IndieEbookAvailability item={item} noFOMO={noFOMO} />
           <StreamingAvailability catalogItemId={item.id} catalogItemTitle={item.title} />
         </div>
         {/* Reading Status + Rating */}

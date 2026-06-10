@@ -4,6 +4,7 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { searchCatalog, type CatalogItem, type ItemType } from '@/api/api'
+import { normalizeWorkKey as normalize } from '../utils/workMatch'
 
 export interface FormatVariant {
   id: number
@@ -30,11 +31,6 @@ const FORMAT_LABELS: Record<string, string> = {
   equipment: 'Equipment',
   kit: 'Kit',
   other: 'Other',
-}
-
-/** Case-insensitive, trimmed, whitespace-collapsed comparison key. */
-function normalize(value: string | null | undefined): string {
-  return (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ')
 }
 
 export function useRelatedFormats(item: CatalogItem | undefined) {

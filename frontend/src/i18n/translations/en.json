@@ -1529,7 +1529,9 @@
     "item": {
       "signInToPlaceHold": "Sign in to place hold",
       "signInToBorrow": "Sign in to borrow"
-    }
+    },
+    "availableNowAsEbook": "Available now as an ebook",
+    "alsoAvailableAsEbook": "Also available as an ebook"
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
