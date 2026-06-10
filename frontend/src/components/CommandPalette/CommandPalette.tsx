@@ -73,7 +73,6 @@ const STATIC_COMMANDS: StaticCommand[] = [
   { id: 'nav-reports-unified', label: 'Unified Reports', description: 'All reports in one place', url: '/staff/reports/unified', keywords: ['report', 'unified', 'all'] },
   { id: 'nav-analytics', label: 'Analytics', description: 'System analytics', url: '/staff/analytics' },
   { id: 'nav-usage-statistics', label: 'Usage Statistics', description: 'Library usage and patron statistics', url: '/staff/usage-statistics', keywords: ['statistics', 'usage', 'metrics'] },
-  { id: 'nav-reports-makerspace', label: 'Makerspace Reports', description: 'Reports on makerspace usage', url: '/staff/reports/makerspace', keywords: ['makerspace', 'report'], featureFlag: 'makerspace_enabled' },
   { id: 'nav-reports-rooms', label: 'Room Booking Reports', description: 'Reports on room reservations', url: '/staff/reports/rooms', keywords: ['room', 'report', 'booking'], featureFlag: 'meeting_rooms_enabled' },
   { id: 'nav-attendance', label: 'Attendance', description: 'Track program and event attendance', url: '/staff/attendance', keywords: ['attendance', 'headcount', 'program'] },
   // Outreach

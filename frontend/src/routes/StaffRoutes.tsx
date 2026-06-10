@@ -62,7 +62,6 @@ const CashDrawerPage = lazyWithRetry(() => import("../pages/CashDrawerPage"), 's
 const BookDropManagementPage = lazyWithRetry(() => import('../pages/BookDropManagementPage'), 'staff-book-drop-management-page')
 const FastBookDropProcessPage = lazyWithRetry(() => import('../pages/FastBookDropProcessPage'), 'staff-fast-book-drop-process-page')
 const LostDamagedReportsPage = lazyWithRetry(() => import('../pages/LostDamagedReportsPage'), 'staff-lost-damaged-reports-page')
-const MakerspaceReportsPage = lazyWithRetry(() => import('../pages/MakerspaceReportsPage'), 'staff-makerspace-reports-page')
 const RoomReservationReportsPage = lazyWithRetry(() => import('../pages/RoomReservationReportsPage'), 'staff-room-reservation-reports-page')
 const MarketingCampaignsPage = lazyWithRetry(() => import('../pages/MarketingCampaignsPage'), 'staff-marketing-campaigns-page')
 const MarketingHubPage = lazyWithRetry(() => import('../pages/MarketingHubPage'), 'staff-marketing-hub-page')
@@ -292,7 +291,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="book-drop/fast-process" element={<Auth><FastBookDropProcessPage /></Auth>} />
       <Route path="book-drop/:tab" element={<Auth><BookDropManagementPage /></Auth>} />
       <Route path="reports/lost-damaged" element={<Auth><LostDamagedReportsPage /></Auth>} />
-      <Route path="reports/makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><MakerspaceReportsPage /></Auth></RequireFeature>} />
       <Route path="reports/rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><RoomReservationReportsPage /></Auth></RequireFeature>} />
       <Route path="marketing" element={<RequireFeature feature="outreach_enabled"><Auth><MarketingCampaignsPage /></Auth></RequireFeature>} />
       {/* marketing-hub now serves both AI and non-AI surfaces; the page hides the Create/History tabs when ai_tools_enabled is off. */}
