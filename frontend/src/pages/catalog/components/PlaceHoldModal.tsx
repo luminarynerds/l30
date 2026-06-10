@@ -57,7 +57,7 @@ export function PlaceHoldModal({
 
   // Track hold initiation
   useEffect(() => {
-    trackStage('hold_initiated', { item_id: item.id, title: item.title })
+    trackStage('hold_initiated')
   }, [item.id, item.title, trackStage])
 
   const { token } = useAuth()
@@ -65,14 +65,14 @@ export function PlaceHoldModal({
   const mutation = useMutation({
     mutationFn: () => placeHold(token!, selectedItemId, selectedBranchId),
     onSuccess: () => {
-      trackStage('hold_placed', { item_id: selectedItemId })
+      trackStage('hold_placed')
       toast.success(t('toast.indie.holdPlacedSuccessfully'))
       announceToScreenReader('Hold placed successfully')
       onSuccess()
       onClose()
     },
     onError: (error: Error) => {
-      trackStage('hold_initiated', { item_id: selectedItemId }, 'HOLD_FAILED')
+      trackStage('hold_initiated', undefined, 'HOLD_FAILED')
       // 422 from /holds is a business-rule rejection (e.g. ITEM_NOT_HOLDABLE for
       // lost/withdrawn items). Surface the server's user-facing detail directly
       // instead of collapsing to a generic friendly fallback.
