@@ -799,7 +799,6 @@ async def get_item_branch_availability(
     ]
 
 
-
 @router.get("/items/{item_id}/state-history")
 @limiter.limit("60/minute")
 async def get_item_state_history(
@@ -948,8 +947,6 @@ async def get_new_arrivals(
         "days": days,
         "period": period,
     }
-
-
 
 
 @router.get("/{item_id}", response_model=CatalogItemResponse)
