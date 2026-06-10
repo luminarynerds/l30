@@ -4,7 +4,7 @@
 import os
 from datetime import datetime
 from decimal import Decimal
-from typing import List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -603,7 +603,7 @@ class InitiativeResponse(BaseModel):
     estimated_budget: Optional[Decimal] = None
     actual_cost: Optional[Decimal] = None
     assigned_leader_id: Optional[int] = None
-    team_members: Optional[List[int]] = []
+    team_members: Optional[List[Union[int, Dict[str, Any]]]] = []  # seed rows store {id,name,role} objects
     priority: Optional[int] = None
     strategic_alignment_score: Optional[int] = None
     board_approved: Optional[bool] = None

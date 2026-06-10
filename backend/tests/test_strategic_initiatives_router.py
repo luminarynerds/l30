@@ -264,3 +264,28 @@ async def test_delete_initiative_as_admin_204(initiative_admin_client, test_plan
     assert list_resp.status_code == 200
     ids = [i["id"] for i in list_resp.json()]
     assert initiative_id not in ids
+
+
+@pytest.mark.asyncio
+async def test_list_serializes_seeded_object_team_members(initiative_staff_client, test_plan, test_db):
+    """Prod seed rows store team_members as [{id,name,role}] objects, not bare ints.
+
+    Regression: InitiativeResponse typed List[int] and 500d on every seeded plan.
+    """
+    from app.models.strategic import StrategicInitiative
+
+    seeded = StrategicInitiative(
+        plan_id=test_plan.id,
+        title="Seeded-shape initiative",
+        team_members=[{"id": 9, "name": "Rachel Kim", "role": "Technical lead"}, 12],
+    )
+    test_db.add(seeded)
+    await test_db.commit()
+
+    resp = await initiative_staff_client.get(
+        f"/api/v1/strategic/plans/{test_plan.id}/initiatives"
+    )
+    assert resp.status_code == 200, resp.text
+    row = next(i for i in resp.json() if i["title"] == "Seeded-shape initiative")
+    assert row["team_members"][0]["name"] == "Rachel Kim"
+    assert row["team_members"][1] == 12
