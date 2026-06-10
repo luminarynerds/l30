@@ -32,12 +32,12 @@ const MAX_RETRIES = 5
 const BACKOFF_BASE_MS = 1000
 const BACKOFF_MAX_MS = 15000
 
-function buildSocketUrl(token: string): string {
+function buildSocketUrl(): string {
   // API_BASE is typically "/api/v1" so this resolves to "/api/v1/computers/staff/floor/ws"
   // relative to the page origin, with ws/wss chosen by current scheme.
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
   const path = `${API_BASE}/computers/staff/floor/ws`
-  return `${proto}//${window.location.host}${path}?token=${encodeURIComponent(token)}`
+  return `${proto}//${window.location.host}${path}`
 }
 
 export function useFloorViewSocket(onEvent: (event: FloorEvent) => void) {
@@ -60,13 +60,15 @@ export function useFloorViewSocket(onEvent: (event: FloorEvent) => void) {
       setStatus(retryCount === 0 ? 'connecting' : 'connecting')
       let url: string
       try {
-        url = buildSocketUrl(token)
+        url = buildSocketUrl()
       } catch {
         setStatus('fallback')
         return
       }
       try {
-        socket = new WebSocket(url)
+        // The token rides the bearer subprotocol instead of the query string
+        // so it never lands in nginx access logs.
+        socket = new WebSocket(url, ['bearer', token])
       } catch {
         scheduleReconnect()
         return

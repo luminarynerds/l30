@@ -19,6 +19,13 @@ logger = get_logger(__name__)
 
 FLOOR_EVENT_CHANNEL = "l30:floor:events"
 
+# Poll interval for pubsub.get_message(); kept under redis-py 8's default
+# socket_timeout=5 so an idle subscriber never trips the connection timeout.
+_POLL_TIMEOUT_SECONDS = 1.0
+# A connection that survived this long was healthy; reset backoff after it
+# fails instead of treating it as part of a failure streak.
+_STABLE_CONNECTION_SECONDS = 30.0
+
 
 @dataclass
 class _BusState:
@@ -81,6 +88,7 @@ async def _broadcast_local(message: str) -> None:
 async def _subscriber_loop() -> None:
     backoff = 1.0
     while True:
+        connected_at: Optional[float] = None
         try:
             redis_client = await _get_redis()
             # ``async with`` guarantees the pubsub connection is returned to
@@ -90,8 +98,22 @@ async def _subscriber_loop() -> None:
             async with redis_client.pubsub() as pubsub:
                 await pubsub.subscribe(FLOOR_EVENT_CHANNEL)
                 logger.info("floor_bus subscriber connected channel=%s", FLOOR_EVENT_CHANNEL)
-                backoff = 1.0
-                async for message in pubsub.listen():
+                connected_at = asyncio.get_running_loop().time()
+                while True:
+                    # Poll with get_message instead of blocking on listen():
+                    # redis-py 8 defaults socket_timeout=5, which made an idle
+                    # blocking read raise every ~5s, tearing the subscription
+                    # down and dropping events published in the reconnect gap.
+                    try:
+                        message = await pubsub.get_message(
+                            ignore_subscribe_messages=True,
+                            timeout=_POLL_TIMEOUT_SECONDS,
+                        )
+                    except (aioredis.TimeoutError, TimeoutError):
+                        # Idle read timeout: the subscription is still intact.
+                        continue
+                    if message is None:
+                        continue
                     if message.get("type") != "message":
                         continue
                     data = message.get("data")
@@ -102,7 +124,16 @@ async def _subscriber_loop() -> None:
             logger.info("floor_bus subscriber cancelled")
             raise
         except Exception as exc:  # noqa: BLE001
-            logger.warning("floor_bus subscriber error err=%s backoff=%.1fs", exc, backoff)
+            if connected_at is not None and (
+                asyncio.get_running_loop().time() - connected_at >= _STABLE_CONNECTION_SECONDS
+            ):
+                backoff = 1.0
+            logger.warning(
+                "floor_bus subscriber error err=%s backoff=%.1fs; "
+                "floor events published before resubscribe are lost",
+                exc,
+                backoff,
+            )
             await asyncio.sleep(backoff)
             backoff = min(backoff * 2, 30.0)
 

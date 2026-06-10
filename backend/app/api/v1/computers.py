@@ -1763,11 +1763,39 @@ async def check_computer_availability(
 
 # ── Floor View live updates (WebSocket) ───────────────────────────────
 
+def _floor_ws_credentials(
+    websocket: WebSocket, query_token: Optional[str]
+) -> tuple[Optional[str], Optional[str]]:
+    """Extract the staff JWT, preferring the ``bearer`` Sec-WebSocket-Protocol
+    subprotocol so the token stays out of URL-logging nginx access logs.
+
+    Returns ``(token, subprotocol_to_accept)``.
+    """
+    offered = websocket.headers.get("sec-websocket-protocol")
+    if offered:
+        parts = [p.strip() for p in offered.split(",")]
+        if len(parts) >= 2 and parts[0] == "bearer" and parts[1]:
+            return parts[1], "bearer"
+    if query_token:
+        # Legacy clients; remove after one deploy cycle.
+        logger.warning(
+            "staff_floor_ws token in query string is deprecated; "
+            "send it via the bearer Sec-WebSocket-Protocol subprotocol"
+        )
+        return query_token, None
+    return None, None
+
+
 @router.websocket("/staff/floor/ws")
-async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
+async def staff_floor_ws(websocket: WebSocket, token: Optional[str] = Query(None)) -> None:
     from ...core.security import verify_token
     from ...core.database import async_session_maker
     from ...models.user import User as UserModel, UserRole
+
+    token, accept_subprotocol = _floor_ws_credentials(websocket, token)
+    if not token:
+        await websocket.close(code=1008, reason="invalid_token")
+        return
 
     # Authenticate before accepting so we can close cleanly on bad creds.
     try:
@@ -1789,7 +1817,9 @@ async def staff_floor_ws(websocket: WebSocket, token: str = Query(...)) -> None:
         await websocket.close(code=1008, reason="forbidden")
         return
 
-    await websocket.accept()
+    # When the client offered the bearer subprotocol we must select it back,
+    # or browsers fail the handshake.
+    await websocket.accept(subprotocol=accept_subprotocol)
     await floor_view_bus.connect(websocket)
     try:
         await websocket.send_json({"type": "connected"})
