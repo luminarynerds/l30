@@ -28,6 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.authorization import require_role
 from ...core.database import get_db
+from ...models.catalog import CatalogItem
 from ...models.home import HomeHeroPick, HomePageConfig, HomeShelf
 from ...models.user import User, UserRole
 from ...schemas.home import (
@@ -42,7 +43,11 @@ from ...schemas.home import (
     ShelfCreate,
     ShelfUpdate,
 )
-from ...services.home_page import bust_home_page_cache, resolve_home_page
+from ...services.home_page import (
+    bust_home_page_cache,
+    is_public_item,
+    resolve_home_page,
+)
 
 
 router = APIRouter(prefix="/home", tags=["home"])
@@ -85,6 +90,28 @@ async def _load_hero_with_item(
     if pick is None:
         raise HTTPException(status_code=404, detail="Hero pick not found")
     return pick
+
+
+async def _require_featurable_item(db: AsyncSession, item_id: int) -> None:
+    """Reject hero items the public resolver would silently suppress.
+
+    ``_resolve_hero`` drops heroes whose item is not cataloged + public, so
+    accepting such an item here means the admin saves a hero that never
+    renders, with no feedback anywhere.
+    """
+    item = await db.get(CatalogItem, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Catalog item not found")
+    if not is_public_item(item):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "This item can't be featured yet. Hero picks only display "
+                "items that are fully cataloged and publicly visible; this "
+                f"one is currently '{item.cataloging_status.value}' with "
+                f"'{item.sensitivity_level.value}' sensitivity."
+            ),
+        )
 
 
 def _hero_to_read(pick: HomeHeroPick) -> HeroPickRead:
@@ -134,6 +161,7 @@ async def create_hero_pick(
         require_role(UserRole.ADMIN, UserRole.SUPER_ADMIN)
     ),
 ) -> HeroPickRead:
+    await _require_featurable_item(db, payload.item_id)
     pick = HomeHeroPick(
         item_id=payload.item_id,
         annotation_md=payload.annotation_md,
@@ -158,7 +186,10 @@ async def update_hero_pick(
     db: AsyncSession = Depends(get_db),
 ) -> HeroPickRead:
     pick = await _load_hero_with_item(db, hero_id)
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+    if updates.get("item_id") is not None:
+        await _require_featurable_item(db, updates["item_id"])
+    for field, value in updates.items():
         setattr(pick, field, value)
     await db.commit()
     await db.refresh(pick)
