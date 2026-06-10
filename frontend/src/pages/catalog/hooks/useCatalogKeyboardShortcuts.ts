@@ -16,6 +16,8 @@ interface Params {
   updateA11ySetting: (key: 'quietMode', value: boolean) => void
   reduceMotion: boolean
   announceToScreenReader: (message: string) => void
+  /** WCAG 2.1.4 opt-out: when false, no single-key shortcuts are bound. */
+  shortcutsEnabled: boolean
 }
 
 export function useCatalogKeyboardShortcuts({
@@ -29,6 +31,7 @@ export function useCatalogKeyboardShortcuts({
   updateA11ySetting,
   announceToScreenReader,
   reduceMotion,
+  shortcutsEnabled,
 }: Params): void {
   const simplifiedViewRef = useRef(simplifiedView)
   const announceRef = useRef(announceToScreenReader)
@@ -39,6 +42,8 @@ export function useCatalogKeyboardShortcuts({
   useEffect(() => { isDrawerOpenRef.current = isDrawerOpen }, [isDrawerOpen])
 
   useEffect(() => {
+    if (!shortcutsEnabled) return
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target
       if (
@@ -62,7 +67,9 @@ export function useCatalogKeyboardShortcuts({
             if (window.innerWidth <= 1024) {
               setIsDrawerOpen(prev => !prev)
             } else {
-              document.querySelector('[aria-label="Filters"]')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+              // Locale-independent target: aria-labels are translated, so we
+              // anchor on a data attribute instead (CatalogFilterSidebar).
+              document.querySelector('[data-catalog-filters]')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
             }
             announceRef.current('Filters focused')
           }
@@ -91,7 +98,8 @@ export function useCatalogKeyboardShortcuts({
           break
         case '?': {
           e.preventDefault()
-          const helpBtn = document.querySelector('[aria-label*="Keyboard shortcuts"]') as HTMLButtonElement
+          // Locale-independent target (CatalogSearchBar's KeyboardShortcutHelp).
+          const helpBtn = document.querySelector('[data-keyboard-shortcuts-help]') as HTMLButtonElement | null
           helpBtn?.click()
           break
         }
@@ -101,5 +109,5 @@ export function useCatalogKeyboardShortcuts({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quietMode])
+  }, [quietMode, shortcutsEnabled])
 }

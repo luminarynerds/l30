@@ -126,6 +126,7 @@ function createDefaultSettings(): AccessibilitySettings {
     // Neuro-Inclusive Features
     quietMode: false,
     quietModeLite: false,
+    keyboardShortcutsEnabled: true,
     reducedCognitiveLoad: false,
     predictableNavigation: false,
     enhancedFocus: false,
