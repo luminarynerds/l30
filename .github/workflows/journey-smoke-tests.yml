@@ -253,10 +253,9 @@ jobs:
     steps:
       - name: Send Slack notification on failure
         uses: slackapi/slack-github-action@v3.0.3
-        env:
-          WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         with:
-          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
           payload: |
             {
               "text": "Journey Tests Failed",
