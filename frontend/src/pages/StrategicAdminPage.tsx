@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useEffect, useState, useCallback } from "react";
 import { useRequireRole } from '@/hooks/useRequireRole';
-import { Target, Plus, Upload, FileText, Award, Clock, Rocket } from "lucide-react";
+import { Target, Plus, Upload, FileText, Award, Clock, Rocket, BarChart3 } from "lucide-react";
 import api from "../api/api";
 import toast from "react-hot-toast";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -20,12 +20,14 @@ import ImportExportTab from '../components/strategic-admin/ImportExportTab'
 import GoalModal from '../components/strategic-admin/GoalModal'
 import MilestoneModal from '../components/strategic-admin/MilestoneModal'
 import InitiativesTab from '../components/strategic-admin/InitiativesTab'
+import KPIsTab from '../components/strategic-admin/KPIsTab'
 
 const tabs = [
   { id: "plan", label: "Plan Details", icon: Target },
   { id: "goals", label: "Goals", icon: FileText },
   { id: "milestones", label: "Milestones", icon: Award },
   { id: "initiatives", label: "Initiatives", icon: Rocket },
+  { id: "kpis", label: "KPIs", icon: BarChart3 },
   { id: "history", label: "History Timeline", icon: Clock },
   { id: "import", label: "Import/Export", icon: Upload },
 ];
@@ -502,6 +504,10 @@ export default function StrategicAdminPage() {
 
       {activeTab === "initiatives" && plan?.id && (
         <InitiativesTab planId={plan.id} isAdmin={!!isAdmin} />
+      )}
+
+      {activeTab === "kpis" && plan?.id && (
+        <KPIsTab planId={plan.id} isAdmin={!!isAdmin} />
       )}
 
       {activeTab === "history" && (
