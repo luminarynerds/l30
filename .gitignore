@@ -154,3 +154,6 @@ MEMORY.md
 
 # Internal Claude plans/specs/reports - not for public repo
 docs/superpowers/
+
+# Local dev scratch: remote pytest runner for messy-import harness (contains DB creds, never commit)
+backend/.run_messy_tests.sh
