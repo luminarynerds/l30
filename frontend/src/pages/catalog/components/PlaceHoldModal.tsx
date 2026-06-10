@@ -11,6 +11,7 @@ import { listBranches } from '@/api/branch-api'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { formatItemType } from './ItemOverview'
+import { HoldQueueInfo } from './HoldQueueInfo'
 import { useRelatedFormats } from '../hooks/useRelatedFormats'
 import { Button } from '@/components/ui/Button'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
@@ -103,6 +104,7 @@ export function PlaceHoldModal({
             becomes available. No pressure - take your time deciding.
           </p>
         )}
+        <HoldQueueInfo itemId={item.id} status={item.status} />
         {explicitConfirmations && (
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 rounded-lg">
             You can cancel this hold at any time from your account page.

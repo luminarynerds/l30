@@ -27,6 +27,7 @@ import { useHoldPosition } from './hooks/useHoldPosition'
 import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating, getPatronMoodLabels } from './utils/catalogItemUtils'
 import { catalogSignInPath } from './utils/catalogHelpers'
 import { MoodIcon } from './utils/catalogLandingConfig'
+import { HoldQueueInfo } from './components/HoldQueueInfo'
 import { ItemHeader } from './components/ItemHeader'
 import { FormatTabs } from './components/FormatTabs'
 import { ItemActions } from './components/ItemActions'
@@ -67,39 +68,6 @@ function stopSpeaking(): void {
 }
 
 // eslint-disable-next-line complexity
-
-function HoldQueueInfo({ itemId, status }: { itemId: number; status: string }) {
-  const [info, setInfo] = useState<{ queue_size: number; estimated_wait_days: number; total_copies: number } | null>(null)
-
-  useEffect(() => {
-    if (status !== 'checked_out' && status !== 'on_hold') return
-    fetchApi(`/catalog/items/${itemId}/hold-queue`)
-      .then(setInfo)
-      .catch(() => setInfo(null))
-  }, [itemId, status])
-
-  if (!info) return null
-
-  if (info.total_copies === 0) {
-    return (
-      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-        Not currently in our collection -- your hold reserves a spot if a copy is added.
-      </p>
-    )
-  }
-
-  if (info.queue_size === 0) {
-    return <p className="text-xs text-status-success-600 dark:text-status-success-400 mt-1">No wait -- you would be first in line!</p>
-  }
-
-  const weeks = Math.ceil(info.estimated_wait_days / 7)
-  return (
-    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-      {info.queue_size} {info.queue_size === 1 ? 'person' : 'people'} waiting -- ~{weeks} {weeks === 1 ? 'week' : 'weeks'} estimated
-    </p>
-  )
-}
-
 export default function CatalogItemPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
