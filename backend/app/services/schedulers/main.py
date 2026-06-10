@@ -108,6 +108,7 @@ from .indie_lending_jobs import (
 from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
 from .saved_search_jobs import run_saved_search_notifier
 from .digest_jobs import send_notification_digests
+from .timesheet_jobs import sweep_dangling_punches
 from ..update_checker import run_scheduled_check
 from ...tasks.lesson_sweep import sweep_empty_lessons_job
 from .parent_onboarding_jobs import (
@@ -752,6 +753,21 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
+
+    # === TIMESHEET JOBS ===
+
+    # Nightly dangling-punch sweep at 07:10 UTC (overnight US Eastern, after
+    # the library-local day has ended year-round): closes punches left open
+    # past local end-of-day and resets stale presence rows. Auto-closed days
+    # stay flagged for manager review via /staff/timesheet/open-shifts/me.
+    scheduler.add_job(
+        sweep_dangling_punches,
+        CronTrigger(hour=7, minute=10),
+        id="dangling_punch_sweep",
+        name="Dangling Punch Sweep",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
 
     # === INDIE LENDING JOBS ===
 

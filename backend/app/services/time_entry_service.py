@@ -4,7 +4,7 @@ from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import select, and_
+from sqlalchemy import case, func, select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.staff_presence import PresenceStatus, StaffPresence
@@ -383,6 +383,106 @@ async def reset_presence_if_no_open_segment(
     presence.break_started_at = None
     await db.flush()
     return True
+
+
+AUTO_CLOSE_NOTE = "auto-closed -- no clock-out was recorded, needs manager review"
+
+
+def is_unreviewed_auto_close(notes: str | None) -> bool:
+    """A sweeper-written clock-out stays flagged for review until a manager
+    edits it (manual edits append an 'edited by' audit suffix)."""
+    return bool(notes) and notes.startswith("auto-closed") and "edited by" not in notes
+
+
+async def auto_close_open_day(
+    db: AsyncSession,
+    staff_id: int,
+    shift_date: date,
+    now: datetime,
+) -> StaffTimeEntry | None:
+    """Close a past day's dangling punch: at the scheduled shift end when a
+    shift row exists (and ends after the day's last punch), else local
+    midnight. Closes any open break the same way, re-syncs payroll actuals,
+    and clears the stale presence row."""
+    entries = await _entries_for_day(db, staff_id, shift_date)
+    open_ci = _open_clock_in(entries)
+    if open_ci is None:
+        return None
+
+    result = await db.execute(
+        select(StaffShift).where(
+            and_(
+                StaffShift.staff_id == staff_id,
+                StaffShift.shift_date == shift_date,
+            )
+        )
+    )
+    shift = result.scalars().first()
+
+    last_recorded = entries[-1].recorded_at
+    day_end = datetime.combine(
+        shift_date + timedelta(days=1), time.min, tzinfo=LIBRARY_TZ
+    ).astimezone(timezone.utc)
+    close_at = max(day_end, last_recorded)
+    if shift is not None and shift.scheduled_end is not None:
+        scheduled_end = datetime.combine(
+            shift_date, shift.scheduled_end, tzinfo=LIBRARY_TZ
+        ).astimezone(timezone.utc)
+        if scheduled_end > last_recorded:
+            close_at = scheduled_end
+
+    total_break_minutes = _paired_break_minutes(entries, open_ci)
+    open_bs = _open_break_start(entries, open_ci)
+    if open_bs is not None:
+        open_minutes = (close_at - open_bs.recorded_at).total_seconds() / 60.0
+        total_break_minutes += open_minutes
+        db.add(StaffTimeEntry(
+            staff_id=staff_id,
+            entry_type=TimeEntryType.BREAK_END,
+            recorded_at=close_at,
+            duration_minutes=open_minutes,
+            shift_date=shift_date,
+            staff_shift_id=shift.id if shift else None,
+            notes=AUTO_CLOSE_NOTE,
+        ))
+
+    worked_minutes = (
+        (close_at - open_ci.recorded_at).total_seconds() / 60.0 - total_break_minutes
+    )
+    entry = StaffTimeEntry(
+        staff_id=staff_id,
+        entry_type=TimeEntryType.CLOCK_OUT,
+        recorded_at=close_at,
+        duration_minutes=worked_minutes,
+        shift_date=shift_date,
+        staff_shift_id=shift.id if shift else None,
+        notes=AUTO_CLOSE_NOTE,
+    )
+    db.add(entry)
+    await db.flush()
+    await sync_shift_actuals(db, staff_id, shift_date)
+    await reset_presence_if_no_open_segment(db, staff_id, now)
+    return entry
+
+
+async def close_dangling_punches(db: AsyncSession, now: datetime) -> int:
+    """Auto-close every punch still open past its local end-of-day; returns the
+    number of days closed. Today's open punches are live shifts, never touched."""
+    today = now.astimezone(LIBRARY_TZ).date()
+    result = await db.execute(
+        select(StaffTimeEntry.staff_id, StaffTimeEntry.shift_date)
+        .where(StaffTimeEntry.shift_date < today)
+        .group_by(StaffTimeEntry.staff_id, StaffTimeEntry.shift_date)
+        .having(
+            func.sum(case((StaffTimeEntry.entry_type == TimeEntryType.CLOCK_IN, 1), else_=0))
+            > func.sum(case((StaffTimeEntry.entry_type == TimeEntryType.CLOCK_OUT, 1), else_=0))
+        )
+    )
+    closed = 0
+    for staff_id, shift_date in result.all():
+        if await auto_close_open_day(db, staff_id, shift_date, now) is not None:
+            closed += 1
+    return closed
 
 
 async def get_day_summary(
