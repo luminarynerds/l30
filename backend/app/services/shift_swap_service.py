@@ -194,7 +194,7 @@ class ShiftSwapService:
                 # A dedicated listing_withdrawn type would be more precise.
                 await self._create_notification(
                     claim.claimer_id,
-                    NotificationType.claim_rejected,
+                    NotificationType.CLAIM_REJECTED,
                     title="Shift swap listing withdrawn",
                     message=f"The listing for {listing.shift_date} you claimed was withdrawn by the poster.",
                     listing_id=listing_id,
@@ -274,7 +274,7 @@ class ShiftSwapService:
         # Send notification to listing owner
         await self._create_notification(
             listing.user_id,
-            NotificationType.swap_claimed,
+            NotificationType.SWAP_CLAIMED,
             title="Your shift swap was claimed",
             message=f"Someone has claimed your {listing.shift_date} shift",
             listing_id=listing_id,
@@ -335,7 +335,7 @@ class ShiftSwapService:
         # Notify claimer
         await self._create_notification(
             claim.claimer_id,
-            NotificationType.claim_approved,
+            NotificationType.CLAIM_APPROVED,
             title="Your shift swap claim was approved",
             message=f"Your claim for {listing.shift_date} was approved",
             claim_id=claim_id,
@@ -352,7 +352,7 @@ class ShiftSwapService:
                 # Notify rejected claimers
                 await self._create_notification(
                     other_claim.claimer_id,
-                    NotificationType.claim_rejected,
+                    NotificationType.CLAIM_REJECTED,
                     title="Your shift swap claim was rejected",
                     message=f"Another claim for {listing.shift_date} was approved",
                     claim_id=other_claim.id,
@@ -392,7 +392,7 @@ class ShiftSwapService:
         # Notify claimer
         await self._create_notification(
             claim.claimer_id,
-            NotificationType.claim_rejected,
+            NotificationType.CLAIM_REJECTED,
             title="Your shift swap claim was rejected",
             message=rejection_reason,
             claim_id=claim_id,
@@ -502,7 +502,7 @@ class ShiftSwapService:
             # Notify both parties
             await self._create_notification(
                 giver_listing.user_id,
-                NotificationType.new_match,
+                NotificationType.NEW_MATCH,
                 title="New shift swap match found",
                 message=f"Someone is looking for a {taker_listing.shift_date} shift that you're offering",
                 match_id=match.id,
@@ -510,7 +510,7 @@ class ShiftSwapService:
 
             await self._create_notification(
                 taker_listing.user_id,
-                NotificationType.new_match,
+                NotificationType.NEW_MATCH,
                 title="New shift swap match found",
                 message=f"Someone is offering a {giver_listing.shift_date} shift that you're looking for",
                 match_id=match.id,
@@ -832,7 +832,7 @@ class ShiftSwapService:
         other_user_id = taker.user_id if giver.user_id == user_id else giver.user_id
         await self._create_notification(
             other_user_id,
-            NotificationType.match_accepted,
+            NotificationType.MATCH_ACCEPTED,
             title="Match accepted!",
             message="The other party accepted a shift swap match with you",
             match_id=match_id,
@@ -875,7 +875,7 @@ class ShiftSwapService:
         other_user_id = taker.user_id if giver.user_id == user_id else giver.user_id
         await self._create_notification(
             other_user_id,
-            NotificationType.match_rejected,
+            NotificationType.MATCH_REJECTED,
             title="Match declined",
             message="The other party declined a shift swap match",
             match_id=match_id,

@@ -17,7 +17,7 @@
         if (prefs.theme) theme = prefs.theme;
       }
     }
-    // l/30: dark is default, only switch to light if explicitly set
+    // L30: dark is default, only switch to light if explicitly set
     if (theme === 'light') {
       document.documentElement.classList.add('light');
     } else {

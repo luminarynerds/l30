@@ -158,7 +158,7 @@ async def events_rss_feed(request: Request, db: AsyncSession = Depends(get_db)):
         "  <channel>\n"
         "    <title>L30 Events</title>\n"
         f"    <link>{_escape_xml(channel_link)}</link>\n"
-        "    <description>Upcoming public events at the l/30 Community Library</description>\n"
+        "    <description>Upcoming public events at the L30 Community Library</description>\n"
         f"    <lastBuildDate>{_rfc822(now)}</lastBuildDate>\n"
         f"{items_xml}"
         "  </channel>\n"

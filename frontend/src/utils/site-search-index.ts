@@ -28,7 +28,7 @@ export const STATIC_SITE_SEARCH_INDEX: StaticSiteSearchEntry[] = [
   { id: 'programs', title: 'Reading Programs', snippet: 'Reading challenges and literacy programs.', url: '/programs', keywords: ['reading', 'challenge', 'literacy', 'programs'] },
   { id: 'digital', title: 'Digital Resources', snippet: 'eBooks, streaming, and online learning tools.', url: '/digital', keywords: ['digital', 'ebooks', 'streaming', 'resources'] },
   { id: 'ai-tools', title: 'AI Tools', snippet: 'Library AI tools that run on our server, plus how to try them.', url: '/ai', keywords: ['ai', 'tools', 'assistant'] },
-  { id: 'ai-how-it-works', title: 'How AI works at l/30', snippet: 'Policy, the eight-criteria rubric, hardware, system prompts, and the wrongness log.', url: '/ai/how-it-works', keywords: ['ai', 'policy', 'rubric', 'transparency', 'receipts', 'hardware', 'philosophy', 'wrongness'] },
+  { id: 'ai-how-it-works', title: 'How AI works at L30', snippet: 'Policy, the eight-criteria rubric, hardware, system prompts, and the wrongness log.', url: '/ai/how-it-works', keywords: ['ai', 'policy', 'rubric', 'transparency', 'receipts', 'hardware', 'philosophy', 'wrongness'] },
   { id: 'databases', title: 'Research Databases', snippet: 'Academic and research database access.', url: '/databases', keywords: ['databases', 'research', 'journals'] },
   { id: 'genealogy', title: 'Genealogy', snippet: 'Family history and genealogy research resources.', url: '/genealogy', keywords: ['genealogy', 'family history', 'archives'] },
   { id: 'makerspace', title: 'Makerspace', snippet: 'Create, build, and learn with makerspace tools.', url: '/makerspace', keywords: ['makerspace', '3d printing', 'creation'] },

@@ -2,9 +2,9 @@
   SPDX-FileCopyrightText: 2026 Luminary Nerds
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# L/30 Codebase Map
+# L30 Codebase Map
 
-Structural reference map of the L/30 codebase, generated read-only from a clean
+Structural reference map of the L30 codebase, generated read-only from a clean
 `origin/main` worktree (2026-06-01, refreshed 2026-06-02 after the AI
 support-agent removal). These docs are intentionally **uncommitted** (untracked
 in `docs/codebase-map/`).

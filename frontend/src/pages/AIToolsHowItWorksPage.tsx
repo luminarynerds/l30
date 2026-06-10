@@ -39,7 +39,7 @@ export default function AIToolsHowItWorksPage(): React.ReactElement {
 
   return (
     <StandardPageLayout
-      title={t('aITools.howItWorksTitle', 'How AI works at l/30')}
+      title={t('aITools.howItWorksTitle', 'How AI works at L30')}
       subtitle={t(
         'aITools.howItWorksSubtitle',
         'The long version. Philosophy, receipts, and the eight questions we ask before we deploy anything.',

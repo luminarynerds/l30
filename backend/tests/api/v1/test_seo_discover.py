@@ -71,7 +71,7 @@ async def test_route_specific_title(client):
     title = m.group(1)
     assert "Discover" in title
     # And the homepage title is not still present
-    assert title != "l/30 - Community Library"
+    assert title != "L30 - Community Library"
 
 
 @pytest.mark.asyncio
@@ -94,7 +94,7 @@ async def test_route_specific_description(client):
     assert resp.status_code == 200
     # Original homepage description must not still be present in any tag
     assert 'content="Search the catalog, reserve a room, check your holds, find events."' not in resp.text
-    assert 'l/30 Library - Search the catalog, reserve a room, check your holds, find events.' not in resp.text
+    assert 'L30 Library - Search the catalog, reserve a room, check your holds, find events.' not in resp.text
     # New description appears at least in name=description
     assert 'name="description" content="Browse staff picks' in resp.text
 

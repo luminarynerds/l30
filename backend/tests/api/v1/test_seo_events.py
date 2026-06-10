@@ -102,7 +102,7 @@ async def test_events_list_title_is_specific(client, sample_event):
     m = re.search(r"<title>([^<]+)</title>", resp.text)
     assert m is not None
     assert "Events" in m.group(1)
-    assert m.group(1) != "l/30 - Community Library"
+    assert m.group(1) != "L30 - Community Library"
 
 
 @pytest.mark.asyncio

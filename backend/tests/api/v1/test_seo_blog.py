@@ -127,7 +127,7 @@ async def test_blog_list_returns_200_with_library_name_in_title(client):
     assert settings.library_name in title
     assert "Blog" in title
     # Sanity: default site title got replaced
-    assert title != "l/30 - Community Library"
+    assert title != "L30 - Community Library"
 
 
 @pytest.mark.asyncio
@@ -314,12 +314,12 @@ def test_required_placeholders_unchanged_by_blog_routes():
     update _REQUIRED_PLACEHOLDERS at the same time.
     """
     expected = {
-        "<title>l/30 - Community Library</title>",
-        'og:title" content="l/30 - Community Library"',
-        'og:description" content="Search the catalog, reserve a room, check your holds, find events."',
-        'twitter:title" content="l/30 - Community Library"',
-        'twitter:description" content="Search the catalog, reserve a room, check your holds, find events."',
-        'name="description" content="l/30 Library - Search the catalog, reserve a room, check your holds, find events."',
+        "<title>L30 - Community Library</title>",
+        'og:title" content="L30. A complete library system. Free, open-source, yours."',
+        'og:description" content="Tour a full working demo library. The community is fictional. The software is real."',
+        'twitter:title" content="L30. A complete library system. Free, open-source, yours."',
+        'twitter:description" content="Tour a full working demo library. The community is fictional. The software is real."',
+        'name="description" content="L30 Library - Search the catalog, reserve a room, check your holds, find events."',
         'og:url" content="https://l30.org/"',
         'og:type" content="website"',
         '<link rel="canonical" href="https://l30.org/" />',
