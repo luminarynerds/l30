@@ -103,9 +103,7 @@ class TestStaffPicksShelfAggregation:
         assert "Legacy Flagged Item" not in titles
 
     async def test_shelf_hidden_when_no_active_lists(self, test_db, staff_picks_shelf):
-        flagged = await _catalog_item(
-            test_db, "Legacy Flagged Item", staff_pick_flag=True
-        )
+        await _catalog_item(test_db, "Legacy Flagged Item", staff_pick_flag=True)
         payload = await resolve_home_page(test_db, use_cache=False)
         assert all(s.slug != "staff-picks" for s in payload.shelves)
 

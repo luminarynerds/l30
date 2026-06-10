@@ -176,6 +176,9 @@ async def _resolve_shelf_items(
             .join(StaffPicksList, StaffPicksItem.list_id == StaffPicksList.id)
             .where(StaffPicksList.is_active.is_(True))
             .order_by(StaffPicksItem.added_at.desc())
+            # Over-fetch (an item may sit in several active lists) so the
+            # post-dedupe result can still fill the shelf; capped to `limit`
+            # in the loop below. 200 is ample headroom for realistic list sizes.
             .limit(200)
         )
         res = await db.execute(stmt)
