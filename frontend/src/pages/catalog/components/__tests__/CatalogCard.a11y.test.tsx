@@ -189,6 +189,40 @@ describe('Fix 2: status text always rendered (no color-only status)', () => {
   })
 })
 
+describe('overlay-link pattern: no nested interactive elements', () => {
+  const INTERACTIVE = 'a, button, input, select, textarea, [tabindex]'
+  const seriesItem = {
+    ...baseItem,
+    series_name: 'Tales of the Prairie',
+    series_number: 2,
+  } as unknown as CatalogItem
+
+  it('list card anchors contain no interactive descendants', () => {
+    const { container } = renderList(seriesItem)
+    const anchors = Array.from(container.querySelectorAll('a'))
+    expect(anchors.length).toBeGreaterThan(0)
+    for (const a of anchors) {
+      expect(a.querySelector(INTERACTIVE)).toBeNull()
+    }
+    // Buttons (read-aloud etc.) are siblings of the anchor, not descendants.
+    for (const btn of Array.from(container.querySelectorAll('button'))) {
+      expect(btn.closest('a')).toBeNull()
+    }
+  })
+
+  it('grid card anchor contains no interactive descendants', () => {
+    const { container } = renderGrid()
+    const anchors = Array.from(container.querySelectorAll('a'))
+    expect(anchors.length).toBeGreaterThan(0)
+    for (const a of anchors) {
+      expect(a.querySelector(INTERACTIVE)).toBeNull()
+    }
+    for (const btn of Array.from(container.querySelectorAll('button'))) {
+      expect(btn.closest('a')).toBeNull()
+    }
+  })
+})
+
 describe('Fix 2: grid card status badge has solid background (deterministic contrast)', () => {
   it('badge background class does not use /95 opacity', () => {
     const { container } = renderGrid()

@@ -194,17 +194,16 @@ export default memo(function CatalogListCard({
   ].join('')
 
   return (
-    <Link
-      to={catalogItemLink(item.id, item.title, source)}
-      state={{ fromCatalog: true }}
+    // Overlay-link pattern: the card is a plain positioned container; the
+    // title <Link> stretches over it via an ::after overlay. Other interactive
+    // children (series link, buttons, dropdown) are siblings of the anchor,
+    // lifted above the overlay with z-index — never nested inside it.
+    <div
       className={clsx(
-        'block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 hover:bg-earth-50 dark:hover:bg-earth-700/40 motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+        'relative block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 hover:bg-earth-50 dark:hover:bg-earth-700/40 motion-safe:transition-colors',
         'border-l-[3px]',
         shelfBorderClass,
       )}
-      aria-labelledby={[titleId, item.author ? authorId : '', statusId].filter(Boolean).join(' ')}
-      onMouseEnter={prefetchItem}
-      onFocus={prefetchItem}
     >
       {/* Visually-hidden status text used for the link's accessible name.
           The visible status text in the body remains for sighted users. */}
@@ -234,7 +233,7 @@ export default memo(function CatalogListCard({
                 because the menu was clipped by the cover's overflow-hidden
                 container; the action-row variant below is always rendered
                 in its place. */}
-            <div className="absolute top-1 left-1 flex items-center gap-1">
+            <div className="absolute top-1 left-1 z-[1] flex items-center gap-1">
               <ShelfBookmark catalogItemId={item.id} />
             </div>
           </div>
@@ -242,8 +241,21 @@ export default memo(function CatalogListCard({
 
         {/* Body */}
         <div className="flex-1 min-w-0">
-          <h3 id={titleId} className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
-            {item.title}
+          <h3 className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+            {/* The card's single navigation link. The ::after overlay stretches
+                its hit area over the whole card (nearest positioned ancestor =
+                the card container). Focus ring is drawn on the overlay so the
+                whole card shows the indicator, matching the old behavior. */}
+            <Link
+              to={catalogItemLink(item.id, item.title, source)}
+              state={{ fromCatalog: true }}
+              aria-labelledby={[titleId, item.author ? authorId : '', statusId].filter(Boolean).join(' ')}
+              onMouseEnter={prefetchItem}
+              onFocus={prefetchItem}
+              className="focus:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-xl focus:after:ring-2 focus:after:ring-lsc-rose focus:after:ring-offset-2 dark:focus:after:ring-offset-lsc-dark"
+            >
+              <span id={titleId}>{item.title}</span>
+            </Link>
           </h3>
           <p id={authorId} className="text-[13px] font-bold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
             {item.author || '\u2014'}
@@ -253,10 +265,8 @@ export default memo(function CatalogListCard({
             <p className="text-[12px] text-lsc-dark/65 dark:text-lsc-cream/65 mb-2 italic">
               <Link
                 to={`/catalog?series_facets=${encodeURIComponent(item.series_name)}`}
-                onClick={(e) => e.stopPropagation()}
-                data-stops-propagation="true"
                 aria-label={`View all in series: ${item.series_name}`}
-                className="underline underline-offset-2 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
+                className="relative z-[1] underline underline-offset-2 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm"
               >
                 {item.series_name}{item.series_number ? `, #${item.series_number}` : ''}
               </Link>
@@ -363,13 +373,11 @@ export default memo(function CatalogListCard({
 
         {/* Action buttons - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
-          <div className="flex items-center gap-1 flex-shrink-0 self-start mt-[2px]">
+          <div className="relative z-[1] flex items-center gap-1 flex-shrink-0 self-start mt-[2px]">
             <AddToListDropdown catalogItemId={item.id} />
             <button
               className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"
-              onClick={(e) => {
-                e.preventDefault()
-                e.stopPropagation()
+              onClick={() => {
                 if (isSpeaking) {
                   onStopSpeak()
                 } else {
@@ -389,11 +397,7 @@ export default memo(function CatalogListCard({
               <button
                 type="button"
                 className="h-9 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  setShowHoldModal(true)
-                }}
+                onClick={() => setShowHoldModal(true)}
                 aria-label={t('catalog.card.placeHoldFor', 'Place hold on this item')}
                 title={t('catalog.card.placeHold', 'Place hold')}
               >
@@ -404,9 +408,7 @@ export default memo(function CatalogListCard({
               <button
                 type="button"
                 className="h-9 px-3 min-w-[36px] flex items-center justify-center rounded-lg text-xs font-semibold border border-lsc-rose text-lsc-rose hover:bg-lsc-rose hover:text-lsc-white transition-colors"
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
+                onClick={() => {
                   // Sign-in-and-return: LoginPage honors location.state.from,
                   // and /catalog/{id}?action=hold re-opens the hold modal.
                   const { pathname, state } = catalogSignInPath(item.id, { action: 'hold' })
@@ -422,19 +424,16 @@ export default memo(function CatalogListCard({
         )}
       </div>
       {showHoldModal && createPortal(
-        // Portal out of this card's <Link> and stop click propagation so that
-        // clicks inside the modal do not bubble through the React tree to the
-        // Link's onClick and navigate to the item detail page. See
-        // CatalogGridCard for the full rationale.
-        <div onClick={(e) => e.stopPropagation()}>
-          <PlaceHoldModal
-            item={item}
-            onClose={() => setShowHoldModal(false)}
-            onSuccess={() => setShowHoldModal(false)}
-          />
-        </div>,
+        // Portal to document.body so the dialog escapes the card's stacking
+        // context. The card is no longer an anchor, so clicks inside the
+        // modal cannot trigger a navigation — no stopPropagation needed.
+        <PlaceHoldModal
+          item={item}
+          onClose={() => setShowHoldModal(false)}
+          onSuccess={() => setShowHoldModal(false)}
+        />,
         document.body,
       )}
-    </Link>
+    </div>
   )
 })
