@@ -48,7 +48,6 @@ import AccessibilityPage from "../../pages/AccessibilityPage"
 import ContactPage from "../../pages/ContactPage"
 import PrivacyPage from "../../pages/PrivacyPage"
 import TechSupportPage from "../../pages/TechSupportPage"
-import MakerspacePage from "../../pages/MakerspacePage"
 import LearnPage from "../../pages/LearnPage"
 import LearnCatalogPage from "../../pages/LearnCatalogPage"
 import LearningPathsPage from "../../pages/LearningPathsPage"
@@ -290,13 +289,6 @@ describe("Public Pages Accessibility", () => {
       await testAccessibility(container)
     })
 
-    it("MakerspacePage should have no accessibility violations", async () => {
-      const { container } = renderPage(MakerspacePage, "/makerspace")
-      await waitFor(() => {
-        expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
-      }, { timeout: 3000 })
-      await testAccessibility(container)
-    })
   })
 
   describe("Information Pages", () => {

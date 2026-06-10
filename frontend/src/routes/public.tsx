@@ -31,7 +31,6 @@ const AccessibilityPage = lazyWithRetry(() => import('../pages/AccessibilityPage
 const SecurityPage = lazyWithRetry(() => import('../pages/SecurityPage'), 'security-page')
 const TechSupportPage = lazyWithRetry(() => import('../pages/TechSupportPage'), 'tech-support-page')
 const TechPosterPage = lazyWithRetry(() => import('../pages/TechPosterPage'), 'tech-poster-page')
-const MakerspacePage = lazyWithRetry(() => import('../pages/MakerspacePage'), 'makerspace-page')
 const MyEquipmentPage = lazyWithRetry(() => import("../pages/MyEquipmentPage"), 'my-equipment-page')
 const WiFiPage = lazyWithRetry(() => import('../pages/WiFiPage'), 'wi-fi-page')
 const ComputersPage = lazyWithRetry(() => import("../pages/ComputersPage"), 'computers-page')
@@ -96,7 +95,6 @@ const CardApplicationStatusPage = lazyWithRetry(() => import('../pages/CardAppli
 const YouthHomeworkHelpPage = lazyWithRetry(() => import('../pages/YouthHomeworkHelpPage'), 'youth-homework-help-page')
 const YouthCodingTracksPage = lazyWithRetry(() => import('../pages/YouthCodingTracksPage'), 'youth-coding-tracks-page')
 const YouthTeenMentorsPage = lazyWithRetry(() => import('../pages/YouthTeenMentorsPage'), 'youth-teen-mentors-page')
-const YouthMakerspacePage = lazyWithRetry(() => import('../pages/YouthMakerspacePage'), 'youth-makerspace-page')
 const YouthCommunityArchivesPage = lazyWithRetry(() => import('../pages/YouthCommunityArchivesPage'), 'youth-community-archives-page')
 const TeacherReadingListsPage = lazyWithRetry(() => import('../pages/TeacherReadingListsPage'), 'teacher-reading-lists-page')
 const ProfessionalDevelopmentPage = lazyWithRetry(() => import('../pages/ProfessionalDevelopmentPage'), 'professional-development-page')
@@ -228,7 +226,6 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="about/ai-policy" element={<Navigate to="/about?tab=approach" replace />} />
       <Route path="tech/poster" element={withAuth(<TechPosterPage />, ['staff', 'admin', 'director', 'legal', 'bookmobile', 'homebond', 'board_member'])} />
       <Route path="tech" element={<TechSupportPage />} />
-      <Route path="makerspace" element={withFeature('makerspace_enabled', <MakerspacePage />)} />
       <Route path="equipment" element={withFeature('tech_services_enabled', withAuth(<MyEquipmentPage />))} />
       <Route path="laptops" element={<Navigate to="/equipment" replace />} />
       <Route path="wifi" element={<WiFiPage />} />
@@ -272,7 +269,6 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="youth/homework-help" element={withFeature('community_features_enabled', <YouthHomeworkHelpPage />)} />
       <Route path="youth/coding-tracks" element={withFeature('community_features_enabled', <YouthCodingTracksPage />)} />
       <Route path="youth/teen-mentors" element={withFeature('community_features_enabled', <YouthTeenMentorsPage />)} />
-      <Route path="youth/makerspace" element={withFeature('community_features_enabled', <YouthMakerspacePage />)} />
       <Route path="youth/archives" element={withFeature('community_features_enabled', <YouthCommunityArchivesPage />)} />
       <Route path="teacher" element={withAuthFeature('for_teachers_enabled', <TeacherHomePage />, ['teacher', 'staff', 'admin', 'super_admin', 'director'])} />
       <Route path="teacher/reading-dashboard" element={withAuthFeature('for_teachers_enabled', <TeacherReadingDashboardPage />, ['teacher', 'staff', 'admin', 'super_admin', 'director'])} />
