@@ -36,7 +36,6 @@ CRITICAL_THRESHOLDS = {
     # Financial & Payment Workflows (90%)
     "app/services/fine_service.py": 90,
     "app/services/fine_reversal_service.py": 90,
-    "app/services/fine_jobs.py": 90,
     "app/services/fine_policy_service.py": 90,
     "app/services/stripe_connect_service.py": 90,
     "app/services/financial_reports_service.py": 90,
@@ -45,7 +44,6 @@ CRITICAL_THRESHOLDS = {
     "app/services/tax_compliance_service.py": 90,
     "app/services/tax_reporting_service.py": 90,
     "app/services/consortium_billing_service.py": 90,
-    "app/services/consortium_billing_scheduler.py": 90,
     "app/services/consortium_invoice_export_service.py": 90,
 
     # Patron Account Security (90%)

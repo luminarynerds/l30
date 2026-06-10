@@ -41,7 +41,6 @@ class Settings(BaseSettings):
     # JWT Key Rotation (OPTIONAL - for zero-downtime key rotation)
     jwt_secret_key: str = Field(default="", alias="JWT_SECRET_KEY")  # Primary signing key (overrides secret_key if set)
     jwt_secret_key_previous: str = Field(default="", alias="JWT_SECRET_KEY_PREVIOUS")  # Previous key for grace-period verification
-    jwt_key_rotation_grace_hours: int = Field(default=168, alias="JWT_KEY_ROTATION_GRACE_HOURS")  # 7 days
 
     # Account security
     max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
@@ -102,18 +101,12 @@ class Settings(BaseSettings):
     # Scheduler Job Store
     scheduler_job_store: str = Field(default="memory", alias="SCHEDULER_JOB_STORE")
     scheduler_retry_enabled: bool = Field(default=True, alias="SCHEDULER_RETRY_ENABLED")
-    scheduler_retry_max_attempts: int = Field(default=3, alias="SCHEDULER_RETRY_MAX_ATTEMPTS")
-    scheduler_retry_initial_delay: float = Field(default=2.0, alias="SCHEDULER_RETRY_INITIAL_DELAY")
-    scheduler_retry_max_delay: float = Field(default=300.0, alias="SCHEDULER_RETRY_MAX_DELAY")
 
     # EDI
     edi_polling_enabled: bool = Field(default=False, alias="EDI_POLLING_ENABLED")
 
     # Job Alerting
-    job_alert_enabled: bool = Field(default=True, alias="JOB_ALERT_ENABLED")
     job_alert_email: str = Field(default="", alias="JOB_ALERT_EMAIL")
-    job_alert_warning_threshold: float = Field(default=5.0, alias="JOB_ALERT_WARNING_THRESHOLD")
-    job_alert_critical_threshold: float = Field(default=15.0, alias="JOB_ALERT_CRITICAL_THRESHOLD")
     job_log_retention_days: int = Field(default=90, alias="JOB_LOG_RETENTION_DAYS")
 
     # Public Computers — automation
@@ -124,8 +117,6 @@ class Settings(BaseSettings):
 
     # Endpoint Tracking & Monitoring
     enable_endpoint_tracking: bool = Field(default=True, alias="ENABLE_ENDPOINT_TRACKING")
-    enable_memory_profiling: bool = Field(default=False, alias="ENABLE_MEMORY_PROFILING")
-    memory_profile_sample_rate: float = Field(default=1.0, alias="MEMORY_PROFILE_SAMPLE_RATE")
 
     # Lost Item Detection
     lost_item_threshold_days: int = Field(default=30, alias="LOST_ITEM_THRESHOLD_DAYS")
@@ -167,8 +158,6 @@ class Settings(BaseSettings):
 
     # Search Engine Configuration
     search_engine: str = Field(default="postgres", alias="SEARCH_ENGINE")
-    elasticsearch_url: str = Field(default="", alias="ELASTICSEARCH_URL")
-    elasticsearch_index_prefix: str = Field(default="lsc_", alias="ELASTICSEARCH_INDEX_PREFIX")
     elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
 
     # PostgreSQL FTS tunables. Changing search_text_config requires rebuilding
@@ -201,10 +190,6 @@ class Settings(BaseSettings):
         default="/app/models/bge-reranker-v2-m3",
         alias="CATALOG_RERANK_MODEL_PATH",
     )
-    # Soft latency budget for the reranker. Currently only consumed by
-    # alerting and ops dashboards -- the reranker itself does not enforce
-    # a per-request timeout (open question in the plan).
-    catalog_rerank_latency_budget_ms: int = Field(default=1500, alias="CATALOG_RERANK_LATENCY_BUDGET_MS")
 
     # AI / Embedding Services
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
@@ -213,7 +198,6 @@ class Settings(BaseSettings):
 
     # OCLC Submission Queue
     oclc_enabled: bool = Field(default=False, alias="OCLC_ENABLED")
-    oclc_symbol: str = Field(default="", alias="OCLC_SYMBOL")
 
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     embedding_api_url: str = Field(default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL")
@@ -221,18 +205,13 @@ class Settings(BaseSettings):
     embedding_dimension: int = Field(default=1536, alias="EMBEDDING_DIMENSION")
 
     # Mapping API
-    mapping_provider: str = Field(default="none", alias="MAPPING_PROVIDER")
     google_maps_api_key: str = Field(default="", alias="GOOGLE_MAPS_API_KEY")
     mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
     osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
 
     # HomeDelivery Settings
-    home_delivery_default_checkout_days: int = Field(default=28, alias="HOME_DELIVERY_DEFAULT_CHECKOUT_DAYS")
     home_delivery_reminder_days: int = Field(default=1, alias="HOME_DELIVERY_REMINDER_DAYS")
     home_delivery_feedback_delay_hours: int = Field(default=24, alias="HOME_DELIVERY_FEEDBACK_DELAY_HOURS")
-    home_delivery_max_items_per_delivery: int = Field(default=10, alias="HOME_DELIVERY_MAX_ITEMS_PER_DELIVERY")
-    home_delivery_service_time_minutes: int = Field(default=10, alias="HOME_DELIVERY_SERVICE_TIME_MINUTES")
-    home_delivery_average_speed_mph: float = Field(default=25.0, alias="HOME_DELIVERY_AVERAGE_SPEED_MPH")
 
     # OpenTelemetry Distributed Tracing
     otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")
@@ -246,15 +225,8 @@ class Settings(BaseSettings):
     # These flags allow disabling expensive or unnecessary services while preserving all data
     # Palace Project (open-source library ebook/audiobook platform)
     palace_enabled: bool = Field(default=True, alias="PALACE_ENABLED")
-    palace_base_url: str = Field(
-        default="https://circulation.thepalaceproject.org",
-        alias="PALACE_BASE_URL",
-    )
-    palace_library_id: str = Field(default="", alias="PALACE_LIBRARY_ID")
-    palace_api_key: str = Field(default="", alias="PALACE_API_KEY")
 
     # Storage
-    storage_backend: str = Field(default="local", alias="STORAGE_BACKEND")
     storage_local_path: str = Field(default="/app/uploads", alias="STORAGE_LOCAL_PATH")
 
     # Database Pool
@@ -276,20 +248,17 @@ class Settings(BaseSettings):
     # Watermark / Social DRM
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")
     watermark_secret_salt: str = Field(default="change-me-watermark-salt", alias="WATERMARK_SECRET_SALT")
-    watermark_pdf_visible: bool = Field(default=False, alias="WATERMARK_PDF_VISIBLE")
     library_id: str = Field(default="", alias="LIBRARY_ID")
     library_name: str = Field(default="My Library", alias="LIBRARY_NAME")
 
     # Library identity & contact (used by services that emit URLs/emails/RDF)
     library_website: str = Field(default="", alias="LIBRARY_WEBSITE")
     library_email: str = Field(default="library@example.com", alias="LIBRARY_EMAIL")
-    board_email: str = Field(default="board@example.com", alias="BOARD_EMAIL")
     support_email: str = Field(default="support@example.com", alias="SUPPORT_EMAIL")
     genealogy_email: str = Field(default="genealogy@example.com", alias="GENEALOGY_EMAIL")
     bibframe_base_uri: str = Field(default="https://example.com", alias="BIBFRAME_BASE_URI")
     schema_org_base_url: str = Field(default="https://example.com", alias="SCHEMA_ORG_BASE_URL")
     library_user_agent: str = Field(default="L30Library/1.0 (library@example.com)", alias="LIBRARY_USER_AGENT")
-    docs_url: str = Field(default="https://example.com/docs", alias="DOCS_URL")
     twitter_handle: str = Field(default="", alias="TWITTER_HANDLE")
     facebook_handle: str = Field(default="", alias="FACEBOOK_HANDLE")
     library_address: str = Field(default="", alias="LIBRARY_ADDRESS")
@@ -298,8 +267,6 @@ class Settings(BaseSettings):
     library_service_area: str = Field(default="", alias="LIBRARY_SERVICE_AREA")
     library_latitude: float = Field(default=0.0, alias="LIBRARY_LATITUDE")
     library_longitude: float = Field(default=0.0, alias="LIBRARY_LONGITUDE")
-    letsencrypt_cert_path: str = Field(default="", alias="LETSENCRYPT_CERT_PATH")
-    external_cert_domain: str = Field(default="", alias="EXTERNAL_CERT_DOMAIN")
 
     # Print-on-Demand (Lulu Direct)
     lulu_sandbox: bool = Field(default=True, alias="LULU_SANDBOX")
@@ -310,15 +277,7 @@ class Settings(BaseSettings):
 
     # Stripe - Overflow Purchases
     stripe_secret_key: str = Field(default="", alias="STRIPE_SECRET_KEY")
-    stripe_publishable_key: str = Field(default="", alias="STRIPE_PUBLISHABLE_KEY")
     stripe_overflow_webhook_secret: str = Field(default="", alias="STRIPE_OVERFLOW_WEBHOOK_SECRET")
-    overflow_purchase_enabled: bool = Field(default=False, alias="OVERFLOW_PURCHASE_ENABLED")
-    overflow_purchase_price_cents: int = Field(default=1499, alias="OVERFLOW_PURCHASE_PRICE_CENTS")
-    library_kickback_percent: int = Field(default=15, alias="LIBRARY_KICKBACK_PERCENT")
-
-    # DMCA
-    dmca_agent_email: str = Field(default="", alias="DMCA_AGENT_EMAIL")
-    dmca_strike_threshold: int = Field(default=3, alias="DMCA_STRIKE_THRESHOLD")
 
     # PII Encryption
     # Default is True in production (ENVIRONMENT=production) for data protection at rest
@@ -332,9 +291,6 @@ class Settings(BaseSettings):
     audit_log_enabled: bool = Field(default=True, alias="AUDIT_LOG_ENABLED")
     audit_log_path: str = Field(default="/var/log/l30/audit.log", alias="AUDIT_LOG_PATH")
     audit_log_signing_key: str = Field(default="", alias="AUDIT_LOG_SIGNING_KEY")
-
-    # Identity Verification
-    evidence_encryption_key: str = Field(default="", alias="EVIDENCE_ENCRYPTION_KEY")
 
     # Download Tracking
     download_ip_hash_salt: str = Field(default="change-me-download-salt", alias="DOWNLOAD_IP_HASH_SALT")
