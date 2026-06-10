@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link, useLocation } from 'react-router-dom'
-import { Baby, BookOpen, Code2, Users, Cpu, Archive } from 'lucide-react'
+import { Baby, BookOpen, Code2, Users, Archive } from 'lucide-react'
 import clsx from 'clsx'
 
 const YOUTH_NAV_ITEMS = [
@@ -11,7 +11,6 @@ const YOUTH_NAV_ITEMS = [
   { href: '/youth/homework-help', label: 'Homework Help', icon: BookOpen },
   { href: '/youth/coding-tracks', label: 'Coding', icon: Code2 },
   { href: '/youth/teen-mentors', label: 'Mentors', icon: Users },
-  { href: '/youth/makerspace', label: 'Makerspace', icon: Cpu },
   { href: '/youth/archives', label: 'Archives', icon: Archive },
 ]
 

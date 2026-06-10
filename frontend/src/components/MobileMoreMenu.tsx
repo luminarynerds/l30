@@ -21,7 +21,6 @@ import {
   BookOpen,
   GraduationCap,
   DoorOpen,
-  Wrench,
   Gavel,
   Sparkles,
   Truck,
@@ -188,7 +187,6 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
             items: [
               ...(!isTinyPhone && isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') }] : []),
               ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
-              ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
             ],
           },
         ],

@@ -51,7 +51,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   const quickChips = [
     ...(isFeatureEnabled('collection_management_enabled') ? [{ key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' }] : []),
     ...(isFeatureEnabled('events_enabled') ? [{ key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' }] : []),
-    ...(isFeatureEnabled('makerspace_enabled') ? [{ key: 'makerspaceHours', label: t('home.hero.chips.makerspaceHours'), link: '/makerspace' }] : []),
   ]
 
   const searchPrompts = [
