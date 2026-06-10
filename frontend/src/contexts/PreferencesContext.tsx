@@ -211,7 +211,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     if (isAuthenticated) {
       try {
-        const data = await api.put(`${API_BASE}/learning/preferences`, updates).catch(() => ({}));
+        const data = await api.put(`${API_BASE}/learning/preferences`, updates);
         setPreferences(data);
       } catch (error: unknown) {
         // Rollback on error

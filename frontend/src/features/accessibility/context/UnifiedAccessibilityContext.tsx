@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-/* eslint-disable @typescript-eslint/no-require-imports */
 /* eslint-disable react-refresh/only-export-components */
 /**
  * Unified Accessibility Context
@@ -36,6 +35,8 @@ import type {
   SettingsPreset as LegacyPreset,
 } from '../../../types/neurodivergent-settings';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
+import { getPresetById } from '../config/presets.config';
+import { applyPresetToSettings } from '../../../lib/neurodivergent-presets';
 import {
   useSettingsPersistence,
   loadSettingsFromStorage,
@@ -277,8 +278,6 @@ export function UnifiedAccessibilityProvider({
    */
   const applyAccessibilityPreset = useCallback((presetId: string) => {
     try {
-      // Import presets dynamically to avoid circular dependency
-      const { getPresetById } = require('../config/presets.config');
       const preset = getPresetById(presetId);
 
       if (!preset) {
@@ -304,9 +303,6 @@ export function UnifiedAccessibilityProvider({
    */
   const applyLegacyPreset = useCallback((presetId: LegacyPreset) => {
     try {
-      // Import legacy presets dynamically to avoid circular dependency
-      const { applyPresetToSettings } = require('../../../lib/neurodivergent-presets');
-
       // Create a temporary legacy settings object
       const tempLegacy: NeurodivergentSettings = {
         executiveFunction: {
