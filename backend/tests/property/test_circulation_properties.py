@@ -1,100 +1,147 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Property-based tests for circulation/checkout logic."""
-import pytest
+"""Property-based tests for circulation policy resolution helpers.
+
+Targets (pure, app/services/circulation_policy.py):
+  :306 _precedence_rank   (which policy wins when several match)
+  :340 _system_defaults   (SystemSettings -> effective defaults mapping)
+
+There is no pure due-date function to test: due dates are inline
+`utc_now() + timedelta(days=loan_period)` inside async DB methods
+(checkout_service.py:253,:511; unified_circulation_service.py:486,:812).
+Policy resolution itself (resolve at :54) is DB-bound; these two helpers are
+its pure core.
+
+Both helpers only read attributes, so SimpleNamespace stand-ins are used
+instead of ORM instances; no mapper behavior is involved.
+"""
 from decimal import Decimal
-try:
-    from hypothesis import given, assume, settings, HealthCheck
-    from hypothesis import strategies as st
-    HAS_HYPOTHESIS = True
-except ImportError:
-    HAS_HYPOTHESIS = False
-    def given(*args, **kwargs):
-        def decorator(f): return f
-        return decorator
-    def settings(*args, **kwargs):
-        def decorator(f): return f
-        return decorator
-    assume = None
-    class _StubHealthCheck:
-        too_slow = "too_slow"
-    HealthCheck = _StubHealthCheck
-    class _StubStrategies:
-        @staticmethod
-        def integers(*args, **kwargs): return None
-        @staticmethod
-        def decimals(*args, **kwargs): return None
-        @staticmethod
-        def sampled_from(*args, **kwargs): return None
-    st = _StubStrategies()
+from types import SimpleNamespace
+
+import pytest
+from hypothesis import given, strategies as st
+
+from app.services.circulation_policy import (
+    LOAN_PERIOD_DAYS,
+    OVERDUE_FINE_PER_DAY,
+    _precedence_rank,
+    _system_defaults,
+)
 
 pytestmark = pytest.mark.property
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(state=st.sampled_from(["checked_out", "overdue", "returned"]))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_checkout_state_validity(state):
-    """Only valid state transitions allowed."""
-    valid_states = ["checked_out", "overdue", "returned"]
-    assert state in valid_states
+_DIMS = ("collection_id", "item_type", "role", "binding")
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(overdue_days=st.integers(min_value=0, max_value=365))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_fine_monotonicity(overdue_days):
-    """Overdue days monotonically increase fines."""
-    fine_rate = Decimal("0.25")
-    fine1 = fine_rate * overdue_days
-    fine2 = fine_rate * (overdue_days + 1)
-    assert fine2 >= fine1
+dim_subsets = st.frozensets(st.sampled_from(_DIMS))
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(renewals=st.integers(min_value=0, max_value=5))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_renewal_limit(renewals):
-    """Can't renew beyond max renewals."""
-    max_renewals = 3
-    assume(renewals >= 0)
-    if renewals > max_renewals:
-        can_renew = False
+
+def policy_with(dims: frozenset[str]) -> SimpleNamespace:
+    return SimpleNamespace(**{d: (object() if d in dims else None) for d in _DIMS})
+
+
+@given(base=dim_subsets, extra=dim_subsets)
+def test_more_specific_policy_always_ranks_first(base, extra):
+    """Adding any scoping dimension to a policy must strictly improve its
+    precedence (lower rank sorts first)."""
+    if not (extra - base):
+        return
+    assert _precedence_rank(policy_with(base | extra)) < _precedence_rank(
+        policy_with(base)
+    )
+
+
+@given(unscoped_dims=dim_subsets)
+def test_collection_scope_dominates_all_other_dims(unscoped_dims):
+    """A collection-scoped policy outranks ANY policy without a collection
+    scope, even one scoped on every other dimension."""
+    collection_policy = policy_with(frozenset({"collection_id"}))
+    other = policy_with(unscoped_dims - {"collection_id"})
+    assert _precedence_rank(collection_policy) < _precedence_rank(other)
+
+
+@given(a=dim_subsets, b=dim_subsets)
+def test_rank_ties_only_between_identical_scopes(a, b):
+    """Distinct scope combinations never tie -- a tie would make the winning
+    policy depend on query order."""
+    if a != b:
+        assert _precedence_rank(policy_with(a)) != _precedence_rank(policy_with(b))
     else:
-        can_renew = renewals < max_renewals
-    assert (renewals < max_renewals) == can_renew
+        assert _precedence_rank(policy_with(a)) == _precedence_rank(policy_with(b))
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(renewal_num=st.integers(min_value=1, max_value=3))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_due_date_progression(renewal_num):
-    """Due date always moves forward on renewal."""
-    original_due = 0
-    new_due = original_due + (renewal_num * 14)
-    assert new_due > original_due
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(item_id=st.integers(min_value=1, max_value=1000))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_checkout_idempotence(item_id):
-    """Checking out same item twice fails second time."""
-    first_checkout = True
-    second_checkout_allowed = not first_checkout
-    assert not second_checkout_allowed
+_DEFAULT_KEYS = {
+    "loan_period_days",
+    "max_renewals",
+    "overdue_fine_per_day",
+    "max_fine",
+    "grace_period_days",
+    "hold_pickup_days",
+    "fine_free",
+}
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(fine_cents=st.integers(min_value=0, max_value=5000))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_return_completion(fine_cents):
-    """Returned items have zero outstanding balance."""
-    fine = Decimal(fine_cents) / 100
-    _ = fine
-    outstanding_after_return = Decimal(0)
-    assert outstanding_after_return == 0
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(overdue_days=st.integers(min_value=0, max_value=365))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_fine_consistency(overdue_days):
-    """Same overdue duration always generates same fine."""
-    rate = Decimal("0.25")
-    fine1 = rate * overdue_days
-    fine2 = rate * overdue_days
-    assert fine1 == fine2
+def test_no_settings_row_yields_complete_defaults():
+    defaults = _system_defaults(None)
+    assert set(defaults) == _DEFAULT_KEYS
+    assert defaults["loan_period_days"] == LOAN_PERIOD_DAYS
+    assert defaults["overdue_fine_per_day"] == OVERDUE_FINE_PER_DAY
+    assert defaults["max_fine"] == Decimal("25.00")
+    assert defaults["fine_free"] is False
+
+
+@given(
+    loan=st.integers(min_value=1, max_value=365),
+    renewals=st.integers(min_value=1, max_value=20),
+    fine_per_day=st.decimals(
+        min_value="0.01", max_value="99.99", places=2, allow_nan=False
+    ),
+    max_fine=st.decimals(
+        min_value="0.01", max_value="999.99", places=2, allow_nan=False
+    ),
+    grace=st.integers(min_value=0, max_value=30),
+    pickup=st.integers(min_value=1, max_value=30),
+    fine_free_juvenile=st.booleans(),
+)
+def test_configured_settings_are_respected(
+    loan, renewals, fine_per_day, max_fine, grace, pickup, fine_free_juvenile
+):
+    settings = SimpleNamespace(
+        default_loan_period_days=loan,
+        default_renewal_limit=renewals,
+        default_overdue_fine_per_day=fine_per_day,
+        default_max_fine=max_fine,
+        grace_period_days=grace,
+        hold_pickup_days=pickup,
+        fine_free_juvenile=fine_free_juvenile,
+    )
+    defaults = _system_defaults(settings)
+    assert defaults["loan_period_days"] == loan
+    assert defaults["max_renewals"] == renewals
+    assert defaults["overdue_fine_per_day"] == fine_per_day
+    assert defaults["max_fine"] == max_fine
+    assert defaults["grace_period_days"] == grace
+    assert defaults["hold_pickup_days"] == pickup
+    assert defaults["fine_free"] is fine_free_juvenile
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "BUG (out of scope for this PR): circulation_policy.py:353 "
+        "`settings.default_renewal_limit or 2` treats a stored 0 "
+        "(no renewals allowed -- storable, multi_branch.py:200) as unset and "
+        "silently grants 2 renewals. Same falsy family as the maximum_cap "
+        "bug fixed in this PR. Needs `if ... is not None` semantics."
+    ),
+)
+def test_zero_renewal_limit_means_no_renewals():
+    settings = SimpleNamespace(
+        default_loan_period_days=21,
+        default_renewal_limit=0,
+        default_overdue_fine_per_day=Decimal("0.25"),
+        default_max_fine=Decimal("25.00"),
+        grace_period_days=0,
+        hold_pickup_days=7,
+        fine_free_juvenile=False,
+    )
+    assert _system_defaults(settings)["max_renewals"] == 0

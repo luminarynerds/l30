@@ -1,94 +1,64 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Property-based tests for notification delivery logic."""
+"""Property-based tests for notification preference merging.
+
+Targets (pure, app/services/notification_preferences_service.py):
+  :52 _merge_preferences  (saved JSON prefs -> full per-type channel list)
+  :40 _build_default_pref (via the merge's default branch)
+
+The delivery side (send, retry, dedup) lives in async DB services and is not
+property-testable without infrastructure; what IS pure is the contract that
+every notification type always surfaces with sane channel defaults no matter
+what shape of saved JSON comes back from the user row.
+"""
 import pytest
-try:
-    from hypothesis import given, assume, settings, HealthCheck
-    from hypothesis import strategies as st
-    HAS_HYPOTHESIS = True
-except ImportError:
-    HAS_HYPOTHESIS = False
-    def given(*args, **kwargs):
-        def decorator(f): return f
-        return decorator
-    def settings(*args, **kwargs):
-        def decorator(f): return f
-        return decorator
-    assume = None
-    class _StubHealthCheck:
-        too_slow = "too_slow"
-    HealthCheck = _StubHealthCheck
-    class _StubStrategies:
-        @staticmethod
-        def integers(*args, **kwargs): return None
-        @staticmethod
-        def text(*args, **kwargs): return None
-        @staticmethod
-        def lists(*args, **kwargs): return None
-    st = _StubStrategies()
+from hypothesis import given, strategies as st
+
+from app.services.notification_preferences_service import (
+    DEFAULT_NOTIFICATION_TYPES,
+    _merge_preferences,
+)
 
 pytestmark = pytest.mark.property
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(notif_id=st.integers(min_value=1, max_value=1000000))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_delivery_idempotence(notif_id):
-    """Same notification never sent twice."""
-    delivered_once = True
-    can_deliver_again = not delivered_once
-    assert not can_deliver_again
+KNOWN_TYPES = [ntype for ntype, _, _ in DEFAULT_NOTIFICATION_TYPES]
+_META = {ntype: (label, desc) for ntype, label, desc in DEFAULT_NOTIFICATION_TYPES}
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(retry_num=st.integers(min_value=0, max_value=5))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_retry_backoff(retry_num):
-    """Retry delays increase exponentially."""
-    base_delay = 2
-    delay1 = base_delay ** retry_num
-    delay2 = base_delay ** (retry_num + 1)
-    assert delay2 >= delay1
+channel_dicts = st.dictionaries(
+    keys=st.sampled_from(["email", "in_app", "sms", "is_digest"]),
+    values=st.booleans(),
+)
+saved_prefs = st.dictionaries(
+    keys=st.one_of(st.sampled_from(KNOWN_TYPES), st.text(max_size=24)),
+    values=channel_dicts,
+)
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(msg_text=st.text(min_size=1, max_size=500))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_deduplication(msg_text):
-    """Duplicate messages recognized and deduplicated."""
-    hash1 = hash(msg_text)
-    hash2 = hash(msg_text)
-    assert hash1 == hash2
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(time_offset=st.integers(min_value=1, max_value=3600))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_retry_timestamp_monotonicity(time_offset):
-    """Retries have later timestamps than originals."""
-    assume(time_offset > 0)
-    original_time = 0
-    retry_time = original_time + time_offset
-    assert retry_time > original_time
+@given(saved=saved_prefs)
+def test_merge_always_covers_every_type_in_order(saved):
+    """Whatever junk is in the saved JSON (unknown keys included), the merge
+    returns exactly the canonical type list, in canonical order."""
+    merged = _merge_preferences(saved)
+    assert [p.notification_type for p in merged] == KNOWN_TYPES
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(attempt=st.integers(min_value=0, max_value=10))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_max_retry_limit(attempt):
-    """Stops retrying after max attempts."""
-    max_attempts = 5
-    should_retry = attempt < max_attempts
-    assert should_retry == (attempt < max_attempts)
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(failures=st.integers(min_value=0, max_value=10))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_failure_tracking(failures):
-    """Failed messages tracked accurately."""
-    tracked_failures = failures
-    assert tracked_failures == failures
+@given(saved=saved_prefs)
+def test_merge_characterization(saved):
+    """Saved channel flags round-trip; anything unsaved falls back to the
+    defaults (email+in_app on, sms+digest off)."""
+    for pref in _merge_preferences(saved):
+        s = saved.get(pref.notification_type, {})
+        assert pref.channel_email is s.get("email", True)
+        assert pref.channel_in_app is s.get("in_app", True)
+        assert pref.channel_sms is s.get("sms", False)
+        assert pref.is_digest is s.get("is_digest", False)
 
-@pytest.mark.skipif(not HAS_HYPOTHESIS, reason="Hypothesis not installed")
-@given(recipients=st.lists(st.integers(min_value=1, max_value=1000), min_size=1, max_size=50, unique=True))
-@settings(max_examples=50, deadline=500, suppress_health_check=[HealthCheck.too_slow])
-def test_recipient_immutability(recipients):
-    """Notification recipient list doesn't change after creation."""
-    recipients_at_creation = recipients
-    recipients_after = recipients
-    assert recipients_at_creation == recipients_after
+
+@given(saved=saved_prefs)
+def test_labels_and_descriptions_are_canonical(saved):
+    """Display strings always come from the canonical table; saved data can
+    never overwrite them."""
+    for pref in _merge_preferences(saved):
+        label, desc = _META[pref.notification_type]
+        assert pref.label == label
+        assert pref.description == desc
