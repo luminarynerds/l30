@@ -126,3 +126,35 @@ async def test_active_checkout(test_db, test_patron_for_claim, test_catalog_item
     await test_db.commit()
     await test_db.refresh(checkout)
     return checkout
+
+
+@pytest.fixture
+async def admin_client(test_db, test_admin):
+    """Admin-authed client with the staff-scheduling feature guard bypassed."""
+    from httpx import AsyncClient, ASGITransport
+    from app.api.v1 import feature_guards
+    from app.api.v1.auth.helpers import get_current_user
+    from app.core.database import get_db
+    from app.main import app
+
+    async def override_get_db():
+        yield test_db
+
+    async def override_get_current_user():
+        return test_admin
+
+    async def override_guard():
+        return None
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.dependency_overrides[feature_guards.require_staff_scheduling_enabled] = override_guard
+    app.state.setup_complete = True
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
+        app.dependency_overrides.pop(feature_guards.require_staff_scheduling_enabled, None)

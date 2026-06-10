@@ -789,9 +789,9 @@ async def get_fair_scheduling_dashboard(
     # Payroll status
     from ...models.fair_scheduling import PayrollExportBatch
     latest_batch_result = await db.execute(
-        select(PayrollExportBatch).order_by(PayrollExportBatch.created_at.desc())
+        select(PayrollExportBatch).order_by(PayrollExportBatch.id.desc()).limit(1)
     )
-    latest_batch = latest_batch_result.scalar_one_or_none()
+    latest_batch = latest_batch_result.scalars().first()
     payroll_status = {
         "latest_batch": latest_batch.batch_id if latest_batch else None,
         "latest_status": str(latest_batch.export_status) if latest_batch else "none",
