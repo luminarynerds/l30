@@ -1,27 +1,54 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Payroll routes expose pay PII and must require admin, not plain staff."""
+import uuid
+
 import pytest
 
+# Unique email per test: the shared conftest test_staff/test_admin fixtures
+# reuse fixed emails, which UniqueViolates across parametrized cases whenever
+# the test_db teardown's best-effort cleanup aborts on Postgres.
+PASSWORD = "PayrollTest123!"
 
-@pytest.fixture
-async def admin_token(client, test_admin, test_admin_data):
+
+async def _create_user(test_db, role_name: str):
+    from app.core.security import hash_password
+    from app.models.user import User, UserRole
+
+    user = User(
+        email=f"payroll-{role_name}-{uuid.uuid4().hex[:12]}@example.com",
+        password_hash=hash_password(PASSWORD),
+        first_name="Payroll",
+        last_name=role_name.capitalize(),
+        role=UserRole[role_name.upper()],
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
+
+
+async def _login(client, email: str) -> str:
     resp = await client.post(
         "/api/v1/auth/login",
-        json={"username": test_admin_data["email"], "password": test_admin_data["password"]},
+        json={"username": email, "password": PASSWORD},
     )
     assert resp.status_code == 200, resp.text
     return resp.json()["access_token"]
 
 
 @pytest.fixture
-async def staff_token(client, test_staff, test_staff_data):
-    resp = await client.post(
-        "/api/v1/auth/login",
-        json={"username": test_staff_data["email"], "password": test_staff_data["password"]},
-    )
-    assert resp.status_code == 200, resp.text
-    return resp.json()["access_token"]
+async def admin_token(client, test_db):
+    user = await _create_user(test_db, "admin")
+    return await _login(client, user.email)
+
+
+@pytest.fixture
+async def staff_token(client, test_db):
+    user = await _create_user(test_db, "staff")
+    return await _login(client, user.email)
 
 
 PAYROLL_ROUTES = [
@@ -38,7 +65,8 @@ async def test_staff_token_is_forbidden_from_payroll(client, staff_token, method
     headers = {"Authorization": f"Bearer {staff_token}"}
     resp = await getattr(client, method)(path, params=PARAMS, headers=headers)
     assert resp.status_code == 403, f"{path}: {resp.status_code} {resp.text}"
-    assert "admin" in resp.json()["detail"].lower()
+    # HTTPExceptions are wrapped as {"error": {"code", "message", ...}}.
+    assert "admin" in resp.json()["error"]["message"].lower()
 
 
 @pytest.mark.parametrize("method,path", PAYROLL_ROUTES)
