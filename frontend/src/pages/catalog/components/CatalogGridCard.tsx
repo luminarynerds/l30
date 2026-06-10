@@ -211,19 +211,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           onMouseEnter={prefetchItem}
           onFocus={prefetchItem}
           className="focus:outline-none after:content-[''] after:absolute after:inset-0 after:rounded-xl focus:after:ring-2 focus:after:ring-lsc-rose focus:after:ring-offset-2 dark:focus:after:ring-offset-lsc-dark"
-          aria-label={
-            (item.author && shelfLabel
-              ? t('catalog.card.ariaLabelFull', { title: item.title, author: item.author, status: statusLabel(item.status), shelfLabel })
-              : item.author
-              ? t('catalog.card.ariaLabelNoShelf', { title: item.title, author: item.author, status: statusLabel(item.status) })
-              : shelfLabel
-              ? t('catalog.card.ariaLabelNoAuthor', { title: item.title, status: statusLabel(item.status), shelfLabel })
-              : t('catalog.card.ariaLabelMinimal', { title: item.title, status: statusLabel(item.status) }))
-            + (moods.length > 0 ? t('catalog.card.ariaLabelMoodSuffix', { moods: moods.join(' · ') }) : '')
-            + `, ${FORMAT_LABELS[item.item_type] || item.item_type}`
-            + (copyCountText ? `, ${copyCountText}` : '')
-            + (item.is_large_print ? `, ${t('catalog.card.largePrint', 'Large print')}` : '')
-          }
+          aria-labelledby={`${titleId} ${statusId}`}
         >
           <span id={titleId}>{item.title}</span>
         </Link>
@@ -239,9 +227,14 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
       <div className="flex items-center gap-1 text-xs text-earth-500 dark:text-lsc-cream/55 truncate" aria-hidden="true">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
-        {item.is_large_print && <span className="ml-0.5 text-[10px] font-semibold text-status-warning-600 dark:text-status-warning-400">{t('catalog.card.largePrintShort', 'LP')}</span>}
+        {item.is_large_print && <span className="ml-0.5 text-xs font-semibold text-status-warning-600 dark:text-status-warning-400">{t('catalog.card.largePrintShort', 'LP')}</span>}
         {moods.length > 0 && <span className="text-earth-400 dark:text-lsc-cream/40 truncate">· {moods[0]}</span>}
       </div>
+      {item.location && (
+        <p className="text-xs text-earth-400 dark:text-lsc-cream/40 truncate mt-0.5" aria-hidden="true">
+          {item.location}
+        </p>
+      )}
       {canPlaceHold && (
         <button
           type="button"

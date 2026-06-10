@@ -62,7 +62,7 @@ export default function MoodResultsPage() {
         filtered.sort((a, b) => {
           const checkoutDiff = (b.total_checkouts ?? 0) - (a.total_checkouts ?? 0)
           if (checkoutDiff !== 0) return checkoutDiff
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          return new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
         })
         setItems(filtered)
       })

@@ -15,8 +15,7 @@ export function useItemDetail(id: number | undefined) {
     queryKey: ['catalog-item', id],
     queryFn: () => getCatalogItem(Number(id)),
     enabled: !!id,
-    refetchInterval: 15000,
-    refetchIntervalInBackground: true,
+    refetchInterval: 60_000,
   })
 
   return { item, isLoading, error, refetch }

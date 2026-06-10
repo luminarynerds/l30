@@ -93,7 +93,7 @@ export interface CatalogItem {
   page_count: number | null
   location: string | null
   barcode: string | null
-  created_at: string
+  created_at: string | null
   updated_at: string | null
   is_large_print: boolean
   /**

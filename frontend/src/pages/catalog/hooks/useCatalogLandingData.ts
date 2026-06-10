@@ -30,25 +30,15 @@ export interface ReadingListSummary {
 export function useCatalogLandingData() {
   const { data: curatedShelves } = useQuery({
     queryKey: ['curated-shelves'],
-    queryFn: async () => {
-      try {
-        return (await fetchApi('/curated-shelves')) as CuratedShelf[]
-      } catch {
-        return []
-      }
-    },
+    queryFn: () => fetchApi('/curated-shelves') as Promise<CuratedShelf[]>,
     staleTime: 300_000,
   })
 
   const { data: readingLists } = useQuery({
     queryKey: ['public-reading-lists'],
     queryFn: async () => {
-      try {
-        const json = await fetchApi('/reading-lists/public?sort=alphabetical&per_page=10')
-        return (json.data || json.lists || []) as ReadingListSummary[]
-      } catch {
-        return []
-      }
+      const json = await fetchApi('/reading-lists/public?sort=alphabetical&per_page=10')
+      return json.data as ReadingListSummary[]
     },
     staleTime: 300_000,
   })
