@@ -63,7 +63,11 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-    email = Column(String(255), unique=True, index=True, nullable=False)
+    # Encrypted at rest. Uniqueness + lookup move to email_hash (a blind index
+    # over the normalized lowercased email); a unique index on ciphertext would
+    # be meaningless.
+    email = Column(EncryptedString(500), nullable=False)
+    email_hash = Column(String(64), unique=True, index=True, nullable=True)
     password_hash = Column(String(255), nullable=True)
 
     first_name = Column(EncryptedString(500), nullable=False)
@@ -698,6 +702,22 @@ def name_blind_hash(value: str) -> str:
     return hash_pii(value, field="name")
 
 
+def email_blind_hash(value: str) -> str:
+    from ..core.encryption import hash_pii
+    return hash_pii(value, field="email")
+
+
+def email_match_clause(value: str):
+    """Exact-match clause for an email via the blind index. Replaces both
+    ``User.email == x`` and substring ``User.email.ilike('%x%')`` lookups
+    (email is encrypted; substring search on ciphertext is impossible, so
+    email search is now exact-match). Returns None for an empty value."""
+    normalized = (value or "").strip().lower()
+    if not normalized:
+        return None
+    return User.email_hash == email_blind_hash(normalized)
+
+
 def _norm_name(value) -> str:
     return (value or "").strip().lower()
 
@@ -743,12 +763,29 @@ def name_search_clause(search: str):
     return or_(*clauses)
 
 
+def name_or_email_clause(search: str):
+    """Blind-index clause matching a patron by name (exact/last-prefix) OR by
+    exact email. Convenience for the many staff search sites that ilike'd both
+    encrypted columns. Returns None when the query is empty."""
+    from sqlalchemy import or_
+
+    parts = [c for c in (name_search_clause(search), email_match_clause(search)) if c is not None]
+    if not parts:
+        return None
+    return or_(*parts)
+
+
 def _recompute_name_hashes(user: "User") -> None:
     first = _norm_name(user.first_name)
     last = _norm_name(user.last_name)
     user.first_name_hash = name_blind_hash(first) if first else None
     user.last_name_hash = name_blind_hash(last) if last else None
     user.last_name_prefix_hash = last_name_prefix_hashes(last) or None
+
+
+def _recompute_email_hash(user: "User") -> None:
+    normalized = (user.email or "").strip().lower()
+    user.email_hash = email_blind_hash(normalized) if normalized else None
 
 
 def _recompute_phone_hash(user: "User") -> None:
@@ -774,4 +811,5 @@ def _user_before_write(mapper, connection, target: "User") -> None:
     # Reading the encrypted attrs here is greenlet-safe: values are already
     # loaded, no DB I/O.
     _recompute_name_hashes(target)
+    _recompute_email_hash(target)
     _recompute_phone_hash(target)

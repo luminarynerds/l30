@@ -23,7 +23,7 @@ from ....core.security import (
     validate_password,
     verify_password_async,
 )
-from ....models.user import PasswordHistory, RefreshToken, User
+from ....models.user import PasswordHistory, RefreshToken, User, email_blind_hash
 from ....schemas.user import (
     ChangePasswordRequest,
     ForgotPasswordRequest,
@@ -72,7 +72,7 @@ async def forgot_password(
             detail="Captcha verification failed. Please retry."
         )
 
-    result = await db.execute(select(User).where(User.email == forgot_request.email))
+    result = await db.execute(select(User).where(User.email_hash == email_blind_hash(forgot_request.email)))
     user = result.scalar_one_or_none()
 
     # Only allow password reset for verified email accounts
@@ -380,7 +380,7 @@ async def resend_verification(
             detail="Captcha verification failed. Please retry."
         )
 
-    result = await db.execute(select(User).where(User.email == resend_request.email))
+    result = await db.execute(select(User).where(User.email_hash == email_blind_hash(resend_request.email)))
     user = result.scalar_one_or_none()
 
     if user and not user.email_verified:

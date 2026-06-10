@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.pagination import PaginationParams, calculate_total_pages
 from ...models.audit_log import AuditAction, AuditLog
-from ...models.user import User, UserRole
+from ...models.user import User, UserRole, email_blind_hash
 from .auth import get_current_user
 
 logger = get_logger(__name__)
@@ -238,11 +238,10 @@ async def get_privacy_audit_logs(
         from sqlalchemy.orm import joinedload
 
         query = query.where(AuditLog.target_user).select_entity_from(AuditLog)
-        # Filter by partial email match
-        safe_email = user_email.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        # Email encrypted: exact-match via blind index (substring search dropped).
         query = query.filter(
             AuditLog.target_user.has(
-                User.email.ilike(f"%{safe_email}%")  # type: ignore
+                User.email_hash == email_blind_hash(user_email)  # type: ignore
             )
         )
 
@@ -527,9 +526,9 @@ async def get_staff_activity_audit_logs(
         query = query.where(AuditLog.admin_id == admin_id)
 
     if admin_email is not None:
-        safe_admin_email = admin_email.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        # Email encrypted: exact-match via blind index (substring search dropped).
         query = query.where(
-            AuditLog.admin.has(User.email.ilike(f"%{safe_admin_email}%"))  # type: ignore
+            AuditLog.admin.has(User.email_hash == email_blind_hash(admin_email))  # type: ignore
         )
 
     if action is not None:
@@ -550,7 +549,7 @@ async def get_staff_activity_audit_logs(
         count_query = count_query.where(AuditLog.admin_id == admin_id)
     if admin_email is not None:
         count_query = count_query.where(
-            AuditLog.admin.has(User.email.ilike(f"%{safe_admin_email}%"))  # type: ignore
+            AuditLog.admin.has(User.email_hash == email_blind_hash(admin_email))  # type: ignore
         )
     if action is not None:
         count_query = count_query.where(AuditLog.action == audit_action)

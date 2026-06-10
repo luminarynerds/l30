@@ -13,7 +13,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, EmailStr, field_validator
-from sqlalchemy import and_, extract, func, or_, select
+from sqlalchemy import and_, extract, false, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -26,7 +26,7 @@ from ...core.security import (
     hash_reset_token,
 )
 from ...models.audit_log import AuditAction, AuditLog
-from ...models.user import User, UserRole
+from ...models.user import User, UserRole, name_search_clause, email_match_clause, email_blind_hash
 from ...schemas.user import UserResponse, UserListResponse
 
 from .auth import get_current_user
@@ -309,11 +309,13 @@ async def export_users_csv(
         # SECURITY: Escape SQL ILIKE special characters to prevent injection
         search_escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = f"%{search_escaped}%"
+        # email + names encrypted: exact email-hash + name blind index, not substring.
+        _name_clause = name_search_clause(search)
+        _email_clause = email_match_clause(search)
         query = query.where(
-            (User.email.ilike(search_filter))
-            | (User.first_name.ilike(search_filter))
-            | (User.last_name.ilike(search_filter))
-            | (User.library_card.ilike(search_filter))
+            (User.library_card.ilike(search_filter))
+            | (_email_clause if _email_clause is not None else false())
+            | (_name_clause if _name_clause is not None else false())
         )
 
     query = query.order_by(User.created_at.desc())
@@ -418,11 +420,13 @@ async def list_users(
         # Replace % and _ with escaped versions to treat them as literals
         search_escaped = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = f"%{search_escaped}%"
+        # email + names encrypted: exact email-hash + name blind index, not substring.
+        _name_clause = name_search_clause(search)
+        _email_clause = email_match_clause(search)
         query = query.where(
-            (User.email.ilike(search_filter))
-            | (User.first_name.ilike(search_filter))
-            | (User.last_name.ilike(search_filter))
-            | (User.library_card.ilike(search_filter))
+            (User.library_card.ilike(search_filter))
+            | (_email_clause if _email_clause is not None else false())
+            | (_name_clause if _name_clause is not None else false())
         )
 
     count_query = select(func.count()).select_from(query.subquery())
@@ -469,7 +473,7 @@ async def create_user(
                 detail="Only SUPER_ADMIN can create SUPER_ADMIN users"
             )
 
-    existing = await db.execute(select(User).where(User.email == user_data.email))
+    existing = await db.execute(select(User).where(User.email_hash == email_blind_hash(user_data.email)))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
 

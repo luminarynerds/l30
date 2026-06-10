@@ -24,7 +24,7 @@ from ...models.home_delivery import (
     HomeDeliveryEnrollment, HomeDeliveryEnrollmentStatus, HomeDeliveryItemRequest,
     ReadingPreferenceProfile
 )
-from ...models.user import User
+from ...models.user import User, name_search_clause
 from ...schemas.home_delivery import (
     HomeDeliveryApplicationCreate, HomeDeliveryApplicationListResponse,
     HomeDeliveryApplicationResponse, HomeDeliveryApplicationReview,
@@ -176,10 +176,11 @@ async def list_applications(
 
     if search:
         safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        # Names encrypted: exact/last-prefix blind index, not substring.
+        _name_clause = name_search_clause(search)
         search_filter = or_(
-            User.first_name.ilike(f"%{safe_search}%"),
-            User.last_name.ilike(f"%{safe_search}%"),
-            User.library_card.ilike(f"%{safe_search}%")
+            User.library_card.ilike(f"%{safe_search}%"),
+            *([_name_clause] if _name_clause is not None else []),
         )
         query = query.join(User, HomeDeliveryApplication.patron_id == User.id).where(search_filter)
         count_query = count_query.join(User, HomeDeliveryApplication.patron_id == User.id).where(search_filter)
@@ -364,10 +365,11 @@ async def list_enrollments(
 
     if search:
         safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        # Names encrypted: exact/last-prefix blind index, not substring.
+        _name_clause = name_search_clause(search)
         search_filter = or_(
-            User.first_name.ilike(f"%{safe_search}%"),
-            User.last_name.ilike(f"%{safe_search}%"),
-            User.library_card.ilike(f"%{safe_search}%")
+            User.library_card.ilike(f"%{safe_search}%"),
+            *([_name_clause] if _name_clause is not None else []),
         )
         query = query.join(User, HomeDeliveryEnrollment.patron_id == User.id).where(search_filter)
         count_query = count_query.join(User, HomeDeliveryEnrollment.patron_id == User.id).where(search_filter)

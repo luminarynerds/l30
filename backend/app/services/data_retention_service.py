@@ -89,10 +89,11 @@ async def _get_minor_patron_ids(db: AsyncSession) -> set[int]:
 async def _get_minor_patron_emails(db: AsyncSession, minor_ids: set[int]) -> set[str]:
     if not minor_ids:
         return set()
+    # Email is encrypted: select the column (auto-decrypted) and lower app-side.
     result = await db.execute(
-        select(func.lower(User.email)).where(User.id.in_(minor_ids))
+        select(User.email).where(User.id.in_(minor_ids))
     )
-    return {row[0] for row in result.all() if row[0]}
+    return {row[0].lower() for row in result.all() if row[0]}
 
 
 async def cleanup_expired_refresh_tokens(db: AsyncSession) -> int:
@@ -703,9 +704,9 @@ async def anonymize_old_event_registrations(
     held_emails: set[str] = set()
     if held_patron_ids:
         email_result = await db.execute(
-            select(func.lower(User.email)).where(User.id.in_(held_patron_ids))
+            select(User.email).where(User.id.in_(held_patron_ids))
         )
-        held_emails = {row[0] for row in email_result.all() if row[0]}
+        held_emails = {row[0].lower() for row in email_result.all() if row[0]}
 
     # Use end_time when available, otherwise fall back to start_time.
     event_time = func.coalesce(Event.end_time, Event.start_time)
@@ -899,9 +900,9 @@ async def _anonymize_minor_event_registrations(
     held_emails: set[str] = set()
     if held_patron_ids:
         email_result = await db.execute(
-            select(func.lower(User.email)).where(User.id.in_(held_patron_ids))
+            select(User.email).where(User.id.in_(held_patron_ids))
         )
-        held_emails = {row[0] for row in email_result.all() if row[0]}
+        held_emails = {row[0].lower() for row in email_result.all() if row[0]}
 
     target_emails = minor_emails - held_emails
 

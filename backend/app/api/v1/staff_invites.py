@@ -13,7 +13,7 @@ from .dependencies import require_admin
 from ...core.database import get_db
 from ...core.security import create_reset_token, hash_reset_token, hash_password
 from ...core.staff_invite_email import send_staff_invite_email
-from ...models.user import User, UserRole
+from ...models.user import User, UserRole, email_blind_hash
 from ...models.audit_log import AuditAction
 from .users import create_audit_log, get_client_ip
 
@@ -43,7 +43,7 @@ async def create_staff_invite(
     if payload.role == UserRole.SUPER_ADMIN and admin_user.role != UserRole.SUPER_ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only SUPER_ADMIN can invite SUPER_ADMIN")
 
-    existing = await db.execute(select(User).where(User.email == payload.email))
+    existing = await db.execute(select(User).where(User.email_hash == email_blind_hash(payload.email)))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
 
