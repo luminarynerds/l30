@@ -6,13 +6,14 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.models.catalog import CatalogItem, ItemType
+from app.models.catalog import CatalogingStatus, CatalogItem, ItemType
 from app.models.home import (
     HomeHeroPick,
     HomePageConfig,
     HomeShelf,
     HomeShelfQueryKind,
 )
+from app.models.staff_picks import StaffPicksItem, StaffPicksList
 from app.services.home_page import resolve_home_page
 
 
@@ -115,14 +116,25 @@ async def test_resolve_home_page_full_happy_path(db):
                 author=f"Author {i}",
                 item_type=ItemType.book,
                 subjects="Fiction, Mystery",
-                staff_pick=(i < 2),
-                featured_at=now - timedelta(hours=i) if i < 2 else None,
+                cataloging_status=CatalogingStatus.CATALOGED,
             )
         )
     db.add_all(items)
     await db.commit()
     for it in items:
         await db.refresh(it)
+
+    # --- Staff picks list: feeds the staff-picks shelf (newest added first) -
+    sp_list = StaffPicksList(title="Staff Picks", is_active=True)
+    db.add(sp_list)
+    await db.commit()
+    await db.refresh(sp_list)
+    db.add_all([
+        # items[0] added most recently -> sorts first on the shelf
+        StaffPicksItem(list_id=sp_list.id, catalog_item_id=items[1].id, added_at=now - timedelta(hours=1)),
+        StaffPicksItem(list_id=sp_list.id, catalog_item_id=items[0].id, added_at=now),
+    ])
+    await db.commit()
 
     # --- Page config --------------------------------------------------------
     db.add(
@@ -260,11 +272,11 @@ async def test_resolve_home_page_full_happy_path(db):
     # new_arrivals respects max_items=4.
     assert len(by_slug["new-this-week"].items) == 4
 
-    # staff_picks only includes flagged rows, ordered by featured_at desc.
+    # staff_picks shows items from active staff-picks lists, newest added first.
     sp = by_slug["staff-picks"].items
     assert len(sp) == 2
     assert {it.id for it in sp} == {items[0].id, items[1].id}
-    assert sp[0].id == items[0].id  # featured_at is more recent
+    assert sp[0].id == items[0].id  # items[0] added most recently
 
     # subject substring matches all 6 (all have "Mystery" in subjects).
     assert len(by_slug["mystery"].items) == 6
