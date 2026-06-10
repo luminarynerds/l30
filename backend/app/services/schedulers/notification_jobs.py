@@ -271,7 +271,7 @@ async def send_hold_expiration_reminders() -> None:
                         Hold.reminder_sent_at.is_(None),  # No reminder sent yet
                     )
                 )
-                .with_for_update(skip_locked=True)
+                .with_for_update(skip_locked=True, of=Hold)
             )
 
             result = await db.execute(stmt)
@@ -534,7 +534,7 @@ async def _send_hold_expiring_tomorrow_communications(
                 Hold.reminder_sent_at.is_(None),
             )
         )
-        .with_for_update(skip_locked=True)
+        .with_for_update(skip_locked=True, of=Hold)
     )
     holds = (await db.execute(stmt)).unique().scalars().all()
 
