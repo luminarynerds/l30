@@ -1600,6 +1600,10 @@
     "challengeNotice": {
       "message": "This title has been challenged or banned in some communities.",
       "learnMore": "Learn more about intellectual freedom →"
+    },
+    "series": {
+      "partOf": "Part of the {{seriesName}} series",
+      "partOfNumbered": "{{seriesName}} series · {{seriesNumber}}"
     }
   },
   "circulation": {
@@ -12783,7 +12787,8 @@
       "searchReadingOrders": "Search reading orders"
     },
     "browseSeries": {
-      "searchSeries": "Search series"
+      "searchSeries": "Search series",
+      "seeTitlesIn": "See titles in the {{seriesName}} series"
     },
     "browseStoryArcs": {
       "searchStoryArcs": "Search story arcs"
@@ -13026,7 +13031,8 @@
     },
     "itemHeader": {
       "nextImage": "Next image",
-      "previousImage": "Previous image"
+      "previousImage": "Previous image",
+      "viewSeries": "View all titles in the {{seriesName}} series"
     },
     "itemRequests": {
       "cancelItemRequest": "Cancel item request",
@@ -15565,5 +15571,19 @@
     "title": "Transparency",
     "listLabel": "Transparency resources",
     "openLink": "Open"
+  },
+  "browseSeries": {
+    "badge": "Series browser",
+    "heading": "Browse Series",
+    "subtitle": "The most collected series in our catalog. Pick one to see every title we hold.",
+    "searchPlaceholder": "Filter series by name...",
+    "loading": "Loading series...",
+    "foundCount": "Found {{count}} series",
+    "titleCount": "{count, plural, one {# title} other {# titles}}",
+    "seeTitles": "See titles in this series",
+    "emptyHeading": "No series found",
+    "emptyFiltered": "No series match that name. Try a shorter search, or search the full catalog.",
+    "emptyNone": "No items in the catalog have series information yet.",
+    "browseCatalog": "Browse the full catalog"
   }
 }
