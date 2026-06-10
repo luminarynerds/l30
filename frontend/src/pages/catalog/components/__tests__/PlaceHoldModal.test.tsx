@@ -54,9 +54,12 @@ vi.mock('../../hooks/useRelatedFormats', () => ({
   useRelatedFormats: () => ({ formats: [] }),
 }))
 
-vi.mock('@/i18n', () => ({
-  t: (key: string) => key,
-}))
+// Use the real translator so the modal's English copy (and interpolated
+// status labels) render as users see them.
+vi.mock('@/i18n', async () => {
+  const actual = await vi.importActual<typeof import('@/i18n/translations')>('@/i18n/translations')
+  return { t: actual.t }
+})
 
 vi.mock('@/i18n/I18nContext', () => ({
   useTranslation: () => ({
@@ -174,5 +177,30 @@ describe('PlaceHoldModal — hold queue info', () => {
     mocks.fetchApi.mockClear()
     renderModal()
     expect(mocks.fetchApi).not.toHaveBeenCalled()
+  })
+})
+
+// ---- i18n / status enum surfacing -----------------------------------------
+
+describe('PlaceHoldModal — translated copy and status labels', () => {
+  it('renders a human status label instead of the raw enum', async () => {
+    mocks.fetchApi.mockResolvedValueOnce({ queue_size: 0, estimated_wait_days: null, total_copies: 1 })
+    renderModal({ ...ITEM, status: 'checked_out' })
+
+    expect(
+      await screen.findByText(/this item is currently checked out\./i),
+    ).toBeInTheDocument()
+    // Raw enum must not leak into the UI.
+    expect(screen.queryByText(/checked_out/)).not.toBeInTheDocument()
+  })
+
+  it('renders translated modal chrome (title, labels, buttons)', () => {
+    renderModal()
+
+    expect(screen.getByRole('heading', { name: 'Place Hold' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Format')).toBeInTheDocument()
+    expect(screen.getByLabelText('Pickup location')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /confirm hold/i })).toBeInTheDocument()
   })
 })

@@ -1531,7 +1531,33 @@
       "signInToBorrow": "Sign in to borrow"
     },
     "availableNowAsEbook": "Available now as an ebook",
-    "alsoAvailableAsEbook": "Also available as an ebook"
+    "alsoAvailableAsEbook": "Also available as an ebook",
+    "statusLabels": {
+      "available": "Available",
+      "checked_out": "Checked Out",
+      "on_hold": "On Hold",
+      "in_transit": "In Transit",
+      "on_order": "On Order",
+      "in_processing": "In Processing",
+      "missing": "Missing",
+      "lost": "Lost",
+      "damaged": "Damaged",
+      "withdrawn": "Withdrawn",
+      "reference": "Reference Only",
+      "restricted": "Restricted"
+    },
+    "placeHoldModal": {
+      "prompt": "Would you like to place a hold on \"{{title}}\"?",
+      "statusNotice": "This item is currently {{status}}. You will be notified when it becomes available. No pressure - take your time deciding.",
+      "cancelAnytime": "You can cancel this hold at any time from your account page.",
+      "formatLabel": "Format",
+      "pickupLocationLabel": "Pickup location",
+      "defaultBranch": "Default (home branch)",
+      "placingHold": "Placing Hold...",
+      "confirmHold": "Confirm Hold",
+      "holdPlacedAnnouncement": "Hold placed successfully",
+      "holdFailedAnnouncement": "Failed to place hold"
+    }
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",

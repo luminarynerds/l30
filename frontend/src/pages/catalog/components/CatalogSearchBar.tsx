@@ -92,6 +92,7 @@ function KeyboardShortcutHelp() {
         className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/70 dark:text-lsc-cream/50 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"
         aria-label={t('catalog.keyboardShortcuts', 'Keyboard shortcuts')}
         aria-expanded={open}
+        data-keyboard-shortcuts-help
       >
         <HelpCircle className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -148,6 +149,8 @@ export default function CatalogSearchBar({
   const [searchParams] = useSearchParams()
   const [surpriseLoading, setSurpriseLoading] = useState(false)
   const [surpriseError, setSurpriseError] = useState<string | null>(null)
+
+  const suggestionsOpen = showSuggestions && suggestions.length > 0 && searchQuery.trim().length >= 2
 
   const handleSurprise = async () => {
     setSurpriseLoading(true)
@@ -216,8 +219,13 @@ export default function CatalogSearchBar({
             role="combobox"
             aria-label={t('catalog.searchAriaLabel')}
             aria-autocomplete="list"
-            aria-controls="catalog-suggestions"
-            aria-expanded={showSuggestions && suggestions.length > 0}
+            aria-controls={suggestionsOpen ? 'catalog-suggestions' : undefined}
+            aria-activedescendant={
+              suggestionsOpen && selectedSuggestionIndex >= 0
+                ? `catalog-suggestion-${selectedSuggestionIndex}`
+                : undefined
+            }
+            aria-expanded={suggestionsOpen}
             className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
           />
           {searchQuery && (
@@ -264,7 +272,7 @@ export default function CatalogSearchBar({
             {surpriseError}
           </div>
         )}
-      {showSuggestions && suggestions.length > 0 && searchQuery.trim().length >= 2 && (
+      {suggestionsOpen && (
         <div
           id="catalog-suggestions"
           role="listbox"
@@ -274,6 +282,7 @@ export default function CatalogSearchBar({
           {suggestions.map((suggestion, index) => (
             <button
               key={`${suggestion.title}-${suggestion.author}-${index}`}
+              id={`catalog-suggestion-${index}`}
               onClick={() => onSuggestionSelect(suggestion)}
               className={clsx(
                 'flex items-center gap-3 w-full px-4 py-3 text-left text-sm transition-colors',

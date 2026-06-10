@@ -2,6 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { t } from '@/i18n'
+
 // ---------------------------------------------------------------------------
 // Status helpers
 // ---------------------------------------------------------------------------
@@ -53,6 +55,14 @@ export function statusLabel(status: string): string {
     restricted: 'Restricted',
   }
   return labels[status] || status.replace(/_/g, ' ')
+}
+
+/**
+ * Locale-aware status label. Looks up catalog.statusLabels.<enum> and falls
+ * back to the English statusLabel() mapping for unknown values.
+ */
+export function statusLabelI18n(status: string): string {
+  return t(`catalog.statusLabels.${status}`, statusLabel(status))
 }
 
 /** Badge copy mapped from the three-state status color. */
