@@ -751,7 +751,7 @@ use it.
      shelf, which shows the newest additions across all active lists.
    - Deactivating a list removes it from both places.
 
-3. HOMEPAGE MANAGER (/staff/homepage) — admins only
+3. HOMEPAGE MANAGER (/staff/homepage) — any staff member
    - Quick links and the library-hours strip. Nothing else.
 
 4. HOMEPAGE QUOTES (/staff/admin/homepage-quotes) — admins only
