@@ -13,6 +13,7 @@ algorithms that can be verified without a live database.
 
 import pytest
 from datetime import date, time, datetime, timedelta
+from decimal import Decimal
 from unittest.mock import MagicMock, patch, PropertyMock
 from dataclasses import dataclass
 
@@ -328,6 +329,13 @@ class TestPayrollHelpers:
             holiday_multiplier = 2.0
             weekend_differential = 1.1
             evening_differential = 1.15
+            hourly_rate_at_pay = Decimal("20.00")
+            regular_pay = Decimal("160.00")
+            overtime_pay = Decimal("0.00")
+            holiday_pay = Decimal("0.00")
+            weekend_differential_pay = Decimal("0.00")
+            evening_differential_pay = Decimal("0.00")
+            total_pay = Decimal("160.00")
             scheduled_hours = 8.0
             actual_hours = 8.0
             pay_period_start = date(2024, 3, 4)
@@ -338,7 +346,9 @@ class TestPayrollHelpers:
 
         assert "Staff ID" in csv_data
         assert "Regular Hours" in csv_data
+        assert "Total Pay" in csv_data
         assert "8.0" in csv_data
+        assert "160.00" in csv_data
 
     def test_csv_export_empty(self, service):
         """Empty records should still produce header."""
@@ -361,6 +371,13 @@ class TestPayrollHelpers:
             holiday_multiplier = 2.0
             weekend_differential = 1.1
             evening_differential = 1.15
+            hourly_rate_at_pay = Decimal("20.00")
+            regular_pay = Decimal("160.00")
+            overtime_pay = Decimal("0.00")
+            holiday_pay = Decimal("0.00")
+            weekend_differential_pay = Decimal("0.00")
+            evening_differential_pay = Decimal("0.00")
+            total_pay = Decimal("160.00")
             scheduled_hours = 8.0
             actual_hours = 8.0
 
@@ -377,6 +394,7 @@ class TestPayrollHelpers:
         assert len(parsed["records"]) == 1
         assert parsed["records"][0]["staff_id"] == 1
         assert parsed["records"][0]["regular_hours"] == 8.0
+        assert parsed["records"][0]["total_pay"] == "160.00"
 
     def test_json_export_empty(self, service):
         """Empty records should produce valid JSON."""

@@ -9,7 +9,17 @@ from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.staff_pay_rate import StaffPayRate
-from ..models.user import User
+from ..models.user import User, UserRole
+
+# Roles that can clock in/out and so can carry an hourly rate. Mirrors
+# EMPLOYEE_ROLES in StaffTimesheetEditorPage.tsx.
+CLOCK_CAPABLE_ROLES = (
+    UserRole.STAFF,
+    UserRole.ADMIN,
+    UserRole.DIRECTOR,
+    UserRole.SUPER_ADMIN,
+    UserRole.BOOKMOBILE,
+)
 
 
 class PayRateService:
@@ -68,7 +78,12 @@ class PayRateService:
 
     async def list_current(self) -> list[tuple[User, Optional[StaffPayRate]]]:
         users_q = await self.db.execute(
-            select(User).where(User.is_active.is_(True)).order_by(User.first_name)
+            select(User)
+            .where(and_(
+                User.is_active.is_(True),
+                User.role.in_(CLOCK_CAPABLE_ROLES),
+            ))
+            .order_by(User.first_name)
         )
         users = list(users_q.scalars().all())
 
