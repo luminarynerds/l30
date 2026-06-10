@@ -108,7 +108,10 @@ async def test_patron_search_matrix(client, db):
 
     scenarios = [
         ("exact name", "Alex Smith", alpha.id),
-        ("partial name", "Ale", alpha.id),
+        # Name search is now exact-first/exact-last/last-name-PREFIX via blind
+        # index (encryption-at-rest dropped substring-anywhere). A last-name
+        # prefix matches; a first-name partial like "Ale" no longer does.
+        ("last-name prefix", "Smi", alpha.id),
         ("phone", "5551234567", alpha.id),
         ("email", "alex.smith@example.com", alpha.id),
         ("card", "CARD-1001", alpha.id),
