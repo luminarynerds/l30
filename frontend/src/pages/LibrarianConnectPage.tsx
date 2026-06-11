@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp } from 'lucide-react'
+import { useSearchParams, Link } from 'react-router-dom';
+import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp, Code2, Library, Accessibility } from 'lucide-react'
 import { useBranding } from '@/contexts/BrandingContext'
 import { fetchApi } from '@/api/fetchApi'
 
@@ -157,6 +157,54 @@ export default function LibrarianConnectPage() {
               <p className="text-3xl font-bold text-lsc-dark/70 dark:text-lsc-cream/70">$10</p>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">Per Copy, Always</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Beyond ebooks: the full ILS */}
+      <section className="py-16 px-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
+            More than ebooks. A complete library system.
+          </h2>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-2xl mx-auto mb-12 leading-relaxed">
+            The indie ebook lending here runs on L30, a complete, open-source library system.
+            Catalog, circulation, holds, staff tools, the whole thing. The site you&rsquo;re on is a real
+            library running on it. If you&rsquo;re rethinking your ILS, not just your ebooks, there&rsquo;s a lot more here.
+          </p>
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="w-14 h-14 mx-auto mb-4 bg-lsc-rose/10 rounded-xl flex items-center justify-center">
+                <Code2 className="w-7 h-7 text-lsc-rose" />
+              </div>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Open source, yours to own</h3>
+              <p className="text-earth-600 dark:text-earth-400 text-sm">
+                AGPL-licensed. No per-seat fees, no vendor lock-in. Self-host it or let us run it. Your data stays yours.
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="w-14 h-14 mx-auto mb-4 bg-sage-100 dark:bg-sage-900/30 rounded-xl flex items-center justify-center">
+                <Library className="w-7 h-7 text-sage-600" />
+              </div>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">The whole catalog stack</h3>
+              <p className="text-earth-600 dark:text-earth-400 text-sm">
+                Cataloging, circulation, holds, acquisitions, reports, staff tools. Everything a small library runs on, in one system.
+              </p>
+            </div>
+            <div className="text-center">
+              <div className="w-14 h-14 mx-auto mb-4 bg-status-warning-100 dark:bg-status-warning-900/30 rounded-xl flex items-center justify-center">
+                <Accessibility className="w-7 h-7 text-status-warning-600" />
+              </div>
+              <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Accessible by default</h3>
+              <p className="text-earth-600 dark:text-earth-400 text-sm">
+                Built on Atkinson Hyperlegible with a neurodivergent-aware toolkit. WCAG is the floor, not an upsell.
+              </p>
+            </div>
+          </div>
+          <div className="text-center mt-12">
+            <Link to="/for-libraries" className="inline-flex items-center gap-2 px-6 py-3 border border-lsc-dark dark:border-lsc-cream text-lsc-dark dark:text-lsc-cream font-medium rounded-lg motion-safe:transition-colors hover:bg-lsc-dark hover:text-lsc-cream dark:hover:bg-lsc-cream dark:hover:text-lsc-dark">
+              See L30 for libraries &rarr;
+            </Link>
           </div>
         </div>
       </section>
