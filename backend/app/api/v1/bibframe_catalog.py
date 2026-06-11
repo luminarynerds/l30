@@ -108,8 +108,43 @@ async def search_bibframe_catalog(
         query = query.where(BibframeWork.title.ilike(f"%{title_escaped}%"))
         count_query = count_query.where(BibframeWork.title.ilike(f"%{title_escaped}%"))
 
-    # Note: Author and subject filtering would require joins with contributor/subject tables
-    # For now, we search these in the genre_form and summary fields as a simplified approach
+    if author:
+        author_escaped = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        author_pattern = f"%{author_escaped}%"
+        author_subquery = (
+            select(work_contributors.c.work_id)
+            .join(
+                BibframeContributor,
+                BibframeContributor.id == work_contributors.c.contributor_id,
+            )
+            .where(
+                or_(
+                    BibframeContributor.name.ilike(author_pattern),
+                    BibframeContributor.name_inverted.ilike(author_pattern),
+                )
+            )
+        )
+        query = query.where(BibframeWork.id.in_(author_subquery))
+        count_query = count_query.where(BibframeWork.id.in_(author_subquery))
+
+    if subject:
+        subject_escaped = subject.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        subject_pattern = f"%{subject_escaped}%"
+        subject_subquery = (
+            select(work_subjects.c.work_id)
+            .join(
+                BibframeSubject,
+                BibframeSubject.id == work_subjects.c.subject_id,
+            )
+            .where(
+                or_(
+                    BibframeSubject.label.ilike(subject_pattern),
+                    BibframeSubject.label_normalized.ilike(subject_pattern),
+                )
+            )
+        )
+        query = query.where(BibframeWork.id.in_(subject_subquery))
+        count_query = count_query.where(BibframeWork.id.in_(subject_subquery))
 
     if genre:
         genre_escaped = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
