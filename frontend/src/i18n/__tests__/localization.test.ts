@@ -10,13 +10,6 @@ describe('formatCurrency', () => {
     expect(formatCurrency(1234.56, 'en', 'USD')).toBe('$1,234.56')
   })
 
-  it('formats EUR for German with comma decimal', () => {
-    // de-DE uses non-breaking spaces and comma decimal; e.g. "1.234,56 €"
-    const out = formatCurrency(1234.56, 'de', 'EUR')
-    // Be resilient to ICU whitespace variants (NBSP / NNBSP) across Node versions
-    expect(out.replace(/\s/g, ' ')).toBe('1.234,56 €')
-  })
-
   it('formats EUR for Spanish (es-419) with peso/euro symbol placement', () => {
     const out = formatCurrency(1234.56, 'es', 'EUR')
     // es-419 with EUR renders something like "EUR 1,234.56" or "1.234,56 €" depending on ICU;

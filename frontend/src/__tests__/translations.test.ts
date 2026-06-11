@@ -15,7 +15,7 @@ describe('translations lazy loader', () => {
   it('starts with no language loaded', async () => {
     const mod = await import('../i18n/translations')
     expect(mod.isLanguageLoaded('en')).toBe(false)
-    expect(mod.isLanguageLoaded('fr')).toBe(false)
+    expect(mod.isLanguageLoaded('es')).toBe(false)
   })
 
   it('loadLanguage("en") populates en translations and getTranslation returns localized strings', async () => {

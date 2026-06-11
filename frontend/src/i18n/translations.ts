@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-export type Language = 'en' | 'es' | 'fr' | 'de' | 'zh' | 'ar' | 'ru'
+export type Language = 'en' | 'es'
 
-const VALID_LANGUAGES: readonly Language[] = ['en', 'es', 'fr', 'de', 'zh', 'ar', 'ru']
+const VALID_LANGUAGES: readonly Language[] = ['en', 'es']
 
 export function isValidLanguage(lang: string): lang is Language {
   return (VALID_LANGUAGES as readonly string[]).includes(lang)
@@ -32,11 +32,6 @@ interface LanguageInfo {
 export const languages: Record<Language, LanguageInfo> = {
   en: { name: 'English', nativeName: 'English', flag: '🇺🇸', rtl: false },
   es: { name: 'Spanish', nativeName: 'Español', flag: '🇲🇽', rtl: false },
-  fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷', rtl: false },
-  de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪', rtl: false },
-  zh: { name: 'Chinese', nativeName: '中文', flag: '🇨🇳', rtl: false },
-  ar: { name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦', rtl: true },
-  ru: { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺', rtl: false },
 }
 
 export const LANGUAGES = languages
@@ -63,21 +58,6 @@ export async function loadLanguage(lang: Language): Promise<void> {
           break
         case 'es':
           mod = await import('./translations/es.json')
-          break
-        case 'fr':
-          mod = await import('./translations/fr.json')
-          break
-        case 'de':
-          mod = await import('./translations/de.json')
-          break
-        case 'zh':
-          mod = await import('./translations/zh.json')
-          break
-        case 'ar':
-          mod = await import('./translations/ar.json')
-          break
-        case 'ru':
-          mod = await import('./translations/ru.json')
           break
         default:
           return
