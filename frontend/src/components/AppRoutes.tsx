@@ -9,9 +9,10 @@ import { useTranslation} from '../i18n/I18nContext'
 import ErrorBoundary from './ErrorBoundary'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
 import Layout from './Layout'
+import PlatformLayout from './PlatformLayout'
 import ScrollToTop from './ScrollToTop'
 import RouteAnnouncer from './RouteAnnouncer'
-import { publicAuthRoutes, publicLayoutRoutes, publicStaffShellRoutes } from '../routes/public'
+import { publicAuthRoutes, publicLayoutRoutes, publicPlatformShellRoutes, publicStaffShellRoutes } from '../routes/public'
 import { catalogRoutes } from '../routes/catalog'
 import { renderGenealogyRoutesFragment } from '../routes/genealogy'
 import { legalRoutes } from '../routes/legal'
@@ -124,6 +125,11 @@ export default function AppRoutes(): React.ReactElement {
               {renderGenealogyRoutesFragment()}
               {legalRoutes}
               {publicLayoutRoutes}
+            </Route>
+
+            {/* Platform shell: minimal L30 frame for vendor/marketing pages (no patron chrome). */}
+            <Route element={<PlatformLayout />}>
+              {publicPlatformShellRoutes}
             </Route>
           </Routes>
         </Suspense>
