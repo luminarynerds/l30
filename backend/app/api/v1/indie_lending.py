@@ -107,7 +107,7 @@ async def borrow_ebook(
         try:
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
-            meta = await client.get_ebook(ebook.metislib_ebook_id)
+            meta = await client.get_ebook(ebook.metislib_ebook_id, entry_type="indie_ebook")
             title = meta.get("title", title)
         except MetisLibError:
             pass
@@ -156,7 +156,7 @@ async def return_ebook(
         try:
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
-            meta = await client.get_ebook(borrow.ebook.metislib_ebook_id)
+            meta = await client.get_ebook(borrow.ebook.metislib_ebook_id, entry_type="indie_ebook")
         except MetisLibError:
             pass
 
@@ -195,7 +195,7 @@ async def join_waitlist(
         try:
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
-            meta = await client.get_ebook(ebook.metislib_ebook_id)
+            meta = await client.get_ebook(ebook.metislib_ebook_id, entry_type="indie_ebook")
             title = meta.get("title", title)
         except MetisLibError:
             pass
@@ -403,7 +403,7 @@ async def renew_borrow(
         try:
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
-            meta = await client.get_ebook(borrow.ebook.metislib_ebook_id)
+            meta = await client.get_ebook(borrow.ebook.metislib_ebook_id, entry_type="indie_ebook")
         except MetisLibError:
             pass
 
@@ -487,7 +487,7 @@ async def get_borrow_history(
 
             async def _fetch(mid: int) -> tuple[int, dict | None]:
                 try:
-                    return mid, await client.get_ebook(mid)
+                    return mid, await client.get_ebook(mid, entry_type="indie_ebook")
                 except MetisLibError:
                     return mid, None
 
@@ -581,7 +581,7 @@ async def get_for_you_feed(
     # 3. Fetch metadata for borrowed books to extract genres
     async def _fetch_meta(mid: int) -> dict | None:
         try:
-            return await client.get_ebook(mid)
+            return await client.get_ebook(mid, entry_type="indie_ebook")
         except MetisLibError:
             return None
 
@@ -708,7 +708,7 @@ async def get_book_preview(
         try:
             from ...services.metislib_client import get_metislib_client
             client = get_metislib_client()
-            meta = await client.get_ebook(ebook.metislib_ebook_id)
+            meta = await client.get_ebook(ebook.metislib_ebook_id, entry_type="indie_ebook")
             title = meta.get("title", title)
             author_name = meta.get("author_name", author_name)
         except MetisLibError:
@@ -804,7 +804,7 @@ async def get_just_available_ebooks(
         if not ebook:
             return None
         try:
-            meta = await client.get_ebook(ebook.metislib_ebook_id)
+            meta = await client.get_ebook(ebook.metislib_ebook_id, entry_type="indie_ebook")
         except MetisLibError as e:
             logger.warning(f"Skipping just-available ebook {ebook.metislib_ebook_id}: {e}")
             return None
