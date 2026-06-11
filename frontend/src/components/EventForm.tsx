@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /* eslint-disable complexity */
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
@@ -192,9 +192,6 @@ export default function EventForm({
     staleTime: 5 * 60 * 1000,
   })
 
-  // Track if this is the initial mount to avoid uncontrolled->controlled issues
-  const isInitialMount = useRef(true)
-
   // Auto-expand Accessibility section if any flag is set on existing event
   const initialAnyA11yFlag = ACCESSIBILITY_FLAG_KEYS.some(
     (k) => !!initialData?.[k] || !!initialData?.accessibility_notes
@@ -211,27 +208,13 @@ export default function EventForm({
       ? t('eventForm.ageRangeError', 'Min age must be less than or equal to max age')
       : ''
 
-  useEffect(() => {
-    // Skip the first render since we already initialized from initialData
-    if (isInitialMount.current) {
-      isInitialMount.current = false
-      return
-    }
-
-    if (initialData) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: reset all local form state when the initialData prop changes (edit-target switch)
-      setFormData(makeDefaultFormData(initialData))
-      setTagsInput((initialData.tags || []).join(', '))
-      // Reset touched state when data changes
-      setTouched({})
-      setErrors({})
-      const anyFlag = ACCESSIBILITY_FLAG_KEYS.some(
-        (k) => !!initialData[k] || !!initialData.accessibility_notes
-      )
-      setA11yOpen(anyFlag)
-      setSeriesOpen(!!(initialData.series_id || initialData.series_name))
-    }
-  }, [initialData])
+  // NOTE: form state is initialized once from initialData (see useState above).
+  // We deliberately do NOT re-sync it from initialData on prop change. The
+  // parent (EventManagementPage) rebuilds initialData as a fresh object literal
+  // on every render, so an effect keyed on initialData would fire on every
+  // parent re-render and silently revert the user's in-progress edits. To
+  // re-initialize when the edit target actually changes, the parent gives this
+  // component a `key` tied to the event id, which remounts it cleanly.
 
   const validateField = (name: string, value: string | boolean): string | undefined => {
     switch (name) {
