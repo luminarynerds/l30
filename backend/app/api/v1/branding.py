@@ -65,6 +65,10 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
         "hero_subtitle": "You belong here.",
         "tagline": "",
         "donate_config": branding.donate_config,
+        # ND access fields -- None by default, overridden from DB row below
+        "quiet_hours": None,
+        "sensory_friendly_times": None,
+        "low_stim_seating": None,
     }
 
     # DB values override file/env defaults
