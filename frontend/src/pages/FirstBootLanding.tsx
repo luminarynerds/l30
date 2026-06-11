@@ -4,12 +4,13 @@
  */
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { fetchApi } from '@/lib/api-client'
+import { ApiError, fetchApi } from '@/lib/api-client'
 
 export default function FirstBootLanding() {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
   const [loadingDemo, setLoadingDemo] = useState(false)
+  const [demoError, setDemoError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchApi('/setup/status').then((data: any) => {
@@ -20,12 +21,18 @@ export default function FirstBootLanding() {
 
   const handleLoadDemo = async () => {
     setLoadingDemo(true)
+    setDemoError(null)
     try {
       await fetchApi("/setup/demo/load", { method: "POST" })
       await fetchApi("/setup/complete", { method: "POST" })
       window.location.href = '/'  // Full reload to pick up demo state
-    } catch {
+    } catch (err) {
       setLoadingDemo(false)
+      const message =
+        err instanceof ApiError
+          ? err.userMessage || err.detail
+          : "Could not load demo data."
+      setDemoError(message || "Could not load demo data.")
     }
   }
 
@@ -51,6 +58,11 @@ export default function FirstBootLanding() {
               Load sample data and explore L30 without commitment.
             </p>
             {loadingDemo && <p className="mt-2 text-sm text-lsc-rose">Loading demo data...</p>}
+            {demoError && (
+              <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                {demoError}
+              </p>
+            )}
           </button>
           <button
             onClick={() => navigate('/setup')}
