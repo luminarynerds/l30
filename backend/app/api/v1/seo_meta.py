@@ -421,7 +421,7 @@ async def seo_indie_book_detail(slug: str, db: AsyncSession = Depends(get_db)):
         if ebook_id is not None:
             try:
                 client = get_metislib_client()
-                data = await client.get_ebook(ebook_id)
+                data = await client.get_ebook(ebook_id, entry_type="indie_ebook")
                 title = f"{data.get('title', 'Ebook')} by {data.get('author_name') or data.get('author_pen_name', 'Unknown')} | L30 Library"
                 desc = (data.get("description") or f"Borrow {data.get('title', 'this ebook')} from L30 Library.")[:200]
                 image = data.get("cover_url")
