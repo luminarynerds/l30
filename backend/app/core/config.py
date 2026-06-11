@@ -209,6 +209,13 @@ class Settings(BaseSettings):
     mapbox_api_key: str = Field(default="", alias="MAPBOX_API_KEY")
     osrm_server_url: str = Field(default="https://router.project-osrm.org", alias="OSRM_SERVER_URL")
 
+    # Ban Tracker — PEN America Index of School Book Bans (published CSV export).
+    # Env-overridable so a sheet-ID change does not require a code deploy.
+    pen_america_sheet_csv_url: str = Field(
+        default="https://docs.google.com/spreadsheets/d/1slCpqLprPXHM-Wyt-WYJR30-NvbGLialVNR8qTsZFG8/export?format=csv",
+        alias="PEN_AMERICA_SHEET_CSV_URL",
+    )
+
     # HomeDelivery Settings
     home_delivery_reminder_days: int = Field(default=1, alias="HOME_DELIVERY_REMINDER_DAYS")
     home_delivery_feedback_delay_hours: int = Field(default=24, alias="HOME_DELIVERY_FEEDBACK_DELAY_HOURS")
