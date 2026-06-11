@@ -433,6 +433,11 @@ export default function EventManagementPage(): React.ReactElement {
             </div>
             <div className="p-4">
               <EventForm
+                // Remount the form when the edit target changes so it
+                // re-initializes from the new event. EventForm intentionally
+                // does not re-sync from initialData on prop change (that would
+                // revert in-progress edits on every parent re-render).
+                key={editingEvent ? `edit-${editingEvent.id}` : 'create'}
                 onSubmit={handleCreateEvent}
                 onCancel={handleCloseModal}
                 initialData={
