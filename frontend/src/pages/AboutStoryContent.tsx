@@ -157,7 +157,7 @@ export default function AboutStoryContent() {
         <section className="py-16 bg-lsc-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose/50 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose rounded-full mb-6">
                 <Target className="h-5 w-5" />
                 <span className="font-medium">Our Mission</span>
               </div>
@@ -171,7 +171,7 @@ export default function AboutStoryContent() {
 
       {/* Values Section */}
       {data.values && data.values.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-850">
+        <section className="py-16 bg-lsc-white dark:bg-earth-900">
           <div className="container mx-auto px-4">
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-12">
               Our Core Values
@@ -187,7 +187,7 @@ export default function AboutStoryContent() {
                     <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center mb-4">
                       <IconComponent className="h-6 w-6 text-lsc-rose dark:text-lsc-rose" aria-hidden="true" />
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {value}
                     </h3>
                   </div>
@@ -264,7 +264,7 @@ export default function AboutStoryContent() {
 
       {/* Goals Progress Section */}
       {data.goals && data.goals.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-850">
+        <section className="py-16 bg-lsc-white dark:bg-earth-900">
           <div className="container mx-auto px-4">
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               What We're Working On
