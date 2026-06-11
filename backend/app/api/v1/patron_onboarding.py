@@ -72,14 +72,9 @@ async def get_or_create_progress(
         return result.scalar_one()
 
 
-@router.get("/onboarding-status", response_model=PatronOnboardingStatusResponse)
-async def get_onboarding_status(
-    user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get current patron's onboarding status and progress."""
-    progress = await get_or_create_progress(user.id, db)
-
+async def _build_status_response(
+    user: User, progress: PatronOnboardingProgress, db: AsyncSession
+) -> PatronOnboardingStatusResponse:
     genres = None
     formats = None
     if progress.preferred_genres:
@@ -120,7 +115,17 @@ async def get_onboarding_status(
     )
 
 
-@router.patch("/preferences")
+@router.get("/onboarding-status", response_model=PatronOnboardingStatusResponse)
+async def get_onboarding_status(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get current patron's onboarding status and progress."""
+    progress = await get_or_create_progress(user.id, db)
+    return await _build_status_response(user, progress, db)
+
+
+@router.patch("/preferences", response_model=PatronOnboardingStatusResponse)
 async def update_preferences(
     data: PatronPreferencesUpdate,
     user: User = Depends(get_current_user),
@@ -150,7 +155,7 @@ async def update_preferences(
     ))
 
     await db.flush()
-    return {"status": "ok", "message": "Preferences saved"}
+    return await _build_status_response(user, progress, db)
 
 
 @router.patch("/home-branch")
@@ -231,7 +236,7 @@ async def complete_step(
     return {"status": "ok", "step": data.step, "completed": True}
 
 
-@router.post("/onboarding/skip")
+@router.post("/onboarding/skip", response_model=PatronOnboardingStatusResponse)
 async def skip_onboarding(
     data: OnboardingSkipRequest,
     user: User = Depends(get_current_user),
@@ -255,7 +260,7 @@ async def skip_onboarding(
     ))
 
     await db.flush()
-    return {"status": "ok", "message": "Onboarding skipped"}
+    return await _build_status_response(user, progress, db)
 
 
 @router.post("/onboarding/reset")
