@@ -15,7 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from ...models.user import User
+from ...models.user import User, email_blind_hash
 from ...models.household import HouseholdLink, HouseholdLinkStatus
 from ...schemas.household import (
     LinkRequestCreate,
@@ -199,7 +199,7 @@ async def create_link_request(
     """
     # Get parent by email
     parent_result = await db.execute(
-        select(User).filter(User.email == request.parent_email)
+        select(User).filter(User.email_hash == email_blind_hash(request.parent_email))
     )
     parent = parent_result.scalar_one_or_none()
 

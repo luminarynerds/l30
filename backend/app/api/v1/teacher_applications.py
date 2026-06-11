@@ -29,7 +29,7 @@ from ...models.teacher_application import (
     TeacherApplication,
     TeacherApplicationStatus,
 )
-from ...models.user import User, UserRole
+from ...models.user import User, UserRole, name_or_email_clause
 from ...schemas.teacher_application import (
     TeacherApplicationCreate,
     TeacherApplicationListResponse,
@@ -256,22 +256,11 @@ async def staff_list_teacher_applications(
         query = query.where(TeacherApplication.status == status_filter)
         count_query = count_query.where(TeacherApplication.status == status_filter)
 
-    if search:
-        safe = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.join(User, TeacherApplication.user_id == User.id).where(
-            or_(
-                User.email.ilike(f"%{safe}%"),
-                User.first_name.ilike(f"%{safe}%"),
-                User.last_name.ilike(f"%{safe}%"),
-            )
-        )
-        count_query = count_query.join(User, TeacherApplication.user_id == User.id).where(
-            or_(
-                User.email.ilike(f"%{safe}%"),
-                User.first_name.ilike(f"%{safe}%"),
-                User.last_name.ilike(f"%{safe}%"),
-            )
-        )
+    _search_clause = name_or_email_clause(search) if search else None
+    if _search_clause is not None:
+        # Names + email encrypted: exact email + name blind index, not substring.
+        query = query.join(User, TeacherApplication.user_id == User.id).where(_search_clause)
+        count_query = count_query.join(User, TeacherApplication.user_id == User.id).where(_search_clause)
 
     total = (await db.execute(count_query)).scalar() or 0
 

@@ -25,7 +25,7 @@ from ....core.security import (
     verify_magic_link_token,
     verify_password_async,
 )
-from ....models.user import RefreshToken, User, UserRole
+from ....models.user import RefreshToken, User, UserRole, email_blind_hash
 from ....schemas.user import (
     LoginRequest,
     MagicLinkRequest,
@@ -100,8 +100,10 @@ async def login(
             detail="Please enter your email address or library card number to sign in.",
         ) from None
 
-    # Query user by email (treating username as email for backwards compatibility)
-    result = await db.execute(select(User).where(User.email == login_identifier))
+    # Query user by email hash (email is encrypted; look up via blind index).
+    result = await db.execute(
+        select(User).where(User.email_hash == email_blind_hash(login_identifier))
+    )
     user = result.scalar_one_or_none()
 
     # Check if account is locked
@@ -609,7 +611,7 @@ async def request_magic_link(
         )
 
     result = await db.execute(
-        select(User).where(User.email == magic_link_request.email)
+        select(User).where(User.email_hash == email_blind_hash(magic_link_request.email))
     )
     user = result.scalar_one_or_none()
 

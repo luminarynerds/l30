@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...models.notification import NotificationType as DBNotificationType
-from ...models.user import User
+from ...models.user import User, email_blind_hash
 from .base import BaseNotificationService
 
 logger = get_logger(__name__)
@@ -26,7 +26,7 @@ class ReviewNotificationService(BaseNotificationService):
             if not review:
                 return None
 
-            user_query = select(User).where(User.email == review.patron_email)
+            user_query = select(User).where(User.email_hash == email_blind_hash(review.patron_email))
             user_result = await db.execute(user_query)
             reviewer = user_result.scalar()
 

@@ -28,7 +28,7 @@ from ...models.home_delivery import (
     HomeDeliveryEnrollmentStatus, RouteStatus
 )
 from ...models.inventory import ItemCopy
-from ...models.user import User
+from ...models.user import User, name_search_clause
 from ...schemas.home_delivery import (
     DeliveryCreate, DeliveryDetailResponse, DeliveryFeedbackCreate,
     DeliveryFeedbackFollowUp, DeliveryFeedbackResponse, DeliveryItemAdd,
@@ -146,9 +146,8 @@ async def list_deliveries(
             .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
-                    User.first_name.ilike(f"%{safe_search}%"),
-                    User.last_name.ilike(f"%{safe_search}%"),
-                    User.library_card.ilike(f"%{safe_search}%")
+                    User.library_card.ilike(f"%{safe_search}%"),
+                    *([name_search_clause(search)] if name_search_clause(search) is not None else []),
                 )
             )
         )
@@ -157,9 +156,8 @@ async def list_deliveries(
             .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
-                    User.first_name.ilike(f"%{safe_search}%"),
-                    User.last_name.ilike(f"%{safe_search}%"),
-                    User.library_card.ilike(f"%{safe_search}%")
+                    User.library_card.ilike(f"%{safe_search}%"),
+                    *([name_search_clause(search)] if name_search_clause(search) is not None else []),
                 )
             )
         )

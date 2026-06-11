@@ -22,7 +22,7 @@ from ....core.security import (
     hash_reset_token,
     validate_password,
 )
-from ....models.user import User, UserRole
+from ....models.user import User, UserRole, email_blind_hash
 from ....schemas.user import MessageResponse, UserCreate, UserResponse
 from .helpers import generate_temp_card, get_current_user
 from ....services.reports.cache_invalidator import invalidate_patron_reports
@@ -46,7 +46,7 @@ async def register(
             detail="Captcha verification failed. Please retry."
         )
     # Check if email exists -- use generic message to prevent user enumeration
-    result = await db.execute(select(User).where(User.email == user_in.email))
+    result = await db.execute(select(User).where(User.email_hash == email_blind_hash(user_in.email)))
     if result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="We couldn't create your account. Please check that all required fields are filled in and try again.")
 
@@ -204,7 +204,7 @@ async def check_duplicate(
     phone_exists = False
 
     if email:
-        result = await db.execute(select(User).where(User.email == email))
+        result = await db.execute(select(User).where(User.email_hash == email_blind_hash(email)))
         if result.scalar_one_or_none():
             email_exists = True
 

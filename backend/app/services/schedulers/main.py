@@ -48,6 +48,7 @@ from .computer_jobs import (
 from .patron_lifecycle_jobs import (
     process_expired_suspensions,
     process_child_to_adult_transitions,
+    recompute_under_18_flags,
     process_expired_institutional_cards_job,
     send_database_renewal_notifications,
 )
@@ -235,6 +236,19 @@ def init_scheduler() -> None:
         )
 
     # === RETENTION JOBS ===
+
+    # Recompute the maintained under_18 age-gate flag daily at 2:15 AM, BEFORE
+    # the 3 AM data-retention sweep -- COPPA minor classification
+    # (_get_minor_patron_ids) filters on under_18, so the flag must be current
+    # for patrons who crossed 18 since their last write.
+    scheduler.add_job(
+        recompute_under_18_flags,
+        CronTrigger(hour=2, minute=15),
+        id="recompute_under_18_flags",
+        name="Recompute under_18 Age-Gate Flags",
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
 
     # Daily data retention job at 3 AM
     scheduler.add_job(

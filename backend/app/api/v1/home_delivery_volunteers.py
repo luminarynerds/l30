@@ -23,7 +23,7 @@ from ...models.home_delivery import (
     DeliveryVolunteer, HomeDeliveryEnrollment, VolunteerHourLog,
     VolunteerSchedule, DeliveryVolunteerStatus
 )
-from ...models.user import User
+from ...models.user import User, name_or_email_clause
 from ...schemas.home_delivery import (
     DeliveryVolunteerCreate, DeliveryVolunteerListResponse,
     DeliveryVolunteerResponse, DeliveryVolunteerStatusUpdate,
@@ -140,18 +140,11 @@ async def list_volunteers(
         query = query.where(DeliveryVolunteer.status == status)
         count_query = count_query.where(DeliveryVolunteer.status == status)
 
-    if search:
-        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.join(User, DeliveryVolunteer.user_id == User.id).where(
-            (User.first_name.ilike(f"%{safe_search}%")) |
-            (User.last_name.ilike(f"%{safe_search}%")) |
-            (User.email.ilike(f"%{safe_search}%"))
-        )
-        count_query = count_query.join(User, DeliveryVolunteer.user_id == User.id).where(
-            (User.first_name.ilike(f"%{safe_search}%")) |
-            (User.last_name.ilike(f"%{safe_search}%")) |
-            (User.email.ilike(f"%{safe_search}%"))
-        )
+    _search_clause = name_or_email_clause(search) if search else None
+    if _search_clause is not None:
+        # Names + email encrypted: exact email + name blind index, not substring.
+        query = query.join(User, DeliveryVolunteer.user_id == User.id).where(_search_clause)
+        count_query = count_query.join(User, DeliveryVolunteer.user_id == User.id).where(_search_clause)
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0

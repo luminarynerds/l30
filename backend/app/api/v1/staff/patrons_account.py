@@ -41,7 +41,7 @@ from ....models.fine import Fine, FineStatus
 from ....models.notification import NotificationPreferences
 from ....models.patron_merge_audit import PatronMergeAudit
 from ....models.reading_list import ReadingList, ListItem
-from ....models.user import User, UserRole, PasswordHistory, PatronStatus
+from ....models.user import User, UserRole, PasswordHistory, PatronStatus, name_blind_hash, email_blind_hash
 from ....schemas.user import UserResponse
 from ..dependencies import require_staff, require_admin
 
@@ -257,14 +257,15 @@ async def find_duplicate_patrons(
     # Build OR conditions for matching
     conditions = []
 
-    # Exact email match (different casing)
-    conditions.append(func.lower(User.email) == func.lower(patron.email))
+    # Exact email match (different casing) via blind index (email is encrypted)
+    if patron.email:
+        conditions.append(User.email_hash == email_blind_hash(patron.email))
 
-    # Same first and last name
+    # Same first and last name (names are encrypted; match via blind index)
     conditions.append(
         and_(
-            func.lower(User.first_name) == func.lower(patron.first_name),
-            func.lower(User.last_name) == func.lower(patron.last_name),
+            User.first_name_hash == name_blind_hash((patron.first_name or "").strip().lower()),
+            User.last_name_hash == name_blind_hash((patron.last_name or "").strip().lower()),
         )
     )
 
@@ -275,11 +276,11 @@ async def find_duplicate_patrons(
         if len(normalized_phone) >= 4:
             conditions.append(User.phone_last4 == normalized_phone[-4:])
 
-    # Similar name variations
+    # Similar name variations (swapped first/last; blind index)
     conditions.append(
         and_(
-            func.lower(User.first_name) == func.lower(patron.last_name),
-            func.lower(User.last_name) == func.lower(patron.first_name),
+            User.first_name_hash == name_blind_hash((patron.last_name or "").strip().lower()),
+            User.last_name_hash == name_blind_hash((patron.first_name or "").strip().lower()),
         )
     )
 

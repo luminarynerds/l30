@@ -16,7 +16,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....models.user import User, UserRole
+from ....models.user import User, UserRole, name_or_email_clause
 from ....schemas.user import UserResponse
 from ..dependencies import require_staff
 
@@ -73,14 +73,12 @@ async def list_staff_directory(
 
     # Apply search filter
     if q:
-        search = f"%{q}%"
-        search_filter = or_(
-            User.first_name.ilike(search),
-            User.last_name.ilike(search),
-            User.email.ilike(search),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
+        # Names + email encrypted: blind-index match (exact/last-prefix names,
+        # exact email), not substring.
+        search_filter = name_or_email_clause(q)
+        if search_filter is not None:
+            query = query.where(search_filter)
+            count_query = count_query.where(search_filter)
 
     # Apply role filter
     if role:
@@ -195,14 +193,10 @@ async def list_staff(
     count_query = select(func.count(User.id)).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]))
 
     if search:
-        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        search_filter = or_(
-            User.first_name.ilike(f"%{safe_search}%"),
-            User.last_name.ilike(f"%{safe_search}%"),
-            User.email.ilike(f"%{safe_search}%"),
-        )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
+        search_filter = name_or_email_clause(search)
+        if search_filter is not None:
+            query = query.where(search_filter)
+            count_query = count_query.where(search_filter)
 
     total_result = await db.execute(count_query)
     total_count = total_result.scalar() or 0
