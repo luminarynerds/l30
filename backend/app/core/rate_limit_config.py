@@ -101,8 +101,15 @@ CATEGORY_LIMITS: Dict[EndpointCategory, CategoryRateLimit] = {
     EndpointCategory.FACILITIES: CategoryRateLimit(
         read_per_minute=60, write_per_minute=30,
     ),
+    # CONTENT is also the fallback bucket for any unmapped route (see
+    # classify_route), so an authenticated dashboard fans a dozen-plus GETs
+    # (library-hours, system-status, branding, organization-features, the
+    # me/* endpoints, plus pollers) into this single per-IP bucket on every
+    # page load. A 60/min read cap throttled real single-user sessions, so the
+    # read budget is generous; the write cap stays tight to protect content
+    # writes (beacons live in their own TELEMETRY bucket).
     EndpointCategory.CONTENT: CategoryRateLimit(
-        read_per_minute=60, write_per_minute=30,
+        read_per_minute=300, write_per_minute=30,
     ),
     # Fire-and-forget analytics beacons (journey tracking, hub visits). These
     # POST on nearly every navigation, so a content-sized write budget starves
