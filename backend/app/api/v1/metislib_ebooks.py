@@ -24,6 +24,7 @@ from ...models.ebook_curation import (
     EbookFeatured, EbookCollection, EbookCollectionItem, CollectionStatus
 )
 from ...models.user import User
+from ...models.indie_ebook_borrow import IndieEbook
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibNotFound,
@@ -239,9 +240,24 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
 
     client = _require_metislib()
 
+    # Resolve indie-vs-open-access per item. MetisLib indie_ebooks and
+    # open-access ebooks share an id space, so a bare get_ebook() can return the
+    # wrong title. l30's indie_ebooks registry is authoritative for which ids
+    # are indie (see PR #1503/#1507).
+    coll_ids = {item.metislib_ebook_id for coll in collections for item in coll.items}
+    indie_ids = set()
+    if coll_ids:
+        indie_rows = await db.execute(
+            select(IndieEbook.metislib_ebook_id).where(IndieEbook.metislib_ebook_id.in_(coll_ids))
+        )
+        indie_ids = set(indie_rows.scalars().all())
+
     async def _fetch_ebook(ebook_id: int) -> Optional[dict]:
         try:
-            return await client.get_ebook(ebook_id)
+            return await client.get_ebook(
+                ebook_id,
+                entry_type="indie_ebook" if ebook_id in indie_ids else None,
+            )
         except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
             logger.warning(f"Skipping collection ebook {ebook_id}: {e}")
             return None
@@ -334,9 +350,20 @@ async def get_staff_picks_ebooks(db: AsyncSession = Depends(get_db)):
 
     client = _require_metislib()
 
+    sp_ids = {item.metislib_ebook_id for item in collection.items}
+    indie_ids = set()
+    if sp_ids:
+        indie_rows = await db.execute(
+            select(IndieEbook.metislib_ebook_id).where(IndieEbook.metislib_ebook_id.in_(sp_ids))
+        )
+        indie_ids = set(indie_rows.scalars().all())
+
     async def _fetch(ebook_id: int):
         try:
-            return await client.get_ebook(ebook_id)
+            return await client.get_ebook(
+                ebook_id,
+                entry_type="indie_ebook" if ebook_id in indie_ids else None,
+            )
         except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as exc:
             logger.warning("Skipping staff pick ebook %s: %s", ebook_id, exc)
             return None
