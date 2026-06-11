@@ -1,3 +1,4 @@
+/// <reference types="@testing-library/jest-dom" />
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -152,6 +153,16 @@ describe('EventForm — expanded fields', () => {
     await user.click(screen.getByRole('button', { name: /eventForm\.action\.create/ }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(screen.queryByText('eventForm.validation.seriesPair')).not.toBeInTheDocument()
+  })
+
+  it('editing an event whose start_time is in the past still submits (future-only check is create-mode only)', async () => {
+    const user = userEvent.setup()
+    // Existing event already underway / past — staff wants to polish its time.
+    const past = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 16)
+    const { onSubmit } = renderForm({ title: 'Existing Event', start_time: past })
+    await user.click(screen.getByRole('button', { name: /eventForm\.action\.update/ }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText('eventForm.validation.startTimeFuture')).not.toBeInTheDocument()
   })
 
   it('accessibility section is closed by default and open when editing event with a flag set', () => {

@@ -241,7 +241,12 @@ export default function EventForm({
         }
         break
       case 'start_time':
-        if (typeof value === 'string' && value) {
+        // The "must be in the future" rule only applies when creating a new
+        // event. When editing an existing one, staff need to fix or polish the
+        // time of events that may already be underway or in the past, so the
+        // absolute future check would wrongly block every edit (the relative
+        // end-after-start check below still applies).
+        if (!initialData && typeof value === 'string' && value) {
           const startDate = new Date(value)
           const now = new Date()
           if (startDate <= now) {
