@@ -1530,7 +1530,7 @@
       "signInToPlaceHold": "Sign in to place hold",
       "signInToBorrow": "Sign in to borrow"
     },
-    "availableNowAsEbook": "Available now as an ebook",
+    "alsoAvailableAsEbookViaMetisLib": "Also available as an ebook via MetisLib",
     "alsoAvailableAsEbook": "Also available as an ebook",
     "statusLabels": {
       "available": "Available",
