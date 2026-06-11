@@ -7,7 +7,7 @@ Provides search and browsing functionality using the BIBFRAME data model.
 This replaces the legacy catalog_items table for public-facing catalog operations.
 """
 from app.core.logging import get_logger
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
@@ -379,7 +379,9 @@ async def get_bibframe_work(
 @router.get("/{work_id}/linked-data")
 async def get_bibframe_linked_data(
     work_id: int,
-    format: str = Query("jsonld", description="Output format: jsonld, schema-org"),
+    format: Literal["jsonld", "schema-org"] = Query(
+        "jsonld", description="Output format: jsonld, schema-org"
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """
