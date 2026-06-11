@@ -6,12 +6,12 @@
  * AMA Detail / Live Page
  * Route: /amas/:sessionId (public, with auth-gated interactions)
  *
- * Shows an individual AMA session with its Q&A, supports live SSE streaming,
- * question submission, and upvoting.
+ * Shows an individual AMA session with its Q&A, with live updates via
+ * polling while the session is live, question submission, and upvoting.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import {
   ArrowLeft,
   AlertCircle,
@@ -475,14 +475,9 @@ export default function AmaDetailPage(): React.ReactElement {
     return <Navigate to="/amas" replace />
   }
   const { user } = useAuth()
-  const queryClient = useQueryClient()
-
-  // SSE ref for cleanup
-  const eventSourceRef = useRef<EventSource | null>(null)
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const retryCountRef = useRef(0)
-  const MAX_RETRIES = 5
-  const [sseConnected, setSseConnected] = useState(false)
+  // No live SSE endpoint exists on the backend; live updates use the polling
+  // fallback below. This stays false so the polling branch is always taken.
+  const sseConnected = false
 
   // Upvote in-flight tracking
   const [upvotingId, setUpvotingId] = useState<number | null>(null)
@@ -529,77 +524,12 @@ export default function AmaDetailPage(): React.ReactElement {
       })
   }, [questions])
 
-  // ------- SSE live stream -------
-  const connectSSE = useCallback(() => {
-    if (!session || (session.status !== 'live' && session.status !== 'grace_period')) return
-
-    // Close existing connection
-    if (eventSourceRef.current) {
-      eventSourceRef.current.close()
-      eventSourceRef.current = null
-    }
-
-    const url = `/api/v1/amas/sessions/${id}/stream`
-    const es = new EventSource(url)
-    eventSourceRef.current = es
-
-    es.onopen = () => {
-      retryCountRef.current = 0
-      setSseConnected(true)
-    }
-
-    es.onmessage = (event) => {
-      try {
-        const payload = JSON.parse(event.data)
-
-        // The SSE stream may send different event types; handle refresh
-        if (payload.type === 'new_question' || payload.type === 'answer' || payload.type === 'upvote' || payload.type === 'status_change') {
-          // Invalidate and refetch to get latest state from the server
-          queryClient.invalidateQueries({ queryKey: ['ama-session', id] })
-        }
-      } catch {
-        // Non-JSON heartbeat/keepalive, ignore
-      }
-    }
-
-    es.onerror = () => {
-      setSseConnected(false)
-      es.close()
-      eventSourceRef.current = null
-
-      // Auto-reconnect with backoff, up to MAX_RETRIES
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current)
-      if (retryCountRef.current < MAX_RETRIES) {
-        retryCountRef.current++
-        reconnectTimerRef.current = setTimeout(connectSSE, 5000 * retryCountRef.current)
-      }
-    }
-  }, [session, id, queryClient])
-
-  // Connect SSE when session goes live, disconnect when not
-  useEffect(() => {
-    if (session?.status === 'live' || session?.status === 'grace_period') {
-      connectSSE()
-    } else {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close()
-        eventSourceRef.current = null
-      }
-      setSseConnected(false)
-    }
-
-    return () => {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close()
-        eventSourceRef.current = null
-      }
-      if (reconnectTimerRef.current) {
-        clearTimeout(reconnectTimerRef.current)
-        reconnectTimerRef.current = null
-      }
-      setSseConnected(false)
-    }
-  }, [session?.status, connectSSE])
+  // ------- Live updates -------
+  // The backend AMA router (/api/v1/amas/*) is a thin proxy to MetisLib and
+  // exposes no SSE stream endpoint, so we do not open an EventSource here.
+  // Live updates are driven by the refetchInterval polling fallback above,
+  // which runs every 15s while the session is live or in grace_period
+  // (sseConnected stays false, so the polling branch is always taken).
 
   // ------- Upvote handler -------
   const handleUpvote = useCallback(
