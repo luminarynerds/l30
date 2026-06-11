@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from sqlalchemy import Column, Integer, String, DateTime, CheckConstraint
+from sqlalchemy import Column, Integer, String, DateTime, CheckConstraint, JSON
 from sqlalchemy.sql import func
 
 from ..core.database import Base
@@ -29,4 +29,8 @@ class LibraryBranding(Base):
     hero_title = Column(String(500), default="")
     hero_subtitle = Column(String(500), default="You belong here.")
     tagline = Column(String(255), default="")
+    # Structured donate-page content (tiers, impact areas, monthly, ways-to-give,
+    # intro, testimonials, tax note). Null/empty => donate page hides configurable
+    # sections. See DonatePage.tsx DonateConfig for the shape.
+    donate_config = Column(JSON, nullable=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
