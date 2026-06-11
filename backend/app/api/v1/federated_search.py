@@ -20,14 +20,14 @@ from ...core.database import get_db
 from ...models.user import User
 from ...services.federated_search import FederatedSearchService
 from ...services.consortium_service import ConsortiumService
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/federated-search", tags=["federated-search"])
 logger = get_logger(__name__)
 
 
 @router.post("/search")
-async def federated_search(
+async def federated_search(  # noqa: role-check -- public partner-search discovery (read-only, optional auth)
     q: Optional[str] = Query(None, description="Free-text search query"),
     isbn: Optional[str] = Query(None, description="ISBN to search for"),
     title: Optional[str] = Query(None, description="Title to search for"),
@@ -41,7 +41,7 @@ async def federated_search(
     consortium_id: Optional[int] = Query(
         None, description="Consortium ID for shared catalog search",
     ),
-    current_user: User = Depends(get_current_user),
+    current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -105,7 +105,7 @@ async def federated_search(
 
 @router.get("/sources")
 async def get_available_sources(
-    current_user: User = Depends(get_current_user),
+    current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -125,7 +125,7 @@ async def get_available_sources(
 @router.get("/sources/{source_id}/health")
 async def check_source_health(
     source_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User | None = Depends(get_optional_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Check health/connectivity of a specific search source."""
