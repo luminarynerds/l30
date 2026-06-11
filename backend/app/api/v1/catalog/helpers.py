@@ -699,6 +699,23 @@ async def check_for_duplicates(
     return duplicates[:10]  # Limit to top 10
 
 
+def apply_series_position(payload: dict) -> None:
+    """Derive ``series_position`` from ``series_number`` in a create/update payload.
+
+    Mirrors the lexile derivation: only touches the payload when the freeform
+    ``series_number`` key is present, so a partial update that doesn't mention
+    series leaves the stored position untouched. Setting ``series_number`` to a
+    new value (or clearing it) re-derives the numeric position, which may be
+    None when the value is unparseable. Keeps the numeric column in sync so it
+    never drifts from the freeform source.
+    """
+    if "series_number" not in payload:
+        return
+    from ....services.series_position import parse_series_position
+
+    payload["series_position"] = parse_series_position(payload.get("series_number"))
+
+
 def apply_cataloging_workflow_stamps(
     payload: dict,
     existing_item: CatalogItem | None,

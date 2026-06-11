@@ -31,6 +31,7 @@ from ..dependencies import require_staff
 from ..catalog.helpers import (
     _escape_ilike,
     apply_cataloging_workflow_stamps,
+    apply_series_position,
     raise_for_barcode_conflict,
 )
 
@@ -198,6 +199,7 @@ async def staff_create_catalog_item(
 ):
     """Create a new catalog item (staff only)."""
     data = item_in.model_dump()
+    apply_series_position(data)
     apply_cataloging_workflow_stamps(data, existing_item=None, actor_id=staff_user.id)
     item = CatalogItem(**data)
     db.add(item)
@@ -292,6 +294,7 @@ async def staff_update_catalog_item(
     item = await get_or_404(db, CatalogItem, item_id, "Item not found")
 
     update_data = item_in.model_dump(exclude_unset=True)
+    apply_series_position(update_data)
     apply_cataloging_workflow_stamps(update_data, existing_item=item, actor_id=staff_user.id)
     for field, value in update_data.items():
         setattr(item, field, value)
