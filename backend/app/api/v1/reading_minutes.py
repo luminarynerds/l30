@@ -46,6 +46,13 @@ class LogReadingResponse(BaseModel):
     message: str
 
 
+class LeaderboardEntry(BaseModel):
+    rank: int
+    name: str
+    minutes_logged: int
+    is_you: bool
+
+
 @router.get("/status", response_model=ReadingMinutesStatus)
 async def get_reading_minutes_status(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
@@ -167,7 +174,7 @@ async def log_reading_time(
     )
 
 
-@router.get("/leaderboard")
+@router.get("/leaderboard", response_model=list[LeaderboardEntry])
 async def get_reading_leaderboard(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
