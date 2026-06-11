@@ -37,7 +37,11 @@ function SessionRow({ session, onDelete, onTransition, onEdit }: {
   onTransition: (id: number, status: string) => void
   onEdit: (session: AmaSession) => void
 }) {
-  const authorName = session.guest_author_name ?? (session.indie_author_id ? `Author #${session.indie_author_id}` : 'Unknown')
+  const author = session.author
+  const authorName =
+    author?.pen_name ??
+    author?.guest_author_name ??
+    (author?.indie_author_id ? `Author #${author.indie_author_id}` : 'Unknown')
 
   return (
     <tr className="border-b border-earth-100 dark:border-earth-700">
