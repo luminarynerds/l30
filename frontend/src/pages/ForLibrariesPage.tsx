@@ -62,6 +62,8 @@ const css = `
   .l30fl-cta, .l30fl-card { transition: none; }
   .l30fl-cta:hover, .l30fl-card:hover { transform: none; }
 }
+.l30fl-own-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.5rem; }
+@media (max-width: 640px) { .l30fl-own-grid { grid-template-columns: 1fr; } }
 `
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -190,9 +192,9 @@ export default function ForLibrariesPage(): React.ReactElement {
       <section style={{ borderBottom: `1px solid ${C.rule}` }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5rem 1.75rem' }}>
           <Eyebrow>What you actually get</Eyebrow>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem', marginTop: '1.5rem' }}>
+          <div className="l30fl-own-grid">
             {[
-              ['Open source, forever', 'AGPL. Fork it, self-host it, audit it. The software outlives any vendor, us included.'],
+              ['Open source, forever', 'Free and open source under the GNU Affero General Public License (AGPL). Fork it, self-host it, audit it. The software outlives any vendor, us included.'],
               ['Accessibility is the default', 'Built on Atkinson Hyperlegible with a neurodivergent-aware toolkit. WCAG is the floor, not a toggle you pay extra for.'],
               ['Own your ebooks too', 'Through MetisLib: buy a title once for $10, own it for good, $8 of every $10 to the author. Indie and independent-press titles, not a Big Five backlist. Runs alongside your existing ebook vendor. Additive, not a day-one OverDrive replacement.'],
               ['Your data, your formats', 'Open catalog feeds (OPDS), standard MARC records, export anytime. Nothing held hostage.'],
