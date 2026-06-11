@@ -18,6 +18,8 @@ export interface ChatbotResponse {
   confidence_score: number
   faq_id: number | null
   has_answer: boolean
+  source_title: string | null
+  source_id: number | null
 }
 
 export interface ChatbotFeedback {
