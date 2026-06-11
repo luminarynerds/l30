@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, useId, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Settings } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -156,6 +156,12 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const { isSticky, isVisible } = useStickyHeader(80)
   const { isEssentialsMode, toggleMode: toggleEssentialsMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
+  const [widgetOpen, setWidgetOpen] = useState(false)
+  const [fabSeen, setFabSeen] = useState(() => {
+    try { return !!localStorage.getItem('l30.a11yFabSeen') } catch { return true }
+  })
+  const [footerInView, setFooterInView] = useState(false)
+  const footerObserverRef = useRef<HTMLElement | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -257,6 +263,20 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     // Safari < 14 fallback
     mq.addListener(handler)
     return () => mq.removeListener(handler)
+  }, [])
+
+  // Observe the footer element so we can lift the FAB clear of the newsletter form.
+  // We watch the footer landmark (id="footer") and lift when >=1px is in viewport.
+  useEffect(() => {
+    const el = document.getElementById('footer')
+    if (!el) return
+    footerObserverRef.current = el
+    const obs = new IntersectionObserver(
+      ([entry]) => setFooterInView(entry?.isIntersecting ?? false),
+      { threshold: 0.01 },
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
   }, [])
 
   // Mobile bottom nav — Search prominent, Account always visible.
@@ -658,12 +678,56 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
         initialMode={authModalMode}
       />
 
-      {/* Floating Accessibility Widget */}
+      {/* Floating Accessibility Widget - controlled: we render our own trigger button
+           so we can (a) show a first-visit visible label and (b) lift clear of the
+           footer newsletter form via footerInView. The widget hides its own trigger
+           when open/onOpenChange are supplied. */}
       {!isAdminRoute && (
-        <QuickAccessibilityWidget
-          position="bottom-right"
-          onOpenSettings={() => window.location.href = '/accessibility'}
-        />
+        <>
+          {/* Custom trigger button with first-visit label */}
+          {!widgetOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                setWidgetOpen(true)
+                if (!fabSeen) {
+                  try { localStorage.setItem('l30.a11yFabSeen', '1') } catch { /* noop */ }
+                  setFabSeen(true)
+                }
+              }}
+              className={[
+                'fixed right-4 z-[9980] flex items-center gap-2',
+                'px-3 py-3 rounded-full shadow-lg',
+                'bg-lsc-rose hover:bg-lsc-rose/90 text-white',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
+                'motion-safe:transition-all',
+                // Lift the FAB above the footer when it scrolls into view.
+                // At lg+ (no mobile-bottom-nav), bottom-4 normally; when footer
+                // is visible, lift to ~180px to clear the newsletter form at all
+                // widths from 768px to 1600px.
+                // Below lg, add extra for the mobile bottom nav (bottom-20 = 5rem).
+                footerInView
+                  ? 'bottom-[180px]'
+                  : 'bottom-20 lg:bottom-4',
+              ].join(' ')}
+              aria-label={t('a11y.fab.label', 'Display and access settings')}
+              aria-expanded={widgetOpen}
+            >
+              <Settings className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+              {!fabSeen && (
+                <span className="text-sm font-medium whitespace-nowrap pr-1">
+                  {t('a11y.fab.label', 'Display and access settings')}
+                </span>
+              )}
+            </button>
+          )}
+          <QuickAccessibilityWidget
+            position="bottom-right"
+            onOpenSettings={() => { setWidgetOpen(false); window.location.href = '/accessibility' }}
+            open={widgetOpen}
+            onOpenChange={setWidgetOpen}
+          />
+        </>
       )}
 
       {/* Enhancement 3: Staff Command Palette (Cmd+K) */}

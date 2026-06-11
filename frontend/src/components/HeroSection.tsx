@@ -48,9 +48,11 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     ...(isFeatureEnabled('front_desk_enabled') ? [{ icon: Printer, label: t('home.hero.highlights.printScan'), link: '/tech' }] : []),
   ]
 
-  const quickChips = [
-    ...(isFeatureEnabled('collection_management_enabled') ? [{ key: 'digitalResources', label: t('home.hero.chips.digitalResources'), link: '/digital' }] : []),
-    ...(isFeatureEnabled('events_enabled') ? [{ key: 'upcomingEvents', label: t('home.hero.chips.upcomingEvents'), link: '/events' }] : []),
+  const searchChips = [
+    { key: 'grief', label: t('home.hero.chip.grief', 'Books about grief, for kids') },
+    { key: 'tedlasso', label: t('home.hero.chip.tedlasso', 'Something like Ted Lasso') },
+    { key: 'largeprint', label: t('home.hero.chip.largeprint', 'Large-print mysteries') },
+    { key: 'quiet', label: t('home.hero.chip.quiet', 'Quiet picture books') },
   ]
 
   const searchPrompts = [
@@ -67,7 +69,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
+        <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
           {t('home.hero.tagline')}
         </p>
 
@@ -92,12 +94,12 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
           {subtitleOpening && (
-            <p className="text-xl md:text-2xl font-serif font-bold text-lsc-dark/70 dark:text-lsc-cream/70 leading-snug">
+            <p className="text-xl md:text-2xl font-serif font-bold text-lsc-dark/85 dark:text-lsc-cream/85 leading-snug">
               {subtitleOpening}
             </p>
           )}
           {subtitleClosing && (
-            <p className="text-base md:text-lg text-earth-600 dark:text-earth-400 leading-relaxed">
+            <p className="text-base md:text-lg text-earth-800 dark:text-earth-300 leading-relaxed">
               {subtitleClosing}
             </p>
           )}
@@ -138,15 +140,15 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         {showSearchChips && (
           <div className="mt-4 pb-4 lg:pb-0 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs tracking-wider text-lsc-dark dark:text-earth-300 uppercase">
-              {t('home.hero.tryLabel')}
+            <span className="text-xs text-earth-700 dark:text-earth-300">
+              {t('home.hero.tryLabel', 'Try:')}
             </span>
-            {quickChips.map((chip) => (
+            {searchChips.map((chip) => (
               <button
                 key={chip.key}
                 type="button"
-                onClick={() => navigate(chip.link)}
-                className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-sage-100 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-sage-200 dark:border-earth-600 hover:border-sage-300 dark:hover:border-earth-500 motion-safe:transition-colors duration-300"
+                onClick={() => navigate(`/catalog?q=${encodeURIComponent(chip.label)}`)}
+                className="text-xs font-medium px-3 py-2.5 min-h-[44px] rounded-lg bg-lsc-white dark:bg-earth-800 hover:bg-rose-50 dark:hover:bg-earth-700 text-lsc-dark dark:text-earth-200 border border-rose-200 dark:border-earth-600 hover:border-rose-300 dark:hover:border-earth-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:ring-offset-2 motion-safe:transition-colors duration-300"
               >
                 {chip.label}
               </button>

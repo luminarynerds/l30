@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useEffect } from 'react'
-import { Building2, Save, RefreshCw, Mail, MapPin, Palette, Globe } from 'lucide-react'
+import { Building2, Save, RefreshCw, Mail, MapPin, Palette, Globe, Accessibility } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { useBrandingContext, type Branding } from '../contexts/BrandingContext'
@@ -17,6 +17,7 @@ type EditableKey =
   | 'primary_color' | 'accent_color'
   | 'hero_title' | 'hero_subtitle'
   | 'bluesky_url' | 'mastodon_url'
+  | 'quiet_hours' | 'sensory_friendly_times' | 'low_stim_seating'
 
 const EDITABLE_KEYS: EditableKey[] = [
   'library_name', 'library_short_name', 'tagline', 'domain',
@@ -26,6 +27,7 @@ const EDITABLE_KEYS: EditableKey[] = [
   'primary_color', 'accent_color',
   'hero_title', 'hero_subtitle',
   'bluesky_url', 'mastodon_url',
+  'quiet_hours', 'sensory_friendly_times', 'low_stim_seating',
 ]
 
 type FormState = Pick<Branding, EditableKey>
@@ -169,6 +171,29 @@ export default function AdminBrandingPage() {
           <Field label="Hero subtitle" value={form.hero_subtitle} onChange={update('hero_subtitle')} helper="Leave blank to use the default copy from translations" />
           <Field label="Bluesky URL" value={form.bluesky_url} onChange={update('bluesky_url')} placeholder="https://bsky.app/profile/..." />
           <Field label="Mastodon URL" value={form.mastodon_url} onChange={update('mastodon_url')} placeholder="https://mastodon.social/@..." />
+        </Section>
+
+        <Section title="Sensory access info" icon={Accessibility}>
+          <div className="md:col-span-2 space-y-4">
+            <Field
+              label="Quiet hours"
+              value={form.quiet_hours ?? ''}
+              onChange={update('quiet_hours')}
+              helper="Shown on the homepage to help patrons plan their visit. Example: Weekday mornings, 9–11am"
+            />
+            <Field
+              label="Sensory-friendly times"
+              value={form.sensory_friendly_times ?? ''}
+              onChange={update('sensory_friendly_times')}
+              helper="Times when the library reduces lights, noise, and announcements. Example: First Saturday monthly, 10am–noon"
+            />
+            <Field
+              label="Low-stimulation seating area"
+              value={form.low_stim_seating ?? ''}
+              onChange={update('low_stim_seating')}
+              helper="Where patrons can find a quieter spot. Example: Quiet reading nook, NE corner past the stacks"
+            />
+          </div>
         </Section>
 
         <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">

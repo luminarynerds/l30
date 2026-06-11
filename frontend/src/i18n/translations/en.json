@@ -2420,7 +2420,14 @@
     },
     "linear": "Linear",
     "linearView": "Linear view",
-    "todayThisWeek": "Today & this week"
+    "todayThisWeek": "Today & this week",
+    "card": {
+      "allAges": "All ages",
+      "dropIn": "Drop in, no registration",
+      "full": "Full",
+      "mainLibrary": "Main Library",
+      "registrationRequired": "Registration required"
+    }
   },
   "faq": {
     "all": "All",
@@ -2551,7 +2558,8 @@
     "rss": "RSS Feed",
     "viewHours": "View library hours",
     "carbonBadgeTitle": "This page's estimated carbon footprint. Click to learn more.",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "security": "Security"
   },
   "forms": {
     "changesSaved": "Changes saved successfully",
@@ -2686,6 +2694,12 @@
         "1": "In the mood to discover something new?",
         "2": "We probably have it. Let's look.",
         "3": "Tell us what you're after — we'll find it."
+      },
+      "chip": {
+        "grief": "Books about grief, for kids",
+        "largeprint": "Large-print mysteries",
+        "quiet": "Quiet picture books",
+        "tedlasso": "Something like Ted Lasso"
       }
     },
     "hours": {
@@ -2912,7 +2926,8 @@
       "servicesSection": "Library services",
       "computerLabSection": "Computer lab availability",
       "statusSection": "Library status and announcements",
-      "shelvesSection": "Curated reading and recommendations"
+      "shelvesSection": "Curated reading and recommendations",
+      "planVisitSection": "Plan your visit"
     },
     "libraryPulse": {
       "addressLabel": "Address",
@@ -2940,6 +2955,20 @@
     "mostRequested": {
       "label": "Most requested",
       "waiting": "{{count}} readers waiting"
+    },
+    "planVisit": {
+      "busyness": {
+        "busy": "Most computers are in use right now",
+        "closed": "We're closed right now",
+        "moderate": "It's a bit busier than usual",
+        "quiet": "Computers are wide open right now",
+        "unknown": "Check the computer lab for current availability"
+      },
+      "busynessSource": "Based on computer lab availability",
+      "heading": "Plan your visit",
+      "lowStimSeating": "Low-stimulation seating",
+      "quietHours": "Quiet hours",
+      "sensoryTimes": "Sensory-friendly times"
     }
   },
   "getStarted": {
@@ -15358,7 +15387,16 @@
   "staff_lexile_bulk_link": "Bulk import Lexile",
   "a11y": {
     "skipToContent": "Skip to main content",
-    "skipLinks": "Skip links"
+    "skipLinks": "Skip links",
+    "fab": {
+      "label": "Display and access settings"
+    },
+    "footerToggles": {
+      "dyslexiaFont": "Dyslexia font",
+      "highContrast": "High contrast",
+      "label": "Quick display settings",
+      "reduceMotion": "Reduce motion"
+    }
   },
   "picks": {
     "pageTitle": "Curated picks",
