@@ -17,11 +17,13 @@ _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 # than left stranded ("(555) 123-4567" -> "[phone]", not "([phone]").
 _PHONE_RE = re.compile(r"(?<![\w(])(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b")
 
-# L30-issued card formats: L30-XXXX-XXXX, L30-XXXXXX, LSC######, LSC########,
-# TMP-XXXX-XXXX, plus the dominant prod format XXXXX-99999 (5 alnum, hyphen, 5 digits).
+# L30-issued card formats (case-insensitive prefix): L30-XXXX-XXXX, L30-XXXXXX,
+# LSC######, LSC########, TMP-XXXX-XXXX. Plus the dominant all-uppercase prod
+# format: 5 alnum + hyphen + 5 digits (kept uppercase-only so ordinary lowercase
+# "word-12345" text isn't mistaken for a card).
 _CARD_RE = re.compile(
     r"\b(?:"
-    r"(?:L30|LSC|TMP)[- ]?[A-Z0-9]{4,8}(?:-[A-Z0-9]{4,6})*"
+    r"(?i:L30|LSC|TMP)[- ]?[A-Za-z0-9]{4,8}(?:-[A-Za-z0-9]{4,6})*"
     r"|[A-Z0-9]{5}-\d{5}"
     r")\b"
 )
@@ -32,6 +34,9 @@ def redact_pii(text: str) -> str:
 
     Order: email, then card, then phone (card runs are redacted before the phone
     pass so digit groups inside a card number aren't mis-tagged).
+
+    Bare 10-digit numbers are treated as phone numbers (acceptable
+    over-redaction toward privacy).
     """
     if not text:
         return text
