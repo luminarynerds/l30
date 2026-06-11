@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { API_BASE } from '@/api/types';
 import {
   Heart, Target, Users, Sparkles, Calendar, Award,
-  BookOpen, ArrowRight, MapPin, Clock
+  BookOpen, ArrowRight, MapPin, Clock,
+  Laptop, Building2, GraduationCap
 } from "lucide-react";
 import api from "../api/api";
 import { RichTextDisplay } from "../components/RichTextEditor";
@@ -68,6 +69,18 @@ const categoryColors: Record<string, string> = {
   "Programs": "from-green-500 to-emerald-500",
   "Facilities": "from-category-500 to-violet-500",
   default: "from-earth-500 to-earth-600",
+};
+
+// Keyed by lowercase category so a goal shows an icon that fits its theme
+// instead of every card sharing the same target. Falls back to Target.
+const categoryIcons: Record<string, typeof Target> = {
+  technology: Laptop,
+  community: Users,
+  programs: Calendar,
+  facilities: Building2,
+  staff: GraduationCap,
+  collections: BookOpen,
+  default: Target,
 };
 
 export default function AboutStoryContent() {
@@ -157,7 +170,7 @@ export default function AboutStoryContent() {
         <section className="py-16 bg-lsc-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose/50 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-rose rounded-full mb-6">
                 <Target className="h-5 w-5" />
                 <span className="font-medium">Our Mission</span>
               </div>
@@ -171,7 +184,7 @@ export default function AboutStoryContent() {
 
       {/* Values Section */}
       {data.values && data.values.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-850">
+        <section className="py-16 bg-lsc-white dark:bg-earth-900">
           <div className="container mx-auto px-4">
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-12">
               Our Core Values
@@ -187,7 +200,7 @@ export default function AboutStoryContent() {
                     <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center mb-4">
                       <IconComponent className="h-6 w-6 text-lsc-rose dark:text-lsc-rose" aria-hidden="true" />
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                       {value}
                     </h3>
                   </div>
@@ -264,7 +277,7 @@ export default function AboutStoryContent() {
 
       {/* Goals Progress Section */}
       {data.goals && data.goals.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-850">
+        <section className="py-16 bg-lsc-white dark:bg-earth-900">
           <div className="container mx-auto px-4">
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
               What We're Working On
@@ -276,6 +289,7 @@ export default function AboutStoryContent() {
             <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
               {data.goals.map((goal) => {
                 const colorClass = categoryColors[goal.category || ""] || categoryColors.default;
+                const GoalIcon = categoryIcons[(goal.category || "").toLowerCase()] ?? Target;
                 return (
                   <div
                     key={goal.id}
@@ -283,7 +297,7 @@ export default function AboutStoryContent() {
                   >
                     <div className="flex items-start gap-4">
                       <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center shrink-0`}>
-                        <Target className="h-6 w-6 text-white" />
+                        <GoalIcon className="h-6 w-6 text-white" aria-hidden="true" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
@@ -400,8 +414,16 @@ export default function AboutStoryContent() {
               <h2 className="font-serif text-3xl md:text-4xl font-bold text-white mb-6">
                 Where We're Going
               </h2>
-              <p className="text-xl md:text-2xl text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed font-serif italic">
-                "{data.vision}"
+              <p className="text-xl md:text-2xl text-lsc-cream/70 leading-relaxed font-serif italic">
+                {(() => {
+                  const v = data.vision ?? "";
+                  const parts = v.split(" -- ");
+                  return parts.length === 2 ? (
+                    <>"{parts[0]} --<br />{parts[1]}"</>
+                  ) : (
+                    <>"{v}"</>
+                  );
+                })()}
               </p>
               <div className="mt-10">
                 <a
