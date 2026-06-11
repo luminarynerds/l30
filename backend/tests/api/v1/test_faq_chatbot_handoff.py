@@ -105,3 +105,20 @@ async def test_handoff_authenticated_puts_identity_on_ticket(test_db, db, test_p
     ticket = (await db.execute(select(SupportTicket))).scalars().first()
     assert ticket.email == test_patron.email
     assert ticket.is_anonymous is False
+
+
+async def test_chat_stores_redacted_question(client, db):
+    payload = {
+        "question": "email me at leak@example.com",
+        "device_type": "web",
+        "location": "homepage",
+    }
+    resp = await client.post("/api/v1/faq-chatbot/chat", json=payload)
+    assert resp.status_code == 201, resp.text
+
+    convo = (await db.execute(
+        select(FAQChatbotConversation).order_by(FAQChatbotConversation.id.desc())
+    )).scalars().first()
+    assert convo is not None
+    assert "leak@example.com" not in convo.original_question
+    assert "[email]" in convo.original_question

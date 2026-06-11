@@ -132,9 +132,10 @@ async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
 
     service = FAQChatbotService()
     session_id = str(uuid4())
+    question = redact_pii(payload.question)
 
     # Try to find matching FAQ
-    match_result = await service.find_matching_faq(db, payload.question)
+    match_result = await service.find_matching_faq(db, question)
 
     if match_result:
         faq_entry, faq_pattern, confidence = match_result
@@ -150,7 +151,7 @@ async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
         db=db,
         user_id=user.id if user else None,
         session_id=session_id,
-        question=payload.question,
+        question=question,
         faq_entry=faq_entry,
         faq_pattern=faq_pattern,
         confidence_score=confidence,
