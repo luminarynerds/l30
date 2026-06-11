@@ -18,7 +18,6 @@ import {
   CircleDollarSign,
   CheckCircle2,
   Feather,
-  ArrowRight,
   Calendar,
   Shield
 } from 'lucide-react'
@@ -140,6 +139,7 @@ export default function DonatePage(): React.ReactElement {
             <button
               key={amount}
               onClick={() => { setSelectedAmount(amount); setCustomAmount('')} }
+              aria-pressed={selectedAmount === amount}
               className={`px-6 py-2.5 rounded-xl font-medium transition-colors ${selectedAmount === amount ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'}`}
             >
               ${amount}
@@ -159,6 +159,8 @@ export default function DonatePage(): React.ReactElement {
           href={`mailto:${branding.giving_email}?subject=Donation%20-%20$${selectedAmount || customAmount || ''}`}
           className={`inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose text-white font-medium rounded-xl transition-colors ${!selectedAmount && !customAmount ? 'opacity-50 pointer-events-none' : 'hover:bg-lsc-rose/90'}`}
           aria-disabled={!selectedAmount && !customAmount}
+          tabIndex={!selectedAmount && !customAmount ? -1 : undefined}
+          onClick={(e) => { if (!selectedAmount && !customAmount) e.preventDefault() }}
         >
           <Heart aria-hidden="true" className="w-5 h-5" />
           Donate Now
@@ -188,28 +190,6 @@ export default function DonatePage(): React.ReactElement {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Donation Progress */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-0 sm:divide-x sm:divide-lsc-border sm:dark:divide-earth-700 mb-6">
-          <div className="text-center sm:px-8">
-            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">47</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Community Donors This Year</p>
-          </div>
-          <div className="text-center sm:px-8">
-            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">$4,200</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Raised in 2026</p>
-          </div>
-          <div className="text-center sm:px-8">
-            <p className="text-3xl font-bold text-lsc-rose dark:text-lsc-rose-light">$10,000</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Annual Goal</p>
-          </div>
-        </div>
-        <div className="bg-lsc-cream dark:bg-earth-900 rounded-full h-3">
-          <div className="bg-lsc-rose rounded-full h-3" style={{ width: '42%' }} />
-        </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center mt-2">42% of our 2026 goal</p>
       </section>
 
       {/* Donation Tiers */}
@@ -437,59 +417,8 @@ export default function DonatePage(): React.ReactElement {
             </p>
           </div>
         </div>
-
-        {/* Indie Vault Callout */}
-        <div className="mt-6 bg-gradient-to-r from-status-warning-50 to-lsc-cream dark:from-status-warning-900/20 dark:to-earth-700 rounded-xl p-5 border border-status-warning-200 dark:border-status-warning-800">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 flex items-center justify-center flex-shrink-0">
-              <Feather aria-hidden="true" className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400" />
-            </div>
-            <div>
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('donate.giftAnIndieVaultAccess')}</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-                Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of eBooks from independent authors. Cards start at $25 and directly support both the library and local writers.
-              </p>
-              <Link
-                to="/indie/vault/subscribe"
-                className="inline-flex items-center gap-2 text-sm text-lsc-rose hover:text-lsc-rose/80 dark:text-lsc-rose-light dark:hover:text-lsc-rose font-medium"
-              >
-                Learn about Vault Access Cards
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
       </section>
 
-
-      {/* Community Supporters */}
-      <section>
-        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6 text-center">Join Our Community of Supporters</h2>
-        <div className="grid md:grid-cols-3 gap-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center text-sm font-bold text-lsc-rose">MR</div>
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">M.R.</span>
-            </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">&ldquo;The children&apos;s room changed my daughter&apos;s relationship with reading.&rdquo;</p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center text-sm font-bold text-lsc-rose">JK</div>
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">J.K.</span>
-            </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">&ldquo;I give monthly because I use the library every week. It&apos;s the best deal in town.&rdquo;</p>
-          </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 flex items-center justify-center text-sm font-bold text-lsc-rose">PF</div>
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">The Patel Family</span>
-            </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">&ldquo;We funded a book in memory of our grandmother. The bookplate meant so much.&rdquo;</p>
-          </div>
-        </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-center mt-4">23 community members have donated this quarter</p>
-      </section>
 
       {/* Contact Section */}
       <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
