@@ -113,16 +113,13 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
           </h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
-            aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+            className="inline-flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-lg border border-lsc-rose/40 bg-lsc-rose/5 text-lsc-rose font-medium hover:bg-lsc-rose/10 focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors dark:text-lsc-rose-light dark:border-lsc-rose-light/40 dark:bg-lsc-rose/10"
+            aria-label={sidebarOpen ? 'Close staff menu' : 'Open staff menu'}
             aria-expanded={sidebarOpen}
             aria-controls="mobile-staff-sidebar"
           >
-            {sidebarOpen ? (
-              <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-            ) : (
-              <Menu className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
-            )}
+            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className="text-sm">{sidebarOpen ? 'Close' : 'Menu'}</span>
           </button>
         </header>
 
