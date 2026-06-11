@@ -9,6 +9,7 @@ import { Calendar, MapPin, Users, CheckCircle, AlertTriangle, Loader2 } from 'lu
 import { fetchApi } from '@/lib/api-client'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAuth } from '@/contexts/AuthContext'
+import { TurnstileWidget } from '@/components/TurnstileWidget'
 
 interface SeriesOccurrence {
   event_id: number
@@ -107,6 +108,7 @@ export default function EventSeriesPage(): React.ReactElement {
   const [phone, setPhone] = useState(user?.phone || '')
   const [reminderRequested, setReminderRequested] = useState(true)
   const [resultSummary, setResultSummary] = useState<SeriesRegistrationResponse | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState('')
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['event-series', seriesId],
@@ -126,6 +128,7 @@ export default function EventSeriesPage(): React.ReactElement {
         patron_email: email,
         patron_phone: phone || undefined,
         reminder_requested: reminderRequested,
+        turnstile_token: turnstileToken || undefined,
       }),
     onSuccess: (resp) => {
       setResultSummary(resp)
@@ -328,9 +331,13 @@ export default function EventSeriesPage(): React.ReactElement {
               </div>
             )}
 
+            <div>
+              <TurnstileWidget onVerify={setTurnstileToken} />
+            </div>
+
             <button
               type="submit"
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || !turnstileToken}
               className="inline-flex items-center gap-2 rounded bg-blue-700 px-4 py-2 text-white font-medium hover:bg-blue-800 disabled:opacity-60"
             >
               {mutation.isPending && (
