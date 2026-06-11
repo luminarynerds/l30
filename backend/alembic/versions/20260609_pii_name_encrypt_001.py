@@ -3,7 +3,7 @@
 """Encrypt patron first_name/last_name + add name blind indexes.
 
 Revision ID: pii_name_encrypt_001
-Revises: 65eaa60eb77d
+Revises: l30_waitlist_001
 Create Date: 2026-06-09
 
 Widens first_name/last_name to hold Fernet ciphertext, adds blind-index
@@ -21,7 +21,7 @@ from alembic import op
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision: str = "pii_name_encrypt_001"
-down_revision: Union[str, None] = "65eaa60eb77d"
+down_revision: Union[str, None] = "l30_waitlist_001"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
