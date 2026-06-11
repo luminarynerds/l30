@@ -456,7 +456,8 @@ async def request_librarian_handoff(  # noqa: role-check -- public librarian han
     """
     # Imported here rather than at module scope to avoid a circular import:
     # both this router and support.py are pulled by the v1 router aggregator.
-    from .support import generate_ticket_number, SUPPORT_CATEGORY_ROUTES
+    from .support import generate_ticket_number, SUPPORT_CATEGORY_ROUTES, _record_event
+    from ...models.support_ticket import SupportTicketEventType
 
     logger = get_logger(__name__)
 
@@ -495,6 +496,14 @@ async def request_librarian_handoff(  # noqa: role-check -- public librarian han
     db.add(ticket)
     await db.flush()  # populate ticket.id
 
+    await _record_event(
+        db,
+        ticket=ticket,
+        event_type=SupportTicketEventType.CREATED,
+        actor=current_user,
+        to_value=ticket_number,
+    )
+
     conversation = FAQChatbotConversation(
         session_id=str(uuid4()),
         user_id=current_user.id if current_user else None,
@@ -514,6 +523,11 @@ async def request_librarian_handoff(  # noqa: role-check -- public librarian han
         )
     )
     supervisors = (await db.execute(supervisor_stmt)).scalars().all()
+    if not supervisors:
+        logger.warning(
+            "Handoff ticket created with no supervisors to notify",
+            extra={"ticket_number": ticket_number},
+        )
     for supervisor in supervisors:
         db.add(
             Notification(
