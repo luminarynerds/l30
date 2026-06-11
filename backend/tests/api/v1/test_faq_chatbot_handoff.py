@@ -22,13 +22,17 @@ async def test_handoff_creates_ticket_notifies_and_records(client, db, test_admi
     assert resp.status_code == 200, resp.text
     assert resp.json()["success"] is True
 
-    ticket = (await db.execute(select(SupportTicket))).scalars().first()
+    ticket = (await db.execute(
+        select(SupportTicket).order_by(SupportTicket.id.desc())
+    )).scalars().first()
     assert ticket is not None
     assert ticket.subject_line == "Help chat handoff"
     assert "I need help with my account" in ticket.issue_description
     assert "3 help-chat exchange" in ticket.issue_description
 
-    convo = (await db.execute(select(FAQChatbotConversation))).scalars().first()
+    convo = (await db.execute(
+        select(FAQChatbotConversation).order_by(FAQChatbotConversation.id.desc())
+    )).scalars().first()
     assert convo is not None
     assert convo.escalated_to_support is True
     assert convo.support_ticket_id == ticket.id
@@ -50,7 +54,9 @@ async def test_handoff_redacts_pii_in_ticket(client, db):
     resp = await client.post("/api/v1/faq-chatbot/handoff", json=payload)
     assert resp.status_code == 200, resp.text
 
-    ticket = (await db.execute(select(SupportTicket))).scalars().first()
+    ticket = (await db.execute(
+        select(SupportTicket).order_by(SupportTicket.id.desc())
+    )).scalars().first()
     assert "secret@example.com" not in ticket.issue_description
     assert "[email]" in ticket.issue_description
     assert "[phone]" in ticket.issue_description
@@ -65,7 +71,9 @@ async def test_handoff_maps_in_person_to_visit(client, db):
     }
     resp = await client.post("/api/v1/faq-chatbot/handoff", json=payload)
     assert resp.status_code == 200, resp.text
-    ticket = (await db.execute(select(SupportTicket))).scalars().first()
+    ticket = (await db.execute(
+        select(SupportTicket).order_by(SupportTicket.id.desc())
+    )).scalars().first()
     assert ticket.contact_method == SupportTicketContactMethod.VISIT
 
 
@@ -102,7 +110,9 @@ async def test_handoff_authenticated_puts_identity_on_ticket(test_db, db, test_p
         app.dependency_overrides.pop(get_db, None)
         app.dependency_overrides.pop(get_optional_user, None)
 
-    ticket = (await db.execute(select(SupportTicket))).scalars().first()
+    ticket = (await db.execute(
+        select(SupportTicket).order_by(SupportTicket.id.desc())
+    )).scalars().first()
     assert ticket.email == test_patron.email
     assert ticket.is_anonymous is False
 
