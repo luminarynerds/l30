@@ -254,6 +254,10 @@ class CatalogItemResponse(CatalogItemBase):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     lexile_number: int | None = None
+    # Numeric reading-order position derived from series_number; NULL when the
+    # freeform enumeration is missing or unparseable. Drives the "Book N in
+    # [series]" + prev/next block on the item page.
+    series_position: int | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -261,6 +265,40 @@ class CatalogItemResponse(CatalogItemBase):
         return self.status not in NON_HOLDABLE_STATUSES
 
     model_config = {"from_attributes": True}
+
+
+class SeriesMemberResponse(BaseModel):
+    """One item belonging to a series, in reading order."""
+
+    id: int
+    title: str
+    author: str | None = None
+    item_type: ItemType
+    series_position: int | None = None
+    series_number: str | None = None
+    cover_url: str | None = None
+    status: ItemStatus
+
+    model_config = {"from_attributes": True}
+
+
+class SeriesReadingOrderResponse(BaseModel):
+    """Ordered list of the items we hold in a given series.
+
+    ``items`` is sorted by ``series_position`` ascending, NULLs last. This is
+    the set of titles in the series that are IN OUR CATALOG -- not the full
+    published series -- so ``total_held`` is a holdings count, never a claim
+    about how long the series actually is. ``current_position`` is the parsed
+    position of the item the patron is viewing (NULL if unparseable), and
+    ``prev_id`` / ``next_id`` point to the adjacent held titles by position.
+    """
+
+    series_name: str
+    total_held: int = Field(..., ge=0, description="How many titles in this series we hold (NOT the series length)")
+    current_position: int | None = None
+    prev_id: int | None = None
+    next_id: int | None = None
+    items: list[SeriesMemberResponse] = Field(default_factory=list)
 
 
 class CatalogSearchParams(StrictInputSchema):

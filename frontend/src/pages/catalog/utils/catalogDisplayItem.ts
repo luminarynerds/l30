@@ -30,6 +30,7 @@ export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
     images: [],
     series_name: null,
     series_number: null,
+    series_position: null,
     call_number: null,
     dewey_decimal: null,
     total_checkouts: 0,

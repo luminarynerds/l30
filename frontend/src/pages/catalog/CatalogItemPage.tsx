@@ -22,6 +22,7 @@ import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
 import { useRelatedFormats } from './hooks/useRelatedFormats'
+import { useSeriesReadingOrder } from './hooks/useSeriesReadingOrder'
 import { useItemRecommendations } from './hooks/useItemRecommendations'
 import { useHoldPosition } from './hooks/useHoldPosition'
 import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating, getPatronMoodLabels } from './utils/catalogItemUtils'
@@ -42,6 +43,7 @@ import { useRecentlyViewed } from './hooks/useRecentlyViewed'
 import { searchCatalog } from '@/api'
 import type { CatalogItem } from '@/api'
 import { RelatedItems } from './components/RelatedItems'
+import { SeriesReadingOrder } from './components/SeriesReadingOrder'
 import { ReadAlikes } from './components/ReadAlikes'
 import { ReadingTimeline } from './components/ReadingTimeline'
 import { NotifyWhenAvailable } from './components/NotifyWhenAvailable'
@@ -122,6 +124,8 @@ export default function CatalogItemPage(): React.ReactElement {
   // Related formats
   const { formats } = useRelatedFormats(item)
   const { items: readAlikes } = useItemRecommendations(item?.id)
+  // Series reading-order context (only fetches when item has a parsed position)
+  const { series: seriesReadingOrder } = useSeriesReadingOrder(item)
 
   // Hold position
   const holdPosition = useHoldPosition(item?.id, token)
@@ -802,6 +806,10 @@ export default function CatalogItemPage(): React.ReactElement {
           <RelatedItems items={relatedItems} />
         </div>
       )}
+
+      {/* Series reading-order context: position + prev/next adjacent held titles.
+          Renders nothing unless the item has a parsed numeric series_position. */}
+      <SeriesReadingOrder item={item} series={seriesReadingOrder} />
 
       {/* Read-alikes: curated + algorithmic recommendations for this item */}
       {!quietMode && <ReadAlikes items={readAlikes} />}

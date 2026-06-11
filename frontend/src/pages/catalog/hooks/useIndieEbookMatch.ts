@@ -13,8 +13,11 @@ export interface IndieEbookMatch {
 }
 
 /**
- * Looks for the same work as an available indie (MetisLib) ebook so the
- * item page can offer it when the physical copy is checked out / on hold.
+ * Looks for the same work as an indie (MetisLib) ebook so the item page can
+ * point to it when the physical copy is checked out / on hold. This does not
+ * assert the patron can borrow it now -- lending is license-gated per library
+ * and the search response exposes no per-title borrowable signal -- so the
+ * affordance only links out; it never promises immediacy.
  *
  * Same-work means exact normalized title AND author (workMatch.ts) -- the
  * unified search service never populates related_sources, so one targeted

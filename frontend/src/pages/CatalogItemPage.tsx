@@ -12,7 +12,6 @@
  *     useItemReviews.ts   – similar items and preference management
  *   components/
  *     ItemOverview.tsx        – cover image, title, badges, status, description, subjects
- *     ItemAvailability.tsx    – shelf status and how-to-find section
  *     ItemDetailsTable.tsx    – ISBN, publisher, format, multimedia fields
  *     ItemActions.tsx         – hold/favorite/list/share/TTS action buttons
  *     ItemReviews.tsx         – similar items with settings panel
