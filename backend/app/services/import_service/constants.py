@@ -42,6 +42,14 @@ HOLDS_REQUIRED_FIELDS = {"patron_barcode", "catalog_reference"}
 HOLDS_OPTIONAL_FIELDS = {"hold_date", "position_in_queue", "pickup_branch", "hold_type"}
 HOLDS_ALL_FIELDS = HOLDS_REQUIRED_FIELDS | HOLDS_OPTIONAL_FIELDS
 
+POLICY_DIMENSION_FIELDS = {"role", "item_type", "binding"}
+POLICY_KNOB_FIELDS = {
+    "loan_period_days", "max_renewals", "overdue_fine_per_day", "max_fine",
+    "grace_period_days", "hold_pickup_days", "fine_free",
+}
+POLICY_ALL_FIELDS = POLICY_DIMENSION_FIELDS | POLICY_KNOB_FIELDS | {"active"}
+POLICY_REQUIRED_FIELDS = set()  # no hard-required column; the >=1-knob rule is enforced in validate()
+
 TARGET_FIELDS = {
     ImportJobType.PATRONS: PATRON_ALL_FIELDS,
     ImportJobType.CATALOG_ITEMS: CATALOG_ALL_FIELDS,
@@ -50,6 +58,7 @@ TARGET_FIELDS = {
     ImportJobType.CIRCULATION_HISTORY: CIRC_ALL_FIELDS,
     ImportJobType.FINES: FINES_ALL_FIELDS,
     ImportJobType.HOLDS: HOLDS_ALL_FIELDS,
+    ImportJobType.POLICIES: POLICY_ALL_FIELDS,
 }
 
 REQUIRED_FIELDS = {
@@ -60,6 +69,7 @@ REQUIRED_FIELDS = {
     ImportJobType.CIRCULATION_HISTORY: CIRC_REQUIRED_FIELDS,
     ImportJobType.FINES: FINES_REQUIRED_FIELDS,
     ImportJobType.HOLDS: HOLDS_REQUIRED_FIELDS,
+    ImportJobType.POLICIES: POLICY_REQUIRED_FIELDS,
 }
 
 # Simple ISBN-10/13 pattern (digits, optional hyphens, optional X check digit)
