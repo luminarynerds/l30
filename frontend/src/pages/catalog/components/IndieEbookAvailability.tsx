@@ -10,10 +10,15 @@ import { useIndieEbookMatch } from "../hooks/useIndieEbookMatch"
 import { catalogItemLink } from "../utils/catalogHelpers"
 
 /**
- * Compact "this work exists as a borrowable indie ebook" affordance shown
- * near the hold CTA when the physical copy is checked out / on hold. The
- * hook gates the lookup (unavailable physical item + author present); with
- * noFOMO the copy drops the "now" urgency framing.
+ * Compact "this work also exists as an indie ebook on MetisLib" affordance
+ * shown near the hold CTA when the physical copy is checked out / on hold.
+ * The hook gates the lookup (unavailable physical item + author present).
+ *
+ * The copy never promises immediate borrowability: l30<->MetisLib lending is
+ * license-gated per library and the catalog search response carries no
+ * per-title licensed/borrowable signal we could verify here, so "Available
+ * now" would over-promise. We link out to the MetisLib detail page, where the
+ * real borrow/license state resolves. noFOMO drops even the MetisLib mention.
  */
 export function IndieEbookAvailability({
   item,
@@ -35,7 +40,7 @@ export function IndieEbookAvailability({
         <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
         {noFOMO
           ? t("catalog.alsoAvailableAsEbook")
-          : t("catalog.availableNowAsEbook")}
+          : t("catalog.alsoAvailableAsEbookViaMetisLib")}
       </Link>
     </p>
   )

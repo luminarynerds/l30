@@ -1530,7 +1530,7 @@
       "signInToPlaceHold": "Sign in to place hold",
       "signInToBorrow": "Sign in to borrow"
     },
-    "availableNowAsEbook": "Available now as an ebook",
+    "alsoAvailableAsEbookViaMetisLib": "Also available as an ebook via MetisLib",
     "alsoAvailableAsEbook": "Also available as an ebook",
     "statusLabels": {
       "available": "Available",
@@ -1629,7 +1629,16 @@
     },
     "series": {
       "partOf": "Part of the {{seriesName}} series",
-      "partOfNumbered": "{{seriesName}} series · {{seriesNumber}}"
+      "partOfNumbered": "{{seriesName}} series · {{seriesNumber}}",
+      "readingOrder": {
+        "heading": "Reading order",
+        "bookN": "Book {{position}} in {{seriesName}}",
+        "inCatalogNote": "Showing the {{count}} titles in this series that are in our catalog. There may be more in the series than we hold.",
+        "previous": "Previous in our catalog",
+        "next": "Next in our catalog",
+        "viewAll": "View all titles in this series",
+        "positionLabel": "Book {{position}}"
+      }
     }
   },
   "circulation": {
@@ -13059,6 +13068,12 @@
       "nextImage": "Next image",
       "previousImage": "Previous image",
       "viewSeries": "View all titles in the {{seriesName}} series"
+    },
+    "seriesReadingOrder": {
+      "region": "Series reading order",
+      "previous": "Previous title in our catalog: {{title}}",
+      "next": "Next title in our catalog: {{title}}",
+      "current": "Currently viewing: {{title}}"
     },
     "itemRequests": {
       "cancelItemRequest": "Cancel item request",

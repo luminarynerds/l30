@@ -23,6 +23,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .auth.helpers import get_current_user
+from .dependencies import require_admin
 from ...core.database import get_db
 from ...models.patron_onboarding import (
     OnboardingAnalyticsEvent,
@@ -306,6 +307,7 @@ analytics_router = APIRouter(prefix="/admin/onboarding", tags=["admin-onboarding
 
 @analytics_router.get("/analytics", response_model=OnboardingAnalyticsSummary)
 async def get_onboarding_analytics(
+    _admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     # Total started
