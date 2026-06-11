@@ -245,9 +245,9 @@ export default function ForLibrariesPage(): React.ReactElement {
           <p style={{ maxWidth: '38rem', marginBottom: '2rem' }}>
             We&rsquo;re recruiting a small cohort of pilot libraries, public libraries who want to own their stack instead of renting it. We help you stand it up, migrate your real data, and you run it for 90 days, then you decide. If it isn&rsquo;t better, you walk, and you keep your data either way.
           </p>
-          <Link to="/connect" className="l30fl-cta" style={{ fontFamily: mono, fontSize: '0.85rem', letterSpacing: '0.08em', textTransform: 'uppercase', textDecoration: 'none', padding: '1rem 1.75rem', background: C.roseFill, color: C.cream, display: 'inline-block' }}>
+          <a href="mailto:hello@l30.org?subject=L30%20founding%20partner%20pilot" className="l30fl-cta" style={{ fontFamily: mono, fontSize: '0.85rem', letterSpacing: '0.08em', textTransform: 'uppercase', textDecoration: 'none', padding: '1rem 1.75rem', background: C.roseFill, color: C.cream, display: 'inline-block' }}>
             Start the conversation &rarr;
-          </Link>
+          </a>
         </div>
       </section>
     </div>
