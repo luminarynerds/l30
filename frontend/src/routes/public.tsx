@@ -220,7 +220,6 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={<Navigate to="/help-guide#community" replace />} />
       <Route path="about" element={<AboutPage />} />
-      <Route path="for-libraries" element={<ForLibrariesPage />} />
       <Route path="about-us" element={<Navigate to="/about" replace />} />
       <Route path="about/our-story" element={<Navigate to="/about?tab=story" replace />} />
       <Route path="about/library" element={<Navigate to="/about" replace />} />
@@ -358,5 +357,11 @@ export const publicStaffShellRoutes: React.ReactElement = (
       <Route path="emergency-operations/community-hubs" element={withFeature('emergency_services_enabled', withAuth(<EmergencyOperationsCommunityHubPage />))} />
       <Route path="interlibrary-loan" element={withFeature('ill_enabled', withAuth(<InterlibraryLoanPage />))} />
       <Route path="shift-swap" element={withFeature('staff_scheduling_enabled', withAuth(<ShiftSwapBoard />, ['staff', 'admin']))} />
+  </>
+)
+
+export const publicPlatformShellRoutes: React.ReactElement = (
+  <>
+      <Route path="for-libraries" element={<ForLibrariesPage />} />
   </>
 )
