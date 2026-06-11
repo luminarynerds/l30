@@ -26,6 +26,8 @@ from ....schemas.catalog import (
     CatalogNewArrivalsResponse,
     CatalogPaginatedResponse,
     CatalogRandomResponse,
+    SeriesMemberResponse,
+    SeriesReadingOrderResponse,
     SuggestResponse,
 )
 from ..auth import get_current_user, get_optional_user
@@ -947,6 +949,92 @@ async def get_new_arrivals(
         "days": days,
         "period": period,
     }
+
+
+@router.get("/{item_id}/series", response_model=SeriesReadingOrderResponse)
+@limiter.limit("120/minute")
+async def get_item_series_reading_order(
+    request: Request,
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+):
+    """Ordered list of the titles we hold in this item's series.
+
+    Sorted by ``series_position`` ascending, NULLs last. The list is scoped to
+    what is IN OUR CATALOG and visible to the requester -- it is NOT the full
+    published series, so ``total_held`` is a holdings count, never the series
+    length. ``current_position`` / ``prev_id`` / ``next_id`` let the item page
+    show reading-order context and adjacent-title links.
+    """
+    item = await _get_catalog_item_with_images(db, item_id)
+
+    # Same visibility rules as the item-detail endpoint.
+    is_staff = current_user is not None and is_staff_or_admin(current_user)
+    if item.cataloging_status != CatalogingStatus.CATALOGED and not is_staff:
+        raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+    if not current_user:
+        if item.sensitivity_level != SensitivityLevel.PUBLIC:
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+    elif current_user.role == UserRole.PATRON:
+        if item.sensitivity_level == SensitivityLevel.CONFIDENTIAL:
+            raise HTTPException(status_code=404, detail="We couldn't find that item. It may have been removed from the catalog.")
+
+    if not item.series_name or not item.series_name.strip():
+        return SeriesReadingOrderResponse(
+            series_name="",
+            total_held=0,
+            current_position=item.series_position,
+            items=[],
+        )
+
+    # Pull sibling titles sharing the exact series_name, applying the same
+    # visibility filters as the item-detail view so a patron never sees a
+    # not-yet-cataloged or restricted sibling in the reading-order rail.
+    conditions = [CatalogItem.series_name == item.series_name]
+    if not is_staff:
+        conditions.append(CatalogItem.cataloging_status == CatalogingStatus.CATALOGED)
+    if not current_user:
+        conditions.append(CatalogItem.sensitivity_level == SensitivityLevel.PUBLIC)
+    elif current_user.role == UserRole.PATRON:
+        conditions.append(CatalogItem.sensitivity_level != SensitivityLevel.CONFIDENTIAL)
+
+    # Order: parsed position first (NULLs last), then title for stable output.
+    result = await db.execute(
+        select(CatalogItem)
+        .where(*conditions)
+        .order_by(
+            case((CatalogItem.series_position.is_(None), 1), else_=0),
+            CatalogItem.series_position.asc(),
+            CatalogItem.title.asc(),
+            CatalogItem.id.asc(),
+        )
+    )
+    siblings = result.scalars().all()
+
+    members = [SeriesMemberResponse.model_validate(s) for s in siblings]
+
+    # prev/next: the held titles immediately adjacent to the current item in
+    # ordered position. Computed by index in the ordered list so it works even
+    # when positions are sparse (we hold Books 1, 4, 7 -> 4's prev is 1).
+    prev_id: int | None = None
+    next_id: int | None = None
+    for idx, s in enumerate(siblings):
+        if s.id == item.id:
+            if idx > 0:
+                prev_id = siblings[idx - 1].id
+            if idx < len(siblings) - 1:
+                next_id = siblings[idx + 1].id
+            break
+
+    return SeriesReadingOrderResponse(
+        series_name=item.series_name,
+        total_held=len(siblings),
+        current_position=item.series_position,
+        prev_id=prev_id,
+        next_id=next_id,
+        items=members,
+    )
 
 
 @router.get("/{item_id}", response_model=CatalogItemResponse)

@@ -86,16 +86,29 @@ describe("IndieEbookAvailability", () => {
     mockIndieMatch()
     renderWithProviders(<IndieEbookAvailability item={item} noFOMO={false} />)
     const link = await screen.findByRole("link", {
-      name: /available now as an ebook/i,
+      name: /also available as an ebook via metislib/i,
     })
     expect(link).toHaveAttribute("href", "/indie/book/emma-42")
   })
 
-  it("drops the urgency framing under noFOMO", async () => {
+  it("never promises immediate availability ('now')", async () => {
+    mockIndieMatch()
+    renderWithProviders(<IndieEbookAvailability item={item} noFOMO={false} />)
+    await screen.findByRole("link", {
+      name: /also available as an ebook/i,
+    })
+    expect(screen.queryByText(/available now/i)).not.toBeInTheDocument()
+  })
+
+  it("drops the MetisLib mention under noFOMO and still avoids 'now'", async () => {
     mockIndieMatch()
     renderWithProviders(<IndieEbookAvailability item={item} noFOMO={true} />)
-    await screen.findByRole("link", { name: /also available as an ebook/i })
+    const link = await screen.findByRole("link", {
+      name: /^also available as an ebook$/i,
+    })
+    expect(link).toHaveAttribute("href", "/indie/book/emma-42")
     expect(screen.queryByText(/available now/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/metislib/i)).not.toBeInTheDocument()
   })
 
   it("renders nothing when no indie match exists", async () => {

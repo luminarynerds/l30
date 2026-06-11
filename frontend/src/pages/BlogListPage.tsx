@@ -168,7 +168,7 @@ export default function BlogListPage(): React.ReactElement {
 
       {/* Loading */}
       {isLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 motion-safe:animate-pulse h-48" />
           ))}
@@ -185,17 +185,20 @@ export default function BlogListPage(): React.ReactElement {
               key={`featured-${searchQuery}-${activeTag}-${page}`}
             >
               <Link to={`/blog/${featuredPost.slug}`} className="block no-underline">
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-0 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 border-l-4 border-l-lsc-rose overflow-hidden hover:shadow-lg transition-shadow [&_img]:mix-blend-multiply [&_img]:dark:mix-blend-normal">
-                  <div className={`${featuredPost.featured_image ? 'md:col-span-3' : 'hidden md:flex md:col-span-3'} aspect-[16/9] md:aspect-auto overflow-hidden bg-[#efe6ee] dark:bg-earth-700`}>
+                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 border-l-4 border-l-lsc-rose overflow-hidden hover:shadow-lg transition-shadow [&_img]:mix-blend-multiply [&_img]:dark:mix-blend-normal">
+                  <div className={`aspect-[16/9] md:aspect-[5/2] overflow-hidden bg-[#efe6ee] dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700`}>
                     {featuredPost.featured_image ? (
                       <img src={featuredPost.featured_image} alt="" className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-lsc-cream via-lsc-cream/80 to-sage-100 dark:from-earth-700 dark:via-earth-700 dark:to-earth-800">
                         <Newspaper className="w-12 h-12 text-lsc-rose/40 dark:text-lsc-rose/30" aria-hidden="true" />
+                        {featuredPost.tags?.[0] && (
+                          <span className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/40 uppercase tracking-wider">{featuredPost.tags[0].name}</span>
+                        )}
                       </div>
                     )}
                   </div>
-                  <div className={`${featuredPost.featured_image ? 'md:col-span-2' : 'md:col-span-5'} p-6 flex flex-col justify-center`}>
+                  <div className={`p-6`}>
                     <span className="text-xs font-medium text-lsc-rose uppercase tracking-wider mb-2">Featured</span>
                     <h2 className="font-serif text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3 group-hover:text-lsc-rose transition-colors">
                       {featuredPost.title}
@@ -230,7 +233,7 @@ export default function BlogListPage(): React.ReactElement {
 
           {/* Remaining posts in 2-column grid */}
           {gridPosts.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {gridPosts.map((post, idx) => (
                 <div
                   key={`${searchQuery}-${activeTag}-${page}-${post.id}`}

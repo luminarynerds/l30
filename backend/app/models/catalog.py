@@ -174,6 +174,12 @@ class CatalogItem(Base, TimestampMixin):
     # Series information - MARC 490
     series_name = Column(String(255), nullable=True, index=True)
     series_number = Column(String(50), nullable=True)  # e.g., "Book 1", "Vol. 3"
+    # Numeric reading-order position derived from the freeform series_number
+    # (MARC 490 $v) by app.services.series_position.parse_series_position. NULL
+    # when the enumeration is missing or unparseable. Indexed for ordered
+    # series-browse / prev-next on the item page. Never hand-set; always derived
+    # in the mapping layer so it stays in sync with series_number.
+    series_position = Column(Integer, nullable=True, index=True)
 
     # Multi-volume / multi-part set membership.
     # Use when this item is one volume of a structured set (multi-volume work,
