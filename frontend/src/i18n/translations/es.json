@@ -5923,7 +5923,7 @@
     },
     "faq": {
       "q1": "¿Qué es MetisLibrary?",
-      "a1": "MetisLibrary es una nueva plataforma de préstamo de libros electrónicos propiedad de bibliotecas. Ofrece un catálogo compartido de contenido independiente y de acceso abierto, y crece a medida que se suman más bibliotecas. Nuestra biblioteca es uno de sus primeros miembros. Cada título es revisado por el personal de la biblioteca, y los autores reciben pago directo.",
+      "a1": "MetisLibrary es una nueva cooperativa de ebooks liderada por bibliotecas. Ofrece un catálogo compartido de contenido independiente y de acceso abierto, y crece a medida que se suman más bibliotecas. Nuestra biblioteca es uno de sus primeros miembros. Cada título es revisado por el personal de la biblioteca, y los autores reciben pago directo.",
       "q2": "¿Por qué la biblioteca dejó de usar plataformas digitales comerciales?",
       "a2": "Los costos eran insostenibles y el valor seguía disminuyendo. La consolidación de proveedores significaba precios más altos y menos control. Los modelos de pago por uso hacían impredecible el presupuesto. Entre MetisLibrary (catálogo independiente compartido) y nuestro programa de Autores Independientes, ahora tiene más variedad de fuentes abiertas controladas por la biblioteca. Los ahorros están financiando el MakerSpace 3.0.",
       "q3": "¿La mayoría de estos servicios no tienen listas de espera?",
@@ -5952,8 +5952,8 @@
     "tellUs": "Díganos",
     "tellUsVendorPrivacy": "Negociamos con los proveedores en su nombre y queremos saber qué le importa.",
     "metisLibrary": {
-      "description": "Libros electrónicos independientes y de acceso abierto de una nueva plataforma de préstamo propiedad de bibliotecas. Revisados por el personal, con pago directo a los autores.",
-      "details": "MetisLibrary es una nueva plataforma de libros electrónicos propiedad de bibliotecas, centrada en autores independientes y contenido de acceso abierto. Nuestra biblioteca es uno de sus primeros miembros, y el catálogo compartido crece a medida que se suman más bibliotecas. Cada título es revisado por el personal de la biblioteca antes de entrar en el catálogo. Los autores reciben pago directo, sin proveedores corporativos ni tarifas de licencia infladas. Tus lecturas apoyan a escritores reales.",
+      "description": "Libros electrónicos independientes y de acceso abierto de una nueva cooperativa de ebooks liderada por bibliotecas. Revisados por el personal, con pago directo a los autores.",
+      "details": "MetisLibrary es una nueva cooperativa de ebooks creada para bibliotecas, centrada en autores independientes y contenido de acceso abierto. Nuestra biblioteca es uno de sus primeros miembros, y el catálogo compartido crece a medida que se suman más bibliotecas. Cada título es revisado por el personal de la biblioteca antes de entrar en el catálogo. Los autores reciben pago directo, sin proveedores corporativos ni tarifas de licencia infladas. Tus lecturas apoyan a escritores reales.",
       "timeEstimate": "2 minutos",
       "accountRequirements": "Solo número de tarjeta de biblioteca",
       "deviceSupport": "Escritorio + Móvil + Lectores compatibles con OPDS",

@@ -5923,7 +5923,7 @@
     },
     "faq": {
       "q1": "Qu'est-ce que MetisLibrary ?",
-      "a1": "MetisLibrary est une nouvelle plateforme de prêt de livres numériques détenue par les bibliothèques. Elle offre un catalogue partagé de contenu indépendant et en libre accès, et s'enrichit à mesure que d'autres bibliothèques s'y joignent. Notre bibliothèque est l'un de ses premiers membres. Chaque titre est vérifié par le personnel de la bibliothèque, et les auteurs sont payés directement.",
+      "a1": "MetisLibrary est une nouvelle coopérative de livres numériques menée par les bibliothèques. Elle offre un catalogue partagé de contenu indépendant et en libre accès, et s'enrichit à mesure que d'autres bibliothèques s'y joignent. Notre bibliothèque est l'un de ses premiers membres. Chaque titre est vérifié par le personnel de la bibliothèque, et les auteurs sont payés directement.",
       "q2": "Pourquoi la bibliothèque a-t-elle abandonné les plateformes numériques commerciales ?",
       "a2": "Les coûts étaient insoutenables et la valeur ne cessait de diminuer. La consolidation des fournisseurs signifiait des prix plus élevés et moins de contrôle. Les modèles de paiement à l'utilisation rendaient le budget imprévisible. Entre MetisLibrary (catalogue indépendant partagé) et notre programme d'Auteurs Indépendants, vous avez maintenant plus de variété provenant de sources ouvertes contrôlées par la bibliothèque. Les économies financent le MakerSpace 3.0.",
       "q3": "La plupart de ces services n'ont pas de listes d'attente ?",
@@ -5952,8 +5952,8 @@
     "tellUs": "Dites-le nous",
     "tellUsVendorPrivacy": "Nous négocions avec les fournisseurs en votre nom et voulons savoir ce qui vous importe.",
     "metisLibrary": {
-      "description": "Livres numériques indépendants et en libre accès, issus d'une nouvelle plateforme de prêt détenue par les bibliothèques. Vérifiés par le personnel, avec paiement direct aux auteurs.",
-      "details": "MetisLibrary est une nouvelle plateforme de livres numériques détenue par les bibliothèques, axée sur les auteurs indépendants et le contenu en libre accès. Notre bibliothèque est l'un de ses premiers membres, et le catalogue partagé s'enrichit à mesure que d'autres bibliothèques s'y joignent. Chaque titre est vérifié par le personnel de la bibliothèque avant d'entrer au catalogue. Les auteurs sont payés directement, sans fournisseurs corporatifs ni frais de licence gonflés. Vos lectures soutiennent de vrais écrivains.",
+      "description": "Livres numériques indépendants et en libre accès, issus d'une nouvelle coopérative de livres numériques menée par les bibliothèques. Vérifiés par le personnel, avec paiement direct aux auteurs.",
+      "details": "MetisLibrary est une nouvelle coopérative de livres numériques conçue pour les bibliothèques, axée sur les auteurs indépendants et le contenu en libre accès. Notre bibliothèque est l'un de ses premiers membres, et le catalogue partagé s'enrichit à mesure que d'autres bibliothèques s'y joignent. Chaque titre est vérifié par le personnel de la bibliothèque avant d'entrer au catalogue. Les auteurs sont payés directement, sans fournisseurs corporatifs ni frais de licence gonflés. Vos lectures soutiennent de vrais écrivains.",
       "timeEstimate": "2 minutes",
       "accountRequirements": "Numéro de carte de bibliothèque uniquement",
       "deviceSupport": "Bureau + Mobile + Lecteurs compatibles OPDS",
