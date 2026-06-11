@@ -7,6 +7,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry'
 import { withAuth, withAuthFeature, withFeature, withStreamingFeature } from "./routeGuards"
 
 const HomePage = lazyWithRetry(() => import('../pages/HomePage'), 'home-page')
+const ForLibrariesPage = lazyWithRetry(() => import('../pages/ForLibrariesPage'), 'for-libraries-page')
 
 const EventsPage = lazyWithRetry(() => import('../pages/EventsPage'), 'events-page')
 const EventDetailPage = lazyWithRetry(() => import('../pages/EventDetailPage'), 'event-detail-page')
@@ -219,6 +220,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="business" element={<BusinessResourcesPage />} />
       <Route path="community" element={<Navigate to="/help-guide#community" replace />} />
       <Route path="about" element={<AboutPage />} />
+      <Route path="for-libraries" element={<ForLibrariesPage />} />
       <Route path="about-us" element={<Navigate to="/about" replace />} />
       <Route path="about/our-story" element={<Navigate to="/about?tab=story" replace />} />
       <Route path="about/library" element={<Navigate to="/about" replace />} />
