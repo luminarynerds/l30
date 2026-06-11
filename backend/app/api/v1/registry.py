@@ -118,8 +118,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_content_preferences = _lazy_import("app.api.v1.indie_content_preferences")
     mood_categories = _lazy_import("app.api.v1.mood_categories")
     discover = _lazy_import("app.api.v1.discover")
+    waitlist = _lazy_import("app.api.v1.waitlist")
 
     app.include_router(auth.router, prefix="/api/v1")
+    app.include_router(waitlist.router, prefix="/api/v1")
     app.include_router(account_security.router, prefix="/api/v1")
     app.include_router(calendar_feed.router, prefix="/api/v1")
     app.include_router(catalog.router, prefix="/api/v1")

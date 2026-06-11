@@ -69,11 +69,11 @@ const buildSteps = (t: (key: string) => string): Step[] => [
   },
   {
     id: 'create-account',
-    actionTitle: t('getStarted.step2.title'),
+    actionTitle: 'Join the waiting list',
     instruction: t('getStarted.step2.instruction'),
     expectedResult: t('getStarted.step2.expectedResult'),
     actionUrl: '/register',
-    actionLabel: t('getStarted.step2.actionLabel'),
+    actionLabel: 'Join the waiting list',
   },
   {
     id: 'first-hold',
