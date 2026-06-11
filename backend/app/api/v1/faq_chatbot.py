@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -18,7 +18,15 @@ from ...models.knowledge_base import (
     FAQChatbotConversation, FAQAnalytics, FAQPattern,
     SeasonalFAQ, PatronChatbotContext, KnowledgeEntry
 )
-from ...models.user import User
+from ...models.notification import Notification, NotificationStatus, NotificationType
+from ...models.support_ticket import (
+    SupportTicket,
+    SupportTicketCategory,
+    SupportTicketContactMethod,
+    SupportTicketStatus,
+)
+from ...models.user import User, UserRole
+from ...core.pii_redaction import redact_pii
 from ...services.faq_chatbot_service import FAQChatbotService
 from .auth import get_current_user, get_optional_user
 from .dependencies import is_admin, is_staff_or_admin
@@ -439,45 +447,98 @@ async def request_librarian_handoff(  # noqa: role-check -- public librarian han
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
 ):
+    """Escalate a chatbot conversation to a librarian.
+
+    Creates a SupportTicket, notifies supervisors in-app, and records the
+    escalation on the conversation. The patron's account name/email live only on
+    the access-controlled ticket, never in application logs. The free-text message
+    is PII-redacted; the raw transcript is summarized to an exchange count.
     """
-    Escalate a chatbot conversation to a librarian.
-    Creates a staff notification for follow-up.
-    """
-    import logging
+    # Imported here rather than at module scope to avoid a circular import:
+    # both this router and support.py are pulled by the v1 router aggregator.
+    from .support import generate_ticket_number, SUPPORT_CATEGORY_ROUTES
+
     logger = get_logger(__name__)
 
-    patron_info = {}
-    if current_user:
-        patron_info = {
-            "patron_id": current_user.id,
-            "name": f"{current_user.first_name} {current_user.last_name}",
-            "email": current_user.email,
-        }
-    elif request.patron_name:
-        patron_info = {"name": request.patron_name}
-
-    logger.info(
-        "Librarian handoff requested",
-        extra={
-            "patron": patron_info,
-            "contact_method": request.contact_method,
-            "message_preview": request.message[:100],
-            "context_length": len(request.conversation_context),
-        },
+    redacted_message = redact_pii(request.message)
+    exchange_count = len(request.conversation_context)
+    issue_description = (
+        f"Patron requested a librarian after {exchange_count} help-chat "
+        f"exchange(s).\n\nWhat they need help with: {redacted_message}"
     )
 
-    # Store as a conversation with escalation flag
+    if current_user:
+        submitted_name = f"{current_user.first_name} {current_user.last_name}".strip()
+        submitted_email = current_user.email
+    else:
+        submitted_name = request.patron_name
+        submitted_email = None
+
+    contact_value = {"email": "email", "phone": "phone", "in_person": "visit"}.get(
+        request.contact_method, "email"
+    )
+    category_value = SupportTicketCategory.REFERENCE.value
+
+    ticket_number = generate_ticket_number()
+    ticket = SupportTicket(
+        ticket_number=ticket_number,
+        name=submitted_name,
+        email=submitted_email,
+        issue_description=issue_description,
+        contact_method=SupportTicketContactMethod(contact_value),
+        category=category_value,
+        subject_line="Help chat handoff",
+        is_anonymous=current_user is None,
+        response_route=SUPPORT_CATEGORY_ROUTES.get(category_value),
+        status=SupportTicketStatus.OPEN,
+    )
+    db.add(ticket)
+    await db.flush()  # populate ticket.id
+
     conversation = FAQChatbotConversation(
         session_id=str(uuid4()),
-        question=f"[HANDOFF] {request.message}",
-        matched_faq_id=None,
+        user_id=current_user.id if current_user else None,
+        original_question=f"[HANDOFF] {redacted_message}",
         confidence_score=0,
         was_helpful=False,
         device_type="web",
-        patron_id=current_user.id if current_user else None,
+        escalated_to_support=True,
+        support_ticket_id=ticket.id,
     )
     db.add(conversation)
-    await db.flush()
+
+    supervisor_stmt = select(User).where(
+        or_(
+            User.role.in_([UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN]),
+            (User.role == UserRole.STAFF) & (User.staff_role == "manager"),
+        )
+    )
+    supervisors = (await db.execute(supervisor_stmt)).scalars().all()
+    for supervisor in supervisors:
+        db.add(
+            Notification(
+                user_id=supervisor.id,
+                notification_type=NotificationType.STAFF_HELP_REQUESTED,
+                status=NotificationStatus.PENDING,
+                subject=f"Help chat handoff — ticket {ticket_number}",
+                message=(
+                    f"A patron asked for a librarian via the help chat after "
+                    f"{exchange_count} exchange(s). See ticket {ticket_number}."
+                ),
+                context_data={
+                    "ticket_number": ticket_number,
+                    "ticket_id": ticket.id,
+                    "patron_name": submitted_name or "Anonymous",
+                },
+            )
+        )
+
+    await db.commit()
+
+    logger.info(
+        "Librarian handoff ticket created",
+        extra={"ticket_number": ticket_number, "exchange_count": exchange_count},
+    )
 
     return LibrarianHandoffResponse(
         success=True,
