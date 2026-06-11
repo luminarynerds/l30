@@ -89,7 +89,7 @@ async def check_room_availability(
         query = query.where(RoomReservation.id != exclude_reservation_id)
 
     result = await db.execute(query)
-    conflicting = result.scalar_one_or_none()
+    conflicting = result.scalars().first()
 
     return conflicting is None
 
