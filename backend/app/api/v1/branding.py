@@ -64,6 +64,7 @@ async def get_branding_config(db: AsyncSession = Depends(get_db)):
         "hero_title": "",
         "hero_subtitle": "You belong here.",
         "tagline": "",
+        "donate_config": branding.donate_config,
     }
 
     # DB values override file/env defaults

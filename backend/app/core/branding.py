@@ -69,6 +69,12 @@ class BrandingSettings(BaseSettings):
     # Seasonal callout (e.g. Summer Reading Challenge). False = hide block on landing.
     seasonal_callout_active: bool = False
 
+    # Donate-page content (tiers, impact areas, monthly, ways-to-give, intro,
+    # testimonials, tax note). Empty by default so a fresh install ships no
+    # library-specific content; per-library content lives in the library_branding
+    # DB row and overrides this. See DonatePage.tsx for the shape.
+    donate_config: dict = {}
+
     # --- Product naming ---
     PRODUCT_NAME: str = "Library 2030"
     PRODUCT_SLUG: str = "library-2030"
