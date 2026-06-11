@@ -7,8 +7,9 @@ import { useEffect, useState } from "react";
 import { API_BASE } from '@/api/types';
 import {
   Heart, Target, Users, Sparkles, Calendar, Award,
-  BookOpen, ArrowRight, MapPin, Clock,
-  Laptop, Building2, GraduationCap
+  BookOpen, ArrowRight, Clock,
+  Laptop, Building2, GraduationCap,
+  Scale, Feather, Handshake, Coins, Accessibility
 } from "lucide-react";
 import api from "../api/api";
 import { RichTextDisplay } from "../components/RichTextEditor";
@@ -53,14 +54,35 @@ interface OurStoryData {
   plan_period?: string;
 }
 
+// Matched by keyword *contained in* the value phrase (values are free text
+// like "Equity of access"), so each card gets a fitting icon instead of all
+// sharing the Heart fallback. Order matters: earlier keys win on a tie.
 const valueIcons: Record<string, typeof Heart> = {
-  default: Heart,
-  community: Users,
-  learning: BookOpen,
+  equity: Scale,
+  inclusion: Users,
+  access: Accessibility,
+  freedom: Feather,
+  intellectual: Feather,
+  privacy: Feather,
+  community: Handshake,
+  partnership: Handshake,
+  collaboration: Handshake,
+  learning: GraduationCap,
+  education: GraduationCap,
+  literacy: BookOpen,
   innovation: Sparkles,
-  access: MapPin,
+  fiscal: Coins,
+  stewardship: Coins,
+  responsibility: Coins,
   excellence: Award,
+  default: Heart,
 };
+
+function iconForValue(value: string): typeof Heart {
+  const v = value.toLowerCase();
+  const key = Object.keys(valueIcons).find((k) => k !== "default" && v.includes(k));
+  return key ? valueIcons[key] ?? Heart : Heart;
+}
 
 const categoryColors: Record<string, string> = {
   "Community": "from-rose-500 to-pink-500",
@@ -191,7 +213,7 @@ export default function AboutStoryContent() {
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
               {data.values.map((value, i) => {
-                const IconComponent = valueIcons[value.toLowerCase()] ?? Heart;
+                const IconComponent = iconForValue(value);
                 return (
                   <div
                     key={i}
