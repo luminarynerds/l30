@@ -13,11 +13,6 @@ import { Language } from './translations'
 const LOCALE_MAP: Record<Language, string> = {
   en: 'en-US',
   es: 'es-419',
-  fr: 'fr-FR',
-  de: 'de-DE',
-  zh: 'zh-CN',
-  ar: 'ar-SA',
-  ru: 'ru-RU',
 }
 
 export function getLocale(language: Language): string {
