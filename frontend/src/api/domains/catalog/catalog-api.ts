@@ -106,6 +106,12 @@ export interface CatalogItem {
   // Catalog metadata
   series_name: string | null
   series_number: string | null
+  /**
+   * Numeric reading-order position derived server-side from series_number
+   * (MARC 490 $v). Null when the freeform enumeration is missing or
+   * unparseable. Drives the "Book N in [series]" + prev/next block.
+   */
+  series_position: number | null
   call_number: string | null
   dewey_decimal: string | null
   total_checkouts: number
@@ -279,6 +285,33 @@ export async function getCatalogItem(id: number): Promise<CatalogItem> {
     }
     throw new Error('Failed to fetch catalog item')
   }
+}
+
+// ==================== Series reading order ====================
+
+export interface SeriesMember {
+  id: number
+  title: string
+  author: string | null
+  item_type: ItemType
+  series_position: number | null
+  series_number: string | null
+  cover_url: string | null
+  status: string
+}
+
+export interface SeriesReadingOrder {
+  series_name: string
+  /** How many titles in this series we hold -- NOT the published series length. */
+  total_held: number
+  current_position: number | null
+  prev_id: number | null
+  next_id: number | null
+  items: SeriesMember[]
+}
+
+export async function getSeriesReadingOrder(itemId: number): Promise<SeriesReadingOrder> {
+  return await fetchApi<SeriesReadingOrder>(`/catalog/${itemId}/series`)
 }
 
 // ==================== Item Recommendations (read-alikes) ====================

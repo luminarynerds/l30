@@ -29,6 +29,7 @@ from ..dependencies import require_staff
 from .helpers import (
     _get_catalog_item_with_images,
     apply_cataloging_workflow_stamps,
+    apply_series_position,
     check_for_duplicates,
     raise_for_barcode_conflict,
 )
@@ -245,6 +246,7 @@ async def create_catalog_item(
     """Create a new catalog item. Requires staff or admin role."""
     data = item_in.model_dump()
     _apply_lexile(data)
+    apply_series_position(data)
     apply_cataloging_workflow_stamps(data, existing_item=None, actor_id=current_user.id)
     item = CatalogItem(**data)
     db.add(item)
@@ -290,6 +292,7 @@ async def update_catalog_item(
 
     update_data = item_in.model_dump(exclude_unset=True)
     _apply_lexile(update_data)
+    apply_series_position(update_data)
     apply_cataloging_workflow_stamps(update_data, existing_item=item, actor_id=current_user.id)
     for field, value in update_data.items():
         setattr(item, field, value)
