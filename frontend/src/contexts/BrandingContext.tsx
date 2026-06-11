@@ -23,6 +23,37 @@ function useIsDarkClass(): boolean {
   return isDark
 }
 
+export interface DonateTier {
+  name: string
+  amount: string
+  description: string
+  benefits: string[]
+  icon?: string
+}
+
+export interface DonateCard {
+  title: string
+  description: string
+  icon?: string
+}
+
+export interface DonateTestimonial {
+  initials: string
+  name: string
+  quote: string
+}
+
+export interface DonateConfig {
+  intro?: string
+  highlights?: string[]
+  tiers?: DonateTier[]
+  impact_areas?: DonateCard[]
+  monthly?: { amounts?: string[]; note?: string }
+  ways_to_give?: DonateCard[]
+  testimonials?: DonateTestimonial[]
+  tax_note?: string
+}
+
 export interface Branding {
   library_name: string
   library_short_name: string
@@ -52,6 +83,7 @@ export interface Branding {
   bluesky_url: string
   mastodon_url: string
   seasonal_callout_active: boolean
+  donate_config?: DonateConfig
 }
 
 interface BrandingContextType {
