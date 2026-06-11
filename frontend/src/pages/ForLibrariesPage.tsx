@@ -11,9 +11,10 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 // moment is visually continuous with the library a director just toured.
 // Styling is self-contained here so it does not touch the product design system.
 //
-// Color roles are contrast-gated (verified against cream #F0ECF0 / plum #1E1A24):
+// Color roles are contrast-gated (computed against cream #F0ECF0 / plum #1E1A24):
 //   roseText #7A4040 -> rose text on cream (6.82:1, AA)
-//   roseFill #8B5E5E -> rose fill behind cream text (5.44:1, AA)
+//   roseFill #8B5E5E -> cream text on rose fill (4.65:1, AA); NOT for text on the
+//                       card/roseWash bg (4.31:1, sub-AA) -- fill/border use only.
 //   roseDark #D49898 -> rose accents on the dark Proof ground (7.12:1, AA)
 //   gold     #B8860B -> decoration only on cream (live-dot, fails as text there);
 //                       AA on plum (5.25:1). sage #7BA098 -> fill/rule only on cream.
@@ -26,6 +27,7 @@ const C = {
   roseText: '#7A4040',
   roseFill: '#8B5E5E',
   roseDark: '#D49898',
+  roseWash: '#EBDDE0',
   gold: '#B8860B',
   sage: '#7BA098',
   rule: '#CBC3CB',
@@ -66,6 +68,10 @@ const css = `
 @media (max-width: 640px) { .l30fl-own-grid { grid-template-columns: 1fr; } }
 .l30fl-h1 { white-space: nowrap; }
 @media (max-width: 680px) { .l30fl-h1 { white-space: normal; } }
+@media (forced-colors: active) {
+  .l30fl-cta { border: 1px solid currentColor; }
+  .l30fl-card { border: 1px solid currentColor; }
+}
 `
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -79,11 +85,15 @@ export default function ForLibrariesPage(): React.ReactElement {
     canonicalPath: '/for-libraries',
   })
   useEffect(() => {
+    const pre1 = document.createElement('link')
+    pre1.rel = 'preconnect'; pre1.href = 'https://fonts.googleapis.com'
+    const pre2 = document.createElement('link')
+    pre2.rel = 'preconnect'; pre2.href = 'https://fonts.gstatic.com'; pre2.crossOrigin = 'anonymous'
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Mono:wght@400;500&display=swap'
-    document.head.appendChild(link)
-    return () => { document.head.removeChild(link) }
+    document.head.append(pre1, pre2, link)
+    return () => { pre1.remove(); pre2.remove(); link.remove() }
   }, [])
   return (
     <div style={{ background: C.cream, color: C.ink, fontFamily: body, fontSize: '1.0625rem', lineHeight: 1.6, backgroundImage: grain, backgroundSize: '22px 22px, 22px 22px', backgroundPosition: '0 0, 11px 11px' }}>
@@ -121,7 +131,7 @@ export default function ForLibrariesPage(): React.ReactElement {
       </header>
 
       {/* The math */}
-      <section style={{ borderBottom: `1px solid ${C.rule}` }}>
+      <section aria-label="Cost comparison" style={{ borderBottom: `1px solid ${C.rule}` }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5rem 1.75rem' }}>
           <Eyebrow>The math your board already knows</Eyebrow>
           <h2 style={{ fontFamily: display, fontWeight: 700, fontSize: 'clamp(1.7rem, 3.6vw, 2.3rem)', lineHeight: 1.15, marginBottom: '2.25rem', maxWidth: '36rem' }}>
@@ -146,7 +156,7 @@ export default function ForLibrariesPage(): React.ReactElement {
                 <span style={{ fontFamily: display, fontWeight: 700, fontSize: '1.4rem', color: C.inkSoft }}>a contract</span>
               </div>
             </div>
-            <div style={{ background: C.card, padding: '1.75rem 1.6rem', borderLeft: `3px solid ${C.roseFill}`, boxShadow: `inset 0 0 0 100rem rgba(123,160,152,0.06)` }}>
+            <div style={{ background: C.roseWash, padding: '1.75rem 1.6rem', borderLeft: `4px solid ${C.roseFill}` }}>
               <h3 style={{ fontFamily: mono, fontSize: '0.74rem', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '1.25rem', color: C.roseText }}>L30</h3>
               {[
                 ['License fee', '$0'],
@@ -156,7 +166,7 @@ export default function ForLibrariesPage(): React.ReactElement {
                 ['Leaving', 'self-host, anytime'],
               ].map(([k, v]) => (
                 <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontFamily: mono, fontSize: '0.8rem', padding: '0.55rem 0', borderBottom: `1px dotted ${C.rule}`, color: C.ink }}>
-                  <span>{k}</span><span style={{ textAlign: 'right', fontWeight: 500 }}>{v}</span>
+                  <span>{k}</span><span style={{ textAlign: 'right', fontWeight: 500 }}><span aria-hidden="true" style={{ color: C.roseText, marginRight: '0.4rem' }}>{'\u2713'}</span>{v}</span>
                 </div>
               ))}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: '1.25rem' }}>
@@ -169,7 +179,7 @@ export default function ForLibrariesPage(): React.ReactElement {
       </section>
 
       {/* Proof */}
-      <section style={{ borderBottom: `1px solid ${C.rule}`, background: C.ink, color: C.cream }}>
+      <section aria-label="Live production proof" style={{ borderBottom: `1px solid ${C.rule}`, background: C.ink, color: C.cream }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5rem 1.75rem' }}>
           <p style={{ fontFamily: mono, fontSize: '0.76rem', letterSpacing: '0.08em', color: C.roseDark, marginBottom: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <span className="l30fl-dot" style={{ width: '8px', height: '8px', borderRadius: '50%', background: C.gold, display: 'inline-block' }} />
@@ -191,7 +201,7 @@ export default function ForLibrariesPage(): React.ReactElement {
       </section>
 
       {/* What you own */}
-      <section style={{ borderBottom: `1px solid ${C.rule}` }}>
+      <section aria-label="What you get" style={{ borderBottom: `1px solid ${C.rule}` }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5rem 1.75rem' }}>
           <Eyebrow>What you actually get</Eyebrow>
           <div className="l30fl-own-grid">
@@ -214,7 +224,7 @@ export default function ForLibrariesPage(): React.ReactElement {
       </section>
 
       {/* Migration */}
-      <section style={{ borderBottom: `1px solid ${C.rule}` }}>
+      <section aria-label="Data migration" style={{ borderBottom: `1px solid ${C.rule}` }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5rem 1.75rem' }}>
           <Eyebrow>Getting your data in</Eyebrow>
           <h2 style={{ fontFamily: display, fontWeight: 700, fontSize: 'clamp(1.6rem, 3.4vw, 2.1rem)', lineHeight: 1.15, marginBottom: '1.25rem', maxWidth: '34rem' }}>
@@ -227,7 +237,7 @@ export default function ForLibrariesPage(): React.ReactElement {
       </section>
 
       {/* Bus factor */}
-      <section style={{ borderBottom: `1px solid ${C.rule}` }}>
+      <section aria-label="Continuity and support" style={{ borderBottom: `1px solid ${C.rule}` }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5rem 1.75rem' }}>
           <Eyebrow>The question every director asks</Eyebrow>
           <h2 style={{ fontFamily: display, fontWeight: 700, fontSize: 'clamp(1.6rem, 3.4vw, 2.1rem)', lineHeight: 1.15, marginBottom: '1.25rem', maxWidth: '34rem' }}>
@@ -240,7 +250,7 @@ export default function ForLibrariesPage(): React.ReactElement {
       </section>
 
       {/* The ask */}
-      <section id="partnership">
+      <section aria-label="The offer" id="partnership">
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5.5rem 1.75rem' }}>
           <Eyebrow>The offer</Eyebrow>
           <h2 style={{ fontFamily: display, fontWeight: 700, fontSize: 'clamp(1.9rem, 4vw, 2.7rem)', lineHeight: 1.1, marginBottom: '1.25rem', maxWidth: '34rem' }}>
