@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import {
-  Server, ToggleLeft, Accessibility, BookOpen,
+  Server, Accessibility, BookOpen,
 } from 'lucide-react'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -62,37 +62,109 @@ export default function DemoLandingPage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Feature Highlights */}
+      {/* Stackable spine */}
+      <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-4">
+            Start with two things. Stack the rest at your pace.
+          </h2>
+          <p className="text-earth-600 dark:text-earth-400 text-center max-w-2xl mx-auto mb-12">
+            A catalog and a checkout desk is a working library. That&rsquo;s day one. Everything
+            else is a switch you flip when it&rsquo;s useful, at your pace.
+          </p>
+
+          {/* Sub-block A — always on */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 mb-8">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              Always on. No switch to flip.
+            </h3>
+            <ul className="flex flex-wrap gap-x-2 gap-y-1 text-earth-600 dark:text-earth-400 text-sm leading-relaxed mb-3">
+              <li>Catalog</li>
+              <li aria-hidden="true">·</li>
+              <li>Cataloging</li>
+              <li aria-hidden="true">·</li>
+              <li>Checkout</li>
+              <li aria-hidden="true">·</li>
+              <li>Holds</li>
+              <li aria-hidden="true">·</li>
+              <li>Patron accounts</li>
+              <li aria-hidden="true">·</li>
+              <li>Reports</li>
+            </ul>
+            <p className="text-earth-500 dark:text-earth-500 text-sm italic">
+              This is the library. It doesn&rsquo;t toggle off.
+            </p>
+          </div>
+
+          {/* Sub-block B — toggle on when ready */}
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              Toggle on when you&rsquo;re ready.
+            </h3>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
+              <li>
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Patron Experience</span> — self-checkout, patron portal, reading shelves &amp; goals, family onboarding
+              </li>
+              <li>
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Programs &amp; Spaces</span> — events, meeting rooms, makerspace, storytime, book clubs
+              </li>
+              <li>
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Collections &amp; Digital</span> — acquisitions, serials, streaming, indie ebooks via MetisLib
+              </li>
+              <li>
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Community Services</span> — home delivery, interlibrary loan, outreach, volunteers, teacher &amp; literacy tools
+              </li>
+              <li>
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Staff Operations</span> — scheduling, training, processing queue, SIP2/RFID
+              </li>
+              <li>
+                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Governance &amp; Reporting</span> — board tools, strategic planning, financial &amp; annual reports, intellectual-freedom tracking
+              </li>
+            </ul>
+          </div>
+
+          <p className="text-earth-600 dark:text-earth-400 text-center max-w-2xl mx-auto mt-8">
+            Toggle on what you need. Leave the rest off. Add more as you grow comfortable.
+            No migration, no re-implementation, no upsell call.
+          </p>
+        </div>
+      </section>
+
+      {/* Help-agent beat */}
+      <section className="py-20 bg-lsc-white dark:bg-earth-800/50">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-6">
+            Ask it the silly questions. Nobody&rsquo;s keeping score.
+          </h2>
+          <p className="text-earth-600 dark:text-earth-400 max-w-3xl mx-auto leading-relaxed">
+            Every screen has a help chat. Ask it anything, as often as you need — how to renew,
+            what an ISBN is, where the bathroom is. It answers only from the help articles your
+            staff wrote and approved (no generative model, nothing invented) and hands back the
+            answer with a citation. It runs on a model on your own server, so questions never
+            leave the building — and it strips emails, phone numbers, and card numbers before
+            anything&rsquo;s saved. When it can&rsquo;t help, a librarian picks up with your
+            summarized conversation already in hand. No starting over.
+          </p>
+        </div>
+      </section>
+
+      {/* Constants — two things never toggle off */}
       <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
-            What makes L30 different
+            Two things never toggle off.
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <div className="w-12 h-12 rounded-lg bg-[#8B5E5E]/10 flex items-center justify-center mb-4">
-                <ToggleLeft className="w-6 h-6 text-[#8B5E5E]" aria-hidden="true" />
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                Toggle On, Toggle Off
-              </h3>
-              <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
-                Every feature is a switch. Events? Toggle on. Seed library? Toggle on.
-                No interest in genealogy? Leave it off. Your library, your way.
-              </p>
-            </div>
-
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
               <div className="w-12 h-12 rounded-lg bg-[#7BA098]/10 flex items-center justify-center mb-4">
                 <Server className="w-6 h-6 text-[#7BA098]" aria-hidden="true" />
               </div>
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                Your Server, Your Data
+                Your server, your data.
               </h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
-                Runs on your own server. No cloud dependency. No vendor lock-in.
-                Patron data never leaves your building. Unplug anytime.
+                Runs on your own server. Patron data never leaves your building. Unplug anytime.
               </p>
             </div>
 
@@ -101,82 +173,52 @@ export default function DemoLandingPage(): React.ReactElement {
                 <Accessibility className="w-6 h-6 text-[#8B5E5E]" aria-hidden="true" />
               </div>
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                Accessibility First
+                Accessibility, always on.
               </h3>
               <p className="text-earth-600 dark:text-earth-400 text-sm leading-relaxed">
-                WCAG AA compliant. Neurodiversity-friendly. Dyslexia fonts.
-                High contrast mode. Reduced motion. Because everyone deserves access.
+                WCAG AA. Dyslexia fonts, high-contrast, reduced-motion. Not a module you switch
+                on. Built into every screen.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* Live-demo proof */}
       <section className="py-20 bg-lsc-white dark:bg-earth-800/50">
-        <div className="max-w-5xl mx-auto px-4">
-          <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
-            What library teams say
+        <div className="max-w-5xl mx-auto px-4 text-center">
+          <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream mb-4">
+            Not a slideshow. It&rsquo;s running.
           </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed italic mb-4">
-                &ldquo;We evaluated three ILS platforms. L30 was the only one our staff could use without training.&rdquo;
-              </p>
-              <footer className="text-sm">
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Maria Chen</span>
-                <span className="text-earth-600 dark:text-earth-400 block">Director, Riverside Community Library</span>
-              </footer>
-            </blockquote>
-
-            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed italic mb-4">
-                &ldquo;The accessibility features are not an afterthought. My patrons with disabilities noticed the difference on day one.&rdquo;
-              </p>
-              <footer className="text-sm">
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">James Okafor</span>
-                <span className="text-earth-600 dark:text-earth-400 block">Head Librarian, Millbrook Public Library</span>
-              </footer>
-            </blockquote>
-
-            <blockquote className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700 p-6 motion-safe:hover:-translate-y-1 motion-safe:transition-transform motion-safe:duration-300">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed italic mb-4">
-                &ldquo;We went from evaluation to live in two weeks. No vendor calls, no contracts, no surprises.&rdquo;
-              </p>
-              <footer className="text-sm">
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">Sarah Lindqvist</span>
-                <span className="text-earth-600 dark:text-earth-400 block">Library Director, Pine Valley District Library</span>
-              </footer>
-            </blockquote>
+          <p className="text-earth-600 dark:text-earth-400 max-w-2xl mx-auto mb-8">
+            Every link here is the live system, not a screenshot.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+            <a
+              href="/catalog"
+              className="inline-flex items-center justify-center gap-2 bg-[#8B5E5E] hover:bg-[#6E4A4A] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
+            >
+              Browse the live catalog →
+            </a>
+            <a
+              href="/catalog"
+              className="inline-flex items-center justify-center gap-2 bg-lsc-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold py-3 px-6 rounded-lg border-2 border-lsc-border dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 min-h-[44px]"
+            >
+              Place a real hold →
+            </a>
           </div>
-          <p className="text-center text-xs text-earth-400 mt-6 italic">
-            Representative of real feedback from library professionals during early testing.
+          <p className="text-earth-600 dark:text-earth-400">
+            Running live at Little Schitt Creek Library today.
           </p>
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-lsc-white dark:bg-earth-800/50">
+      {/* Attribute strip */}
+      <section className="py-12 bg-earth-50 dark:bg-[#1E1A24]">
         <div className="max-w-5xl mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div>
-              <div className="text-3xl font-bold text-[#8B5E5E]">56+</div>
-              <div className="text-sm text-earth-600 mt-1">Features</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#7BA098]">550+</div>
-              <div className="text-sm text-earth-600 mt-1">Pages</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#8B5E5E]">i18n</div>
-              <div className="text-sm text-earth-600 mt-1">Multi-language</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-[#7BA098]">A11y</div>
-              <div className="text-sm text-earth-600 mt-1">WCAG AA</div>
-            </div>
-          </div>
+          <p className="text-center text-sm text-earth-500 dark:text-earth-500">
+            Open-source · Self-hosted · Multi-language · WCAG AA
+          </p>
         </div>
       </section>
     </div>
