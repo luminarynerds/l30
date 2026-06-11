@@ -490,6 +490,17 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
 
             {(!isMobile || activeTab === 'getting-started') && (
               <div className={clsx(!isMobile && 'mt-5', 'space-y-5')}>
+            {/* Exit strategy section - transparency and empowerment */}
+            {resource.usageGuide && (
+              <ExitStrategySection
+                service={resource.usageGuide.service}
+                cancelSteps={resource.usageGuide.getStarted}
+                timeline={resource.usageGuide.dataRemoval}
+                {...(resource.usageGuide.alternativePromo ? { alternativePromo: resource.usageGuide.alternativePromo } : {})}
+                defaultExpanded={false}
+              />
+            )}
+
             {/* Privacy & Transparency section */}
             {resource.privacyPolicyUrl && (() => {
               const isExternal = resource.privacyPolicyUrl.startsWith('http')
@@ -520,6 +531,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                       >
                         {t('digitalResources.tellUs')}
                       </a>
+                      {'. '}
                       {t('digitalResources.tellUsVendorPrivacy')}
                     </p>
                   </div>
@@ -527,17 +539,6 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
               </div>
               )
             })()}
-
-            {/* Exit strategy section - transparency and empowerment */}
-            {resource.usageGuide && (
-              <ExitStrategySection
-                service={resource.usageGuide.service}
-                cancelSteps={resource.usageGuide.getStarted}
-                timeline={resource.usageGuide.dataRemoval}
-                {...(resource.usageGuide.alternativePromo ? { alternativePromo: resource.usageGuide.alternativePromo } : {})}
-                defaultExpanded={false}
-              />
-            )}
               </div>
             )}
           </div>
