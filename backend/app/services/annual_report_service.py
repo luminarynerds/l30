@@ -322,29 +322,38 @@ class AnnualReportService:
             result = await self.db.execute(new_query)
             new_patrons = result.scalar() or 0
 
-            # Demographics by age group via SQL CASE WHEN
+            # Demographics by age group. date_of_birth is encrypted at rest, so
+            # SQL date math is impossible; select the (auto-decrypted) DOBs and
+            # bucket app-side.
             today = date.today()
-            age_expr = func.date_part('year', func.age(func.current_date(), User.date_of_birth))
-            age_query = select(
-                func.count(User.id).filter(age_expr < 6).label("child_0_5"),
-                func.count(User.id).filter(and_(age_expr >= 6, age_expr < 13)).label("child_6_12"),
-                func.count(User.id).filter(and_(age_expr >= 13, age_expr < 19)).label("teen_13_18"),
-                func.count(User.id).filter(and_(age_expr >= 19, age_expr < 65)).label("adult"),
-                func.count(User.id).filter(age_expr >= 65).label("senior_65"),
-            ).where(
-                and_(
-                    User.patron_status != PatronStatus.BLOCKED,
-                    User.date_of_birth.isnot(None),
+            dob_rows = (
+                await self.db.execute(
+                    select(User.date_of_birth).where(
+                        and_(
+                            User.patron_status != PatronStatus.BLOCKED,
+                            User.date_of_birth.isnot(None),
+                        )
+                    )
                 )
-            )
-            age_row = (await self.db.execute(age_query)).one()
+            ).all()
             patrons_by_age = {
-                "child_0_5": age_row.child_0_5,
-                "child_6_12": age_row.child_6_12,
-                "teen_13_18": age_row.teen_13_18,
-                "adult": age_row.adult,
-                "senior_65": age_row.senior_65,
+                "child_0_5": 0, "child_6_12": 0, "teen_13_18": 0,
+                "adult": 0, "senior_65": 0,
             }
+            for (dob,) in dob_rows:
+                if dob is None:
+                    continue
+                yrs = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+                if yrs < 6:
+                    patrons_by_age["child_0_5"] += 1
+                elif yrs < 13:
+                    patrons_by_age["child_6_12"] += 1
+                elif yrs < 19:
+                    patrons_by_age["teen_13_18"] += 1
+                elif yrs < 65:
+                    patrons_by_age["adult"] += 1
+                else:
+                    patrons_by_age["senior_65"] += 1
 
             # Resident count via SQL COUNT
             resident_count = total_patrons

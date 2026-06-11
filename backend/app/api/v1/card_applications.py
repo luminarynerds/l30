@@ -33,7 +33,7 @@ from ...core.logging import get_logger
 from ...core.rate_limit import limiter
 from ...core.turnstile import verify_turnstile
 from ...models.card_application import CardApplicationStatus, LibraryCardApplication
-from ...models.user import User
+from ...models.user import User, email_blind_hash
 from ...schemas.card_application import (
     CardApplicationCoppaResponse,
     CardApplicationCreate,
@@ -548,7 +548,7 @@ async def review_application(
             linked_user = user_result.scalar_one_or_none()
         elif application.email:
             email_match = await db.execute(
-                select(User).where(User.email == application.email)
+                select(User).where(User.email_hash == email_blind_hash(application.email))
             )
             email_matches = email_match.scalars().all()
             if len(email_matches) == 1:
@@ -602,7 +602,7 @@ async def review_application(
             target_user = user_result.scalar_one_or_none()
         elif application.email:
             user_result = await db.execute(
-                select(User).where(User.email == application.email)
+                select(User).where(User.email_hash == email_blind_hash(application.email))
             )
             email_matches = user_result.scalars().all()
             if len(email_matches) == 1:

@@ -27,7 +27,7 @@ from ..models.book_club import (
     BookClubWaitlistEntry,
 )
 from ..models.catalog import CatalogItem, ItemStatus
-from ..models.user import User
+from ..models.user import User, email_blind_hash
 from ..core.exceptions import ResourceNotFoundError, BusinessLogicError, ForbiddenError
 from ..core.error_codes import ErrorCode
 from ..core.circulation_config import LOAN_PERIOD_DAYS
@@ -768,8 +768,10 @@ async def import_members(
     # 3. Users by email (one query, lowercase).
     users_by_email: dict[str, User] = {}
     if emails:
+        # Email is encrypted: look up via the email_hash blind index.
+        hashes = {email_blind_hash(e) for e in emails}
         res = await db.execute(
-            select(User).where(func.lower(User.email).in_(set(emails)))
+            select(User).where(User.email_hash.in_(hashes))
         )
         users_by_email = {u.email.lower(): u for u in res.scalars().all()}
 

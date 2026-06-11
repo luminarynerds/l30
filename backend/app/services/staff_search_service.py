@@ -6,12 +6,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 from difflib import SequenceMatcher
 
-from sqlalchemy import and_, or_, select, func, cast, String
+from sqlalchemy import and_, or_, select, func, cast, String, false
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..api.v1.staff.patrons_schemas import CardStatusFilter
-from ..models.user import User, PatronStatus, UserRole
+from ..models.user import User, PatronStatus, UserRole, name_search_clause, name_or_email_clause, email_match_clause
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.event import Event
@@ -235,17 +235,22 @@ class StaffSearchService:
         search_term = f"%{safe_search}%"
         compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
 
+        # Names encrypted at rest: ilike on ciphertext is meaningless. Match
+        # names via exact/last-prefix blind index instead of substring.
         text_filters = [
-            User.first_name.ilike(search_term),
-            User.last_name.ilike(search_term),
-            User.email.ilike(search_term),
             User.phone_last4.ilike(search_term),
             User.library_card.ilike(search_term),
-            func.concat(User.first_name, " ", User.last_name).ilike(search_term),
             User.city.ilike(search_term),
             User.state.ilike(search_term),
             User.zip_code.ilike(search_term),
         ]
+        _name_clause = name_search_clause(search_normalized)
+        if _name_clause is not None:
+            text_filters.append(_name_clause)
+        # Email encrypted: exact-match via hash, not substring.
+        _email_clause = email_match_clause(search_normalized)
+        if _email_clause is not None:
+            text_filters.append(_email_clause)
 
         if compact_search:
             text_filters.extend([
@@ -318,12 +323,8 @@ class StaffSearchService:
             .where(
                 and_(
                     User.role.in_(_STAFF_ROLES),
-                    or_(
-                        User.first_name.ilike(search_term),
-                        User.last_name.ilike(search_term),
-                        User.email.ilike(search_term),
-                        func.concat(User.first_name, " ", User.last_name).ilike(search_term),
-                    ),
+                    # Names + email encrypted: blind-index match, not substring.
+                    name_or_email_clause(query) if name_or_email_clause(query) is not None else false(),
                 )
             )
             .limit(limit)
@@ -437,10 +438,10 @@ class StaffSearchService:
             .join(CatalogItem, Checkout.item_id == CatalogItem.id, isouter=True)
             .where(
                 or_(
-                    User.first_name.ilike(search_term),
-                    User.last_name.ilike(search_term),
                     CatalogItem.title.ilike(search_term),
                     CatalogItem.author.ilike(search_term),
+                    # Patron name encrypted: blind-index match, not substring.
+                    *([name_search_clause(query)] if name_search_clause(query) is not None else []),
                 )
             )
             .limit(limit)

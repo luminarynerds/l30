@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.fine import Fine, FinePaymentHistory, FineStatus
-from ...models.user import User
+from ...models.user import User, email_blind_hash
 from .auth import get_current_user
 
 logger = get_logger(__name__)
@@ -217,7 +217,7 @@ async def request_email_change(
         )
 
     # Check if email is already in use
-    existing = await db.execute(select(User).where(User.email == new_email))
+    existing = await db.execute(select(User).where(User.email_hash == email_blind_hash(new_email)))
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

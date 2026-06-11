@@ -219,7 +219,10 @@ async def process_child_to_adult_transitions() -> None:
                 today.year - transition_age, today.month, today.day
             )
 
-            # Find all CHILD users who have reached the transition age
+            # Find all CHILD users who have reached the transition age.
+            # date_of_birth is encrypted at rest, so the "born on/before cutoff"
+            # comparison can't run in SQL -- fetch active CHILD users with a DOB
+            # and filter app-side (the CHILD cohort is small).
             stmt = (
                 select(User)
                 .where(
@@ -227,14 +230,16 @@ async def process_child_to_adult_transitions() -> None:
                         User.role == UserRole.CHILD,
                         User.is_active == True,
                         User.date_of_birth.isnot(None),
-                        User.date_of_birth <= cutoff_birth_date,
                     )
                 )
                 .with_for_update(skip_locked=True)
             )
 
             result = await db.execute(stmt)
-            users_to_transition = result.scalars().all()
+            users_to_transition = [
+                u for u in result.scalars().all()
+                if u.date_of_birth is not None and u.date_of_birth <= cutoff_birth_date
+            ]
 
             logger.info(
                 f"Found {len(users_to_transition)} child accounts eligible for transition",
@@ -376,6 +381,90 @@ async def process_child_to_adult_transitions() -> None:
                 "parent_notifications_sent": parent_notifications_sent,
                 "errors": errors,
             },
+        )
+
+
+async def recompute_under_18_flags() -> None:
+    """Recompute the maintained ``users.under_18`` age-gate flag.
+
+    ``date_of_birth`` is Fernet-encrypted, so SQL can't compare it. ``under_18``
+    is written at insert/update time (see ``User._recompute_under_18``), but a
+    patron who is not written on their 18th birthday would keep a stale
+    ``under_18 = True`` forever. COPPA data-retention (``_get_minor_patron_ids``)
+    now filters on this flag, so a stale True would keep an adult mis-classified
+    as a minor (and a never-set NULL would silently exclude a real minor). This
+    daily job decrypts each DOB app-side and rewrites the flag when it drifted.
+
+    Boundary semantics (must match ``User.age`` / ``_recompute_under_18``):
+    standard age calculation -- a patron is ``under_18`` while strictly younger
+    than 18. On the morning of the exact 18th birthday, age becomes 18 and the
+    flag flips to False. DOB-less patrons get ``under_18 = NULL`` (unknown).
+    """
+    async with JobExecutionContext(
+        job_id="recompute_under_18_flags",
+        job_name="Recompute under_18 Age-Gate Flags",
+        severity=JobSeverity.HIGH,
+    ) as ctx:
+        from ...models.user import TEEN_AGE_THRESHOLD
+
+        logger.info("Starting under_18 age-gate recompute")
+        today = date.today()
+        scanned = 0
+        updated = 0
+
+        async with AsyncSessionLocal() as db:
+            # date_of_birth is encrypted, so the age comparison can't run in
+            # SQL -- stream users that have a DOB and recompute app-side. The
+            # cohort with a DOB is bounded by registered patrons; process in
+            # primary-key batches to keep memory flat and avoid a long-held
+            # snapshot. Only the flag column is touched, never the DOB.
+            last_id = 0
+            batch_size = 1000
+            while True:
+                result = await db.execute(
+                    select(User.id, User.date_of_birth, User.under_18)
+                    .where(
+                        and_(
+                            User.id > last_id,
+                            User.date_of_birth.isnot(None),
+                        )
+                    )
+                    .order_by(User.id)
+                    .limit(batch_size)
+                )
+                rows = result.all()
+                if not rows:
+                    break
+
+                for user_id, dob, current_flag in rows:
+                    last_id = user_id
+                    scanned += 1
+                    if dob is None:
+                        # Encrypted DOB that failed to decrypt -> leave the flag
+                        # untouched rather than guessing an age.
+                        continue
+                    age = today.year - dob.year - (
+                        (today.month, today.day) < (dob.month, dob.day)
+                    )
+                    desired = age < TEEN_AGE_THRESHOLD
+                    if current_flag is desired:
+                        continue
+                    await db.execute(
+                        update(User)
+                        .where(User.id == user_id)
+                        .values(under_18=desired)
+                    )
+                    updated += 1
+
+                await db.commit()
+
+        ctx.add_metric("users_scanned", scanned)
+        ctx.add_metric("flags_updated", updated)
+        ctx.items_processed = scanned
+        ctx.items_succeeded = scanned
+        logger.info(
+            "under_18 age-gate recompute completed",
+            extra={"users_scanned": scanned, "flags_updated": updated},
         )
 
 

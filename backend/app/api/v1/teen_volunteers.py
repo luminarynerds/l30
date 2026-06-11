@@ -23,16 +23,18 @@ async def list_teen_volunteers(
     result = await db.execute(
         select(
             TeenVolunteer,
-            func.concat(User.first_name, " ", User.last_name).label("user_name"),
+            # Names encrypted; select columns (auto-decrypted) and concat app-side.
+            User.first_name,
+            User.last_name,
         )
         .join(User, TeenVolunteer.user_id == User.id)
         .order_by(TeenVolunteer.id)
     )
     rows = result.all()
     items = []
-    for tv, user_name in rows:
+    for tv, first_name, last_name in rows:
         d = {c.name: getattr(tv, c.name) for c in tv.__table__.columns}
-        d["user_name"] = user_name
+        d["user_name"] = f"{first_name or ''} {last_name or ''}".strip()
         # Convert date/datetime to string for JSON
         for k, v in d.items():
             if hasattr(v, "isoformat"):
@@ -99,7 +101,8 @@ async def list_advisory_board(
     result = await db.execute(
         select(
             TeenAdvisoryBoardMember,
-            func.concat(User.first_name, " ", User.last_name).label("volunteer_name"),
+            User.first_name,
+            User.last_name,
         )
         .join(TeenVolunteer, TeenAdvisoryBoardMember.volunteer_id == TeenVolunteer.id)
         .join(User, TeenVolunteer.user_id == User.id)
@@ -107,9 +110,9 @@ async def list_advisory_board(
     )
     rows = result.all()
     items = []
-    for member, vol_name in rows:
+    for member, first_name, last_name in rows:
         d = {c.name: getattr(member, c.name) for c in member.__table__.columns}
-        d["volunteer_name"] = vol_name
+        d["volunteer_name"] = f"{first_name or ''} {last_name or ''}".strip()
         for k, v in d.items():
             if hasattr(v, "isoformat"):
                 d[k] = v.isoformat()

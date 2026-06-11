@@ -21,7 +21,7 @@ from ....models.privacy_ledger import (
     ConsentStatus,
     ConsentType,
 )
-from ....models.user import COPPA_AGE_THRESHOLD, User, UserRole
+from ....models.user import COPPA_AGE_THRESHOLD, User, UserRole, email_blind_hash
 from ..auth import get_current_user
 
 from .schemas import (
@@ -82,7 +82,7 @@ async def register_child_account(
         )
 
     # Check if email exists
-    result = await db.execute(select(User).where(User.email == request.email))
+    result = await db.execute(select(User).where(User.email_hash == email_blind_hash(request.email)))
     if result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
 
@@ -264,7 +264,7 @@ async def resend_parental_consent(
     """Resend parental consent email for a pending child account."""
     result = await db.execute(
         select(User).where(
-            User.email == child_email,
+            User.email_hash == email_blind_hash(child_email),
             User.parental_consent_given == False,
         )
     )

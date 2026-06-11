@@ -31,7 +31,7 @@ from pathlib import Path
 from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
-from app.models.user import User
+from app.models.user import User, email_blind_hash
 from app.services.import_service.service import ImportService
 
 logger = logging.getLogger("import_patrons_cli")
@@ -61,8 +61,9 @@ async def import_patrons(db, csv_path: Path, dry_run: bool) -> ImportResult:
             result.errors.append(f"row {idx}: missing email")
             continue
 
-        # Idempotency: skip if user with this email already exists.
-        existing = await db.execute(select(User.id).where(User.email == email))
+        # Idempotency: skip if user with this email already exists (email is
+        # encrypted; dedup via the email_hash blind index).
+        existing = await db.execute(select(User.id).where(User.email_hash == email_blind_hash(email)))
         if existing.scalar_one_or_none() is not None:
             result.skipped_existing += 1
             continue

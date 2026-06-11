@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .dependencies import require_staff
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
-from ...models.user import User, UserRole
+from ...models.user import User, UserRole, name_or_email_clause
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
 
@@ -57,11 +57,9 @@ async def command_search(
                 and_(
                     User.role == UserRole.PATRON,
                     or_(
-                        User.first_name.ilike(search_term),
-                        User.last_name.ilike(search_term),
-                        User.email.ilike(search_term),
+                        # Names + email encrypted: blind-index match, not substring.
+                        *([name_or_email_clause(q)] if name_or_email_clause(q) is not None else []),
                         User.library_card.ilike(search_term),
-                        func.concat(User.first_name, " ", User.last_name).ilike(search_term),
                     ),
                 )
             )

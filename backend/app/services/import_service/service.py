@@ -28,7 +28,7 @@ from app.models.import_job import (
     ImportRecordStatus,
 )
 from app.models.inventory import ItemCopy
-from app.models.user import User, UserRole
+from app.models.user import User, UserRole, email_blind_hash
 
 from .constants import (
     BARCODE_PATTERN,
@@ -864,12 +864,11 @@ class ImportService:
             barcode = data.get("barcode", "").strip()
 
             if email:
-                # Email is a case-insensitive identity (ALICE@x == alice@x); the
-                # rest of the codebase compares with func.lower(), so dedup must
-                # too or the same person gets a second account on import.
+                # Email is encrypted + case-insensitive identity; dedup via the
+                # email_hash blind index (HMAC of the normalized lowercased email).
                 result = await db.execute(
                     select(User.id).where(
-                        func.lower(User.email) == email.lower()
+                        User.email_hash == email_blind_hash(email)
                     )
                 )
                 existing = result.scalar_one_or_none()
