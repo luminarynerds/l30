@@ -17,6 +17,7 @@ interface Message {
   conversationId?: number
   hasAnswer?: boolean
   feedbackGiven?: boolean
+  sourceTitle?: string
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -100,6 +101,7 @@ export default function FaqChatbotPage(): React.ReactElement {
             : "I don\u0027t have an answer for that yet. You can ask a librarian for help at the front desk or through our Ask a Librarian page.",
           conversationId: response.id,
           hasAnswer: response.has_answer,
+          sourceTitle: response.has_answer && response.source_title ? response.source_title : undefined,
         }
 
         setMessages((prev) => [...prev, botMsg])
@@ -208,6 +210,9 @@ export default function FaqChatbotPage(): React.ReactElement {
                   />
                 )}
                 {msg.text}
+                {msg.role === "bot" && msg.sourceTitle && (
+                  <p className="text-xs opacity-60 mt-2">Source: {msg.sourceTitle}</p>
+                )}
                 {msg.role === "bot" && msg.conversationId && !msg.feedbackGiven && (
                   <div className="flex gap-2 mt-2 pt-2 border-t border-lsc-border dark:border-earth-600">
                     <span className="text-xs opacity-60 mr-auto self-center">Was this helpful?</span>
