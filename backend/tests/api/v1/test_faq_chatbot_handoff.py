@@ -54,3 +54,54 @@ async def test_handoff_redacts_pii_in_ticket(client, db):
     assert "secret@example.com" not in ticket.issue_description
     assert "[email]" in ticket.issue_description
     assert "[phone]" in ticket.issue_description
+
+
+async def test_handoff_maps_in_person_to_visit(client, db):
+    from app.models.support_ticket import SupportTicketContactMethod
+    payload = {
+        "message": "please call me at the desk",
+        "contact_method": "in_person",
+        "conversation_context": [],
+    }
+    resp = await client.post("/api/v1/faq-chatbot/handoff", json=payload)
+    assert resp.status_code == 200, resp.text
+    ticket = (await db.execute(select(SupportTicket))).scalars().first()
+    assert ticket.contact_method == SupportTicketContactMethod.VISIT
+
+
+async def test_handoff_authenticated_puts_identity_on_ticket(test_db, db, test_patron):
+    # The authenticated patron's name/email should land on the access-controlled
+    # ticket. The handler resolves identity via get_optional_user, so we override
+    # that dependency to return the patron (there is no patron-authed client fixture).
+    from httpx import AsyncClient, ASGITransport
+    from app.core.database import get_db
+    from app.api.v1.auth.helpers import get_optional_user
+    from app.main import app
+
+    async def override_get_db():
+        yield test_db
+
+    async def override_get_optional_user():
+        return test_patron
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_optional_user] = override_get_optional_user
+    app.state.setup_complete = True
+
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            payload = {
+                "message": "account question",
+                "contact_method": "email",
+                "conversation_context": [],
+            }
+            resp = await ac.post("/api/v1/faq-chatbot/handoff", json=payload)
+        assert resp.status_code == 200, resp.text
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_optional_user, None)
+
+    ticket = (await db.execute(select(SupportTicket))).scalars().first()
+    assert ticket.email == test_patron.email
+    assert ticket.is_anonymous is False
