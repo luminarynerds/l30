@@ -10,7 +10,8 @@
  * version, so each gets a focused case.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import EventForm, { type EventFormData } from '../EventForm'
@@ -163,6 +164,40 @@ describe('EventForm — expanded fields', () => {
     await user.click(screen.getByRole('button', { name: /eventForm\.action\.update/ }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
     expect(screen.queryByText('eventForm.validation.startTimeFuture')).not.toBeInTheDocument()
+  })
+
+  it('keeps an in-progress time edit when the parent re-renders with a fresh initialData object', async () => {
+    // EventManagementPage builds initialData as an inline object literal, so the
+    // form receives a brand-new reference on every parent render. A parent
+    // re-render mid-edit (a query resolving, sibling state, etc.) must NOT wipe
+    // the staff member's in-progress edits back to the original event values.
+    const user = userEvent.setup()
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    mocks.authUser.value = { role: 'staff' }
+    function Wrapper() {
+      const [, setN] = useState(0)
+      return (
+        <QueryClientProvider client={qc}>
+          <button type="button" onClick={() => setN((n) => n + 1)}>force-rerender</button>
+          <EventForm
+            onSubmit={onSubmit}
+            onCancel={() => {}}
+            initialData={{ title: 'Medicare Info', start_time: '2026-06-12T13:00' }}
+            availableCategories={['Storytime']}
+            availableAudiences={['Kids']}
+          />
+        </QueryClientProvider>
+      )
+    }
+    render(<Wrapper />)
+    const startInput = screen.getByLabelText(/eventForm\.field\.startTime/) as HTMLInputElement
+    fireEvent.change(startInput, { target: { value: '2026-06-12T10:00' } })
+    // Parent re-renders, handing EventForm a new (equal-valued) initialData ref.
+    await user.click(screen.getByText('force-rerender'))
+    await user.click(screen.getByRole('button', { name: /eventForm\.action\.update/ }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]?.start_time).toBe('2026-06-12T10:00')
   })
 
   it('accessibility section is closed by default and open when editing event with a flag set', () => {
