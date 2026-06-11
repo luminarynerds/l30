@@ -539,10 +539,10 @@ async def cancel_my_reservation(
     if not reservation:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Reservation not found")
 
-    if reservation.status in [ReservationStatus.cancelled, ReservationStatus.completed, ReservationStatus.no_show]:
+    if reservation.status not in (ReservationStatus.pending, ReservationStatus.confirmed):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Cannot cancel a reservation with status '{reservation.status}'"
+            detail=f"Only pending or confirmed reservations can be cancelled (current status: '{reservation.status}')"
         )
 
     # Get room for email
