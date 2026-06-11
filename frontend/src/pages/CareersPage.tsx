@@ -36,6 +36,14 @@ const benefits = [
   'Staff book club, wellness programs, and quiet reading time (really!)',
 ];
 
+const futureRoles = [
+  'Digital Services Librarian',
+  'Youth Services Librarian',
+  'Community Engagement Librarian',
+  'Makerspace & Programs Librarian',
+  'Bilingual Reference Librarian',
+];
+
 const values = [
   {
     icon: Heart,
@@ -255,20 +263,28 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <div className="flex-1">
                 <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-                  {t('careers.noOpeningsTitle', 'Current Openings')}
+                  Current Openings
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-6">
-                  {t(
-                    'careers.noOpeningsBody',
-                    "We're not actively hiring right now, but we're always interested in meeting people who care about libraries. If you want to introduce yourself or be considered for future openings, drop us a line."
-                  )}
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4">
+                  We're not actively hiring right now. But we're a growing library, and we'd love to meet people who care about this work before a role opens up.
                 </p>
+                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 font-medium mb-3">
+                  Stay tuned for future openings such as:
+                </p>
+                <ul className="space-y-2 mb-6">
+                  {futureRoles.map((role) => (
+                    <li key={role} className="flex items-start gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <CheckCircle2 className="w-5 h-5 text-sage-500 flex-shrink-0 mt-0.5" />
+                      <span>{role}</span>
+                    </li>
+                  ))}
+                </ul>
                 <a
                   href={`mailto:${branding.contact_email}?subject=Future Openings`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white font-medium rounded-xl transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  {t('careers.noOpeningsCta', 'Introduce Yourself')}
+                  Introduce Yourself
                 </a>
               </div>
             </div>
