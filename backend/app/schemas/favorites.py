@@ -4,7 +4,7 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas._base import StrictInputSchema
 
@@ -38,13 +38,13 @@ class FavoriteResponse(BaseModel):
 
 # Reading Lists
 class ReadingListCreate(StrictInputSchema):
-    name: str
+    name: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
     is_public: bool = False  # Privacy setting - defaults to private
 
 
 class ReadingListUpdate(StrictInputSchema):
-    name: Optional[str] = None
+    name: Optional[str] = Field(None, min_length=1, max_length=200)
     description: Optional[str] = None
     is_public: Optional[bool] = None  # Optional privacy setting update
 
