@@ -490,6 +490,17 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
 
             {(!isMobile || activeTab === 'getting-started') && (
               <div className={clsx(!isMobile && 'mt-5', 'space-y-5')}>
+            {/* Exit strategy section - transparency and empowerment */}
+            {resource.usageGuide && (
+              <ExitStrategySection
+                service={resource.usageGuide.service}
+                cancelSteps={resource.usageGuide.getStarted}
+                timeline={resource.usageGuide.dataRemoval}
+                {...(resource.usageGuide.alternativePromo ? { alternativePromo: resource.usageGuide.alternativePromo } : {})}
+                defaultExpanded={false}
+              />
+            )}
+
             {/* Privacy & Transparency section */}
             {resource.privacyPolicyUrl && (() => {
               const isExternal = resource.privacyPolicyUrl.startsWith('http')
@@ -520,6 +531,7 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                       >
                         {t('digitalResources.tellUs')}
                       </a>
+                      {'. '}
                       {t('digitalResources.tellUsVendorPrivacy')}
                     </p>
                   </div>
@@ -527,17 +539,6 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
               </div>
               )
             })()}
-
-            {/* Exit strategy section - transparency and empowerment */}
-            {resource.usageGuide && (
-              <ExitStrategySection
-                service={resource.usageGuide.service}
-                cancelSteps={resource.usageGuide.getStarted}
-                timeline={resource.usageGuide.dataRemoval}
-                {...(resource.usageGuide.alternativePromo ? { alternativePromo: resource.usageGuide.alternativePromo } : {})}
-                defaultExpanded={false}
-              />
-            )}
               </div>
             )}
           </div>
@@ -711,36 +712,6 @@ export default function DigitalResourcesPage(): React.ReactElement {
           t('digitalResources.palaceProject.guideStep3'),
         ],
         dataRemoval: t('digitalResources.palaceProject.dataRemoval'),
-      },
-    },
-    {
-      name: 'Project Gutenberg',
-      category: 'books',
-      description: t('digitalResources.projectGutenberg.description'),
-      icon: BookOpen,
-      details: t('digitalResources.projectGutenberg.details'),
-      timeEstimate: t('digitalResources.projectGutenberg.timeEstimate'),
-      difficulty: 'easy',
-      accountRequirements: t('digitalResources.projectGutenberg.accountRequirements'),
-      deviceSupport: t('digitalResources.projectGutenberg.deviceSupport'),
-      features: [
-        t('digitalResources.projectGutenberg.feature1'),
-        t('digitalResources.projectGutenberg.feature2'),
-        t('digitalResources.projectGutenberg.feature3'),
-        t('digitalResources.projectGutenberg.feature4'),
-      ],
-      offlineAccess: true,
-      noSignupRequired: true,
-      tryItUrl: 'https://www.gutenberg.org',
-      downloadLimits: t('digitalResources.projectGutenberg.downloadLimits'),
-      usageGuide: {
-        service: 'Project Gutenberg',
-        getStarted: [
-          t('digitalResources.projectGutenberg.guideStep1'),
-          t('digitalResources.projectGutenberg.guideStep2'),
-          t('digitalResources.projectGutenberg.guideStep3'),
-        ],
-        dataRemoval: t('digitalResources.projectGutenberg.dataRemoval'),
       },
     },
 
