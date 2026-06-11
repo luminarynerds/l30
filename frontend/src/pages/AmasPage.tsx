@@ -45,18 +45,15 @@ function formatSessionTime(dateStr: string): string {
 }
 
 function getAuthorName(session: AmaSession): string {
-  // API nests author info under `author` object
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const a = (session as any).author
+  const a = session.author
   if (a) return a.pen_name ?? a.guest_author_name ?? 'Author'
-  return session.guest_author_name ?? 'Author'
+  return 'Author'
 }
 
 function getAuthorPhoto(session: AmaSession): string | null {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const a = (session as any).author
+  const a = session.author
   if (a) return a.profile_image_url ?? a.guest_author_photo_url ?? null
-  return session.guest_author_photo_url ?? null
+  return null
 }
 
 function getStatusBadge(status: AmaSessionStatus) {
