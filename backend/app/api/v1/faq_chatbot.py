@@ -53,6 +53,8 @@ class ChatbotResponseData(BaseModel):
     confidence_score: int  # 0-100
     faq_id: Optional[int] = None
     has_answer: bool  # Whether an FAQ was found
+    source_title: Optional[str] = None  # Title of the matched help article (citation)
+    source_id: Optional[int] = None  # KnowledgeEntry id the answer came from
 
     class Config:
         from_attributes = True
@@ -168,7 +170,9 @@ async def chat_with_faq(  # noqa: role-check -- public FAQ chat, optional auth
         category=faq_entry.category if faq_entry else None,
         confidence_score=confidence,
         faq_id=faq_entry.id if faq_entry else None,
-        has_answer=has_answer
+        has_answer=has_answer,
+        source_title=faq_entry.title if faq_entry else None,
+        source_id=faq_entry.id if faq_entry else None,
     )
 
 

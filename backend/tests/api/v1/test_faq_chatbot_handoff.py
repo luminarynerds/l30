@@ -122,3 +122,10 @@ async def test_chat_stores_redacted_question(client, db):
     assert convo is not None
     assert "leak@example.com" not in convo.original_question
     assert "[email]" in convo.original_question
+
+
+def test_chat_response_includes_source_fields():
+    from app.api.v1.faq_chatbot import ChatbotResponseData
+    fields = ChatbotResponseData.model_fields
+    assert "source_title" in fields
+    assert "source_id" in fields
