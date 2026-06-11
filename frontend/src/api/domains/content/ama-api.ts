@@ -23,6 +23,7 @@ export type AmaSessionStatus = 'upcoming' | 'live' | 'grace_period' | 'archived'
 export interface AmaAuthorInfo {
   indie_author_id: number | null
   pen_name: string | null
+  bio: string | null
   profile_image_url: string | null
   guest_author_name: string | null
   guest_author_bio: string | null
@@ -32,18 +33,16 @@ export interface AmaAuthorInfo {
 export interface AmaSession {
   id: number
   title: string
-  description: string | null
+  // Present on single-session responses; omitted by the list endpoint.
+  description?: string | null
   status: AmaSessionStatus
   scheduled_start: string
   scheduled_end: string
-  indie_author_id: number | null
-  guest_author_name: string | null
-  guest_author_bio: string | null
-  guest_author_photo_url: string | null
+  // Author info is nested by the API (list + detail), not flat.
+  author: AmaAuthorInfo
   total_questions: number
   total_answered: number
   created_at: string
-  updated_at: string
 }
 
 export interface AmaQuestion {

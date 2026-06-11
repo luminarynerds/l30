@@ -9,10 +9,13 @@ import { createAmaSession, updateAmaSession } from '@/api/domains/content/ama-ap
 interface AmaSessionData {
   id: number
   title: string
-  description: string | null
-  indie_author_id: number | null
-  guest_author_name: string | null
-  guest_author_bio: string | null
+  description?: string | null
+  // Author info is nested by the API, matching AmaSession.
+  author: {
+    indie_author_id: number | null
+    guest_author_name: string | null
+    guest_author_bio: string | null
+  }
   scheduled_start: string
   scheduled_end: string
 }
@@ -38,14 +41,14 @@ export function CreateAmaSessionModal({ onClose, onCreated, editing }: Props) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [authorMode, setAuthorMode] = useState<AuthorMode>(
-    editing?.indie_author_id ? 'indie' : 'guest'
+    editing?.author?.indie_author_id ? 'indie' : 'guest'
   )
   const [formData, setFormData] = useState({
     title: editing?.title ?? '',
     description: editing?.description ?? '',
-    author_id: editing?.indie_author_id?.toString() ?? '',
-    guest_author_name: editing?.guest_author_name ?? '',
-    guest_author_bio: editing?.guest_author_bio ?? '',
+    author_id: editing?.author?.indie_author_id?.toString() ?? '',
+    guest_author_name: editing?.author?.guest_author_name ?? '',
+    guest_author_bio: editing?.author?.guest_author_bio ?? '',
     scheduled_start: toLocalDatetime(editing?.scheduled_start ?? null),
     scheduled_end: toLocalDatetime(editing?.scheduled_end ?? null),
   })
