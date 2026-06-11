@@ -52,7 +52,7 @@ async def get_recommendations(
         if client:
             for rec in recs:
                 try:
-                    ebook_data = await client.get_ebook(rec["ebook_id"])
+                    ebook_data = await client.get_ebook(rec["ebook_id"], entry_type="indie_ebook")
                     if ebook_data:
                         items.append(RecommendationItem(
                             ebook_id=rec["ebook_id"],

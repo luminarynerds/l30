@@ -183,7 +183,7 @@ class IndieLendingService:
             try:
                 from .metislib_client import get_metislib_client
                 client = get_metislib_client()
-                tasks = {mid: client.get_ebook(mid) for mid in metislib_ids}
+                tasks = {mid: client.get_ebook(mid, entry_type="indie_ebook") for mid in metislib_ids}
                 results = await asyncio.gather(*tasks.values(), return_exceptions=True)
                 for mid, res in zip(tasks.keys(), results):
                     if isinstance(res, dict):
