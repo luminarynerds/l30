@@ -64,6 +64,8 @@ const css = `
 }
 .l30fl-own-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.5rem; }
 @media (max-width: 640px) { .l30fl-own-grid { grid-template-columns: 1fr; } }
+.l30fl-h1 { white-space: nowrap; }
+@media (max-width: 680px) { .l30fl-h1 { white-space: normal; } }
 `
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -91,11 +93,11 @@ export default function ForLibrariesPage(): React.ReactElement {
       <header style={{ borderBottom: `1px solid ${C.rule}`, background: `linear-gradient(${C.creamDeep}, ${C.cream})` }}>
         <div style={{ maxWidth: '64rem', margin: '0 auto', padding: '5.5rem 1.75rem 5rem' }}>
           <div className="l30fl-rise" style={{ animationDelay: '0s' }}><Eyebrow>For library directors</Eyebrow></div>
-          <h1 className="l30fl-rise" style={{ animationDelay: '0.08s', fontFamily: display, fontWeight: 700, fontSize: 'clamp(2.4rem, 6vw, 3.8rem)', lineHeight: 1.05, letterSpacing: '-0.01em', marginBottom: '0.6rem', maxWidth: '48rem' }}>
+          <h1 className="l30fl-rise l30fl-h1" style={{ animationDelay: '0.08s', fontFamily: display, fontWeight: 700, fontSize: 'clamp(1.9rem, 5vw, 3.2rem)', lineHeight: 1.05, letterSpacing: '-0.01em', marginBottom: '0.6rem', maxWidth: 'none' }}>
             Not a pitch deck. It&rsquo;s <span style={{ fontStyle: 'italic', color: C.roseText }}>running</span>.
           </h1>
           <p className="l30fl-rise" style={{ animationDelay: '0.16s', fontFamily: display, fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(1.25rem, 2.6vw, 1.6rem)', color: C.inkSoft, marginBottom: '1.5rem' }}>
-            A complete library system your library owns outright.
+            A complete library system your library <span style={{ color: C.roseText }}>owns outright</span>.
           </p>
           <p className="l30fl-rise" style={{ animationDelay: '0.24s', maxWidth: '38rem', marginBottom: '1.75rem' }}>
             L30 is a full, open-source library system: catalog, circulation, holds, ebooks, staff tools. The site you&rsquo;re on is a real, working library running on it, in production, today. No licensing fees. No vendor lock-in. Yours to keep.
