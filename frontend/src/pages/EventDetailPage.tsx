@@ -521,12 +521,9 @@ export default function EventDetailPage() {
 
             {/* Action buttons */}
             <div className="space-y-3">
-              {/* Register / Waitlist */}
-              {/* TODO: backend POST /events/{id}/register now accepts an optional
-                  turnstile_token field for Cloudflare Turnstile bot verification.
-                  When CF_TURNSTILE_SECRET is set on the backend, this form must
-                  render the Turnstile widget and pass the token through. Until
-                  then, verification fails open in dev. */}
+              {/* Register / Waitlist. The registration form (RegistrationModal)
+                  renders the Cloudflare Turnstile widget and passes the
+                  turnstile_token through to POST /events/{id}/register. */}
               {canRegister && !isPastEvent && myRegistration ? (
                 <div
                   className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-medium bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 border-2 border-status-success-200 dark:border-status-success-800"
