@@ -165,8 +165,9 @@ async def grant_parental_consent(
     if not payload.token:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing consent token")
 
+    token_hash = hash_reset_token(payload.token)
     result = await db.execute(
-        select(User).where(User.parental_consent_token == payload.token)
+        select(User).where(User.parental_consent_token == token_hash)
     )
     child = result.scalar_one_or_none()
     if child is None:
@@ -585,8 +586,9 @@ async def get_child_consent(
     pending request before granting or denying. Returns minimal information
     about the child to avoid exposing PII to anyone holding only an email link.
     """
+    token_hash = hash_reset_token(token)
     result = await db.execute(
-        select(User).where(User.parental_consent_token == token)
+        select(User).where(User.parental_consent_token == token_hash)
     )
     child = result.scalar_one_or_none()
     if child is None:
