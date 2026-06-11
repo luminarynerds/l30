@@ -191,9 +191,23 @@ async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
 
     client = _require_metislib()
 
+    # entry_type is stored per row, but fall back to l30's indie_ebooks registry
+    # when it's NULL so a featured row added without a type can't collide with an
+    # open-access ebook of the same id (see PR #1503/#1507/#1509).
+    feat_ids = {row.metislib_ebook_id for row in featured_rows}
+    indie_ids = set()
+    if feat_ids:
+        indie_rows = await db.execute(
+            select(IndieEbook.metislib_ebook_id).where(IndieEbook.metislib_ebook_id.in_(feat_ids))
+        )
+        indie_ids = set(indie_rows.scalars().all())
+
     async def _fetch_one(row: EbookFeatured) -> Optional[dict]:
         try:
-            ebook = await client.get_ebook(row.metislib_ebook_id, entry_type=row.entry_type)
+            entry_type = row.entry_type or (
+                "indie_ebook" if row.metislib_ebook_id in indie_ids else None
+            )
+            ebook = await client.get_ebook(row.metislib_ebook_id, entry_type=entry_type)
             if row.theme_title:
                 ebook["theme_title"] = row.theme_title
             return ebook
