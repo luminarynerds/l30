@@ -355,7 +355,13 @@ function ConditionBar({ byCondition }: { byCondition: Record<string, number> }) 
 function CirculationTable({ items }: { items: CollectionDetailsData['topCirculated'] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-sm table-fixed">
+        <colgroup>
+          <col className="w-[42%]" />
+          <col className="w-[28%]" />
+          <col className="w-[15%]" />
+          <col className="w-[15%]" />
+        </colgroup>
         <thead>
           <tr className="border-b border-lsc-border dark:border-earth-700">
             <th scope="col" className="text-left p-2 font-semibold text-lsc-dark dark:text-lsc-cream">Title</th>
@@ -370,10 +376,10 @@ function CirculationTable({ items }: { items: CollectionDetailsData['topCirculat
               key={item.catalogItemId}
               className={idx % 2 === 0 ? 'bg-lsc-cream/30 dark:bg-earth-700/30' : ''}
             >
-              <td className="p-2 text-lsc-dark dark:text-lsc-cream font-medium max-w-[200px] truncate" title={item.title}>
+              <td className="p-2 text-lsc-dark dark:text-lsc-cream font-medium truncate" title={item.title}>
                 {item.title}
               </td>
-              <td className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[150px] truncate">
+              <td className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                 {item.author ?? '--'}
               </td>
               <td className="p-2 text-right font-medium text-lsc-rose">
