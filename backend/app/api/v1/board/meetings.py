@@ -352,8 +352,25 @@ async def meetings_rss_feed(db: AsyncSession = Depends(get_db)):
 @router.get("/{meeting_id}", response_model=BoardMeetingResponse)
 async def get_public_meeting(meeting_id: int, db: AsyncSession = Depends(get_db)):
     """Get a specific meeting."""
-    meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
-    return meeting
+    # Eager-load agenda_items so we can build agenda_preview without a lazy-load
+    # MissingGreenlet, matching the list endpoint contract (first 3 by sort_order).
+    query = (
+        select(BoardMeeting)
+        .options(selectinload(BoardMeeting.agenda_items))
+        .where(BoardMeeting.id == meeting_id)
+    )
+    result = await db.execute(query)
+    meeting = result.scalar_one_or_none()
+    if meeting is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
+
+    response = BoardMeetingResponse.model_validate(meeting)
+    sorted_items = sorted(meeting.agenda_items, key=lambda x: x.sort_order)[:3]
+    response.agenda_preview = [
+        AgendaPreviewItem(title=ai.title, item_number=ai.item_number)
+        for ai in sorted_items
+    ]
+    return response
 
 
 @router.get("/{meeting_id}/agenda", response_model=List[AgendaItemResponse])
