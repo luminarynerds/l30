@@ -1573,3 +1573,6 @@ from .impact import OutcomeIndicator, TheoryOfChangeClaim  # noqa: F401
 # Imported here so ``Base.metadata.create_all`` in test bootstrap sees
 # the table -- see ``feedback_l30_models_init_fk_target_missing``.
 from .patron_consent import PatronConsent  # noqa: F401
+
+# Patron waiting-list signups (invite-only /register flow).
+from .waitlist import WaitlistSignup  # noqa: F401

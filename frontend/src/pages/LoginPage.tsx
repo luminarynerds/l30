@@ -414,7 +414,7 @@ export default function LoginPage(): React.ReactElement {
               <p className="text-lsc-dark/70 dark:text-earth-300">
                 {t('auth.dontHaveAccount')}{' '}
                 <Link to="/register" className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline">
-                  {t('auth.createAccountNow')}
+                  Join the waiting list
                 </Link>
               </p>
               <Link to="/forgot-password" className="block text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">

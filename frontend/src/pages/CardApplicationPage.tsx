@@ -170,11 +170,12 @@ export default function CardApplicationPage(): React.ReactElement {
               <li><strong>Online account</strong> — lets you place holds, renew items, and access digital resources</li>
             </ul>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              We recommend: apply for your card, then{' '}
+              We recommend applying for your card here. Online accounts are
+              currently invite-only — you can{' '}
               <Link to="/register" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
-                create your account
+                join the waiting list
               </Link>{' '}
-              right away. Once your card is approved, it will be linked automatically.
+              and we'll set up your account when your card is approved.
             </p>
           </div>
         </div>
@@ -187,9 +188,9 @@ export default function CardApplicationPage(): React.ReactElement {
           Sign in
         </Link>
         {' | '}
-        Need to create an account first?{' '}
+        New here?{' '}
         <Link to="/register" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
-          Register
+          Join the waiting list
         </Link>
         {' | '}
         <Link to="/get-started" className="text-lsc-rose hover:text-lsc-rose/80 font-medium underline">
