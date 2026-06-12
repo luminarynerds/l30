@@ -633,16 +633,15 @@ async def _process_single_checkout(
         }
 
     try:
-        # Create checkout
+        # Create checkout bound to the scanned copy so the per-copy
+        # guard and distributed lock actually cover this copy.
         checkout_result = await create_checkout(
             user=patron,
             item_id=catalog_item.id,
             db=db,
+            item_copy_id=copy.id,
         )
         checkout = checkout_result.checkout
-
-        # Link checkout to item copy
-        checkout.item_copy_id = copy.id
 
         # Desensitize tag (turn off security)
         tag.security_bit = False
