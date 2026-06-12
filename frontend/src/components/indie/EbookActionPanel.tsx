@@ -99,8 +99,18 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
 
   const isLoading = patronQuery.isLoading || buyNowQuery.isLoading
   const rawPatronType = user ? (patronQuery.data?.patron_type ?? 'resident_cardholder') : 'anonymous'
-  // Treat authenticated_visitor as resident_cardholder - they are logged in and should see borrow options
-  const patronType = (rawPatronType === 'authenticated_visitor' && user) ? 'resident_cardholder' : rawPatronType
+  // getPatronType() is a stub that returns 'anonymous' for everyone (indie patron
+  // tiering was removed 2026-04-21), so the `?? 'resident_cardholder'` fallback
+  // above never fires for a logged-in patron. A logged-in patron IS a borrowing
+  // cardholder: collapse any authenticated value to resident_cardholder so they
+  // get the Borrow button. Only a true anonymous visitor gets the sign-in CTA.
+  // Without this, every logged-in patron saw 'Sign in to Borrow' -> /login -> /account.
+  const patronType =
+    !user
+      ? 'anonymous'
+      : rawPatronType === 'out_of_county_subscriber'
+        ? 'out_of_county_subscriber'
+        : 'resident_cardholder'
   const showBuyNow = buyNowQuery.data?.show_buy_now ?? false
   const price = buyNowQuery.data?.price ?? 20
   const demandLevel = buyNowQuery.data?.demand_level ?? 'none'
