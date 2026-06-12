@@ -22,13 +22,11 @@ import {
   Filter,
   X,
   BookMarked,
-  ShieldCheck,
   Heart,
   CalendarClock,
   Bell,
   ShoppingCart,
   TrendingUp,
-  Sparkles,
   Settings} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -109,8 +107,6 @@ const GENRE_CHIPS: { label: string; value: string }[] = [
   { label: 'Poetry', value: 'Poetry' },
   { label: 'Literary Fiction', value: 'Literary Fiction' },
 ]
-
-const COLLECTOR_CARD_THRESHOLD = 15
 
 function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, flaggedWarnings = [], hiddenWarnings = [] }: {
   ebook: IndieEbookPublic
@@ -738,39 +734,10 @@ export default function IndieCatalogPage(): React.ReactElement {
                         {parseDate(preorder.release_date)?.toLocaleDateString() ?? '-'}
                       </p>
                     )}
-                    {preorder.hold_count >= COLLECTOR_CARD_THRESHOLD ? (
-                      <p className="text-xs text-status-success-700 dark:text-status-success-300 mt-1 flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" aria-hidden="true" />
-                        Collector card unlocked ({preorder.hold_count} holds)
-                      </p>
-                    ) : (
-                      <div className="mt-1.5">
-                        <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-0.5">
-                          <span className="flex items-center gap-1">
-                            <Users className="w-3 h-3" aria-hidden="true" />
-                            {preorder.hold_count} of {COLLECTOR_CARD_THRESHOLD} holds
-                          </span>
-                          <span className="text-[10px] uppercase tracking-wide text-lsc-rose">
-                            Card unlocks at {COLLECTOR_CARD_THRESHOLD}
-                          </span>
-                        </div>
-                        <div
-                          className="h-1.5 w-full rounded-full bg-lsc-cream dark:bg-earth-700 overflow-hidden"
-                          role="progressbar"
-                          aria-valuenow={preorder.hold_count}
-                          aria-valuemin={0}
-                          aria-valuemax={COLLECTOR_CARD_THRESHOLD}
-                          aria-label={`${preorder.hold_count} of ${COLLECTOR_CARD_THRESHOLD} holds toward Collector Series card for ${preorder.title}`}
-                        >
-                          <div
-                            className="h-full bg-lsc-rose transition-all"
-                            style={{
-                              width: `${Math.min(100, (preorder.hold_count / COLLECTOR_CARD_THRESHOLD) * 100)}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    )}
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
+                      <Users className="w-3 h-3" aria-hidden="true" />
+                      {preorder.hold_count} holds
+                    </p>
                   </div>
                 </div>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={preorder.description}>
@@ -804,62 +771,6 @@ export default function IndieCatalogPage(): React.ReactElement {
           </div>
         </div>
       )}
-
-      {/* Collector Series Promo -- hidden in Quiet Mode */}
-      {!quietMode && <div className="bg-gradient-to-br from-earth-900 to-earth-800 rounded-xl overflow-hidden shadow-lg">
-        <div className="flex flex-col md:flex-row items-center gap-6 p-6 md:p-8">
-          <div className="flex-shrink-0 w-full md:w-auto flex justify-center">
-            <img
-              src="/images/indie/direct-submission-spell.webp"
-              loading="lazy"
-              decoding="async"
-              alt="L30 Collector Series - Sample trading card featuring indie author Margaux Vane"
-              className="rounded-lg shadow-lg max-h-72 object-contain"
-            />
-          </div>
-          <div className="text-center md:text-left">
-            <p className="text-lsc-rose text-sm font-semibold uppercase tracking-wider mb-1">
-              L30 Collector Series
-              <span className="ml-2 inline-block px-2 py-0.5 rounded-full bg-lsc-cream/15 text-lsc-cream/90 text-[0.65rem] font-semibold tracking-normal align-middle normal-case">Coming Soon</span>
-            </p>
-            <h2 className="text-2xl font-serif font-bold text-lsc-cream mb-3">
-              Your Story Deserves a Card
-            </h2>
-            <p className="text-lsc-cream/80 mb-4 max-w-md">
-              When {COLLECTOR_CARD_THRESHOLD} patrons preorder a title, we print a limited-edition collector card.
-              Serialized, beautifully designed, and numbered to your library.
-            </p>
-            {/* How it works steps */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-5 max-w-md">
-              <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
-                <div className="p-2 bg-lsc-cream/10 rounded-full">
-                  <BookOpen className="w-4 h-4 text-lsc-rose" />
-                </div>
-                <span className="text-xs text-lsc-cream/70">List your eBook</span>
-              </div>
-              <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
-                <div className="p-2 bg-lsc-cream/10 rounded-full">
-                  <Users className="w-4 h-4 text-lsc-rose" />
-                </div>
-                <span className="text-xs text-lsc-cream/70">{COLLECTOR_CARD_THRESHOLD} patrons preorder</span>
-              </div>
-              <div className="flex sm:flex-col items-center sm:items-center gap-2 sm:gap-1 flex-1">
-                <div className="p-2 bg-lsc-cream/10 rounded-full">
-                  <Sparkles className="w-4 h-4 text-lsc-rose" />
-                </div>
-                <span className="text-xs text-lsc-cream/70">We print your card</span>
-              </div>
-            </div>
-            <Link
-              to="/indie/author/register"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 font-medium"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              Become an Indie Author
-            </Link>
-          </div>
-        </div>
-      </div>}
 
       {/* Search */}
       <div ref={browseRef} />
