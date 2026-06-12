@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info, Languages } from 'lucide-react'
+import { MapPin, Users, Clock, UserPlus, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info, Languages } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName, getCategoryAccentClasses } from '@/pages/events/utils/eventCategoryColors'
@@ -65,7 +65,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
-  const { timeLeft, isUrgent } = useCountdown(event.start_time)
+  const { upcomingStart } = useCountdown(event.start_time)
 
   // Check if event is new (created within last 7 days)
   const isNew = event.created_at && isNewThisWeek(event.created_at)
@@ -130,6 +130,13 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
       classes: 'bg-forest-100 dark:bg-forest-900/40 text-forest-800 dark:text-forest-200',
     }
   })()
+
+  // One location slot: "Branch — Room". When the room string already names
+  // the branch, show it as-is instead of repeating the branch.
+  const locationLabel =
+    event.location && event.branch_name && !event.location.includes(event.branch_name)
+      ? `${event.branch_name} — ${event.location}`
+      : event.location || event.branch_name || null
 
   // Age range: prefer min/max over audience string.
   const ageRangeText = (() => {
@@ -253,17 +260,14 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                   </p>
                 )}
 
-                {/* Countdown Timer */}
-                {timeLeft && (
-                  <div
-                    className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                      isUrgent
-                        ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
-                        : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
-                    }`}
-                  >
-                    <Timer aria-hidden="true" className="w-3.5 h-3.5" />
-                    {t('events.startsIn', { time: timeLeft })}
+                {/* Upcoming-start chip: calm relative-day phrasing, no countdown */}
+                {upcomingStart && (
+                  <div className="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
+                    {upcomingStart.kind === 'soon'
+                      ? t('events.startingSoon')
+                      : upcomingStart.kind === 'today'
+                      ? t('events.startsToday', { time: upcomingStart.time })
+                      : t('events.startsTomorrow', { time: upcomingStart.time })}
                   </div>
                 )}
 
@@ -272,16 +276,10 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <time dateTime={event.start_time}>{formatEventDateTimeRange(event.start_time, event.end_time)}</time>
                   </span>
-                  {event.location && (
+                  {locationLabel && (
                     <span className="flex items-center gap-1">
                       <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="truncate max-w-[180px] sm:max-w-none" title={event.location}>{event.location}</span>
-                    </span>
-                  )}
-                  {event.branch_name && event.branch_name !== event.location && (
-                    <span className="flex items-center gap-1" data-testid="event-branch-chip">
-                      <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="truncate max-w-[180px] sm:max-w-none" title={event.branch_name}>{event.branch_name}</span>
+                      <span className="truncate max-w-[180px] sm:max-w-none" title={locationLabel}>{locationLabel}</span>
                     </span>
                   )}
                   {(ageRangeText || event.audience) && (
