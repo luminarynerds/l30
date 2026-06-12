@@ -5,11 +5,12 @@
 import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
-import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown, CheckCircle, Accessibility } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown, CheckCircle, Accessibility } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/api/api'
 import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { getCapacityUrgency as getCapacityUrgencyShared } from '@/pages/events/utils/eventsPageUtils'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
 import { generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
@@ -98,46 +99,6 @@ interface EventDetailModalProps {
   onEventClick?: (event: Event) => void
 }
 
-
-// Hook for countdown timer
-function useCountdown(startTime: string): { timeLeft: string | null; isUrgent: boolean } {
-  const [timeLeft, setTimeLeft] = useState<string | null>(null)
-  const [isUrgent, setIsUrgent] = useState(false)
-
-  useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date()
-      const eventStart = new Date(startTime)
-      const diff = eventStart.getTime() - now.getTime()
-
-      // Only show countdown for events within 24 hours
-      if (diff <= 0 || diff > 24 * 60 * 60 * 1000) {
-        setTimeLeft(null)
-        setIsUrgent(false)
-        return
-      }
-
-      const hours = Math.floor(diff / (1000 * 60 * 60))
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-
-      // Urgent if less than 2 hours
-      setIsUrgent(hours < 2)
-
-      if (hours > 0) {
-        setTimeLeft(`${hours}h ${minutes}m`)
-      } else {
-        setTimeLeft(`${minutes}m`)
-      }
-    }
-
-    calculateTimeLeft()
-    const interval = setInterval(calculateTimeLeft, 60000)
-
-    return () => clearInterval(interval)
-  }, [startTime])
-
-  return { timeLeft, isUrgent }
-}
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr)
@@ -371,7 +332,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
   const calendarMenuRef = useRef<HTMLDivElement>(null)
   const calendarButtonRef = useRef<HTMLButtonElement>(null)
-  const { timeLeft, isUrgent } = useCountdown(event.start_time)
+  const { upcomingStart } = useCountdown(event.start_time)
   const { settings } = useAccessibility()
 
   // Close modal on Escape key
@@ -621,19 +582,16 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               </div>
             )}
 
-            {/* Countdown Timer */}
-            {timeLeft && (
-              <div
-                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold ${
-                  isUrgent
-                    ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse motion-reduce:animate-none'
-                    : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
-                }`}
-                role="timer"
-                aria-live="polite"
-              >
-                <Timer aria-hidden="true" className="w-5 h-5" />
-                <span>{t('events.eventStartsIn', { time: timeLeft })}</span>
+            {/* Upcoming-start note: calm relative-day phrasing, no countdown */}
+            {upcomingStart && (
+              <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
+                <span>
+                  {upcomingStart.kind === 'soon'
+                    ? t('events.startingSoon')
+                    : upcomingStart.kind === 'today'
+                    ? t('events.startsToday', { time: upcomingStart.time })
+                    : t('events.startsTomorrow', { time: upcomingStart.time })}
+                </span>
               </div>
             )}
 
