@@ -749,4 +749,13 @@ INSERT INTO teen_advisory_board_members (
     ARRAY['reading_buddies_expansion', 'teen_newsletter', 'college_prep_series']::varchar[], true, 4,
     true, 'Outstanding leader. Runs meetings effectively. Graduating senior — need succession plan.', 5);
 
+-- Teacher user bound to the elementary school partner (id 1), so the
+-- /teacher portal (professional development, reading dashboards) is testable.
+-- Lives here rather than 02_users.sql because users.school_id references
+-- outreach_partners, which are created in this file.
+INSERT INTO users (id, email, password_hash, first_name, last_name, role, is_active, patron_status, card_type, notice_preference, address_status, address_line1, city, state, zip_code, country, ui_mode, library_card, phone, home_branch_id, home_library_system_id, date_of_birth, language_preference, email_verified, track_reading_history, discreet_receipts, allow_staff_access_to_history, notification_frequency, totp_enabled, totp_setup_dismissals, recovery_email_verified, security_alert_new_login, security_alert_changes, onboarding_skipped, show_tooltips, show_feature_highlights, estate_followup_required, parental_consent_given, address_returned_mail_count, reading_minutes_owed, reading_minutes_logged, failed_login_attempts, room_reservation_no_show_count, school_id) VALUES
+(230, 'nora.alvarez@lscschools.org', '$2b$12$nTt7W3tRHZhhcoeyOjYxlOvusQprdCsQZDuxcWGn7fZ/dMWoicTJK', 'Nora', 'Alvarez', 'teacher', true, 'active', 'standard', 'email', 'valid', '88 Schoolhouse Rd', 'Little Schitt Creek', 'OH', '43701', 'US', 'standard', 'LSCPL-40001', '740-555-4001', 1, 1, '1989-04-03', 'en', true, true, false, false, 'weekly', false, 0, false, false, false, true, true, true, false, false, 0, 0, 0, 0, 0, 1)
+ON CONFLICT (id) DO NOTHING;
+SELECT setval('users_id_seq', (SELECT MAX(id) FROM users));
+
 COMMIT;
