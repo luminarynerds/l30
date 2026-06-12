@@ -12,6 +12,17 @@ DB_USER="l30"
 DB_NAME="l30_library"
 LOG_FILE="/opt/l30/logs/roll_demo_dates.log"
 
+# Demo-instance guard: this script resurrects past events forever, which is
+# correct for a demo catalog and data corruption for a real library. It only
+# runs when the operator has explicitly marked the install as a demo
+# (touch /opt/l30/.demo_mode). Delete the marker at go-live.
+DEMO_MARKER="/opt/l30/.demo_mode"
+if [ ! -f "$DEMO_MARKER" ]; then
+    mkdir -p /opt/l30/logs
+    echo "$(date '+%Y-%m-%d %H:%M:%S') - $DEMO_MARKER not found; not a demo instance, refusing to roll dates" >> "$LOG_FILE"
+    exit 0
+fi
+
 mkdir -p /opt/l30/logs
 
 log() {
