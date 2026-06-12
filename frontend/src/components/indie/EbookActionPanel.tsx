@@ -248,6 +248,7 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
           <Link
             to={`/indie/read/${pk}`}
             state={{ title: book.title }}
+            aria-label={`Read ${book.title} in your browser`}
             className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 flex items-center justify-center gap-2"
           >
             <BookOpen className="w-5 h-5" aria-hidden="true" />
