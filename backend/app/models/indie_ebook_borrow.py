@@ -4,7 +4,7 @@ import enum
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, DateTime, Enum as SQLEnum,
-    ForeignKey, Integer, String, Text, func,
+    ForeignKey, Integer, Numeric, String, Text, func,
 )
 from sqlalchemy.orm import relationship
 
@@ -23,6 +23,23 @@ class IndieEbook(Base):
     id = Column(Integer, primary_key=True, index=True)
     metislib_ebook_id = Column(Integer, unique=True, index=True)
     sample_text = Column(Text, nullable=True)
+
+    # --- Owned catalog fields (imported from MetisLib OPDS, Phase 1) ---
+    title = Column(String(500), nullable=True)
+    author_pen_name = Column(String(255), nullable=True)
+    description = Column(Text, nullable=True)
+    cover_url = Column(String(1024), nullable=True)
+    genre = Column(String(255), nullable=True)
+    language = Column(String(16), nullable=True)
+    publication_year = Column(Integer, nullable=True)
+    file_format = Column(String(32), nullable=True, default="epub")
+    content_warnings = Column(Text, nullable=True)  # JSON-encoded list[str]
+    copies_owned = Column(Integer, nullable=False, server_default="0", default=0)
+    copies_available = Column(Integer, nullable=False, server_default="0", default=0)
+    price_per_copy = Column(Numeric(10, 2), nullable=True)
+    file_path = Column(String(1024), nullable=True)  # local path to the owned EPUB
+    source_updated_at = Column(DateTime(timezone=True), nullable=True)  # feed entry <updated>
+    imported_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class IndieEbookBorrow(Base):
