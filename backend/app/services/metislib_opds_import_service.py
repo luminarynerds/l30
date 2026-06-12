@@ -10,7 +10,7 @@ No patron-facing surface reads these columns yet (that is Phase 2).
 import json
 from pathlib import Path
 
-from app.clients.metislib_opds_client import IndieFeedEntry, MetisLibOpdsClient
+from app.clients.metislib_opds_client import IndieFeedEntry, MetisLibOpdsClient, MetisLibOpdsClientError
 from app.core.config import get_settings
 from app.core.datetime_utils import utc_now
 from app.core.logging import get_logger
@@ -23,6 +23,10 @@ logger = get_logger(__name__)
 _DEFAULT_COPIES = 5
 
 
+class MetisLibOpdsImportError(Exception):
+    pass
+
+
 class MetisLibOpdsImporter:
     def __init__(self, db):
         self.db = db
@@ -33,8 +37,14 @@ class MetisLibOpdsImporter:
         self._storage_dir.mkdir(parents=True, exist_ok=True)
         stats = {"created": 0, "updated": 0, "files": 0, "errors": 0}
         page = 1
+        first_page = True
         while True:
             entries, next_href = await self.client.fetch_indie_feed(page=page)
+            if first_page and not entries:
+                raise MetisLibOpdsImportError(
+                    "indie OPDS feed returned no entries — feed may be empty or unreachable"
+                )
+            first_page = False
             for entry in entries:
                 try:
                     await self._upsert(entry, stats)

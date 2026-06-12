@@ -62,7 +62,7 @@ class MetisLibOpdsClient:
                 parsed = self._parse_entry(entry_el)
                 if parsed is not None:
                     entries.append(parsed)
-            except Exception as exc:  # noqa: BLE001 — skip malformed entries, keep parsing
+            except Exception as exc:  # noqa: BLE001
                 logger.warning(f"Failed to parse MetisLib OPDS indie entry: {exc}")
                 continue
 
@@ -142,14 +142,17 @@ class MetisLibOpdsClient:
             f"{settings.metislib_public_url.rstrip('/')}"
             f"/api/v1/opds/indie?page={page}&limit={limit}"
         )
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
-            resp = await client.get(url)
-            if resp.status_code >= 400:
-                raise MetisLibOpdsClientError(
-                    f"OPDS feed fetch failed: {resp.status_code}",
-                    status_code=resp.status_code,
-                )
-            return self.parse_feed(resp.text)
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                resp = await client.get(url)
+        except (httpx.TimeoutException, httpx.ConnectError, httpx.RequestError) as exc:
+            raise MetisLibOpdsClientError(f"OPDS feed unreachable: {exc}") from exc
+        if resp.status_code >= 400:
+            raise MetisLibOpdsClientError(
+                f"OPDS feed fetch failed: {resp.status_code}",
+                status_code=resp.status_code,
+            )
+        return self.parse_feed(resp.text)
 
     async def fetch_ebook_bytes(self, metislib_ebook_id: int) -> bytes:
         settings = get_settings()
@@ -161,14 +164,19 @@ class MetisLibOpdsClient:
             "Authorization": f"Bearer {settings.metislib_api_key}",
             "X-Library-Id": settings.metislib_library_id,
         }
-        async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=True) as client:
-            resp = await client.get(url, headers=headers)
-            if resp.status_code >= 400:
-                raise MetisLibOpdsClientError(
-                    f"EPUB fetch failed for {metislib_ebook_id}: {resp.status_code}",
-                    status_code=resp.status_code,
-                )
-            return resp.content
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=True) as client:
+                resp = await client.get(url, headers=headers)
+        except (httpx.TimeoutException, httpx.ConnectError, httpx.RequestError) as exc:
+            raise MetisLibOpdsClientError(
+                f"EPUB fetch unreachable for {metislib_ebook_id}: {exc}"
+            ) from exc
+        if resp.status_code >= 400:
+            raise MetisLibOpdsClientError(
+                f"EPUB fetch failed for {metislib_ebook_id}: {resp.status_code}",
+                status_code=resp.status_code,
+            )
+        return resp.content
 
 
 def _to_int(value: str | None) -> int | None:

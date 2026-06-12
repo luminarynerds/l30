@@ -165,3 +165,15 @@ async def test_reimport_does_not_overwrite_copies_available(db_session, tmp_path
     ).scalar_one()
     assert row2.copies_available == 3, "re-import must not reset local circulation state"
     assert row2.copies_owned == 5, "copies_owned also preserved"
+
+
+@pytest.mark.asyncio
+async def test_import_all_raises_on_empty_first_page(db_session, tmp_path, monkeypatch):
+    """Empty first page signals a broken/unreachable feed — must raise, not silently succeed."""
+    from app.services.metislib_opds_import_service import MetisLibOpdsImportError
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([], None)]))
+
+    with pytest.raises(MetisLibOpdsImportError):
+        await importer.import_all()

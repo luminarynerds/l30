@@ -34,3 +34,29 @@ def test_parse_indie_feed_extracts_copies_and_optional_cover():
     # entry 89 carries a cover link
     e89 = by_id[89]
     assert e89.cover_url and e89.cover_url.startswith("http")
+
+
+import pytest
+import httpx
+from unittest.mock import AsyncMock, patch
+from app.clients.metislib_opds_client import MetisLibOpdsClient, MetisLibOpdsClientError
+
+
+@pytest.mark.asyncio
+async def test_fetch_indie_feed_wraps_timeout(monkeypatch):
+    client = MetisLibOpdsClient()
+    async def raise_timeout(*args, **kwargs):
+        raise httpx.TimeoutException("timed out")
+    with patch("httpx.AsyncClient.get", new=raise_timeout):
+        with pytest.raises(MetisLibOpdsClientError, match="unreachable"):
+            await client.fetch_indie_feed()
+
+
+@pytest.mark.asyncio
+async def test_fetch_ebook_bytes_wraps_connect_error(monkeypatch):
+    client = MetisLibOpdsClient()
+    async def raise_connect(*args, **kwargs):
+        raise httpx.ConnectError("refused")
+    with patch("httpx.AsyncClient.get", new=raise_connect):
+        with pytest.raises(MetisLibOpdsClientError, match="unreachable"):
+            await client.fetch_ebook_bytes(164)
