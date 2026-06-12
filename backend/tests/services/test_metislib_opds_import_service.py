@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+import json
+from pathlib import Path
+
+import pytest
+from sqlalchemy import select
+
+from app.clients.metislib_opds_client import IndieFeedEntry
+from app.models.indie_ebook_borrow import IndieEbook
+from app.services.metislib_opds_import_service import MetisLibOpdsImporter
+
+
+def _async_return(value):
+    async def _inner(*args, **kwargs):
+        return value
+
+    return _inner
+
+
+def _fake_pages(pages):
+    """Return an async fetch_indie_feed that yields one (entries, next_href)
+    tuple per call, walking `pages` in order."""
+    calls = {"n": 0}
+
+    async def _inner(*args, **kwargs):
+        i = calls["n"]
+        calls["n"] += 1
+        if i < len(pages):
+            return pages[i]
+        return ([], None)
+
+    return _inner
+
+
+def _entry(**overrides):
+    base = dict(
+        metislib_ebook_id=164,
+        title="Adventures in Parenting",
+        author_pen_name="Margaux Vane",
+        description="A librarian podcast turned ebook series",
+        language="en",
+        genre="Parenting",
+        publication_year=2026,
+        cover_url=None,
+        acquisition_href="https://metislib.org/api/v1/opds/borrow/164",
+        copies_total=5,
+        copies_available=5,
+        source_updated_at=None,
+    )
+    base.update(overrides)
+    return IndieFeedEntry(**base)
+
+
+@pytest.mark.asyncio
+async def test_import_creates_owned_rows_and_files(db_session, tmp_path, monkeypatch):
+    entry = _entry()
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return(["violence"]))
+
+    stats = await importer.import_all()
+
+    assert stats["created"] == 1
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert row.title == "Adventures in Parenting"
+    assert row.author_pen_name == "Margaux Vane"
+    assert row.copies_owned == 5 and row.copies_available == 5
+    assert json.loads(row.content_warnings) == ["violence"]
+    assert row.file_path and Path(row.file_path).read_bytes().startswith(b"PK")
+
+
+@pytest.mark.asyncio
+async def test_import_is_idempotent(db_session, tmp_path, monkeypatch):
+    entry = _entry()
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return(["violence"]))
+
+    await importer.import_all()
+
+    # Second run: re-patch the page generator (call counter resets), expect update-in-place.
+    importer2 = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer2, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer2.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer2.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
+    monkeypatch.setattr(importer2, "_fetch_content_warnings", _async_return(["violence"]))
+
+    stats2 = await importer2.import_all()
+
+    assert stats2["updated"] >= 1
+    assert stats2["created"] == 0
+    rows = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalars().all()
+    assert len(rows) == 1
+
+
+@pytest.mark.asyncio
+async def test_import_walks_multiple_pages(db_session, tmp_path, monkeypatch):
+    e1 = _entry(metislib_ebook_id=164, acquisition_href="https://metislib.org/api/v1/opds/borrow/164")
+    e2 = _entry(metislib_ebook_id=89, title="Velvet Ruin", acquisition_href="https://metislib.org/api/v1/opds/borrow/89")
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(
+        importer.client,
+        "fetch_indie_feed",
+        _fake_pages([([e1], "https://metislib.org/api/v1/opds/indie?page=2"), ([e2], None)]),
+    )
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    stats = await importer.import_all()
+
+    assert stats["created"] == 2
+    rows = (await db_session.execute(select(IndieEbook))).scalars().all()
+    assert {r.metislib_ebook_id for r in rows} == {164, 89}

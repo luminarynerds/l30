@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Import MetisLib's indie OPDS feed into L30-owned `indie_ebooks` rows.
+
+Phase 1 of the indie-OPDS ownership migration: walk every feed page, upsert an
+owned row per title (deduped by `metislib_ebook_id`), copy the EPUB bytes into
+local storage, and pull `content_warnings` once. Idempotent and re-runnable.
+No patron-facing surface reads these columns yet (that is Phase 2).
+"""
+import json
+from pathlib import Path
+
+from app.clients.metislib_opds_client import IndieFeedEntry, MetisLibOpdsClient
+from app.core.config import get_settings
+from app.core.datetime_utils import utc_now
+from app.core.logging import get_logger
+from app.models.indie_ebook_borrow import IndieEbook
+from app.services.metislib_client import get_metislib_client
+from sqlalchemy import select
+
+logger = get_logger(__name__)
+
+_DEFAULT_COPIES = 5
+
+
+class MetisLibOpdsImporter:
+    def __init__(self, db):
+        self.db = db
+        self.client = MetisLibOpdsClient()
+        self._storage_dir = Path(get_settings().indie_ebook_storage_path)
+
+    async def import_all(self) -> dict:
+        self._storage_dir.mkdir(parents=True, exist_ok=True)
+        stats = {"created": 0, "updated": 0, "files": 0, "errors": 0}
+        page = 1
+        while True:
+            entries, next_href = await self.client.fetch_indie_feed(page=page)
+            for entry in entries:
+                try:
+                    await self._upsert(entry, stats)
+                except Exception as exc:  # noqa: BLE001 — per-entry boundary, one bad title can't fail the run
+                    logger.error(f"indie import {entry.metislib_ebook_id} failed: {exc}")
+                    stats["errors"] += 1
+            if not next_href:
+                break
+            page += 1
+        await self.db.commit()
+        return stats
+
+    async def _upsert(self, entry: IndieFeedEntry, stats: dict) -> None:
+        row = (
+            await self.db.execute(
+                select(IndieEbook).where(
+                    IndieEbook.metislib_ebook_id == entry.metislib_ebook_id
+                )
+            )
+        ).scalar_one_or_none()
+
+        if row is None:
+            row = IndieEbook(metislib_ebook_id=entry.metislib_ebook_id)
+            stats["created"] += 1
+        else:
+            stats["updated"] += 1
+
+        copies_owned = entry.copies_total if entry.copies_total is not None else _DEFAULT_COPIES
+        copies_available = (
+            entry.copies_available if entry.copies_available is not None else copies_owned
+        )
+
+        row.title = entry.title
+        row.author_pen_name = entry.author_pen_name
+        row.description = entry.description
+        row.cover_url = entry.cover_url
+        row.genre = entry.genre
+        row.language = entry.language
+        row.publication_year = entry.publication_year
+        row.file_format = "epub"
+        row.copies_owned = copies_owned
+        row.copies_available = copies_available
+        row.source_updated_at = entry.source_updated_at
+        row.imported_at = utc_now()
+
+        dest = self._storage_dir / f"{entry.metislib_ebook_id}.epub"
+        if not dest.exists():
+            dest.write_bytes(await self.client.fetch_ebook_bytes(entry.metislib_ebook_id))
+            stats["files"] += 1
+        row.file_path = str(dest)
+
+        row.content_warnings = json.dumps(
+            await self._fetch_content_warnings(entry.metislib_ebook_id)
+        )
+
+        self.db.add(row)
+        await self.db.flush()
+
+    async def _fetch_content_warnings(self, metislib_ebook_id: int) -> list[str]:
+        try:
+            data = await get_metislib_client().get_ebook(
+                metislib_ebook_id, entry_type="indie_ebook"
+            )
+            return data.get("content_warnings") or []
+        except Exception as exc:  # noqa: BLE001 — warnings are best-effort, never block import
+            logger.warning(
+                f"content_warnings fetch failed for {metislib_ebook_id}: {exc}"
+            )
+            return []
