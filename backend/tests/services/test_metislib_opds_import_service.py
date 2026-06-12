@@ -177,3 +177,48 @@ async def test_import_all_raises_on_empty_first_page(db_session, tmp_path, monke
 
     with pytest.raises(MetisLibOpdsImportError):
         await importer.import_all()
+
+
+@pytest.mark.asyncio
+async def test_bad_epub_bytes_leaves_file_path_null(db_session, tmp_path, monkeypatch):
+    """Empty or non-zip bytes: no file written, file_path stays NULL, metadata row present, error counted."""
+    entry = _entry()
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b""))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    stats = await importer.import_all()
+
+    assert stats["errors"] == 1
+    assert stats["files"] == 0
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert row.title == "Adventures in Parenting"  # metadata still upserted
+    assert row.file_path is None
+    assert not list(tmp_path.glob("*.epub"))
+
+
+@pytest.mark.asyncio
+async def test_zero_byte_epub_file_is_refetched(db_session, tmp_path, monkeypatch):
+    """A 0-byte existing EPUB triggers a re-fetch; valid bytes replace it."""
+    entry = _entry()
+    # Pre-create a 0-byte stub
+    stub = tmp_path / "164.epub"
+    stub.write_bytes(b"")
+
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04good-epub"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    stats = await importer.import_all()
+
+    assert stats["files"] == 1
+    assert stats["errors"] == 0
+    assert stub.read_bytes().startswith(b"PK")

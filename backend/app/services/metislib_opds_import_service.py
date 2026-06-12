@@ -90,10 +90,21 @@ class MetisLibOpdsImporter:
         row.imported_at = utc_now()
 
         dest = self._storage_dir / f"{entry.metislib_ebook_id}.epub"
-        if not dest.exists():
-            dest.write_bytes(await self.client.fetch_ebook_bytes(entry.metislib_ebook_id))
-            stats["files"] += 1
-        row.file_path = str(dest)
+        needs_fetch = not dest.exists() or dest.stat().st_size == 0
+        if needs_fetch:
+            epub_bytes = await self.client.fetch_ebook_bytes(entry.metislib_ebook_id)
+            if epub_bytes and epub_bytes[:2] == b"PK":
+                dest.write_bytes(epub_bytes)
+                row.file_path = str(dest)
+                stats["files"] += 1
+            else:
+                logger.error(
+                    f"EPUB for {entry.metislib_ebook_id} failed zip-magic check "
+                    f"(got {epub_bytes[:4]!r}); skipping file write"
+                )
+                stats["errors"] += 1
+        else:
+            row.file_path = str(dest)
 
         row.content_warnings = json.dumps(
             await self._fetch_content_warnings(entry.metislib_ebook_id)
