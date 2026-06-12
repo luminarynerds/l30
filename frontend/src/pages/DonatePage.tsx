@@ -388,7 +388,9 @@ export default function DonatePage(): React.ReactElement {
           {t('donate.thankYouForYourSupport', 'Thank You for Your Support')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto">
-          {t('donate.thankYouBody', 'Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.')}
+          {t('donate.thankYouBody', 'Every gift, no matter the size, helps us continue serving our community.')}
+          <br />
+          {t('donate.thankYouBodyGrateful', 'We are grateful for your generosity.')}
         </p>
       </section>
     </StandardPageLayout>
