@@ -21,6 +21,7 @@ import { useBranding } from '@/contexts/BrandingContext'
 interface ActiveBorrow {
   id: number
   ebook_id: number
+  indie_ebook_id?: number
   ebook_title: string
   ebook_cover_url: string | null
   author_pen_name: string
@@ -211,12 +212,12 @@ export default function IndieMyBorrowsPage() {
                           {b.download_count}/{b.max_downloads} downloads
                         </span>
                       </div>
-                      {progressMap.get(b.ebook_id)?.percent ? <ReadingProgressBar percent={progressMap.get(b.ebook_id)!.percent} className="mt-2" /> : null}
+                      {progressMap.get(b.indie_ebook_id ?? b.ebook_id)?.percent ? <ReadingProgressBar percent={progressMap.get(b.indie_ebook_id ?? b.ebook_id)!.percent} className="mt-2" /> : null}
                     </div>
 
                     <div className="flex flex-col gap-2 shrink-0">
                       <Link
-                        to={`/indie/read/${b.ebook_id}`}
+                        to={`/indie/read/${b.indie_ebook_id ?? b.ebook_id}`}
                         state={{ title: b.ebook_title }}
                         aria-label={`Read ${b.ebook_title} in your browser`}
                         className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
