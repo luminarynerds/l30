@@ -45,6 +45,7 @@ class BorrowResponse(BaseModel):
 class ActiveBorrowResponse(BaseModel):
     id: int
     ebook_id: int
+    indie_ebook_id: int
     ebook_title: str
     ebook_cover_url: str | None
     author_pen_name: str
@@ -164,6 +165,7 @@ async def return_ebook(
     return ActiveBorrowResponse(
         id=borrow.id,
         ebook_id=borrow.ebook_id,
+        indie_ebook_id=borrow.ebook_id,
         ebook_title=meta.get("title", "Unavailable"),
         ebook_cover_url=meta.get("cover_url"),
         author_pen_name=meta.get("author_name", "Unknown"),
@@ -502,6 +504,7 @@ async def renew_borrow(
     return ActiveBorrowResponse(
         id=borrow.id,
         ebook_id=borrow.ebook_id,
+        indie_ebook_id=borrow.ebook_id,
         ebook_title=meta.get("title", "Unavailable"),
         ebook_cover_url=meta.get("cover_url"),
         author_pen_name=meta.get("author_name", "Unknown"),
