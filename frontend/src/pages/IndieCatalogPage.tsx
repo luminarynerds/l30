@@ -27,6 +27,7 @@ import {
   Bell,
   ShoppingCart,
   TrendingUp,
+  Rss,
   Settings} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -39,6 +40,7 @@ import {
   getPreorderEbooks,
   generateSlug,
   getDiscoveryPage,
+  getRssFeedUrl,
   getJustAvailableEbooks,
   getPublicBookDetail,
   getPublicReadingLists,
@@ -596,6 +598,14 @@ export default function IndieCatalogPage(): React.ReactElement {
             {discoveryData.total_authors > 0 && (
               <span>{discoveryData.total_authors} {discoveryData.total_authors === 1 ? 'author' : 'authors'}</span>
             )}
+            {' '}&middot;{' '}
+            <a
+              href={getRssFeedUrl()}
+              className="inline-flex items-center gap-1 underline hover:text-lsc-rose"
+            >
+              <Rss className="w-3 h-3" aria-hidden="true" />
+              RSS feed of new indie titles
+            </a>
           </p>
         )}
         {!user && (
