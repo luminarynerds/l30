@@ -4,41 +4,33 @@
  */
 import { useState, useEffect } from 'react'
 
-export function useCountdown(startTime: string): { timeLeft: string | null; isUrgent: boolean } {
-  const [timeLeft, setTimeLeft] = useState<string | null>(null)
-  const [isUrgent, setIsUrgent] = useState(false)
+/**
+ * Minutes remaining until `startTime`, recomputed every minute.
+ *
+ * Calm by design: returns `minutesUntil` only while the event is within the
+ * next hour (and not yet started); otherwise null. Cards render a soft
+ * "Starting soon" label from this — no hour-scale countdown, no alarm, no
+ * urgency styling. Events further out use a relative date label instead.
+ */
+export function useCountdown(startTime: string): { minutesUntil: number | null } {
+  const [minutesUntil, setMinutesUntil] = useState<number | null>(null)
 
   useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date()
-      const eventStart = new Date(startTime)
-      const diff = eventStart.getTime() - now.getTime()
-
-      // Only show countdown for events within 24 hours
-      if (diff <= 0 || diff > 24 * 60 * 60 * 1000) {
-        setTimeLeft(null)
-        setIsUrgent(false)
+    const recompute = () => {
+      const diff = new Date(startTime).getTime() - Date.now()
+      // Only surface within the final hour before start.
+      if (diff <= 0 || diff > 60 * 60 * 1000) {
+        setMinutesUntil(null)
         return
       }
-
-      const hours = Math.floor(diff / (1000 * 60 * 60))
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-
-      // Urgent if less than 2 hours
-      setIsUrgent(hours < 2)
-
-      if (hours > 0) {
-        setTimeLeft(`${hours}h ${minutes}m`)
-      } else {
-        setTimeLeft(`${minutes}m`)
-      }
+      setMinutesUntil(Math.max(1, Math.ceil(diff / 60000)))
     }
 
-    calculateTimeLeft()
-    const interval = setInterval(calculateTimeLeft, 60000) // Update every minute
+    recompute()
+    const interval = setInterval(recompute, 60000) // Update every minute
 
     return () => clearInterval(interval)
   }, [startTime])
 
-  return { timeLeft, isUrgent }
+  return { minutesUntil }
 }

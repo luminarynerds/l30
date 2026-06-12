@@ -194,7 +194,7 @@ export interface CatalogSearchResult {
   facets?: SearchFacets
 }
 
-export type CatalogSortBy = 'relevance' | 'title' | 'author' | 'year' | 'rating'
+export type CatalogSortBy = 'relevance' | 'title' | 'author' | 'year' | 'rating' | 'popularity' | 'recently_added'
 export type CatalogSortDirection = 'asc' | 'desc'
 
 export interface CatalogSearchParams {
@@ -772,6 +772,11 @@ export async function reorderCatalogImages(
 export async function getRandomItem(params?: {
   item_type?: string
   status?: string
+  year_min?: number
+  year_max?: number
+  is_large_print?: boolean
+  min_lexile?: number
+  max_lexile?: number
 }): Promise<RandomItemResponse> {
   const queryString = buildQueryString(params)
   return await fetchApi<RandomItemResponse>(`/catalog/special/random${queryString}`)

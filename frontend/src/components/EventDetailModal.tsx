@@ -5,7 +5,7 @@
 import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
-import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown, CheckCircle, Accessibility } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown, CheckCircle, Accessibility } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/api/api'
 import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { getCapacityUrgency as getCapacityUrgencyShared } from '@/pages/events/utils/eventsPageUtils'
@@ -99,44 +99,28 @@ interface EventDetailModalProps {
 }
 
 
-// Hook for countdown timer
-function useCountdown(startTime: string): { timeLeft: string | null; isUrgent: boolean } {
-  const [timeLeft, setTimeLeft] = useState<string | null>(null)
-  const [isUrgent, setIsUrgent] = useState(false)
+// Calm "starting soon" signal. No hour-scale countdown and no urgency: a
+// running clock is an anxiety trigger. Returns minutes-until only inside the
+// final hour (null otherwise), so the UI can show a gentle heads-up at most.
+function useStartingSoon(startTime: string): { minutesUntil: number | null } {
+  const [minutesUntil, setMinutesUntil] = useState<number | null>(null)
 
   useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date()
-      const eventStart = new Date(startTime)
-      const diff = eventStart.getTime() - now.getTime()
-
-      // Only show countdown for events within 24 hours
-      if (diff <= 0 || diff > 24 * 60 * 60 * 1000) {
-        setTimeLeft(null)
-        setIsUrgent(false)
+    const compute = () => {
+      const diff = new Date(startTime).getTime() - Date.now()
+      if (diff <= 0 || diff > 60 * 60 * 1000) {
+        setMinutesUntil(null)
         return
       }
-
-      const hours = Math.floor(diff / (1000 * 60 * 60))
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-
-      // Urgent if less than 2 hours
-      setIsUrgent(hours < 2)
-
-      if (hours > 0) {
-        setTimeLeft(`${hours}h ${minutes}m`)
-      } else {
-        setTimeLeft(`${minutes}m`)
-      }
+      setMinutesUntil(Math.max(1, Math.ceil(diff / 60000)))
     }
 
-    calculateTimeLeft()
-    const interval = setInterval(calculateTimeLeft, 60000)
-
+    compute()
+    const interval = setInterval(compute, 60000)
     return () => clearInterval(interval)
   }, [startTime])
 
-  return { timeLeft, isUrgent }
+  return { minutesUntil }
 }
 
 function formatDate(dateStr: string): string {
@@ -371,7 +355,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
   const calendarMenuRef = useRef<HTMLDivElement>(null)
   const calendarButtonRef = useRef<HTMLButtonElement>(null)
-  const { timeLeft, isUrgent } = useCountdown(event.start_time)
+  const { minutesUntil } = useStartingSoon(event.start_time)
   const { settings } = useAccessibility()
 
   // Close modal on Escape key
@@ -621,19 +605,16 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               </div>
             )}
 
-            {/* Countdown Timer */}
-            {timeLeft && (
+            {/* Calm "starting soon" heads-up, only within the final hour. No
+                countdown clock, no alarm, no pulse: a running timer reads as
+                pressure. Just a quiet sage note. */}
+            {minutesUntil !== null && (
               <div
-                className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold ${
-                  isUrgent
-                    ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse motion-reduce:animate-none'
-                    : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
-                }`}
-                role="timer"
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-lsc-sage/15 text-lsc-sage-dark dark:bg-lsc-sage/20 dark:text-lsc-sage-light"
                 aria-live="polite"
               >
-                <Timer aria-hidden="true" className="w-5 h-5" />
-                <span>{t('events.eventStartsIn', { time: timeLeft })}</span>
+                <Clock aria-hidden="true" className="w-5 h-5" />
+                <span>{t('events.startingSoon', 'Starting soon')}</span>
               </div>
             )}
 
