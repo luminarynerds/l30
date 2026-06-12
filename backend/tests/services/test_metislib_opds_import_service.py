@@ -125,3 +125,43 @@ async def test_import_walks_multiple_pages(db_session, tmp_path, monkeypatch):
     assert stats["created"] == 2
     rows = (await db_session.execute(select(IndieEbook))).scalars().all()
     assert {r.metislib_ebook_id for r in rows} == {164, 89}
+
+
+@pytest.mark.asyncio
+async def test_reimport_does_not_overwrite_copies_available(db_session, tmp_path, monkeypatch):
+    """Re-import must not reset local circulation state (copies_available)."""
+    entry = _entry(copies_total=5, copies_available=5)
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    await importer.import_all()
+
+    # Simulate a patron borrowing: copies_available drops to 3
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    row.copies_available = 3
+    await db_session.commit()
+
+    # Re-import same entry — feed still says available=5
+    importer2 = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer2, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer2.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer2.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
+    monkeypatch.setattr(importer2, "_fetch_content_warnings", _async_return([]))
+
+    stats2 = await importer2.import_all()
+
+    assert stats2["updated"] == 1
+    row2 = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert row2.copies_available == 3, "re-import must not reset local circulation state"
+    assert row2.copies_owned == 5, "copies_owned also preserved"

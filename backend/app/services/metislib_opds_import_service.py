@@ -38,7 +38,7 @@ class MetisLibOpdsImporter:
             for entry in entries:
                 try:
                     await self._upsert(entry, stats)
-                except Exception as exc:  # noqa: BLE001 — per-entry boundary, one bad title can't fail the run
+                except Exception as exc:  # noqa: BLE001
                     logger.error(f"indie import {entry.metislib_ebook_id} failed: {exc}")
                     stats["errors"] += 1
             if not next_href:
@@ -56,16 +56,17 @@ class MetisLibOpdsImporter:
             )
         ).scalar_one_or_none()
 
-        if row is None:
+        is_new = row is None
+        if is_new:
             row = IndieEbook(metislib_ebook_id=entry.metislib_ebook_id)
             stats["created"] += 1
+            copies_owned = entry.copies_total if entry.copies_total is not None else _DEFAULT_COPIES
+            row.copies_owned = copies_owned
+            row.copies_available = (
+                entry.copies_available if entry.copies_available is not None else copies_owned
+            )
         else:
             stats["updated"] += 1
-
-        copies_owned = entry.copies_total if entry.copies_total is not None else _DEFAULT_COPIES
-        copies_available = (
-            entry.copies_available if entry.copies_available is not None else copies_owned
-        )
 
         row.title = entry.title
         row.author_pen_name = entry.author_pen_name
@@ -75,8 +76,6 @@ class MetisLibOpdsImporter:
         row.language = entry.language
         row.publication_year = entry.publication_year
         row.file_format = "epub"
-        row.copies_owned = copies_owned
-        row.copies_available = copies_available
         row.source_updated_at = entry.source_updated_at
         row.imported_at = utc_now()
 
@@ -99,7 +98,7 @@ class MetisLibOpdsImporter:
                 metislib_ebook_id, entry_type="indie_ebook"
             )
             return data.get("content_warnings") or []
-        except Exception as exc:  # noqa: BLE001 — warnings are best-effort, never block import
+        except Exception as exc:  # noqa: BLE001
             logger.warning(
                 f"content_warnings fetch failed for {metislib_ebook_id}: {exc}"
             )
