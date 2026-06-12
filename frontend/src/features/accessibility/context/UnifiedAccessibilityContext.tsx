@@ -242,11 +242,20 @@ export function UnifiedAccessibilityProvider({
   }, []);
 
   /**
-   * Reset all settings to defaults with error handling
+   * Reset all settings to defaults with error handling.
+   *
+   * Preserves the patron's saved profiles (their own deliberate work) and
+   * language (resetting to English would lock a non-English reader out of
+   * the page). Everything else — the visual/sensory accommodations a "reset"
+   * is meant to undo — goes back to defaults.
    */
   const resetSettings = useCallback(() => {
     try {
-      setSettings(DEFAULT_SETTINGS);
+      setSettings((prev) => ({
+        ...DEFAULT_SETTINGS,
+        savedProfiles: prev.savedProfiles,
+        language: prev.language,
+      }));
       setCurrentPreset(undefined);
       setError(null);
       logger.info('Accessibility settings reset to defaults');
