@@ -370,11 +370,17 @@ export async function getPublicBookDetail(slugOrId: string): Promise<BookDetailP
     author_name?: string
     total_ratings?: number
     copies_available?: number
+    copies_owned?: number
     maturity_level?: ContentRating
   }>(`/ebooks/${id}?entry_type=indie_ebook`)
   if (!data.author_pen_name && data.author_name) data.author_pen_name = data.author_name
   data.rating_count = data.total_ratings ?? data.rating_count ?? 0
   data.available_copies = data.copies_available ?? data.available_copies
+  // MetisLib sends copies_owned (not total_copies) and no loan period. Without
+  // these the panel rendered "4/ copies" and "Borrow for undefined days". The
+  // indie borrow loan is a fixed 21 days (backend DEFAULT_BORROW_DAYS).
+  data.total_copies = data.total_copies ?? data.copies_owned ?? data.available_copies
+  data.borrow_duration_days = data.borrow_duration_days ?? 21
   data.content_rating = data.maturity_level ?? data.content_rating
   return data
 }
