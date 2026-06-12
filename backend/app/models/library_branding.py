@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from sqlalchemy import Column, Integer, String, DateTime, CheckConstraint, JSON
+from sqlalchemy import Column, Integer, String, Text, DateTime, CheckConstraint, JSON
 from sqlalchemy.sql import func
 
 from ..core.database import Base
@@ -33,4 +33,9 @@ class LibraryBranding(Base):
     # intro, testimonials, tax note). Null/empty => donate page hides configurable
     # sections. See DonatePage.tsx DonateConfig for the shape.
     donate_config = Column(JSON, nullable=True)
+    # Sensory / ND access info shown on the public homepage. All three are
+    # optional -- NULL hides the field entirely (no empty placeholders shown).
+    quiet_hours = Column(Text, nullable=True)
+    sensory_friendly_times = Column(Text, nullable=True)
+    low_stim_seating = Column(Text, nullable=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

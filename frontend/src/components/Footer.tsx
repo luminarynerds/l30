@@ -13,11 +13,13 @@ import { FooterNewsletterForm } from './footer/FooterNewsletterForm'
 import { FooterDemoNotice } from './footer/FooterDemoNotice'
 import { JsonLdLibrary } from './footer/JsonLdLibrary'
 import { useTranslation } from '../i18n/I18nContext'
+import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 export default function Footer() {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  const { settings: a11ySettings, updateSetting: updateA11ySetting } = useAccessibility()
   const [showBackToTop, setShowBackToTop] = useState(false)
 
   useEffect(() => {
@@ -82,6 +84,57 @@ export default function Footer() {
             </ul>
           </nav>
 
+          {/* Inline display toggles for screen-reader users navigating by landmark.
+               These write to the same UnifiedAccessibilityContext as the FAB widget. */}
+          <div className="border-t border-[#2A2A28] pt-5 pb-1 mb-1" aria-label={t('a11y.footerToggles.label', 'Quick display settings')}>
+            <p className="text-xs text-[#6B6B66] mb-3 font-medium uppercase tracking-wide">
+              {t('a11y.footerToggles.label', 'Quick display settings')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => updateA11ySetting('dyslexiaFont', !a11ySettings.dyslexiaFont)}
+                aria-pressed={a11ySettings.dyslexiaFont}
+                className={[
+                  'px-3 py-1.5 rounded-lg text-sm border transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111]',
+                  a11ySettings.dyslexiaFont
+                    ? 'bg-lsc-rose/20 border-lsc-rose text-white'
+                    : 'bg-transparent border-[#3A3A38] text-[#A8A8A2] hover:border-[#6B6B66]',
+                ].join(' ')}
+              >
+                {t('a11y.footerToggles.dyslexiaFont', 'Dyslexia font')}
+              </button>
+              <button
+                type="button"
+                onClick={() => updateA11ySetting('reduceMotion', !a11ySettings.reduceMotion)}
+                aria-pressed={a11ySettings.reduceMotion}
+                className={[
+                  'px-3 py-1.5 rounded-lg text-sm border transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111]',
+                  a11ySettings.reduceMotion
+                    ? 'bg-lsc-rose/20 border-lsc-rose text-white'
+                    : 'bg-transparent border-[#3A3A38] text-[#A8A8A2] hover:border-[#6B6B66]',
+                ].join(' ')}
+              >
+                {t('a11y.footerToggles.reduceMotion', 'Reduce motion')}
+              </button>
+              <button
+                type="button"
+                onClick={() => updateA11ySetting('highContrast', !a11ySettings.highContrast)}
+                aria-pressed={a11ySettings.highContrast}
+                className={[
+                  'px-3 py-1.5 rounded-lg text-sm border transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111]',
+                  a11ySettings.highContrast
+                    ? 'bg-lsc-rose/20 border-lsc-rose text-white'
+                    : 'bg-transparent border-[#3A3A38] text-[#A8A8A2] hover:border-[#6B6B66]',
+                ].join(' ')}
+              >
+                {t('a11y.footerToggles.highContrast', 'High contrast')}
+              </button>
+            </div>
+          </div>
           <FooterNewsletterForm />
 
           <FooterDemoNotice />
