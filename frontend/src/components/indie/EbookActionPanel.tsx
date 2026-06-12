@@ -322,14 +322,26 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
         </>
       )}
 
-      {/* Read Sample -- always visible */}
-      <button
-        onClick={() => setShowPreview(true)}
-        className="w-full mt-3 py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center justify-center gap-2"
-      >
-        <BookOpen className="w-4 h-4" />
-        {readingPercent && readingPercent > 0 ? `Continue Reading (${readingPercent}%)` : t('indieBookDetail.readSample')}
-      </button>
+      {/* Continue reading opens the in-browser reader (needs an active borrow);
+          otherwise offer a sample. Read Sample is always available. */}
+      {readingPercent && readingPercent > 0 ? (
+        <Link
+          to={`/indie/read/${book.id}`}
+          state={{ title: book.title }}
+          className="w-full mt-3 py-2.5 text-sm bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 flex items-center justify-center gap-2"
+        >
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          Continue Reading ({readingPercent}%)
+        </Link>
+      ) : (
+        <button
+          onClick={() => setShowPreview(true)}
+          className="w-full mt-3 py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center justify-center gap-2"
+        >
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          {t('indieBookDetail.readSample')}
+        </button>
+      )}
 
       {showPreview && (
         <BookPreviewModal ebookId={book.id} onClose={() => setShowPreview(false)} />
