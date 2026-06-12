@@ -458,11 +458,23 @@ async def get_featured_author(db: AsyncSession = Depends(get_db)):
 async def get_ebook_detail(
     ebook_id: int,
     entry_type: Optional[str] = Query(None, pattern="^(ebook|indie_ebook)$"),
+    db: AsyncSession = Depends(get_db),
 ):
-    """Get full detail for a single ebook."""
+    """Get full detail for a single ebook.
+
+    When the id belongs to an indie title, attach the L30 IndieEbook PK as
+    `indie_ebook_id`. The catalog surface keys ebooks by metislib_ebook_id, but
+    the indie lending endpoints (borrow / reader / review-eligibility) key on the
+    IndieEbook PK, so the detail page needs both ids to drive lending actions.
+    """
     client = _require_metislib()
+    indie_row = (
+        await db.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == ebook_id)
+        )
+    ).scalar_one_or_none()
     try:
-        return await client.get_ebook(ebook_id, entry_type=entry_type)
+        ebook = await client.get_ebook(ebook_id, entry_type=entry_type)
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found") from None
     except MetisLibUnavailable:
@@ -470,6 +482,9 @@ async def get_ebook_detail(
     except MetisLibError as e:
         logger.error(f"MetisLib detail error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching ebook") from e
+    if indie_row is not None and isinstance(ebook, dict):
+        ebook["indie_ebook_id"] = indie_row.id
+    return ebook
 
 
 @router.post("/{ebook_id}/borrow")

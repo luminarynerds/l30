@@ -67,7 +67,14 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
 
   const borrowMutation = useMutation({
     mutationFn: borrowEbook,
-    onSuccess: () => toast.success(t('indieBookDetail.borrowSuccess')),
+    onSuccess: () => {
+      toast.success(t('indieBookDetail.borrowSuccess'))
+      // Refresh the detail (available_copies) and borrow-state queries so the
+      // panel reflects the borrow instead of staying on the Borrow CTA.
+      queryClient.invalidateQueries({ queryKey: ['indie-book'] })
+      queryClient.invalidateQueries({ queryKey: ['user-borrow-status'] })
+      queryClient.invalidateQueries({ queryKey: ['indie-reading-progress'] })
+    },
     onError: (error: Error) => toast.error(error.message || t('toast.indie.failedToBorrowEbook')),
   })
 
@@ -190,7 +197,7 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
         <>
           {isAvailable ? (
             <button
-              onClick={() => borrowMutation.mutate(book.id)}
+              onClick={() => borrowMutation.mutate(book.indie_ebook_id ?? book.id)}
               disabled={borrowMutation.isPending}
               className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
@@ -242,7 +249,7 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
         <>
           {isAvailable ? (
             <button
-              onClick={() => borrowMutation.mutate(book.id)}
+              onClick={() => borrowMutation.mutate(book.indie_ebook_id ?? book.id)}
               disabled={borrowMutation.isPending}
               className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
@@ -336,7 +343,7 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
           otherwise offer a sample. Read Sample is always available. */}
       {readingPercent && readingPercent > 0 ? (
         <Link
-          to={`/indie/read/${book.id}`}
+          to={`/indie/read/${book.indie_ebook_id ?? book.id}`}
           state={{ title: book.title }}
           className="w-full mt-3 py-2.5 text-sm bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 flex items-center justify-center gap-2"
         >

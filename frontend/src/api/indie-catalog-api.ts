@@ -17,6 +17,8 @@ export type BorrowStatus = 'active' | 'returned' | 'expired'
 
 export interface IndieEbookPublic {
   id: number
+  /** L30 IndieEbook PK; drives the indie lending endpoints (borrow/reader/review). */
+  indie_ebook_id?: number
   title: string
   description: string
   cover_url: string | null
@@ -120,6 +122,8 @@ export interface WaitlistResponse {
 
 export interface BookDetailPublic {
   id: number
+  /** L30 IndieEbook PK; drives the indie lending endpoints (borrow/reader/review). */
+  indie_ebook_id?: number
   slug: string
   title: string
   description: string
@@ -299,10 +303,15 @@ export async function browseIndieCatalog(params: {
 // ==================== Lending ====================
 
 export async function borrowEbook(ebookId: number): Promise<BorrowResponse> {
+  // ebookId is the L30 IndieEbook PK. Borrow through the indie lending system
+  // (creates the indie_ebook_borrows row + notifies MetisLib via borrow_indie),
+  // NOT the generic shared-catalog checkout -- that can't resolve indie ids and
+  // hands back the colliding open-access (Gutenberg) title.
   const token = getAccessToken()
-  return fetchApi<BorrowResponse>(`/ebooks/${ebookId}/borrow`, {
+  return fetchApi<BorrowResponse>(`/indie/lending/borrow`, {
     method: 'POST',
     ...(token ? { token } : {}),
+    body: { ebook_id: ebookId },
   })
 }
 
@@ -355,12 +364,14 @@ export async function getPublicBookDetail(slugOrId: string): Promise<BookDetailP
   // MetisLib uses different field names than this page expects. Normalize them
   // here. MetisLib does NOT send author_id/author_verified/total_borrows, so
   // those stay undefined and the page guards them.
+  // The indie detail page is always an indie title; force entry_type so a
+  // colliding open-access ebook of the same id can't shadow it.
   const data = await fetchApi<BookDetailPublic & {
     author_name?: string
     total_ratings?: number
     copies_available?: number
     maturity_level?: ContentRating
-  }>(`/ebooks/${id}`)
+  }>(`/ebooks/${id}?entry_type=indie_ebook`)
   if (!data.author_pen_name && data.author_name) data.author_pen_name = data.author_name
   data.rating_count = data.total_ratings ?? data.rating_count ?? 0
   data.available_copies = data.copies_available ?? data.available_copies
