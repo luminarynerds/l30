@@ -28,7 +28,7 @@ from ..core.authorization import (
     get_max_renewals,
     get_user_role_settings,
 )
-from .hold_service import process_expired_holds
+from .hold_service import process_expired_holds, recompute_title_availability
 from .circulation_policy import get_loan_period_days
 from .fine_service import check_and_create_overdue_fine
 from .collection_alert_service import check_checkout_alerts
@@ -266,7 +266,7 @@ async def check_checkout_limit(user: User, db: AsyncSession) -> None:
         )
 
 
-async def _handle_on_hold_item(
+async def _handle_held_copy_block(
     item: CatalogItem,
     patron: User,
     db: AsyncSession,
@@ -277,27 +277,12 @@ async def _handle_on_hold_item(
     staff_user: Optional[User],
     deferred_notifications: Optional[list],
 ) -> None:
-    """Resolve an on_hold title before checkout.
+    """Checkout is blocked because ready holds reserve the remaining copies.
 
-    The patron's own ready hold is fulfilled and checkout proceeds. A hold
-    belonging to another patron blocks checkout unless staff explicitly
-    override it with a disposition (bump_to_front or cancel).
+    A ready hold belonging to another patron blocks checkout unless staff
+    explicitly override it with a disposition (bump_to_front or cancel),
+    which releases that reservation so the walk-in takes the copy.
     """
-    own_hold_result = await db.execute(
-        select(Hold).where(
-            Hold.item_id == item.id,
-            Hold.user_id == patron.id,
-            Hold.status == HoldStatus.ready,
-        )
-    )
-    own_hold = own_hold_result.scalar_one_or_none()
-
-    if own_hold:
-        # Patron's own ready hold -- fulfill it and proceed.
-        own_hold.status = HoldStatus.fulfilled
-        return
-
-    # The ready hold belongs to a different patron.
     other_hold_result = await db.execute(
         select(Hold)
         .where(
@@ -392,7 +377,7 @@ async def _handle_on_hold_item(
                     disposition=hold_disposition,
                 )
             )
-        # Checkout proceeds; item -> checked_out in create_checkout.
+        # Reservation released: checkout proceeds in create_checkout.
         return
 
     if is_staff_operation:
@@ -504,23 +489,11 @@ async def create_checkout(
         # Process any expired holds on this item first
         await process_expired_holds(db, item_id=item.id)
 
-        if item.status == ItemStatus.on_hold:
-            await _handle_on_hold_item(
-                item,
-                user,
-                db,
-                is_staff_operation=is_staff_operation,
-                override_hold=override_hold,
-                hold_disposition=hold_disposition,
-                staff_user=staff_user,
-                deferred_notifications=deferred_notifications,
-            )
-        elif item.status not in (ItemStatus.available, ItemStatus.checked_out):
+        if item.status not in (ItemStatus.available, ItemStatus.checked_out, ItemStatus.on_hold):
             # Hard non-circulating status (reference, lost, in_transit,
-            # in_processing, withdrawn, ...) blocks unconditionally. "checked_out"
-            # is NOT a hard block: a multi-copy title can be marked checked_out
-            # while other copies are still free, so availability is decided by the
-            # copy-count check below rather than by the title status alone.
+            # in_processing, withdrawn, ...) blocks unconditionally. The three
+            # circulating statuses are NOT hard blocks: availability is decided
+            # by the copy/loan/reservation counts below, not the title status.
             resolver = CheckoutProblemResolver(db)
             problem = await resolver.resolve_problem(
                 ErrorCode.ITEM_NOT_AVAILABLE,
@@ -532,6 +505,20 @@ async def create_checkout(
                 message=f"Item not available (status: {item.status})",
                 details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
             )
+
+        # Fulfill the patron's own ready hold, if any: checking out the title
+        # consumes their captured copy and releases its reservation, whatever
+        # the title status currently says.
+        own_hold_result = await db.execute(
+            select(Hold).where(
+                Hold.item_id == item.id,
+                Hold.user_id == user.id,
+                Hold.status == HoldStatus.ready,
+            )
+        )
+        own_hold = own_hold_result.scalar_one_or_none()
+        if own_hold is not None:
+            own_hold.status = HoldStatus.fulfilled
 
         # Availability is per-COPY, not per-title: a multi-copy title can be out
         # to several patrons at once (one active loan per physical copy). Counting
@@ -570,8 +557,11 @@ async def create_checkout(
                     message="This item copy is already checked out",
                 )
 
-        # Block only when NO copy is free (all copies out). Titles with no copy
-        # records (total_copies == 0, e.g. digital) are not gated here.
+        # Block when no copy is free. Each ready hold reserves one copy (it is
+        # captured for the next patron), so free = copies - loans - reservations.
+        # The patron's own ready hold was fulfilled above and no longer counts.
+        # Titles with no copy records (total_copies == 0, e.g. digital) are not
+        # loan-gated, but a ready hold on them still reserves the title.
         total_copies = (await db.execute(
             select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
         )).scalar() or 0
@@ -581,10 +571,32 @@ async def create_checkout(
                 Checkout.status.in_(active_statuses),
             )
         )).scalar() or 0
+        ready_holds = (await db.execute(
+            select(func.count(Hold.id)).where(
+                Hold.item_id == item.id,
+                Hold.status == HoldStatus.ready,
+            )
+        )).scalar() or 0
+
         if total_copies > 0 and active_loans >= total_copies:
             raise ConflictError(
                 code=ErrorCode.ITEM_CHECKED_OUT,
                 message="All copies are checked out",
+            )
+        if ready_holds > 0 and (
+            total_copies == 0 or active_loans + ready_holds >= total_copies
+        ):
+            # The remaining copies are reserved by other patrons' ready holds.
+            # Staff may override one reservation for a walk-in; otherwise block.
+            await _handle_held_copy_block(
+                item,
+                user,
+                db,
+                is_staff_operation=is_staff_operation,
+                override_hold=override_hold,
+                hold_disposition=hold_disposition,
+                staff_user=staff_user,
+                deferred_notifications=deferred_notifications,
             )
 
         # Resolve loan period via (collection x role x item_type x binding) policy matrix
@@ -600,12 +612,6 @@ async def create_checkout(
         )
         db.add(checkout)
 
-        # Mark the TITLE checked_out only when this loan takes the last free copy;
-        # otherwise leave the status as-is so remaining copies stay checkout-able
-        # (active_loans was counted before this checkout, so +1 includes it).
-        if total_copies > 0 and (active_loans + 1) >= total_copies:
-            item.status = ItemStatus.checked_out
-
         # Use atomic SQL increment to avoid lost updates on the counter
         await db.execute(
             update(CatalogItem)
@@ -614,6 +620,10 @@ async def create_checkout(
         )
 
         await db.flush()
+
+        # Rederive the title status now that the loan (and any fulfilled or
+        # overridden hold) is flushed.
+        await recompute_title_availability(item, db)
 
         # Audit: record the checkout for long-term forensic analysis
         await ops_audit.log_checkout_created(
@@ -686,7 +696,6 @@ async def return_checkout(
     pending_notification: Optional[PendingHoldNotification] = None
 
     if next_hold:
-        item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
         next_hold.notified_at = utc_now()
         # Get waiting patron's role settings for hold expiry (not the returning user's)
@@ -718,19 +727,10 @@ async def return_checkout(
                 pickup_location=item.location,
                 expires_at=expires_at_formatted,
             )
-    else:
-        # Calculate real availability from copy counts
-        total_copies = (await db.execute(
-            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
-        )).scalar() or 0
-        active_loans = (await db.execute(
-            select(func.count(Checkout.id)).where(
-                Checkout.item_id == item.id,
-                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
-            )
-        )).scalar() or 0
-        if total_copies == 0 or active_loans < total_copies:
-            item.status = ItemStatus.available
+
+    # Rederive the title status: the returned copy either went to the hold
+    # shelf (promotion above reserves it) or back into circulation.
+    await recompute_title_availability(item, db)
 
     # Audit: record the return for long-term forensic analysis.
     # `staff` is only set when staff drives the checkin (e.g. patron drops

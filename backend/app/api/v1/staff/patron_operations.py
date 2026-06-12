@@ -2606,8 +2606,25 @@ async def place_hold_for_patron(
         position=position,
     )
     db.add(hold)
+
+    # Capture a free copy for immediate pickup when one exists (previously a
+    # staff-placed hold on an on-shelf item sat pending until some other
+    # circulation event promoted it).
+    from ....services.hold_service import (
+        ready_hold_if_copy_free,
+        recompute_title_availability,
+    )
+
+    readied = await ready_hold_if_copy_free(hold, patron, item, db)
+    await recompute_title_availability(item, db)
+
     await db.commit()
     await db.refresh(hold)
+
+    if readied:
+        message = f"Hold placed for '{item.title}' - ready for pickup now"
+    else:
+        message = f"Hold placed for '{item.title}' - Position {position} in queue"
 
     return PlaceHoldForPatronResponse(
         hold=HoldResponse(
@@ -2623,7 +2640,7 @@ async def place_hold_for_patron(
             item_title=item.title,
             item_author=item.author,
         ),
-        message=f"Hold placed for '{item.title}' - Position {position} in queue",
+        message=message,
     )
 
 

@@ -40,6 +40,7 @@ from .checkout_service import (
     return_checkout,
     send_bumped_hold_notification,  # noqa: F401 - re-export for existing importers
 )
+from .hold_service import ready_hold_if_copy_free, recompute_title_availability
 from app.core.datetime_utils import utc_now
 
 logger = get_logger(__name__)
@@ -372,15 +373,12 @@ async def place_hold(
         status=HoldStatus.pending,
     )
 
-    # If item is available, mark as ready immediately
-    if item.status == ItemStatus.available:
-        item.status = ItemStatus.on_hold
-        hold.status = HoldStatus.ready
-        hold.notified_at = utc_now()
-        hold_expiry = await get_user_hold_expiry(patron, db)
-        hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+    # Capture a free copy for immediate pickup when one exists; the title
+    # status is rederived from copy/loan/reservation counts either way.
+    await ready_hold_if_copy_free(hold, patron, item, db)
 
     db.add(hold)
+    await recompute_title_availability(item, db)
     await db.flush()
     await db.refresh(hold)
 

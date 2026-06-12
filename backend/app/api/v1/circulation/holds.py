@@ -33,12 +33,18 @@ from ....schemas.circulation import (
     HoldResponse,
 )
 from ....schemas.common import PaginatedResponse, PaginationInfo
-from ....services.checkout_service import renew_checkout, send_pending_hold_notification
+from ....services.checkout_service import (
+    check_patron_eligibility,
+    renew_checkout,
+    send_pending_hold_notification,
+)
 from ....services.collection_alert_service import check_hold_alerts
 from ....services.hold_service import (
     check_and_expire_hold_collecting_notifications,
     process_expired_holds_collecting_notifications,
     promote_next_hold_collecting_notification,
+    ready_hold_if_copy_free,
+    recompute_title_availability,
 )
 from ....services.smart_hold_shelf_service import auto_assign_slot_and_qr
 from ..auth import get_current_user
@@ -164,6 +170,10 @@ async def place_hold(
             detail=f"Your account has ${balance:.2f} in unpaid fines, which needs to be resolved before placing a hold. Please visit the front desk or pay online.",
         )
 
+    # Suspension / card-expiry gate (the fine check above already ran, so its
+    # friendlier message wins for the fine case).
+    await check_patron_eligibility(current_user, db, operation="hold")
+
     # Lock the item row to prevent race conditions on hold position
     result = await db.execute(
         select(CatalogItem)
@@ -243,14 +253,12 @@ async def place_hold(
     )
     db.add(hold)
 
-    if item.status == ItemStatus.available:
-        item.status = ItemStatus.on_hold
-        hold.status = HoldStatus.ready
-        hold.notified_at = utc_now()
-        hold_expiry = await get_user_hold_expiry(current_user, db)
-        hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+    # Capture a free copy for immediate pickup when one exists; the title
+    # status is rederived from copy/loan/reservation counts either way.
+    if await ready_hold_if_copy_free(hold, current_user, item, db):
         # Auto-assign shelf slot and QR code for immediate pickup
         await auto_assign_slot_and_qr(hold, db)
+    await recompute_title_availability(item, db)
 
     await db.commit()
     await db.refresh(hold)
