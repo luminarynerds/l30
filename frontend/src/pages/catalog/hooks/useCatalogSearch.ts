@@ -19,7 +19,7 @@ import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
 import { itemMatchesReadingTime, itemMatchesTopic, itemMatchesAccess } from '@/pages/catalog/utils/catalogFilterData'
 import { clean } from '@/lib/utils'
-import { FACET_GROUP_LABELS, QUIET_BANNER_KEY, SORT_OPTIONS } from '@/pages/catalog/utils/catalogSearchConstants'
+import { CATALOG_SORT_VALUES, FACET_GROUP_LABELS, QUIET_BANNER_KEY, SORT_OPTIONS } from '@/pages/catalog/utils/catalogSearchConstants'
 import { getGentleResultsMessage } from '@/pages/catalog/utils/catalogSearchCopy'
 import { toDisplayItem, type CatalogDisplayItem } from '@/pages/catalog/utils/catalogDisplayItem'
 import { speakText, stopSpeaking } from '@/pages/catalog/utils/catalogTextToSpeech'
@@ -85,7 +85,13 @@ export function useCatalogSearch() {
   const [currentPage, setCurrentPage] = useState(1)
   const [sortBy, setSortBy] = useState<CatalogSortBy>(() => {
     const urlSort = initialParams.current.get('sort')
-    return urlSort && ['relevance', 'title', 'author', 'year'].includes(urlSort) ? urlSort as CatalogSortBy : 'relevance'
+    // Default browse sort is popularity (circulation count) so the first
+    // tiles of a fresh /catalog are titles patrons actually borrow, not the
+    // lowest-id legacy records. A search query overrides to relevance below
+    // (handleSearch keeps the selected sort; the search path scores by rank).
+    return urlSort && CATALOG_SORT_VALUES.includes(urlSort)
+      ? urlSort as CatalogSortBy
+      : 'popularity'
   })
   const [sortDirection, setSortDirection] = useState<CatalogSortDirection>(() => {
     const urlDir = initialParams.current.get('sort_dir')
@@ -152,7 +158,7 @@ export function useCatalogSearch() {
       setShowNewArrivals(siblingBools.showNewArrivals)
       setShowLargePrintOnly(siblingBools.showLargePrintOnly)
       if (typeof prefs.simplifiedView === 'boolean') setSimplifiedView(prefs.simplifiedView)
-      if (typeof prefs.sortBy === 'string' && ['relevance', 'title', 'author', 'year'].includes(prefs.sortBy)) {
+      if (typeof prefs.sortBy === 'string' && CATALOG_SORT_VALUES.includes(prefs.sortBy)) {
         setSortBy(prefs.sortBy as CatalogSortBy)
       }
       if (typeof prefs.sortDirection === 'string' && ['asc', 'desc'].includes(prefs.sortDirection)) {
@@ -237,7 +243,7 @@ export function useCatalogSearch() {
       setShowLargePrintOnly(false)
     }
 
-    if (saved.sort_by && ['relevance', 'title', 'author', 'year'].includes(saved.sort_by)) {
+    if (saved.sort_by && CATALOG_SORT_VALUES.includes(saved.sort_by)) {
       setSortBy(saved.sort_by as CatalogSortBy)
     }
     const sortDir = pickStr(f.sort_direction)
@@ -460,6 +466,15 @@ export function useCatalogSearch() {
   const handleSearch = (e: React.FormEvent): void => {
     e.preventDefault()
     setSubmittedQuery(searchQuery)
+    // Submitting a real query should rank by relevance, but only when the user
+    // is still on the untouched browse default (popularity). If they picked an
+    // explicit sort (title, year, ...) we respect it. This keeps the
+    // popularity-first browse landing while restoring relevance ranking for
+    // actual searches.
+    if (searchQuery.trim() && sortBy === 'popularity') {
+      setSortBy('relevance')
+      setSortDirection('desc')
+    }
     resetSuggestions()
     setCurrentPage(1)
     setTimeout(() => {
@@ -521,12 +536,12 @@ export function useCatalogSearch() {
   const handleFacetSelect = useCallback((group: string, value: string) => {
     if (group === 'item_type') {
       setFilters(prev => ({ ...prev, item_type: value || null }))
-      // Smart sort: default to Title A-Z when browsing a format without a search query
-      if (value && !submittedQuery && sortBy === 'relevance') {
-        setSortBy('title')
-        setSortDirection('asc')
-      }
-      // Reset to relevance when clearing format filter with an active search
+      // Browsing a format with no search query keeps the popularity default
+      // (the format facet narrows; the sort stays "most borrowed first").
+      // Previously this forced Title A-Z, which is exactly the dull-first-
+      // impression the popularity default exists to fix.
+      // Reset to relevance when clearing a format filter while a search is
+      // active and the user had not picked an explicit sort.
       if (!value && submittedQuery && sortBy === 'title') {
         setSortBy('relevance')
         setSortDirection('desc')

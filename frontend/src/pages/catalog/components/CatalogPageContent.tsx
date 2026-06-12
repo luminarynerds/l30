@@ -13,6 +13,7 @@ import CatalogDisplayMenu from '@/pages/catalog/components/CatalogDisplayMenu'
 import CatalogResultsList from '@/pages/catalog/components/CatalogResultsList'
 import CatalogLandingPanel from '@/pages/catalog/components/CatalogLandingPanel'
 import FilterChip from '@/pages/catalog/components/FilterChip'
+import MoodLegend from '@/pages/catalog/components/MoodLegend'
 import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 import { useAvailabilityMap } from '@/hooks/useAvailabilityMap'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
@@ -410,6 +411,13 @@ export default function CatalogPage(): React.ReactElement {
               <CatalogViewToggle viewMode={resolvedViewMode} onViewChange={setViewMode} disabled={resolvedGridDisabled} />
             </div>
           </div>
+
+          {/* Plain-language explainer for the clickable mood tags on the cards.
+              Shown on the active browse/search view (where cards render mood
+              pills) and out of quiet mode, which hides moods entirely. */}
+          {!effectiveQuietMode && (activeQuery || hasActiveFilters) && data && filteredItems.length > 0 && (
+            <MoodLegend />
+          )}
 
           {/* Saved searches panel (sits above the filter chips so patrons see
               their saved entries before the active filters of the current run). */}
