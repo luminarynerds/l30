@@ -15,12 +15,9 @@ from .ban_tracker_service import BanTrackerService
 
 logger = get_logger(__name__)
 
-# PEN America publishes their index via Google Sheets.  This URL exports it as CSV.
-# If PEN America changes their sheet ID, update this URL.
-_PEN_AMERICA_SHEET_CSV = (
-    "https://docs.google.com/spreadsheets/d/"
-    "1hTs_PB7KuTMBtNMESFEGuK-0abzhNxVv4O7-o2aFAe0/export?format=csv"
-)
+# PEN America publishes their Index of School Book Bans via Google Sheets.
+# The CSV export URL lives in settings (pen_america_sheet_csv_url) so it can be
+# updated via env var when PEN changes their sheet ID, without a code change.
 
 # Common column name mappings (PEN America has used several header variations)
 _COLUMN_ALIASES = {
@@ -30,7 +27,7 @@ _COLUMN_ALIASES = {
     "state": ["state", "state_code", "st"],
     "district": ["district", "school district", "district_name"],
     "institution": ["institution", "school", "library", "institution_name"],
-    "ban_type": ["type of ban", "ban type", "ban_type", "type", "action"],
+    "ban_type": ["ban status", "type of ban", "ban type", "ban_type", "type", "action"],
     "date_reported": ["date of challenge/removal", "date", "date_reported", "date reported"],
     "reason": ["reason", "reason for ban", "rationale", "reason_category"],
 }
@@ -123,14 +120,33 @@ def _normalize_state(raw: str) -> Optional[str]:
     return code
 
 
-def parse_csv_records(csv_text: str) -> list[dict]:
-    reader = csv.reader(io.StringIO(csv_text))
+def _is_header_row(row: list[str]) -> bool:
+    """A row is the header if its normalized cells contain 'title' AND
+    ('author' OR 'state'). PEN's published sheet puts a banner + description in
+    the first two rows and the real header below them, so we cannot assume the
+    header is row 0."""
+    normalized = {_normalize_header(cell) for cell in row}
+    return "title" in normalized and ("author" in normalized or "state" in normalized)
 
-    try:
-        headers = next(reader)
-    except StopIteration:
+
+def parse_csv_records(csv_text: str) -> list[dict]:
+    all_rows = list(csv.reader(io.StringIO(csv_text)))
+
+    header_idx = None
+    for idx, row in enumerate(all_rows):
+        if _is_header_row(row):
+            header_idx = idx
+            break
+
+    if header_idx is None:
+        logger.error(
+            "CSV missing recognizable header row (need 'title' + 'author'/'state'). "
+            "First row: %s",
+            all_rows[0] if all_rows else "<empty>",
+        )
         return []
 
+    headers = all_rows[header_idx]
     col_map = _map_columns(headers)
 
     if "title" not in col_map:
@@ -138,7 +154,7 @@ def parse_csv_records(csv_text: str) -> list[dict]:
         return []
 
     records: list[dict] = []
-    for row_num, row in enumerate(reader, start=2):
+    for row_num, row in enumerate(all_rows[header_idx + 1:], start=header_idx + 2):
         if not any(cell.strip() for cell in row):
             continue  # skip blank rows
 
@@ -283,23 +299,42 @@ class PenAmericaSyncService:
 
     @staticmethod
     async def _fetch_data() -> list[dict]:
+        # Imported locally to avoid any import-time circular dependency.
+        from app.core.config import get_settings
+
+        url = get_settings().pen_america_sheet_csv_url
         try:
             async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
-                response = await client.get(_PEN_AMERICA_SHEET_CSV)
+                response = await client.get(url)
                 response.raise_for_status()
                 csv_text = response.text
         except httpx.HTTPStatusError as exc:
             logger.error(
-                "PEN America fetch HTTP error %s: %s",
+                "PEN America fetch HTTP error %s for %s: %s",
                 exc.response.status_code,
+                url,
                 exc.response.text[:200],
             )
-            return []
+            # Fail loud: a dead/moved sheet must surface as a FAILED job run,
+            # not a silent 0-import "success".
+            raise RuntimeError(
+                f"PEN America fetch failed: HTTP {exc.response.status_code} for {url}"
+            ) from exc
         except httpx.RequestError as exc:
-            logger.error("PEN America fetch request error: %s", exc)
-            return []
+            logger.error("PEN America fetch request error for %s: %s", url, exc)
+            raise RuntimeError(
+                f"PEN America fetch failed: request error for {url}: {exc}"
+            ) from exc
 
         records = parse_csv_records(csv_text)
+        if csv_text.strip() and not records:
+            # 200 OK with a non-empty body but zero parsed rows means the sheet's
+            # layout/schema drifted (e.g. header row moved or columns renamed).
+            # Surface it instead of logging a false success.
+            raise ValueError(
+                "PEN America fetch returned a non-empty response but parsed 0 records "
+                f"from {url}; likely a header/layout/schema change in the published sheet."
+            )
         logger.info("PEN America fetch: parsed %d records from remote sheet", len(records))
         return records
 
