@@ -45,6 +45,7 @@ class BorrowResponse(BaseModel):
 class ActiveBorrowResponse(BaseModel):
     id: int
     ebook_id: int
+    indie_ebook_id: int
     ebook_title: str
     ebook_cover_url: str | None
     author_pen_name: str

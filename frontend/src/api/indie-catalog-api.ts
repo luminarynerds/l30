@@ -69,6 +69,8 @@ export interface PreorderHoldResponse {
 export interface EbookBorrow {
   id: number
   ebook_id: number
+  /** L30 IndieEbook PK; the reader/progress key (distinct from the MetisLib ebook_id used for slugs). */
+  indie_ebook_id?: number
   ebook_title: string
   ebook_cover_url: string | null
   author_pen_name: string

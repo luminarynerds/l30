@@ -51,7 +51,7 @@ export default function ReaderPage() {
     void getActiveBorrows()
       .then((borrows) => {
         if (cancelled) return
-        const match = borrows.find((b) => b.ebook_id === ebookId)
+        const match = borrows.find((b) => (b.indie_ebook_id ?? b.ebook_id) === ebookId)
         if (match?.ebook_title) setTitle(match.ebook_title)
       })
       .catch(() => {})
