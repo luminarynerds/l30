@@ -224,7 +224,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
           {/* Stats */}
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
             <span className="flex items-center gap-1">
-              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-status-warning-500 dark:text-status-warning-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
+              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-lsc-gold dark:text-status-warning-400 fill-lsc-gold dark:fill-status-warning-400' : 'text-lsc-dark/30 dark:text-lsc-cream/60')} />
               {ebook.average_rating
                 ? <>{ebook.average_rating.toFixed(1)} ({ebook.rating_count})</>
                 : <span className="text-lsc-dark/70 dark:text-lsc-cream/50">No ratings yet</span>
@@ -331,8 +331,8 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                     </button>
                     <Link
                       to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
-                      aria-label={`View ${ebook.title} details`}
-                      className="px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-1"
+                      aria-label={`Buy options for ${ebook.title}`}
+                      className="px-3 py-1.5 text-sm border border-lsc-blue text-lsc-blue dark:border-lsc-blue-light dark:text-lsc-blue-light rounded-lg hover:bg-lsc-blue/10 dark:hover:bg-lsc-blue-light/10 flex items-center gap-1"
                     >
                       <ShoppingCart className="w-3 h-3" />
                       {t('indie.buy')}
