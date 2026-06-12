@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useCallback, useEffect, useState } from "react";
-import { Send, Sparkles, Users, ArrowLeft, ThumbsUp, ThumbsDown } from "lucide-react";
+import { Send, Sparkles, Users, ArrowLeft, ThumbsUp, ThumbsDown, Phone, Mail, MapPin } from "lucide-react";
 import { getAgents, chatWithAgent, submitAgentFeedback, type LibraryAgent } from "../api/library-agents-api";
 import toast from "react-hot-toast";
 import { getAgentIcon } from "../utils/icons";
 import { getUserMessage } from "../lib/api-client";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { CONTACT_EMAIL, LIBRARY_PHONE, LIBRARY_PHONE_TEL } from "../constants/contact";
 import { t } from '@/i18n'
 
 // Using LibraryAgent from API - see library-agents-api.ts
@@ -51,33 +52,6 @@ interface ChatSession {
   sessionId?: string;
 }
 
-function ExpandableBio({ text, name }: { text: string; name: string }) {
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <div className="mb-4">
-      <p
-        className={`text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${expanded ? "" : "line-clamp-3"}`}
-      >
-        {text}
-      </p>
-      {text.length > 120 && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setExpanded((v) => !v);
-          }}
-          className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light font-medium mt-1 underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
-          aria-expanded={expanded}
-          aria-label={expanded ? `Show less about ${name}` : `Read more about ${name}`}
-        >
-          {expanded ? "Show less" : "Read more"}
-        </button>
-      )}
-    </div>
-  );
-}
-
 export default function AskLibrarianPage() {
   usePageTitle('Ask a Librarian')
   const [agents, setAgents] = useState<LibraryAgent[]>([]);
@@ -117,7 +91,7 @@ export default function AskLibrarianPage() {
       sender: "agent",
       text:
         agent.greeting_message ||
-        `Hi! I'm ${agent.name}, ${agent.role}. How can I help you today?`,
+        `Hi! I'm the library's AI assistant for ${agent.role}. How can I help you today?`,
       timestamp: new Date(),
     };
 
@@ -205,8 +179,8 @@ export default function AskLibrarianPage() {
           Ask a Librarian
         </h1>
         <p className="mt-3 text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
-          Chat with our AI-powered library staff for recommendations, research help,
-          and everyday library questions.
+          Reach a real person at the desk, or chat with our AI assistant for
+          recommendations, research help, and everyday library questions.
         </p>
       </header>
 
@@ -228,7 +202,7 @@ export default function AskLibrarianPage() {
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="font-serif text-xl font-bold">{chatSession.agent.name}</h2>
+                    <h2 className="font-serif text-xl font-bold">AI Assistant</h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
                 </div>
@@ -237,7 +211,7 @@ export default function AskLibrarianPage() {
               {/* AI Disclosure Banner */}
               <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border-b border-status-warning-200 dark:border-status-warning-800 px-4 py-3">
                 <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
-                  You&apos;re chatting with <strong>{chatSession.agent.name}</strong>, an AI library assistant. Responses are AI-generated and may not always be accurate.
+                  You&apos;re chatting with an <strong>AI library assistant</strong>, not a real person. Responses are AI-generated and may not always be accurate. For a real answer, call, email, or visit the desk.
                 </p>
               </div>
 
@@ -316,7 +290,7 @@ export default function AskLibrarianPage() {
               {/* Input */}
               <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex gap-2">
                 <label htmlFor="ask-librarian-input" className="sr-only">
-                  Message {chatSession.agent.name}
+                  Message the AI assistant
                 </label>
                 <input
                   id="ask-librarian-input"
@@ -325,7 +299,7 @@ export default function AskLibrarianPage() {
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder={t('placeholder.askLibrarian.typeYourMessage')}
-                  aria-label={`Message ${chatSession.agent.name}`}
+                  aria-label="Message the AI assistant"
                   className="flex-1 px-4 py-2 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
                   disabled={isTyping}
                 />
@@ -343,12 +317,66 @@ export default function AskLibrarianPage() {
         ) : (
           // Agent Selection View
           <div>
-            <div className="flex items-center gap-2 mb-8">
+            {/* Human path first: a real person is the default, not the AI. */}
+            <section
+              aria-labelledby="talk-to-a-person-heading"
+              className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 sm:p-8 shadow-sm mb-10"
+            >
+              <h2
+                id="talk-to-a-person-heading"
+                className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream"
+              >
+                Talk to a real person
+              </h2>
+              <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl">
+                A library worker can help you by phone, email, or in person at the desk.
+                This is the best way to get a real answer.
+              </p>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <a
+                  href={`tel:${LIBRARY_PHONE_TEL}`}
+                  className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 px-4 py-3 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                >
+                  <Phone className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
+                  <span className="flex flex-col">
+                    <span className="font-semibold">Call us</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{LIBRARY_PHONE}</span>
+                  </span>
+                </a>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 px-4 py-3 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                >
+                  <Mail className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
+                  <span className="flex flex-col">
+                    <span className="font-semibold">Email us</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 break-all">{CONTACT_EMAIL}</span>
+                  </span>
+                </a>
+                <a
+                  href="/locations"
+                  className="flex items-center gap-3 rounded-lg border border-lsc-border dark:border-earth-700 px-4 py-3 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                >
+                  <MapPin className="h-5 w-5 text-lsc-rose dark:text-lsc-rose-light shrink-0" aria-hidden="true" />
+                  <span className="flex flex-col">
+                    <span className="font-semibold">Visit the desk</span>
+                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Hours &amp; locations</span>
+                  </span>
+                </a>
+              </div>
+            </section>
+
+            <div className="flex items-center gap-2 mb-3">
               <Users className="h-6 w-6 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
-                Choose a Librarian to Chat With
+                Or chat with our AI assistant now
               </h2>
             </div>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-8 max-w-2xl">
+              Our AI assistant can help right away. Pick the kind of help you need.
+              It is not a real person, and it can be wrong, so check anything important
+              with library staff.
+            </p>
 
             {isLoadingAgents ? (
               <div className="motion-safe:animate-pulse" aria-busy="true" aria-live="polite">
@@ -403,52 +431,46 @@ export default function AskLibrarianPage() {
               </div>
             ) : (
               <ul role="list" aria-label={t('aria.askLibrarian.availableLibrarians')} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {agents.map((agent) => (
+                {agents.map((agent) => {
+                  // Lead with the need, not a fictional staff identity. The chat
+                  // handoff still uses the full agent object, so startChat is unchanged.
+                  const needLabel =
+                    agent.specialties?.length > 0
+                      ? agent.specialties.join(", ")
+                      : agent.role;
+                  return (
                   <li key={agent.id}>
                     <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-lg transition-all h-full flex flex-col">
                       <div
                         style={{ backgroundColor: resolveAvatarColor(agent.avatar_color) }}
-                        className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                        className="w-12 h-12 rounded-lg flex items-center justify-center mb-4"
                         aria-hidden="true"
                       >
-                        <span className="text-2xl font-bold text-white">{agent.initials}</span>
+                        <span className="text-lsc-cream">
+                          {getAgentIcon(agent.emoji || "", "w-6 h-6", false)}
+                        </span>
                       </div>
 
-                      <div className="text-center flex-1 flex flex-col">
-                        <div className="flex items-center justify-center gap-2 mb-1">
-                          <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                            {agent.name}
-                          </h3>
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true">
-                            {getAgentIcon(agent.emoji || "", "w-5 h-5", false)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium mb-1">
-                          {agent.role}
-                        </p>
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30 px-2 py-0.5 rounded-full mb-3">
-                          <Sparkles className="w-3 h-3" />
+                      <div className="flex-1 flex flex-col">
+                        <span className="inline-flex w-fit items-center gap-1 text-xs font-medium text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/30 px-2 py-0.5 rounded-full mb-3">
+                          <Sparkles className="w-3 h-3" aria-hidden="true" />
                           AI Assistant
                         </span>
-                        {agent.specialties?.length > 0 && (
-                          <p className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium mb-2">
-                            Best for: {agent.specialties.join(', ')}
-                          </p>
-                        )}
-                        <div className="flex-1">
-                          <ExpandableBio text={agent.bio} name={agent.name} />
-                        </div>
+                        <h3 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                          {needLabel}
+                        </h3>
                         <button
                           onClick={() => startChat(agent)}
-                          aria-label={`Chat with ${agent.name}, ${agent.role}`}
-                          className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose-dark dark:hover:text-status-warning-300 text-sm font-semibold"
+                          aria-label={`Start AI chat: ${needLabel}`}
+                          className="mt-auto self-start text-lsc-rose-dark dark:text-status-warning-300 hover:underline underline-offset-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
                         >
                           Start Chat &rarr;
                         </button>
                       </div>
                     </article>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </div>

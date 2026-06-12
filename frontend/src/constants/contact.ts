@@ -20,11 +20,11 @@ export const INDIE_EMAIL = 'indie@example.com'
 export const EVENTS_EMAIL = 'events@example.com'
 
 // Phone (display format and tel: link format)
-export const LIBRARY_PHONE = '(555) 123-4567'
-export const LIBRARY_PHONE_TEL = '5551234567'
+export const LIBRARY_PHONE = '(555) 123-4566'
+export const LIBRARY_PHONE_TEL = '5551234566'
 
 // Library address
-export const LIBRARY_ADDRESS = ''
-export const LIBRARY_CITY = ''
-export const LIBRARY_STATE = ''
-export const LIBRARY_ZIP = ''
+export const LIBRARY_ADDRESS = '123 Main Street'
+export const LIBRARY_CITY = 'Schitt Creek'
+export const LIBRARY_STATE = 'OH'
+export const LIBRARY_ZIP = '44101'

@@ -10,7 +10,7 @@ import {
   Sparkles, Clock, Zap, ExternalLink, Shield, Search,
   ClipboardCheck,
   ArrowRight, Library, BookOpen, Headphones, Play, X, Info, Star,
-  Smartphone, Download, HelpCircle, RefreshCw,
+  Smartphone, Download, HelpCircle, RefreshCw, Printer,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ExitStrategySection from '@/components/ExitStrategySection'
@@ -106,6 +106,62 @@ function RecommendationQuiz({ onComplete }: { onComplete: (answers: QuizAnswers)
     {step === 1 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">How comfortable are you with technology?</p><div className="grid grid-cols-1 gap-2">{[{v:'beginner' as QuizComfort,l:'Beginner',d:'I need simple tools'},{v:'comfortable',l:'Comfortable',d:'I use apps regularly'},{v:'advanced',l:'Advanced',d:'I can figure most things out'}].map(opt => (<button key={opt.v} type="button" onClick={() => {setComfort(opt.v as QuizComfort);setStep(2)}} className={optionBtn}><span className="font-medium">{opt.l}</span><span className="text-lsc-dark/50 dark:text-lsc-cream/50 ml-2">{opt.d}</span></button>))}</div></div>)}
     {step === 2 && (<div><p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Do you need offline access?</p><div className="grid grid-cols-1 gap-2">{[{v:'yes' as QuizOffline,l:'Yes, I need offline access'},{v:'no',l:'No, online is fine'},{v:'any',l:"Doesn't matter"}].map(opt => (<button key={opt.v} type="button" onClick={() => {if(interest&&comfort){const a:QuizAnswers={interest,comfort,offline:opt.v as QuizOffline};saveQuizAnswers(a);onComplete(a)}}} className={optionBtn}>{opt.l}</button>))}</div></div>)}
   </div>)
+}
+
+// Shareable / printable summary of the wizard outcome. ND users often act later, not in
+// the moment, so this gives them a card they can print or copy with the recommendation +
+// first step for each service. Uses print: variants (see ParentResourcesPage) so printing
+// this page yields just the card.
+function RecommendationSummaryCard({ recommendations }: { recommendations: Resource[] }): React.ReactElement {
+  const [copied, setCopied] = useState(false)
+  const handlePrint = useCallback(() => { window.print() }, [])
+  const handleCopy = useCallback(() => {
+    const lines = recommendations.map(r => {
+      const step = r.usageGuide?.getStarted[0] ? `\n   First step: ${r.usageGuide.getStarted[0]}` : ''
+      const account = r.accountRequirements ? `\n   You need: ${r.accountRequirements}` : ''
+      return `\u2022 ${r.name}: ${r.description}${step}${account}`
+    })
+    const text = `Your recommended digital services\n\n${lines.join('\n\n')}`
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    }).catch(() => { /* clipboard unavailable; print is still offered */ })
+  }, [recommendations])
+
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 print:border-none print:shadow-none">
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Your plan</h3>
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">Print or copy this so you can set it up whenever you are ready.</p>
+        </div>
+        <div className="flex items-center gap-2 print:hidden">
+          <button type="button" onClick={handleCopy} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-lsc-brown/40 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-rose/10 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose">
+            <ClipboardCheck className="w-3.5 h-3.5" aria-hidden="true" />{copied ? 'Copied' : 'Copy'}
+          </button>
+          <button type="button" onClick={handlePrint} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800">
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />Print
+          </button>
+        </div>
+      </div>
+      <ol className="space-y-3">
+        {recommendations.map((r, i) => (
+          <li key={r.name} className="flex items-start gap-3">
+            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lsc-rose text-white text-xs font-bold flex items-center justify-center mt-0.5 print:bg-transparent print:text-lsc-dark print:border print:border-lsc-dark" aria-hidden="true">{i + 1}</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{r.name}</p>
+              {r.usageGuide?.getStarted[0] && (
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">First step: {r.usageGuide.getStarted[0]}</p>
+              )}
+              {r.accountRequirements && (
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">You need: {r.accountRequirements}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
 }
 
 type MobileTab = 'overview' | 'features' | 'getting-started'
@@ -490,6 +546,16 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
 
             {(!isMobile || activeTab === 'getting-started') && (
               <div className={clsx(!isMobile && 'mt-5', 'space-y-5')}>
+            {/* First step shown inline so starting costs zero clicks; later steps stay in the accordion below */}
+            {resource.usageGuide && resource.usageGuide.getStarted.length > 0 && (
+              <div className="flex items-start gap-3 p-4 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lsc-rose text-white text-xs font-bold flex items-center justify-center mt-0.5" aria-hidden="true">1</span>
+                <div>
+                  <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">First step</p>
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.usageGuide.getStarted[0]}</p>
+                </div>
+              </div>
+            )}
             {/* Exit strategy section - transparency and empowerment */}
             {resource.usageGuide && (
               <ExitStrategySection
@@ -831,12 +897,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
     >
 
       {/* Patron digital activity summary - visible to logged-in users */}
-      <DigitalActivityPanel />
+      <div className="print:hidden">
+        <DigitalActivityPanel />
+      </div>
 
-      {showQuiz && !quizAnswers && <RecommendationQuiz onComplete={handleQuizComplete} />}
+      {showQuiz && !quizAnswers && <div className="print:hidden"><RecommendationQuiz onComplete={handleQuizComplete} /></div>}
       {quizAnswers && recommendations.length > 0 && (
         <section aria-labelledby="recs-heading">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-4 print:hidden">
             <div className="flex items-center gap-2">
               <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
               <h2 id="recs-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Recommended for You</h2>
@@ -845,12 +913,15 @@ export default function DigitalResourcesPage(): React.ReactElement {
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />Retake quiz
             </button>
           </div>
-          <div className="space-y-3">{recommendations.map(resource => (<ResourceCard key={resource.name} resource={resource} expanded={expandedItems.has(resource.name)} onToggle={() => toggleItem(resource.name)} serviceStatus={serviceStatuses.get(resource.name)} isFavorite={favorites.has(resource.name)} onToggleFavorite={() => toggleFavorite(resource.name)} />))}</div>
+          <RecommendationSummaryCard recommendations={recommendations} />
+          <div className="space-y-3 mt-3 print:hidden">{recommendations.map(resource => (<ResourceCard key={resource.name} resource={resource} expanded={expandedItems.has(resource.name)} onToggle={() => toggleItem(resource.name)} serviceStatus={serviceStatuses.get(resource.name)} isFavorite={favorites.has(resource.name)} onToggleFavorite={() => toggleFavorite(resource.name)} />))}</div>
         </section>
       )}
 
-      {/* Filter bar */}
-      <div className="flex flex-wrap gap-2 justify-center">
+      {/* Secondary browse-by-type row. The wizard is the primary path; this is a lighter
+          fallback so it does not compete visually with the recommendation. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 print:hidden">
+        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Or browse by type:</span>
         {[
           { key: 'all', label: 'All' },
           { key: 'books', label: 'Books & Reading' },
@@ -858,14 +929,14 @@ export default function DigitalResourcesPage(): React.ReactElement {
           { key: 'research', label: 'Research' },
           { key: 'languages', label: 'Languages' },
         ].map(f => (
-          <button key={f.key} type="button" onClick={() => setActiveFilter(f.key)} className={clsx('px-4 py-2 rounded-full text-sm font-medium transition-colors', activeFilter === f.key ? 'bg-lsc-rose text-white' : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/10')}>
+          <button key={f.key} type="button" onClick={() => setActiveFilter(f.key)} aria-pressed={activeFilter === f.key} className={clsx('text-xs transition-colors', activeFilter === f.key ? 'font-semibold text-lsc-rose dark:text-lsc-rose-light underline underline-offset-4' : 'text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-rose dark:hover:text-lsc-rose-light')}>
             {f.label}
           </button>
         ))}
       </div>
 
       {/* Start Here */}
-      <section aria-labelledby="essentials-heading">
+      <section aria-labelledby="essentials-heading" className="print:hidden">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
           <h2 id="essentials-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -891,7 +962,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </section>
 
       {/* Everything Else */}
-      <section aria-labelledby="go-deeper-heading">
+      <section aria-labelledby="go-deeper-heading" className="print:hidden">
         <h2 id="go-deeper-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           {t('digitalResources.goDeeper')}
         </h2>
@@ -917,7 +988,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </section>
 
       {/* About These Resources - collapsed */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl">
+      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl print:hidden">
         <button onClick={() => setExpandedItems(prev => { const next = new Set(prev); if (next.has('__about__')) next.delete('__about__'); else next.add('__about__'); return next })} className="w-full p-4 flex items-center gap-3 text-left" aria-expanded={expandedItems.has('__about__')}>
           <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0" />
           <span className="flex-1 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">About These Resources</span>
@@ -932,7 +1003,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Open Content Philosophy */}
-      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-5">
+      <div className="bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-5 print:hidden">
         <div className="flex gap-4">
           <Shield aria-hidden="true" className="w-6 h-6 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-3">
@@ -955,7 +1026,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Honest Answers */}
-      <section aria-labelledby="faq-heading">
+      <section aria-labelledby="faq-heading" className="print:hidden">
         <div className="text-center mb-6">
           <div className="flex items-center justify-center gap-2 mb-2">
             <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
@@ -1024,7 +1095,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </section>
 
       {/* Need help? */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 print:hidden">
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
           Need Help Getting Started?
         </h2>
