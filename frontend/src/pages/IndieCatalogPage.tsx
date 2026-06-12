@@ -974,7 +974,11 @@ export default function IndieCatalogPage(): React.ReactElement {
                   onBorrow={(id) => borrowMutation.mutate(id)}
                   onJoinWaitlist={(id) => waitlistMutation.mutate(id)}
                   onPlaceHold={(id) => preorderHoldMutation.mutate(id)}
-                  isBorrowing={borrowMutation.isPending || waitlistMutation.isPending || preorderHoldMutation.isPending}
+                  isBorrowing={
+                    (borrowMutation.isPending && borrowMutation.variables === ebook.id) ||
+                    (waitlistMutation.isPending && waitlistMutation.variables === ebook.id) ||
+                    (preorderHoldMutation.isPending && preorderHoldMutation.variables === ebook.id)
+                  }
                   flaggedWarnings={contentPrefs?.flagged_warnings || []}
                   hiddenWarnings={contentPrefs?.hidden_warnings || []}
                 />
