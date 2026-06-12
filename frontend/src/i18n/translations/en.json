@@ -2174,7 +2174,6 @@
     "eventLabel": "Event: {title}",
     "eventLocation": "Location",
     "eventSeries": "Event Series",
-    "eventStartsIn": "Event starts in {time}!",
     "eventTags": "Event tags",
     "eventTime": "Time",
     "eventsFound": "{count} events found",
@@ -2277,7 +2276,9 @@
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
     "inLanguage": "In {language}",
-    "startsIn": "Starts in {time}!",
+    "startingSoon": "Starting soon",
+    "startsToday": "Today, {time}",
+    "startsTomorrow": "Tomorrow, {time}",
     "status": {
       "loading": "Loading events...",
       "resultsFound": "{count, plural, =1 {1 event found} other {# events found}}"
