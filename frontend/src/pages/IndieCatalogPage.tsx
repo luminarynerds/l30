@@ -527,6 +527,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* Sticky Search -- appears when scrolling past hero */}
       <div
         style={{ top: stickySearchTop }}
+        aria-hidden={!showStickySearch}
         className={clsx(
           'fixed left-0 right-0 z-40 transition-transform duration-300 bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-sm shadow-md',
           showStickySearch ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
@@ -544,11 +545,13 @@ export default function IndieCatalogPage(): React.ReactElement {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search indie ebooks..."
               aria-label="Search indie ebooks"
+              tabIndex={showStickySearch ? 0 : -1}
               className="w-full pl-9 pr-4 py-2 rounded-full border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose/50"
             />
           </div>
           <button
             type="submit"
+            tabIndex={showStickySearch ? 0 : -1}
             className="px-4 py-2 text-sm bg-lsc-rose text-white rounded-full hover:bg-lsc-rose/90"
           >
             Search
