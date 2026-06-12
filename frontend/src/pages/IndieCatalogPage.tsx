@@ -362,6 +362,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const selectedGenre = searchParams.get('genre') || ''
   const selectedRating = (searchParams.get('rating') || '') as ContentRating | ''
   const selectedSort = searchParams.get('sort') || 'newest'
+  const availableOnly = searchParams.get('avail') === '1'
   const page = Number(searchParams.get('page')) || 1
   const [searchQuery, setSearchQuery] = useState(submittedQuery)
   const [showFilters, setShowFilters] = useState(!!selectedGenre || !!selectedRating)
@@ -887,6 +888,19 @@ export default function IndieCatalogPage(): React.ReactElement {
             {chip.label}
           </button>
         ))}
+        <button
+          onClick={() => updateParams({ avail: availableOnly ? '' : '1' })}
+          className={clsx(
+            'px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors flex items-center gap-1',
+            availableOnly
+              ? 'bg-lsc-rose text-white'
+              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/20'
+          )}
+          aria-pressed={availableOnly}
+        >
+          <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
+          Available now
+        </button>
       </div>
 
       {/* Filters */}
@@ -958,14 +972,22 @@ export default function IndieCatalogPage(): React.ReactElement {
         </div>
       )}
 
-      {data && (
+      {data && (() => {
+        // No availability param on the list endpoint; filter the current page client-side
+        const visibleItems = availableOnly
+          ? data.items.filter((e) => e.available_copies > 0)
+          : data.items
+        return (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="sr-only">Browse eBooks</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70" aria-live="polite">
               {data.total === 0
                 ? 'No eBooks found'
-                : `Showing ${data.items.length} of ${data.total} eBooks`}
+                : `Showing ${visibleItems.length} of ${data.total} eBooks`}
+              {availableOnly && (
+                <span className="ml-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Available now only</span>
+              )}
               {(contentPrefs?.hidden_warnings?.length || 0) > 0 && (
                 <span className="ml-2 text-xs text-status-warning-600 dark:text-status-warning-400">Filtering active</span>
               )}
@@ -983,9 +1005,9 @@ export default function IndieCatalogPage(): React.ReactElement {
             </select>
           </div>
 
-          {data.items.length > 0 ? (
+          {visibleItems.length > 0 ? (
             <div className="grid gap-4">
-              {data.items.map((ebook) => (
+              {visibleItems.map((ebook) => (
                 <EbookCard
                   key={ebook.id}
                   ebook={ebook}
@@ -1034,7 +1056,8 @@ export default function IndieCatalogPage(): React.ReactElement {
             </div>
           )}
         </div>
-      )}
+        )
+      })()}
     </div>
   
   )
