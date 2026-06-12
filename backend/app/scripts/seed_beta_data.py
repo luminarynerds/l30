@@ -4,6 +4,7 @@
 import asyncio
 from app.core.logging import get_logger
 from datetime import datetime, date, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, func
 
@@ -12,6 +13,10 @@ from app.models.catalog import CatalogItem, ItemType, ItemStatus
 from app.models.event import Event
 
 logger = get_logger(__name__)
+
+# Event hours below are the library's local wall clock (Eastern); store the
+# correct UTC instant so the frontend renders the intended time.
+_LIBRARY_TZ = ZoneInfo("America/New_York")
 
 CATALOG_ITEMS = [
     {"title": "The Thursday Murder Club", "author": "Richard Osman", "isbn": "9780241425442", "publication_year": 2020, "description": "Four unlikely friends meet weekly to investigate cold cases. When a real murder occurs, they find themselves at the center of a deadly mystery.", "subjects": "Mystery, Fiction, Humor", "page_count": 369, "item_type": "book"},
@@ -50,7 +55,7 @@ def _event_time(weekday: int, hour: int, minute: int = 0, weeks: int = 0) -> dat
     """
     anchor = _next_weekday(date.today(), MON) + timedelta(weeks=weeks)
     day = _next_weekday(anchor, weekday)
-    return datetime.combine(day, time(hour, minute), tzinfo=timezone.utc)
+    return datetime.combine(day, time(hour, minute), tzinfo=_LIBRARY_TZ).astimezone(timezone.utc)
 
 
 def _build_events() -> list[dict]:

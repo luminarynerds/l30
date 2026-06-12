@@ -5,6 +5,13 @@
 
 BEGIN;
 
+-- Event/program times below are written as the library's local wall clock
+-- (e.g. TIME '10:00' = 10 AM Eastern). Interpret naive timestamps in that zone
+-- for this transaction so the timestamptz columns hold the correct UTC instant
+-- and the frontend (which renders in America/New_York) shows the intended time
+-- instead of one ~4-5h early. SET LOCAL resets at COMMIT, so it never leaks.
+SET LOCAL TIME ZONE 'America/New_York';
+
 -- Reset sequences
 ALTER SEQUENCE events_id_seq RESTART WITH 1;
 ALTER SEQUENCE event_registrations_id_seq RESTART WITH 1;

@@ -4,7 +4,8 @@
 import asyncio
 import logging
 from app.core.logging import get_logger
-from datetime import datetime, date, timedelta, time as datetime_time
+from datetime import datetime, date, timedelta, time as datetime_time, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,6 +14,16 @@ from app.core.database import AsyncSessionLocal
 
 logging.basicConfig(level=logging.INFO)
 logger = get_logger(__name__)
+
+# Event times below are written as the library's local wall clock (Eastern).
+# Combine them in that zone and convert to UTC so the timestamptz column holds
+# the correct instant and the frontend (which renders in America/New_York)
+# shows the intended time instead of a ~4-5h-early one.
+_LIBRARY_TZ = ZoneInfo("America/New_York")
+
+
+def _eastern_combine(d: date, t: datetime_time) -> datetime:
+    return datetime.combine(d, t, tzinfo=_LIBRARY_TZ).astimezone(timezone.utc)
 
 
 async def seed_events_and_related_data(session: AsyncSession) -> bool:
@@ -66,8 +77,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Spring Reading Challenge 2025 Wrap-up",
             "description": "Celebration of all the amazing reads from our spring challenge. Patrons share their favorite books.",
-            "start_time": datetime.combine(today - timedelta(days=30), datetime_time(14, 0)),
-            "end_time": datetime.combine(today - timedelta(days=30), datetime_time(16, 0)),
+            "start_time": _eastern_combine(today - timedelta(days=30), datetime_time(14, 0)),
+            "end_time": _eastern_combine(today - timedelta(days=30), datetime_time(16, 0)),
             "location": "Main Branch - Community Room",
             "is_virtual": False,
             "category": "Book clubs",
@@ -81,8 +92,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "STEMcraft Workshop: Build Your Own Circuit Board",
             "description": "Hands-on workshop for teens to learn electronics basics and build a simple circuit.",
-            "start_time": datetime.combine(today - timedelta(days=20), datetime_time(15, 0)),
-            "end_time": datetime.combine(today - timedelta(days=20), datetime_time(17, 0)),
+            "start_time": _eastern_combine(today - timedelta(days=20), datetime_time(15, 0)),
+            "end_time": _eastern_combine(today - timedelta(days=20), datetime_time(17, 0)),
             "location": "Main Branch - Makerspace",
             "is_virtual": False,
             "category": "STEM programs",
@@ -96,8 +107,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Virtual Author Talk: Mystery Writer Jane Smith",
             "description": "Join bestselling mystery author Jane Smith as she discusses her latest book and writing process.",
-            "start_time": datetime.combine(today - timedelta(days=15), datetime_time(19, 0)),
-            "end_time": datetime.combine(today - timedelta(days=15), datetime_time(20, 30)),
+            "start_time": _eastern_combine(today - timedelta(days=15), datetime_time(19, 0)),
+            "end_time": _eastern_combine(today - timedelta(days=15), datetime_time(20, 30)),
             "location": None,
             "is_virtual": True,
             "virtual_link": "https://zoom.us/j/123456789",
@@ -112,8 +123,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Kids Movie Night: Animated Adventures",
             "description": "Family-friendly animated feature with popcorn and snacks.",
-            "start_time": datetime.combine(today - timedelta(days=10), datetime_time(18, 0)),
-            "end_time": datetime.combine(today - timedelta(days=10), datetime_time(19, 45)),
+            "start_time": _eastern_combine(today - timedelta(days=10), datetime_time(18, 0)),
+            "end_time": _eastern_combine(today - timedelta(days=10), datetime_time(19, 45)),
             "location": "Elmdale Branch - Meeting Room",
             "is_virtual": False,
             "category": "Movie screenings",
@@ -129,8 +140,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Story Time: Tales from Around the World",
             "description": "Interactive storytime featuring folktales from different cultures.",
-            "start_time": datetime.combine(today, datetime_time(10, 30)),
-            "end_time": datetime.combine(today, datetime_time(11, 15)),
+            "start_time": _eastern_combine(today, datetime_time(10, 30)),
+            "end_time": _eastern_combine(today, datetime_time(11, 15)),
             "location": "Main Branch - Children's Section",
             "is_virtual": False,
             "category": "Children's programs",
@@ -144,8 +155,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Business Networking Lunch & Learn",
             "description": "Monthly networking event for local business professionals with light lunch and speaker.",
-            "start_time": datetime.combine(today, datetime_time(12, 0)),
-            "end_time": datetime.combine(today, datetime_time(13, 30)),
+            "start_time": _eastern_combine(today, datetime_time(12, 0)),
+            "end_time": _eastern_combine(today, datetime_time(13, 30)),
             "location": "Main Branch - Community Room",
             "is_virtual": False,
             "category": "Community meetings",
@@ -161,8 +172,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Hybrid Book Club: Historical Fiction Discussion",
             "description": "Join us in-person or online to discuss this month's book selection.",
-            "start_time": datetime.combine(today + timedelta(days=2), datetime_time(19, 0)),
-            "end_time": datetime.combine(today + timedelta(days=2), datetime_time(20, 30)),
+            "start_time": _eastern_combine(today + timedelta(days=2), datetime_time(19, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=2), datetime_time(20, 30)),
             "location": "Elmdale Branch - Meeting Room",
             "is_virtual": True,
             "virtual_link": "https://zoom.us/j/987654321",
@@ -177,8 +188,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Crafts & Conversations: Make Holiday Decorations",
             "description": "Create beautiful decorations while socializing with fellow community members.",
-            "start_time": datetime.combine(today + timedelta(days=3), datetime_time(14, 0)),
-            "end_time": datetime.combine(today + timedelta(days=3), datetime_time(16, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=3), datetime_time(14, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=3), datetime_time(16, 0)),
             "location": "Jamie Chick Community Annex - Activity Room",
             "is_virtual": False,
             "category": "Crafts and maker events",
@@ -192,8 +203,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Teen Gaming Tournament",
             "description": "Friendly competition in popular video games. Prizes for winners!",
-            "start_time": datetime.combine(today + timedelta(days=4), datetime_time(15, 30)),
-            "end_time": datetime.combine(today + timedelta(days=4), datetime_time(18, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=4), datetime_time(15, 30)),
+            "end_time": _eastern_combine(today + timedelta(days=4), datetime_time(18, 0)),
             "location": "Main Branch - Computer Lab",
             "is_virtual": False,
             "category": "Teen programs",
@@ -209,8 +220,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Author Workshop: Writing Your First Novel",
             "description": "Multi-day workshop with renowned author teaching the craft of novel writing.",
-            "start_time": datetime.combine(today + timedelta(days=10), datetime_time(10, 0)),
-            "end_time": datetime.combine(today + timedelta(days=12), datetime_time(16, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=10), datetime_time(10, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=12), datetime_time(16, 0)),
             "location": "Main Branch - Community Room",
             "is_virtual": False,
             "category": "Author visits",
@@ -224,8 +235,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Science Exploration Series - Part 1: Physics",
             "description": "First in a series of 4 monthly STEM programs. Hands-on physics experiments.",
-            "start_time": datetime.combine(today + timedelta(days=15), datetime_time(15, 0)),
-            "end_time": datetime.combine(today + timedelta(days=15), datetime_time(17, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=15), datetime_time(15, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=15), datetime_time(17, 0)),
             "location": "Elmdale Branch - Meeting Room",
             "is_virtual": False,
             "category": "STEM programs",
@@ -241,8 +252,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Science Exploration Series - Part 2: Chemistry",
             "description": "Second in a series of 4 monthly STEM programs. Fun chemistry demonstrations.",
-            "start_time": datetime.combine(today + timedelta(days=15 + 28), datetime_time(15, 0)),
-            "end_time": datetime.combine(today + timedelta(days=15 + 28), datetime_time(17, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=15 + 28), datetime_time(15, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=15 + 28), datetime_time(17, 0)),
             "location": "Elmdale Branch - Meeting Room",
             "is_virtual": False,
             "category": "STEM programs",
@@ -258,8 +269,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Community Movie Night: Classic Films",
             "description": "Watch a beloved classic film outdoors with the community.",
-            "start_time": datetime.combine(today + timedelta(days=20), datetime_time(19, 0)),
-            "end_time": datetime.combine(today + timedelta(days=20), datetime_time(21, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=20), datetime_time(19, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=20), datetime_time(21, 0)),
             "location": "Main Branch - Outdoor Courtyard",
             "is_virtual": False,
             "category": "Movie screenings",
@@ -275,8 +286,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Coming Soon: Summer Reading Kickoff Party",
             "description": "Details coming soon for our annual summer reading celebration.",
-            "start_time": datetime.combine(today + timedelta(days=45), datetime_time(14, 0)),
-            "end_time": datetime.combine(today + timedelta(days=45), datetime_time(16, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=45), datetime_time(14, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=45), datetime_time(16, 0)),
             "location": "Main Branch - Outdoor Courtyard",
             "is_virtual": False,
             "category": "All-ages events",
@@ -292,8 +303,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Master Class: Advanced Photography Techniques",
             "description": "Limited spots! Professional photographer teaching advanced techniques.",
-            "start_time": datetime.combine(today + timedelta(days=7), datetime_time(18, 0)),
-            "end_time": datetime.combine(today + timedelta(days=7), datetime_time(20, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=7), datetime_time(18, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=7), datetime_time(20, 0)),
             "location": "Main Branch - Photo Studio",
             "is_virtual": False,
             "category": "Crafts and maker events",
@@ -309,8 +320,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "[CANCELLED] Spring Concert Series - Jazz Night",
             "description": "Due to unforeseen circumstances, this event has been cancelled. We apologize for any inconvenience.",
-            "start_time": datetime.combine(today + timedelta(days=25), datetime_time(19, 0)),
-            "end_time": datetime.combine(today + timedelta(days=25), datetime_time(21, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=25), datetime_time(19, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=25), datetime_time(21, 0)),
             "location": "Main Branch - Auditorium",
             "is_virtual": False,
             "category": "Community meetings",
@@ -326,8 +337,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Introduction to Finding Court Documents Online",
             "description": "New to legal research? This beginner-friendly workshop covers the basics of finding court documents online. Learn about the different types of court records, where they are stored, and how to access them for free or at low cost. Topics include federal vs. state court systems, case law databases, and tips for effective searches.",
-            "start_time": datetime.combine(today + timedelta(days=14), datetime_time(18, 0)),
-            "end_time": datetime.combine(today + timedelta(days=14), datetime_time(19, 30)),
+            "start_time": _eastern_combine(today + timedelta(days=14), datetime_time(18, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=14), datetime_time(19, 30)),
             "location": "Main Branch - Computer Lab",
             "is_virtual": False,
             "category": "Workshop",
@@ -343,8 +354,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Navigating PACER: Accessing Federal Court Records",
             "description": "Hands-on workshop teaching participants how to use PACER (Public Access to Court Electronic Records) to find federal court documents. We will walk through creating a PACER account, searching for cases by party name or case number, understanding docket entries, and downloading filings. Bring your laptop to follow along!",
-            "start_time": datetime.combine(today + timedelta(days=21), datetime_time(18, 0)),
-            "end_time": datetime.combine(today + timedelta(days=21), datetime_time(19, 30)),
+            "start_time": _eastern_combine(today + timedelta(days=21), datetime_time(18, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=21), datetime_time(19, 30)),
             "location": "Main Branch - Computer Lab",
             "is_virtual": False,
             "category": "Workshop",
@@ -360,8 +371,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "State Court Records: Free Online Resources",
             "description": "Discover how to find state and local court records without spending a dime. This session covers free court record portals, county clerk websites, state judiciary databases, and other publicly available resources. We will also discuss what types of records are typically available online vs. those that require an in-person visit.",
-            "start_time": datetime.combine(today + timedelta(days=28), datetime_time(18, 0)),
-            "end_time": datetime.combine(today + timedelta(days=28), datetime_time(19, 30)),
+            "start_time": _eastern_combine(today + timedelta(days=28), datetime_time(18, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=28), datetime_time(19, 30)),
             "location": "Main Branch - Computer Lab",
             "is_virtual": True,
             "virtual_link": "https://zoom.us/j/court-docs-state",
@@ -378,8 +389,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Virtual Workshop: Using Google Scholar for Court Opinions",
             "description": "Did you know Google Scholar has a powerful case law search feature? Join this virtual workshop to learn how to use Google Scholar to find court opinions, track case citations, and research legal precedents. Perfect for anyone who wants to access court documents without a paid subscription. No legal background required!",
-            "start_time": datetime.combine(today + timedelta(days=35), datetime_time(19, 0)),
-            "end_time": datetime.combine(today + timedelta(days=35), datetime_time(20, 30)),
+            "start_time": _eastern_combine(today + timedelta(days=35), datetime_time(19, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=35), datetime_time(20, 30)),
             "location": None,
             "is_virtual": True,
             "virtual_link": "https://zoom.us/j/court-docs-scholar",
@@ -396,8 +407,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Legal Research for Non-Lawyers: Court Documents & Public Records",
             "description": "This comprehensive wrap-up session brings together everything from our court documents series. Learn how to combine PACER, state databases, Google Scholar, and other tools into an effective research strategy. We will also cover public records beyond court documents, including property records, business filings, and government databases. A local attorney will be available for a brief Q&A.",
-            "start_time": datetime.combine(today + timedelta(days=42), datetime_time(14, 0)),
-            "end_time": datetime.combine(today + timedelta(days=42), datetime_time(16, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=42), datetime_time(14, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=42), datetime_time(16, 0)),
             "location": "Main Branch - Community Room",
             "is_virtual": True,
             "virtual_link": "https://zoom.us/j/court-docs-finale",
@@ -416,8 +427,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Summer Reading Challenge 2026",
             "description": "Read 10 books this summer and win amazing prizes!",
-            "start_time": datetime.combine(today + timedelta(days=120), datetime_time(10, 0)),
-            "end_time": datetime.combine(today + timedelta(days=150), datetime_time(17, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=120), datetime_time(10, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=150), datetime_time(17, 0)),
             "location": "All Branches",
             "is_virtual": False,
             "category": "Children's programs",
@@ -431,8 +442,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Teen Coding Bootcamp: Web Development",
             "description": "4-week intensive course teaching HTML, CSS, and JavaScript.",
-            "start_time": datetime.combine(today + timedelta(days=90), datetime_time(16, 0)),
-            "end_time": datetime.combine(today + timedelta(days=120), datetime_time(18, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=90), datetime_time(16, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=120), datetime_time(18, 0)),
             "location": "Main Branch - Computer Lab",
             "is_virtual": False,
             "category": "STEM programs",
@@ -446,8 +457,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Fall Author Fest 2026",
             "description": "Annual festival featuring 15+ authors, book signings, and literary discussions.",
-            "start_time": datetime.combine(today + timedelta(days=200), datetime_time(10, 0)),
-            "end_time": datetime.combine(today + timedelta(days=201), datetime_time(17, 0)),
+            "start_time": _eastern_combine(today + timedelta(days=200), datetime_time(10, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=201), datetime_time(17, 0)),
             "location": "Main Branch - All Areas",
             "is_virtual": False,
             "category": "Author visits",
@@ -461,8 +472,8 @@ async def _seed_events(session: AsyncSession) -> None:
         {
             "title": "Virtual Book Discussion Series - Science Fiction",
             "description": "Monthly online discussions of classic and contemporary sci-fi literature.",
-            "start_time": datetime.combine(today + timedelta(days=80), datetime_time(19, 0)),
-            "end_time": datetime.combine(today + timedelta(days=80), datetime_time(20, 30)),
+            "start_time": _eastern_combine(today + timedelta(days=80), datetime_time(19, 0)),
+            "end_time": _eastern_combine(today + timedelta(days=80), datetime_time(20, 30)),
             "location": None,
             "is_virtual": True,
             "virtual_link": "https://zoom.us/j/sci-fi-book-club",
