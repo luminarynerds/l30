@@ -14,8 +14,8 @@ import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 import { FORMAT_ICONS } from './CatalogListCard'
 import {
+  availabilityChip,
   statusColor,
-  statusLabel,
   statusIcon,
   catalogItemLink,
   coverProxyUrl,
@@ -97,15 +97,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
   const hasAnyCover = Boolean(primaryImage?.image_url || item.cover_url)
   const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
-  const color = statusColor(item.status)
-  // Copy-count for multi-copy titles; single-copy keeps the plain status word.
-  const copyCountText =
-    copyAvailability && copyAvailability.total_copies > 1
-      ? t('catalog.availableCopies', {
-          available: copyAvailability.available_copies,
-          total: copyAvailability.total_copies,
-        })
-      : null
+  // Normalized availability chip -- one scheme, never "Checked Out" next to
+  // an "available" count. See availabilityChip() in catalogHelpers.
+  const chip = availabilityChip(item.status, copyAvailability)
+  const color = chip.color
+  const indicatorStatus = color === 'green' ? 'available' : item.status
   // Placeholder icon — the cover image is the primary visual
 
   const shelfBorderClass = shelfStatus
@@ -134,7 +130,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
     >
       {/* Visually-hidden status text used for the link's accessible name. */}
       <span id={statusId} className="sr-only">
-        {statusLabel(item.status)}
+        {chip.label}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
       {/* Cover image with frosted-glass status badge */}
@@ -150,7 +146,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
             onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
           />
         ) : (
-          <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} />
+          <CatalogItemThumbnail title={item.title} author={item.author} itemType={item.item_type} subjects={item.subjects} />
         )}
 
         {/* Frosted glass status badge — opacity bumped to /95 and amber darkened
@@ -166,8 +162,8 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
             color === 'blue' && 'bg-status-info-900',
           )}
         >
-          <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
-          {copyCountText ? `${statusLabel(item.status)} · ${copyCountText}` : statusLabel(item.status)}
+          <StatusIndicator status={indicatorStatus} className="w-3.5 h-3.5 !text-white" />
+          {chip.label}
         </span>
 
         {/* Source badge for non-local items */}
