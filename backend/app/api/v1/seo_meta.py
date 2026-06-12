@@ -1176,3 +1176,218 @@ async def seo_blog_post_detail(slug: str, db: AsyncSession = Depends(get_db)):
             article_meta=article_meta or None,
         )
     )
+
+
+# ---------------------------------------------------------------------------
+# Learning-paths SSR + learn sitemap
+#
+# /seo/learning-paths and /seo/learning-paths/{id} mirror the patron-facing
+# visibility rules in app/api/v1/learning_paths.py: anonymous users see
+# published+draft public paths, but only PUBLISHED public paths are indexable.
+# Draft ("Coming Soon") paths render real meta with robots noindex,follow.
+#
+# /seo/learn/sitemap.xml emits every indexable course and learning-path URL;
+# it is referenced from frontend/public/sitemap.xml (the sitemap index).
+# ---------------------------------------------------------------------------
+from xml.etree.ElementTree import Element, SubElement, tostring  # noqa: E402
+
+from fastapi import Response  # noqa: E402
+
+from ...models.learning_path import LearningPath  # noqa: E402
+
+
+async def _public_paths(db: AsyncSession, *, statuses: tuple[str, ...]) -> list[LearningPath]:
+    stmt = (
+        select(LearningPath)
+        .where(LearningPath.is_public.is_(True))
+        .where(LearningPath.status.in_(statuses))
+        .order_by(LearningPath.created_at.desc())
+    )
+    result = await db.execute(stmt)
+    return list(result.scalars().all())
+
+
+def _path_jsonld(path: LearningPath, courses: list[Course]) -> dict:
+    settings = get_settings()
+    base = settings.frontend_url.rstrip("/")
+    payload: dict = {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        "learningResourceType": "Learning path",
+        "name": path.title,
+        "url": f"{base}/learning-paths/{path.id}",
+        "provider": _organization_jsonld(),
+    }
+    if path.description:
+        payload["description"] = path.description
+    if path.difficulty:
+        payload["educationalLevel"] = path.difficulty
+    total_minutes = sum(c.estimated_minutes or 0 for c in courses)
+    iso = _iso8601_minutes(total_minutes or None)
+    if iso:
+        payload["timeRequired"] = iso
+    if courses:
+        payload["hasPart"] = [
+            {
+                "@type": "Course",
+                "name": c.title,
+                "url": f"{base}/learn/course/{c.id}",
+                "courseCode": str(c.id),
+            }
+            for c in courses
+        ]
+    return payload
+
+
+def _path_indexable_courses(path: LearningPath) -> list[Course]:
+    """Published patron courses inside a path, in sort order."""
+    courses: list[Course] = []
+    for pc in sorted(path.path_courses, key=lambda p: p.sort_order):
+        c = pc.course
+        if (
+            c is not None
+            and c.deleted_at is None
+            and c.access_level == "patron"
+            and c.lifecycle_stage == CourseLifecycleStage.PUBLISHED
+        ):
+            courses.append(c)
+    return courses
+
+
+@router.get("/seo/learning-paths", response_class=HTMLResponse)
+async def seo_learning_paths_list(db: AsyncSession = Depends(get_db)):
+    """Return the learning-paths list shell with ItemList JSON-LD."""
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+    title = f"Learning Paths | {library}"
+    description = (
+        f"Guided learning paths from {library}: free course sequences that "
+        "take you from first steps to confident skills, at your own pace."
+    )
+
+    try:
+        paths = await _public_paths(db, statuses=("published",))
+    except Exception:
+        logger.exception("seo_learning_paths_list: DB read failed; degrading to shell without ItemList")
+        paths = []
+
+    json_ld = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": title,
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": i + 1,
+                "url": f"{base}/learning-paths/{p.id}",
+                "name": p.title,
+            }
+            for i, p in enumerate(paths)
+        ],
+    }
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(description),
+            canonical_url=f"{base}/learning-paths",
+            og_type="website",
+            json_ld=json_ld,
+        )
+    )
+
+
+@router.get("/seo/learning-paths/{path_id}", response_class=HTMLResponse)
+async def seo_learning_path_detail(path_id: int, db: AsyncSession = Depends(get_db)):
+    """Return index.html with path-specific meta + LearningResource JSON-LD."""
+    from sqlalchemy.orm import selectinload
+    from ...models.learning_path import PathCourse
+
+    settings = get_settings()
+    library = settings.library_name
+    base = settings.frontend_url.rstrip("/")
+
+    try:
+        result = await db.execute(
+            select(LearningPath)
+            .where(LearningPath.id == path_id)
+            .options(selectinload(LearningPath.path_courses).selectinload(PathCourse.course))
+        )
+        path = result.scalar_one_or_none()
+    except Exception:
+        logger.exception("seo_learning_path_detail: DB read failed; returning unmodified shell")
+        return HTMLResponse(await _get_index_html())
+
+    not_findable = (
+        path is None
+        or not path.is_public
+        or path.status not in ("published", "draft")
+    )
+    if not_findable:
+        return HTMLResponse(
+            await _inject_meta(
+                title=f"Learning path not found | {library}",
+                description="This learning path could not be found or is not currently available.",
+                canonical_url=f"{base}/learning-paths",
+                og_type="website",
+                robots="noindex,follow",
+            ),
+            status_code=404,
+        )
+
+    courses = _path_indexable_courses(path)
+    title = f"{path.title} | Learning Paths | {library}"
+    raw_desc = path.description or f"Follow the {path.title} learning path, free from {library}."
+    canonical_url = f"{base}/learning-paths/{path.id}"
+    # Draft paths render as "Coming Soon" for patrons — visible, not indexable.
+    robots = "noindex,follow" if path.status == "draft" else None
+
+    return HTMLResponse(
+        await _inject_meta(
+            title=title,
+            description=_truncate_for_meta(raw_desc, limit=160),
+            canonical_url=canonical_url,
+            og_type="article",
+            image=path.thumbnail_url or None,
+            json_ld=_path_jsonld(path, courses),
+            robots=robots,
+        )
+    )
+
+
+@router.get("/seo/learn/sitemap.xml")
+async def seo_learn_sitemap(db: AsyncSession = Depends(get_db)):
+    """Sitemap of indexable Learning Center content: published patron courses
+    and published public learning paths. Referenced from /sitemap.xml."""
+    base = get_settings().frontend_url.rstrip("/")
+    urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+
+    def _add(loc: str, lastmod, changefreq: str, priority: str) -> None:
+        url = SubElement(urlset, "url")
+        SubElement(url, "loc").text = loc
+        if lastmod is not None:
+            SubElement(url, "lastmod").text = lastmod.strftime("%Y-%m-%d")
+        SubElement(url, "changefreq").text = changefreq
+        SubElement(url, "priority").text = priority
+
+    courses = await _published_patron_courses(db, limit=500)
+    for c in courses:
+        _add(
+            f"{base}/learn/course/{c.id}",
+            c.updated_at or c.created_at,
+            "monthly",
+            "0.7",
+        )
+
+    paths = await _public_paths(db, statuses=("published",))
+    for p in paths:
+        _add(
+            f"{base}/learning-paths/{p.id}",
+            p.updated_at or p.created_at,
+            "monthly",
+            "0.6",
+        )
+
+    xml_bytes = tostring(urlset, encoding="unicode", xml_declaration=True)
+    return Response(content=xml_bytes, media_type="application/xml")
