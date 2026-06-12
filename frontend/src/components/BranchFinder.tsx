@@ -9,7 +9,10 @@ import {
   sortBranchesByDistance,
   formatBranchAddress,
   getBranchTypeLabel,
+  getBranchHours,
+  isBranchOpen,
   Branch,
+  BranchHours,
   BranchWithDistance,
   BranchType,
 } from '@/api/branch-api'
@@ -42,6 +45,7 @@ export function BranchFinder({
   const [locationLoading, setLocationLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedType, setSelectedType] = useState<BranchType | 'all'>('all')
+  const [branchHours, setBranchHours] = useState<Record<number, BranchHours[]>>({})
 
   // Load branches
   useEffect(() => {
@@ -69,6 +73,36 @@ export function BranchFinder({
 
     loadBranches()
   }, [branchTypes, activeOnly])
+
+  // Fetch hours for each branch so cards can show today's hours and open/closed.
+  // Branch list endpoint does not include hours, so we fetch per branch in parallel.
+  useEffect(() => {
+    let cancelled = false
+    if (branches.length === 0) {
+      setBranchHours({})
+      return
+    }
+
+    async function loadAllHours() {
+      const entries = await Promise.all(
+        branches.map(async (b) => {
+          try {
+            const hours = await getBranchHours(b.id)
+            return [b.id, hours] as const
+          } catch {
+            return [b.id, [] as BranchHours[]] as const
+          }
+        })
+      )
+      if (cancelled) return
+      setBranchHours(Object.fromEntries(entries))
+    }
+
+    loadAllHours()
+    return () => {
+      cancelled = true
+    }
+  }, [branches])
 
   // Apply filters
   const applyFilters = useCallback(
@@ -156,6 +190,27 @@ export function BranchFinder({
     if (miles < 0.1) return 'Less than 0.1 mi'
     if (miles < 10) return `${miles.toFixed(1)} mi`
     return `${Math.round(miles)} mi`
+  }
+
+  // Format a HH:MM time string as a friendly 12-hour label (e.g. 9 AM, 5:30 PM)
+  const formatTime = (time: string) => {
+    const [h, m] = time.split(':').map(Number)
+    const hour = h ?? 0
+    const min = m ?? 0
+    const period = hour >= 12 ? 'PM' : 'AM'
+    const h12 = hour % 12 || 12
+    return min === 0 ? `${h12} ${period}` : `${h12}:${String(min).padStart(2, '0')} ${period}`
+  }
+
+  // Today's hours label for a branch, using the same capitalized day names as isBranchOpen
+  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  const getTodayHoursLabel = (hours: BranchHours[] | undefined) => {
+    if (!hours || hours.length === 0) return null
+    const todayName = dayNames[new Date().getDay()]
+    const today = hours.find((h) => h.day_of_week === todayName)
+    if (!today || today.is_closed) return t('home.hours.closed')
+    if (!today.open_time || !today.close_time) return null
+    return `${formatTime(today.open_time)} - ${formatTime(today.close_time)}`
   }
 
   // Get directions URL
@@ -308,6 +363,36 @@ export function BranchFinder({
 
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{formatBranchAddress(branch)}</p>
 
+                  {/* Today's hours + open/closed status */}
+                  {(() => {
+                    const hours = branchHours[branch.id]
+                    if (!hours) return null
+                    const open = isBranchOpen(hours)
+                    const todayLabel = getTodayHoursLabel(hours)
+                    return (
+                      <div className="flex items-center gap-2 flex-wrap mt-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${
+                            open
+                              ? 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-800 dark:text-status-success-300'
+                              : 'bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-800 dark:text-status-danger-300'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${open ? 'bg-status-success-500' : 'bg-status-danger-500'}`}
+                            aria-hidden="true"
+                          />
+                          {open ? t('home.hours.openNow') : t('home.hours.closed')}
+                        </span>
+                        {todayLabel && (
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                            {t('dates.today')}: {todayLabel}
+                          </span>
+                        )}
+                      </div>
+                    )
+                  })()}
+
                   {branch.phone && (
                     <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
                       <a href={`tel:${branch.phone}`} className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
@@ -365,10 +450,10 @@ export function BranchFinder({
                   {onSelectBranch && (
                     <button
                       onClick={() => onSelectBranch(branch)}
-                      aria-label={`Select ${branch.name}`}
+                      aria-label={`See hours and details for ${branch.name}`}
                       className="flex items-center justify-center gap-1 px-3 py-2 text-sm bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 min-w-[44px] min-h-[44px]"
                     >
-                      Select
+                      See hours & details
                     </button>
                   )}
                 </div>

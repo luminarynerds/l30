@@ -4646,6 +4646,7 @@
     }
   },
   "donate": {
+    "makeAGift": "Hacer una donación",
     "givingLevels": "Elija su nivel de donativo",
     "howToDonate": "Cómo donar",
     "online": "En línea",
