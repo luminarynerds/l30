@@ -60,3 +60,32 @@ async def test_fetch_ebook_bytes_wraps_connect_error(monkeypatch):
     with patch("httpx.AsyncClient.get", new=raise_connect):
         with pytest.raises(MetisLibOpdsClientError, match="unreachable"):
             await client.fetch_ebook_bytes(164)
+
+
+@pytest.mark.asyncio
+async def test_fetch_ebook_bytes_url_has_single_api_v1(monkeypatch):
+    """fetch_ebook_bytes must not double /api/v1 when metislib_base_url already includes it."""
+    from unittest.mock import AsyncMock, MagicMock, patch
+    from app.core.config import get_settings
+
+    captured = {}
+
+    class FakeResponse:
+        status_code = 200
+        content = b"PK\x03\x04epub"
+
+    async def fake_get(self_client, url, **kwargs):
+        captured["url"] = url
+        return FakeResponse()
+
+    with patch("httpx.AsyncClient.get", new=fake_get):
+        client = MetisLibOpdsClient()
+        await client.fetch_ebook_bytes(12)
+
+    settings = get_settings()
+    base = settings.metislib_base_url.rstrip("/")
+    url = captured["url"]
+    assert url == f"{base}/opds/borrow/12", f"unexpected URL: {url}"
+    # The old bug appended /api/v1/opds/borrow when base already ends in /api/v1.
+    # After the fix the path segment is just /opds/borrow/<id> regardless of base.
+    assert "/api/v1/opds/borrow" not in url, f"doubled /api/v1 still present: {url}"

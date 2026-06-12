@@ -222,3 +222,91 @@ async def test_zero_byte_epub_file_is_refetched(db_session, tmp_path, monkeypatc
     assert stats["files"] == 1
     assert stats["errors"] == 0
     assert stub.read_bytes().startswith(b"PK")
+
+
+@pytest.mark.asyncio
+async def test_fetch_error_persists_metadata_row(db_session, tmp_path, monkeypatch):
+    """When fetch_ebook_bytes raises, the metadata row is still persisted with file_path=None
+    and errors is incremented. A re-run must then retry the file."""
+    from app.clients.metislib_opds_client import MetisLibOpdsClientError
+
+    entry = _entry()
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+
+    async def raise_fetch(*args, **kwargs):
+        raise MetisLibOpdsClientError("connection refused", status_code=None)
+
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", raise_fetch)
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    stats = await importer.import_all()
+
+    assert stats["errors"] == 1
+    assert stats["files"] == 0
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert row.title == "Adventures in Parenting", "metadata must be present even after fetch failure"
+    assert row.file_path is None, "file_path must stay NULL when fetch raised"
+
+
+@pytest.mark.asyncio
+async def test_existing_zero_copy_row_gets_seeded(db_session, tmp_path, monkeypatch):
+    """Pre-existing thin rows with copies_owned=0 must get copies seeded on import."""
+    # Pre-insert a thin row (simulates the ~50 lazy rows created before Phase 1)
+    thin = IndieEbook(metislib_ebook_id=164, title="Old Title", copies_owned=0, copies_available=0)
+    db_session.add(thin)
+    await db_session.flush()
+
+    entry = _entry(copies_total=5, copies_available=5)
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    stats = await importer.import_all()
+
+    assert stats["updated"] == 1
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert row.copies_owned == 5, "zero-copy row must get seeded from feed"
+    assert row.copies_available == 5
+
+
+@pytest.mark.asyncio
+async def test_existing_seeded_row_not_reset_on_reimport(db_session, tmp_path, monkeypatch):
+    """Row with copies_owned=5, copies_available=2 must keep copies_available=2 on re-import."""
+    seeded = IndieEbook(
+        metislib_ebook_id=164,
+        title="Old Title",
+        copies_owned=5,
+        copies_available=2,
+    )
+    db_session.add(seeded)
+    await db_session.flush()
+
+    entry = _entry(copies_total=5, copies_available=5)  # feed says 5 available
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub"))
+    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+
+    stats = await importer.import_all()
+
+    assert stats["updated"] == 1
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert row.copies_available == 2, "re-import must not reset local circulation state"
+    assert row.copies_owned == 5, "copies_owned must not change on re-import of seeded row"
