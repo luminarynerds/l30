@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Clock, Users, Search, GraduationCap, Briefcase, Shield, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Clock, Search, GraduationCap, Filter, X, Zap, BarChart3, Video, FileText, HelpCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { CourseThumbnail } from '../components/training';
 import { ExternalResourcesSection } from '../components/training';
@@ -30,12 +30,6 @@ interface Course {
 type DifficultyFilter = 'all' | 'beginner' | 'intermediate' | 'advanced';
 type TimeFilter = 'all' | 'short' | 'medium' | 'long';
 type ContentTypeFilter = 'all' | 'article' | 'video' | 'quiz' | 'mixed';
-
-const ACCESS_BADGES = {
-  patron: { labelKey: 'learnCatalog.badgePublic', label: 'Public', icon: Users, color: 'bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light' },
-  staff: { labelKey: 'learnCatalog.badgeStaffOnly', label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-rose dark:bg-lsc-dark/30 dark:text-lsc-rose-light' },
-  admin: { labelKey: 'learnCatalog.badgeAdminOnly', label: 'Admin Only', icon: Shield, color: 'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300' },
-};
 
 const DIFFICULTY_OPTIONS: { value: DifficultyFilter; labelKey: string; label: string; icon: typeof Zap }[] = [
   { value: 'all', labelKey: 'learnCatalog.difficultyAll', label: 'All Levels', icon: BarChart3 },
@@ -348,8 +342,6 @@ export default function LearnCatalogPage() {
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCourses.map(course => {
-              const badge = ACCESS_BADGES[course.access_level];
-              const BadgeIcon = badge.icon;
               const difficultyColors = {
                 beginner: 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300',
                 intermediate: 'bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300',
@@ -358,7 +350,6 @@ export default function LearnCatalogPage() {
               return (
                 <Link key={course.id} to={`/learn/course/${course.id}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden group">
                     <div className="relative"><CourseThumbnail title={course.title} {...(course.thumbnail_url ? { thumbnailUrl: course.thumbnail_url } : {})} className="w-full" />
-                    <div className={`absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${badge.color}`}><BadgeIcon aria-hidden="true" className="w-3 h-3" />{t(badge.labelKey, badge.label)}</div>
                     {course.difficulty && (
                       <div className={`absolute bottom-3 left-3 px-2 py-1 rounded-full text-xs font-medium capitalize ${difficultyColors[course.difficulty]}`}>
                         {course.difficulty}
