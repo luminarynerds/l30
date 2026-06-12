@@ -4,11 +4,12 @@
  */
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, Users, Clock, UserPlus, Timer, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info, Languages } from 'lucide-react'
+import { MapPin, Users, Clock, UserPlus, History, Image, Sparkles, Tag, AlertTriangle, Bookmark, Accessibility, Hand, Captions, Ear, Smile, Type, Info, Languages, CalendarPlus } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import { getCategoryColorClasses, getCategoryBorderClasses, getCategoryDisplayName, getCategoryAccentClasses } from '@/pages/events/utils/eventCategoryColors'
-import { formatEventDateTimeRange, formatLanguageName, getDateLocale } from '@/pages/events/utils/formatters'
+import { formatEventDateTimeRange, formatCalmStartLabel, formatLanguageName, getDateLocale } from '@/pages/events/utils/formatters'
+import { downloadEventIcs } from '@/utils/ics'
 import { getCapacityUrgency, isNewThisWeek } from '@/pages/events/utils/eventsPageUtils'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import ShareButton from '@/components/ShareButton'
@@ -65,7 +66,10 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
-  const { timeLeft, isUrgent } = useCountdown(event.start_time)
+  // Calm "starting soon" signal: non-null only within the final hour before
+  // start. No hour-scale countdown, no alarm. Everything else shows a relative
+  // date label (formatCalmStartLabel) computed at render.
+  const { minutesUntil } = useCountdown(event.start_time)
 
   // Check if event is new (created within last 7 days)
   const isNew = event.created_at && isNewThisWeek(event.created_at)
@@ -141,14 +145,16 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
     return null
   })()
 
-  // Accessibility affordances. Render only the ones that are true.
-  const affordances: { key: string; Icon: typeof Accessibility; label: string }[] = []
-  if (event.wheelchair_accessible) affordances.push({ key: 'wheelchair', Icon: Accessibility, label: t('events.affordances.wheelchair', 'Wheelchair accessible') })
-  if (event.asl_provided) affordances.push({ key: 'asl', Icon: Hand, label: t('events.affordances.asl', 'ASL provided') })
-  if (event.captioning_provided) affordances.push({ key: 'captions', Icon: Captions, label: t('events.affordances.captioning', 'Captioning provided') })
-  if (event.assistive_listening) affordances.push({ key: 'assistive', Icon: Ear, label: t('events.affordances.assistiveListening', 'Assistive listening') })
-  if (event.sensory_friendly) affordances.push({ key: 'sensory', Icon: Smile, label: t('events.affordances.sensory', 'Sensory-friendly') })
-  if (event.large_print_available) affordances.push({ key: 'largeprint', Icon: Type, label: t('events.affordances.largePrint', 'Large print available') })
+  // Accessibility affordances. Render only the ones that are true. Each carries
+  // a visible short label (`short`) plus a full label for screen readers — bare
+  // glyphs exclude the patrons they advertise to.
+  const affordances: { key: string; Icon: typeof Accessibility; label: string; short: string }[] = []
+  if (event.wheelchair_accessible) affordances.push({ key: 'wheelchair', Icon: Accessibility, label: t('events.affordances.wheelchair', 'Wheelchair accessible'), short: t('events.affordances.wheelchairShort', 'Step-free') })
+  if (event.asl_provided) affordances.push({ key: 'asl', Icon: Hand, label: t('events.affordances.asl', 'ASL provided'), short: t('events.affordances.aslShort', 'ASL') })
+  if (event.captioning_provided) affordances.push({ key: 'captions', Icon: Captions, label: t('events.affordances.captioning', 'Captioning provided'), short: t('events.affordances.captioningShort', 'Captioned') })
+  if (event.assistive_listening) affordances.push({ key: 'assistive', Icon: Ear, label: t('events.affordances.assistiveListening', 'Assistive listening'), short: t('events.affordances.assistiveListeningShort', 'Hearing loop') })
+  if (event.sensory_friendly) affordances.push({ key: 'sensory', Icon: Smile, label: t('events.affordances.sensory', 'Sensory-friendly'), short: t('events.affordances.sensoryShort', 'Sensory-friendly') })
+  if (event.large_print_available) affordances.push({ key: 'largeprint', Icon: Type, label: t('events.affordances.largePrint', 'Large print available'), short: t('events.affordances.largePrintShort', 'Large print') })
 
   // "What to expect" — structured sensory descriptors. Surfaced as a native
   // <details> so sensory-sensitive patrons can pre-assess an event. Rendered
@@ -253,18 +259,19 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                   </p>
                 )}
 
-                {/* Countdown Timer */}
-                {timeLeft && (
-                  <div
-                    className={`inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                      isUrgent
-                        ? 'bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-300 motion-safe:animate-pulse'
-                        : 'bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-300'
-                    }`}
-                  >
-                    <Timer aria-hidden="true" className="w-3.5 h-3.5" />
-                    {t('events.startsIn', { time: timeLeft })}
-                  </div>
+                {/* When it starts — calm relative/absolute phrasing. No
+                    countdown clock, no alarm icon. A soft "Starting soon"
+                    pill appears only within the final hour (and only for
+                    upcoming events). */}
+                {!isPast && (
+                  <p className="mt-1.5 text-xs sm:text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    {formatCalmStartLabel(event.start_time)}
+                    {minutesUntil !== null && (
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
+                        {t('events.startingSoon', 'Starting soon')}
+                      </span>
+                    )}
+                  </p>
                 )}
 
                 <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -272,18 +279,23 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <time dateTime={event.start_time}>{formatEventDateTimeRange(event.start_time, event.end_time)}</time>
                   </span>
-                  {event.location && (
-                    <span className="flex items-center gap-1">
-                      <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="truncate max-w-[180px] sm:max-w-none" title={event.location}>{event.location}</span>
-                    </span>
-                  )}
-                  {event.branch_name && event.branch_name !== event.location && (
-                    <span className="flex items-center gap-1" data-testid="event-branch-chip">
-                      <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span className="truncate max-w-[180px] sm:max-w-none" title={event.branch_name}>{event.branch_name}</span>
-                    </span>
-                  )}
+                  {/* One place, one pin. Combine room/location and branch into
+                      a single statement: branch carries the room when both are
+                      present and distinct; otherwise whichever exists. */}
+                  {(() => {
+                    const room = event.location?.trim() || null
+                    const branch = event.branch_name?.trim() || null
+                    let place: string | null
+                    if (room && branch && room !== branch) place = `${branch} — ${room}`
+                    else place = branch || room
+                    if (!place) return null
+                    return (
+                      <span className="flex items-center gap-1" data-testid="event-location">
+                        <MapPin aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        <span className="truncate max-w-[220px] sm:max-w-none" title={place}>{place}</span>
+                      </span>
+                    )
+                  })()}
                   {(ageRangeText || event.audience) && (
                     <span className="flex items-center gap-1">
                       <Users aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -291,14 +303,15 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                     </span>
                   )}
                   {affordances.length > 0 && (
-                    <ul className="flex items-center gap-1.5" aria-label={t('events.affordances.label', 'Accessibility features')}>
-                      {affordances.map(({ key, Icon, label }) => (
-                        <li key={key} className="inline-flex" title={label}>
-                          <Icon
-                            aria-label={label}
-                            role="img"
-                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-forest-700 dark:text-forest-300"
-                          />
+                    <ul className="flex flex-wrap items-center gap-1.5" aria-label={t('events.affordances.label', 'Accessibility features')}>
+                      {affordances.map(({ key, Icon, label, short }) => (
+                        <li
+                          key={key}
+                          aria-label={label}
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-forest-100 dark:bg-forest-900/40 text-forest-800 dark:text-forest-200"
+                        >
+                          <Icon aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                          <span aria-hidden="true" className="text-xs font-medium">{short}</span>
                         </li>
                       ))}
                     </ul>
@@ -380,6 +393,24 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                         </span>
                       )}
                     </div>
+                  )}
+
+                  {/* Add to my calendar — one-tap client-side .ics download.
+                      Available on every upcoming event regardless of the
+                      register/save layout split. */}
+                  {!isPast && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        downloadEventIcs(event)
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-full text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-600 hover:bg-lsc-border/50 dark:hover:bg-earth-600 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose touch-manipulation"
+                      aria-label={t('events.addToCalendarFor', { title: event.title })}
+                    >
+                      <CalendarPlus aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span>{t('events.addToCalendar', 'Add to calendar')}</span>
+                    </button>
                   )}
 
                   {/* Save & Share - inline with tags (hide when register button would overlap) */}

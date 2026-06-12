@@ -58,7 +58,7 @@ vi.mock('@/i18n/I18nContext', () => ({
 }))
 
 vi.mock('@/pages/events/hooks/useCountdown', () => ({
-  useCountdown: () => ({ timeLeft: null, isUrgent: false }),
+  useCountdown: () => ({ minutesUntil: null }),
 }))
 
 vi.mock('@/features/accessibility/hooks/useAccessibility', () => ({
