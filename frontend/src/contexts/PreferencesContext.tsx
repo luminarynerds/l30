@@ -171,19 +171,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     const fontSizes: Record<string, string> = { small: '14px', medium: '16px', large: '18px' };
     root.style.fontSize = fontSizes[preferences.font_size] || '16px';
 
-    // Dyslexia-friendly font
-    root.classList.toggle('dyslexia-font', preferences.dyslexia_font);
-    if (preferences.dyslexia_font) {
-      root.setAttribute('data-dyslexia-mode', 'true');
-    } else {
-      root.removeAttribute('data-dyslexia-mode');
-    }
-
-    // High contrast
-    root.classList.toggle('high-contrast', preferences.high_contrast);
-
-    // Reduced motion
-    root.classList.toggle('reduce-motion', preferences.reduced_motion);
+    // Dyslexia-friendly font, high contrast, and reduced motion are applied
+    // EXCLUSIVELY by cssApplicator.ts (UnifiedAccessibilityProvider) and bridged
+    // from this store via the updateSetting() sync effect above. Toggling them
+    // here too made the two providers fight: on reload this effect re-ran with
+    // lsc-preferences' defaults (all false) and stripped whatever the a11y widget
+    // had set in accessibility-settings, leaving a half-applied, broken-looking page.
 
     // Focus mode
     root.classList.remove('focus-quick-scan', 'focus-deep-dive');
