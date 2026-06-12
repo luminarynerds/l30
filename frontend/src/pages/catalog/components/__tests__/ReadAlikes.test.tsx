@@ -35,8 +35,9 @@ describe('ReadAlikes', () => {
       />
     )
 
-    expect(screen.getByText('The Lager Queen of Minnesota')).toBeInTheDocument()
-    expect(screen.getByText('Kitchens of the Great Midwest')).toBeInTheDocument()
+    // Title also renders on the text-based placeholder cover tile.
+    expect(screen.getAllByText('The Lager Queen of Minnesota').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Kitchens of the Great Midwest').length).toBeGreaterThan(0)
     const links = screen.getAllByRole('link')
     expect(links.map((l) => l.getAttribute('href'))).toEqual(['/catalog/7', '/catalog/8'])
   })

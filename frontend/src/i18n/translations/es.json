@@ -963,6 +963,7 @@
     "availability": "Disponibilidad",
     "available": "Disponible",
     "availableCopies": "{available} de {total} disponibles",
+    "allCopiesOut": "Todos los ejemplares prestados",
     "availableNow": "Disponible ahora",
     "availableNowOnly": "Solo disponibles ahora",
     "backToTop": "Volver arriba",

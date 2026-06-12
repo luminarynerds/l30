@@ -75,7 +75,8 @@ describe('copy-count availability on result cards', () => {
   describe('CatalogGridCard', () => {
     it('appends the copy count to the status badge for multi-copy titles', () => {
       render(<CatalogGridCard item={mockItem()} copyAvailability={avail(3, 2)} />)
-      expect(screen.getByText(/2 of 3 available/)).toBeInTheDocument()
+      // badge + sr-only accessible name both carry the normalized chip text
+      expect(screen.getAllByText(/2 of 3 available/).length).toBeGreaterThan(0)
     })
 
     it('keeps the plain status badge for single-copy titles', () => {
