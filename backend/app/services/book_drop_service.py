@@ -560,9 +560,11 @@ class BookDropService:
             result.hold_patron_id = hold.user_id
             result.sort_destination = SortDestination.HOLD_SHELF
 
-            # Update item status
+            # Rederive title status (other copies may still be free)
             if item_copy.catalog_item:
-                item_copy.catalog_item.status = ItemStatus.on_hold
+                from .hold_service import recompute_title_availability
+
+                await recompute_title_availability(item_copy.catalog_item, self.db)
 
             logger.info(
                 f"Hold trapped: item_copy={item_copy.id}, "
@@ -696,7 +698,7 @@ class BookDropService:
             result.status = CheckInResultStatus.SUCCESS
             result.sort_destination = SortDestination.RESHELVE
 
-            # Update item to available
+            # Rederive title status now that this copy is back in circulation
             item_copy_result = await self.db.execute(
                 select(ItemCopy)
                 .options(selectinload(ItemCopy.catalog_item))
@@ -704,7 +706,9 @@ class BookDropService:
             )
             item_copy = item_copy_result.scalar_one_or_none()
             if item_copy and item_copy.catalog_item:
-                item_copy.catalog_item.status = ItemStatus.available
+                from .hold_service import recompute_title_availability
+
+                await recompute_title_availability(item_copy.catalog_item, self.db)
 
     async def _record_condition_check(
         self,
