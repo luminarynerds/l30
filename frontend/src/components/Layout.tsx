@@ -163,7 +163,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const [footerInView, setFooterInView] = useState(false)
   const footerObserverRef = useRef<HTMLElement | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
-  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login')
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false)
   const isStaffUser = Boolean(user && (['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'].includes(user.role) || user.is_board_member))
@@ -319,14 +318,13 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   // Ctrl+K: CommandPalette for staff (registered above), HeaderSearch for patrons (HeaderSearch.tsx).
 
   const handleOpenLogin = useCallback(() => {
-    setAuthModalMode('login')
     setAuthModalOpen(true)
   }, [])
 
+  // Invite-only: "get a card" leads to the waiting list, not the sign-in modal.
   const handleOpenRegister = useCallback(() => {
-    setAuthModalMode('register')
-    setAuthModalOpen(true)
-  }, [])
+    navigate('/register')
+  }, [navigate])
 
   const handleCloseAuth = useCallback(() => {
     setAuthModalOpen(false)
@@ -675,7 +673,6 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
       <AuthModals
         isOpen={authModalOpen}
         onClose={handleCloseAuth}
-        initialMode={authModalMode}
       />
 
       {/* Floating Accessibility Widget - controlled: we render our own trigger button

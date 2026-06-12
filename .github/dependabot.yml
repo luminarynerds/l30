@@ -29,6 +29,14 @@ updates:
     labels:
       - "dependencies"
       - "frontend"
+    # react-dom must move in lockstep with react (PR #1297 bumped
+    # react-dom alone to 19 and broke prod). Ignore major bumps for the
+    # dom packages while react is pinned to 18; bump them together manually.
+    ignore:
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

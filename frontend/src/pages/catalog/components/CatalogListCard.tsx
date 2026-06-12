@@ -37,6 +37,7 @@ import PlaceholderCover from './PlaceholderCover'
 import {
   statusColor,
   statusLabel,
+  statusLabelI18n,
   statusIcon,
   FORMAT_LABELS,
   catalogItemLink,
@@ -181,7 +182,7 @@ export default memo(function CatalogListCard({
   // (copy counts are secondary metadata it suppresses, like moods/description).
   const chip = resolveAvailabilityChip(item.status, copyAvailability, t)
   const statusText = chip.label
-  const visibleStatusText = quietMode ? statusLabel(item.status) : chip.label
+  const visibleStatusText = quietMode ? statusLabelI18n(item.status) : chip.label
 
   const shelfBorderClass = shelfStatus
     ? SHELF_BORDER_COLORS[shelfStatus as ShelfStatus] || 'border-l-transparent'

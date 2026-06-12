@@ -4,33 +4,39 @@
  */
 import { useState, useEffect } from 'react'
 
-/**
- * Minutes remaining until `startTime`, recomputed every minute.
- *
- * Calm by design: returns `minutesUntil` only while the event is within the
- * next hour (and not yet started); otherwise null. Cards render a soft
- * "Starting soon" label from this — no hour-scale countdown, no alarm, no
- * urgency styling. Events further out use a relative date label instead.
- */
-export function useCountdown(startTime: string): { minutesUntil: number | null } {
-  const [minutesUntil, setMinutesUntil] = useState<number | null>(null)
+export interface UpcomingStart {
+  kind: 'soon' | 'today' | 'tomorrow'
+  time: string
+}
+
+// Calm "when does this start" label for events within the next 24 hours.
+// Within ~60 minutes: "soon". Otherwise a relative day plus the absolute
+// start time ("Today, 4 PM" / "Tomorrow, 11:30 AM"). No countdown math in
+// the UI; ticking clocks read as urgency.
+function computeUpcomingStart(startTime: string): UpcomingStart | null {
+  const now = new Date()
+  const eventStart = new Date(startTime)
+  const diff = eventStart.getTime() - now.getTime()
+
+  if (diff <= 0 || diff > 24 * 60 * 60 * 1000) return null
+  if (diff <= 60 * 60 * 1000) return { kind: 'soon', time: '' }
+
+  const time = eventStart.toLocaleTimeString(undefined, {
+    hour: 'numeric',
+    ...(eventStart.getMinutes() !== 0 ? { minute: '2-digit' as const } : {}),
+  })
+  const kind = eventStart.getDate() === now.getDate() ? 'today' : 'tomorrow'
+  return { kind, time }
+}
+
+export function useCountdown(startTime: string): { upcomingStart: UpcomingStart | null } {
+  const [upcomingStart, setUpcomingStart] = useState<UpcomingStart | null>(() => computeUpcomingStart(startTime))
 
   useEffect(() => {
-    const recompute = () => {
-      const diff = new Date(startTime).getTime() - Date.now()
-      // Only surface within the final hour before start.
-      if (diff <= 0 || diff > 60 * 60 * 1000) {
-        setMinutesUntil(null)
-        return
-      }
-      setMinutesUntil(Math.max(1, Math.ceil(diff / 60000)))
-    }
-
-    recompute()
-    const interval = setInterval(recompute, 60000) // Update every minute
-
+    setUpcomingStart(computeUpcomingStart(startTime))
+    const interval = setInterval(() => setUpcomingStart(computeUpcomingStart(startTime)), 60000)
     return () => clearInterval(interval)
   }, [startTime])
 
-  return { minutesUntil }
+  return { upcomingStart }
 }
