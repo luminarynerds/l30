@@ -75,7 +75,7 @@ function QuickToggle({
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-medium text-sm">{label}</div>
+        <div className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{label}</div>
         {description && (
           <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={description}>
             {description}
@@ -209,7 +209,7 @@ function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps
         <div className="p-1.5 rounded-md bg-earth-100 dark:bg-earth-800">
           {getProfileIcon(profile.icon)}
         </div>
-        <span className="font-medium truncate">{profile.name}</span>
+        <span className="font-medium truncate text-lsc-dark dark:text-lsc-cream">{profile.name}</span>
       </button>
       {!isBuiltIn && onDelete && (
         <button
@@ -700,7 +700,7 @@ export function QuickAccessibilityWidget({
                           {getThemeIcon()}
                         </div>
                         <div className="flex-1">
-                          <div className="font-medium text-sm">Theme</div>
+                          <div className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Theme</div>
                           <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
                             {settings.theme}
                           </div>
@@ -733,7 +733,7 @@ export function QuickAccessibilityWidget({
                   <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                     <SlidersHorizontal className="w-4 h-4" />
                   </div>
-                  <span className="font-medium text-sm">Customize</span>
+                  <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Customize</span>
                 </button>
 
                 {/* Open full settings */}
@@ -748,7 +748,7 @@ export function QuickAccessibilityWidget({
                     <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                       <Settings className="w-4 h-4" />
                     </div>
-                    <span className="font-medium text-sm">All Settings</span>
+                    <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">All Settings</span>
                   </button>
                 )}
 
@@ -761,7 +761,7 @@ export function QuickAccessibilityWidget({
                   <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
                     <BookOpen className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <span className="font-medium text-sm">View our accessibility statement</span>
+                  <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">View our accessibility statement</span>
                 </Link>
               </div>
             )}
@@ -806,7 +806,7 @@ export function QuickAccessibilityWidget({
                         {toggle.icon}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-medium text-sm">{toggle.label}</div>
+                        <div className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">{toggle.label}</div>
                         <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={toggle.description}>
                           {toggle.description}
                         </div>
