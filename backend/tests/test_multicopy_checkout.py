@@ -101,3 +101,142 @@ async def test_same_patron_cannot_take_two_copies(staff_client, test_db):
     assert (await _co(staff_client, pa.id, "DCK-1")).status_code == 201
     r2 = await _co(staff_client, pa.id, "DCK-2")
     assert r2.status_code >= 400, "same patron taking a 2nd copy of the title must be blocked"
+
+
+# ---------------------------------------------------------------------------
+# Holds x multi-copy (fix/holds-multicopy): a ready hold reserves exactly ONE
+# copy; the remaining copies keep circulating, and the title status is derived
+# from copies - loans - reservations instead of being frozen by place_hold.
+# ---------------------------------------------------------------------------
+
+
+async def _place_hold(db, patron, item):
+    from sqlalchemy import select
+
+    from app.models.circulation import Hold
+    from app.services.unified_circulation_service import place_hold
+
+    hold_response, _ = await place_hold(patron, item.id, db)
+    await db.commit()
+    return (
+        await db.execute(select(Hold).where(Hold.id == hold_response.id))
+    ).scalar_one()
+
+
+async def test_hold_on_multicopy_title_keeps_other_copies_available(test_db):
+    """A ready hold reserves one copy; the others circulate until none is free."""
+    from app.core.error_codes import ErrorCode
+    from app.core.exceptions import ConflictError
+    from app.models.catalog import ItemStatus
+    from app.models.circulation import HoldStatus
+    from app.services.checkout_service import create_checkout
+
+    item, _copies = await _item_with_copies(test_db, ["HMC-1", "HMC-2", "HMC-3"], "Held Bestseller")
+    holder = await _patron(test_db, "hmc_holder@example.com")
+    pa = await _patron(test_db, "hmc_a@example.com")
+    pb = await _patron(test_db, "hmc_b@example.com")
+    pc = await _patron(test_db, "hmc_c@example.com")
+
+    hold = await _place_hold(test_db, holder, item)
+    assert hold.status == HoldStatus.ready, "free copy exists -> hold readies immediately"
+    assert await _status(test_db, item.id) == ItemStatus.available, "2 free copies remain"
+
+    await create_checkout(pa, item.id, test_db)
+    await test_db.commit()
+    assert await _status(test_db, item.id) == ItemStatus.available, "1 free copy remains"
+
+    await create_checkout(pb, item.id, test_db)
+    await test_db.commit()
+    assert await _status(test_db, item.id) == ItemStatus.on_hold, "only the reserved copy is left"
+
+    with pytest.raises(ConflictError) as exc_info:
+        await create_checkout(pc, item.id, test_db)
+    assert exc_info.value.code == ErrorCode.ITEM_ON_HOLD, "remaining copy is reserved for the hold"
+    await test_db.rollback()
+
+
+async def test_ready_hold_reserves_the_last_copy_for_its_owner(test_db):
+    """A single-copy title with a ready hold blocks walk-ins but not the owner."""
+    from app.core.exceptions import ConflictError
+    from app.models.catalog import ItemStatus
+    from app.models.circulation import HoldStatus
+    from app.services.checkout_service import create_checkout
+
+    item, _ = await _item_with_copies(test_db, ["HSC-1"], "Single Held")
+    holder = await _patron(test_db, "hsc_holder@example.com")
+    walkin = await _patron(test_db, "hsc_walkin@example.com")
+
+    hold = await _place_hold(test_db, holder, item)
+    assert hold.status == HoldStatus.ready
+    assert await _status(test_db, item.id) == ItemStatus.on_hold, "only copy reserved -> on_hold"
+
+    with pytest.raises(ConflictError):
+        await create_checkout(walkin, item.id, test_db)
+    # Rollback expires committed ORM instances; refresh before reuse.
+    await test_db.rollback()
+    await test_db.refresh(holder)
+    await test_db.refresh(item)
+    await test_db.refresh(hold)
+
+    await create_checkout(holder, item.id, test_db)
+    await test_db.commit()
+    await test_db.refresh(hold)
+    assert hold.status == HoldStatus.fulfilled, "owner checkout fulfills their ready hold"
+    assert await _status(test_db, item.id) == ItemStatus.checked_out
+
+
+async def test_return_releases_copy_to_circulation_while_hold_captures_one(test_db):
+    """3 copies all out + 1 pending hold: the first return captures a copy for
+    the hold; the second return frees a copy for general circulation."""
+    from app.models.catalog import ItemStatus
+    from app.models.circulation import HoldStatus
+    from app.services.checkout_service import create_checkout, return_checkout
+
+    item, _ = await _item_with_copies(test_db, ["HRT-1", "HRT-2", "HRT-3"], "All Out")
+    pa = await _patron(test_db, "hrt_a@example.com")
+    pb = await _patron(test_db, "hrt_b@example.com")
+    pc = await _patron(test_db, "hrt_c@example.com")
+    waiting = await _patron(test_db, "hrt_wait@example.com")
+
+    co_a = await create_checkout(pa, item.id, test_db)
+    co_b = await create_checkout(pb, item.id, test_db)
+    await create_checkout(pc, item.id, test_db)
+    await test_db.commit()
+    assert await _status(test_db, item.id) == ItemStatus.checked_out
+
+    hold = await _place_hold(test_db, waiting, item)
+    assert hold.status == HoldStatus.pending, "no free copy -> hold queues"
+
+    await return_checkout(co_a.checkout, test_db, pa)
+    await test_db.commit()
+    await test_db.refresh(hold)
+    assert hold.status == HoldStatus.ready, "first return captures the copy for the hold"
+    assert await _status(test_db, item.id) == ItemStatus.on_hold, "captured copy + 2 out -> nothing free"
+
+    await return_checkout(co_b.checkout, test_db, pb)
+    await test_db.commit()
+    assert await _status(test_db, item.id) == ItemStatus.available, "second return frees a circulating copy"
+
+
+async def test_staff_placed_hold_readies_when_copy_free(staff_client, test_db):
+    """A staff-placed hold on an on-shelf copy readies immediately instead of
+    sitting pending forever, and the other copy keeps circulating."""
+    from sqlalchemy import select
+
+    from app.models.catalog import ItemStatus
+    from app.models.circulation import Hold, HoldStatus
+
+    item, _ = await _item_with_copies(test_db, ["SPH-1", "SPH-2"], "Staff Held")
+    patron = await _patron(test_db, "sph_patron@example.com")
+
+    resp = await staff_client.post(
+        f"/api/v1/staff/patrons/{patron.id}/place-hold", json={"item_id": item.id}
+    )
+    assert resp.status_code == 201, resp.text
+    hold = (
+        await test_db.execute(
+            select(Hold).where(Hold.user_id == patron.id, Hold.item_id == item.id)
+        )
+    ).scalar_one()
+    assert hold.status == HoldStatus.ready
+    assert await _status(test_db, item.id) == ItemStatus.available, "second copy still circulates"

@@ -199,10 +199,10 @@ async def requeue_hold_after_no_show(
         next_hold.status = HoldStatus.ready
         next_hold.notified_at = utc_now()
         next_hold.expires_at = utc_now() + timedelta(days=HOLD_EXPIRY_DAYS)
-    elif item:
-        from ..models.catalog import ItemStatus
-        if item.status == "on_hold":
-            item.status = ItemStatus.available
+    if item:
+        from .hold_service import recompute_title_availability
+
+        await recompute_title_availability(item, db)
 
     return hold.position
 

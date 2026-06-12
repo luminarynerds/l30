@@ -281,25 +281,26 @@ async def second_pending_hold(test_db, held_item, queue_patron):
 
 
 @pytest.mark.asyncio
-async def test_override_on_orphan_on_hold_item_raises(
+async def test_orphan_on_hold_status_self_heals_on_checkout(
     test_db, held_item, test_patron, staff_member
 ):
-    """An override on an item marked on_hold but with no ready hold raises,
-    rather than silently checking the item out with no audit trail."""
-    from app.core.exceptions import BusinessLogicError
+    """An item stuck on_hold with NO actual ready hold is stale data, not a
+    reservation: checkout proceeds (no supervisor required) and the title
+    status is rederived from real copy/loan/hold counts."""
     from app.services.unified_circulation_service import checkout_item
 
-    with pytest.raises(BusinessLogicError):
-        await checkout_item(
-            patron=test_patron,
-            item_id=held_item.id,
-            db=test_db,
-            is_staff_operation=True,
-            override_hold=True,
-            hold_disposition="cancel",
-            staff_user=staff_member,
-            deferred_notifications=[],
-        )
+    checkout_response, item = await checkout_item(
+        patron=test_patron,
+        item_id=held_item.id,
+        db=test_db,
+        is_staff_operation=True,
+        override_hold=True,
+        hold_disposition="cancel",
+        staff_user=staff_member,
+        deferred_notifications=[],
+    )
+    assert checkout_response.item_id == held_item.id
+    assert item.status != ItemStatus.on_hold, "stale on_hold flag rederived"
 
 
 @pytest.mark.asyncio
