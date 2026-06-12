@@ -28,6 +28,7 @@ import {
   Keyboard,
   SlidersHorizontal,
   Check,
+  RotateCcw,
 } from 'lucide-react';
 import type { AccessibilityProfile, AccessibilitySettings } from '../types/accessibility.types';
 import { LOW_ANXIETY_PRESET } from '../config/presets.config';
@@ -249,7 +250,7 @@ export function QuickAccessibilityWidget({
   onOpenChange,
   showCalmSession = false,
 }: QuickAccessibilityWidgetProps) {
-  const { settings, updateSetting } = useUnifiedAccessibility();
+  const { settings, updateSetting, resetSettings } = useUnifiedAccessibility();
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = isControlled ? open : internalOpen;
@@ -270,6 +271,7 @@ export function QuickAccessibilityWidget({
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [showSavePrompt, setShowSavePrompt] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const widgetRef = useRef<HTMLDivElement>(null);
   const announcementTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
@@ -335,6 +337,16 @@ export function QuickAccessibilityWidget({
     const current = settings.savedProfiles || [];
     updateSetting('savedProfiles', current.filter((p: AccessibilityProfile) => p.id !== profileId));
   }, [settings.savedProfiles, updateSetting]);
+
+  // "Reset to defaults": turn every visual/sensory accommodation back to its
+  // default so a patron who can't undo a change by hand can get the page back
+  // to normal in one tap. resetSettings keeps their saved profiles + language.
+  // announce() is called inline in the onClick (it's declared below), matching
+  // the Calm work session pattern.
+  const handleReset = useCallback(() => {
+    resetSettings();
+    setShowResetConfirm(false);
+  }, [resetSettings]);
 
   // Position classes
   const positionClasses = {
@@ -763,6 +775,49 @@ export function QuickAccessibilityWidget({
                   </div>
                   <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">View our accessibility statement</span>
                 </Link>
+
+                {/* Reset to defaults — one tap back to normal for patrons who
+                    can't undo changes by hand. Two-step inline confirm because
+                    the reset can't be undone. */}
+                <div className="mt-2 border-t border-lsc-border dark:border-earth-700 pt-3">
+                  {!showResetConfirm ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowResetConfirm(true)}
+                      className="flex items-center gap-3 w-full p-3 rounded-lg text-left text-status-danger-600 dark:text-status-danger-400 hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-500"
+                    >
+                      <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                        <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                      </div>
+                      <span className="font-medium text-sm">Reset to defaults</span>
+                    </button>
+                  ) : (
+                    <div className="px-1">
+                      <p className="px-2 pb-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                        Turn off all accessibility settings and go back to normal? Your saved profiles are kept.
+                      </p>
+                      <div className="flex gap-1.5 px-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleReset();
+                            announce('Accessibility settings reset to defaults');
+                          }}
+                          className="flex-1 px-3 py-2 text-sm font-medium rounded-md bg-status-danger-600 text-white hover:bg-status-danger-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-500 focus-visible:ring-offset-2"
+                        >
+                          Reset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowResetConfirm(false)}
+                          className="flex-1 px-3 py-2 text-sm font-medium rounded-md border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
