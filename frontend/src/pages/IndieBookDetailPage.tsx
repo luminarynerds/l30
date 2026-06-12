@@ -631,7 +631,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
             Reader Reviews
           </h2>
           <WriteReviewForm
-            bookId={book.id}
+            bookId={book.indie_ebook_id ?? book.id}
             onReviewSubmitted={() => {
               queryClient.invalidateQueries({ queryKey: ['indie-book-reviews', slug] })
               queryClient.invalidateQueries({ queryKey: ['user-borrow-status', book.id] })
