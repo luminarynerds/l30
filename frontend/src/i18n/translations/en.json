@@ -1079,6 +1079,7 @@
     "availability": "Availability",
     "available": "Available",
     "availableCopies": "{available} of {total} available",
+    "allCopiesOut": "All copies out",
     "availableNow": "Available Now",
     "availableNowOnly": "Available Now Only",
     "backToTop": "Back to top",

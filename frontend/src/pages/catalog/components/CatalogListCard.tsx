@@ -35,8 +35,10 @@ import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
+  availabilityChip,
   statusColor,
   statusLabel,
+  statusLabelI18n,
   statusIcon,
   FORMAT_LABELS,
   catalogItemLink,
@@ -168,16 +170,16 @@ export default memo(function CatalogListCard({
   const hasAnyCover = Boolean(primaryImage?.image_url || item.cover_url)
   const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
-  const statusText = statusLabel(item.status)
-  // Copy-count line for multi-copy titles. Single-copy items keep the plain
-  // status word; "1 of 1" is noise.
-  const copyCountText =
-    copyAvailability && copyAvailability.total_copies > 1
-      ? t('catalog.availableCopies', {
-          available: copyAvailability.available_copies,
-          total: copyAvailability.total_copies,
-        })
-      : null
+  // Normalized availability chip -- one scheme, never "Checked Out" next to
+  // an "available" count. See availabilityChip() in catalogHelpers.
+  const chip = availabilityChip(item.status, copyAvailability)
+  const statusText = chip.label
+  // Quiet mode keeps counts out of the visible line (secondary metadata)
+  // but the full chip text stays in the accessible name below.
+  const visibleStatusText = quietMode && chip.color === 'green'
+    ? statusLabelI18n('available')
+    : chip.label
+  const indicatorStatus = chip.color === 'green' ? 'available' : item.status
 
   const shelfBorderClass = shelfStatus
     ? SHELF_BORDER_COLORS[shelfStatus as ShelfStatus] || 'border-l-transparent'
@@ -209,7 +211,6 @@ export default memo(function CatalogListCard({
           The visible status text in the body remains for sighted users. */}
       <span id={statusId} className="sr-only">
         {statusText}
-        {copyCountText ? `, ${copyCountText}` : ''}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
       <div className="flex gap-[18px] items-start">
@@ -227,7 +228,7 @@ export default memo(function CatalogListCard({
             onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
               />
             ) : (
-              <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="sm" />
+              <CatalogItemThumbnail title={item.title} author={item.author} itemType={item.item_type} subjects={item.subjects} size="sm" />
             )}
             {/* The Add-to-List dropdown was removed from this cover overlay
                 because the menu was clipped by the cover's overflow-hidden
@@ -288,7 +289,7 @@ export default memo(function CatalogListCard({
                 {formatLabel}
                 {item.is_large_print ? ' (LP)' : ''}
               </span>
-              <StatusIndicator status={item.status} />
+              <StatusIndicator status={indicatorStatus} />
               {/* Status text is always rendered so status is not color-only.
                   WCAG 1.4.1 Use of Color. */}
               <span
@@ -299,15 +300,10 @@ export default memo(function CatalogListCard({
                     : 'text-sm text-lsc-dark/80 dark:text-lsc-cream/80',
                 )}
               >
-                {statusText}
+                {visibleStatusText}
               </span>
               {/* Hidden in quiet mode, matching the other secondary metadata
                   (moods, description, shelf location). */}
-              {!quietMode && copyCountText && (
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  · {copyCountText}
-                </span>
-              )}
             </div>
             {source && source !== 'local' && (
               <span

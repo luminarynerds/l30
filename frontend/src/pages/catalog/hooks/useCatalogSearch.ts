@@ -521,13 +521,15 @@ export function useCatalogSearch() {
   const handleFacetSelect = useCallback((group: string, value: string) => {
     if (group === 'item_type') {
       setFilters(prev => ({ ...prev, item_type: value || null }))
-      // Smart sort: default to Title A-Z when browsing a format without a search query
+      // Smart sort: default to Newest (publication year) when browsing a
+      // format without a search query. Title A-Z surfaced poorly-cataloged
+      // old material first; newest-first shows the healthiest records.
       if (value && !submittedQuery && sortBy === 'relevance') {
-        setSortBy('title')
-        setSortDirection('asc')
+        setSortBy('year')
+        setSortDirection('desc')
       }
       // Reset to relevance when clearing format filter with an active search
-      if (!value && submittedQuery && sortBy === 'title') {
+      if (!value && submittedQuery && sortBy === 'year') {
         setSortBy('relevance')
         setSortDirection('desc')
       }
