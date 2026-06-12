@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { X, Eye, EyeOff, Loader2, CheckCircle, CreditCard, Mail } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -437,16 +438,16 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
                   <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
                     Don't have an account?{' '}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('register')
-                        setError('')
-                      }}
+                    <Link
+                      to="/register"
+                      onClick={onClose}
                       className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline focus:underline"
                     >
-                      Create one now
-                    </button>
+                      Join the waiting list
+                    </Link>
+                  </p>
+                  <p className="mt-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    We're welcoming new patrons in batches.
                   </p>
                 </div>
 
