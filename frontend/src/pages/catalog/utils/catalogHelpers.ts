@@ -65,6 +65,37 @@ export function statusLabelI18n(status: string): string {
   return t(`catalog.statusLabels.${status}`, statusLabel(status))
 }
 
+/**
+ * Normalized availability chip for catalog cards. One scheme:
+ *   all copies available -> "Available" (green)
+ *   some available       -> "X of Y available" (green)
+ *   none available       -> "All copies out" (amber, still holdable)
+ * Never pairs "Checked Out" with an "available" count in one chip.
+ * Non-circulating statuses (in transit, on order, lost...) keep their
+ * status label. Color is always paired with text (WCAG 1.4.1).
+ */
+export function availabilityChip(
+  status: string,
+  copyAvailability?: { available_copies: number; total_copies: number } | null,
+): { label: string; color: StatusColorName } {
+  const circulating = status === 'available' || status === 'checked_out'
+  if (circulating && copyAvailability && copyAvailability.total_copies > 0) {
+    const { available_copies: avail, total_copies: total } = copyAvailability
+    if (avail >= total) return { label: statusLabelI18n('available'), color: 'green' }
+    if (avail > 0) {
+      return {
+        label: t('catalog.availableCopies', { available: avail, total }),
+        color: 'green',
+      }
+    }
+    return { label: t('catalog.allCopiesOut', 'All copies out'), color: 'amber' }
+  }
+  if (status === 'checked_out') {
+    return { label: t('catalog.allCopiesOut', 'All copies out'), color: 'amber' }
+  }
+  return { label: statusLabelI18n(status), color: statusColor(status) }
+}
+
 /** Badge copy mapped from the three-state status color. */
 export const STATUS_BADGE_LABELS: Record<string, string> = {
   green: 'Available',
