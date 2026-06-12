@@ -4694,7 +4694,8 @@
     "volunteerDescription": "Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.",
     "questionsAboutGivingBody": "We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.",
     "thankYouForYourSupport": "Thank You for Your Support",
-    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity."
+    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community.",
+    "thankYouBodyGrateful": "We are grateful for your generosity."
   },
   "careers": {
     "title": "Trabaje con nosotros",
