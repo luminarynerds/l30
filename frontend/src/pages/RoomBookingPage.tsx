@@ -61,6 +61,64 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: 'Rejected',
 }
 
+// Human-readable labels for amenity enum values stored on rooms.
+// Covers every value present in the rooms table; unknown values fall back
+// to a title-cased version so a new amenity never renders as a raw enum.
+const AMENITY_LABELS: Record<string, string> = {
+  children_furniture: "Children's furniture",
+  computers: 'Computers',
+  craft_supplies: 'Craft supplies',
+  display_screen: 'Display screen',
+  kitchenette: 'Kitchenette',
+  podium: 'Podium',
+  power_outlets: 'Power outlets',
+  printer: 'Printer',
+  projector: 'Projector',
+  scanner: 'Scanner',
+  screen: 'Screen',
+  sound_system: 'Sound system',
+  whiteboard: 'Whiteboard',
+}
+
+function amenityLabel(value: string): string {
+  if (AMENITY_LABELS[value]) return AMENITY_LABELS[value]
+  // Fallback: turn snake_case into a capitalized phrase.
+  const words = value.replace(/_/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+// Turn a duration in minutes into plain language, e.g. 240 -> "up to 4 hours".
+function durationToPlainLanguage(minutes: number): string {
+  if (minutes < 60) return `up to ${minutes} minutes`
+  const hours = Math.floor(minutes / 60)
+  const rem = minutes % 60
+  const hourLabel = hours === 1 ? '1 hour' : `${hours} hours`
+  if (rem === 0) return `up to ${hourLabel}`
+  return `up to ${hourLabel} ${rem} min`
+}
+
+// Pull a rate line out of a room description if one is present.
+// Rates are stored only as free text (e.g. "Rates: \$125/hr standard, \$50/hr non-profit.");
+// there is no structured cost column on the room, so we surface what exists
+// rather than invent a price. Returns null when the description has no rate.
+function extractRate(description: string | null): string | null {
+  if (!description) return null
+  const match = description.match(/Rates?:\s*([^\n]+)/i)
+  if (!match || !match[1]) return null
+  return match[1].trim().replace(/\.$/, '')
+}
+
+// One plain, scannable cost + approval summary per room.
+// Combines the structured requires_approval flag with any rate text.
+function costApprovalSummary(room: Room): string {
+  const rate = extractRate(room.description)
+  const cost = rate ? rate : 'Free'
+  if (room.requires_approval) {
+    return `${cost}. Staff approves within 1 business day.`
+  }
+  return `${cost}. Books instantly, no approval needed.`
+}
+
 function formatSlotTime(isoString: string) {
   return new Date(isoString).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 }
@@ -113,6 +171,12 @@ export default function RoomBookingPage() {
   const [loadingAvailability, setLoadingAvailability] = useState(false)
   const [availabilityError, setAvailabilityError] = useState<string | null>(null)
   const [retryAvailabilityKey, setRetryAvailabilityKey] = useState(0)
+
+  // Time-first flow: when a date is chosen, count free slots per room for that
+  // day so each room card can show whether it has openings before you pick it.
+  // Keyed by room id. undefined = not yet checked for the current date.
+  const [dayAvailabilityByRoom, setDayAvailabilityByRoom] = useState<Record<number, number>>({})
+  const [loadingDayAvailability, setLoadingDayAvailability] = useState(false)
 
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [checkingInId, setCheckingInId] = useState<number | null>(null)
@@ -195,6 +259,46 @@ export default function RoomBookingPage() {
     loadAvailability()
     return () => { cancelled = true }
   }, [selectedRoom, selectedDate, retryAvailabilityKey])
+
+  // Time-first: when a date is picked, ask the multi-room endpoint how many
+  // slots each room has free that day. Lets cards show availability up front
+  // so patrons pick a time first, then a room that is actually open.
+  useEffect(() => {
+    if (!selectedDate || rooms.length === 0) {
+      setDayAvailabilityByRoom({})
+      return
+    }
+
+    let cancelled = false
+    const loadDayAvailability = async () => {
+      setLoadingDayAvailability(true)
+      try {
+        const start = new Date(selectedDate + 'T00:00:00')
+        const end = new Date(start.getTime() + 86400000)
+        const endDate = end.toISOString().split('T')[0]
+        const roomIds = rooms.map(r => r.id).join(',')
+        const data: Record<string, RoomAvailability[]> = await api.get(
+          `${API_BASE}/rooms/availability/multi?room_ids=${roomIds}&start_date=${selectedDate}&end_date=${endDate}`
+        )
+        if (cancelled) return
+        const counts: Record<number, number> = {}
+        for (const room of rooms) {
+          const days = data[String(room.id)] || []
+          const day = days.find(d => d.date === selectedDate) || days[0]
+          counts[room.id] = day ? day.available_slots.length : 0
+        }
+        setDayAvailabilityByRoom(counts)
+      } catch {
+        // Non-fatal: cards just fall back to showing no availability hint.
+        if (!cancelled) setDayAvailabilityByRoom({})
+      } finally {
+        if (!cancelled) setLoadingDayAvailability(false)
+      }
+    }
+
+    loadDayAvailability()
+    return () => { cancelled = true }
+  }, [selectedDate, rooms])
 
   const selectedRoomData: Room | undefined = rooms.find(r => r.id === selectedRoom)
 
@@ -569,9 +673,38 @@ export default function RoomBookingPage() {
 
           {!roomsLoading && rooms.length > 0 && (
             <form onSubmit={handleSubmit} className="space-y-8">
+              {/* When do you need a space? (time-first) */}
+              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  <Calendar className="w-5 h-5 inline mr-2 text-lsc-rose" />
+                  When do you need a space?
+                </h2>
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                  Pick a date first. Each room below shows whether it has open times that day.
+                </p>
+                <label htmlFor="room-date" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  Date *
+                </label>
+                <input
+                  type="date"
+                  id="room-date"
+                  value={selectedDate}
+                  onChange={e => setSelectedDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                  className="w-full sm:max-w-xs px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  required
+                />
+                {selectedDate && loadingDayAvailability && (
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    Checking which rooms are open that day...
+                  </p>
+                )}
+              </div>
+
               {/* Room Selection */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Choose a room *</h2>
                 <div className="flex flex-wrap gap-3 mb-4">
                   <select
                     value={typeFilter}
@@ -594,74 +727,94 @@ export default function RoomBookingPage() {
                   </label>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label={t('aria.roomBooking.selectARoom')}>
-                  {filteredRooms.map(room => (
+                  {filteredRooms.map(room => {
+                    const isSelected = selectedRoom === room.id
+                    const slotCount = dayAvailabilityByRoom[room.id]
+                    const descNoRate = room.description
+                      ? room.description.replace(/Rates?:[^\n]*/i, '').trim()
+                      : null
+                    return (
                     <label
                       key={room.id}
-                      className={`p-4 rounded-lg border-2 cursor-pointer transition ${
-                        selectedRoom === room.id
+                      className={`relative block p-4 rounded-lg border-2 cursor-pointer transition focus-within:ring-2 focus-within:ring-lsc-rose focus-within:ring-offset-2 dark:focus-within:ring-offset-earth-900 ${
+                        isSelected
                           ? 'border-lsc-rose bg-lsc-rose/5'
                           : 'border-lsc-border dark:border-earth-700 hover:border-lsc-rose/50'
                       }`}
                     >
-                      {room.image_url && (
-                        <img src={room.image_url} alt={room.name} className="w-full h-32 object-cover rounded-lg mb-3" />
+                      {/* Real radio, visually hidden but keyboard- and SR-accessible.
+                          The wrapping label makes the whole card the click target. */}
+                      <input
+                        type="radio"
+                        name="room"
+                        required
+                        id={`room-${room.id}`}
+                        value={room.id}
+                        checked={isSelected}
+                        onChange={() => setSelectedRoom(room.id)}
+                        className="sr-only"
+                      />
+                      {/* Visible selected indicator */}
+                      {isSelected && (
+                        <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-xs font-semibold text-lsc-rose">
+                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                          Selected
+                        </span>
                       )}
-                      <div className="flex items-start gap-3">
-                        <input
-                          type="radio"
-                          name="room"
-                          required
-                          id={`room-${room.id}`}
-                          value={room.id}
-                          checked={selectedRoom === room.id}
-                          onChange={() => setSelectedRoom(room.id)}
-                          className="mt-1"
-                        />
-                        <div className="flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
-                            {!room.name.toLowerCase().includes((ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase()) && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
-                                {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
-                              </span>
-                            )}
-                            {room.requires_approval && (
-                              <span 
-                                className="text-xs px-2 py-0.5 rounded-full bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 cursor-help"
-                              title="Staff will review and approve your reservation within 24 hours. You'll receive an email notification."
-                            >
-                              Requires approval
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                            <Users className="w-4 h-4" />
-                            Up to {room.capacity} people
-                          </div>
-                          {room.description && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{room.description}</p>
-                          )}
-                          <p id={`room-${room.id}-hint`} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                            Max {room.max_duration_minutes} min per booking
-                          </p>
-                          {room.amenities && room.amenities.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {room.amenities.slice(0, 4).map(amenity => (
-                                <span key={amenity} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  {amenity}
-                                </span>
-                              ))}
-                              {room.amenities.length > 4 && (
-                                <span className="px-2 py-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  +{room.amenities.length - 4} more
-                                </span>
-                              )}
-                            </div>
+                      {room.image_url && (
+                        <img src={room.image_url} alt="" className="w-full h-32 object-cover rounded-lg mb-3" />
+                      )}
+                      <div className="flex flex-wrap items-center gap-1.5 pr-20">
+                        <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
+                        {!room.name.toLowerCase().includes((ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase()) && (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Plain cost + approval consequence */}
+                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mt-2">
+                        {costApprovalSummary(room)}
+                      </p>
+
+                      <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <Users className="w-4 h-4" aria-hidden="true" />
+                        Up to {room.capacity} people
+                      </div>
+
+                      {/* Availability for the chosen date (time-first hint) */}
+                      {selectedDate && slotCount !== undefined && (
+                        <p className={`text-sm mt-1 font-medium ${slotCount > 0 ? 'text-status-success-700 dark:text-status-success-300' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`}>
+                          {slotCount > 0
+                            ? `${slotCount} time${slotCount === 1 ? '' : 's'} open on this date`
+                            : 'Fully booked on this date'}
+                        </p>
+                      )}
+
+                      {descNoRate && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{descNoRate}</p>
+                      )}
+                      <p id={`room-${room.id}-hint`} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        Book {durationToPlainLanguage(room.max_duration_minutes)} at a time
+                      </p>
+                      {room.amenities && room.amenities.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {room.amenities.slice(0, 4).map(amenity => (
+                            <span key={amenity} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                              {amenityLabel(amenity)}
+                            </span>
+                          ))}
+                          {room.amenities.length > 4 && (
+                            <span className="px-2 py-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                              +{room.amenities.length - 4} more
+                            </span>
                           )}
                         </div>
-                      </div>
+                      )}
                     </label>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
 
@@ -675,7 +828,7 @@ export default function RoomBookingPage() {
                         key={amenity}
                         className="px-3 py-1 bg-lsc-rose/20 text-lsc-rose dark:text-lsc-rose-light rounded-full text-sm font-medium"
                       >
-                        ✓ {amenity}
+                        ✓ {amenityLabel(amenity)}
                       </span>
                     ))}
                   </div>
@@ -683,36 +836,11 @@ export default function RoomBookingPage() {
               )}
 
               {selectedRoom && (<>
-              {/* Date Selection */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <label htmlFor="room-date" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-                  <Calendar className="w-4 h-4 inline mr-2" />
-                  Date *
-                </label>
-                <input
-                  type="date"
-                  id="room-date"
-                  value={selectedDate}
-                  onChange={e => setSelectedDate(e.target.value)}
-                  min={new Date().toISOString().split('T')[0]}
-                  max={selectedRoomData
-                    ? new Date(Date.now() + selectedRoomData.advance_booking_days * 86400000).toISOString().split('T')[0]
-                    : undefined
-                  }
-                  aria-describedby={!selectedRoom ? 'room-date-hint' : undefined}
-                  className={`w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream ${!selectedRoom ? 'bg-earth-100 dark:bg-earth-900 opacity-60' : 'bg-lsc-white dark:bg-earth-800'}`}
-                  required
-                  disabled={!selectedRoom}
-                />
-                {!selectedRoom && (
-                  <p id="room-date-hint" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('roomBooking.selectARoomFirst')}</p>
-                )}
-                {selectedRoomData && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                    Book up to {selectedRoomData.advance_booking_days} days in advance
-                  </p>
-                )}
-              </div>
+              {selectedRoomData && selectedDate && (
+                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 -mt-4">
+                  {selectedRoomData.name} can be booked up to {selectedRoomData.advance_booking_days} days in advance.
+                </p>
+              )}
 
               {/* Available Time Slots */}
               {selectedRoom && selectedDate && (

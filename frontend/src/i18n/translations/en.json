@@ -5637,6 +5637,7 @@
     }
   },
   "donate": {
+    "makeAGift": "Make a Gift",
     "givingLevels": "Choose Your Giving Level",
     "howToDonate": "How to Donate",
     "online": "Online",

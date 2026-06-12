@@ -15,6 +15,12 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getLibraryHours, getIsOpen, type DayHours } from '@/api/domains/content/homepage-content-api'
 import { useBranding } from '@/contexts/BrandingContext'
+import {
+  LIBRARY_ADDRESS,
+  LIBRARY_CITY,
+  LIBRARY_STATE,
+  LIBRARY_ZIP,
+} from '@/constants/contact'
 
 interface LibraryHoursHeroProps {
   /** Override the hours summary string (e.g., for orgs without staffed hours data) */
@@ -120,8 +126,15 @@ export default function LibraryHoursHero({
   ]
     .filter(Boolean)
     .join(', ')
+  const canonicalAddress = [
+    LIBRARY_ADDRESS,
+    [LIBRARY_CITY, LIBRARY_STATE].filter(Boolean).join(', '),
+    LIBRARY_ZIP,
+  ]
+    .filter(Boolean)
+    .join(', ')
   const resolvedAddress =
-    address ?? (composedBrandingAddress || '123 Main Street, Somewhere Up North')
+    address ?? (composedBrandingAddress || canonicalAddress)
 
   const resolvedPhone = phone ?? branding.phone ?? ''
 

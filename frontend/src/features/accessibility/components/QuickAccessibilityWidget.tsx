@@ -34,6 +34,7 @@ import { LOW_ANXIETY_PRESET } from '../config/presets.config';
 import { useUnifiedAccessibility } from '../hooks/useUnifiedAccessibility';
 import { t } from '@/i18n'
 import FocusTrap from 'focus-trap-react'
+import { Link } from 'react-router-dom'
 
 interface QuickToggleProps {
   label: string;
@@ -750,6 +751,18 @@ export function QuickAccessibilityWidget({
                     <span className="font-medium text-sm">All Settings</span>
                   </button>
                 )}
+
+                {/* Link to the accessibility statement page */}
+                <Link
+                  to="/accessibility"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-2 border-t border-lsc-border dark:border-earth-700 pt-3"
+                >
+                  <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                    <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <span className="font-medium text-sm">View our accessibility statement</span>
+                </Link>
               </div>
             )}
 
