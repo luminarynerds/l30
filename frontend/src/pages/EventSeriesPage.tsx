@@ -106,7 +106,7 @@ export default function EventSeriesPage(): React.ReactElement {
   )
   const [email, setEmail] = useState(user?.email || '')
   const [phone, setPhone] = useState(user?.phone || '')
-  const [reminderRequested, setReminderRequested] = useState(true)
+  const [reminderRequested, setReminderRequested] = useState(false)
   const [resultSummary, setResultSummary] = useState<SeriesRegistrationResponse | null>(null)
   const [turnstileToken, setTurnstileToken] = useState('')
 
