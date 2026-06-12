@@ -618,7 +618,9 @@ async def test_return_item_on_time_creates_no_fine(test_db, unique_patron, test_
         user_id=unique_patron.id,
         item_id=item.id,
         status=CheckoutStatus.active,
-        checked_out_at=datetime.now(),
+        # Loan started before the (backdated) return below:
+        # ck_checkout_return_after_checkout requires returned_at >= checked_out_at.
+        checked_out_at=datetime.now() - timedelta(days=14),
         due_date=due_date,
     )
     test_db.add(checkout)

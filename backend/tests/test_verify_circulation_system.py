@@ -179,7 +179,14 @@ async def child_role_settings(test_db):
 
 @pytest.fixture
 async def available_book(test_db):
-    """A single available book."""
+    """A single available book with NO ItemCopy rows (one virtual copy).
+
+    The virtual-copy semantics under test require zero copies; SQLite rowid
+    reuse in the shared test DB can attach stale ItemCopy rows from earlier
+    tests to this item's recycled id, so scrub them explicitly."""
+    from sqlalchemy import delete
+    from app.models.inventory import ItemCopy
+
     item = CatalogItem(
         title="Verification Book Alpha",
         author="Test Author",
@@ -191,6 +198,10 @@ async def available_book(test_db):
     test_db.add(item)
     await test_db.commit()
     await test_db.refresh(item)
+    await test_db.execute(
+        delete(ItemCopy).where(ItemCopy.catalog_item_id == item.id)
+    )
+    await test_db.commit()
     return item
 
 
@@ -264,12 +275,24 @@ class TestCheckoutWorkflow:
             await create_checkout(patron, available_book.id, test_db)
 
     async def test_unavailable_item_cannot_be_checked_out(
-        self, test_db, patron, available_book
+        self, test_db, patron, patron_b, available_book
     ):
-        """An item that is already checked_out cannot be checked out again."""
+        """An item that is already checked_out cannot be checked out again.
+
+        A bare status flip is not enough: a stale checked_out status with no
+        active loan self-heals and the checkout proceeds. The block is decided
+        by loan counts, so another patron's REAL active loan must consume the
+        zero-copy title's single virtual copy."""
         from app.services.checkout_service import create_checkout
         from app.core.exceptions import ConflictError
 
+        other_loan = Checkout(
+            user_id=patron_b.id,
+            item_id=available_book.id,
+            status=CheckoutStatus.active,
+            due_date=utc_now() + timedelta(days=21),
+        )
+        test_db.add(other_loan)
         available_book.status = ItemStatus.checked_out
         await test_db.commit()
 
@@ -549,6 +572,9 @@ class TestOverdueDetection:
             user_id=patron.id,
             item_id=available_book.id,
             status=CheckoutStatus.active,
+            # Backdate checked_out_at too: ck_checkout_due_after_checkout
+            # requires due_date >= checked_out_at (server default is now()).
+            checked_out_at=utc_now() - timedelta(days=15),
             due_date=utc_now() - timedelta(hours=24),  # 24h overdue, within 48h grace
         )
         test_db.add(checkout)
@@ -571,6 +597,9 @@ class TestOverdueDetection:
             user_id=patron.id,
             item_id=available_book.id,
             status=CheckoutStatus.active,
+            # Backdate checked_out_at too: ck_checkout_due_after_checkout
+            # requires due_date >= checked_out_at (server default is now()).
+            checked_out_at=utc_now() - timedelta(days=26),
             due_date=utc_now() - timedelta(days=5),  # 5 days overdue, past 48h grace
         )
         test_db.add(checkout)
@@ -622,9 +651,15 @@ class TestCheckoutLimits:
             test_db.add(settings)
         await test_db.commit()
 
-        # Checkout 3 books (the limit)
+        # Checkout 3 books (the limit). Keep strong references to the Checkout
+        # objects: the session's identity map is weak, and if these are GC'd
+        # the limit resolver re-loads them from SQLite with NAIVE due_dates,
+        # which blows up against tz-aware utc_now() inside the service.
+        loans = []
         for i in range(3):
-            await create_checkout(patron, available_books[i].id, test_db)
+            loans.append(
+                (await create_checkout(patron, available_books[i].id, test_db)).checkout
+            )
             await test_db.commit()
 
         # 4th checkout should fail
@@ -1003,7 +1038,10 @@ class TestFullRoundTrip:
         test_db.add(hold)
         await test_db.commit()
 
-        # 3. Simulate time passing - checkout becomes overdue
+        # 3. Simulate time passing - checkout becomes overdue. Backdate
+        # checked_out_at along with due_date: ck_checkout_due_after_checkout
+        # requires due_date >= checked_out_at.
+        checkout.checked_out_at = utc_now() - timedelta(days=26)
         checkout.due_date = utc_now() - timedelta(days=5)
         await test_db.commit()
         await test_db.refresh(checkout)

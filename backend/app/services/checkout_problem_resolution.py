@@ -8,13 +8,14 @@ from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.circulation import Checkout, Hold, HoldStatus
 from app.models.user import User
 from app.models.fine import Fine, FineStatus
 from app.models.catalog import CatalogItem
 from app.core.error_codes import ErrorCode
-from app.core.datetime_utils import utc_now
+from app.core.datetime_utils import ensure_utc, utc_now
 
 
 @dataclass
@@ -281,9 +282,15 @@ class CheckoutProblemResolver:
         current_count = context.get("current_count", 0)
         max_checkouts = context.get("max_checkouts", 10)
 
-        # Get active checkouts to show what they have
-        stmt = select(Checkout).where(
-            (Checkout.user_id == patron.id) & (Checkout.returned_at.is_(None))
+        # Get active checkouts to show what they have. Eager-load the item:
+        # a lazy co.item on the async session raises MissingGreenlet, which
+        # turned the friendly at-limit message into a 500.
+        stmt = (
+            select(Checkout)
+            .options(selectinload(Checkout.item))
+            .where(
+                (Checkout.user_id == patron.id) & (Checkout.returned_at.is_(None))
+            )
         )
         result = await self.session.execute(stmt)
         checkouts = result.scalars().all()
@@ -291,13 +298,14 @@ class CheckoutProblemResolver:
         items_info = []
         for co in checkouts:
             if co.item:
+                due_date = ensure_utc(co.due_date)
                 items_info.append(
                     {
                         "checkout_id": co.id,
                         "item_title": co.item.title,
-                        "due_date": co.due_date.isoformat(),
-                        "days_until_due": (co.due_date - utc_now()).days,
-                        "is_overdue": co.due_date < utc_now(),
+                        "due_date": due_date.isoformat(),
+                        "days_until_due": (due_date - utc_now()).days,
+                        "is_overdue": due_date < utc_now(),
                     }
                 )
 

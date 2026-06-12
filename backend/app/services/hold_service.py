@@ -31,15 +31,14 @@ async def free_copy_count(item: CatalogItem, db: AsyncSession) -> int:
     """Copies neither on loan nor reserved by a ready hold.
 
     Each ready hold reserves one copy (it is captured on the hold shelf or
-    owed to the next patron). Titles with no copy records (digital/legacy)
-    have no physical copies to count; callers handle total_copies == 0 via
-    the title status instead.
+    owed to the next patron). Titles with no copy records (legacy items
+    that were never inventoried) circulate as ONE virtual copy, so they
+    are still loan-gated like the single physical thing they are.
     """
     total_copies = (await db.execute(
         select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
     )).scalar() or 0
-    if total_copies == 0:
-        return 0
+    circulating_copies = total_copies or 1
     active_loans = (await db.execute(
         select(func.count(Checkout.id)).where(
             Checkout.item_id == item.id,
@@ -52,7 +51,7 @@ async def free_copy_count(item: CatalogItem, db: AsyncSession) -> int:
             Hold.status == HoldStatus.ready,
         )
     )).scalar() or 0
-    return total_copies - active_loans - ready_holds
+    return circulating_copies - active_loans - ready_holds
 
 
 async def recompute_title_availability(item: CatalogItem | None, db: AsyncSession) -> None:
@@ -68,22 +67,14 @@ async def recompute_title_availability(item: CatalogItem | None, db: AsyncSessio
     total_copies = (await db.execute(
         select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
     )).scalar() or 0
+    # Titles with no copy records circulate as one virtual copy.
+    circulating_copies = total_copies or 1
     ready_holds = (await db.execute(
         select(func.count(Hold.id)).where(
             Hold.item_id == item.id,
             Hold.status == HoldStatus.ready,
         )
     )).scalar() or 0
-
-    if total_copies == 0:
-        # Digital/legacy titles without copy records are not loan-gated:
-        # only the hold-shelf capture is reflected in the status.
-        if ready_holds > 0:
-            item.status = ItemStatus.on_hold
-        elif item.status == ItemStatus.on_hold:
-            item.status = ItemStatus.available
-        return
-
     active_loans = (await db.execute(
         select(func.count(Checkout.id)).where(
             Checkout.item_id == item.id,
@@ -91,7 +82,7 @@ async def recompute_title_availability(item: CatalogItem | None, db: AsyncSessio
         )
     )).scalar() or 0
 
-    if total_copies - active_loans - ready_holds > 0:
+    if circulating_copies - active_loans - ready_holds > 0:
         item.status = ItemStatus.available
     elif ready_holds > 0:
         item.status = ItemStatus.on_hold
@@ -104,17 +95,9 @@ async def ready_hold_if_copy_free(
 ) -> bool:
     """Capture a free copy for a just-placed hold (ready immediately).
 
-    Returns True when the hold was readied. Zero-copy titles fall back to
-    the title status, mirroring the pre-copy-aware behavior.
+    Returns True when the hold was readied.
     """
-    total_copies = (await db.execute(
-        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
-    )).scalar() or 0
-    if total_copies == 0:
-        copy_free = item.status == ItemStatus.available
-    else:
-        copy_free = await free_copy_count(item, db) > 0
-    if not copy_free:
+    if await free_copy_count(item, db) <= 0:
         return False
 
     hold.status = HoldStatus.ready
