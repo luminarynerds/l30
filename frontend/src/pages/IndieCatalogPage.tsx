@@ -366,6 +366,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState(submittedQuery)
   const [showFilters, setShowFilters] = useState(!!selectedGenre || !!selectedRating)
   const [showStickySearch, setShowStickySearch] = useState(false)
+  const [stickySearchTop, setStickySearchTop] = useState(0)
   const [showCWPrefs, setShowCWPrefs] = useState(false)
   const heroRef = useRef<HTMLDivElement>(null)
   const browseRef = useRef<HTMLDivElement>(null)
@@ -380,6 +381,18 @@ export default function IndieCatalogPage(): React.ReactElement {
     observer.observe(heroRef.current)
     return () => observer.disconnect()
   }, [])
+
+  // The site header is sticky too; pin the search pill directly below it
+  useEffect(() => {
+    if (!showStickySearch) return
+    const measure = () => {
+      const header = document.querySelector('header')
+      setStickySearchTop(header ? Math.max(0, header.getBoundingClientRect().bottom) : 0)
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [showStickySearch])
 
   const scrollToBrowse = useCallback(() => {
     browseRef.current?.scrollIntoView({ behavior: settings.reduceMotion ? "auto" : "smooth", block: "start" })
@@ -513,9 +526,10 @@ export default function IndieCatalogPage(): React.ReactElement {
     <div className="space-y-8">
       {/* Sticky Search -- appears when scrolling past hero */}
       <div
+        style={{ top: stickySearchTop }}
         className={clsx(
-          'fixed top-0 left-0 right-0 z-50 transition-transform duration-300 bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-sm shadow-md',
-          showStickySearch ? 'translate-y-0' : '-translate-y-full'
+          'fixed left-0 right-0 z-40 transition-transform duration-300 bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-sm shadow-md',
+          showStickySearch ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         )}
       >
         <form
