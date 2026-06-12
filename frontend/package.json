@@ -125,7 +125,7 @@
     "happy-dom": "^20.9.0",
     "jest-axe": "^9.0.0",
     "knip": "^6.14.1",
-    "linkinator": "^7.5.3",
+    "linkinator": "^7.6.1",
     "msw": "^2.12.13",
     "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.12",
