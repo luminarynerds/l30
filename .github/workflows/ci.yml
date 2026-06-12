@@ -57,6 +57,10 @@ jobs:
             -c 'CREATE EXTENSION IF NOT EXISTS vector;' \
             -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;' \
             -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto;'
+      - name: Pre-create /app paths
+        # Several modules default to hardcoded /app paths (uploads, branding,
+        # cover cache); the runner user can't create them at request time.
+        run: sudo mkdir -p /app/uploads && sudo chown -R "$USER" /app
       - name: Run smoke suite
         working-directory: backend
         env:
