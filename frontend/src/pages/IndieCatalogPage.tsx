@@ -1016,7 +1016,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           </div>
 
           {visibleItems.length > 0 ? (
-            <div className="grid gap-4">
+            <div className="grid gap-4 lg:grid-cols-2">
               {visibleItems.map((ebook) => (
                 <EbookCard
                   key={ebook.id}
