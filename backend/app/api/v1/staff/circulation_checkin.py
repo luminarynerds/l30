@@ -29,19 +29,32 @@ async def staff_checkin_by_barcode(
     db: AsyncSession = Depends(get_db),
 ):
     """Check in an item by scanning its barcode."""
+    from ....services.checkout_service import send_pending_hold_notification
     from ....services.unified_circulation_service import checkin_by_barcode
+    from ..lifecycle import create_lifecycle_event
 
     try:
-        checkout_response, item, next_hold = await checkin_by_barcode(barcode=barcode, db=db)
+        checkout_response, item, next_hold, pending_notification = await checkin_by_barcode(
+            barcode=barcode,
+            db=db,
+            staff=staff_user,
+            create_lifecycle_event_func=create_lifecycle_event,
+        )
+        item_title = item.title
         await db.commit()
-        return {
-            "message": f"Checked in {item.title}",
-            "checkout": checkout_response,
-            "next_hold": next_hold,
-        }
     except Exception as e:
         await db.rollback()
         raise HTTPException(status_code=400, detail=str(e)) from e
+
+    # Send hold-ready notification AFTER commit so we never notify for
+    # a hold promotion that gets rolled back.
+    await send_pending_hold_notification(pending_notification)
+
+    return {
+        "message": f"Checked in {item_title}",
+        "checkout": checkout_response,
+        "next_hold": next_hold,
+    }
 
 
 @router.post("/checkin-condition-report")

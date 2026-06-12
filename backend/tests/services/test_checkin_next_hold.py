@@ -14,7 +14,7 @@ from app.core.security import hash_password
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.user import User, UserRole
-from app.services import unified_circulation_service as ucs
+from app.services import checkout_service as cs
 from app.services.unified_circulation_service import checkin_by_barcode
 
 
@@ -31,7 +31,8 @@ def _bypass_catalog_cache(monkeypatch):
     async def _noop():
         return 0
 
-    monkeypatch.setattr(ucs, "invalidate_catalog_cache", _noop)
+    # Cache invalidation now lives in the circulation core (return_checkout).
+    monkeypatch.setattr(cs, "invalidate_catalog_cache", _noop)
 
 
 async def _make_item(db, barcode: str = "TRAP-CARD-001") -> CatalogItem:
@@ -97,8 +98,8 @@ async def test_checkin_returns_next_hold_when_one_is_queued(test_db):
     await test_db.refresh(hold)
     hold_id = hold.id
 
-    _, _, next_hold_info = await checkin_by_barcode(
-        barcode=item_barcode, db=test_db, send_notifications=False
+    _, _, next_hold_info, _ = await checkin_by_barcode(
+        barcode=item_barcode, db=test_db
     )
 
     assert next_hold_info is not None
@@ -121,8 +122,8 @@ async def test_checkin_returns_no_next_hold_when_queue_empty(test_db):
     borrower = await _make_patron(test_db, "solo-borrower@example.com", "Solo", "Borrower")
     await _make_active_checkout(test_db, borrower.id, item.id)
 
-    _, _, next_hold_info = await checkin_by_barcode(
-        barcode=item_barcode, db=test_db, send_notifications=False
+    _, _, next_hold_info, _ = await checkin_by_barcode(
+        barcode=item_barcode, db=test_db
     )
 
     assert next_hold_info is None

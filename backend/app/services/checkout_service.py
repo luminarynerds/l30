@@ -1,9 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+"""Circulation core: checkout, checkin, renewal.
+
+Single source of truth for circulation semantics. The staff-desk entry
+points in unified_circulation_service are thin adapters over this module.
+"""
 
 from app.core.logging import get_logger
 from dataclasses import dataclass
-from datetime import timedelta, datetime
+from datetime import timedelta
 from typing import Optional
 
 from sqlalchemy import func, select, update
@@ -17,7 +22,8 @@ from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ..models.lifecycle import LifecycleEventType
 from ..models.user import User
 from ..core.authorization import (
-    get_checkout_duration,
+    check_card_expiration,
+    check_fine_block,
     get_checkout_limit,
     get_max_renewals,
     get_user_role_settings,
@@ -26,11 +32,16 @@ from .hold_service import process_expired_holds
 from .circulation_policy import get_loan_period_days
 from .fine_service import check_and_create_overdue_fine
 from .collection_alert_service import check_checkout_alerts
+from .checkout_problem_resolution import CheckoutProblemResolver, problem_details_to_dict
 from . import operations_audit_service as ops_audit
-from ..core.errors import APIError
-from ..core.exceptions import ConflictError
+from ..core.exceptions import (
+    BusinessLogicError,
+    ConflictError,
+    ForbiddenError,
+    ResourceNotFoundError,
+)
 from ..core.error_codes import ErrorCode
-from ..core.cache import get_redis, _acquire_lock, _release_lock
+from ..core.cache import get_redis, invalidate_catalog_cache, _acquire_lock, _release_lock
 from app.core.datetime_utils import utc_now
 from app.services.reports.cache_invalidator import invalidate_circulation_reports
 
@@ -52,16 +63,28 @@ class PendingHoldNotification:
 
 
 @dataclass
+class BumpedHoldNotification:
+
+    to_email: str
+    first_name: str
+    book_title: str
+    book_author: Optional[str]
+    disposition: str  # "bump_to_front" | "cancel"
+
+
+@dataclass
 class ReturnResult:
 
     item: Optional[CatalogItem]
     pending_notification: Optional[PendingHoldNotification] = None
+    promoted_hold: Optional[Hold] = None
 
 
 @dataclass
 class CheckoutResult:
 
     checkout: "Checkout"
+    item: Optional[CatalogItem] = None
     _redis_client: Optional[object] = None
     _lock_key: Optional[str] = None
     _lock_token: Optional[str] = None
@@ -95,6 +118,26 @@ async def send_pending_hold_notification(
     except Exception as e:  # noqa: BLE001 - notification boundary — email failure must not crash checkout flow
         logger.error("Failed to send hold notification: %s", e)
 
+
+async def send_bumped_hold_notification(notification: BumpedHoldNotification) -> None:
+    from ..core.email import (
+        send_hold_bumped_to_front_notification,
+        send_hold_released_notification,
+    )
+    try:
+        if notification.disposition == "bump_to_front":
+            await send_hold_bumped_to_front_notification(
+                notification.to_email, notification.first_name,
+                notification.book_title, notification.book_author,
+            )
+        else:
+            await send_hold_released_notification(
+                notification.to_email, notification.first_name,
+                notification.book_title, notification.book_author,
+            )
+    except Exception:  # noqa: BLE001 - notification boundary — email failure must not crash checkout flow
+        logger.exception("Failed to send bumped-hold notification")
+
 # Configuration constants (From circulation_config -> time_config.circulation)
 # LOAN_PERIOD_DAYS imported from circulation_config
 
@@ -102,6 +145,92 @@ async def send_pending_hold_notification(
 async def get_user_loan_period(user: User, db: AsyncSession) -> int:
     settings = await get_user_role_settings(user, db)
     return settings.checkout_duration_days if settings else LOAN_PERIOD_DAYS
+
+
+async def check_patron_eligibility(
+    patron: User,
+    db: AsyncSession,
+    *,
+    is_staff_operation: bool = False,
+    operation: str = "checkout",
+) -> None:
+    """Patron-status gate shared by checkout and renewal.
+
+    Staff may override a suspension (desk judgment call) but never a
+    deceased or blocked account. Card-expiry and fine/accountability
+    blocks are waived for staff-driven operations.
+    """
+    from .suspension_service import check_patron_suspension_status
+
+    can_circulate, reason, error_code = await check_patron_suspension_status(patron, db)
+    if not can_circulate:
+        if is_staff_operation and error_code == ErrorCode.PATRON_ACCOUNT_SUSPENDED:
+            logger.info(
+                "Staff override for suspended patron %s %s", patron.id, operation
+            )
+        else:
+            raise ForbiddenError(
+                code=error_code or ErrorCode.PATRON_BLOCKED,
+                message=reason or "Patron account cannot perform circulation operations.",
+            )
+
+    if not patron.is_active:
+        raise ForbiddenError(code=ErrorCode.PATRON_BLOCKED, message="Patron account is blocked")
+
+    if is_staff_operation:
+        return
+
+    card_valid, days_remaining = await check_card_expiration(patron, db)
+    if not card_valid:
+        days_expired = abs(days_remaining) if days_remaining is not None else 0
+        resolver = CheckoutProblemResolver(db)
+        problem = await resolver.resolve_problem(
+            ErrorCode.PATRON_CARD_EXPIRED,
+            patron,
+            context={"days_expired": days_expired},
+        )
+        raise ForbiddenError(
+            code=ErrorCode.PATRON_CARD_EXPIRED,
+            message=(
+                f"Your library card has expired ({days_expired} days ago). "
+                f"Please visit the circulation desk to renew your card."
+            ),
+            details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+        )
+
+    from .fine_service import FINE_FREE_MODE, OVERDUE_CHECKOUT_PAUSE_DAYS
+
+    can_proceed, balance_or_count = await check_fine_block(patron, db)
+    if not can_proceed:
+        resolver = CheckoutProblemResolver(db)
+        problem = await resolver.resolve_problem(
+            ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+            patron,
+            context={
+                "overdue_count": int(balance_or_count) if FINE_FREE_MODE else 0,
+                "fine_balance": float(balance_or_count) if not FINE_FREE_MODE else 0,
+            },
+        )
+        if FINE_FREE_MODE and balance_or_count > 0:
+            # In fine-free mode, the "balance" is actually the count of long-overdue items
+            count = int(balance_or_count)
+            raise ForbiddenError(
+                code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+                message=(
+                    f"You have {count} item(s) that have been overdue for more than "
+                    f"{OVERDUE_CHECKOUT_PAUSE_DAYS} days. Please return them to resume "
+                    f"checking out new items. We're happy to help if you need assistance!"
+                ),
+                details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+            )
+        raise ForbiddenError(
+            code=ErrorCode.PATRON_HAS_OUTSTANDING_FINE,
+            message=(
+                f"Outstanding balance (${balance_or_count:.2f}) for lost or damaged "
+                f"items. Please visit the circulation desk for assistance."
+            ),
+            details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+        )
 
 
 async def check_checkout_limit(user: User, db: AsyncSession) -> None:
@@ -121,16 +250,202 @@ async def check_checkout_limit(user: User, db: AsyncSession) -> None:
     current_count = len(checkouts)
 
     if current_count >= max_checkouts:
-        raise APIError(
-            status_code=400,
-            user_message=f"You have reached your limit of {max_checkouts} borrowed items. Return something before borrowing more.",
-            staff_detail=f"Checkout limit reached: patron has {current_count}/{max_checkouts} active checkouts (user_id={user.id}).",
-            next_steps=[
-                "Return one or more items at any branch or book drop.",
-                "Go to My Account > Checkouts to see what you have out.",
-                "Ask a staff member if you think this limit is incorrect.",
-            ],
+        resolver = CheckoutProblemResolver(db)
+        problem = await resolver.resolve_problem(
+            ErrorCode.QUOTA_EXCEEDED,
+            user,
+            context={"current_count": current_count, "max_checkouts": max_checkouts},
         )
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=(
+                f"You have reached your limit of {max_checkouts} borrowed items "
+                f"({current_count}/{max_checkouts}). Return something before borrowing more."
+            ),
+            details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+        )
+
+
+async def _handle_on_hold_item(
+    item: CatalogItem,
+    patron: User,
+    db: AsyncSession,
+    *,
+    is_staff_operation: bool,
+    override_hold: bool,
+    hold_disposition: Optional[str],
+    staff_user: Optional[User],
+    deferred_notifications: Optional[list],
+) -> None:
+    """Resolve an on_hold title before checkout.
+
+    The patron's own ready hold is fulfilled and checkout proceeds. A hold
+    belonging to another patron blocks checkout unless staff explicitly
+    override it with a disposition (bump_to_front or cancel).
+    """
+    own_hold_result = await db.execute(
+        select(Hold).where(
+            Hold.item_id == item.id,
+            Hold.user_id == patron.id,
+            Hold.status == HoldStatus.ready,
+        )
+    )
+    own_hold = own_hold_result.scalar_one_or_none()
+
+    if own_hold:
+        # Patron's own ready hold -- fulfill it and proceed.
+        own_hold.status = HoldStatus.fulfilled
+        return
+
+    # The ready hold belongs to a different patron.
+    other_hold_result = await db.execute(
+        select(Hold)
+        .where(
+            Hold.item_id == item.id,
+            Hold.status == HoldStatus.ready,
+        )
+        .order_by(Hold.position)
+        .with_for_update()
+    )
+    other_hold = other_hold_result.scalars().first()
+
+    if override_hold:
+        if not is_staff_operation:
+            raise ForbiddenError(
+                code=ErrorCode.ITEM_ON_HOLD,
+                message="Overriding a hold is a staff-only action.",
+            )
+        if hold_disposition not in ("bump_to_front", "cancel"):
+            raise BusinessLogicError(
+                code=ErrorCode.ITEM_ON_HOLD,
+                message=(
+                    "A hold disposition (bump_to_front or cancel) "
+                    "is required to override a hold."
+                ),
+            )
+        if other_hold is None:
+            raise BusinessLogicError(
+                code=ErrorCode.ITEM_ON_HOLD,
+                message=(
+                    "This item is marked on hold but has no active "
+                    "hold to override. Ask a supervisor to check the "
+                    "item's status."
+                ),
+            )
+
+        bumped_user = await db.get(User, other_hold.user_id)
+        bumped_title = item.title
+        bumped_author = item.author
+
+        if hold_disposition == "bump_to_front":
+            # Keep the hold; send the patron to the front of
+            # the queue as pending. The normal return flow
+            # re-promotes them when the walk-in returns it.
+            other_hold.status = HoldStatus.pending
+            other_hold.notified_at = None
+            other_hold.expires_at = None
+            other_hold.shelf_slot = None
+            other_hold.qr_pickup_code = None
+        else:  # cancel
+            other_hold.status = HoldStatus.cancelled
+            other_hold.cancelled_at = utc_now()
+            other_hold.cancelled_by = "staff"
+            other_hold.cancellation_reason = (
+                "Released by staff -- copy checked out in person."
+            )
+            remaining_result = await db.execute(
+                select(Hold)
+                .where(
+                    Hold.item_id == item.id,
+                    Hold.status.in_(
+                        [HoldStatus.pending, HoldStatus.ready]
+                    ),
+                )
+                .order_by(Hold.position)
+                .with_for_update()
+            )
+            for idx, h in enumerate(
+                remaining_result.scalars().all(), start=1
+            ):
+                h.position = idx
+
+        await ops_audit.log_hold_overridden(
+            db,
+            staff=staff_user,
+            bumped_patron=bumped_user,
+            item=item,
+            hold=other_hold,
+            disposition=hold_disposition,
+        )
+
+        if (
+            deferred_notifications is not None
+            and bumped_user is not None
+            and bumped_user.email
+        ):
+            deferred_notifications.append(
+                BumpedHoldNotification(
+                    to_email=bumped_user.email,
+                    first_name=bumped_user.first_name,
+                    book_title=bumped_title,
+                    book_author=bumped_author,
+                    disposition=hold_disposition,
+                )
+            )
+        # Checkout proceeds; item -> checked_out in create_checkout.
+        return
+
+    if is_staff_operation:
+        resolver = CheckoutProblemResolver(db)
+        problem = await resolver.resolve_problem(
+            ErrorCode.ITEM_ON_HOLD, patron, item,
+        )
+        bumped_user = (
+            await db.get(User, other_hold.user_id)
+            if other_hold else None
+        )
+        queue_count = (await db.execute(
+            select(func.count())
+            .select_from(Hold)
+            .where(
+                Hold.item_id == item.id,
+                Hold.status.in_(
+                    [HoldStatus.pending, HoldStatus.ready]
+                ),
+            )
+        )).scalar() or 0
+        if bumped_user:
+            _last = (bumped_user.last_name or "").strip()
+            _suffix = f" {_last[0]}." if _last else ""
+            held_patron_name = f"{bumped_user.first_name}{_suffix}"
+        else:
+            held_patron_name = "another patron"
+        hold_override_block = {
+            "hold_id": other_hold.id if other_hold else None,
+            "held_patron_name": held_patron_name,
+            "patron_on_way": bool(
+                other_hold.patron_on_way if other_hold else False
+            ),
+            "queue_length": queue_count,
+        }
+        detail = {"hold_override": hold_override_block}
+        if problem:
+            detail["problem"] = problem_details_to_dict(problem)
+        raise ConflictError(
+            code=ErrorCode.ITEM_ON_HOLD,
+            message="Item is on hold for another patron",
+            details=[detail],
+        )
+
+    resolver = CheckoutProblemResolver(db)
+    problem = await resolver.resolve_problem(
+        ErrorCode.ITEM_ON_HOLD, patron, item,
+    )
+    raise ConflictError(
+        code=ErrorCode.ITEM_ON_HOLD,
+        message="Item is on hold for another patron",
+        details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
+    )
 
 
 async def create_checkout(
@@ -138,6 +453,12 @@ async def create_checkout(
     item_id: int,
     db: AsyncSession,
     item_copy_id: Optional[int] = None,
+    *,
+    is_staff_operation: bool = False,
+    override_hold: bool = False,
+    hold_disposition: Optional[str] = None,
+    staff_user: Optional[User] = None,
+    deferred_notifications: Optional[list] = None,
 ) -> CheckoutResult:
     # Acquire distributed lock on item copy to prevent concurrent checkouts
     redis_client = None
@@ -156,6 +477,13 @@ async def create_checkout(
                 )
 
     try:
+        # Patron must be allowed to circulate (deceased/blocked/suspended,
+        # card expiry, fines). Staff operations waive card/fine blocks and
+        # may override a suspension.
+        await check_patron_eligibility(
+            user, db, is_staff_operation=is_staff_operation
+        )
+
         # Check user checkout limit based on role settings
         await check_checkout_limit(user, db)
 
@@ -168,84 +496,95 @@ async def create_checkout(
         item = result.scalar_one_or_none()
 
         if not item:
-            raise APIError(
-                status_code=404,
-                user_message="We could not find that item in our system.",
-                staff_detail=f"CatalogItem not found: item_id={item_id}.",
-                next_steps=[
-                    "Search the catalog to find the correct item.",
-                    "Ask a staff member to look up the item by barcode.",
-                ],
+            raise ResourceNotFoundError(
+                code=ErrorCode.CATALOG_ITEM_NOT_FOUND,
+                message="We could not find that item in our system.",
             )
 
         # Process any expired holds on this item first
         await process_expired_holds(db, item_id=item.id)
 
-        if item.status != ItemStatus.available:
-            raise APIError(
-                status_code=400,
-                user_message="This item is not available right now. It may be checked out or on hold for someone else.",
-                staff_detail=f"Item not available: item_id={item_id}, status={item.status}.",
-                next_steps=[
-                    "Place a hold so you are next in line when it is returned.",
-                    "Search the catalog to see if another copy is available.",
-                    "Ask a staff member to check when it might be returned.",
-                ],
+        if item.status == ItemStatus.on_hold:
+            await _handle_on_hold_item(
+                item,
+                user,
+                db,
+                is_staff_operation=is_staff_operation,
+                override_hold=override_hold,
+                hold_disposition=hold_disposition,
+                staff_user=staff_user,
+                deferred_notifications=deferred_notifications,
+            )
+        elif item.status not in (ItemStatus.available, ItemStatus.checked_out):
+            # Hard non-circulating status (reference, lost, in_transit,
+            # in_processing, withdrawn, ...) blocks unconditionally. "checked_out"
+            # is NOT a hard block: a multi-copy title can be marked checked_out
+            # while other copies are still free, so availability is decided by the
+            # copy-count check below rather than by the title status alone.
+            resolver = CheckoutProblemResolver(db)
+            problem = await resolver.resolve_problem(
+                ErrorCode.ITEM_NOT_AVAILABLE,
+                user,
+                item,
+            )
+            raise ConflictError(
+                code=ErrorCode.ITEM_NOT_AVAILABLE,
+                message=f"Item not available (status: {item.status})",
+                details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
             )
 
-        # Check for existing active checkout (with lock to prevent race)
-        existing = await db.execute(
-            select(Checkout)
+        # Availability is per-COPY, not per-title: a multi-copy title can be out
+        # to several patrons at once (one active loan per physical copy). Counting
+        # active loans uses item_id (so legacy NULL-bound loans still count).
+        active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
+
+        # A patron may not hold two copies of the same title.
+        own_active = await db.execute(
+            select(Checkout.id)
             .where(
-                Checkout.item_id == item_id,
-                Checkout.status == CheckoutStatus.active,
+                Checkout.item_id == item.id,
+                Checkout.user_id == user.id,
+                Checkout.status.in_(active_statuses),
             )
-            .with_for_update()
+            .limit(1)
         )
-        if existing.scalar_one_or_none():
-            raise APIError(
-                status_code=400,
-                user_message="This item is currently checked out to another member.",
-                staff_detail=f"Active checkout already exists for item_id={item_id}.",
-                next_steps=[
-                    "Place a hold to get it when it is returned.",
-                    "Search the catalog to see if another copy is available.",
-                ],
+        if own_active.first() is not None:
+            raise ConflictError(
+                code=ErrorCode.CHECKOUT_EXISTS,
+                message="You already have this item checked out.",
             )
 
-        # Check for existing active checkout by item_copy_id if provided
+        # The specific physical copy must not already be out.
         if item_copy_id is not None:
             existing_copy = await db.execute(
-                select(Checkout)
+                select(Checkout.id)
                 .where(
                     Checkout.item_copy_id == item_copy_id,
-                    Checkout.status == CheckoutStatus.active,
+                    Checkout.status.in_(active_statuses),
                 )
                 .with_for_update()
             )
-            if existing_copy.scalar_one_or_none():
+            if existing_copy.first() is not None:
                 raise ConflictError(
                     code=ErrorCode.ITEM_CHECKED_OUT,
                     message="This item copy is already checked out",
                 )
 
-        # Check if user already has this specific item
-        user_existing = await db.execute(
-            select(Checkout).where(
-                Checkout.user_id == user.id,
-                Checkout.item_id == item_id,
-                Checkout.status == CheckoutStatus.active,
+        # Block only when NO copy is free (all copies out). Titles with no copy
+        # records (total_copies == 0, e.g. digital) are not gated here.
+        total_copies = (await db.execute(
+            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+        )).scalar() or 0
+        active_loans = (await db.execute(
+            select(func.count(Checkout.id)).where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_(active_statuses),
             )
-        )
-        if user_existing.scalar_one_or_none():
-            raise APIError(
-                status_code=400,
-                user_message="You already have this item checked out.",
-                staff_detail=f"Duplicate checkout attempt: user_id={user.id} already has item_id={item_id} active.",
-                next_steps=[
-                    "Check My Account > Checkouts to see your current items.",
-                    "Return the item first if you want to reset the due date.",
-                ],
+        )).scalar() or 0
+        if total_copies > 0 and active_loans >= total_copies:
+            raise ConflictError(
+                code=ErrorCode.ITEM_CHECKED_OUT,
+                message="All copies are checked out",
             )
 
         # Resolve loan period via (collection x role x item_type x binding) policy matrix
@@ -254,32 +593,23 @@ async def create_checkout(
 
         checkout = Checkout(
             user_id=user.id,
-            item_id=item_id,
+            item_id=item.id,
             item_copy_id=item_copy_id,
             due_date=due_date,
             status=CheckoutStatus.active,
         )
         db.add(checkout)
-        await db.flush()
 
-        # Calculate real availability from copy counts
-        total_copies = (await db.execute(
-            select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item_id)
-        )).scalar() or 0
-        active_loans = (await db.execute(
-            select(func.count(Checkout.id))
-            .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-            .where(ItemCopy.catalog_item_id == item_id)
-            .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
-        )).scalar() or 0
-        if total_copies > 0 and active_loans >= total_copies:
+        # Mark the TITLE checked_out only when this loan takes the last free copy;
+        # otherwise leave the status as-is so remaining copies stay checkout-able
+        # (active_loans was counted before this checkout, so +1 includes it).
+        if total_copies > 0 and (active_loans + 1) >= total_copies:
             item.status = ItemStatus.checked_out
-        # If copies remain available, leave status as-is
 
         # Use atomic SQL increment to avoid lost updates on the counter
         await db.execute(
             update(CatalogItem)
-            .where(CatalogItem.id == item_id)
+            .where(CatalogItem.id == item.id)
             .values(total_checkouts=func.coalesce(CatalogItem.total_checkouts, 0) + 1)
         )
 
@@ -291,13 +621,15 @@ async def create_checkout(
         )
 
         # Check for collection alerts after checkout is created
-        await check_checkout_alerts(db, item_id, item.location)
+        await check_checkout_alerts(db, item.id, item.location)
 
-        # Invalidate circulation report cache so next report reflects this checkout
+        # Invalidate caches so reports and catalog views reflect this checkout
         await invalidate_circulation_reports()
+        await invalidate_catalog_cache()
 
         return CheckoutResult(
             checkout=checkout,
+            item=item,
             _redis_client=redis_client,
             _lock_key=lock_key,
             _lock_token=lock_token,
@@ -392,10 +724,10 @@ async def return_checkout(
             select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
         )).scalar() or 0
         active_loans = (await db.execute(
-            select(func.count(Checkout.id))
-            .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
-            .where(ItemCopy.catalog_item_id == item.id)
-            .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+            select(func.count(Checkout.id)).where(
+                Checkout.item_id == item.id,
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
         )).scalar() or 0
         if total_copies == 0 or active_loans < total_copies:
             item.status = ItemStatus.available
@@ -438,10 +770,15 @@ async def return_checkout(
             related_checkout_id=checkout.id,
         )
 
-    # Invalidate circulation report cache so next report reflects this return
+    # Invalidate caches so reports and catalog views reflect this return
     await invalidate_circulation_reports()
+    await invalidate_catalog_cache()
 
-    return ReturnResult(item=item, pending_notification=pending_notification)
+    return ReturnResult(
+        item=item,
+        pending_notification=pending_notification,
+        promoted_hold=next_hold,
+    )
 
 
 async def renew_checkout(
@@ -449,30 +786,30 @@ async def renew_checkout(
     user: User,
     db: AsyncSession,
     create_lifecycle_event_func=None,
+    *,
+    is_staff_operation: bool = False,
 ) -> None:
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        raise APIError(
-            status_code=400,
-            user_message="This item cannot be renewed because it is not currently checked out.",
-            staff_detail=f"Renewal attempted on non-active checkout_id={checkout.id}, status={checkout.status}.",
-            next_steps=[
-                "Check My Account > Checkouts to see your current items.",
-                "Contact a staff member if you think this is an error.",
-            ],
+        raise ConflictError(
+            code=ErrorCode.INVALID_STATE,
+            message="This item cannot be renewed because it is not currently checked out.",
         )
+
+    # Patron must be allowed to circulate (deceased/blocked/suspended,
+    # card expiry, fines). Staff operations waive card/fine blocks.
+    await check_patron_eligibility(
+        user, db, is_staff_operation=is_staff_operation, operation="renewal"
+    )
 
     # Check renewal limit based on role settings
     max_renewals = await get_max_renewals(user, db)
     if checkout.renewal_count >= max_renewals:
-        raise APIError(
-            status_code=400,
-            user_message=f"You have already renewed this item the maximum number of times ({max_renewals}). It needs to be returned.",
-            staff_detail=f"Max renewals reached: checkout_id={checkout.id}, renewal_count={checkout.renewal_count}/{max_renewals}, user_id={user.id}.",
-            next_steps=[
-                "Return the item at any branch or book drop.",
-                "Check the catalog again after returning - it may be available to borrow again if no one else is waiting.",
-                "Ask a staff member if you need more time for a specific reason.",
-            ],
+        raise BusinessLogicError(
+            code=ErrorCode.QUOTA_EXCEEDED,
+            message=(
+                f"You have already renewed this item the maximum number of "
+                f"times ({max_renewals}). It needs to be returned."
+            ),
         )
 
     # Lock holds to prevent race condition where a hold is placed between check and renewal
@@ -484,16 +821,13 @@ async def renew_checkout(
         )
         .with_for_update()
     )
-    if holds_result.scalar_one_or_none():
-        raise APIError(
-            status_code=400,
-            user_message="This item cannot be renewed because someone else is waiting for it. Please return it by your due date.",
-            staff_detail=f"Renewal blocked by active hold on item_id={checkout.item_id}, checkout_id={checkout.id}.",
-            next_steps=[
-                "Return the item at any branch or book drop by your due date.",
-                "Search the catalog to see if a similar item is available.",
-                "Ask a staff member if you need help finding an alternative.",
-            ],
+    if holds_result.scalars().first() is not None:
+        raise ConflictError(
+            code=ErrorCode.ITEM_ON_HOLD,
+            message=(
+                "This item cannot be renewed because someone else is waiting "
+                "for it. Please return it by your due date."
+            ),
         )
 
     # Use policy-matrix loan period for renewals (per role x item_type x binding)

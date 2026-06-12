@@ -223,7 +223,7 @@ class TestRenewalCardExpiration:
     ):
         """Test that renewal is blocked for patrons with expired cards."""
         from app.core.security import hash_password
-        from app.services.unified_circulation_service import renew_checkout
+        from app.services.checkout_service import renew_checkout
         from app.core.exceptions import ForbiddenError
         from app.core.error_codes import ErrorCode
 
@@ -257,12 +257,7 @@ class TestRenewalCardExpiration:
 
         # Renewal should fail
         with pytest.raises(ForbiddenError) as exc_info:
-            await renew_checkout(
-                checkout_id=checkout.id,
-                patron_id=patron.id,
-                db=test_db,
-                allow_override=False,
-            )
+            await renew_checkout(checkout, patron, db=test_db)
 
         assert exc_info.value.code == ErrorCode.PATRON_CARD_EXPIRED
 

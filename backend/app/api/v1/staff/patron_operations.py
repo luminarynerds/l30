@@ -2414,7 +2414,7 @@ async def quick_checkout_for_patron(
     # Commit before sending email so we never notify for a bump that rolls back.
     await db.commit()
 
-    from ....services.unified_circulation_service import send_bumped_hold_notification
+    from ....services.checkout_service import send_bumped_hold_notification
     for notification in deferred_notifications:
         await send_bumped_hold_notification(notification)
 
@@ -2433,13 +2433,10 @@ async def renew_all_eligible_for_patron(
     db: AsyncSession = Depends(get_db),
 ):
     """Renew all eligible checkouts for a patron."""
-    from ....core.authorization import get_max_renewals
-    from ....services.checkout_service import get_user_loan_period
-    from ....services.circulation_policy import get_loan_period_days
+    from ....services.checkout_service import renew_checkout
+    from ..lifecycle import create_lifecycle_event
 
     patron = await get_or_404(db, User, patron_id, "Patron not found")
-    MAX_RENEWALS = await get_max_renewals(patron, db)
-    DEFAULT_RENEWAL_PERIOD_DAYS = await get_user_loan_period(patron, db)
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -2454,45 +2451,23 @@ async def renew_all_eligible_for_patron(
     failures: list[dict] = []
 
     for checkout, item in checkouts_result.all():
-        if checkout.renewal_count >= MAX_RENEWALS:
-            failures.append({
-                "item_id": checkout.item_id,
-                "item_title": item.title if item else "Unknown",
-                "reason": f"Maximum renewals ({MAX_RENEWALS}) reached",
-            })
-            continue
-
-        holds_result = await db.execute(
-            select(func.count(Hold.id)).where(
-                Hold.item_id == checkout.item_id,
-                Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+        try:
+            # The circulation core handles renewal limits, hold blocks,
+            # policy-matrix loan periods, audit, and lifecycle events.
+            # Eligibility checks all run before any mutation, so a failed
+            # item leaves the shared transaction clean for the next one.
+            await renew_checkout(
+                checkout, patron, db, create_lifecycle_event,
+                is_staff_operation=True,
             )
-        )
-        if (holds_result.scalar() or 0) > 0:
+        except Exception as e:  # noqa: BLE001  # per-item boundary — record failure and continue
+            reason = getattr(e, "detail", None) or getattr(e, "message", None) or str(e)
             failures.append({
                 "item_id": checkout.item_id,
                 "item_title": item.title if item else "Unknown",
-                "reason": "Item has pending holds",
+                "reason": str(reason),
             })
             continue
-
-        from ....services import operations_audit_service as ops_audit
-        from app.core.datetime_utils import utc_now
-
-        old_due_date = checkout.due_date
-        renewal_period = (
-            await get_loan_period_days(patron, item, db)
-            if item is not None
-            else DEFAULT_RENEWAL_PERIOD_DAYS
-        )
-        checkout.due_date = utc_now() + timedelta(days=renewal_period)
-        checkout.renewal_count += 1
-        checkout.status = CheckoutStatus.active
-
-        await ops_audit.log_checkout_renewed(
-            db, patron=patron, checkout=checkout,
-            previous_due_date=old_due_date, new_due_date=checkout.due_date,
-        )
 
         renewals.append(CheckoutResponse(
             id=checkout.id,
@@ -2507,34 +2482,7 @@ async def renew_all_eligible_for_patron(
             item_author=item.author if item else None,
         ))
 
-    try:
-        await db.commit()
-    except Exception as e:
-        await db.rollback()
-        error_msg = str(e).lower()
-        if "ix_active_item_checkout" in error_msg or "duplicate key" in error_msg:
-            successful_renewals = []
-            for renewal in renewals:
-                try:
-                    result = await db.execute(
-                        select(Checkout).where(Checkout.id == renewal.id)
-                    )
-                    checkout = result.scalar_one()
-                    checkout.due_date = renewal.due_date
-                    checkout.renewal_count = renewal.renewal_count
-                    checkout.status = CheckoutStatus.active
-                    await db.commit()
-                    successful_renewals.append(renewal)
-                except Exception:  # noqa: BLE001  # per-renewal — record failure and continue
-                    await db.rollback()
-                    failures.append({
-                        "item_id": renewal.item_id,
-                        "item_title": renewal.item_title or "Unknown",
-                        "reason": "Item is currently checked out to another patron",
-                    })
-            renewals = successful_renewals
-        else:
-            raise
+    await db.commit()
 
     return RenewAllResponse(
         renewed_count=len(renewals),

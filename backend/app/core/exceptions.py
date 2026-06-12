@@ -93,12 +93,14 @@ class ForbiddenError(APIError):
         self,
         code: ErrorCode = ErrorCode.INSUFFICIENT_PERMISSIONS,
         message: Optional[str] = None,
+        details: Optional[List[Dict[str, Any]]] = None,
         headers: Optional[Dict[str, str]] = None,
     ):
         super().__init__(
             code=code,
             message=message or get_error_message(code),
             status_code=403,
+            details=details,
             headers=headers,
         )
 
