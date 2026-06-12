@@ -126,7 +126,7 @@ export default function DonatePage(): React.ReactElement {
             type="number"
             placeholder="Other amount"
             value={customAmount}
-            onChange={(e) => { setCustomAmount(e.target.value); setSelectedAmount(null) }}
+            onChange={(e) => { setCustomAmount(e.target.value); setSelectedAmount(e.target.value ? null : 25) }}
             className="w-32 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-center"
             aria-label="Enter custom donation amount"
             min="1"
