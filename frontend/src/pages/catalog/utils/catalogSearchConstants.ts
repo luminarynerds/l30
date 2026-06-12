@@ -6,8 +6,15 @@ import { type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
 
 export const QUIET_BANNER_KEY = 'lsc-quiet-mode-banner-dismissed'
 
+/** Sort values accepted from the URL and persisted prefs (validation allowlist). */
+export const CATALOG_SORT_VALUES: readonly string[] = [
+  'relevance', 'title', 'author', 'year', 'popularity', 'recently_added',
+]
+
 export const SORT_OPTIONS: { value: string; labelKey: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
   { value: 'relevance', labelKey: 'catalog.sort.relevance', sortBy: 'relevance', sortDirection: 'desc' },
+  { value: 'popularity', labelKey: 'catalog.sort.popularity', sortBy: 'popularity', sortDirection: 'desc' },
+  { value: 'recently-added', labelKey: 'catalog.sort.recentlyAdded', sortBy: 'recently_added', sortDirection: 'desc' },
   { value: 'title-asc', labelKey: 'catalog.sort.titleAZ', sortBy: 'title', sortDirection: 'asc' },
   { value: 'title-desc', labelKey: 'catalog.sort.titleZA', sortBy: 'title', sortDirection: 'desc' },
   { value: 'author-asc', labelKey: 'catalog.sort.authorAZ', sortBy: 'author', sortDirection: 'asc' },

@@ -144,4 +144,31 @@ describe('EventQuickChips', () => {
     expect(screen.getByRole('button', { name: /drop-in only/i }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('button', { name: /teens/i }).getAttribute('aria-pressed')).toBe('true')
   })
+
+  it('renders always-visible accessibility provision chips', () => {
+    render(<Harness />)
+    expect(screen.getByRole('button', { name: /sensory-friendly/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^asl$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /captioned/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /step-free/i })).toBeInTheDocument()
+  })
+
+  it('accessibility chips are multi-select and write repeated ?accessibility= params', async () => {
+    const user = userEvent.setup()
+    let lastSearch = ''
+    render(<Harness onLoc={(s) => { lastSearch = s }} />)
+    await user.click(screen.getByRole('button', { name: /sensory-friendly/i }))
+    await user.click(screen.getByRole('button', { name: /^asl$/i }))
+    expect(lastSearch).toContain('accessibility=sensory_friendly')
+    expect(lastSearch).toContain('accessibility=asl_provided')
+    // Re-clicking clears just that one.
+    await user.click(screen.getByRole('button', { name: /^asl$/i }))
+    expect(lastSearch).not.toContain('accessibility=asl_provided')
+    expect(lastSearch).toContain('accessibility=sensory_friendly')
+  })
+
+  it('hydrates accessibility provisions from the URL on mount', () => {
+    render(<Harness initialEntries={['/events?accessibility=captioning_provided']} />)
+    expect(screen.getByRole('button', { name: /captioned/i }).getAttribute('aria-pressed')).toBe('true')
+  })
 })

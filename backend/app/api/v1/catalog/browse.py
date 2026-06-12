@@ -866,9 +866,21 @@ async def get_random_item(
     request: Request,
     item_type: ItemType | None = Query(None, description="Filter by item type"),
     status: ItemStatus | None = Query(None, description="Filter by status"),
+    year_min: int | None = Query(None, description="Minimum publication year"),
+    year_max: int | None = Query(None, description="Maximum publication year"),
+    is_large_print: bool | None = Query(None, description="Filter by large print editions"),
+    min_lexile: int | None = Query(None, ge=-400, le=2000, description="Min Lexile (inclusive)"),
+    max_lexile: int | None = Query(None, ge=-400, le=2000, description="Max Lexile (inclusive)"),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a random catalog item, optionally filtered by type and status."""
+    """Get a random catalog item honoring the patron's active browse filters.
+
+    "Surprise me" on /catalog should respect the format / availability / year /
+    large-print / reading-level filters the patron has set, so it stops
+    surfacing junk (e.g. a customs-service report) when they asked for, say, an
+    available audiobook. Filters map to direct CatalogItem columns; language
+    (a BIBFRAME join) is intentionally not applied here.
+    """
     from sqlalchemy.sql.expression import func as sql_func
 
     query = select(CatalogItem).options(selectinload(CatalogItem.images)).where(
@@ -884,6 +896,16 @@ async def get_random_item(
         query = query.where(CatalogItem.item_type == item_type)
     if status:
         query = query.where(CatalogItem.status == status)
+    if year_min is not None:
+        query = query.where(CatalogItem.publication_year >= year_min)
+    if year_max is not None:
+        query = query.where(CatalogItem.publication_year <= year_max)
+    if is_large_print is not None:
+        query = query.where(CatalogItem.is_large_print == is_large_print)
+    if min_lexile is not None:
+        query = query.where(CatalogItem.lexile_number >= min_lexile)
+    if max_lexile is not None:
+        query = query.where(CatalogItem.lexile_number <= max_lexile)
 
     query = query.order_by(sql_func.random()).limit(1)
     result = await db.execute(query)

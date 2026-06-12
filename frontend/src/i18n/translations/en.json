@@ -1070,6 +1070,24 @@
     }
   },
   "catalog": {
+    "mood": {
+      "browseTagAria": "Browse {mood} titles",
+      "browseTagTitle": "Browse more like this",
+      "legend": {
+        "trigger": "What do the mood tags mean?",
+        "title": "Mood tags explained",
+        "intro": "Mood tags describe how a title feels, so you can pick by what you're in the mood for. Tap any tag to browse more like it.",
+        "close": "Close mood tag explainer",
+        "calm": "Quiet, low-stakes, easy to put down and pick back up.",
+        "gentle": "Soft and reassuring, nothing jarring.",
+        "hopeful": "Ends in a better place than it starts; leaves you lifted.",
+        "funny": "Meant to make you laugh.",
+        "intense": "High-stakes and gripping. On audiobooks this describes the story's content (tension, violence, distress), not a loud or fast narration.",
+        "dark": "Heavy themes (grief, dread, the worst of people). Not necessarily sad, but not light.",
+        "mindBending": "Plays with ideas, reality, or structure; expect to think.",
+        "personal": "Intimate, first-person, identity-forward. Often memoir or own-voices."
+      }
+    },
     "activeFilters": "Active filters:",
     "addToFavorites": "Add to favorites",
     "addToList": "Add to list",
@@ -1080,6 +1098,12 @@
     "available": "Available",
     "availableCopies": "{available} of {total} available",
     "allCopiesOut": "All copies out",
+    "chip": {
+      "available": "Available",
+      "nOfMAvailable": "{available} of {total} available",
+      "allCopiesOut": "All copies out · place hold",
+      "checkedOut": "Checked out · place hold"
+    },
     "availableNow": "Available Now",
     "availableNowOnly": "Available Now Only",
     "backToTop": "Back to top",
@@ -1263,7 +1287,8 @@
       "topic": "Topic",
       "language": "Language",
       "publicationYear": "Publication Year",
-      "publisher": "Publisher"
+      "publisher": "Publisher",
+      "moreFilters": "More filters"
     },
     "facets": {
       "subjects": "Subjects",
@@ -1376,6 +1401,8 @@
     },
     "sort": {
       "relevance": "Relevance",
+      "popularity": "Most popular",
+      "recentlyAdded": "Recently added",
       "titleAZ": "Title (A-Z)",
       "titleZA": "Title (Z-A)",
       "authorAZ": "Author (A-Z)",
@@ -2247,8 +2274,21 @@
       "kids": "Kids",
       "teens": "Teens",
       "adults": "Adults",
-      "seniors": "Seniors"
+      "seniors": "Seniors",
+      "accessibilityLabel": "Accessibility provisions",
+      "accessibilityHeading": "Access:",
+      "sensoryFriendly": "Sensory-friendly",
+      "asl": "ASL",
+      "captioned": "Captioned",
+      "stepFree": "Step-free"
     },
+    "relative": {
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    },
+    "startingSoon": "Starting soon",
+    "addToCalendar": "Add to calendar",
+    "addToCalendarFor": "Add {{title}} to my calendar",
     "rating": {
       "outOf": "{rating} out of 5 stars",
       "reviewCount": "{count, plural, =1 {1 review} other {# reviews}}"
@@ -2276,7 +2316,6 @@
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
     "inLanguage": "In {language}",
-    "startingSoon": "Starting soon",
     "startsToday": "Today, {time}",
     "startsTomorrow": "Tomorrow, {time}",
     "status": {
@@ -2308,7 +2347,13 @@
       "captioning": "Captioning provided",
       "assistiveListening": "Assistive listening",
       "sensory": "Sensory-friendly",
-      "largePrint": "Large print available"
+      "largePrint": "Large print available",
+      "wheelchairShort": "Step-free",
+      "aslShort": "ASL",
+      "captioningShort": "Captioned",
+      "assistiveListeningShort": "Hearing loop",
+      "sensoryShort": "Sensory-friendly",
+      "largePrintShort": "Large print"
     },
     "dropInEvent": "No registration required — just show up!",
     "unlimitedCapacity": "Unlimited capacity",
