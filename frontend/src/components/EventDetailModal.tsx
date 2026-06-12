@@ -10,6 +10,7 @@ import { getRelatedEvents, type Event } from '@/api/api'
 import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { getCapacityUrgency as getCapacityUrgencyShared } from '@/pages/events/utils/eventsPageUtils'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useCountdown } from '@/pages/events/hooks/useCountdown'
 import EventReviewForm from './EventReviewForm'
 import ShareButton from './ShareButton'
 import { generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/calendarExport'
@@ -98,30 +99,6 @@ interface EventDetailModalProps {
   onEventClick?: (event: Event) => void
 }
 
-
-// Calm "starting soon" signal. No hour-scale countdown and no urgency: a
-// running clock is an anxiety trigger. Returns minutes-until only inside the
-// final hour (null otherwise), so the UI can show a gentle heads-up at most.
-function useStartingSoon(startTime: string): { minutesUntil: number | null } {
-  const [minutesUntil, setMinutesUntil] = useState<number | null>(null)
-
-  useEffect(() => {
-    const compute = () => {
-      const diff = new Date(startTime).getTime() - Date.now()
-      if (diff <= 0 || diff > 60 * 60 * 1000) {
-        setMinutesUntil(null)
-        return
-      }
-      setMinutesUntil(Math.max(1, Math.ceil(diff / 60000)))
-    }
-
-    compute()
-    const interval = setInterval(compute, 60000)
-    return () => clearInterval(interval)
-  }, [startTime])
-
-  return { minutesUntil }
-}
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr)
@@ -355,7 +332,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const [showCalendarMenu, setShowCalendarMenu] = useState(false)
   const calendarMenuRef = useRef<HTMLDivElement>(null)
   const calendarButtonRef = useRef<HTMLButtonElement>(null)
-  const { minutesUntil } = useStartingSoon(event.start_time)
+  const { upcomingStart } = useCountdown(event.start_time)
   const { settings } = useAccessibility()
 
   // Close modal on Escape key
@@ -605,16 +582,23 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               </div>
             )}
 
-            {/* Calm "starting soon" heads-up, only within the final hour. No
-                countdown clock, no alarm, no pulse: a running timer reads as
-                pressure. Just a quiet sage note. */}
-            {minutesUntil !== null && (
+            {/* Calm "when it starts" heads-up. No countdown clock, no alarm,
+                no pulse: a running timer reads as pressure. "Starting soon"
+                only within the final hour; otherwise a quiet relative-day
+                note for events inside 24h. */}
+            {upcomingStart && (
               <div
                 className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-lsc-sage/15 text-lsc-sage-dark dark:bg-lsc-sage/20 dark:text-lsc-sage-light"
                 aria-live="polite"
               >
                 <Clock aria-hidden="true" className="w-5 h-5" />
-                <span>{t('events.startingSoon', 'Starting soon')}</span>
+                <span>
+                  {upcomingStart.kind === 'soon'
+                    ? t('events.startingSoon')
+                    : upcomingStart.kind === 'today'
+                    ? t('events.startsToday', { time: upcomingStart.time })
+                    : t('events.startsTomorrow', { time: upcomingStart.time })}
+                </span>
               </div>
             )}
 

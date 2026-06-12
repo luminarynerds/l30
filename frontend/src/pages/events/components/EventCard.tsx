@@ -66,10 +66,10 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
-  // Calm "starting soon" signal: non-null only within the final hour before
-  // start. No hour-scale countdown, no alarm. Everything else shows a relative
-  // date label (formatCalmStartLabel) computed at render.
-  const { minutesUntil } = useCountdown(event.start_time)
+  // Calm "when does this start" signal: "Starting soon" pill only within the
+  // final hour; relative-day phrasing ("Today, 4 PM") inside 24h. No
+  // hour-scale countdown, no alarm.
+  const { upcomingStart } = useCountdown(event.start_time)
 
   // Check if event is new (created within last 7 days)
   const isNew = event.created_at && isNewThisWeek(event.created_at)
@@ -266,7 +266,7 @@ export default function EventCard({ event, onRegister, isPast = false, isBookmar
                 {!isPast && (
                   <p className="mt-1.5 text-xs sm:text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                     {formatCalmStartLabel(event.start_time)}
-                    {minutesUntil !== null && (
+                    {upcomingStart?.kind === 'soon' && (
                       <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
                         {t('events.startingSoon', 'Starting soon')}
                       </span>
