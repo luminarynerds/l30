@@ -235,6 +235,14 @@ class Settings(BaseSettings):
 
     # Storage
     storage_local_path: str = Field(default="/app/uploads", alias="STORAGE_LOCAL_PATH")
+    indie_ebook_storage_subdir: str = Field(
+        default="indie_ebooks", alias="INDIE_EBOOK_STORAGE_SUBDIR"
+    )
+
+    @property
+    def indie_ebook_storage_path(self) -> str:
+        from pathlib import Path
+        return str(Path(self.storage_local_path) / self.indie_ebook_storage_subdir)
 
     # Database Pool
     db_pool_size: int = Field(default=10, alias="DB_POOL_SIZE")
