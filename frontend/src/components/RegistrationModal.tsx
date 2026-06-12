@@ -48,7 +48,10 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
     patron_name: user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : '',
     patron_email: user?.email || '',
     patron_phone: user?.phone || '',
-    reminder_requested: true,
+    // Opt-IN: an emailed reminder is off unless the patron checks the box.
+    // Pre-checked email consent is a dark pattern; the .ics export covers the
+    // "help me remember" need without auto-enrolling anyone in email.
+    reminder_requested: false,
     // Photo release consent. Defaults to null ("not yet answered" /
     // "not asked"). The submit handler decides whether to send the value
     // based on event.photos_will_be_taken.
