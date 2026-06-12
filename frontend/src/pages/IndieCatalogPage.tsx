@@ -404,6 +404,21 @@ export default function IndieCatalogPage(): React.ReactElement {
     staleTime: 10 * 60 * 1000,
   })
   const featuredBook = discoveryData?.featured?.[0]
+  // Live genre taxonomy from the API; fall back to the hardcoded list while loading
+  const apiGenres = discoveryData?.popular_genres
+  const hasApiGenres = !!apiGenres && apiGenres.length > 0
+  const genreOptions = hasApiGenres
+    ? apiGenres.map((g) => ({ label: `${formatGenre(g.name)} (${g.count})`, value: g.name }))
+    : GENRES.map((g) => ({ label: g, value: g }))
+  const genreChips = hasApiGenres
+    ? [
+        { label: 'All', value: '' },
+        ...[...apiGenres]
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8)
+          .map((g) => ({ label: `${formatGenre(g.name)} (${g.count})`, value: g.name })),
+      ]
+    : GENRE_CHIPS
   const staffPicks = discoveryData?.staff_picks || []
   const newArrivals = discoveryData?.new_arrivals || []
 
@@ -857,7 +872,7 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {/* Genre Quick Filters */}
       <div className="flex gap-2 overflow-x-auto pb-2 max-w-2xl mx-auto scrollbar-thin" role="group" aria-label="Filter by genre">
-        {GENRE_CHIPS.map((chip) => (
+        {genreChips.map((chip) => (
           <button
             key={chip.label}
             onClick={() => updateParams({ genre: chip.value, page: '' })}
@@ -899,8 +914,8 @@ export default function IndieCatalogPage(): React.ReactElement {
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
                 <option value="">All Genres</option>
-                {GENRES.map((genre) => (
-                  <option key={genre} value={genre}>{genre}</option>
+                {genreOptions.map((genre) => (
+                  <option key={genre.value} value={genre.value}>{genre.label}</option>
                 ))}
               </select>
             </div>
