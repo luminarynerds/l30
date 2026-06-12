@@ -158,7 +158,7 @@ class MetisLibOpdsClient:
         settings = get_settings()
         url = (
             f"{settings.metislib_base_url.rstrip('/')}"
-            f"/api/v1/opds/borrow/{metislib_ebook_id}"
+            f"/opds/borrow/{metislib_ebook_id}"
         )
         headers = {
             "Authorization": f"Bearer {settings.metislib_api_key}",

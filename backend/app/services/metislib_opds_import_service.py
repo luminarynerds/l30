@@ -70,13 +70,15 @@ class MetisLibOpdsImporter:
         if is_new:
             row = IndieEbook(metislib_ebook_id=entry.metislib_ebook_id)
             stats["created"] += 1
+        else:
+            stats["updated"] += 1
+
+        if is_new or not row.copies_owned:
             copies_owned = entry.copies_total if entry.copies_total is not None else _DEFAULT_COPIES
             row.copies_owned = copies_owned
             row.copies_available = (
                 entry.copies_available if entry.copies_available is not None else copies_owned
             )
-        else:
-            stats["updated"] += 1
 
         row.title = entry.title
         row.author_pen_name = entry.author_pen_name
@@ -89,10 +91,25 @@ class MetisLibOpdsImporter:
         row.source_updated_at = entry.source_updated_at
         row.imported_at = utc_now()
 
+        self.db.add(row)
+        await self.db.flush()
+
+        row.content_warnings = json.dumps(
+            await self._fetch_content_warnings(entry.metislib_ebook_id)
+        )
+
         dest = self._storage_dir / f"{entry.metislib_ebook_id}.epub"
         needs_fetch = not dest.exists() or dest.stat().st_size == 0
         if needs_fetch:
-            epub_bytes = await self.client.fetch_ebook_bytes(entry.metislib_ebook_id)
+            try:
+                epub_bytes = await self.client.fetch_ebook_bytes(entry.metislib_ebook_id)
+            except MetisLibOpdsClientError as exc:
+                logger.error(
+                    f"EPUB fetch failed for {entry.metislib_ebook_id}: {exc.message}; "
+                    "metadata row kept, file_path left NULL"
+                )
+                stats["errors"] += 1
+                return
             if epub_bytes and epub_bytes[:2] == b"PK":
                 dest.write_bytes(epub_bytes)
                 row.file_path = str(dest)
@@ -105,13 +122,6 @@ class MetisLibOpdsImporter:
                 stats["errors"] += 1
         else:
             row.file_path = str(dest)
-
-        row.content_warnings = json.dumps(
-            await self._fetch_content_warnings(entry.metislib_ebook_id)
-        )
-
-        self.db.add(row)
-        await self.db.flush()
 
     async def _fetch_content_warnings(self, metislib_ebook_id: int) -> list[str]:
         try:
