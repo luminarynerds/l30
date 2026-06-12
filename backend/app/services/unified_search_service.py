@@ -57,6 +57,12 @@ def _result_sort_key(sort_by: str | None):
     """Return (key_func, reverse_default) for the requested browse sort.
 
     relevance (or unset) -> sort by relevance_score descending (search behavior).
+    popularity / recently_added are DB-ordered by the local source
+    (total_checkouts / created_at); UnifiedSearchResult does not carry those
+    columns, so we return a constant key and rely on Python's stable sort to
+    preserve the per-source order the local query already produced (local
+    results are appended first in _merge_and_paginate). Indie/MetisLib rows,
+    which have no circulation signal, trail the local set in their own order.
     """
     if sort_by == "title":
         return (lambda r: (r.title or "").lower(), False)
@@ -64,6 +70,8 @@ def _result_sort_key(sort_by: str | None):
         return (lambda r: (r.author or "").lower(), False)
     if sort_by == "year":
         return (lambda r: r.publication_year if r.publication_year is not None else -1, False)
+    if sort_by in ("popularity", "recently_added"):
+        return (lambda r: 0, False)
     return (lambda r: r.relevance_score, True)
 
 

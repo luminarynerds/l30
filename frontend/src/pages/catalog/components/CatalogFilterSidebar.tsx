@@ -483,13 +483,34 @@ function FilterContent({
     label: t(`catalog.filterOptions.${topicKeyMap[tp.value] || tp.value}`),
   }))
 
+  // "More filters" auto-expands when any advanced filter inside it is active,
+  // so a deep-linked / restored advanced filter is never hidden from the
+  // patron behind a collapsed disclosure.
+  const hasAdvancedActive = !!(
+    filters.reading_time ||
+    filters.topic ||
+    filters.language ||
+    filters.year_min ||
+    filters.year_max ||
+    filters.publisher ||
+    minLexile != null ||
+    maxLexile != null ||
+    (subjectFacetSelections?.length ?? 0) > 0 ||
+    (authorFacetSelections?.length ?? 0) > 0 ||
+    (seriesFacetSelections?.length ?? 0) > 0
+  )
+
   return (
     <>
-      {/* Availability -- single checkbox after #887 collapsed the faux-enum
-          status field to `available_only: boolean`. Unchecked = all items
-          (default); checked = only items currently available. The
-          `available_for_hold` toggle (#889) surfaces the backend filter
-          that returns only items where placing a hold is meaningful. */}
+      {/* PRIMARY DECISIONS -- the three that matter first for most patrons.
+          The long tail moves behind "More filters" below so the sidebar isn't
+          a wall of unchecked checkboxes (where ND users abandon). */}
+
+      {/* 1. Available now -- single checkbox after #887 collapsed the
+          faux-enum status field to `available_only: boolean`. Unchecked = all
+          items (default); checked = only items currently available. The
+          `available_for_hold` toggle (#889) surfaces the backend filter that
+          returns only items where placing a hold is meaningful. */}
       <CollapsibleSection
         title={t('catalog.filterGroups.availability')}
         defaultOpen
@@ -515,7 +536,7 @@ function FilterContent({
         </label>
       </CollapsibleSection>
 
-      {/* Format -- open by default */}
+      {/* 2. Format -- open by default */}
       <FilterGroup
         title={t('catalog.filterGroups.format')}
         values={FORMAT_FACETS}
@@ -525,121 +546,141 @@ function FilterContent({
         defaultOpen
       />
 
-      {/* Reading Time -- collapsed by default (advanced) */}
-      <CheckboxGroup
-        title={t('catalog.filterGroups.readingTime')}
-        options={translatedReadingTime}
-        activeValue={filters.reading_time}
-        filterKey="reading_time"
-        onFilterChange={onFilterChange}
-      />
-
-      {/* Access & Sensory -- collapsed by default */}
+      {/* 3. Access & Sensory -- open by default (primary for our ND audience) */}
       <CheckboxGroup
         title={t('catalog.filterGroups.accessSensory')}
         options={translatedAccess}
         activeValue={filters.access}
         filterKey="access"
         onFilterChange={onFilterChange}
+        defaultOpen
       />
 
-      {/* Topic -- collapsed by default */}
-      <CheckboxGroup
-        title={t('catalog.filterGroups.topic')}
-        options={translatedTopics}
-        activeValue={filters.topic}
-        filterKey="topic"
-        onFilterChange={onFilterChange}
-      />
-
-      {/* Language -- collapsed by default unless a code is selected.
-          Labels are self-translated by Intl.DisplayNames so we don't ship
-          per-locale name tables. */}
-      <LanguageFacet
-        activeValue={filters.language}
-        onFilterChange={onFilterChange}
-      />
-
-      {/* Subjects (multi-select) -- only render when backend returned subject facets */}
-      {onSubjectFacetsChange && (facets?.subject?.length ?? 0) > 0 && (
-        <MultiSelectFilterGroup
-          label={t('catalog.facets.subjects', 'Subjects')}
-          facets={facets!.subject!}
-          selectedValues={subjectFacetSelections ?? []}
-          onChange={onSubjectFacetsChange}
-          defaultOpen
-          {...(announceToScreenReader ? { announceToScreenReader } : {})}
-        />
-      )}
-
-      {/* Authors (multi-select) -- render when backend returned author facets */}
-      {onAuthorFacetsChange && (facets?.author?.length ?? 0) > 0 && (
-        <MultiSelectFilterGroup
-          label={t('catalog.facets.authors', 'Authors')}
-          facets={facets!.author!}
-          selectedValues={authorFacetSelections ?? []}
-          onChange={onAuthorFacetsChange}
-          defaultOpen={false}
-          {...(announceToScreenReader ? { announceToScreenReader } : {})}
-        />
-      )}
-
-      {/* Series (multi-select) -- only render when >= 2 distinct values exist.
-          With <2 values the group has no discovery utility (prod currently has
-          5 series across 13 items); it surfaces organically as the catalog
-          grows. The series-name link on each result card already covers the
-          single-series case. */}
-      {onSeriesFacetsChange && (facets?.series?.length ?? 0) >= 2 && (
-        <MultiSelectFilterGroup
-          label={t('catalog.facets.series', 'Series')}
-          facets={facets!.series!}
-          selectedValues={seriesFacetSelections ?? []}
-          onChange={onSeriesFacetsChange}
-          defaultOpen={false}
-          {...(announceToScreenReader ? { announceToScreenReader } : {})}
-        />
-      )}
-
-      {/* Publication Year -- collapsed by default */}
-      <CollapsibleSection
-        title={t('catalog.filterGroups.publicationYear', 'Publication Year')}
-        defaultOpen={false}
-        hasActive={!!(filters.year_min || filters.year_max)}
-      >
-        <YearRangeInputs
-          yearMin={filters.year_min}
-          yearMax={filters.year_max}
-          onFilterChange={onFilterChange}
-        />
-      </CollapsibleSection>
-
-      {/* Publisher -- collapsed by default, free-text input.
-          Backend filter has existed in advanced_search since 2025; this
-          UI surface closes issue #885. */}
-      <CollapsibleSection
-        title={t('catalog.filterGroups.publisher', 'Publisher')}
-        defaultOpen={false}
-        hasActive={!!filters.publisher}
-      >
-        <TextFilterInput
-          value={filters.publisher}
-          filterKey="publisher"
-          placeholder={t('catalog.filterOptions.publisherPlaceholder', 'e.g. Penguin')}
-          ariaLabel={t('catalog.filterGroups.publisher', 'Publisher')}
-          onFilterChange={onFilterChange}
-        />
-      </CollapsibleSection>
-
-      {/* Reading Level (Lexile) -- collapsed by default */}
-      {onLexileChange && (
-        <div className="mb-5">
-          <LexileRangeFilter
-            min={minLexile ?? null}
-            max={maxLexile ?? null}
-            onChange={onLexileChange}
+      {/* MORE FILTERS -- everything else behind one disclosure. Auto-opens when
+          a contained filter is already applied. */}
+      <details open={hasAdvancedActive} className="mb-2 group">
+        <summary
+          className={clsx(
+            'flex items-center justify-between cursor-pointer list-none',
+            'font-serif text-[12px] font-bold uppercase tracking-[0.06em]',
+            'py-2 mb-1',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-sm',
+            'text-lsc-dark/70 dark:text-lsc-cream/60',
+          )}
+        >
+          <span className="flex items-center gap-1.5">
+            {t('catalog.filterGroups.moreFilters', 'More filters')}
+            {hasAdvancedActive && (
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-lsc-rose" />
+            )}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className="w-4 h-4 motion-safe:transition-transform group-open:rotate-180"
           />
+        </summary>
+
+        <div className="pt-1">
+          {/* Reading Time */}
+          <CheckboxGroup
+            title={t('catalog.filterGroups.readingTime')}
+            options={translatedReadingTime}
+            activeValue={filters.reading_time}
+            filterKey="reading_time"
+            onFilterChange={onFilterChange}
+          />
+
+          {/* Topic */}
+          <CheckboxGroup
+            title={t('catalog.filterGroups.topic')}
+            options={translatedTopics}
+            activeValue={filters.topic}
+            filterKey="topic"
+            onFilterChange={onFilterChange}
+          />
+
+          {/* Language -- labels self-translated by Intl.DisplayNames */}
+          <LanguageFacet
+            activeValue={filters.language}
+            onFilterChange={onFilterChange}
+          />
+
+          {/* Subjects (multi-select) -- only when backend returned subject facets */}
+          {onSubjectFacetsChange && (facets?.subject?.length ?? 0) > 0 && (
+            <MultiSelectFilterGroup
+              label={t('catalog.facets.subjects', 'Subjects')}
+              facets={facets!.subject!}
+              selectedValues={subjectFacetSelections ?? []}
+              onChange={onSubjectFacetsChange}
+              defaultOpen={false}
+              {...(announceToScreenReader ? { announceToScreenReader } : {})}
+            />
+          )}
+
+          {/* Authors (multi-select) */}
+          {onAuthorFacetsChange && (facets?.author?.length ?? 0) > 0 && (
+            <MultiSelectFilterGroup
+              label={t('catalog.facets.authors', 'Authors')}
+              facets={facets!.author!}
+              selectedValues={authorFacetSelections ?? []}
+              onChange={onAuthorFacetsChange}
+              defaultOpen={false}
+              {...(announceToScreenReader ? { announceToScreenReader } : {})}
+            />
+          )}
+
+          {/* Series (multi-select) -- only when >= 2 distinct values exist. */}
+          {onSeriesFacetsChange && (facets?.series?.length ?? 0) >= 2 && (
+            <MultiSelectFilterGroup
+              label={t('catalog.facets.series', 'Series')}
+              facets={facets!.series!}
+              selectedValues={seriesFacetSelections ?? []}
+              onChange={onSeriesFacetsChange}
+              defaultOpen={false}
+              {...(announceToScreenReader ? { announceToScreenReader } : {})}
+            />
+          )}
+
+          {/* Publication Year */}
+          <CollapsibleSection
+            title={t('catalog.filterGroups.publicationYear', 'Publication Year')}
+            defaultOpen={false}
+            hasActive={!!(filters.year_min || filters.year_max)}
+          >
+            <YearRangeInputs
+              yearMin={filters.year_min}
+              yearMax={filters.year_max}
+              onFilterChange={onFilterChange}
+            />
+          </CollapsibleSection>
+
+          {/* Publisher -- free-text input (#885) */}
+          <CollapsibleSection
+            title={t('catalog.filterGroups.publisher', 'Publisher')}
+            defaultOpen={false}
+            hasActive={!!filters.publisher}
+          >
+            <TextFilterInput
+              value={filters.publisher}
+              filterKey="publisher"
+              placeholder={t('catalog.filterOptions.publisherPlaceholder', 'e.g. Penguin')}
+              ariaLabel={t('catalog.filterGroups.publisher', 'Publisher')}
+              onFilterChange={onFilterChange}
+            />
+          </CollapsibleSection>
+
+          {/* Reading Level (Lexile) */}
+          {onLexileChange && (
+            <div className="mb-5">
+              <LexileRangeFilter
+                min={minLexile ?? null}
+                max={maxLexile ?? null}
+                onChange={onLexileChange}
+              />
+            </div>
+          )}
         </div>
-      )}
+      </details>
     </>
   )
 }

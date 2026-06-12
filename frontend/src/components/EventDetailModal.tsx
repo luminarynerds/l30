@@ -582,9 +582,16 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               </div>
             )}
 
-            {/* Upcoming-start note: calm relative-day phrasing, no countdown */}
+            {/* Calm "when it starts" heads-up. No countdown clock, no alarm,
+                no pulse: a running timer reads as pressure. "Starting soon"
+                only within the final hour; otherwise a quiet relative-day
+                note for events inside 24h. */}
             {upcomingStart && (
-              <div className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
+              <div
+                className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-medium bg-lsc-sage/15 text-lsc-sage-dark dark:bg-lsc-sage/20 dark:text-lsc-sage-light"
+                aria-live="polite"
+              >
+                <Clock aria-hidden="true" className="w-5 h-5" />
                 <span>
                   {upcomingStart.kind === 'soon'
                     ? t('events.startingSoon')
