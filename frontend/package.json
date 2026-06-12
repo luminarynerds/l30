@@ -82,6 +82,7 @@
     "remark-gfm": "^4.0.1"
   },
   "overrides": {
+    "@xmldom/xmldom": "^0.8.13",
     "tmp": "^0.2.6",
     "minimatch": "^10.0.0",
     "glob": "^10.0.0",
