@@ -55,6 +55,8 @@ export interface Hold {
   is_ready?: boolean
   queue_position?: number
   placed_at?: string
+  estimated_wait_days?: number | null
+  estimated_wait_weeks?: number | null
 }
 
 export interface Fine {
