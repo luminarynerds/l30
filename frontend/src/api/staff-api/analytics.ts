@@ -140,31 +140,16 @@ export interface PatronRiskReport {
 // ==================== Dashboard Functions ====================
 
 export async function getStaffDashboardStats(token: string): Promise<StaffDashboardStats> {
-  try {
-    return await fetchApi<StaffDashboardStats>('/staff/dashboard/stats', { token })
-  } catch {
-    return {
-      checkouts_today: 12,
-      returns_today: 8,
-      overdue_items: 23,
-      active_holds: 45,
-      new_patrons_this_week: 7,
-      total_patrons: 1234,
-    }
-  }
+  return await fetchApi<StaffDashboardStats>('/staff/dashboard/stats', { token })
 }
 
 export async function getStaffActivityFeed(token: string, limit = 10): Promise<ActivityItem[]> {
-  try {
-    const response = await fetchApi<ActivityItem[] | { data?: ActivityItem[]; activities?: BackendActivityItem[] }>(`/staff/dashboard/activity?limit=${limit}`, { token })
-    const activities: (ActivityItem | BackendActivityItem)[] = Array.isArray(response)
-      ? response
-      : (response.data ?? response.activities ?? [])
+  const response = await fetchApi<ActivityItem[] | { data?: ActivityItem[]; activities?: BackendActivityItem[] }>(`/staff/dashboard/activity?limit=${limit}`, { token })
+  const activities: (ActivityItem | BackendActivityItem)[] = Array.isArray(response)
+    ? response
+    : (response.data ?? response.activities ?? [])
 
-    return activities.map((item: ActivityItem | BackendActivityItem, index: number) => normalizeActivityItem(item, index))
-  } catch {
-    return []
-  }
+  return activities.map((item: ActivityItem | BackendActivityItem, index: number) => normalizeActivityItem(item, index))
 }
 
 // ==================== Reports API Functions ====================

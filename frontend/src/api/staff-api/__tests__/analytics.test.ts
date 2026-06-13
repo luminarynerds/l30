@@ -34,17 +34,10 @@ describe('staff analytics api', () => {
     expect(mockFetchApi).toHaveBeenCalledWith('/staff/dashboard/stats', { token: 'token' })
   })
 
-  it('returns fallback dashboard data when API errors', async () => {
+  it('propagates the error when the dashboard stats API fails', async () => {
     mockFetchApi.mockRejectedValueOnce(new Error('boom'))
 
-    await expect(getStaffDashboardStats('token')).resolves.toEqual({
-      checkouts_today: 12,
-      returns_today: 8,
-      overdue_items: 23,
-      active_holds: 45,
-      new_patrons_this_week: 7,
-      total_patrons: 1234,
-    })
+    await expect(getStaffDashboardStats('token')).rejects.toThrow('boom')
   })
 
   it('returns the activity feed array directly', async () => {
@@ -102,9 +95,9 @@ describe('staff analytics api', () => {
     ])
   })
 
-  it('returns an empty activity feed when API errors', async () => {
+  it('propagates the error when the activity feed API fails', async () => {
     mockFetchApi.mockRejectedValueOnce(new Error('activity failed'))
 
-    await expect(getStaffActivityFeed('token')).resolves.toEqual([])
+    await expect(getStaffActivityFeed('token')).rejects.toThrow('activity failed')
   })
 })
