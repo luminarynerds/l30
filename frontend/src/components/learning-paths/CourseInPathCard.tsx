@@ -14,6 +14,7 @@ interface CourseInPathCardProps {
   is_completed: boolean;
   can_access: boolean;
   sort_order: number;
+  step_number: number;
 }
 
 export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
@@ -23,7 +24,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
   is_required,
   is_completed,
   can_access,
-  sort_order,
+  step_number,
 }) => {
   const cardClasses = `
     flex items-center gap-4 p-4 rounded-lg border-2 transition-all
@@ -46,7 +47,7 @@ export const CourseInPathCard: React.FC<CourseInPathCardProps> = ({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">#{sort_order + 1}</span>
+          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Step {step_number}</span>
           {!is_required && (
             <span className="text-xs bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream px-2 py-0.5 rounded">Optional</span>
           )}

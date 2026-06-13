@@ -24,6 +24,12 @@ class EventRegistration(Base):
     # enforces at least one of email/phone).
     patron_email = Column(String(255), nullable=True)
     patron_phone = Column(String(50), nullable=True)
+    # Nullable FK to the logged-in user who made this registration. NULL for
+    # anonymous / phone-only registrations. ON DELETE SET NULL so the row
+    # survives if the user account is deleted (library audit trail).
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     registered_at = Column(DateTime(timezone=True), server_default=func.now())
     status = Column(String(20), default=EventRegistrationStatus.CONFIRMED.value)
     reminder_requested = Column(Boolean, default=False)

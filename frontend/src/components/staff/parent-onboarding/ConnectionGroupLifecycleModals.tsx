@@ -23,6 +23,7 @@ import * as Sentry from '@/lib/sentry-lazy'
 import toast from 'react-hot-toast'
 import { AlertTriangle, Loader2, X as CloseIcon } from 'lucide-react'
 
+import FocusTrap from 'focus-trap-react'
 import { Modal } from '@/components/ui/Modal'
 import { useTranslation } from '@/i18n'
 import {
@@ -773,6 +774,14 @@ export function MeetingsDrawer({ group, isOpen, onClose }: MeetingsProps) {
         onClick={onClose}
         aria-hidden="true"
       />
+      <FocusTrap
+        focusTrapOptions={{
+          escapeDeactivates: false,
+          allowOutsideClick: true,
+          returnFocusOnDeactivate: true,
+          fallbackFocus: () => document.body,
+        }}
+      >
       <div className="w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-xl flex flex-col">
         <div className="flex items-start justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -859,6 +868,7 @@ export function MeetingsDrawer({ group, isOpen, onClose }: MeetingsProps) {
           )}
         </div>
       </div>
+      </FocusTrap>
 
       {cancelFor && (
         <CancelMeetingDialog

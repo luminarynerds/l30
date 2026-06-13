@@ -45,6 +45,7 @@ export interface LearningPathDetail extends LearningPath {
   total_courses: number
   required_courses: number
   optional_courses: number
+  total_minutes: number
   is_enrolled: boolean
   enrollment_progress: number
 }

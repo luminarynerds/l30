@@ -8,6 +8,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { CalendarSubscribeCard } from './CalendarSubscribeCard'
+import { ProfileEditSection } from './ProfileEditSection'
 
 export function SettingsTab(): React.ReactElement {
   const { t } = useTranslation()
@@ -19,30 +20,7 @@ export function SettingsTab(): React.ReactElement {
     <div>
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
       <div className="space-y-4">
-        <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.profileInformation')}</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{t('account.updateYourAccountDetailsAnd')}</p>
-          <div className="space-y-3">
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.name')}</label>
-              <input
-                type="text"
-                value={user?.first_name || ''}
-                disabled
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/60"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.email')}</label>
-              <input
-                type="email"
-                value={user?.email || ''}
-                disabled
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white/50 dark:bg-earth-800/50 text-lsc-dark/70 dark:text-lsc-cream/60"
-              />
-            </div>
-          </div>
-        </div>
+        <ProfileEditSection />
         <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.privacy')}</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>

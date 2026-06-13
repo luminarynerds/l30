@@ -66,6 +66,9 @@ async def list_learning_paths(
     elif current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
         if status not in allowed_public:
             status = "published"
+        # Logged-in patrons see only public paths, same as anonymous visitors.
+        # Non-public paths (e.g. staff-targeted tracks) stay visible to staff/admin only.
+        is_public = True
 
     paths = await LearningPathService.list_paths(
         db=db, status=status, is_public=is_public, skip=skip, limit=limit
@@ -101,7 +104,7 @@ async def get_learning_path_detail(
         )
 
     if current_user and current_user.role not in [UserRole.SUPER_ADMIN, UserRole.ADMIN, UserRole.STAFF]:
-        if path.status not in visible_statuses:
+        if path.status not in visible_statuses or not path.is_public:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Learning path not found"
             )
@@ -156,6 +159,11 @@ async def get_learning_path_detail(
     response.required_courses = len([pc for pc in path.path_courses if pc.is_required])
     response.optional_courses = len(
         [pc for pc in path.path_courses if not pc.is_required]
+    )
+
+    # Compute real duration from constituent published courses
+    response.total_minutes = sum(
+        c.course_estimated_minutes or 0 for c in courses_with_details
     )
 
     return response

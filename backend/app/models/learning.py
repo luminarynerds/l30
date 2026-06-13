@@ -235,6 +235,9 @@ class Lesson(Base, TimestampMixin):
     sensory_notes = Column(Text)
     xp_reward = Column(Integer, default=10)  # XP earned for completing lesson
     sort_order = Column(Integer, default=0)
+    # Free-preview lessons are readable by anonymous/unenrolled patrons (see
+    # the GET /lessons/{id} access gate). Typically the first lesson of a course.
+    is_preview = Column(Boolean, default=False, nullable=False, server_default=text("false"))
 
     # New accessibility and media fields
     summary = Column(Text)
