@@ -12,6 +12,7 @@ services:
   database:
     image: pgvector/pgvector:pg16
     container_name: l30-database
+    oom_score_adj: -900  # shield Postgres from the OOM-killer (2026-06-13, after agent-fleet OOM)
     environment:
       POSTGRES_USER: ${DB_USER:-l30}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
