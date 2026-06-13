@@ -155,7 +155,7 @@ export default function LearningPathDetailPage() {
         title={path.title}
         description={path.description}
         difficulty={path.difficulty}
-        estimated_hours={path.estimated_hours}
+        total_minutes={path.total_minutes ?? null}
         total_courses={path.total_courses}
         required_courses={path.required_courses}
         optional_courses={path.optional_courses}

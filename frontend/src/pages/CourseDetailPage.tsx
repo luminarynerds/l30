@@ -16,10 +16,11 @@ import { API_BASE } from '@/api/types'
 import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation} from '@/i18n'
 import { addToRecentlyViewed } from '../services/learning-storage'
+import { CourseThumbnail } from '../components/training'
 
 interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
-interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; modules: Module[]; prerequisite_course_ids?: number[]; }
+interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; thumbnail_url?: string | null; modules: Module[]; prerequisite_course_ids?: number[]; }
 
 interface PrerequisiteCourse {
   id: number;
@@ -281,7 +282,7 @@ export default function CourseDetailPage() {
         <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />{t('courseDetail.backToCatalog', 'Back to Catalog')}</Link>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden mb-8">
-          <div className="h-48 bg-gradient-to-br from-lsc-rose to-lsc-rose flex items-center justify-center"><BookOpen aria-hidden="true" className="w-20 h-20 text-white/80" /></div>
+          <CourseThumbnail title={course.title} {...(course.thumbnail_url ? { thumbnailUrl: course.thumbnail_url } : {})} size="lg" className="w-full" />
           <div className="p-6 md:p-8">
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">{course.title}</h1>
             {course.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{course.description}</p>}
@@ -475,7 +476,7 @@ export default function CourseDetailPage() {
               </div>
             )}
             {/* Rating Summary */}
-            {ratingSummary && (
+            {ratingSummary && ratingSummary.total_reviews > 0 && (
               <div className="flex flex-col sm:flex-row gap-6 mb-6 pb-6 border-b border-lsc-border dark:border-earth-700">
                 <div className="text-center">
                   <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">{ratingSummary.average_rating.toFixed(1)}</p>
