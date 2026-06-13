@@ -9,6 +9,10 @@ from app.core.datetime_utils import utc_now
 from app.models.indie_ebook_borrow import BorrowStatus, IndieEbook, IndieEbookBorrow
 
 
+@pytest.mark.skip(
+    reason="search cutover deferred (indie Phase 2 Tier-3, canonical-surface "
+    "decision); IndieCatalogService lives on feat/indie-opds-phase2, not main"
+)
 @pytest.mark.asyncio
 async def test_indie_search_reads_owned(db_session):
     from app.services.unified_search_service import UnifiedSearchService
