@@ -66,7 +66,8 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
     }
 
     const errorId = error && id ? `${id}-error` : undefined
-    const helperId = helperText && !error && id ? `${id}-helper` : undefined
+    const helperId = helperText && id ? `${id}-helper` : undefined
+    const describedBy = [errorId, helperId].filter(Boolean).join(' ') || undefined
 
     return (
       <div className={containerClassName ? containerClassName : ''}>
@@ -96,7 +97,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
           {...inputProps}
           onChange={handleChange}
           aria-invalid={!!error}
-          aria-describedby={errorId || helperId}
+          aria-describedby={describedBy}
           className={finalInputClassName}
         />
 
@@ -119,7 +120,7 @@ export const FormInput = React.forwardRef<HTMLInputElement, FormInputProps>(
           </p>
         )}
 
-        {helperText && !error && (
+        {helperText && (
           <p
             id={helperId}
             className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1"
