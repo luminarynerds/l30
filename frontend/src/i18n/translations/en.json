@@ -752,7 +752,33 @@
       "copy": "Copy URL",
       "addToGoogle": "Add to Google Calendar",
       "addToApple": "Add to Apple Calendar"
-    }
+    },
+    "holdStatusReady": "Ready for pickup",
+    "holdStatusPending": "In queue",
+    "cancelHoldConfirmPrompt": "Cancel this hold? You will lose your place in line.",
+    "renewalsLeft": "{{count}} renewals left",
+    "noRenewalsLeft": "No renewals left",
+    "returnEarlyConfirmTitle": "Return this ebook early?",
+    "returnEarlyConfirmPrompt": "Return early? Your remaining access time will be lost.",
+    "yesReturnEarly": "Yes, return early",
+    "keepBorrow": "Keep reading",
+    "itemsDueSoonCard": "Items Due Soon",
+    "nothingDueSoon": "Nothing due in the next 7 days",
+    "overdue": "Overdue",
+    "dueToday": "Due today",
+    "dueTomorrow": "Due tomorrow",
+    "holdsCard": "Holds",
+    "pickUpBy": "pick up by {{date}}",
+    "holdsPendingCount": "{{count}} pending hold(s) in queue",
+    "viewAllHolds": "View all holds",
+    "noHoldsReadyForPickup": "No holds ready for pickup",
+    "finesAndFeesCard": "Fines & Fees",
+    "outstandingFinesCount": "{{count}} outstanding fine(s)",
+    "payAtBranchOrPhone": "Pay at any branch or by phone",
+    "noOutstandingFees": "No outstanding fees",
+    "finesPaidSummary": "${{amount}} resolved ({{count}} fee(s))",
+    "historyTrackingOffExplanation": "If you turned off reading history, that’s why this is empty — manage it in Settings.",
+    "manageInSettings": "Manage in Settings"
   },
   "accountSecurity": {
     "checklist": {
@@ -5759,7 +5785,8 @@
     "volunteerDescription": "Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.",
     "questionsAboutGivingBody": "We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.",
     "thankYouForYourSupport": "Thank You for Your Support",
-    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.",
+    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community.",
+    "thankYouBodyGrateful": "We are grateful for your generosity.",
     "contactUsToDonate": "Contact Us to Donate",
     "contactUsToDonateDescription": "Reach out to arrange your donation. We accept checks, bank transfers, and card payments."
   },
@@ -7317,6 +7344,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
+    "freePreview": "Free preview",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -8510,7 +8538,7 @@
     "analytics": "Analytics",
     "accountSettings": "Account Settings",
     "recentlyViewed": "Recently Viewed",
-    "recommendedForYou": "Recommended for You",
+    "recommendedForYou": "Start Here",
     "min": "min",
     "unstartedNudgeHeading": "Saved for you",
     "unstartedNudgeBody": "You enrolled in these but have not started yet. No pressure to finish, just here when you are ready.",
@@ -8587,6 +8615,7 @@
     "pageTitle": "Legal Help"
   },
   "lessonViewer": {
+    "signIn": "Sign in",
     "writeYourCodeHere": "Write your code here...",
     "writeYourPromptHere": "Write your prompt here...",
     "lessonMarkedAsComplete": "Lesson marked as complete!",

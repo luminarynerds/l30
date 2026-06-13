@@ -124,14 +124,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
                 )}
               </>
             ) : (
-              <div className="w-full h-full relative">
-                <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="lg" className="w-full rounded-xl" />
-                <div className="absolute bottom-3 left-3 right-3 text-center">
-                  <p className="text-white/90 text-sm font-serif font-semibold line-clamp-2 drop-shadow-md leading-tight">
-                    {item.title}
-                  </p>
-                </div>
-              </div>
+              <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="lg" className="w-full h-full rounded-xl" />
             )}
           </div>
         </div>

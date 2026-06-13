@@ -62,7 +62,7 @@ export default function ContinueReadingRail(): React.ReactElement | null {
       </div>
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" role="list">
         {visible.map((borrow) => {
-          const percent = progressByEbookId.get(borrow.ebook_id) ?? 0
+          const percent = progressByEbookId.get(borrow.indie_ebook_id ?? borrow.ebook_id) ?? 0
           return (
             <li key={borrow.id}>
               <Link
