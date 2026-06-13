@@ -146,7 +146,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
             onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
           />
         ) : (
-          <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="md" />
+          <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="md" hasBookmarkOverlay />
         )}
 
         {/* Frosted glass status badge — opacity bumped to /95 and amber darkened
