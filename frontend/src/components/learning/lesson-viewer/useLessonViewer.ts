@@ -73,7 +73,7 @@ export function useLessonViewer() {
   )
 
   useEffect(() => {
-    if (!lessonId || !isAuthenticated) return
+    if (!lessonId) return
     let cancelled = false
     setLessonLoading(true)
     setLesson(null)
@@ -126,10 +126,10 @@ export function useLessonViewer() {
     return () => {
       cancelled = true
     }
-  }, [lessonId, courseId, isAuthenticated, preferences?.preferred_content_variant])
+  }, [lessonId, courseId, preferences?.preferred_content_variant])
 
   useEffect(() => {
-    if (!courseId || !isAuthenticated) return
+    if (!courseId) return
     let cancelled = false
     setCourseLoading(true)
     api
@@ -137,7 +137,7 @@ export function useLessonViewer() {
       .then(data => {
         if (cancelled) return
         setCourseStructure(data)
-        addToRecentlyViewed({ id: data.id, title: data.title })
+        if (isAuthenticated) addToRecentlyViewed({ id: data.id, title: data.title })
       })
       .catch(err => {
         if (cancelled) return

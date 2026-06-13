@@ -18,7 +18,7 @@ import { useTranslation} from '@/i18n'
 import { addToRecentlyViewed } from '../services/learning-storage'
 import { CourseThumbnail } from '../components/training'
 
-interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
+interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; is_preview?: boolean; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
 interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; thumbnail_url?: string | null; modules: Module[]; prerequisite_course_ids?: number[]; }
 
@@ -426,11 +426,16 @@ export default function CourseDetailPage() {
                   <div className="bg-lsc-cream dark:bg-lsc-dark/50 px-6 py-2">
                     {module.lessons.map((lesson, idx) => (
                       <div key={lesson.id}>
-                        {isEnrolled ? (
+                        {(isEnrolled || lesson.is_preview) ? (
                           <Link to={`/learn/course/${course.id}/lesson/${lesson.id}`} className="flex items-center gap-3 py-3 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-lsc-brown rounded-xl px-3 -mx-3 group">
                             <span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span>
                             <FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                             <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-rose dark:text-lsc-rose-light">{lesson.title}</span>
+                            {!isEnrolled && lesson.is_preview && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400">
+                                {t('courseDetail.freePreview', 'Free preview')}
+                              </span>
+                            )}
                             {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.estimated_minutes} {t('courseDetail.min', 'min')}</span>}
                           </Link>
                         ) : (
