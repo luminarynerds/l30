@@ -65,7 +65,7 @@ class MetisLibClient:
         if self._http_client is None or self._http_client.is_closed:
             self._http_client = httpx.AsyncClient(
                 base_url=self._base_url,
-                timeout=httpx.Timeout(self._timeout),
+                timeout=httpx.Timeout(self._timeout, connect=3.0),
                 limits=httpx.Limits(
                     max_keepalive_connections=5,
                     keepalive_expiry=30,
