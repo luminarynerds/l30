@@ -579,7 +579,7 @@
     "pleaseTypeDelete": "Please type DELETE to confirm",
     "position": "Position: {position}",
     "positionInQueue": "Position in queue: {position}",
-    "holdEstimatedWait": "Estimated wait: about {weeks} week(s)",
+    "holdEstimatedWait": "Estimated wait: about {weeks, plural, =1 {1 week} other {# weeks}}",
     "privacy": "Privacy",
     "privacyDescription": "Control your reading history and privacy settings.",
     "privacySettings": "Privacy Settings",
