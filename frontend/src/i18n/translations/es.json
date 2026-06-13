@@ -492,6 +492,7 @@
     "pleaseTypeDelete": "Por favor, escriba DELETE para confirmar",
     "position": "Posición: {position}",
     "positionInQueue": "Posición en la cola: {position}",
+    "holdEstimatedWait": "Espera estimada: aproximadamente {weeks} semana(s)",
     "privacy": "Privacidad",
     "privacyDescription": "Controle su historial de lectura y los ajustes de privacidad.",
     "privacySettings": "Ajustes de privacidad",

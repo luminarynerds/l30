@@ -21,6 +21,7 @@ from ....core.service_error_handler import handle_service_errors
 from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem, ItemStatus
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ....models.inventory import ItemCopy
 from ....models.multi_branch import Branch
 from ....models.user import PatronStatus, User, UserRole
 from ....schemas.catalog import NON_HOLDABLE_STATUSES
@@ -47,6 +48,8 @@ from ....services.hold_service import (
     ready_hold_if_copy_free,
     recompute_title_availability,
 )
+from ....services.hold_wait_estimate import compute_hold_wait_estimate
+from ....services import circulation_policy as circ_policy
 from ....services.smart_hold_shelf_service import auto_assign_slot_and_qr
 from ..auth import get_current_user
 from ..dependencies import is_staff_or_admin, require_staff
@@ -58,7 +61,21 @@ logger = get_logger(__name__)
 router = APIRouter()
 
 
-def _build_hold_response(hold: Hold, item: CatalogItem, branch: Branch | None) -> HoldResponse:
+def _build_hold_response(
+    hold: Hold,
+    item: CatalogItem,
+    branch: Branch | None,
+    *,
+    copy_count: int = 0,
+    loan_period_days: int = 21,
+) -> HoldResponse:
+    is_ready = hold.status == HoldStatus.ready
+    wait = compute_hold_wait_estimate(
+        position=hold.position,
+        copies=copy_count,
+        loan_period_days=loan_period_days,
+        is_ready=is_ready,
+    )
     return HoldResponse(
         id=hold.id,
         user_id=hold.user_id,
@@ -73,7 +90,46 @@ def _build_hold_response(hold: Hold, item: CatalogItem, branch: Branch | None) -
         expires_at=hold.expires_at,
         item_title=item.title,
         item_author=item.author,
+        estimated_wait_days=wait["estimated_wait_days"] if wait else None,
+        estimated_wait_weeks=wait["estimated_wait_weeks"] if wait else None,
     )
+
+
+async def _fetch_wait_context(
+    rows: list,
+    user: "User",
+    db: AsyncSession,
+) -> dict[int, dict]:
+    """Return {item_id: {copy_count, loan_period_days}} for each row's item.
+
+    Single copy-count batch query + per-item policy resolve. Falls back to
+    0 copies (→ treated as 1 by compute_hold_wait_estimate) and 21-day default.
+    """
+    if not rows:
+        return {}
+
+    item_ids = list({item.id for _, item, _ in rows})
+    count_result = await db.execute(
+        select(ItemCopy.catalog_item_id, func.count(ItemCopy.id).label("cnt"))
+        .where(ItemCopy.catalog_item_id.in_(item_ids))
+        .group_by(ItemCopy.catalog_item_id)
+    )
+    copy_counts: dict[int, int] = {row.catalog_item_id: row.cnt for row in count_result}
+
+    context: dict[int, dict] = {}
+    for _, item, _ in rows:
+        if item.id in context:
+            continue
+        try:
+            policy = await circ_policy.resolve(user=user, item=item, db=db)
+            loan_days = policy.loan_period_days
+        except Exception:  # noqa: BLE001
+            loan_days = 21  # safe fallback; policy resolution shouldn't normally fail
+        context[item.id] = {
+            "copy_count": copy_counts.get(item.id, 0),
+            "loan_period_days": loan_days,
+        }
+    return context
 
 
 @router.get("/holds/active", response_model=PaginatedResponse[HoldResponse])
@@ -142,7 +198,15 @@ async def get_active_holds(
     )
     total = count_result.scalar() or 0
 
-    items = [_build_hold_response(hold, item, branch) for hold, item, branch in rows]
+    wait_ctx = await _fetch_wait_context(rows, current_user, db)
+    items = [
+        _build_hold_response(
+            hold, item, branch,
+            copy_count=wait_ctx.get(item.id, {}).get("copy_count", 0),
+            loan_period_days=wait_ctx.get(item.id, {}).get("loan_period_days", 21),
+        )
+        for hold, item, branch in rows
+    ]
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
@@ -376,7 +440,15 @@ async def get_user_holds(
     )
     total = count_result.scalar() or 0
 
-    items = [_build_hold_response(hold, item, branch) for hold, item, branch in rows]
+    wait_ctx = await _fetch_wait_context(rows, current_user, db)
+    items = [
+        _build_hold_response(
+            hold, item, branch,
+            copy_count=wait_ctx.get(item.id, {}).get("copy_count", 0),
+            loan_period_days=wait_ctx.get(item.id, {}).get("loan_period_days", 21),
+        )
+        for hold, item, branch in rows
+    ]
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(

@@ -99,6 +99,12 @@ export function HoldsTab({
                         <span>{t('account.positionInQueue', { position: hold.position })}</span>
                       </div>
                     )}
+                    {hold.status === 'pending' && hold.estimated_wait_weeks != null && (
+                      <div className="flex items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                        <span>{t('account.holdEstimatedWait', { weeks: hold.estimated_wait_weeks })}</span>
+                      </div>
+                    )}
                     {hold.status === 'ready' && hold.expires_at && (
                       <div className="flex items-center gap-1 text-amber font-medium">
                         <AlertCircle className="w-4 h-4" />

@@ -83,6 +83,10 @@ class HoldResponse(BaseModel):
     item_title: str | None = None
     item_author: str | None = None
 
+    # Wait estimate for pending holds only (None for ready holds or unknown)
+    estimated_wait_days: int | None = None
+    estimated_wait_weeks: int | None = None
+
     class Config:
         from_attributes = True
 
