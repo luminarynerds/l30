@@ -544,7 +544,7 @@ async def _execute_catalog_search(
 
             try:
                 ranked = await do_rerank(parsed.residue, candidates)
-            except Exception:
+            except Exception:  # noqa: BLE001 -- degrade to FTS order, never 500
                 # Model unavailable (e.g. empty l30_models volume on a fresh
                 # deploy). Patron search must not 500 over a ranking nicety:
                 # degrade to plain FTS order.

@@ -19,6 +19,7 @@ existing :class:`CatalogItem`'s ``cover_url`` (or primary uploaded
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 from app.core.logging import get_logger
 import mimetypes
@@ -238,10 +239,8 @@ async def get_catalog_cover(
             # Drop it and fall through to a fresh fetch (which 404s if the
             # upstream is still a sentinel, or caches the real cover if the
             # cover_url has since been corrected).
-            try:
+            with contextlib.suppress(OSError):
                 cache_path.unlink()
-            except OSError:
-                pass
         else:
             # FileResponse cooperates with starlette's middleware chain (streams
             # the file via async chunks), so headers set via constructor survive
