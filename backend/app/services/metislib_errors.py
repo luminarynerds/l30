@@ -35,7 +35,6 @@ class MetisLibForbidden(MetisLibError):
     access it (e.g. an indie title the library hasn't licensed). Distinct from
     MetisLibAuthError (401, a bad/rejected API key)."""
 
-    pass
 
 
 class MetisLibValidationError(MetisLibError):

@@ -199,13 +199,32 @@ async def test_db():
             if _actual_database_url.startswith("sqlite"):
                 await session.execute(text('PRAGMA foreign_keys = OFF'))
 
-            # Delete from all tables in reverse order (respecting FK dependencies)
-            for table in reversed(Base.metadata.sorted_tables):
-                try:
-                    await session.execute(text(f'DELETE FROM "{table.name}"'))
-                except Exception:
-                    # Individual table cleanup failures shouldn't break tests
-                    pass
+            if _actual_database_url.startswith("sqlite"):
+                # Delete from all tables in reverse order (respecting FK dependencies)
+                for table in reversed(Base.metadata.sorted_tables):
+                    try:
+                        await session.execute(text(f'DELETE FROM "{table.name}"'))
+                    except Exception:
+                        # Individual table cleanup failures shouldn't break tests
+                        pass
+            else:
+                # PostgreSQL: per-table DELETE silently fails on FK violations
+                # (exceptions swallowed), leaking rows (e.g. users) into the
+                # next test. TRUNCATE-all needs one lock per table and blows
+                # max_locks_per_transaction, so instead skip FK checks for the
+                # cleanup (superuser only; falls back to plain deletes).
+                # Any statement error (missing table, FK violation) aborts the
+                # whole PG transaction and silently kills every later DELETE,
+                # so: skip tables that don't exist, and disable FK checks.
+                res = await session.execute(
+                    text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+                )
+                existing = {row[0] for row in res}
+                await session.execute(text("SET session_replication_role = replica"))
+                for table in reversed(Base.metadata.sorted_tables):
+                    if table.name in existing:
+                        await session.execute(text(f'DELETE FROM "{table.name}"'))
+                await session.execute(text("SET session_replication_role = DEFAULT"))
 
             # Re-enable FK constraints (SQLite only)
             if _actual_database_url.startswith("sqlite"):
