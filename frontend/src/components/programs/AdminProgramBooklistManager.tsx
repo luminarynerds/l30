@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, Loader2, Plus, Search, Trash2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 
+import FocusTrap from 'focus-trap-react'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import {
@@ -120,6 +121,14 @@ export default function AdminProgramBooklistManager({
       onClick={onClose}
     >
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
+      <FocusTrap
+        focusTrapOptions={{
+          escapeDeactivates: false,
+          allowOutsideClick: true,
+          returnFocusOnDeactivate: true,
+          fallbackFocus: () => document.body,
+        }}
+      >
       <div
         role="dialog"
         aria-modal="true"
@@ -286,6 +295,7 @@ export default function AdminProgramBooklistManager({
           </section>
         </div>
       </div>
+      </FocusTrap>
     </div>
   )
 }
