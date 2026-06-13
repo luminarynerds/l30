@@ -1,5 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from typing import Optional
 from app.core.logging import get_logger
 from app.core.branding import branding
 from datetime import datetime, timedelta, timezone
@@ -57,7 +58,7 @@ from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewEditRequest)
 from dateutil.rrule import rrulestr
 from ...services.event_recurrence import expand_event_instances
-from .auth import get_current_user
+from .auth import get_current_user, get_optional_user
 from .dependencies import require_staff
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -668,6 +669,9 @@ async def get_my_registrations(
     db: AsyncSession = Depends(get_db),
 ):
     """Get current user's event registrations with full event details."""
+    # Match by user_id first (stable even after email change or NULL email),
+    # then fall back to email for legacy rows not yet backfilled and for any
+    # edge case where user_id is NULL despite a matching email address.
     result = await db.execute(
         select(
             EventRegistration.id,
@@ -682,7 +686,15 @@ async def get_my_registrations(
             Event.category,
         )
         .join(Event, Event.id == EventRegistration.event_id)
-        .where(func.lower(EventRegistration.patron_email) == func.lower(current_user.email))
+        .where(
+            or_(
+                EventRegistration.user_id == current_user.id,
+                (
+                    EventRegistration.user_id.is_(None)
+                    & (func.lower(EventRegistration.patron_email) == func.lower(current_user.email))
+                ),
+            )
+        )
         .where(EventRegistration.status != EventRegistrationStatus.CANCELLED.value)
         .where(Event.start_time >= datetime.now(timezone.utc))
         .order_by(Event.start_time.asc())
@@ -1522,6 +1534,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
     event_id: int,
     registration: RegistrationCreate,
     db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
     # Bot verification (Cloudflare Turnstile). Fails open in dev when the
     # secret isn't configured; production deployments must set CF_TURNSTILE_SECRET.
@@ -1621,6 +1634,7 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
         patron_name=registration.patron_name,
         patron_email=normalized_email,
         patron_phone=registration.patron_phone,
+        user_id=current_user.id if current_user else None,
         status=reg_status,
         reminder_requested=registration.reminder_requested,
         accommodation_requested=registration.accommodation_requested,

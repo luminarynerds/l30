@@ -15,9 +15,11 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func, select
 
 from ...core.database import get_db
 from ...models.user import User
+from ...models.subject import CatalogItemSubject, Subject
 from ...services.federated_search import FederatedSearchService
 from ...services.consortium_service import ConsortiumService
 from .auth import get_current_user, get_optional_user
@@ -263,3 +265,25 @@ async def request_cross_system_hold(
         "status": "pending_implementation",
         "note": "Cross-system holds are Phase 4 functionality — not yet wired to ILL backend",
     }
+
+
+@router.get("/popular")
+async def get_popular_searches(  # noqa: role-check -- public partner-search discovery (read-only, optional auth)
+    limit: int = Query(10, ge=1, le=25),
+    current_user: User | None = Depends(get_optional_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Popular search suggestions for the empty federated-search box.
+
+    Derived from the most-used subject headings in the local catalog -- we do
+    not log query strings, so the suggestions are real topics a patron can
+    browse. Returns ``{\"searches\": [...]}`` to match the search box.
+    """
+    result = await db.execute(
+        select(Subject.label)
+        .join(CatalogItemSubject, CatalogItemSubject.subject_id == Subject.id)
+        .group_by(Subject.id, Subject.label)
+        .order_by(func.count(CatalogItemSubject.catalog_item_id).desc())
+        .limit(limit)
+    )
+    return {"searches": [row[0] for row in result.all()]}

@@ -7,7 +7,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, TrendingUp, Sparkles } from 'lucide-react';
+import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
@@ -29,7 +29,6 @@ import {
   CompletedCourses,
   RecommendedCourses,
   LearningPathsSection,
-  CourseCollections,
   EmptyState,
   LearnSidebar,
 } from './learn/components';
@@ -214,39 +213,6 @@ export default function LearnPage() {
     };
   }, [enrolledCourses, allCourses]);
 
-  // Dynamic course collections based on available courses
-  const courseCollections = useMemo(() => {
-    const enrolledIds = new Set(enrolledCourses.map(e => e.course.id));
-    const available = allCourses.filter(c => !enrolledIds.has(c.id));
-
-    return [
-      {
-        id: 'quick-wins',
-        title: t('learn.collectionQuickWinsTitle', 'Quick Wins'),
-        description: t('learn.completeInUnderMinutes'),
-        icon: Zap,
-        courses: available.filter(c => c.estimated_minutes && c.estimated_minutes <= 30).slice(0, 3),
-      },
-      {
-        id: 'getting-started',
-        title: t('learn.collectionGettingStartedTitle', 'Getting Started'),
-        description: t('learn.collectionGettingStartedDesc', 'Perfect for beginners'),
-        icon: Target,
-        courses: available.filter(c => c.difficulty === 'beginner').slice(0, 3),
-      },
-      {
-        id: 'level-up',
-        title: t('learn.collectionLevelUpTitle', 'Level Up'),
-        description: t('learn.readyForAChallenge'),
-        icon: TrendingUp,
-        courses: available.filter(c => c.difficulty === 'intermediate' || c.difficulty === 'advanced').slice(0, 3),
-      },
-     
-     
-    ].filter(collection => collection.courses.length > 0);
-   
-  }, [enrolledCourses, allCourses]);
-
   // Unstarted enrolled courses (enrolled but no lessons completed yet, not finished)
   const unstartedCourses = useMemo(
     () =>
@@ -378,10 +344,6 @@ export default function LearnPage() {
 
             {learningPaths.length > 0 && !searchTerm && (
               <LearningPathsSection paths={learningPaths} />
-            )}
-
-            {courseCollections.length > 0 && !searchTerm && (
-              <CourseCollections collections={courseCollections} />
             )}
 
             {enrolledCourses.length === 0 && (

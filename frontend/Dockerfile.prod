@@ -9,7 +9,10 @@ RUN npm ci --prefer-offline --no-audit --legacy-peer-deps
 
 COPY . .
 
-ARG VITE_SENTRY_DSN
+# Sentry DSN is a public client key (same pattern as the Turnstile site key below).
+# A hardcoded overridable default keeps image builds from baking a dark Sentry
+# (frontend/.env.production is untracked, so clean-worktree builds never see it).
+ARG VITE_SENTRY_DSN=https://a1180114bc2b37d5ad62e87aa593c52f@o4510217194700800.ingest.us.sentry.io/4511047312998400
 ENV VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
 ARG VITE_TURNSTILE_SITE_KEY=0x4AAAAAADScAwmbInNfrn7X
 ENV VITE_TURNSTILE_SITE_KEY=${VITE_TURNSTILE_SITE_KEY}

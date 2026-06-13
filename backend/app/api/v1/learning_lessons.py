@@ -28,7 +28,7 @@ from ...schemas.learning import (
     MessageResponse, RecentCourseView, PositionSavedResponse,
     LessonPositionUpdate
 )
-from .auth import get_current_user
+from .auth import get_current_user, get_current_user_optional
 from .dependencies import can_access_course, is_staff_or_admin
 
 router = APIRouter(prefix="/learning", tags=["learning-lessons"])
@@ -38,9 +38,17 @@ router = APIRouter(prefix="/learning", tags=["learning-lessons"])
 async def get_lesson(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_current_user_optional),
 ):
-    """Get lesson content with quiz questions if applicable."""
+    """Get lesson content with quiz questions if applicable.
+
+    Access:
+      - Anonymous / unenrolled patrons may read a lesson ONLY if it is a free
+        preview (``lesson.is_preview``) on a patron-level course. No progress
+        is recorded for them.
+      - Authenticated users need course access + enrollment (or staff/admin),
+        except preview lessons which are open to any authenticated user.
+    """
     result = await db.execute(
         select(Lesson)
         .options(
@@ -55,55 +63,70 @@ async def get_lesson(
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
 
-    if not can_access_course(current_user, lesson.module.course):
-        raise HTTPException(
-            status_code=403, detail="You don't have access to this lesson"
+    course = lesson.module.course
+    is_preview = bool(lesson.is_preview)
+    is_staff = is_staff_or_admin(current_user) if current_user else False
+
+    if current_user is None:
+        # Anonymous: free-preview lessons of patron courses only.
+        if not (is_preview and course.access_level == "patron"):
+            raise HTTPException(
+                status_code=401,
+                detail="Sign in and enroll to read this lesson",
+            )
+    else:
+        if not can_access_course(current_user, course):
+            raise HTTPException(
+                status_code=403, detail="You don't have access to this lesson"
+            )
+        if not is_staff and not is_preview:
+            enrollment = await db.execute(
+                select(Enrollment).where(
+                    Enrollment.user_id == current_user.id,
+                    Enrollment.course_id == lesson.module.course_id,
+                )
+            )
+            if not enrollment.scalar_one_or_none():
+                raise HTTPException(
+                    status_code=403, detail="Please enroll in this course first"
+                )
+
+    # Progress is per-user; anonymous previewers don't get a progress record.
+    lesson.progress = None
+    if current_user is not None:
+        progress_result = await db.execute(
+            select(LessonProgress).where(
+                LessonProgress.user_id == current_user.id,
+                LessonProgress.lesson_id == lesson_id,
+            )
+        )
+        progress = progress_result.scalar_one_or_none()
+
+        if not progress:
+            progress = LessonProgress(
+                user_id=current_user.id,
+                lesson_id=lesson_id,
+                status="in_progress",
+                started_at=datetime.now(timezone.utc),
+            )
+            db.add(progress)
+            await db.commit()
+            await db.refresh(progress)
+        elif progress.status == "not_started":
+            progress.status = "in_progress"
+            progress.started_at = datetime.now(timezone.utc)
+            await db.commit()
+
+        # Attach the user's progress so the viewer can restore scroll position
+        # on resume without a second round-trip.
+        lesson.progress = LessonProgressBrief(
+            scroll_position=progress.scroll_position,
+            status=progress.status,
         )
 
-    enrollment = await db.execute(
-        select(Enrollment).where(
-            Enrollment.user_id == current_user.id,
-            Enrollment.course_id == lesson.module.course_id,
-        )
-    )
-    if not enrollment.scalar_one_or_none() and not is_staff_or_admin(current_user):
-        raise HTTPException(
-            status_code=403, detail="Please enroll in this course first"
-        )
-
-    progress_result = await db.execute(
-        select(LessonProgress).where(
-            LessonProgress.user_id == current_user.id,
-            LessonProgress.lesson_id == lesson_id,
-        )
-    )
-    progress = progress_result.scalar_one_or_none()
-
-    if not progress:
-        progress = LessonProgress(
-            user_id=current_user.id,
-            lesson_id=lesson_id,
-            status="in_progress",
-            started_at=datetime.now(timezone.utc),
-        )
-        db.add(progress)
-        await db.commit()
-        await db.refresh(progress)
-    elif progress.status == "not_started":
-        progress.status = "in_progress"
-        progress.started_at = datetime.now(timezone.utc)
-        await db.commit()
-
-    # Strip facilitator notes for non-staff users
-    if not is_staff_or_admin(current_user):
+    # Strip facilitator notes for non-staff (and anonymous) users.
+    if not is_staff:
         lesson.facilitator_notes = None
-
-    # Attach the current user's progress so the viewer can restore scroll
-    # position on resume without a second round-trip.
-    lesson.progress = LessonProgressBrief(
-        scroll_position=progress.scroll_position,
-        status=progress.status,
-    )
 
     return lesson
 

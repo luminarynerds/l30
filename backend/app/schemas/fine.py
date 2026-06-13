@@ -129,6 +129,24 @@ class FineListResponse(BaseModel):
     total_count: int
     total_unpaid: Decimal
 
+class PatronFineResponse(BaseModel):
+    id: int
+    fine_type: FineType
+    status: str
+    amount: Decimal
+    amount_paid: Decimal
+    balance: Decimal
+    description: str | None
+    created_at: datetime | None = None
+    paid_at: datetime | None
+    waived: bool
+    waived_at: datetime | None
+    item_title: str | None = None
+    item_author: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 
 class FineSummary(BaseModel):
     total_outstanding: Decimal

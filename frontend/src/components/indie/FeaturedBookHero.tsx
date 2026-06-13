@@ -54,10 +54,11 @@ export default function FeaturedBookHero({
   const { shouldHideFOMO } = useNeurodivergentUX()
   const ratingInfo = getRatingInfo(book.content_rating)
   const isAvailable = book.available_copies > 0
+  const hasAuthor = !!book.author_pen_name && book.author_pen_name.trim().length > 0
 
   return (
     <section
-      aria-label={`Featured book: ${book.title} by ${book.author_pen_name}`}
+      aria-label={hasAuthor ? `Featured book: ${book.title} by ${book.author_pen_name}` : `Featured book: ${book.title}`}
       className="relative mb-8 overflow-hidden rounded-xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700"
     >
       {/* Content */}
@@ -75,7 +76,15 @@ export default function FeaturedBookHero({
                 }}
               />
             ) : (
-              <BookOpen className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/20" aria-hidden="true" />
+              <div
+                aria-hidden="true"
+                className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-lsc-dark to-lsc-brown p-4 text-center"
+              >
+                <BookOpen className="w-6 h-6 text-lsc-cream/40" />
+                <span className="font-serif text-lg leading-snug text-lsc-cream line-clamp-4">{book.title}</span>
+                <span className="block h-px w-12 bg-lsc-gold" />
+                {hasAuthor && <span className="text-xs text-lsc-cream/70">{book.author_pen_name}</span>}
+              </div>
             )}
           </div>
         </div>
@@ -117,16 +126,18 @@ export default function FeaturedBookHero({
             </Link>
           </h2>
 
-          {/* Author */}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            by{' '}
-            <Link
-              to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id ?? 0)}`}
-              className="font-medium text-lsc-rose underline hover:text-lsc-rose/80"
-            >
-              {book.author_pen_name}
-            </Link>
-          </p>
+          {/* Author -- hidden when the pen name is missing/blank */}
+          {hasAuthor && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              by{' '}
+              <Link
+                to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id ?? 0)}`}
+                className="font-medium text-lsc-rose underline hover:text-lsc-rose/80"
+              >
+                {book.author_pen_name}
+              </Link>
+            </p>
+          )}
 
           {/* Rating + Reader count */}
           <div className="flex flex-wrap items-center gap-4">

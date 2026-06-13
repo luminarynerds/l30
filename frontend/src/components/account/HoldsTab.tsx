@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Clock, Calendar, AlertCircle, RefreshCw, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { Clock, Calendar, AlertCircle, RefreshCw, Loader2, MapPin } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { Hold } from '../../services/api'
 
@@ -24,6 +25,26 @@ export function HoldsTab({
   formatDate,
 }: HoldsTabProps): React.ReactElement {
   const { t } = useTranslation()
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null)
+
+  function holdStatusLabel(status: string): string {
+    if (status === 'ready') return t('account.holdStatusReady')
+    if (status === 'pending') return t('account.holdStatusPending')
+    return status
+  }
+
+  function handleCancelClick(holdId: number) {
+    setConfirmCancelId(holdId)
+  }
+
+  function handleConfirmCancel(holdId: number) {
+    setConfirmCancelId(null)
+    onCancel(holdId)
+  }
+
+  function handleKeepHold() {
+    setConfirmCancelId(null)
+  }
 
   return (
     <div>
@@ -33,7 +54,7 @@ export function HoldsTab({
           onClick={onRefresh}
           disabled={holdsLoading}
           aria-label={t('account.refreshHolds')}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
         >
           <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'motion-safe:animate-spin' : ''}`} />
           {t('account.refresh')}
@@ -62,7 +83,7 @@ export function HoldsTab({
                       hold.status === 'pending' ? 'bg-amber/20 dark:bg-status-warning-900/30 text-amber dark:text-status-warning-300' :
                       'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
                     }`}>
-                      {hold.status}
+                      {holdStatusLabel(hold.status)}
                     </span>
                   </div>
                   {hold.item_author && (
@@ -84,20 +105,58 @@ export function HoldsTab({
                         <span>{t('account.expires', { date: formatDate(hold.expires_at) })}</span>
                       </div>
                     )}
+                    {hold.pickup_branch_name && (
+                      <div className="flex items-center gap-1">
+                        <MapPin className="w-4 h-4" />
+                        <span>{hold.pickup_branch_name}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
                 {(hold.status === 'pending' || hold.status === 'ready') && (
-                  <button
-                    onClick={() => onCancel(hold.id)}
-                    disabled={cancellingId === hold.id}
-                    className="ml-4 px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-2"
-                  >
-                    {cancellingId === hold.id ? (
-                      <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                  <div className="ml-4 flex-shrink-0">
+                    {confirmCancelId === hold.id ? (
+                      <div
+                        className="flex flex-col gap-2 p-3 rounded-xl border-2 border-status-danger-300 dark:border-status-danger-700 bg-status-danger-50 dark:bg-status-danger-900/20"
+                        role="group"
+                        aria-label={t('account.cancelHoldTitle')}
+                      >
+                        <p className="text-sm font-medium text-status-danger-700 dark:text-status-danger-300">
+                          {t('account.cancelHoldConfirmPrompt')}
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleConfirmCancel(hold.id)}
+                            disabled={cancellingId === hold.id}
+                            className="px-3 py-1.5 text-sm bg-status-danger-600 text-white rounded-lg hover:bg-status-danger-700 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 flex items-center gap-1"
+                          >
+                            {cancellingId === hold.id ? (
+                              <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
+                            ) : null}
+                            {t('account.yesCancelHold')}
+                          </button>
+                          <button
+                            onClick={handleKeepHold}
+                            className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-100 dark:hover:bg-earth-600 transition-colors border border-lsc-border dark:border-earth-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+                          >
+                            {t('account.keepHold')}
+                          </button>
+                        </div>
+                      </div>
                     ) : (
-                      t('account.cancel')
+                      <button
+                        onClick={() => handleCancelClick(hold.id)}
+                        disabled={cancellingId === hold.id}
+                        className="px-4 py-2 bg-status-danger-600 text-white rounded-xl hover:bg-status-danger-700 transition-colors disabled:opacity-50 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+                      >
+                        {cancellingId === hold.id ? (
+                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                        ) : (
+                          t('account.cancel')
+                        )}
+                      </button>
                     )}
-                  </button>
+                  </div>
                 )}
               </div>
             </div>

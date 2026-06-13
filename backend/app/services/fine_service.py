@@ -8,6 +8,7 @@ from math import ceil
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import func, or_, select, update, and_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # From circulation_config - uses time_config and financial_config
@@ -273,7 +274,18 @@ async def check_and_create_overdue_fine(
         description=f"Overdue by {overdue_days} day(s)",
     )
     db.add(fine)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError:
+        # Concurrent request already inserted a fine for this checkout+date.
+        # Roll back the failed insert and return the existing fine.
+        await db.rollback()
+        existing_result = await db.execute(
+            select(Fine).where(
+                Fine.checkout_id == checkout.id, Fine.fine_type == FineType.overdue
+            )
+        )
+        return existing_result.scalar_one_or_none()
 
     # Audit: record the fine assessment
     await ops_audit.log_fine_assessed(db, patron=user, fine=fine, checkout=checkout)
