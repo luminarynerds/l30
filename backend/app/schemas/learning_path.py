@@ -103,6 +103,10 @@ class LearningPathDetail(LearningPathResponse):
     total_courses: int = 0
     required_courses: int = 0
     optional_courses: int = 0
+    # Sum of constituent course durations, computed in the detail handler.
+    # Source of truth for the path's "X hours" stat (the freehand
+    # estimated_hours field is decoupled from actual course content).
+    total_minutes: int = 0
     is_enrolled: bool = False
     enrollment_progress: int = 0
 

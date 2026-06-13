@@ -138,12 +138,13 @@ export function useBreadcrumbs(): Breadcrumb[] {
           label = 'Library Card Application'
           break
         case 'course':
-          // If this is a course ID, we'll show "Course Details"
-          if (params.id && !isNaN(Number(params.id))) {
-            label = 'Course Details'
-          } else {
-            label = 'Courses'
+          // 'course' is an intermediate path segment (/learn/course/:id) with no
+          // page of its own. When an id follows, skip it so the id terminal below
+          // carries the "Course Details" label instead of producing a dead crumb.
+          if (!isLast) {
+            continue
           }
+          label = 'Courses'
           break
         case 'lesson':
           label = 'Lesson'
@@ -215,9 +216,15 @@ export function useBreadcrumbs(): Breadcrumb[] {
         continue
       }
 
-      // For numeric IDs at the end, use a generic label if not already handled
+      // For numeric IDs at the end, label by the parent segment so detail pages
+      // read as "Course Details" / "Path Details" instead of a bare "Details".
       if (!isNaN(Number(segment)) && isLast) {
-        label = 'Details'
+        label =
+          prevSegment === 'course'
+            ? 'Course Details'
+            : prevSegment === 'learning-paths'
+              ? 'Path Details'
+              : 'Details'
       }
 
       breadcrumbs.push({

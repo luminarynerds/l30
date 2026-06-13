@@ -23,7 +23,7 @@ interface LearningPathDetailProps {
   title: string;
   description: string | null;
   difficulty: string | null;
-  estimated_hours: number | null;
+  total_minutes: number | null;
   total_courses: number;
   required_courses: number;
   optional_courses: number;
@@ -42,7 +42,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
   title,
   description,
   difficulty,
-  estimated_hours,
+  total_minutes,
   total_courses,
   required_courses,
   optional_courses: _optional_courses,
@@ -151,20 +151,24 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
         {description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{description}</p>}
 
         <div className="flex items-center gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          {estimated_hours !== null && (
+          {total_minutes !== null && total_minutes > 0 && (
             <div className="flex items-center gap-2">
               <Clock className="w-5 h-5" />
-              <span>{estimated_hours} hours</span>
+              <span>
+                {total_minutes < 60
+                  ? `${total_minutes} min`
+                  : `${Math.round(total_minutes / 60 * 10) / 10} hours`}
+              </span>
             </div>
           )}
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5" />
-            <span>{total_courses} courses</span>
+            <span>{total_courses} {total_courses === 1 ? 'course' : 'courses'}</span>
           </div>
           {required_courses > 0 && (
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5" />
-              <span>{required_courses} required</span>
+              <span>{required_courses} {required_courses === 1 ? 'required' : 'required'}</span>
             </div>
           )}
         </div>
@@ -188,9 +192,11 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {courses.length === 0 ? (
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('components.learningPaths.learningPathDetail.noCoursesInThisPath')}</p>
           ) : (
-            courses.map((course) => (
-              <CourseInPathCard key={course.id} {...course} />
-            ))
+            [...courses]
+              .sort((a, b) => a.sort_order - b.sort_order)
+              .map((course, idx) => (
+                <CourseInPathCard key={course.id} {...course} step_number={idx + 1} />
+              ))
           )}
         </div>
       </div>
