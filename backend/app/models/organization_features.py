@@ -86,14 +86,14 @@ class OrganizationFeatures(Base, TimestampMixin):
 
     # Reading shelf expansion toggles
     reading_shelf_enabled = Column(Boolean, nullable=False, default=True)
-    reading_goals_enabled = Column(Boolean, nullable=False, default=False)
+    reading_goals_enabled = Column(Boolean, nullable=False, default=True)
     shelf_data_export_enabled = Column(Boolean, nullable=False, default=True)
     front_desk_enabled = Column(Boolean, nullable=False, default=True)
     serials_enabled = Column(Boolean, nullable=False, default=True)
 
     # Patron saved catalog searches + new-arrival alerts.
-    # Default off — rolls out per-library once notifier delivery is verified.
-    saved_searches_enabled = Column(Boolean, nullable=False, default=False)
+    # Default on — notifier delivery verified, rolling out org-wide.
+    saved_searches_enabled = Column(Boolean, nullable=False, default=True)
     reading_programs_booklist_enabled = Column(Boolean, nullable=False, default=False)
     reading_programs_paper_log_enabled = Column(Boolean, nullable=False, default=False)
 
