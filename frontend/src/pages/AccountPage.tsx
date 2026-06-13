@@ -65,6 +65,7 @@ import { FavoritesTab } from '../components/account/FavoritesTab'
 import { HistoryTab } from '../components/account/HistoryTab'
 import { SettingsTab } from '../components/account/SettingsTab'
 import { MyDataTab } from '../components/account/MyDataTab'
+import { FinesReviewSection } from '../components/account/FinesReviewSection'
 import { Link } from 'react-router-dom'
 
 type UnifiedCheckoutItem =
@@ -359,8 +360,10 @@ export default function AccountPage(): React.ReactElement {
       await renewCheckout(token, checkoutId)
       renewalTracker.trackStage('renewal_confirmed')
       await fetchCheckouts()
+      toast.success(t('account.itemRenewedSuccessfully'))
     } catch (err) {
-      throw err
+      const msg = err instanceof Error ? err.message : t('account.failedToRenew')
+      toast.error(msg)
     } finally {
       setRenewingId(null)
     }
@@ -610,7 +613,7 @@ export default function AccountPage(): React.ReactElement {
         <TemporaryCardBanner />
 
         {/* Mobile horizontal pill nav */}
-        <div className="lg:hidden mb-4">
+        <div className="lg:hidden mb-4 relative">
           <nav className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4" aria-label={t('account.navAccount')}>
             {navSections.flatMap(s => s.items).map((tab) => {
               const Icon = tab.icon
@@ -643,6 +646,10 @@ export default function AccountPage(): React.ReactElement {
               )
             })}
           </nav>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-cream dark:from-lsc-dark to-transparent"
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -723,6 +730,7 @@ export default function AccountPage(): React.ReactElement {
           <div className="lg:col-span-3">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md p-6">
               {activeTab === 'overview' && (
+                <>
                 <OverviewTab
                   user={user!}
                   checkouts={checkouts}
@@ -742,6 +750,13 @@ export default function AccountPage(): React.ReactElement {
                   onRenew={handleRenew}
                   renewingId={renewingId}
                 />
+                  {finesSummary.outstanding_count > 0 && (
+                    <div className="mt-6">
+                      <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('account.fines')}</h3>
+                      <FinesReviewSection />
+                    </div>
+                  )}
+                </>
               )}
 
               {activeTab === 'checkouts' && (
@@ -847,6 +862,7 @@ export default function AccountPage(): React.ReactElement {
                     historyLoading={historyLoading}
                     onRefresh={fetchHistory}
                     formatDate={formatDate}
+                    onSetTab={(tab) => setActiveTab(tab as AccountTab)}
                   />
                 )
               )}
