@@ -426,6 +426,9 @@ async def record_fine_payment(
     if notes:
         fine.notes = (fine.notes or "") + f"\n[{utc_now().isoformat()}] {payment_method}: {notes}"
 
+    # Flush so the payment survives a caller's refresh() before commit
+    await db.flush()
+
     logger.info(
         f"Recorded payment for fine {fine_id}",
         extra={"amount": str(payment_amount), "remaining_balance": str(fine.balance)},

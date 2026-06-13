@@ -27,6 +27,46 @@ from app.core.error_codes import ErrorCode
 
 
 # =============================================================================
+# Auth Fixtures
+# =============================================================================
+# Module-local JWT fixtures, minted the same way as tests/api/v1/legal/
+# test_legal_resources.py. The users come from the shared test_staff /
+# test_admin conftest fixtures so get_current_user can load them via the
+# overridden test_db session.
+
+
+@pytest.fixture
+async def admin_client(test_db, test_admin):
+    """Async HTTP client authenticated as an admin via dependency override.
+
+    The repo-standard auth pattern for endpoint tests (see conftest
+    staff_client); minted JWTs trip verify_token's revocation check in the
+    test environment.
+    """
+    from httpx import AsyncClient as _AsyncClient, ASGITransport
+    from app.api.v1.auth.helpers import get_current_user
+    from app.core.database import get_db
+    from app.main import app
+
+    async def override_get_db():
+        yield test_db
+
+    async def override_get_current_user():
+        return test_admin
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = override_get_current_user
+    app.state.setup_complete = True
+    try:
+        transport = ASGITransport(app=app)
+        async with _AsyncClient(transport=transport, base_url="http://test") as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_current_user, None)
+
+
+# =============================================================================
 # Model Tests
 # =============================================================================
 
@@ -227,9 +267,12 @@ class TestMarkPatronDeceasedEndpoint:
             user_id=patron.id,
             item_id=item.id,
             status=CheckoutStatus.active,
+            # ck_checkout_due_after_checkout: due_date must follow checked_out_at
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=28),
             due_date=datetime.now(timezone.utc) - timedelta(days=7),  # Overdue
         )
         db_session.add(checkout)
+        await db_session.flush()
 
         # Create a fine
         fine = Fine(
@@ -267,15 +310,14 @@ class TestMarkPatronDeceasedEndpoint:
 
     async def test_mark_patron_deceased_success(
         self,
-        client: AsyncClient,
-        admin_token: str,
+        admin_client: AsyncClient,
         db_session: AsyncSession,
         setup_patron_with_items,
     ):
         """Test successfully marking a patron as deceased."""
         patron, item, checkout, fine, hold = setup_patron_with_items
 
-        response = await client.post(
+        response = await admin_client.post(
             f"/api/v1/staff/patrons/{patron.id}/mark-deceased",
             json={
                 "date_of_death": "2025-12-01T00:00:00Z",
@@ -283,7 +325,6 @@ class TestMarkPatronDeceasedEndpoint:
                 "estate_contact_email": "estate@example.com",
                 "notes": "Test notes",
             },
-            headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == 200
@@ -305,18 +346,16 @@ class TestMarkPatronDeceasedEndpoint:
 
     async def test_mark_patron_deceased_requires_admin(
         self,
-        client: AsyncClient,
-        staff_token: str,
+        staff_client: AsyncClient,
         db_session: AsyncSession,
         setup_patron_with_items,
     ):
         """Test that marking patron deceased requires admin privileges."""
         patron, *_ = setup_patron_with_items
 
-        response = await client.post(
+        response = await staff_client.post(
             f"/api/v1/staff/patrons/{patron.id}/mark-deceased",
             json={"notes": "Test"},
-            headers={"Authorization": f"Bearer {staff_token}"},
         )
 
         # Should be forbidden for non-admin staff
@@ -324,8 +363,7 @@ class TestMarkPatronDeceasedEndpoint:
 
     async def test_cannot_mark_staff_as_deceased(
         self,
-        client: AsyncClient,
-        admin_token: str,
+        admin_client: AsyncClient,
         db_session: AsyncSession,
     ):
         """Test that staff accounts cannot be marked as deceased."""
@@ -341,19 +379,17 @@ class TestMarkPatronDeceasedEndpoint:
         db_session.add(staff)
         await db_session.commit()
 
-        response = await client.post(
+        response = await admin_client.post(
             f"/api/v1/staff/patrons/{staff.id}/mark-deceased",
             json={},
-            headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == 400
-        assert "staff accounts" in response.json()["detail"].lower()
+        assert "staff accounts" in response.json()["error"]["message"].lower()
 
     async def test_cannot_mark_already_deceased_patron(
         self,
-        client: AsyncClient,
-        admin_token: str,
+        admin_client: AsyncClient,
         db_session: AsyncSession,
     ):
         """Test that already deceased patron cannot be marked again."""
@@ -369,14 +405,13 @@ class TestMarkPatronDeceasedEndpoint:
         db_session.add(patron)
         await db_session.commit()
 
-        response = await client.post(
+        response = await admin_client.post(
             f"/api/v1/staff/patrons/{patron.id}/mark-deceased",
             json={},
-            headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == 400
-        assert "already" in response.json()["detail"].lower()
+        assert "already" in response.json()["error"]["message"].lower()
 
 
 @pytest.mark.asyncio
@@ -416,9 +451,12 @@ class TestEstateOutstandingEndpoint:
             user_id=patron.id,
             item_id=item.id,
             status=CheckoutStatus.overdue,
+            # ck_checkout_due_after_checkout: due_date must follow checked_out_at
+            checked_out_at=datetime.now(timezone.utc) - timedelta(days=51),
             due_date=datetime.now(timezone.utc) - timedelta(days=30),
         )
         db_session.add(checkout)
+        await db_session.flush()
 
         fine = Fine(
             user_id=patron.id,
@@ -436,16 +474,14 @@ class TestEstateOutstandingEndpoint:
 
     async def test_get_estate_outstanding_items(
         self,
-        client: AsyncClient,
-        staff_token: str,
+        staff_client: AsyncClient,
         setup_deceased_patron_with_items,
     ):
         """Test retrieving outstanding items for estate."""
         patron, item, checkout, fine = setup_deceased_patron_with_items
 
-        response = await client.get(
+        response = await staff_client.get(
             f"/api/v1/staff/patrons/{patron.id}/estate-outstanding",
-            headers={"Authorization": f"Bearer {staff_token}"},
         )
 
         assert response.status_code == 200
@@ -459,8 +495,7 @@ class TestEstateOutstandingEndpoint:
 
     async def test_estate_outstanding_only_for_deceased(
         self,
-        client: AsyncClient,
-        staff_token: str,
+        staff_client: AsyncClient,
         db_session: AsyncSession,
     ):
         """Test that endpoint only works for deceased patrons."""
@@ -476,13 +511,12 @@ class TestEstateOutstandingEndpoint:
         db_session.add(active_patron)
         await db_session.commit()
 
-        response = await client.get(
+        response = await staff_client.get(
             f"/api/v1/staff/patrons/{active_patron.id}/estate-outstanding",
-            headers={"Authorization": f"Bearer {staff_token}"},
         )
 
         assert response.status_code == 400
-        assert "deceased" in response.json()["detail"].lower()
+        assert "deceased" in response.json()["error"]["message"].lower()
 
 
 # =============================================================================

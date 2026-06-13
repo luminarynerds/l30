@@ -272,8 +272,9 @@ async def test_collecting_function_skips_patron_without_email(
     await test_db.commit()
     await test_db.refresh(no_email_patron)
 
-    # Clear email after creation (constraint allows None on update)
-    no_email_patron.email = None
+    # users.email is NOT NULL; empty string is the no-email state
+    # (_build_pending_notification checks `if not user.email`)
+    no_email_patron.email = ""
     await test_db.commit()
 
     pending_hold = Hold(

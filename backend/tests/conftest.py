@@ -130,6 +130,24 @@ def get_engine():
             engine_kwargs["poolclass"] = NullPool
 
         _engine = create_async_engine(_actual_database_url, **engine_kwargs)
+
+        if _actual_database_url.startswith("sqlite"):
+            from sqlalchemy import event
+
+            @event.listens_for(_engine.sync_engine, "connect")
+            def _register_icu_collation(dbapi_connection, connection_record):
+                # Catalog search orders with COLLATE "und-x-icu" (a PostgreSQL
+                # ICU collation). SQLite has no such collation, so register a
+                # plain binary-comparison stand-in on every connection.
+                # dbapi_connection is SQLAlchemy's aiosqlite adapter, which has
+                # no create_collation passthrough; reach the raw sqlite3
+                # connection at ._connection._conn (the same access path the
+                # dialect itself uses for isolation_level). Safe cross-thread
+                # because connect_args sets check_same_thread=False.
+                raw_conn = dbapi_connection._connection._conn
+                raw_conn.create_collation(
+                    "und-x-icu", lambda a, b: (a > b) - (a < b)
+                )
     return _engine
 
 
