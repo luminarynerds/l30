@@ -4891,7 +4891,8 @@
     },
     "professionalDevelopment": {
       "moduleCompletedWithScoreTofixed1": "Module completed with score: {toFixed1}%",
-      "startedTitle": "Started: {title}"
+      "startedTitle": "Started: {title}",
+      "completedTitle": "Completed: {title}"
     },
     "programPlanning": {
       "templateDeactivated": "Template deactivated"

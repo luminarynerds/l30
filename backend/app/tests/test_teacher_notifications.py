@@ -563,6 +563,54 @@ class TestRouteWiring:
         assert kwargs["school_id"] == 42
         assert kwargs["payload"]["passed"] is True
 
+    @pytest.mark.asyncio
+    async def test_complete_training_module_without_score_passes(self):
+        # Modules have no quiz content; omitting assessmentScore must record
+        # an attendance-based pass (quiz_score null, passed True), not 422.
+        from app.api.v1.school_reading.family_engagement import (
+            CompleteTrainingModuleRequest,
+            complete_training_module,
+        )
+
+        teacher = _user(UserRole.TEACHER)
+
+        module = MagicMock()
+        module.id = 5
+        module.partner_id = 42
+        module_lookup = MagicMock()
+        module_lookup.scalar_one_or_none.return_value = module
+
+        completion = MagicMock()
+        completion.status = "in_progress"
+        completion.passed_assessment = False
+        completion_lookup = MagicMock()
+        completion_lookup.scalar_one_or_none.return_value = completion
+
+        module_partner_lookup = MagicMock()
+        module_partner_lookup.scalar_one_or_none.return_value = module
+
+        db = AsyncMock()
+        db.execute = AsyncMock(
+            side_effect=[module_lookup, completion_lookup, module_partner_lookup]
+        )
+        db.add = MagicMock()
+        db.commit = AsyncMock()
+        db.refresh = AsyncMock()
+
+        with patch(HELPER_PATH, new=AsyncMock()) as helper:
+            await complete_training_module(
+                request=MagicMock(),
+                module_id=5,
+                body=CompleteTrainingModuleRequest(partnerId=42),
+                current_user=teacher,
+                db=db,
+            )
+        assert completion.quiz_score is None
+        assert completion.passed_assessment is True
+        kwargs = helper.await_args.kwargs
+        assert kwargs["payload"]["quiz_score"] is None
+        assert kwargs["payload"]["passed"] is True
+
 
 # ---------------------------------------------------------------------------
 # Helper failure does not bubble (route-level)

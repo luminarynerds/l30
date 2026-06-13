@@ -757,7 +757,9 @@ async def list_training_certificates(
 
 class CompleteTrainingModuleRequest(BaseModel):
     partnerId: Optional[int] = None
-    assessmentScore: float
+    # Optional: training modules currently have no quiz content, so completion
+    # without a score is attendance-based (passed, quiz_score null).
+    assessmentScore: Optional[float] = None
     answers: Optional[List[str]] = None
 
 
@@ -796,11 +798,11 @@ async def complete_training_module(
             detail="No in-progress completion found for this module; start the module first",
         )
 
-    score = int(body.assessmentScore)
+    score = int(body.assessmentScore) if body.assessmentScore is not None else None
     completion.status = "completed"
     completion.completed_at = datetime.now(timezone.utc)
     completion.quiz_score = score
-    completion.passed_assessment = body.assessmentScore >= 70
+    completion.passed_assessment = True if score is None else body.assessmentScore >= 70
 
     await db.commit()
     await db.refresh(completion)
