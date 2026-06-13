@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Building2 } from 'lucide-react'
 import { BranchFinder } from '@/components/BranchFinder'
 import { BranchDetailModal } from '@/components/BranchDetailModal'
@@ -27,6 +28,19 @@ export function BranchesPage() {
     setIsDetailModalOpen(false)
     setSelectedBranch(null)
   }
+
+  // Footer deep-links to /branches#hours. ScrollToTop resets scroll on route
+  // change and the SPA does not honor the hash natively, so scroll the hours
+  // section into view ourselves once it has rendered.
+  const location = useLocation()
+  const hoursRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (location.hash !== '#hours') return
+    const id = window.requestAnimationFrame(() => {
+      hoursRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [location.hash])
 
   return (
     <StandardPageLayout
@@ -62,7 +76,11 @@ export function BranchesPage() {
       </div>
 
       {/* Branch finder */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
+      <div
+        id="hours"
+        ref={hoursRef}
+        className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6 scroll-mt-24"
+      >
         <h2 className="sr-only">{t('branches.branchList', 'Library branches')}</h2>
         <BranchFinder
           {...(selectedFilter === 'bookmobile' ? { branchTypes: ['bookmobile'] as const } : {})}

@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.core.security import hash_password
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from app.models.inventory import ItemCopy
 from app.models.user import User, UserRole
 
 
@@ -87,14 +88,14 @@ async def pending_hold(db):
 
 @pytest.fixture
 async def ready_hold_no_available_copy(db):
-    """A ready hold where the item is on_hold but ALREADY has an active Checkout
-    from a different patron.
+    """A ready hold where the item's only copy is ALREADY on loan to a
+    different patron.
 
-    Control flow inside unified_circulation_service.checkout_item:
+    Control flow inside the circulation core (checkout_service.create_checkout):
       1. item.status == ItemStatus.on_hold  -> enters the on_hold block
-      2. Finds THIS patron's ready Hold     -> sets hold.status = HoldStatus.fulfilled (in-memory, ~line 258)
-      3. Duplicate-checkout guard           -> finds the other patron's active Checkout
-                                             -> raises ConflictError(ITEM_CHECKED_OUT, ~line 314)
+      2. Finds THIS patron's ready Hold     -> sets hold.status = HoldStatus.fulfilled (in-memory)
+      3. Copy-count availability gate       -> all copies out
+                                             -> raises ConflictError(ITEM_CHECKED_OUT)
       4. Exception propagates; endpoint never commits.
 
     This exercises the real fail-safe: the fulfilled mutation happens BEFORE the
@@ -104,8 +105,12 @@ async def ready_hold_no_available_copy(db):
     other_patron = await _make_patron(db, email="holdtest.otherpatron@example.com")
     # Item is on_hold (not checked_out) so the service enters the on_hold branch
     item = await _make_item(db, status=ItemStatus.on_hold, title="No Copy Book")
+    # The sole physical copy: with it already on loan below, the copy-count
+    # availability gate ("All copies are checked out") is what blocks checkout.
+    only_copy = ItemCopy(catalog_item_id=item.id, barcode="NO-COPY-0001")
+    db.add(only_copy)
     hold = await _make_hold(db, patron.id, item.id, status=HoldStatus.ready)
-    # Pre-existing active checkout by a different patron triggers the duplicate-checkout guard
+    # Pre-existing active checkout by a different patron takes the only copy
     other_checkout = Checkout(
         user_id=other_patron.id,
         item_id=item.id,
@@ -130,7 +135,7 @@ async def test_checkout_ready_hold_creates_loan_and_fulfills(
     """Happy path: POST checkout on a ready hold creates a loan and
     transitions the hold to fulfilled."""
     monkeypatch.setattr(
-        "app.services.unified_circulation_service.invalidate_catalog_cache", _noop
+        "app.services.checkout_service.invalidate_catalog_cache", _noop
     )
     monkeypatch.setattr(
         "app.api.v1.circulation.hold_shelf.invalidate_catalog_cache", _noop
@@ -186,8 +191,8 @@ async def test_checkout_no_available_copy_keeps_hold_ready(
     staff_client, db, ready_hold_no_available_copy
 ):
     """Genuine fail-safe: the service sets hold.status = HoldStatus.fulfilled in-memory
-    (unified_circulation_service.py ~line 258), then raises ConflictError(ITEM_CHECKED_OUT)
-    at the duplicate-checkout guard (~line 314) before any commit.
+    (checkout_service._handle_on_hold_item), then raises ConflictError(ITEM_CHECKED_OUT)
+    at the copy-count availability gate before any commit.
 
     The endpoint never commits, so the hold must revert to ready after rollback.
     This test verifies the no-commit fail-safe by explicitly rolling back (mirroring

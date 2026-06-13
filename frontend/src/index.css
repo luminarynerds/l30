@@ -7,6 +7,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Inherit the page font in all form controls; browser default is system monospace */
+input, textarea, select { font-family: inherit; }
 
 :root {
   font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
@@ -409,6 +411,160 @@ h1, h2, h3, h4, h5, h6 {
 .high-contrast .text-status-warning-800 {
   color: #664400 !important;
   font-weight: 700 !important;
+}
+
+
+/* ============================================================================
+   DARK + HIGH CONTRAST companion overrides.
+   The .high-contrast rules above assume a light (white) background. cssApplicator.ts
+   adds `high-contrast` ALONGSIDE `dark` (<html class="dark high-contrast">) when the
+   highContrast boolean is on with a dark theme, so Tailwind dark: variants keep
+   surfaces dark while those rules force text/backgrounds toward black-on-white --
+   forced-dark text then lands on dark panels and is invisible (e.g. Quick Settings:
+   #222 text on earth-900 = 1.07:1). These rules (specificity = 2 classes, beating
+   the 1-class .high-contrast rules despite their !important) invert the scheme to a
+   coherent light-on-black. Brand accents (rose) and footer/status islands are left
+   as-is; they already pair a color with its own background.
+   ============================================================================ */
+
+.dark.high-contrast {
+  color-scheme: dark;
+  --bg-cream: #000000;
+  --text-dark: #FFFFFF;
+  --brown-header: #FFFFFF;
+  --card-white: #000000;
+  --border-light: #FFFFFF;
+  --text-muted: #E0E0E0;
+  --text-muted-light: #CCCCCC;
+  --bg-subtle: #111111;
+  --bg-muted: #1A1A1A;
+  --text-heading: #FFFFFF;
+  --border-medium: #FFFFFF;
+  --border-subtle: #AAAAAA;
+  --focus-ring-color: #66CCFF;
+}
+
+.dark.high-contrast body,
+.dark.high-contrast #root {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+/* Muted text -> near-white (was forced #222 on a dark surface) */
+.dark.high-contrast .text-gray-400,
+.dark.high-contrast .text-gray-500,
+.dark.high-contrast .text-gray-600,
+.dark.high-contrast .text-slate-400,
+.dark.high-contrast .text-slate-500,
+.dark.high-contrast .text-slate-600,
+.dark.high-contrast .text-neutral-400,
+.dark.high-contrast .text-neutral-500,
+.dark.high-contrast .text-neutral-600,
+.dark.high-contrast .text-earth-400,
+.dark.high-contrast .text-earth-500,
+.dark.high-contrast .text-earth-600,
+.dark.high-contrast [class*="text-lsc-dark/"] {
+  color: #F5F5F5 !important;
+}
+
+/* Strong text -> pure white (was forced #000) */
+.dark.high-contrast .text-gray-700,
+.dark.high-contrast .text-gray-800,
+.dark.high-contrast .text-gray-900,
+.dark.high-contrast .text-slate-700,
+.dark.high-contrast .text-slate-800,
+.dark.high-contrast .text-slate-900,
+.dark.high-contrast .text-neutral-700,
+.dark.high-contrast .text-neutral-800,
+.dark.high-contrast .text-neutral-900,
+.dark.high-contrast .text-black,
+.dark.high-contrast .text-earth-700,
+.dark.high-contrast .text-earth-800,
+.dark.high-contrast .text-earth-900,
+.dark.high-contrast .text-earth-950 {
+  color: #FFFFFF !important;
+}
+
+/* Backgrounds the light HC theme forced white -> force dark (prevents the
+   inverse bug: light text on a force-whitened surface) */
+.dark.high-contrast .bg-white,
+.dark.high-contrast .bg-gray-50,
+.dark.high-contrast .bg-gray-100,
+.dark.high-contrast .bg-slate-50,
+.dark.high-contrast .bg-slate-100,
+.dark.high-contrast .bg-neutral-50,
+.dark.high-contrast .bg-neutral-100,
+.dark.high-contrast .bg-earth-50,
+.dark.high-contrast .bg-earth-100 {
+  background-color: #000000 !important;
+}
+
+.dark.high-contrast .bg-gray-200,
+.dark.high-contrast .bg-slate-200,
+.dark.high-contrast .bg-neutral-200,
+.dark.high-contrast .bg-earth-200 {
+  background-color: #1A1A1A !important;
+}
+
+/* Borders -> white (black borders vanish on dark) */
+.dark.high-contrast .border-earth-100,
+.dark.high-contrast .border-earth-200,
+.dark.high-contrast .border-earth-300,
+.dark.high-contrast .border-gray-100,
+.dark.high-contrast .border-gray-200,
+.dark.high-contrast .border-gray-300,
+.dark.high-contrast .border-slate-100,
+.dark.high-contrast .border-slate-200,
+.dark.high-contrast .border-slate-300,
+.dark.high-contrast .border-neutral-100,
+.dark.high-contrast .border-neutral-200,
+.dark.high-contrast .border-neutral-300 {
+  border-color: #FFFFFF !important;
+}
+
+/* Forest/sage text -> light teal */
+.dark.high-contrast .text-forest-400,
+.dark.high-contrast .text-forest-500,
+.dark.high-contrast .text-forest-600 {
+  color: #6FE7D2 !important;
+}
+
+/* Links -> light blue on dark */
+.dark.high-contrast a {
+  color: #99CCFF !important;
+}
+
+.dark.high-contrast a:visited {
+  color: #CC99FF !important;
+}
+
+.dark.high-contrast a:hover,
+.dark.high-contrast a:focus {
+  color: #CCE5FF !important;
+  outline-color: #66CCFF !important;
+}
+
+.dark.high-contrast :focus-visible {
+  outline-color: #66CCFF !important;
+}
+
+/* Borderless buttons -> white border */
+.dark.high-contrast button:not([class*="border"]),
+.dark.high-contrast [role="button"]:not([class*="border"]) {
+  border-color: #FFFFFF !important;
+}
+
+/* Header buttons on a dark header -> white */
+.dark.high-contrast header button,
+.dark.high-contrast header [role="button"],
+.dark.high-contrast [role="banner"] button,
+.dark.high-contrast [role="banner"] [role="button"] {
+  color: #FFFFFF !important;
+}
+
+.dark.high-contrast header button:hover,
+.dark.high-contrast header [role="button"]:hover {
+  background-color: #333333 !important;
 }
 
 /* ============================================================================

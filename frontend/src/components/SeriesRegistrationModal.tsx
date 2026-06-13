@@ -98,7 +98,8 @@ export default function SeriesRegistrationModal({
     patron_name: user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : '',
     patron_email: user?.email || '',
     patron_phone: user?.phone || '',
-    reminder_requested: true,
+    // Opt-IN, matching RegistrationModal: reminders are off unless checked.
+    reminder_requested: false,
   })
   const [success, setSuccess] = useState(false)
   const [result, setResult] = useState<SeriesRegistrationResult | null>(null)

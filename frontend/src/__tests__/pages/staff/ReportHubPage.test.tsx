@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+/// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -25,7 +26,10 @@ vi.mock("@/lib/api-client", () => ({
   apiClient: (path: string, options?: Record<string, unknown>) => apiClientImpl(path, options),
 }));
 
-const mockAuth = { isAuthenticated: true };
+const mockAuth: {
+  isAuthenticated: boolean;
+  user: { role: string; is_board_member?: boolean };
+} = { isAuthenticated: true, user: { role: "admin" } };
 vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => mockAuth,
 }));
@@ -111,6 +115,7 @@ beforeEach(() => {
   });
   capturedProps.current = null;
   mockAuth.isAuthenticated = true;
+  mockAuth.user = { role: "admin" };
   try {
     window.localStorage.removeItem("l30-report-hub-favorites");
   } catch {
@@ -150,6 +155,25 @@ describe("ReportHubPage", () => {
       "Board Reporting",
       "Strategic & Performance",
     ]);
+  });
+
+  it("hides admin-only report cards from roles that can't open them", async () => {
+    // 'legal' can open the hub (a staff-area role) but holds none of the
+    // admin/director/staff roles the restricted destinations require.
+    mockAuth.user = { role: "legal" };
+    await renderPage();
+    const categories = capturedProps.current!.categories as HubCategory[];
+    const titles = categories.map((c) => c.title);
+    // Categories whose every item is admin/staff-gated drop out entirely.
+    expect(titles).not.toContain("Compliance & State Reporting");
+    expect(titles).not.toContain("Board Reporting");
+    // No restricted destination leaks through any surviving category.
+    const paths = categories.flatMap((c) => c.items.map((i) => i.to.split("#")[0]));
+    expect(paths).not.toContain("/staff/admin/compliance");
+    expect(paths).not.toContain("/staff/admin/financial");
+    expect(paths).not.toContain("/staff/admin/treasurer");
+    // Unrestricted cards still show.
+    expect(paths).toContain("/staff/reports");
   });
 
   it("forwards favorites prop with the report-hub slug", async () => {

@@ -33,10 +33,11 @@ import { type CatalogItem } from '@/api/api'
 import { getCatalogItem } from '@/api/domains/catalog/catalog-api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import PlaceholderCover from './PlaceholderCover'
 import {
   statusColor,
   statusLabel,
+  statusLabelI18n,
   statusIcon,
   FORMAT_LABELS,
   catalogItemLink,
@@ -44,6 +45,8 @@ import {
   catalogSignInPath,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
+import { resolveAvailabilityChip } from '@/pages/catalog/utils/availabilityChip'
+import MoodTag from '@/pages/catalog/components/MoodTag'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import type { ItemAvailabilityInfo } from '@/hooks/useAvailabilityMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
@@ -64,10 +67,14 @@ const STATUS_ICON_MAP: Record<string, typeof Clock> = {
   CircleCheck, Clock, Users, Truck, PackageSearch,
 }
 
-function StatusIndicator({ status, className }: { status: string; className?: string }) {
+function StatusIndicator({ status, className, tone }: { status: string; className?: string; tone?: 'green' | 'amber' | 'blue' }) {
   const iconName = statusIcon(status)
   const Icon = STATUS_ICON_MAP[iconName] || Clock
-  const color = statusColor(status)
+  // Honor an explicit tone (from the resolved availability chip) so the icon
+  // color never disagrees with the chip text -- e.g. a multi-copy title that
+  // is "checked_out" at the title level but has copies on the shelf shows the
+  // green chip AND a green icon.
+  const color = tone ?? statusColor(status)
   const colorClass = {
     green: 'text-status-success-600 dark:text-status-success-400',
     amber: 'text-status-warning-500 dark:text-status-warning-400',
@@ -168,16 +175,14 @@ export default memo(function CatalogListCard({
   const hasAnyCover = Boolean(primaryImage?.image_url || item.cover_url)
   const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
-  const statusText = statusLabel(item.status)
-  // Copy-count line for multi-copy titles. Single-copy items keep the plain
-  // status word; "1 of 1" is noise.
-  const copyCountText =
-    copyAvailability && copyAvailability.total_copies > 1
-      ? t('catalog.availableCopies', {
-          available: copyAvailability.available_copies,
-          total: copyAvailability.total_copies,
-        })
-      : null
+  // One resolved availability chip (shared with the grid card) so both views
+  // speak the same grammar -- the copy count IS the chip, never a contradictory
+  // "Checked Out · 1 of 2 available" pairing. The full chip label is the
+  // accessible name; quiet mode shows just the plain status word visually
+  // (copy counts are secondary metadata it suppresses, like moods/description).
+  const chip = resolveAvailabilityChip(item.status, copyAvailability, t)
+  const statusText = chip.label
+  const visibleStatusText = quietMode ? statusLabelI18n(item.status) : chip.label
 
   const shelfBorderClass = shelfStatus
     ? SHELF_BORDER_COLORS[shelfStatus as ShelfStatus] || 'border-l-transparent'
@@ -209,7 +214,6 @@ export default memo(function CatalogListCard({
           The visible status text in the body remains for sighted users. */}
       <span id={statusId} className="sr-only">
         {statusText}
-        {copyCountText ? `, ${copyCountText}` : ''}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
       <div className="flex gap-[18px] items-start">
@@ -227,7 +231,7 @@ export default memo(function CatalogListCard({
             onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
               />
             ) : (
-              <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="sm" />
+              <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="sm" hasBookmarkOverlay />
             )}
             {/* The Add-to-List dropdown was removed from this cover overlay
                 because the menu was clipped by the cover's overflow-hidden
@@ -288,9 +292,11 @@ export default memo(function CatalogListCard({
                 {formatLabel}
                 {item.is_large_print ? ' (LP)' : ''}
               </span>
-              <StatusIndicator status={item.status} />
+              <StatusIndicator status={item.status} tone={chip.tone} />
               {/* Status text is always rendered so status is not color-only.
-                  WCAG 1.4.1 Use of Color. */}
+                  WCAG 1.4.1 Use of Color. The chip label already folds in the
+                  copy count ("1 of 2 available"), so there is no separate
+                  count span to contradict it. */}
               <span
                 className={clsx(
                   'font-medium',
@@ -299,15 +305,8 @@ export default memo(function CatalogListCard({
                     : 'text-sm text-lsc-dark/80 dark:text-lsc-cream/80',
                 )}
               >
-                {statusText}
+                {visibleStatusText}
               </span>
-              {/* Hidden in quiet mode, matching the other secondary metadata
-                  (moods, description, shelf location). */}
-              {!quietMode && copyCountText && (
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                  · {copyCountText}
-                </span>
-              )}
             </div>
             {source && source !== 'local' && (
               <span
@@ -337,13 +336,12 @@ export default memo(function CatalogListCard({
             )}
           </div>
 
-          {/* Mood tags - hidden in quiet mode */}
+          {/* Mood tags - hidden in quiet mode. Clickable: each pill browses
+              that mood (/catalog/mood/{slug}) via the shared MoodTag. */}
           {!quietMode && moods.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {moods.map(mood => (
-                <span key={mood} className="text-xs font-medium px-2 py-0.5 rounded-full bg-category-50 dark:bg-category-900/20 text-category-600 dark:text-category-400 border border-category-200 dark:border-category-800/30">
-                  {mood}
-                </span>
+                <MoodTag key={mood} mood={mood} size="md" />
               ))}
             </div>
           )}

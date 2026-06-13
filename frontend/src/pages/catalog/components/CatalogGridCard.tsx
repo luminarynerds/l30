@@ -11,11 +11,10 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { type CatalogItem, getCatalogItem } from '@/api/api'
 import { getSourceLabel } from '@/api/domains/catalog/unified-search-api'
 import { clsx } from '@/utils/helpers'
-import CatalogItemThumbnail from './CatalogItemThumbnail'
+import PlaceholderCover from './PlaceholderCover'
 import { FORMAT_ICONS } from './CatalogListCard'
 import {
   statusColor,
-  statusLabel,
   statusIcon,
   catalogItemLink,
   coverProxyUrl,
@@ -23,6 +22,8 @@ import {
   catalogSignInPath,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
+import { resolveAvailabilityChip } from '../utils/availabilityChip'
+import MoodTag from './MoodTag'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
 import type { ItemAvailabilityInfo } from '@/hooks/useAvailabilityMap'
 import ShelfBookmark from '@/components/shelf/ShelfBookmark'
@@ -97,16 +98,11 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
   const hasAnyCover = Boolean(primaryImage?.image_url || item.cover_url)
   const coverSrc = hasAnyCover ? coverProxyUrl(item.id) : null
   const hasCover = coverSrc && !imageError
-  const color = statusColor(item.status)
-  // Copy-count for multi-copy titles; single-copy keeps the plain status word.
-  const copyCountText =
-    copyAvailability && copyAvailability.total_copies > 1
-      ? t('catalog.availableCopies', {
-          available: copyAvailability.available_copies,
-          total: copyAvailability.total_copies,
-        })
-      : null
-  // Placeholder icon — the cover image is the primary visual
+  // One resolved availability chip (shared with the list card) so the grid and
+  // list views speak the same grammar and never pair "checked out" with the
+  // word "available".
+  const chip = resolveAvailabilityChip(item.status, copyAvailability, t)
+  const color = chip.tone
 
   const shelfBorderClass = shelfStatus
     ? SHELF_TOP_BORDER_COLORS[shelfStatus as ShelfStatus] || ''
@@ -134,7 +130,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
     >
       {/* Visually-hidden status text used for the link's accessible name. */}
       <span id={statusId} className="sr-only">
-        {statusLabel(item.status)}
+        {chip.label}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
       {/* Cover image with frosted-glass status badge */}
@@ -150,7 +146,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
             onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
           />
         ) : (
-          <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} />
+          <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="md" hasBookmarkOverlay />
         )}
 
         {/* Frosted glass status badge — opacity bumped to /95 and amber darkened
@@ -167,7 +163,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           )}
         >
           <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
-          {copyCountText ? `${statusLabel(item.status)} · ${copyCountText}` : statusLabel(item.status)}
+          {chip.label}
         </span>
 
         {/* Source badge for non-local items */}
@@ -221,15 +217,21 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
           {item.author}
         </p>
       )}
-      {/* One quiet meta line: format, large-print flag, and the first mood.
-          Staff-pick, Lexile, call number and location live on the item detail
-          page so the browse grid stays scannable. */}
+      {/* One quiet meta line: format + large-print flag. Staff-pick, Lexile,
+          call number and location live on the item detail page so the browse
+          grid stays scannable. */}
       <div className="flex items-center gap-1 text-xs text-earth-500 dark:text-lsc-cream/55 truncate" aria-hidden="true">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
         {item.is_large_print && <span className="ml-0.5 text-xs font-semibold text-status-warning-600 dark:text-status-warning-400">{t('catalog.card.largePrintShort', 'LP')}</span>}
-        {moods.length > 0 && <span className="text-earth-400 dark:text-lsc-cream/40 truncate">· {moods[0]}</span>}
       </div>
+      {/* First mood as a clickable tag (kept OUT of the aria-hidden meta line
+          above so the filter link stays in the a11y tree). */}
+      {moods.length > 0 && (
+        <div className="mt-1">
+          <MoodTag mood={moods[0]!} size="sm" />
+        </div>
+      )}
       {item.location && (
         <p className="text-xs text-earth-400 dark:text-lsc-cream/40 truncate mt-0.5" aria-hidden="true">
           {item.location}

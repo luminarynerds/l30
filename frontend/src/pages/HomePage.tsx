@@ -33,6 +33,7 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
 const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 const ComputerLabStatus = lazy(() => import('@/components/ComputerLabStatus'))
+const PlanYourVisit = lazy(() => import('@/components/home/PlanYourVisit'))
 const BlogCard = lazy(() => import('@/components/BlogCard'))
 const HeroPick = lazy(() => import('@/components/home/HeroPick'))
 const TopicalShelf = lazy(() => import('@/components/home/TopicalShelf'))
@@ -263,6 +264,12 @@ export default function HomePage(): React.ReactElement {
       <section aria-label={t('home.aria.computerLabSection', 'Computer lab availability')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
         <Suspense fallback={null}>
           <ComputerLabStatus />
+        </Suspense>
+      </section>
+
+      <section aria-label={t('home.aria.planVisitSection', 'Plan your visit')} className="max-w-6xl mx-auto px-6 motion-safe:animate-hero-fade-up-3">
+        <Suspense fallback={null}>
+          <PlanYourVisit openStatus={openStatus ?? null} />
         </Suspense>
       </section>
 

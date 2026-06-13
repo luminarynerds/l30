@@ -3,7 +3,8 @@
 
 import asyncio
 from app.core.logging import get_logger
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, date, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, func
 
@@ -12,6 +13,10 @@ from app.models.catalog import CatalogItem, ItemType, ItemStatus
 from app.models.event import Event
 
 logger = get_logger(__name__)
+
+# Event hours below are the library's local wall clock (Eastern); store the
+# correct UTC instant so the frontend renders the intended time.
+_LIBRARY_TZ = ZoneInfo("America/New_York")
 
 CATALOG_ITEMS = [
     {"title": "The Thursday Murder Club", "author": "Richard Osman", "isbn": "9780241425442", "publication_year": 2020, "description": "Four unlikely friends meet weekly to investigate cold cases. When a real murder occurs, they find themselves at the center of a deadly mystery.", "subjects": "Mystery, Fiction, Humor", "page_count": 369, "item_type": "book"},
@@ -33,21 +38,51 @@ CATALOG_ITEMS = [
     {"title": "Born a Crime", "author": "Trevor Noah", "isbn": "9781478917533", "publication_year": 2016, "description": "Trevor Noah's story of growing up in South Africa during and after apartheid.", "subjects": "Memoir, Humor, South Africa", "item_type": "audiobook", "page_count": 289},
 ]
 
-def _future(days: int) -> datetime:
-    return datetime.now(timezone.utc) + timedelta(days=days)
+MON, TUE, WED, THU, FRI, SAT, SUN = range(7)
 
-EVENTS = [
-    {"title": "Saturday Story Time", "description": "Join us for stories, songs, and crafts! Ages 3-6 welcome. Parents/caregivers must stay.", "start_time": _future(3), "end_time": _future(3) + timedelta(hours=1), "location": "Children's Area", "audience": "Children", "category": "Story Time", "tags": ["kids", "reading", "crafts"], "is_featured": True},
-    {"title": "Book Club: Contemporary Fiction", "description": "This month we're reading 'Lessons in Chemistry' by Bonnie Garmus. New members welcome!", "start_time": _future(7), "end_time": _future(7) + timedelta(hours=1.5), "location": "Meeting Room A", "audience": "Adults", "category": "Book Club", "tags": ["book-club", "fiction", "discussion"], "max_attendees": 20, "registration_required": True},
-    {"title": "Teen Maker Lab: 3D Printing Basics", "description": "Learn to design and print your own 3D creations. No experience needed.", "start_time": _future(5), "end_time": _future(5) + timedelta(hours=2), "location": "Makerspace", "audience": "Teens", "category": "Workshop", "tags": ["teens", "stem", "makerspace", "3d-printing"], "max_attendees": 12, "registration_required": True},
-    {"title": "Digital Literacy: Online Safety", "description": "Learn how to protect yourself online. Covers passwords, phishing, and privacy settings.", "start_time": _future(10), "end_time": _future(10) + timedelta(hours=1.5), "location": "Computer Lab", "audience": "Adults", "category": "Workshop", "tags": ["technology", "safety", "digital-literacy"]},
-    {"title": "Summer Reading Kickoff Party", "description": "Join us to launch our summer reading challenge! Free snacks, face painting, and sign-ups.", "start_time": _future(14), "end_time": _future(14) + timedelta(hours=3), "location": "Community Room", "audience": "All ages", "category": "Special Event", "tags": ["summer-reading", "party", "community"], "is_featured": True},
-    {"title": "Author Visit: Local Writers Panel", "description": "Three local authors share their writing journeys and answer your questions.", "start_time": _future(12), "end_time": _future(12) + timedelta(hours=2), "location": "Meeting Room B", "audience": "Adults", "category": "Author Visit", "tags": ["authors", "writing", "local"], "max_attendees": 50, "registration_required": True},
-    {"title": "Minecraft Club", "description": "Build, create, and play together on our library Minecraft server.", "start_time": _future(4), "end_time": _future(4) + timedelta(hours=1.5), "location": "Teen Zone", "audience": "Teens", "category": "Gaming", "tags": ["teens", "gaming", "minecraft"]},
-    {"title": "ESL Conversation Circle", "description": "Practice English in a friendly, supportive group. All levels welcome.", "start_time": _future(2), "end_time": _future(2) + timedelta(hours=1), "location": "Quiet Study Room", "audience": "Adults", "category": "Language", "tags": ["esl", "language", "community"]},
-    {"title": "Board Game Night", "description": "Bring your own or play from our collection. Snacks provided!", "start_time": _future(6), "end_time": _future(6) + timedelta(hours=2.5), "location": "Community Room", "audience": "All ages", "category": "Social", "tags": ["games", "social", "family"]},
-    {"title": "Resume & Job Search Workshop", "description": "Get help with your resume, cover letter, and job search strategy. Bring your laptop.", "start_time": _future(9), "end_time": _future(9) + timedelta(hours=2), "location": "Computer Lab", "audience": "Adults", "category": "Workshop", "tags": ["career", "workshop", "job-search"], "max_attendees": 15, "registration_required": True},
-]
+
+def _next_weekday(anchor: date, weekday: int) -> date:
+    """First date on or after `anchor` that falls on `weekday` (Mon=0..Sun=6)."""
+    return anchor + timedelta(days=(weekday - anchor.weekday()) % 7)
+
+
+def _event_time(weekday: int, hour: int, minute: int = 0, weeks: int = 0) -> datetime:
+    """Deterministic UTC start time on the intended weekday at a clean clock time.
+
+    Anchored to the upcoming Monday so a fresh seed always produces future,
+    weekday-correct events with whole/half-hour times (never a now()-derived
+    minute). `weeks` shifts to a later week for series that repeat a weekday.
+    """
+    anchor = _next_weekday(date.today(), MON) + timedelta(weeks=weeks)
+    day = _next_weekday(anchor, weekday)
+    return datetime.combine(day, time(hour, minute), tzinfo=_LIBRARY_TZ).astimezone(timezone.utc)
+
+
+def _build_events() -> list[dict]:
+    def _ev(title, desc, weekday, hour, minute, dur_hours, **extra):
+        start = _event_time(weekday, hour, minute)
+        return {
+            "title": title, "description": desc,
+            "start_time": start,
+            "end_time": start + timedelta(hours=dur_hours),
+            **extra,
+        }
+
+    return [
+        _ev("Saturday Story Time", "Join us for stories, songs, and crafts! Ages 3-6 welcome. Parents/caregivers must stay.", SAT, 10, 30, 1, location="Children's Area", audience="Children", category="Story Time", tags=["kids", "reading", "crafts"], is_featured=True),
+        _ev("Book Club: Contemporary Fiction", "This month we're reading 'Lessons in Chemistry' by Bonnie Garmus. New members welcome!", THU, 18, 30, 1.5, location="Meeting Room A", audience="Adults", category="Book Club", tags=["book-club", "fiction", "discussion"], max_attendees=20, registration_required=True),
+        _ev("Teen Maker Lab: 3D Printing Basics", "Learn to design and print your own 3D creations. No experience needed.", WED, 16, 0, 2, location="Makerspace", audience="Teens", category="Workshop", tags=["teens", "stem", "makerspace", "3d-printing"], max_attendees=12, registration_required=True),
+        _ev("Digital Literacy: Online Safety", "Learn how to protect yourself online. Covers passwords, phishing, and privacy settings.", TUE, 14, 0, 1.5, location="Computer Lab", audience="Adults", category="Workshop", tags=["technology", "safety", "digital-literacy"]),
+        _ev("Summer Reading Kickoff Party", "Join us to launch our summer reading challenge! Free snacks, face painting, and sign-ups.", SAT, 11, 0, 3, weeks=1, location="Community Room", audience="All ages", category="Special Event", tags=["summer-reading", "party", "community"], is_featured=True),
+        _ev("Author Visit: Local Writers Panel", "Three local authors share their writing journeys and answer your questions.", THU, 18, 0, 2, weeks=1, location="Meeting Room B", audience="Adults", category="Author Visit", tags=["authors", "writing", "local"], max_attendees=50, registration_required=True),
+        _ev("Minecraft Club", "Build, create, and play together on our library Minecraft server.", FRI, 16, 0, 1.5, location="Teen Zone", audience="Teens", category="Gaming", tags=["teens", "gaming", "minecraft"]),
+        _ev("ESL Conversation Circle", "Practice English in a friendly, supportive group. All levels welcome.", MON, 18, 0, 1, location="Quiet Study Room", audience="Adults", category="Language", tags=["esl", "language", "community"]),
+        _ev("Board Game Night", "Bring your own or play from our collection. Snacks provided!", FRI, 18, 0, 2.5, location="Community Room", audience="All ages", category="Social", tags=["games", "social", "family"]),
+        _ev("Resume & Job Search Workshop", "Get help with your resume, cover letter, and job search strategy. Bring your laptop.", WED, 13, 0, 2, location="Computer Lab", audience="Adults", category="Workshop", tags=["career", "workshop", "job-search"], max_attendees=15, registration_required=True),
+    ]
+
+
+EVENTS = _build_events()
 
 
 async def seed():

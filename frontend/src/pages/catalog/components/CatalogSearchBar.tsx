@@ -161,9 +161,25 @@ export default function CatalogSearchBar({
       // `available_only=true`; translate back to the backend's status enum
       // for the random-item endpoint, which still takes the original shape.
       const availableOnly = searchParams.get('available_only') === 'true'
+      // Honor the rest of the active browse filters so "surprise me" stops
+      // surfacing junk when the patron has narrowed the catalog (e.g. an
+      // available audiobook from this decade). Only forward values that parse
+      // to finite numbers; the API helper drops undefined params.
+      const num = (key: string): number | undefined => {
+        const raw = searchParams.get(key)
+        if (raw === null || raw === '') return undefined
+        const n = Number(raw)
+        return Number.isFinite(n) ? n : undefined
+      }
+      const largePrint = searchParams.get('is_large_print') === 'true'
       const result = await getRandomItem({
         ...(itemType && { item_type: itemType }),
         ...(availableOnly && { status: 'available' }),
+        ...(num('year_min') !== undefined && { year_min: num('year_min') }),
+        ...(num('year_max') !== undefined && { year_max: num('year_max') }),
+        ...(largePrint && { is_large_print: true }),
+        ...(num('min_lexile') !== undefined && { min_lexile: num('min_lexile') }),
+        ...(num('max_lexile') !== undefined && { max_lexile: num('max_lexile') }),
       })
       if (result.item) {
         navigate(`/catalog/${result.item.id}`)

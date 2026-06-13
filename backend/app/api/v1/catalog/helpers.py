@@ -481,12 +481,28 @@ async def _execute_catalog_search(
     # raw byte order — which would otherwise sink them to the bottom of A-Z
     # lists. Numeric sorts (publication_year, id) stay uncollated.
     sort_column = CatalogItem.title.collate("und-x-icu")
+    # Secondary key applied after the primary sort_column in the non-relevance
+    # branch. Popularity and recently_added both have heavy ties (e.g. ~930
+    # items share total_checkouts=0), so a single-column ORDER BY would leave
+    # tied rows in nondeterministic order and drift pagination across pages.
+    # id breaks the tie deterministically. Title/author/year keep their old
+    # single-key behavior (None means "no secondary key").
+    secondary_order = None
     if sort_by == "title":
         sort_column = CatalogItem.title.collate("und-x-icu")
     elif sort_by == "author":
         sort_column = CatalogItem.author.collate("und-x-icu")
     elif sort_by == "year":
         sort_column = CatalogItem.publication_year
+    elif sort_by == "popularity":
+        # Circulation popularity. total_checkouts is maintained per item; this
+        # is the patron-facing browse default so the first tiles are titles
+        # people actually borrow, not low-id legacy records.
+        sort_column = CatalogItem.total_checkouts
+        secondary_order = CatalogItem.id.desc()
+    elif sort_by == "recently_added":
+        sort_column = CatalogItem.created_at
+        secondary_order = CatalogItem.id.desc()
     elif sort_by == "relevance":
         # If we built an FTS query, use ts_rank_cd so phrase + field-weighted
         # matches surface above bag-of-words matches. Fall back to id when
@@ -528,7 +544,7 @@ async def _execute_catalog_search(
 
             try:
                 ranked = await do_rerank(parsed.residue, candidates)
-            except Exception:
+            except Exception:  # noqa: BLE001 -- degrade to FTS order, never 500
                 # Model unavailable (e.g. empty l30_models volume on a fresh
                 # deploy). Patron search must not 500 over a ranking nicety:
                 # degrade to plain FTS order.
@@ -556,10 +572,9 @@ async def _execute_catalog_search(
         result = await db.execute(query)
         items = result.scalars().all()
     else:
-        if sort_direction == "asc":
-            query = query.offset(offset).limit(per_page).order_by(sort_column.asc())
-        else:
-            query = query.offset(offset).limit(per_page).order_by(sort_column.desc())
+        primary = sort_column.asc() if sort_direction == "asc" else sort_column.desc()
+        order_clause = (primary, secondary_order) if secondary_order is not None else (primary,)
+        query = query.offset(offset).limit(per_page).order_by(*order_clause)
         result = await db.execute(query)
         items = result.scalars().all()
 

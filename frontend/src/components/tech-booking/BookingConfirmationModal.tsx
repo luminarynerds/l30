@@ -38,7 +38,7 @@ export function BookingConfirmationModal({
   onClose,
 }: BookingConfirmationModalProps) {
   const { t } = useTranslation()
-  const [wantReminder, setWantReminder] = useState(true)
+  const [wantReminder, setWantReminder] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const startTime = new Date(booking.start_time)

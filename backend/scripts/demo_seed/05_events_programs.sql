@@ -5,6 +5,13 @@
 
 BEGIN;
 
+-- Event/program times below are written as the library's local wall clock
+-- (e.g. TIME '10:00' = 10 AM Eastern). Interpret naive timestamps in that zone
+-- for this transaction so the timestamptz columns hold the correct UTC instant
+-- and the frontend (which renders in America/New_York) shows the intended time
+-- instead of one ~4-5h early. SET LOCAL resets at COMMIT, so it never leaks.
+SET LOCAL TIME ZONE 'America/New_York';
+
 -- Reset sequences
 ALTER SEQUENCE events_id_seq RESTART WITH 1;
 ALTER SEQUENCE event_registrations_id_seq RESTART WITH 1;
@@ -21,7 +28,12 @@ DELETE FROM programs;
 -- EVENTS (18 rows)
 -- ============================================================
 -- Mix of upcoming (next 2 weeks), this week, and past (last month)
--- Dates are relative to CURRENT_DATE using date arithmetic
+-- Dates are relative to CURRENT_DATE using date arithmetic.
+-- Events whose title names a weekday (e.g. "Tech Help Tuesday", "STEM Saturday")
+-- snap to that weekday instead of a blind day-offset, so the title never
+-- contradicts the date. Postgres DOW: Sun=0 .. Sat=6 (Tue=2, Sat=6).
+--   forward  (next on/after base): base + ((dow - extract(dow from base) + 7) % 7)
+--   backward (most recent <= base): base - ((extract(dow from base) - dow + 7) % 7)
 
 INSERT INTO events (id, title, description, start_time, end_time, location, is_virtual, audience, category, tags, max_attendees, registration_required, is_published, is_featured, series_id, series_name, share_count, event_type) VALUES
 
@@ -52,8 +64,9 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
 
 (4, 'Tech Help Tuesday',
  'Need help with your phone, tablet, or laptop? Our tech volunteers are here to help with email, apps, online forms, and more. Walk-ins welcome, appointments preferred.',
- (CURRENT_DATE + INTERVAL '6 days')::date + TIME '14:00',
- (CURRENT_DATE + INTERVAL '6 days')::date + TIME '16:00',
+ -- Next Tuesday on/after CURRENT_DATE + 6 days
+ ((CURRENT_DATE + INTERVAL '6 days')::date + ((2 - EXTRACT(DOW FROM CURRENT_DATE + INTERVAL '6 days')::int + 7) % 7)) + TIME '14:00',
+ ((CURRENT_DATE + INTERVAL '6 days')::date + ((2 - EXTRACT(DOW FROM CURRENT_DATE + INTERVAL '6 days')::int + 7) % 7)) + TIME '16:00',
  'Computer Lab, Main Library', false,
  'Adults', 'Technology', ARRAY['technology', 'digital-literacy', 'help'],
  8, true, true, false, 'tech-help-spring-2026', 'Tech Help Tuesdays', 0, 'standard'),
@@ -93,8 +106,9 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
 
 (9, 'STEM Saturday: Bridge Building Challenge',
  'Can you build a bridge that holds 50 pennies? Kids ages 8-14 will design and test bridges using craft sticks, tape, and string. Fun hands-on engineering!',
- (CURRENT_DATE + INTERVAL '2 days')::date + TIME '13:00',
- (CURRENT_DATE + INTERVAL '2 days')::date + TIME '14:30',
+ -- Next Saturday on/after CURRENT_DATE + 2 days
+ ((CURRENT_DATE + INTERVAL '2 days')::date + ((6 - EXTRACT(DOW FROM CURRENT_DATE + INTERVAL '2 days')::int + 7) % 7)) + TIME '13:00',
+ ((CURRENT_DATE + INTERVAL '2 days')::date + ((6 - EXTRACT(DOW FROM CURRENT_DATE + INTERVAL '2 days')::int + 7) % 7)) + TIME '14:30',
  'Children''s Room, Main Library', false,
  'Children', 'STEM', ARRAY['stem', 'engineering', 'hands-on'],
  20, true, true, true, 'stem-saturday-spring-2026', 'STEM Saturdays', 0, 'standard'),
@@ -125,7 +139,7 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
  12, true, true, false, 'tab-2026', 'Teen Advisory Board 2026', 0, 'standard'),
 
 (13, 'Adult Book Club: "The Women"',
- 'Discussion of Kristin Hannah''s novel about women serving in Vietnam. Great turnout and lively conversation.',
+ 'We''re discussing Kristin Hannah''s novel about women serving in Vietnam. Copies are at the circulation desk. New members always welcome.',
  (CURRENT_DATE - INTERVAL '14 days')::date + TIME '18:30',
  (CURRENT_DATE - INTERVAL '14 days')::date + TIME '19:30',
  'Meeting Room A, Main Library', false,
@@ -134,8 +148,9 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
 
 (14, 'Tech Help Tuesday',
  'One-on-one tech help with phones, tablets, and computers.',
- (CURRENT_DATE - INTERVAL '7 days')::date + TIME '14:00',
- (CURRENT_DATE - INTERVAL '7 days')::date + TIME '16:00',
+ -- Most recent Tuesday on/before CURRENT_DATE - 7 days
+ ((CURRENT_DATE - INTERVAL '7 days')::date - ((EXTRACT(DOW FROM CURRENT_DATE - INTERVAL '7 days')::int - 2 + 7) % 7)) + TIME '14:00',
+ ((CURRENT_DATE - INTERVAL '7 days')::date - ((EXTRACT(DOW FROM CURRENT_DATE - INTERVAL '7 days')::int - 2 + 7) % 7)) + TIME '16:00',
  'Computer Lab, Main Library', false,
  'Adults', 'Technology', ARRAY['technology', 'digital-literacy', 'help'],
  8, true, true, false, 'tech-help-spring-2026', 'Tech Help Tuesdays', 0, 'standard'),
@@ -158,8 +173,9 @@ INSERT INTO events (id, title, description, start_time, end_time, location, is_v
 
 (17, 'STEM Saturday: Egg Drop Challenge',
  'Designed containers to protect an egg from a two-story drop. Lots of creative engineering and a few messy results!',
- (CURRENT_DATE - INTERVAL '16 days')::date + TIME '13:00',
- (CURRENT_DATE - INTERVAL '16 days')::date + TIME '14:30',
+ -- Most recent Saturday on/before CURRENT_DATE - 16 days
+ ((CURRENT_DATE - INTERVAL '16 days')::date - ((EXTRACT(DOW FROM CURRENT_DATE - INTERVAL '16 days')::int - 6 + 7) % 7)) + TIME '13:00',
+ ((CURRENT_DATE - INTERVAL '16 days')::date - ((EXTRACT(DOW FROM CURRENT_DATE - INTERVAL '16 days')::int - 6 + 7) % 7)) + TIME '14:30',
  'Children''s Room, Main Library', false,
  'Children', 'STEM', ARRAY['stem', 'engineering', 'hands-on'],
  20, true, true, false, 'stem-saturday-spring-2026', 'STEM Saturdays', 0, 'standard'),

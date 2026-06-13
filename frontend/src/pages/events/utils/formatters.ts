@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { getCurrentLanguage } from '@/i18n/translations'
+import { t } from '@/i18n'
 
 // Library wall-clock zone. L30 lives in Eastern. Anchored here so every
 // /events render shows local time regardless of the viewer's browser tz.
@@ -121,6 +122,47 @@ export function formatEventDateTimeRange(
   return duration
     ? `${dayLabel}, ${formatTime(startStr)} (${duration})`
     : `${dayLabel}, ${formatTime(startStr)}`
+}
+
+function libraryDayDiff(a: Date, b: Date): number {
+  // Whole calendar days between two instants, measured in the library's
+  // wall-clock zone (so "Tomorrow" flips at local midnight, not the viewer's).
+  // 'en-CA' yields YYYY-MM-DD, which Date.UTC can parse back into a day index.
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: LIBRARY_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+  const toDayIndex = (d: Date): number => {
+    const [y, m, day] = fmt.format(d).split('-').map(Number)
+    return Math.floor(Date.UTC(y!, m! - 1, day!) / 86_400_000)
+  }
+  return toDayIndex(b) - toDayIndex(a)
+}
+
+/**
+ * Calm, low-arousal label for when an event starts. No countdown, no alarm,
+ * no urgency. Returns relative-day phrasing for the near term and an absolute
+ * date further out:
+ *   - Today        -> "Today, 2:00 PM"
+ *   - Tomorrow     -> "Tomorrow, 11:44 AM"
+ *   - within ~6d   -> "Fri, 2:00 PM"
+ *   - beyond       -> "Fri, Jun 12 · 2:00 PM"
+ * Past events fall through to the absolute form.
+ */
+export function formatCalmStartLabel(startStr: string, locale: string = getDateLocale()): string {
+  const start = new Date(startStr)
+  if (Number.isNaN(start.getTime())) return ''
+  const time = formatTime(startStr, locale)
+  const dayDiff = libraryDayDiff(new Date(), start)
+
+  if (dayDiff === 0) return `${t('events.relative.today', 'Today')}, ${time}`
+  if (dayDiff === 1) return `${t('events.relative.tomorrow', 'Tomorrow')}, ${time}`
+  if (dayDiff > 1 && dayDiff <= 6) return `${formatShortDay(start, locale)}, ${time}`
+
+  // Absolute, with weekday + short date (a middle dot separates date and time).
+  return `${formatShortDate(start, locale)} · ${time}`
 }
 
 /**

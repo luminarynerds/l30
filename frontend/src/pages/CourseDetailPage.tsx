@@ -16,10 +16,11 @@ import { API_BASE } from '@/api/types'
 import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation} from '@/i18n'
 import { addToRecentlyViewed } from '../services/learning-storage'
+import { CourseThumbnail } from '../components/training'
 
-interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; }
+interface Lesson { id: number; title: string; lesson_type: string; estimated_minutes: number | null; sensory_notes: string | null; is_preview?: boolean; }
 interface Module { id: number; title: string; description: string | null; lessons: Lesson[]; }
-interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; modules: Module[]; prerequisite_course_ids?: number[]; }
+interface Course { id: number; title: string; description: string | null; estimated_minutes: number | null; sensory_warning: string | null; thumbnail_url?: string | null; modules: Module[]; prerequisite_course_ids?: number[]; }
 
 interface PrerequisiteCourse {
   id: number;
@@ -281,7 +282,7 @@ export default function CourseDetailPage() {
         <Link to="/learn/catalog" className="inline-flex items-center gap-2 text-lsc-rose dark:text-lsc-rose-light hover:underline mb-6"><ArrowLeft aria-hidden="true" className="w-4 h-4" />{t('courseDetail.backToCatalog', 'Back to Catalog')}</Link>
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden mb-8">
-          <div className="h-48 bg-gradient-to-br from-lsc-rose to-lsc-rose flex items-center justify-center"><BookOpen aria-hidden="true" className="w-20 h-20 text-white/80" /></div>
+          <CourseThumbnail title={course.title} {...(course.thumbnail_url ? { thumbnailUrl: course.thumbnail_url } : {})} size="lg" className="w-full" />
           <div className="p-6 md:p-8">
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">{course.title}</h1>
             {course.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{course.description}</p>}
@@ -425,11 +426,16 @@ export default function CourseDetailPage() {
                   <div className="bg-lsc-cream dark:bg-lsc-dark/50 px-6 py-2">
                     {module.lessons.map((lesson, idx) => (
                       <div key={lesson.id}>
-                        {isEnrolled ? (
+                        {(isEnrolled || lesson.is_preview) ? (
                           <Link to={`/learn/course/${course.id}/lesson/${lesson.id}`} className="flex items-center gap-3 py-3 hover:bg-lsc-white dark:bg-earth-800 dark:hover:bg-lsc-brown rounded-xl px-3 -mx-3 group">
                             <span className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center text-xs">{idx + 1}</span>
                             <FileText aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
                             <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-rose dark:text-lsc-rose-light">{lesson.title}</span>
+                            {!isEnrolled && lesson.is_preview && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400">
+                                {t('courseDetail.freePreview', 'Free preview')}
+                              </span>
+                            )}
                             {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.estimated_minutes} {t('courseDetail.min', 'min')}</span>}
                           </Link>
                         ) : (
@@ -475,7 +481,7 @@ export default function CourseDetailPage() {
               </div>
             )}
             {/* Rating Summary */}
-            {ratingSummary && (
+            {ratingSummary && ratingSummary.total_reviews > 0 && (
               <div className="flex flex-col sm:flex-row gap-6 mb-6 pb-6 border-b border-lsc-border dark:border-earth-700">
                 <div className="text-center">
                   <p className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream">{ratingSummary.average_rating.toFixed(1)}</p>

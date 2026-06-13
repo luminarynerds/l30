@@ -653,7 +653,33 @@
     "browseEvents": "Browse events",
     "reminderOn": "Reminder email enabled",
     "viewEvent": "View event",
-    "cancelRegistration": "Cancel registration"
+    "cancelRegistration": "Cancel registration",
+    "holdStatusReady": "Listo para recoger",
+    "holdStatusPending": "En cola",
+    "cancelHoldConfirmPrompt": "¿Cancelar esta reserva? Perderá su lugar en la cola.",
+    "renewalsLeft": "{{count}} renovaciones restantes",
+    "noRenewalsLeft": "Sin renovaciones disponibles",
+    "returnEarlyConfirmTitle": "¿Devolver este ebook antes de tiempo?",
+    "returnEarlyConfirmPrompt": "¿Devolver antes? Perderá el tiempo de acceso restante.",
+    "yesReturnEarly": "Sí, devolver antes",
+    "keepBorrow": "Seguir leyendo",
+    "itemsDueSoonCard": "Artículos próximos a vencer",
+    "nothingDueSoon": "Nada vence en los próximos 7 días",
+    "overdue": "Vencido",
+    "dueToday": "Vence hoy",
+    "dueTomorrow": "Vence mañana",
+    "holdsCard": "Reservas",
+    "pickUpBy": "recoger antes del {{date}}",
+    "holdsPendingCount": "{{count}} reserva(s) pendiente(s) en cola",
+    "viewAllHolds": "Ver todas las reservas",
+    "noHoldsReadyForPickup": "No hay reservas listas para recoger",
+    "finesAndFeesCard": "Multas y cargos",
+    "outstandingFinesCount": "{{count}} multa(s) pendiente(s)",
+    "payAtBranchOrPhone": "Pague en cualquier sucursal o por teléfono",
+    "noOutstandingFees": "Sin cargos pendientes",
+    "finesPaidSummary": "${{amount}} resuelto(s) ({{count}} cargo(s))",
+    "historyTrackingOffExplanation": "Si desactivó el historial de lectura, esa es la razón por la que está vacío — adminístrelo en Configuración.",
+    "manageInSettings": "Administrar en Configuración"
   },
   "accountSecurity": {
     "checklist": {
@@ -963,6 +989,7 @@
     "availability": "Disponibilidad",
     "available": "Disponible",
     "availableCopies": "{available} de {total} disponibles",
+    "allCopiesOut": "Todos los ejemplares prestados",
     "availableNow": "Disponible ahora",
     "availableNowOnly": "Solo disponibles ahora",
     "backToTop": "Volver arriba",
@@ -1937,7 +1964,6 @@
     "eventLabel": "Evento: {title}",
     "eventLocation": "Ubicación",
     "eventSeries": "Serie de eventos",
-    "eventStartsIn": "¡El evento empieza en {time}!",
     "eventTags": "Etiquetas del evento",
     "eventTime": "Hora",
     "eventsFound": "{count} eventos encontrados",
@@ -2018,7 +2044,9 @@
     "spotsOfTotal": "Quedan {remaining} de {total} plazas",
     "spotsRemaining": "{count, plural, =0 {No quedan plazas} =1 {Queda 1 plaza} other {Quedan # plazas}}",
     "inLanguage": "En {language}",
-    "startsIn": "¡Empieza en {time}!",
+    "startingSoon": "Comienza pronto",
+    "startsToday": "Hoy, {time}",
+    "startsTomorrow": "Mañana, {time}",
     "status": {
       "loading": "Loading events...",
       "resultsFound": "{count, plural, =1 {1 evento encontrado} other {# eventos encontrados}}"
@@ -4646,6 +4674,7 @@
     }
   },
   "donate": {
+    "makeAGift": "Hacer una donación",
     "givingLevels": "Elija su nivel de donativo",
     "howToDonate": "Cómo donar",
     "online": "En línea",
@@ -4691,7 +4720,8 @@
     "volunteerDescription": "Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.",
     "questionsAboutGivingBody": "We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.",
     "thankYouForYourSupport": "Thank You for Your Support",
-    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity."
+    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community.",
+    "thankYouBodyGrateful": "We are grateful for your generosity."
   },
   "careers": {
     "title": "Trabaje con nosotros",
@@ -4756,7 +4786,7 @@
     "weBelieveEveryoneDeservesAccess": "Creemos que todos merecen acceso a la información y la tecnología, independientemente de su origen o nivel de experiencia.",
     "ourLibraryIsAWelcoming": "Nuestra biblioteca es un espacio acogedor para todos. Valoramos las perspectivas y experiencias diversas en nuestro equipo.",
     "weEmbraceNewTechnologyNot": "Adoptamos las nuevas tecnologías no por sí mismas, sino porque nos ayudan a servir mejor a nuestros usuarios.",
-    "helpUsBuildTheLibrary": "Ayúdenos a construir la biblioteca del futuro, donde los libros se encuentran con los bots y todos pertenecen.",
+    "helpUsBuildTheLibrary": "Ayúdenos a construir una biblioteca que funcione para todas las personas.",
     "typicallyYearsOfFullTime": "Normalmente 2 años de estudio a tiempo completo",
     "someProgramsOfferOnlineOptions": "Algunos programas ofrecen opciones en línea",
     "publicAcademicOrSpecialLibraries": "Bibliotecas públicas, académicas o especializadas",
@@ -5880,6 +5910,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
+    "freePreview": "Vista previa gratis",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -6856,6 +6887,7 @@
     "createAFreeAccountTo": "Create a free account to track your progress and achievements."
   },
   "learn": {
+    "recommendedForYou": "Empieza aquí",
     "completeInUnderMinutes": "Complete in under 30 minutes",
     "readyForAChallenge": "Ready for a challenge?",
     "continueYourLearningJourney": "Continue your learning journey",
@@ -6927,6 +6959,7 @@
     "needHelpVisitTheLibrary": "¿Necesita ayuda? Visite la biblioteca"
   },
   "lessonViewer": {
+    "signIn": "Iniciar sesión",
     "writeYourCodeHere": "Write your code here...",
     "writeYourPromptHere": "Write your prompt here...",
     "lessonMarkedAsComplete": "Lesson marked as complete!",

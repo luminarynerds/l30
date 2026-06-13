@@ -283,11 +283,15 @@ class OfflineSyncService:
             patron = await _lookup_patron(db, op.patron_barcode)
             if patron is None:
                 return "failed", f"Patron barcode not found: {op.patron_barcode}", None
+            # Replays a loan that already physically happened on the
+            # bookmobile, so staff-operation rules apply (no card/fine
+            # block; deceased/blocked still surfaces as a sync failure).
             result = await create_checkout(
                 user=patron,
                 item_id=item.id,
                 db=db,
                 item_copy_id=copy.id if copy else None,
+                is_staff_operation=True,
             )
             # Backdate the transaction to when it actually happened on the
             # bookmobile so circulation reports reflect reality. Due date is
@@ -351,7 +355,10 @@ class OfflineSyncService:
                 patron_for_renew = patron_q.scalar_one_or_none()
                 if patron_for_renew is None:
                     return "failed", "Checkout references a missing patron", None
-            await renew_checkout(checkout=checkout, user=patron_for_renew, db=db)
+            await renew_checkout(
+                checkout=checkout, user=patron_for_renew, db=db,
+                is_staff_operation=True,
+            )
             return "synced", None, None
 
         return "failed", f"Unknown operation type: {op.type}", None

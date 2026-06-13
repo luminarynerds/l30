@@ -169,7 +169,6 @@ export default function StatusPage(): React.ReactElement {
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [recoveries, setRecoveries] = useState<any[]>([])
-  const [countdown, setCountdown] = useState(60)
   const [uptimeData, setUptimeData] = useState<Record<string, number>>({})
   const [subscribeEmail, setSubscribeEmail] = useState('')
   const [isSubscribed, setIsSubscribed] = useState(() => !!localStorage.getItem('l30-status-subscribed'))
@@ -322,21 +321,6 @@ export default function StatusPage(): React.ReactElement {
     return () => clearInterval(interval)
   }, [fetchStatus])
 
-  // Countdown to next refresh
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the visible countdown to 60 each time lastUpdated changes; paired with the interval below
-    setCountdown(60)
-    const timer = setInterval(() => {
-      setCountdown(prev => {
-        if (prev <= 1) {
-          return 60
-        }
-        return prev - 1
-      })
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [lastUpdated])
-
   return (
     <div className="space-y-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
@@ -378,7 +362,7 @@ export default function StatusPage(): React.ReactElement {
                   : getStatusLabel(overallStatus)}
               </h2>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Last updated: {formatTime(lastUpdated)} · <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Refreshing in {countdown}s</span>
+                Last updated: {formatTime(lastUpdated)}
               </p>
             </div>
           </div>

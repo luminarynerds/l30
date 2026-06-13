@@ -117,6 +117,15 @@ export default function KnowledgeBasePage(): React.ReactElement {
     return ENTRY_TYPE_KEYS.filter(et => (counts[et.value] ?? 0) > 0).map(et => et.value)
   }, [countsData])
 
+  // Only show the advanced category/type dropdown filters once the corpus is
+  // large enough to need them. With a handful of articles the four content
+  // pills are plenty, and empty dropdowns just clutter the page.
+  const totalEntryCount = useMemo(() => {
+    const counts = countsData?.categories ?? {}
+    return Object.values(counts).reduce((sum, n) => sum + n, 0)
+  }, [countsData])
+  const showAdvancedFilters = totalEntryCount > 25
+
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300)
     return () => clearTimeout(timer)
@@ -208,7 +217,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         )}
 
         {/* Tabs */}
-        <div className="flex justify-center gap-2 mb-6" role="tablist">
+        <div className="flex flex-wrap justify-center gap-2 mb-6" role="tablist">
           {[
             { id: 'all' as const, label: t('knowledgeBase.tabs.allArticles'), icon: FileText },
             { id: 'faqs' as const, label: t('knowledgeBase.tabs.faqs'), icon: HelpCircle },
@@ -236,28 +245,30 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {activeTab === 'all' && (
           <div role="tabpanel">
             {/* Filters */}
-            <div className="flex flex-wrap gap-4 mb-6">
-              <select
-                value={categoryFilter}
-                onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}
-                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              >
-                <option value="">{t('knowledgeBase.allCategories')}</option>
-                {filteredCategories.map((cat) => (
-                  <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
-                ))}
-              </select>
-              <select
-                value={typeFilter}
-                onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
-                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              >
-                <option value="">{t('knowledgeBase.allTypes')}</option>
-                {ENTRY_TYPE_KEYS.filter(type => filteredEntryTypes.includes(type.value)).map((type) => (
-                  <option key={type.value} value={type.value}>{t(type.labelKey)}</option>
-                ))}
-              </select>
-            </div>
+            {showAdvancedFilters && (
+              <div className="flex flex-wrap gap-4 mb-6">
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}
+                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">{t('knowledgeBase.allCategories')}</option>
+                  {filteredCategories.map((cat) => (
+                    <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
+                  ))}
+                </select>
+                <select
+                  value={typeFilter}
+                  onChange={(e) => { setTypeFilter(e.target.value); setPage(1) }}
+                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">{t('knowledgeBase.allTypes')}</option>
+                  {ENTRY_TYPE_KEYS.filter(type => filteredEntryTypes.includes(type.value)).map((type) => (
+                    <option key={type.value} value={type.value}>{t(type.labelKey)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {!loadingEntries && entriesData && entriesData.items.length > 0 && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
@@ -294,10 +305,16 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2" title={entry.summary}>{entry.summary}</p>
                     )}
                     <div className="mt-3 flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <div className="flex items-center gap-1">
-                        <ThumbsUp aria-hidden="true" className="w-3 h-3" />
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); helpfulMutation.mutate(entry.id) }}
+                        disabled={helpfulMutation.isPending}
+                        aria-label={t('knowledgeBase.helpfulCount', { count: entry.helpful_count })}
+                        className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-earth-100 dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 hover:bg-lsc-rose hover:text-white transition-colors disabled:opacity-50"
+                      >
+                        <ThumbsUp aria-hidden="true" className="w-3.5 h-3.5" />
                         {t('knowledgeBase.foundHelpful', { count: entry.helpful_count })}
-                      </div>
+                      </button>
                       <ChevronRight aria-hidden="true" className="w-4 h-4" />
                     </div>
                   </div>
@@ -368,18 +385,20 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {/* FAQs Tab */}
         {activeTab === 'faqs' && (
           <div role="tabpanel">
-            <div className="mb-6">
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
-              >
-                <option value="">{t('knowledgeBase.allCategories')}</option>
-                {filteredCategories.map((cat) => (
-                  <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
-                ))}
-              </select>
-            </div>
+            {showAdvancedFilters && (
+              <div className="mb-6">
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                >
+                  <option value="">{t('knowledgeBase.allCategories')}</option>
+                  {filteredCategories.map((cat) => (
+                    <option key={cat} value={cat}>{t(CATEGORY_LABEL_KEYS[cat] ?? cat)}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {!loadingFaqs && faqsData && faqsData.length > 0 && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">

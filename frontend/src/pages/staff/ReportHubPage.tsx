@@ -26,6 +26,23 @@ import { apiClient } from "@/lib/api-client";
 const LEGACY_STORAGE_KEY = "l30-report-hub-favorites";
 const REPORT_HUB_SLUG = "report-hub";
 
+// Role requirements for hub destinations gated more narrowly than the report
+// hub itself (which any staff-area role can open). Mirrors the route guards in
+// StaffRoutes/BoardRoutes so we never show a card that would just bounce the
+// user to /account. Keyed by path without hash. Keep in sync with those routes.
+const RESTRICTED_REPORT_PATHS: Record<string, string[]> = {
+  "/staff/admin/compliance": ["admin", "director"],
+  "/staff/admin/financial": ["admin", "director"],
+  "/staff/admin/school-impact": ["admin", "director"],
+  "/staff/admin/strategic/analytics": ["admin", "director"],
+  "/staff/admin/website-analytics": ["admin", "director"],
+  "/staff/admin/annual-reports": ["admin", "director", "staff"],
+  "/staff/admin/treasurer": ["admin", "staff"],
+  "/board/reports": ["admin", "staff"],
+  "/board/reports/templates": ["admin", "staff"],
+  "/board/reports/schedules": ["admin", "staff"],
+};
+
 async function migrateLegacyFavorites(): Promise<void> {
   if (typeof window === "undefined") return;
   let raw: string | null = null;
@@ -67,7 +84,7 @@ async function migrateLegacyFavorites(): Promise<void> {
 
 export default function ReportHubPage() {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
   // One-shot localStorage -> server migration on mount (authenticated only).
@@ -175,12 +192,29 @@ export default function ReportHubPage() {
     [t],
   );
 
+  // Hide cards the current role can't open (they would bounce to /account).
+  // Mirrors RequireAuth's role logic; categories with no remaining items drop.
+  const visibleCategories = useMemo<HubCategory[]>(() => {
+    const userRole = (user?.role || "patron").toLowerCase();
+    const canAccess = (to: string): boolean => {
+      const required = RESTRICTED_REPORT_PATHS[to.split("#")[0] ?? to];
+      if (!required) return true;
+      if (userRole === "super_admin") return true;
+      return required.some((role) =>
+        role === "board_member" ? !!user?.is_board_member : userRole === role,
+      );
+    };
+    return categories
+      .map((cat) => ({ ...cat, items: cat.items.filter((item) => canAccess(item.to)) }))
+      .filter((cat) => cat.items.length > 0);
+  }, [categories, user]);
+
   return (
     <>
       <NavigationHub
         title={t("reportHub.title")}
         icon={<BarChart3 className="w-7 h-7 text-lsc-rose" />}
-        categories={categories}
+        categories={visibleCategories}
         searchPlaceholder={t("reportHub.searchPlaceholder")}
         itemNoun={{
           singular: t("reportHub.itemNounSingular"),

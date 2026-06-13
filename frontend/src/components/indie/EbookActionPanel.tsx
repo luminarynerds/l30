@@ -4,7 +4,7 @@
  */
 /**
  * Smart CTA panel for indie ebook detail page.
- * Renders different actions based on patron type and buy-now status.
+ * Renders different actions based on patron type, borrow state, and buy-now status.
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -16,6 +16,7 @@ import {
   Clock,
   Heart,
   Loader2,
+  RotateCcw,
   ShoppingCart,
   TrendingUp,
 } from 'lucide-react'
@@ -24,6 +25,8 @@ import { useTranslation} from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   borrowEbook,
+  getActiveBorrows,
+  returnEbook,
   joinWaitlist,
   placeIndieHold,
   getPatronType,
@@ -48,6 +51,10 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
   const isAvailable = (book.available_copies ?? 0) > 0
   const [showPreview, setShowPreview] = useState(false)
 
+  // The L30 IndieEbook PK is the universal lending key (borrow/reader/return all
+  // use it). available on the public book as indie_ebook_id; fall back to id.
+  const pk = book.indie_ebook_id ?? book.id
+
   // Get UTM params from URL
   const searchParams = new URLSearchParams(window.location.search)
   const utmSource = searchParams.get('utm_source') || 'direct'
@@ -65,10 +72,41 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
     queryFn: () => getBuyNowStatus(book.id),
   })
 
+  // Does this patron already have THIS title out? Drives the borrowed-state CTA
+  // (Read now + Return + due date) instead of an inert Borrow button.
+  const activeBorrowsQuery = useQuery({
+    queryKey: ['indie-active-borrows'],
+    queryFn: getActiveBorrows,
+    enabled: !!user,
+  })
+  const activeBorrow = activeBorrowsQuery.data?.find(
+    (b) => (b.indie_ebook_id ?? b.ebook_id) === pk && b.status === 'active',
+  )
+
   const borrowMutation = useMutation({
     mutationFn: borrowEbook,
-    onSuccess: () => toast.success(t('indieBookDetail.borrowSuccess')),
+    onSuccess: () => {
+      toast.success(t('indieBookDetail.borrowSuccess'))
+      // Refresh the detail (available_copies) and borrow-state queries so the
+      // panel reflects the borrow instead of staying on the Borrow CTA.
+      queryClient.invalidateQueries({ queryKey: ['indie-book'] })
+      queryClient.invalidateQueries({ queryKey: ['indie-active-borrows'] })
+      queryClient.invalidateQueries({ queryKey: ['user-borrow-status'] })
+      queryClient.invalidateQueries({ queryKey: ['indie-reading-progress'] })
+    },
     onError: (error: Error) => toast.error(error.message || t('toast.indie.failedToBorrowEbook')),
+  })
+
+  const returnMutation = useMutation({
+    mutationFn: (borrowId: number) => returnEbook(borrowId),
+    onSuccess: () => {
+      toast.success(t('toast.indieMyBorrows.bookReturned'))
+      queryClient.invalidateQueries({ queryKey: ['indie-book'] })
+      queryClient.invalidateQueries({ queryKey: ['indie-active-borrows'] })
+      queryClient.invalidateQueries({ queryKey: ['indie-my-borrows'] })
+      queryClient.invalidateQueries({ queryKey: ['user-borrow-status'] })
+    },
+    onError: (error: Error) => toast.error(error.message || t('toast.indieMyBorrows.failedToReturnBook')),
   })
 
   const waitlistMutation = useMutation({
@@ -97,14 +135,29 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
     onError: (error: Error) => toast.error(error.message || t('toast.indie.purchaseFailed')),
   })
 
-  const isLoading = patronQuery.isLoading || buyNowQuery.isLoading
+  const isLoading =
+    patronQuery.isLoading || buyNowQuery.isLoading || (!!user && activeBorrowsQuery.isLoading)
   const rawPatronType = user ? (patronQuery.data?.patron_type ?? 'resident_cardholder') : 'anonymous'
-  // Treat authenticated_visitor as resident_cardholder - they are logged in and should see borrow options
-  const patronType = (rawPatronType === 'authenticated_visitor' && user) ? 'resident_cardholder' : rawPatronType
+  // getPatronType() is a stub that returns 'anonymous' for everyone (indie patron
+  // tiering was removed 2026-04-21), so the `?? 'resident_cardholder'` fallback
+  // above never fires for a logged-in patron. A logged-in patron IS a borrowing
+  // cardholder: collapse any authenticated value to resident_cardholder so they
+  // get the Borrow button. Only a true anonymous visitor gets the sign-in CTA.
+  // Without this, every logged-in patron saw 'Sign in to Borrow' -> /login -> /account.
+  const patronType =
+    !user
+      ? 'anonymous'
+      : rawPatronType === 'out_of_county_subscriber'
+        ? 'out_of_county_subscriber'
+        : 'resident_cardholder'
   const showBuyNow = buyNowQuery.data?.show_buy_now ?? false
   const price = buyNowQuery.data?.price ?? 20
   const demandLevel = buyNowQuery.data?.demand_level ?? 'none'
   const demandProgress = buyNowQuery.data?.demand_progress ?? 0
+
+  const dueInDays = activeBorrow
+    ? Math.ceil((new Date(activeBorrow.due_at).getTime() - Date.now()) / 86_400_000)
+    : 0
 
   if (isLoading) {
     return (
@@ -134,8 +187,8 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
         </span>
       </div>
 
-      {/* Demand momentum indicator */}
-      {demandLevel !== 'none' && (
+      {/* Demand momentum indicator (only when not already borrowed) */}
+      {!activeBorrow && demandLevel !== 'none' && (
         <div className="mb-3">
           <div className="flex items-center justify-between mb-1">
             <span className={clsx(
@@ -175,77 +228,65 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
         </div>
       )}
 
-      {/* CTA buttons — vary by patron type */}
-      {patronType === 'resident_cardholder' && (
+      {activeBorrow ? (
+        /* Borrowed state — patron already has this title out */
+        <div className="space-y-3">
+          <p className="flex items-center gap-1.5 text-sm">
+            <Clock className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+            {dueInDays < 0 ? (
+              <span className="text-status-danger-600 dark:text-status-danger-400 font-medium">
+                Overdue by {Math.abs(dueInDays)} day{Math.abs(dueInDays) !== 1 ? 's' : ''}
+              </span>
+            ) : dueInDays === 0 ? (
+              <span className="text-status-warning-600 dark:text-status-warning-400 font-medium">Due today</span>
+            ) : (
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                Due in {dueInDays} day{dueInDays !== 1 ? 's' : ''}
+              </span>
+            )}
+          </p>
+          <Link
+            to={`/indie/read/${pk}`}
+            state={{ title: book.title }}
+            aria-label={`Read ${book.title} in your browser`}
+            className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 flex items-center justify-center gap-2"
+          >
+            <BookOpen className="w-5 h-5" aria-hidden="true" />
+            {readingPercent && readingPercent > 0 ? `Continue reading (${readingPercent}%)` : 'Read now'}
+          </Link>
+          <button
+            onClick={() => returnMutation.mutate(activeBorrow.id)}
+            disabled={returnMutation.isPending}
+            aria-label={`Return ${book.title}`}
+            className="w-full py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-white dark:hover:bg-earth-700 disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {returnMutation.isPending ? (
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+            ) : (
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            )}
+            Return
+          </button>
+        </div>
+      ) : (
         <>
-          {isAvailable ? (
-            <button
-              onClick={() => borrowMutation.mutate(book.id)}
-              disabled={borrowMutation.isPending}
-              className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {borrowMutation.isPending ? (
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-              ) : (
-                <BookMarked className="w-5 h-5" aria-hidden="true" />
-              )}
-              {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
-            </button>
-          ) : book.catalog_item_id ? (
-            <button
-              onClick={() => holdMutation.mutate(book.catalog_item_id!)}
-              disabled={holdMutation.isPending}
-              className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {holdMutation.isPending ? (
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-              ) : (
-                <Clock className="w-5 h-5" aria-hidden="true" />
-              )}
-              {t('indieBookDetail.placeHold')}
-            </button>
-          ) : (
-            <button
-              onClick={() => waitlistMutation.mutate(book.id)}
-              disabled={waitlistMutation.isPending}
-              className="w-full py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 disabled:opacity-50"
-            >
-              {t('indieBookDetail.placeHold')}
-            </button>
-          )}
-
-          {/* Secondary: Support the Author (only when Buy Now triggered and not available) */}
-          {showBuyNow && !isAvailable && (
-            <button
-              onClick={() => purchaseMutation.mutate()}
-              disabled={purchaseMutation.isPending}
-              className="w-full mt-3 py-2.5 text-sm border border-status-success-600/30 text-status-success-700 dark:text-status-success-400 rounded-xl hover:bg-status-success-50 dark:hover:bg-status-success-900/10 flex items-center justify-center gap-2"
-            >
-              <Heart className="w-4 h-4" aria-hidden="true" />
-              {t('indieBookDetail.supportTheAuthor', { price: String(price) })}
-            </button>
-          )}
-        </>
-      )}
-
-      {patronType === 'out_of_county_subscriber' && (
-        <>
-          {isAvailable ? (
-            <button
-              onClick={() => borrowMutation.mutate(book.id)}
-              disabled={borrowMutation.isPending}
-              className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {borrowMutation.isPending ? (
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-              ) : (
-                <BookMarked className="w-5 h-5" aria-hidden="true" />
-              )}
-              {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
-            </button>
-          ) : (
+          {/* CTA buttons — vary by patron type */}
+          {patronType === 'resident_cardholder' && (
             <>
-              {book.catalog_item_id ? (
+              {isAvailable ? (
+                <button
+                  onClick={() => borrowMutation.mutate(pk)}
+                  disabled={borrowMutation.isPending}
+                  className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {borrowMutation.isPending ? (
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                  ) : (
+                    <BookMarked className="w-5 h-5" aria-hidden="true" />
+                  )}
+                  {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
+                </button>
+              ) : book.catalog_item_id ? (
                 <button
                   onClick={() => holdMutation.mutate(book.catalog_item_id!)}
                   disabled={holdMutation.isPending}
@@ -267,69 +308,137 @@ export default function EbookActionPanel({ book, readingPercent }: EbookActionPa
                   {t('indieBookDetail.placeHold')}
                 </button>
               )}
-              {showBuyNow && (
+
+              {/* Secondary: Support the Author (only when Buy Now triggered and not available) */}
+              {showBuyNow && !isAvailable && (
                 <button
                   onClick={() => purchaseMutation.mutate()}
                   disabled={purchaseMutation.isPending}
-                  className="w-full mt-3 py-3 bg-status-success-600 text-white rounded-xl font-medium hover:bg-status-success-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full mt-3 py-2.5 text-sm border border-status-success-600/30 text-status-success-700 dark:text-status-success-400 rounded-xl hover:bg-status-success-50 dark:hover:bg-status-success-900/10 flex items-center justify-center gap-2"
                 >
-                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                  {t('indieBookDetail.buyNow', { price: String(price) })}
+                  <Heart className="w-4 h-4" aria-hidden="true" />
+                  {t('indieBookDetail.supportTheAuthor', { price: String(price) })}
                 </button>
               )}
             </>
           )}
-        </>
-      )}
 
-      {(patronType === 'anonymous') && (
-        <>
-          {showBuyNow ? (
+          {patronType === 'out_of_county_subscriber' && (
             <>
-              <button
-                onClick={() => {
-                  if (!user) {
-                    toast.error(t('toast.indie.pleaseSignInToPurchase'))
-                    return
-                  }
-                  purchaseMutation.mutate()
-                }}
-                disabled={purchaseMutation.isPending}
-                className="w-full py-3 bg-status-success-600 text-white rounded-xl font-medium hover:bg-status-success-700 disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {purchaseMutation.isPending ? (
-                  <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
-                ) : (
-                  <ShoppingCart className="w-5 h-5" aria-hidden="true" />
-                )}
-                {t('indieBookDetail.buyNow', { price: String(price) })}
-              </button>
-              <Link
-                to="/indie/vault/subscribe"
-                className="w-full mt-3 py-2.5 text-sm border border-lsc-rose text-lsc-rose rounded-xl font-medium text-center hover:bg-lsc-rose/10 block"
-              >
-                {t('indieBookDetail.subscribeForAccess')}
-              </Link>
+              {isAvailable ? (
+                <button
+                  onClick={() => borrowMutation.mutate(pk)}
+                  disabled={borrowMutation.isPending}
+                  className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {borrowMutation.isPending ? (
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                  ) : (
+                    <BookMarked className="w-5 h-5" aria-hidden="true" />
+                  )}
+                  {t('indieBookDetail.borrowFor', { days: String(book.borrow_duration_days) })}
+                </button>
+              ) : (
+                <>
+                  {book.catalog_item_id ? (
+                    <button
+                      onClick={() => holdMutation.mutate(book.catalog_item_id!)}
+                      disabled={holdMutation.isPending}
+                      className="w-full py-3 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      {holdMutation.isPending ? (
+                        <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                      ) : (
+                        <Clock className="w-5 h-5" aria-hidden="true" />
+                      )}
+                      {t('indieBookDetail.placeHold')}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => waitlistMutation.mutate(book.id)}
+                      disabled={waitlistMutation.isPending}
+                      className="w-full py-3 border-2 border-lsc-rose text-lsc-rose rounded-xl font-medium hover:bg-lsc-rose/10 disabled:opacity-50"
+                    >
+                      {t('indieBookDetail.placeHold')}
+                    </button>
+                  )}
+                  {showBuyNow && (
+                    <button
+                      onClick={() => purchaseMutation.mutate()}
+                      disabled={purchaseMutation.isPending}
+                      className="w-full mt-3 py-3 bg-status-success-600 text-white rounded-xl font-medium hover:bg-status-success-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      <ShoppingCart className="w-5 h-5" aria-hidden="true" />
+                      {t('indieBookDetail.buyNow', { price: String(price) })}
+                    </button>
+                  )}
+                </>
+              )}
             </>
-          ) : (
+          )}
+
+          {(patronType === 'anonymous') && (
+            <>
+              {showBuyNow ? (
+                <>
+                  <button
+                    onClick={() => {
+                      if (!user) {
+                        toast.error(t('toast.indie.pleaseSignInToPurchase'))
+                        return
+                      }
+                      purchaseMutation.mutate()
+                    }}
+                    disabled={purchaseMutation.isPending}
+                    className="w-full py-3 bg-status-success-600 text-white rounded-xl font-medium hover:bg-status-success-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {purchaseMutation.isPending ? (
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
+                    ) : (
+                      <ShoppingCart className="w-5 h-5" aria-hidden="true" />
+                    )}
+                    {t('indieBookDetail.buyNow', { price: String(price) })}
+                  </button>
+                  <Link
+                    to="/indie/vault/subscribe"
+                    className="w-full mt-3 py-2.5 text-sm border border-lsc-rose text-lsc-rose rounded-xl font-medium text-center hover:bg-lsc-rose/10 block"
+                  >
+                    {t('indieBookDetail.subscribeForAccess')}
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  className="block w-full py-3 bg-lsc-rose text-white rounded-xl font-medium text-center hover:bg-lsc-rose/90"
+                >
+                  {t('indieBookDetail.signInToBorrow')}
+                </Link>
+              )}
+            </>
+          )}
+
+          {/* Continue reading opens the in-browser reader (needs an active borrow);
+              otherwise offer a sample. Read Sample is always available. */}
+          {readingPercent && readingPercent > 0 ? (
             <Link
-              to="/login"
-              className="block w-full py-3 bg-lsc-rose text-white rounded-xl font-medium text-center hover:bg-lsc-rose/90"
+              to={`/indie/read/${pk}`}
+              state={{ title: book.title }}
+              className="w-full mt-3 py-2.5 text-sm bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 flex items-center justify-center gap-2"
             >
-              {t('indieBookDetail.signInToBorrow')}
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              Continue Reading ({readingPercent}%)
             </Link>
+          ) : (
+            <button
+              onClick={() => setShowPreview(true)}
+              className="w-full mt-3 py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center justify-center gap-2"
+            >
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              {t('indieBookDetail.readSample')}
+            </button>
           )}
         </>
       )}
-
-      {/* Read Sample -- always visible */}
-      <button
-        onClick={() => setShowPreview(true)}
-        className="w-full mt-3 py-2.5 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center justify-center gap-2"
-      >
-        <BookOpen className="w-4 h-4" />
-        {readingPercent && readingPercent > 0 ? `Continue Reading (${readingPercent}%)` : t('indieBookDetail.readSample')}
-      </button>
 
       {showPreview && (
         <BookPreviewModal ebookId={book.id} onClose={() => setShowPreview(false)} />

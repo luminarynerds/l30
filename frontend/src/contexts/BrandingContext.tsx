@@ -84,6 +84,9 @@ export interface Branding {
   mastodon_url: string
   seasonal_callout_active: boolean
   donate_config?: DonateConfig
+  quiet_hours?: string | null
+  sensory_friendly_times?: string | null
+  low_stim_seating?: string | null
 }
 
 interface BrandingContextType {

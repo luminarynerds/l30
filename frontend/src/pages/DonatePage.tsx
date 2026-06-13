@@ -48,11 +48,19 @@ function ConfigIcon({ name, className }: { name?: string; className?: string }):
   return <Cmp aria-hidden="true" className={className} />
 }
 
+// Plain-language equivalents so each amount means something concrete.
+const AMOUNT_BUYS: Record<number, string> = {
+  25: "one new hardcover",
+  50: "a week of free wifi for a family",
+  100: "a child's summer reading kit",
+  250: "books for a whole class visit",
+}
+
 export default function DonatePage(): React.ReactElement {
   const branding = useBranding()
   usePageTitle('Support Your Library', `Support ${branding.library_short_name} with a donation. Every gift helps us provide free access to books, programs, and technology.`)
   const { t } = useTranslation()
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(null)
+  const [selectedAmount, setSelectedAmount] = useState<number | null>(25)
   const [customAmount, setCustomAmount] = useState('')
 
   const cfg = branding.donate_config ?? {}
@@ -70,42 +78,6 @@ export default function DonatePage(): React.ReactElement {
       icon={Heart}
     >
 
-
-      {/* Quick Donate */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm text-center">
-        <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-4">{t('donate.makeAGift', 'Make a Gift')}</h2>
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
-          {[25, 50, 100, 250].map((amount) => (
-            <button
-              key={amount}
-              onClick={() => { setSelectedAmount(amount); setCustomAmount('')} }
-              aria-pressed={selectedAmount === amount}
-              className={`px-6 py-2.5 rounded-xl font-medium transition-colors ${selectedAmount === amount ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'}`}
-            >
-              ${amount}
-            </button>
-          ))}
-          <input
-            type="number"
-            placeholder="Other amount"
-            value={customAmount}
-            onChange={(e) => { setCustomAmount(e.target.value); setSelectedAmount(null) }}
-            className="w-32 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-center"
-            aria-label="Enter custom donation amount"
-            min="1"
-          />
-        </div>
-        <a
-          href={`mailto:${branding.giving_email}?subject=Donation%20-%20$${selectedAmount || customAmount || ''}`}
-          className={`inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose text-white font-medium rounded-xl transition-colors ${!selectedAmount && !customAmount ? 'opacity-50 pointer-events-none' : 'hover:bg-lsc-rose/90'}`}
-          aria-disabled={!selectedAmount && !customAmount}
-          tabIndex={!selectedAmount && !customAmount ? -1 : undefined}
-          onClick={(e) => { if (!selectedAmount && !customAmount) e.preventDefault() }}
-        >
-          <Heart aria-hidden="true" className="w-5 h-5" />
-          Donate Now
-        </a>
-      </section>
 
       {/* Why Donate Banner */}
       {cfg.intro && (
@@ -133,6 +105,44 @@ export default function DonatePage(): React.ReactElement {
           </div>
         </section>
       )}
+
+      {/* Quick Donate */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm text-center">
+        <h2 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream mb-4">{t('donate.makeAGift', 'Make a Gift')}</h2>
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+          {[25, 50, 100, 250].map((amount) => (
+            <button
+              key={amount}
+              onClick={() => { setSelectedAmount(amount); setCustomAmount('')} }
+              aria-pressed={selectedAmount === amount}
+              aria-label={`Donate $${amount}: ${AMOUNT_BUYS[amount]}`}
+              className={`flex flex-col items-center px-6 py-2.5 rounded-xl font-medium transition-colors ${selectedAmount === amount ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose'}`}
+            >
+              <span className="text-lg font-bold leading-tight">${amount}</span>
+              <span className={`text-xs font-normal leading-tight mt-0.5 ${selectedAmount === amount ? 'text-white/90' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`}>{AMOUNT_BUYS[amount]}</span>
+            </button>
+          ))}
+          <input
+            type="number"
+            placeholder="Other amount"
+            value={customAmount}
+            onChange={(e) => { setCustomAmount(e.target.value); setSelectedAmount(e.target.value ? null : 25) }}
+            className="w-32 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-center"
+            aria-label="Enter custom donation amount"
+            min="1"
+          />
+        </div>
+        <a
+          href={`mailto:${branding.giving_email}?subject=Donation%20-%20$${selectedAmount || customAmount || ''}`}
+          className={`inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-rose text-white font-medium rounded-xl transition-colors ${!selectedAmount && !customAmount ? 'opacity-50 pointer-events-none' : 'hover:bg-lsc-rose/90'}`}
+          aria-disabled={!selectedAmount && !customAmount}
+          tabIndex={!selectedAmount && !customAmount ? -1 : undefined}
+          onClick={(e) => { if (!selectedAmount && !customAmount) e.preventDefault() }}
+        >
+          <Heart aria-hidden="true" className="w-5 h-5" />
+          Donate Now
+        </a>
+      </section>
 
       {/* Donation Tiers */}
       {tiers.length > 0 && (
@@ -378,7 +388,9 @@ export default function DonatePage(): React.ReactElement {
           {t('donate.thankYouForYourSupport', 'Thank You for Your Support')}
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xl mx-auto">
-          {t('donate.thankYouBody', 'Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.')}
+          {t('donate.thankYouBody', 'Every gift, no matter the size, helps us continue serving our community.')}
+          <br />
+          {t('donate.thankYouBodyGrateful', 'We are grateful for your generosity.')}
         </p>
       </section>
     </StandardPageLayout>

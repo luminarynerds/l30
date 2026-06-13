@@ -69,6 +69,14 @@ async def resolve(
         # users): pick the only system_settings row. Works as long as L30 stays
         # single-system.
         sys_id = await _default_library_system_id(db)
+    if sys_id is None:
+        # Unconfigured install: no system_settings row anywhere. Circulate on
+        # the built-in defaults rather than refusing every checkout until the
+        # setup wizard has run.
+        logger.warning(
+            "circulation_policy.resolve: no system_settings row; using built-in defaults"
+        )
+        return ResolvedPolicy(**_system_defaults(None))  # type: ignore[arg-type]
 
     candidates = await _load_candidates(
         db=db,
@@ -132,6 +140,19 @@ async def resolve_with_provenance(
     )
     if sys_id is None:
         sys_id = await _default_library_system_id(db)
+    if sys_id is None:
+        # Unconfigured install: no system_settings row anywhere. Report the
+        # factory defaults rather than failing the provenance view.
+        defaults = _system_defaults(None)
+        return (
+            ResolvedPolicy(**defaults),  # type: ignore[arg-type]
+            {
+                field_name: FieldProvenance(
+                    source="default", policy_id=None, scope="factory default"
+                )
+                for field_name in _POLICY_FIELDS
+            },
+        )
 
     candidates = await _load_candidates(
         db=db,
@@ -326,15 +347,10 @@ async def _load_system_settings(
     return result.scalar_one_or_none()
 
 
-async def _default_library_system_id(db: AsyncSession) -> int:
+async def _default_library_system_id(db: AsyncSession) -> Optional[int]:
     stmt = select(SystemSettings.library_system_id).limit(1)
     result = await db.execute(stmt)
-    sys_id = result.scalar_one_or_none()
-    if sys_id is None:
-        raise RuntimeError(
-            "circulation_policy.resolve: no system_settings row found"
-        )
-    return sys_id
+    return result.scalar_one_or_none()
 
 
 def _system_defaults(settings: Optional[SystemSettings]) -> dict[str, object]:

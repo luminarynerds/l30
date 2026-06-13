@@ -752,7 +752,33 @@
       "copy": "Copy URL",
       "addToGoogle": "Add to Google Calendar",
       "addToApple": "Add to Apple Calendar"
-    }
+    },
+    "holdStatusReady": "Ready for pickup",
+    "holdStatusPending": "In queue",
+    "cancelHoldConfirmPrompt": "Cancel this hold? You will lose your place in line.",
+    "renewalsLeft": "{{count}} renewals left",
+    "noRenewalsLeft": "No renewals left",
+    "returnEarlyConfirmTitle": "Return this ebook early?",
+    "returnEarlyConfirmPrompt": "Return early? Your remaining access time will be lost.",
+    "yesReturnEarly": "Yes, return early",
+    "keepBorrow": "Keep reading",
+    "itemsDueSoonCard": "Items Due Soon",
+    "nothingDueSoon": "Nothing due in the next 7 days",
+    "overdue": "Overdue",
+    "dueToday": "Due today",
+    "dueTomorrow": "Due tomorrow",
+    "holdsCard": "Holds",
+    "pickUpBy": "pick up by {{date}}",
+    "holdsPendingCount": "{{count}} pending hold(s) in queue",
+    "viewAllHolds": "View all holds",
+    "noHoldsReadyForPickup": "No holds ready for pickup",
+    "finesAndFeesCard": "Fines & Fees",
+    "outstandingFinesCount": "{{count}} outstanding fine(s)",
+    "payAtBranchOrPhone": "Pay at any branch or by phone",
+    "noOutstandingFees": "No outstanding fees",
+    "finesPaidSummary": "${{amount}} resolved ({{count}} fee(s))",
+    "historyTrackingOffExplanation": "If you turned off reading history, that’s why this is empty — manage it in Settings.",
+    "manageInSettings": "Manage in Settings"
   },
   "accountSecurity": {
     "checklist": {
@@ -1070,6 +1096,24 @@
     }
   },
   "catalog": {
+    "mood": {
+      "browseTagAria": "Browse {mood} titles",
+      "browseTagTitle": "Browse more like this",
+      "legend": {
+        "trigger": "What do the mood tags mean?",
+        "title": "Mood tags explained",
+        "intro": "Mood tags describe how a title feels, so you can pick by what you're in the mood for. Tap any tag to browse more like it.",
+        "close": "Close mood tag explainer",
+        "calm": "Quiet, low-stakes, easy to put down and pick back up.",
+        "gentle": "Soft and reassuring, nothing jarring.",
+        "hopeful": "Ends in a better place than it starts; leaves you lifted.",
+        "funny": "Meant to make you laugh.",
+        "intense": "High-stakes and gripping. On audiobooks this describes the story's content (tension, violence, distress), not a loud or fast narration.",
+        "dark": "Heavy themes (grief, dread, the worst of people). Not necessarily sad, but not light.",
+        "mindBending": "Plays with ideas, reality, or structure; expect to think.",
+        "personal": "Intimate, first-person, identity-forward. Often memoir or own-voices."
+      }
+    },
     "activeFilters": "Active filters:",
     "addToFavorites": "Add to favorites",
     "addToList": "Add to list",
@@ -1079,6 +1123,13 @@
     "availability": "Availability",
     "available": "Available",
     "availableCopies": "{available} of {total} available",
+    "allCopiesOut": "All copies out",
+    "chip": {
+      "available": "Available",
+      "nOfMAvailable": "{available} of {total} available",
+      "allCopiesOut": "All copies out · place hold",
+      "checkedOut": "Checked out · place hold"
+    },
     "availableNow": "Available Now",
     "availableNowOnly": "Available Now Only",
     "backToTop": "Back to top",
@@ -1262,7 +1313,8 @@
       "topic": "Topic",
       "language": "Language",
       "publicationYear": "Publication Year",
-      "publisher": "Publisher"
+      "publisher": "Publisher",
+      "moreFilters": "More filters"
     },
     "facets": {
       "subjects": "Subjects",
@@ -1375,6 +1427,8 @@
     },
     "sort": {
       "relevance": "Relevance",
+      "popularity": "Most popular",
+      "recentlyAdded": "Recently added",
       "titleAZ": "Title (A-Z)",
       "titleZA": "Title (Z-A)",
       "authorAZ": "Author (A-Z)",
@@ -2173,7 +2227,6 @@
     "eventLabel": "Event: {title}",
     "eventLocation": "Location",
     "eventSeries": "Event Series",
-    "eventStartsIn": "Event starts in {time}!",
     "eventTags": "Event tags",
     "eventTime": "Time",
     "eventsFound": "{count} events found",
@@ -2247,8 +2300,21 @@
       "kids": "Kids",
       "teens": "Teens",
       "adults": "Adults",
-      "seniors": "Seniors"
+      "seniors": "Seniors",
+      "accessibilityLabel": "Accessibility provisions",
+      "accessibilityHeading": "Access:",
+      "sensoryFriendly": "Sensory-friendly",
+      "asl": "ASL",
+      "captioned": "Captioned",
+      "stepFree": "Step-free"
     },
+    "relative": {
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    },
+    "startingSoon": "Starting soon",
+    "addToCalendar": "Add to calendar",
+    "addToCalendarFor": "Add {{title}} to my calendar",
     "rating": {
       "outOf": "{rating} out of 5 stars",
       "reviewCount": "{count, plural, =1 {1 review} other {# reviews}}"
@@ -2276,7 +2342,8 @@
     "spotsOfTotal": "{remaining} of {total} spots left",
     "spotsRemaining": "{count, plural, =0 {No spots remaining} =1 {1 spot remaining} other {# spots remaining}}",
     "inLanguage": "In {language}",
-    "startsIn": "Starts in {time}!",
+    "startsToday": "Today, {time}",
+    "startsTomorrow": "Tomorrow, {time}",
     "status": {
       "loading": "Loading events...",
       "resultsFound": "{count, plural, =1 {1 event found} other {# events found}}"
@@ -2306,7 +2373,13 @@
       "captioning": "Captioning provided",
       "assistiveListening": "Assistive listening",
       "sensory": "Sensory-friendly",
-      "largePrint": "Large print available"
+      "largePrint": "Large print available",
+      "wheelchairShort": "Step-free",
+      "aslShort": "ASL",
+      "captioningShort": "Captioned",
+      "assistiveListeningShort": "Hearing loop",
+      "sensoryShort": "Sensory-friendly",
+      "largePrintShort": "Large print"
     },
     "dropInEvent": "No registration required — just show up!",
     "unlimitedCapacity": "Unlimited capacity",
@@ -2420,7 +2493,14 @@
     },
     "linear": "Linear",
     "linearView": "Linear view",
-    "todayThisWeek": "Today & this week"
+    "todayThisWeek": "Today & this week",
+    "card": {
+      "allAges": "All ages",
+      "dropIn": "Drop in, no registration",
+      "full": "Full",
+      "mainLibrary": "Main Library",
+      "registrationRequired": "Registration required"
+    }
   },
   "faq": {
     "all": "All",
@@ -2551,7 +2631,8 @@
     "rss": "RSS Feed",
     "viewHours": "View library hours",
     "carbonBadgeTitle": "This page's estimated carbon footprint. Click to learn more.",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "security": "Security"
   },
   "forms": {
     "changesSaved": "Changes saved successfully",
@@ -2686,6 +2767,12 @@
         "1": "In the mood to discover something new?",
         "2": "We probably have it. Let's look.",
         "3": "Tell us what you're after — we'll find it."
+      },
+      "chip": {
+        "grief": "Books about grief, for kids",
+        "largeprint": "Large-print mysteries",
+        "quiet": "Quiet picture books",
+        "tedlasso": "Something like Ted Lasso"
       }
     },
     "hours": {
@@ -2912,7 +2999,8 @@
       "servicesSection": "Library services",
       "computerLabSection": "Computer lab availability",
       "statusSection": "Library status and announcements",
-      "shelvesSection": "Curated reading and recommendations"
+      "shelvesSection": "Curated reading and recommendations",
+      "planVisitSection": "Plan your visit"
     },
     "libraryPulse": {
       "addressLabel": "Address",
@@ -2940,6 +3028,20 @@
     "mostRequested": {
       "label": "Most requested",
       "waiting": "{{count}} readers waiting"
+    },
+    "planVisit": {
+      "busyness": {
+        "busy": "Most computers are in use right now",
+        "closed": "We're closed right now",
+        "moderate": "It's a bit busier than usual",
+        "quiet": "Computers are wide open right now",
+        "unknown": "Check the computer lab for current availability"
+      },
+      "busynessSource": "Based on computer lab availability",
+      "heading": "Plan your visit",
+      "lowStimSeating": "Low-stimulation seating",
+      "quietHours": "Quiet hours",
+      "sensoryTimes": "Sensory-friendly times"
     }
   },
   "getStarted": {
@@ -5637,6 +5739,7 @@
     }
   },
   "donate": {
+    "makeAGift": "Make a Gift",
     "givingLevels": "Choose Your Giving Level",
     "howToDonate": "How to Donate",
     "online": "Online",
@@ -5682,7 +5785,8 @@
     "volunteerDescription": "Give the gift of time! Help with shelving, programs, events, or special projects. Your time makes a real difference.",
     "questionsAboutGivingBody": "We're happy to discuss giving options, memorial gifts, matching programs, or any other questions you have.",
     "thankYouForYourSupport": "Thank You for Your Support",
-    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community. We are grateful for your generosity.",
+    "thankYouBody": "Every gift, no matter the size, helps us continue serving our community.",
+    "thankYouBodyGrateful": "We are grateful for your generosity.",
     "contactUsToDonate": "Contact Us to Donate",
     "contactUsToDonateDescription": "Reach out to arrange your donation. We accept checks, bank transfers, and card payments."
   },
@@ -5749,7 +5853,7 @@
     "weBelieveEveryoneDeservesAccess": "We believe everyone deserves access to information and technology, regardless of their background or experience level.",
     "ourLibraryIsAWelcoming": "Our library is a welcoming space for everyone. We value diverse perspectives and experiences on our team.",
     "weEmbraceNewTechnologyNot": "We embrace new technology not for its own sake, but because it helps us better serve our patrons.",
-    "helpUsBuildTheLibrary": "Help us build the library of the future — where books meet bots and everyone belongs.",
+    "helpUsBuildTheLibrary": "Help us build a library that works for everyone.",
     "typicallyYearsOfFullTime": "Typically 2 years of full-time study",
     "someProgramsOfferOnlineOptions": "Some programs offer online options",
     "publicAcademicOrSpecialLibraries": "Public, academic, or special libraries",
@@ -7240,6 +7344,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
+    "freePreview": "Free preview",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -8433,7 +8538,7 @@
     "analytics": "Analytics",
     "accountSettings": "Account Settings",
     "recentlyViewed": "Recently Viewed",
-    "recommendedForYou": "Recommended for You",
+    "recommendedForYou": "Start Here",
     "min": "min",
     "unstartedNudgeHeading": "Saved for you",
     "unstartedNudgeBody": "You enrolled in these but have not started yet. No pressure to finish, just here when you are ready.",
@@ -8510,6 +8615,7 @@
     "pageTitle": "Legal Help"
   },
   "lessonViewer": {
+    "signIn": "Sign in",
     "writeYourCodeHere": "Write your code here...",
     "writeYourPromptHere": "Write your prompt here...",
     "lessonMarkedAsComplete": "Lesson marked as complete!",
@@ -15358,7 +15464,16 @@
   "staff_lexile_bulk_link": "Bulk import Lexile",
   "a11y": {
     "skipToContent": "Skip to main content",
-    "skipLinks": "Skip links"
+    "skipLinks": "Skip links",
+    "fab": {
+      "label": "Display and access settings"
+    },
+    "footerToggles": {
+      "dyslexiaFont": "Dyslexia font",
+      "highContrast": "High contrast",
+      "label": "Quick display settings",
+      "reduceMotion": "Reduce motion"
+    }
   },
   "picks": {
     "pageTitle": "Curated picks",

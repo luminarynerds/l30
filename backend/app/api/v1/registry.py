@@ -109,6 +109,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     patron_requests = _lazy_import('app.api.v1.patron_requests')
     feature_requests = _lazy_import('app.api.v1.feature_requests')
     metislib_ebooks = _lazy_import('app.api.v1.metislib_ebooks')
+    indie_catalog = _lazy_import('app.api.v1.indie_catalog')
     indie_lending = _lazy_import('app.api.v1.indie_lending')
     indie_bookmarks = _lazy_import("app.api.v1.indie_bookmarks")
     indie_reading_progress = _lazy_import("app.api.v1.indie_reading_progress")
@@ -150,6 +151,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(patron_requests.router, prefix="/api/v1")
     app.include_router(feature_requests.router, prefix="/api/v1")
     app.include_router(metislib_ebooks.router, prefix="/api/v1")
+    app.include_router(indie_catalog.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     app.include_router(indie_lending.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     app.include_router(indie_bookmarks.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
     app.include_router(indie_reading_progress.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
@@ -344,6 +346,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     z3950_cataloging = _lazy_import('app.api.v1.z3950_cataloging')
     federated_search = _lazy_import('app.api.v1.federated_search')
     admin_z3950 = _lazy_import('app.api.v1.admin_z3950')
+    admin_indie_import = _lazy_import('app.api.v1.admin_indie_import')
 
     app.include_router(admin.router, prefix="/api/v1")
     # Also mount admin router under /audit-logs for direct access
@@ -384,6 +387,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(z3950_cataloging.router, prefix="/api/v1")
     app.include_router(federated_search.router, prefix="/api/v1")
     app.include_router(admin_z3950.router, prefix="/api/v1")
+    app.include_router(admin_indie_import.router, prefix="/api/v1")
 
     # --- Financial reports ---
     annual_reports = _lazy_import('app.api.v1.annual_reports')

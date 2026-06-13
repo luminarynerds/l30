@@ -198,12 +198,12 @@ class IndieLendingService:
             items.append({
                 "id": b.id,
                 "ebook_id": b.ebook.metislib_ebook_id or b.ebook_id,
+                "indie_ebook_id": b.ebook_id,
                 "ebook_title": meta.get("title", "Unavailable"),
                 "ebook_cover_url": meta.get("cover_url"),
                 "author_pen_name": meta.get("author_name", "Unknown"),
                 "borrowed_at": b.borrowed_at.isoformat(),
                 "due_at": b.due_at.isoformat(),
-                "access_token": b.access_token,
                 "status": b.status.value if isinstance(b.status, BorrowStatus) else b.status,
                 "download_count": b.download_count,
                 "max_downloads": b.max_downloads,

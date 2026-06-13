@@ -18,6 +18,7 @@ import type { LucideIcon } from 'lucide-react'
 
 interface CatalogItemThumbnailProps {
   title: string
+  author?: string | null
   itemType?: string
   subjects?: string | null
   size?: 'sm' | 'md' | 'lg'
@@ -87,13 +88,14 @@ function getTheme(title: string, itemType?: string, subjects?: string | null): T
 }
 
 const SIZES = {
-  sm: { container: 'h-[120px]', icon: 'w-7 h-7', initial: 'text-5xl' },
-  md: { container: 'h-full', icon: 'w-10 h-10', initial: 'text-7xl' },
-  lg: { container: 'h-full', icon: 'w-14 h-14', initial: 'text-8xl' },
+  sm: { container: 'h-[120px]', icon: 'w-4 h-4', pad: 'p-2', title: 'text-[11px] line-clamp-3', author: 'text-[10px]' },
+  md: { container: 'h-full', icon: 'w-6 h-6', pad: 'p-3', title: 'text-sm line-clamp-4', author: 'text-xs' },
+  lg: { container: 'h-full', icon: 'w-8 h-8', pad: 'p-4', title: 'text-base line-clamp-4', author: 'text-sm' },
 }
 
 export default function CatalogItemThumbnail({
   title,
+  author,
   itemType,
   subjects,
   size = 'md',
@@ -102,11 +104,10 @@ export default function CatalogItemThumbnail({
   const theme = getTheme(title, itemType, subjects)
   const Icon = theme.icon
   const s = SIZES[size]
-  const initial = title?.trim()?.charAt(0)?.toUpperCase() ?? '?'
 
   return (
     <div
-      className={`${s.container} ${className} bg-gradient-to-br ${theme.from} ${theme.to} flex items-center justify-center relative overflow-hidden`}
+      className={`${s.container} ${className} bg-gradient-to-br ${theme.from} ${theme.to} relative overflow-hidden`}
     >
       {/* Pattern overlay */}
       <div
@@ -117,14 +118,18 @@ export default function CatalogItemThumbnail({
           backgroundSize: '30px 30px',
         }}
       />
-      {/* Title initial */}
-      <span
-        className={`absolute ${s.initial} font-bold text-white/[0.08] select-none leading-none`}
-        aria-hidden="true"
-      >
-        {initial}
-      </span>
-      <Icon aria-hidden="true" className={`${s.icon} text-white relative z-10 drop-shadow-md`} />
+      {/* Text-based placeholder: title + author so the tile reads like a
+          cover instead of an anonymous glyph. aria-hidden because the
+          surrounding card already conveys title/author to assistive tech. */}
+      <div aria-hidden="true" className={`relative z-10 h-full flex flex-col ${s.pad}`}>
+        <Icon className={`${s.icon} text-white/90 drop-shadow-md flex-shrink-0`} />
+        <span className={`mt-auto font-serif font-bold text-white drop-shadow-sm leading-snug break-words ${s.title}`}>
+          {title}
+        </span>
+        {author && (
+          <span className={`${s.author} text-white/80 drop-shadow-sm truncate flex-shrink-0`}>{author}</span>
+        )}
+      </div>
     </div>
   )
 }
@@ -151,6 +156,7 @@ export function CatalogCover({
   coverUrl,
   alt,
   title,
+  author,
   itemType,
   subjects,
   size = 'md',
@@ -169,6 +175,7 @@ export function CatalogCover({
     return (
       <CatalogItemThumbnail
         title={title}
+        {...(author !== undefined && { author })}
         {...(itemType !== undefined && { itemType })}
         {...(subjects !== undefined && { subjects })}
         size={size}
