@@ -63,6 +63,7 @@ class HoldResponse(BaseModel):
     position: int | None = None
     queue_position: int | None = None  # Queue position for pending holds, None otherwise
     pickup_location_id: int | None = None
+    pickup_branch_name: str | None = None
     created_at: datetime | None = None
     notified_at: datetime | None = None
     expires_at: datetime | None = None
