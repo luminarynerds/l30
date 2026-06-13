@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import RedirectResponse, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel
 from typing import Optional
 from sqlalchemy import func, select
@@ -251,6 +251,15 @@ async def download_ebook(
     if borrow.download_count >= borrow.max_downloads:
         raise HTTPException(status_code=403, detail="Download limit reached")
 
+    # Phase 2: serve the L30-owned EPUB from local disk when present.
+    import os as _os
+    _lp = borrow.ebook.file_path if borrow.ebook else None
+    if _lp and _os.path.exists(_lp) and _os.path.getsize(_lp) > 0:
+        borrow.download_count += 1
+        await db.commit()
+        _fn = f"{(borrow.ebook.title or 'ebook').replace('/', '-')}.epub"
+        return FileResponse(_lp, media_type="application/epub+zip", filename=_fn)
+
     # Get download URL from MetisLib
     if not borrow.ebook or not borrow.ebook.metislib_ebook_id:
         raise HTTPException(status_code=404, detail="Ebook file not available")
@@ -310,6 +319,19 @@ async def stream_ebook_content(
     borrow = result.scalar_one_or_none()
     if not borrow:
         raise HTTPException(status_code=403, detail="No active borrow for this title")
+
+    # Phase 2: stream the L30-owned EPUB from local disk when present.
+    import os as _os
+    _lp = borrow.ebook.file_path if borrow.ebook else None
+    if _lp and _os.path.exists(_lp) and _os.path.getsize(_lp) > 0:
+        return FileResponse(
+            _lp, media_type="application/epub+zip",
+            headers={
+                "Content-Disposition": "inline",
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     if not borrow.ebook or not borrow.ebook.metislib_ebook_id:
         raise HTTPException(status_code=404, detail="Ebook file not available")

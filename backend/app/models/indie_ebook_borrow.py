@@ -41,6 +41,14 @@ class IndieEbook(Base):
     source_updated_at = Column(DateTime(timezone=True), nullable=True)  # feed entry <updated>
     imported_at = Column(DateTime(timezone=True), nullable=True)
 
+    # --- Phase 2 gap fields (static metadata captured from MetisLib detail) ---
+    subjects = Column(Text, nullable=True)            # JSON-encoded list[str]
+    content_rating = Column(String(16), nullable=True)
+    word_count = Column(Integer, nullable=True)
+    page_count = Column(Integer, nullable=True)
+    isbn = Column(String(32), nullable=True)
+    author_id = Column(Integer, nullable=True)        # MetisLib-side author id, denormalized
+
 
 class IndieEbookBorrow(Base):
     __tablename__ = "indie_ebook_borrows"
