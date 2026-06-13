@@ -59,7 +59,7 @@ async def test_import_creates_owned_rows_and_files(db_session, tmp_path, monkeyp
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return(["violence"]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({"content_warnings": ["violence"]}))
 
     stats = await importer.import_all()
 
@@ -83,7 +83,7 @@ async def test_import_is_idempotent(db_session, tmp_path, monkeypatch):
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return(["violence"]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({"content_warnings": ["violence"]}))
 
     await importer.import_all()
 
@@ -92,7 +92,7 @@ async def test_import_is_idempotent(db_session, tmp_path, monkeypatch):
     monkeypatch.setattr(importer2, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer2.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer2.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
-    monkeypatch.setattr(importer2, "_fetch_content_warnings", _async_return(["violence"]))
+    monkeypatch.setattr(importer2, "_fetch_detail", _async_return({"content_warnings": ["violence"]}))
 
     stats2 = await importer2.import_all()
 
@@ -118,7 +118,7 @@ async def test_import_walks_multiple_pages(db_session, tmp_path, monkeypatch):
         _fake_pages([([e1], "https://metislib.org/api/v1/opds/indie?page=2"), ([e2], None)]),
     )
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     stats = await importer.import_all()
 
@@ -135,7 +135,7 @@ async def test_reimport_does_not_overwrite_copies_available(db_session, tmp_path
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     await importer.import_all()
 
@@ -153,7 +153,7 @@ async def test_reimport_does_not_overwrite_copies_available(db_session, tmp_path
     monkeypatch.setattr(importer2, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer2.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer2.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub-bytes"))
-    monkeypatch.setattr(importer2, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer2, "_fetch_detail", _async_return({}))
 
     stats2 = await importer2.import_all()
 
@@ -187,7 +187,7 @@ async def test_bad_epub_bytes_leaves_file_path_null(db_session, tmp_path, monkey
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b""))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     stats = await importer.import_all()
 
@@ -215,7 +215,7 @@ async def test_zero_byte_epub_file_is_refetched(db_session, tmp_path, monkeypatc
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04good-epub"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     stats = await importer.import_all()
 
@@ -239,7 +239,7 @@ async def test_fetch_error_persists_metadata_row(db_session, tmp_path, monkeypat
         raise MetisLibOpdsClientError("connection refused", status_code=None)
 
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", raise_fetch)
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     stats = await importer.import_all()
 
@@ -267,7 +267,7 @@ async def test_existing_zero_copy_row_gets_seeded(db_session, tmp_path, monkeypa
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     stats = await importer.import_all()
 
@@ -298,7 +298,7 @@ async def test_existing_seeded_row_not_reset_on_reimport(db_session, tmp_path, m
     monkeypatch.setattr(importer, "_storage_dir", tmp_path)
     monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
     monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub"))
-    monkeypatch.setattr(importer, "_fetch_content_warnings", _async_return([]))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({}))
 
     stats = await importer.import_all()
 
@@ -310,3 +310,37 @@ async def test_existing_seeded_row_not_reset_on_reimport(db_session, tmp_path, m
     ).scalar_one()
     assert row.copies_available == 2, "re-import must not reset local circulation state"
     assert row.copies_owned == 5, "copies_owned must not change on re-import of seeded row"
+
+
+@pytest.mark.asyncio
+async def test_import_captures_gap_fields(db_session, tmp_path, monkeypatch):
+    """Importer persists static gap fields from the MetisLib detail dict."""
+    entry = _entry()
+    importer = MetisLibOpdsImporter(db_session)
+    monkeypatch.setattr(importer, "_storage_dir", tmp_path)
+    monkeypatch.setattr(importer.client, "fetch_indie_feed", _fake_pages([([entry], None)]))
+    monkeypatch.setattr(importer.client, "fetch_ebook_bytes", _async_return(b"PK\x03\x04epub"))
+    monkeypatch.setattr(importer, "_fetch_detail", _async_return({
+        "content_warnings": ["violence"],
+        "subjects": ["space", "ethics"],
+        "content_rating": "pg13",
+        "word_count": 92000,
+        "page_count": 354,
+        "isbn": "978-1-23456-789-0",
+        "author_id": 7,
+    }))
+
+    await importer.import_all()
+
+    row = (
+        await db_session.execute(
+            select(IndieEbook).where(IndieEbook.metislib_ebook_id == 164)
+        )
+    ).scalar_one()
+    assert json.loads(row.subjects) == ["space", "ethics"]
+    assert row.content_rating == "pg13"
+    assert row.word_count == 92000
+    assert row.page_count == 354
+    assert row.isbn == "978-1-23456-789-0"
+    assert row.author_id == 7
+    assert json.loads(row.content_warnings) == ["violence"]

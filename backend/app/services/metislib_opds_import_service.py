@@ -94,9 +94,14 @@ class MetisLibOpdsImporter:
         self.db.add(row)
         await self.db.flush()
 
-        row.content_warnings = json.dumps(
-            await self._fetch_content_warnings(entry.metislib_ebook_id)
-        )
+        detail = await self._fetch_detail(entry.metislib_ebook_id)
+        row.content_warnings = json.dumps(detail.get("content_warnings") or [])
+        row.subjects = json.dumps(detail.get("subjects") or [])
+        row.content_rating = detail.get("content_rating")
+        row.word_count = detail.get("word_count")
+        row.page_count = detail.get("page_count") or detail.get("page_count_estimate")
+        row.isbn = detail.get("isbn")
+        row.author_id = detail.get("author_id")
 
         dest = self._storage_dir / f"{entry.metislib_ebook_id}.epub"
         needs_fetch = not dest.exists() or dest.stat().st_size == 0
@@ -123,14 +128,16 @@ class MetisLibOpdsImporter:
         else:
             row.file_path = str(dest)
 
-    async def _fetch_content_warnings(self, metislib_ebook_id: int) -> list[str]:
+    async def _fetch_detail(self, metislib_ebook_id: int) -> dict:
+        """Fetch the MetisLib detail dict once (content_warnings + static gap
+        fields). Best-effort: any failure returns {} and never blocks import."""
         try:
             data = await get_metislib_client().get_ebook(
                 metislib_ebook_id, entry_type="indie_ebook"
             )
-            return data.get("content_warnings") or []
+            return data if isinstance(data, dict) else {}
         except Exception as exc:  # noqa: BLE001
             logger.warning(
-                f"content_warnings fetch failed for {metislib_ebook_id}: {exc}"
+                f"detail fetch failed for {metislib_ebook_id}: {exc}"
             )
-            return []
+            return {}
