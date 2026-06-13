@@ -165,7 +165,7 @@ export const publicAuthRoutes: React.ReactElement = (
       <Route path="/onboarding/welcome" element={withAuth(<OnboardingWelcomePage />)} />
       <Route path="/onboarding/preferences" element={withAuth(<OnboardingPreferencesPage />)} />
       <Route path="/onboarding/branch" element={withAuth(<OnboardingBranchPage />)} />
-      <Route path="/onboarding/migration" element={withAuth(<OnboardingMigrationPage />)} />
+      <Route path="/onboarding/migration" element={withAuth(<OnboardingMigrationPage />, ['admin', 'super_admin', 'director'])} />
       <Route path="/onboarding/tour" element={withAuth(<OnboardingTourPage />)} />
       <Route path="/onboarding/complete" element={withAuth(<OnboardingCompletePage />)} />
   </>

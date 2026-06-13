@@ -87,6 +87,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
       await onSubmit()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+    } finally {
       setSubmitting(false)
     }
   }
