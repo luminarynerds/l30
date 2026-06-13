@@ -780,6 +780,83 @@ async def get_room_availability_slots(
     return available_slots
 
 
+async def get_room_time_slots(
+    db: AsyncSession,
+    room: Room,
+    date: datetime,
+    slot_duration_minutes: int = 30,
+) -> list[dict[str, Any]]:
+    """Return ALL slots for a day, each marked is_available True/False.
+
+    Free slots come from the gap-filling logic already in
+    get_room_availability_slots.  Taken slots are the active reservations
+    that fall within operating hours, subdivided into the same grid so the
+    frontend can render a contiguous timeline without doing arithmetic.
+    """
+    local_tz = await _get_library_timezone(db)
+
+    day_name = date.strftime("%A").lower()
+    if room.operating_hours:
+        day_hours = room.operating_hours.get(day_name)
+        if not day_hours:
+            return []
+        open_time = datetime.strptime(day_hours.get("open", "09:00"), "%H:%M").time()
+        close_time = datetime.strptime(day_hours.get("close", "21:00"), "%H:%M").time()
+    else:
+        open_time = datetime.strptime("09:00", "%H:%M").time()
+        close_time = datetime.strptime("21:00", "%H:%M").time()
+
+    day_start = datetime.combine(date.date(), open_time, tzinfo=local_tz).astimezone(timezone.utc)
+    day_end = datetime.combine(date.date(), close_time, tzinfo=local_tz).astimezone(timezone.utc)
+
+    result = await db.execute(
+        select(RoomReservation)
+        .where(RoomReservation.room_id == room.id)
+        .where(
+            RoomReservation.status.in_([
+                ReservationStatus.pending,
+                ReservationStatus.confirmed,
+                ReservationStatus.checked_in,
+            ])
+        )
+        .where(RoomReservation.start_time < day_end)
+        .where(RoomReservation.end_time > day_start)
+        .order_by(RoomReservation.start_time)
+    )
+    reservations = list(result.scalars().all())
+
+    # Build a set of taken slot start_times (snapped to the slot grid)
+    slot_delta = timedelta(minutes=slot_duration_minutes)
+    taken_starts: set[datetime] = set()
+    for r in reservations:
+        # Walk the slot grid that overlaps this reservation
+        cursor = day_start
+        while cursor < day_end:
+            cursor_end = cursor + slot_delta
+            # Slot overlaps reservation if cursor < r.end_time AND cursor_end > r.start_time
+            if cursor < r.end_time and cursor_end > r.start_time:
+                taken_starts.add(cursor)
+            cursor += slot_delta
+
+    # Emit all slots in order, tagged is_available
+    all_slots: list[dict[str, Any]] = []
+    cursor = day_start
+    while cursor + slot_delta <= day_end:
+        cursor_end = cursor + slot_delta
+        is_available = cursor not in taken_starts
+        remaining = int((day_end - cursor).total_seconds() / 60) if is_available else None
+        all_slots.append({
+            "start_time": cursor,
+            "end_time": cursor_end,
+            "duration_minutes": slot_duration_minutes,
+            "is_available": is_available,
+            "max_available_minutes": remaining,
+        })
+        cursor += slot_delta
+
+    return all_slots
+
+
 async def get_room_utilization_stats(
     db: AsyncSession,
     room_id: int,

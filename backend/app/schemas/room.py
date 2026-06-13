@@ -221,6 +221,23 @@ class RoomAvailabilitySlot(BaseModel):
     max_available_minutes: int | None = None
 
 
+class RoomTimeSlot(BaseModel):
+    start_time: datetime
+    end_time: datetime
+    duration_minutes: int
+    is_available: bool
+    max_available_minutes: int | None = None
+
+
+class RoomTimeSlotsResponse(BaseModel):
+    room_id: int
+    room_name: str
+    date: str  # YYYY-MM-DD
+    slot_duration_minutes: int
+    requires_approval: bool
+    slots: list[RoomTimeSlot]
+
+
 class RoomAvailabilityResponse(BaseModel):
     room_id: int
     room_name: str

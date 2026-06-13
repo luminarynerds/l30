@@ -19,7 +19,8 @@ from ...schemas.room import (EquipmentResponse, ReservationBriefResponse,
                              ReservationCreate, ReservationListResponse,
                              ReservationResponse, RoomAvailabilityResponse,
                              RoomAvailabilitySlot, RoomListResponse,
-                             RoomResponse, WaitlistCreate, WaitlistResponse,
+                             RoomResponse, RoomTimeSlot, RoomTimeSlotsResponse,
+                             WaitlistCreate, WaitlistResponse,
                              WaitlistListResponse)
 from ...services import room_service
 from .auth import get_current_user, get_current_user_optional
@@ -1207,5 +1208,72 @@ async def get_room_availability_range(
         current_date += timedelta(days=1)
 
     return availability_list
+
+
+@router.get("/{room_id}/slots", response_model=RoomTimeSlotsResponse)
+@limiter.limit("60/minute")
+async def get_room_time_slots(
+    request: Request,
+    room_id: int,
+    date: str = Query(..., description="Date in YYYY-MM-DD format"),
+    slot_minutes: int = Query(30, ge=15, le=240, description="Slot duration in minutes"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Return all time slots for a room on a given date, each marked free or taken.
+
+    Unlike /availability which returns two separate lists, this endpoint returns
+    a single ordered list so the frontend can render a contiguous time-grid.
+    Taken slots are slots that overlap an active (pending/confirmed/checked_in)
+    reservation. Free slots respect operating hours and max_duration_minutes.
+    """
+    try:
+        check_date = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid date format. Use YYYY-MM-DD",
+        ) from None
+
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    if check_date < today:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot check availability for past dates",
+        )
+
+    result = await db.execute(
+        select(Room).where(Room.id == room_id).where(Room.is_active == True)
+    )
+    room = result.scalar_one_or_none()
+    if not room:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+
+    max_date = today + timedelta(days=room.advance_booking_days)
+    if check_date > max_date:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Cannot check availability more than {room.advance_booking_days} days in advance",
+        )
+
+    raw_slots = await room_service.get_room_time_slots(db, room, check_date, slot_minutes)
+
+    return RoomTimeSlotsResponse(
+        room_id=room.id,
+        room_name=room.name,
+        date=date,
+        slot_duration_minutes=slot_minutes,
+        requires_approval=room.requires_approval,
+        slots=[
+            RoomTimeSlot(
+                start_time=s["start_time"],
+                end_time=s["end_time"],
+                duration_minutes=s["duration_minutes"],
+                is_available=s["is_available"],
+                max_available_minutes=s.get("max_available_minutes"),
+            )
+            for s in raw_slots
+        ],
+    )
 
 
