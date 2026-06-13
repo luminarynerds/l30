@@ -560,11 +560,12 @@ async def create_checkout(
         # Block when no copy is free. Each ready hold reserves one copy (it is
         # captured for the next patron), so free = copies - loans - reservations.
         # The patron's own ready hold was fulfilled above and no longer counts.
-        # Titles with no copy records (total_copies == 0, e.g. digital) are not
-        # loan-gated, but a ready hold on them still reserves the title.
+        # Titles with no copy records (legacy, never inventoried) circulate as
+        # ONE virtual copy so they stay loan-gated.
         total_copies = (await db.execute(
             select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
         )).scalar() or 0
+        circulating_copies = total_copies or 1
         active_loans = (await db.execute(
             select(func.count(Checkout.id)).where(
                 Checkout.item_id == item.id,
@@ -578,14 +579,12 @@ async def create_checkout(
             )
         )).scalar() or 0
 
-        if total_copies > 0 and active_loans >= total_copies:
+        if active_loans >= circulating_copies:
             raise ConflictError(
                 code=ErrorCode.ITEM_CHECKED_OUT,
                 message="All copies are checked out",
             )
-        if ready_holds > 0 and (
-            total_copies == 0 or active_loans + ready_holds >= total_copies
-        ):
+        if ready_holds > 0 and active_loans + ready_holds >= circulating_copies:
             # The remaining copies are reserved by other patrons' ready holds.
             # Staff may override one reservation for a walk-in; otherwise block.
             await _handle_held_copy_block(

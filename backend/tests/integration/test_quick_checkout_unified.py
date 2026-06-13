@@ -7,11 +7,13 @@ Validates the refactored endpoint correctly delegates to checkout_item()
 and covers all validation previously handled inline.
 """
 
+from datetime import datetime, timedelta
+
 import pytest
 
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus
-from app.models.user import User, UserRole
+from app.models.user import PatronStatus, User, UserRole
 
 
 @pytest.fixture
@@ -34,6 +36,24 @@ async def available_item(test_db):
 
 @pytest.fixture
 async def checked_out_item(test_db):
+    """A zero-copy title with an active loan by another patron.
+
+    Title status alone no longer blocks checkout; availability is decided by
+    copy/loan counts. A title with no ItemCopy rows circulates as ONE virtual
+    copy, so the active loan here makes it unavailable.
+    """
+    from app.core.security import hash_password
+
+    borrower = User(
+        email="current-borrower-qc@test.com",
+        password_hash=hash_password("testpass123"),
+        first_name="Current",
+        last_name="Borrower",
+        role=UserRole.PATRON,
+        is_active=True,
+        email_verified=True,
+    )
+    test_db.add(borrower)
     item = CatalogItem(
         title="Already Checked Out Book",
         author="Busy Author",
@@ -45,6 +65,16 @@ async def checked_out_item(test_db):
         barcode="QC-BARCODE-002",
     )
     test_db.add(item)
+    await test_db.commit()
+
+    checkout = Checkout(
+        user_id=borrower.id,
+        item_id=item.id,
+        status=CheckoutStatus.active,
+        checked_out_at=datetime.now(),
+        due_date=datetime.now() + timedelta(days=21),
+    )
+    test_db.add(checkout)
     await test_db.commit()
     await test_db.refresh(item)
     return item
@@ -60,6 +90,9 @@ async def blocked_patron(test_db):
         first_name="Blocked",
         last_name="Patron",
         role=UserRole.PATRON,
+        # patron_status is the canonical blocked signal; bare is_active=False
+        # trips the legacy "Account is inactive" path instead.
+        patron_status=PatronStatus.BLOCKED,
         is_active=False,
         email_verified=True,
     )
@@ -105,17 +138,19 @@ async def test_quick_checkout_blocked_patron(test_db, blocked_patron, available_
 
 @pytest.mark.asyncio
 async def test_quick_checkout_item_not_available(test_db, test_patron, checked_out_item):
-    """Unavailable item raises ConflictError via unified service."""
+    """Unavailable item (all copies on loan) raises ConflictError."""
+    from app.core.error_codes import ErrorCode
     from app.core.exceptions import ConflictError
     from app.services.unified_circulation_service import checkout_item
 
-    with pytest.raises(ConflictError):
+    with pytest.raises(ConflictError) as exc_info:
         await checkout_item(
             patron=test_patron,
             item_id=checked_out_item.id,
             db=test_db,
             is_staff_operation=True,
         )
+    assert exc_info.value.code == ErrorCode.ITEM_CHECKED_OUT
 
 
 @pytest.mark.asyncio

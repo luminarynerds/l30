@@ -53,7 +53,8 @@ class TestCheckoutCardExpiration:
         test_db.add(patron)
         test_catalog_item.status = ItemStatus.available
         await test_db.commit()
-        await test_db.refresh(patron)
+        # No patron refresh: SQLite reloads card_expires_at tz-naive, which
+        # breaks is_card_expired; expire_on_commit=False keeps the aware value
 
         # Attempt checkout should fail
         with pytest.raises(ForbiddenError) as exc_info:
@@ -89,7 +90,7 @@ class TestCheckoutCardExpiration:
         test_db.add(patron)
         test_catalog_item.status = ItemStatus.available
         await test_db.commit()
-        await test_db.refresh(patron)
+        # No patron refresh: SQLite reloads card_expires_at tz-naive
 
         # Checkout should succeed within grace period
         checkout_response, item = await checkout_item(
@@ -124,7 +125,7 @@ class TestCheckoutCardExpiration:
         test_db.add(patron)
         test_catalog_item.status = ItemStatus.available
         await test_db.commit()
-        await test_db.refresh(patron)
+        # No patron refresh: SQLite reloads card_expires_at tz-naive
 
         # Checkout should succeed
         checkout_response, item = await checkout_item(
@@ -290,7 +291,7 @@ class TestHoldPlacementCardExpiration:
         test_db.add(patron)
         test_catalog_item.status = ItemStatus.checked_out
         await test_db.commit()
-        await test_db.refresh(patron)
+        # No patron refresh: SQLite reloads card_expires_at tz-naive
 
         # Hold placement should fail
         with pytest.raises(ForbiddenError) as exc_info:

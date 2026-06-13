@@ -35,6 +35,7 @@ os.environ.setdefault("LOG_FORMAT", "text")
 os.environ.setdefault("SENTRY_DSN", "")
 
 # Import input validator first (standalone, no circular imports)
+from app.core.authorization import clear_permissions_cache
 from app.core.input_validation import InputValidator, ValidationResult
 
 # Import models
@@ -60,6 +61,18 @@ def get_fine_service_functions():
         get_user_fines,
     )
     return get_user_fines_summary, record_fine_payment, get_user_fines
+
+
+@pytest.fixture(autouse=True)
+def _clear_auth_cache():
+    """Clear the authorization module's in-memory caches between every test.
+
+    Role settings are cached module-wide with a TTL, so settings created by
+    one test would otherwise leak into the next.
+    """
+    clear_permissions_cache()
+    yield
+    clear_permissions_cache()
 
 
 # =============================================================================
@@ -116,7 +129,10 @@ class TestMaxCheckoutLimitBoundary:
             items.append(item)
         await test_db.commit()
 
-        # Check out all 3 items
+        # Check out all 3 items. Keep references: the session's identity map
+        # is weak, and rows reloaded from SQLite come back timezone-naive,
+        # which crashes the limit problem-resolver's date math.
+        checkouts = []
         for item in items:
             checkout = Checkout(
                 user_id=patron.id,
@@ -126,6 +142,7 @@ class TestMaxCheckoutLimitBoundary:
                 due_date=datetime.now(timezone.utc) + timedelta(days=21),
             )
             test_db.add(checkout)
+            checkouts.append(checkout)
             item.status = ItemStatus.checked_out
         await test_db.commit()
 
@@ -143,8 +160,8 @@ class TestMaxCheckoutLimitBoundary:
         with pytest.raises(BusinessLogicError) as exc_info:
             await check_checkout_limit(patron, test_db)
 
-        assert "3 items checked out" in str(exc_info.value.message)
-        assert "maximum of 3" in str(exc_info.value.message)
+        assert "limit of 3 borrowed items" in str(exc_info.value.message)
+        assert "(3/3)" in str(exc_info.value.message)
 
     async def test_checkout_one_below_max_limit_succeeds(self, test_db, test_catalog_item):
         """Test that checkout succeeds when patron is one below max limit."""
@@ -230,7 +247,11 @@ class TestMaxCheckoutLimitBoundary:
         test_db.add(role_settings)
         await test_db.commit()
 
-        # Create 1 active and 1 overdue checkout
+        # Create 1 active and 1 overdue checkout. Keep references: the
+        # session's identity map is weak, and rows reloaded from SQLite come
+        # back timezone-naive, which crashes the limit problem-resolver.
+        items = []
+        checkouts = []
         for i, status in enumerate([CheckoutStatus.active, CheckoutStatus.overdue]):
             item = CatalogItem(
                 title=f"Book {i}",
@@ -240,6 +261,7 @@ class TestMaxCheckoutLimitBoundary:
             )
             test_db.add(item)
             await test_db.flush()
+            items.append(item)
 
             checkout = Checkout(
                 user_id=patron.id,
@@ -249,6 +271,7 @@ class TestMaxCheckoutLimitBoundary:
                 due_date=datetime.now(timezone.utc) - timedelta(days=9),
             )
             test_db.add(checkout)
+            checkouts.append(checkout)
         await test_db.commit()
 
         # Should fail - both active and overdue count toward limit
@@ -256,7 +279,7 @@ class TestMaxCheckoutLimitBoundary:
         with pytest.raises(BusinessLogicError) as exc_info:
             await check_checkout_limit(patron, test_db)
 
-        assert "2 items checked out" in str(exc_info.value.message)
+        assert "limit of 2 borrowed items" in str(exc_info.value.message)
 
     async def test_checkout_limit_excludes_returned_items(self, test_db):
         """Test that returned items don't count toward checkout limit."""
@@ -347,7 +370,7 @@ class TestMaxCheckoutLimitBoundary:
         with pytest.raises(BusinessLogicError) as exc_info:
             await check_checkout_limit(patron, test_db)
 
-        assert "maximum of 0" in str(exc_info.value.message)
+        assert "limit of 0 borrowed items" in str(exc_info.value.message)
 
 
 # =============================================================================
@@ -504,7 +527,7 @@ class TestMaxHoldsLimitBoundary:
                 user_id=patron.id,
                 item_id=item.id,
                 status=status,
-                position=0,
+                position=1,  # ck_hold_position_positive: position must be >= 1
                 created_at=datetime.now(timezone.utc) - timedelta(days=10),
             )
             test_db.add(hold)
@@ -577,8 +600,7 @@ class TestMaxRenewalsBoundary:
         with pytest.raises(BusinessLogicError) as exc_info:
             await renew_checkout(checkout, patron, test_db)
 
-        assert "renewed this item 2 times" in str(exc_info.value.message)
-        assert "maximum of 2 renewals" in str(exc_info.value.message)
+        assert "renewed this item the maximum number of times (2)" in str(exc_info.value.message)
 
     async def test_renewal_one_below_max_succeeds(self, test_db, test_catalog_item):
         """Test that renewal succeeds when one below max renewals."""
@@ -673,7 +695,7 @@ class TestMaxRenewalsBoundary:
         with pytest.raises(BusinessLogicError) as exc_info:
             await renew_checkout(checkout, patron, test_db)
 
-        assert "maximum of 0 renewals" in str(exc_info.value.message)
+        assert "maximum number of times (0)" in str(exc_info.value.message)
 
     async def test_renewal_blocked_by_hold(self, test_db, test_catalog_item):
         """Test that renewal fails when item has a pending hold."""
@@ -741,7 +763,7 @@ class TestMaxRenewalsBoundary:
         with pytest.raises(ConflictError) as exc_info:
             await renew_checkout(checkout, patron, test_db)
 
-        assert "another patron is waiting" in str(exc_info.value.message)
+        assert "someone else is waiting" in str(exc_info.value.message)
 
 
 # =============================================================================
@@ -966,6 +988,8 @@ class TestIntegerOverflowProtection:
         await record_fine_payment(fine.id, Decimal("0.01"), test_db)
         await record_fine_payment(fine.id, Decimal("0.01"), test_db)
 
+        # refresh() discards pending changes; flush the last payment first
+        await test_db.flush()
         await test_db.refresh(fine)
         assert fine.amount_paid == Decimal("0.03")
         assert fine.balance == Decimal("9.97")
@@ -1268,6 +1292,8 @@ class TestAdditionalEdgeCases:
 
     async def test_hold_with_far_future_expiration(self, test_db, test_patron, test_catalog_item):
         """Test hold with expiration far in the future."""
+        from app.core.datetime_utils import ensure_utc
+
         future_date = datetime.now(timezone.utc) + timedelta(days=365 * 10)  # 10 years
 
         hold = Hold(
@@ -1283,7 +1309,8 @@ class TestAdditionalEdgeCases:
         await test_db.commit()
         await test_db.refresh(hold)
 
-        assert hold.expires_at > datetime.now(timezone.utc)
+        # SQLite reloads the refreshed value timezone-naive
+        assert ensure_utc(hold.expires_at) > datetime.now(timezone.utc)
 
     async def test_fine_with_zero_amount(self, test_db, test_patron):
         """Test fine with zero amount."""
