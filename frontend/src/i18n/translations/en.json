@@ -7318,6 +7318,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
+    "freePreview": "Free preview",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -8588,6 +8589,7 @@
     "pageTitle": "Legal Help"
   },
   "lessonViewer": {
+    "signIn": "Sign in",
     "writeYourCodeHere": "Write your code here...",
     "writeYourPromptHere": "Write your prompt here...",
     "lessonMarkedAsComplete": "Lesson marked as complete!",

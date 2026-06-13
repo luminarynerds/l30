@@ -5884,6 +5884,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
+    "freePreview": "Vista previa gratis",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -6932,6 +6933,7 @@
     "needHelpVisitTheLibrary": "¿Necesita ayuda? Visite la biblioteca"
   },
   "lessonViewer": {
+    "signIn": "Iniciar sesión",
     "writeYourCodeHere": "Write your code here...",
     "writeYourPromptHere": "Write your prompt here...",
     "lessonMarkedAsComplete": "Lesson marked as complete!",

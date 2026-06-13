@@ -13,11 +13,11 @@ export function UnauthenticatedState() {
   return (
     <div className={SHELL}>
       <div className="max-w-4xl mx-auto text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-          {t('lessonViewer.pleaseSignInToView')}
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          {t('lessonViewer.pleaseSignInToView', 'Sign in and enroll to read this lesson.')}
         </p>
         <Link to="/account" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
-          Sign In
+          {t('lessonViewer.signIn', 'Sign in')}
         </Link>
       </div>
     </div>
