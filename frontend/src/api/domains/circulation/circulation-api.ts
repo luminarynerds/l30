@@ -50,6 +50,8 @@ export interface Hold {
   cancelled_by: string | null
   item_title: string | null
   item_author: string | null
+  pickup_location_id?: number | null
+  pickup_branch_name?: string | null
   is_ready?: boolean
   queue_position?: number
   placed_at?: string

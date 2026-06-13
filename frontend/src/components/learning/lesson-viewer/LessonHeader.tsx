@@ -17,8 +17,10 @@ interface Props {
   isBookmarked: boolean
   completed: boolean
   onShowKeyboardHelp: () => void
-  onToggleBookmark: () => void
-  onComplete: () => void
+  onToggleBookmark?: () => void
+  onComplete?: () => void
+  // Bookmark + complete need an account; hidden for anonymous preview readers.
+  canTrackProgress?: boolean
 }
 
 export function LessonHeader({
@@ -28,6 +30,7 @@ export function LessonHeader({
   onShowKeyboardHelp,
   onToggleBookmark,
   onComplete,
+  canTrackProgress = true,
 }: Props) {
   const { t } = useTranslation()
 
@@ -52,24 +55,26 @@ export function LessonHeader({
             <Keyboard aria-hidden="true" className="w-5 h-5" />
           </button>
 
-          <button
-            onClick={onToggleBookmark}
-            className={`p-2 rounded-lg transition-colors ${
-              isBookmarked
-                ? 'text-lsc-rose'
-                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
-            }`}
-            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark lesson'}
-            title="Bookmark (B)"
-          >
-            {isBookmarked ? (
-              <BookmarkCheck aria-hidden="true" className="w-5 h-5" />
-            ) : (
-              <Bookmark aria-hidden="true" className="w-5 h-5" />
-            )}
-          </button>
+          {canTrackProgress && (
+            <button
+              onClick={onToggleBookmark}
+              className={`p-2 rounded-lg transition-colors ${
+                isBookmarked
+                  ? 'text-lsc-rose'
+                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              }`}
+              aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark lesson'}
+              title="Bookmark (B)"
+            >
+              {isBookmarked ? (
+                <BookmarkCheck aria-hidden="true" className="w-5 h-5" />
+              ) : (
+                <Bookmark aria-hidden="true" className="w-5 h-5" />
+              )}
+            </button>
+          )}
 
-          {completed ? (
+          {canTrackProgress && (completed ? (
             <span className="inline-flex items-center gap-2 text-status-success-600 dark:text-status-success-400 text-sm px-3 py-2">
               <CheckCircle aria-hidden="true" className="w-5 h-5" />
               Completed
@@ -83,7 +88,7 @@ export function LessonHeader({
               <CheckCircle aria-hidden="true" className="w-4 h-4" />
               Mark Complete
             </button>
-          )}
+          ))}
         </div>
       </div>
     </div>

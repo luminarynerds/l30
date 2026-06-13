@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useRef } from 'react'
+import FocusTrap from 'focus-trap-react'
 import { X } from 'lucide-react'
 
 import { useAccessibility } from '@/features/accessibility'
@@ -83,6 +84,15 @@ export default function ReaderSettingsDrawer({ open, onClose }: ReaderSettingsDr
         onClick={onClose}
         className="absolute inset-0 bg-black/30"
       />
+      <FocusTrap
+        focusTrapOptions={{
+          escapeDeactivates: false,
+          allowOutsideClick: true,
+          returnFocusOnDeactivate: true,
+          initialFocus: () => closeRef.current ?? undefined,
+          fallbackFocus: () => document.body,
+        }}
+      >
       <div
         ref={panelRef}
         className="absolute right-0 top-0 h-full w-full max-w-sm bg-lsc-cream dark:bg-earth-900 shadow-xl flex flex-col"
@@ -165,6 +175,7 @@ export default function ReaderSettingsDrawer({ open, onClose }: ReaderSettingsDr
           </p>
         </div>
       </div>
+      </FocusTrap>
     </div>
   )
 }

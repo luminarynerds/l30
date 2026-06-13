@@ -5910,6 +5910,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
+    "freePreview": "Vista previa gratis",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -6886,6 +6887,7 @@
     "createAFreeAccountTo": "Create a free account to track your progress and achievements."
   },
   "learn": {
+    "recommendedForYou": "Empieza aquí",
     "completeInUnderMinutes": "Complete in under 30 minutes",
     "readyForAChallenge": "Ready for a challenge?",
     "continueYourLearningJourney": "Continue your learning journey",
@@ -6957,6 +6959,7 @@
     "needHelpVisitTheLibrary": "¿Necesita ayuda? Visite la biblioteca"
   },
   "lessonViewer": {
+    "signIn": "Iniciar sesión",
     "writeYourCodeHere": "Write your code here...",
     "writeYourPromptHere": "Write your prompt here...",
     "lessonMarkedAsComplete": "Lesson marked as complete!",

@@ -285,21 +285,67 @@ export async function browseIndieCatalog(params: {
   per_page?: number
   exclude_warnings?: string[]
 }): Promise<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }> {
+  // Phase 2: serve from L30's owned indie_ebooks table, not the MetisLib proxy.
+  // The id in every item is the L30 IndieEbook PK -- the value that borrow/waitlist/reader
+  // endpoints all expect as ebook_id. Do NOT use metislib_ebook_id here; they collide ~1:1
+  // with open-access catalog ids and caused the prior Borrow bug.
+  //
+  // Known Phase 2 gaps (tracked for Phase 3):
+  //   - author_id is 0 (author profile links broken until IndieEbook.metislib_author_id added)
+  //   - content_rating always "unrated" (not stored locally)
+  //   - average_rating / total_borrows / borrow_duration_days are defaults
   const searchParams = new URLSearchParams()
   if (params.q) searchParams.append('q', params.q)
   if (params.genre) searchParams.append('genre', params.genre)
-  if (params.author_id) searchParams.append('author_id', params.author_id.toString())
   if (params.sort) searchParams.append('sort', params.sort)
   if (params.page) searchParams.append('page', params.page.toString())
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
-  if (params.exclude_warnings && params.exclude_warnings.length > 0) {
-    for (const w of params.exclude_warnings) {
-      if (w) searchParams.append('exclude_warnings', w)
-    }
-  }
-  searchParams.append('source_type', 'indie')
+  // author_id and content_rating filters not yet supported by the owned catalog endpoint
   const qs = searchParams.toString()
-  return fetchApi(`/ebooks${qs ? `?${qs}` : ''}`)
+  type OwnedCatalogItem = {
+    id: number
+    title: string
+    author_pen_name: string
+    description: string | null
+    cover_url: string | null
+    genre: string | null
+    language: string
+    content_warnings: string[]
+    available_copies: number
+    total_copies: number
+    publication_year: number | null
+  }
+  type OwnedCatalogPage = {
+    items: OwnedCatalogItem[]
+    total: number
+    page: number
+    per_page: number
+    pages: number
+  }
+  const raw = await fetchApi<OwnedCatalogPage>(`/indie/catalog${qs ? `?${qs}` : ''}`)
+  const items: IndieEbookPublic[] = raw.items.map((item) => ({
+    id: item.id,
+    indie_ebook_id: item.id,
+    title: item.title,
+    description: item.description ?? '',
+    cover_url: item.cover_url,
+    genre: item.genre,
+    subjects: [],
+    language: item.language,
+    word_count: null,
+    content_rating: 'unrated' as ContentRating,
+    content_warnings: item.content_warnings,
+    author_id: 0, // Phase 3: add metislib_author_id column to indie_ebooks
+    author_pen_name: item.author_pen_name,
+    available_copies: item.available_copies,
+    total_copies: item.total_copies,
+    borrow_duration_days: 21,
+    average_rating: null,
+    rating_count: 0,
+    total_borrows: 0,
+    is_preorder: false,
+  }))
+  return { items, total: raw.total, page: raw.page, per_page: raw.per_page, pages: raw.pages }
 }
 
 // ==================== Lending ====================

@@ -41,6 +41,7 @@ import {
   Users,
   Calendar,
   BookMarked,
+  LibraryBig,
 } from 'lucide-react'
 
 type IconComponent = React.ElementType
@@ -151,6 +152,7 @@ export function getNavConfig({
         { to: '/picks', label: t('navigation.curatedPicks', 'Curated picks'), icon: Sparkles, description: t('navigation.curatedPicksDesc', 'The newest staff-curated reading recommendations') },
         { to: '/coming-soon', label: t('navigation.comingSoon', 'Coming Soon'), icon: Calendar, description: t('navigation.comingSoonDesc', 'Forthcoming titles arriving at the library') },
         ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark, description: t('navigation.readingProgramsDesc') }] : []),
+        { to: '/catalog/partner-search', label: t('navigation.partnerSearch', 'Partner libraries'), icon: LibraryBig, description: t('navigation.partnerSearchDesc', 'Search Library of Congress and partner collections when our catalog comes up short') },
       ],
     },
     {

@@ -9,8 +9,8 @@ interface Options {
   prevLesson: CourseLesson | null
   nextLesson: CourseLesson | null
   goToLesson: (lesson: CourseLesson | null) => void
-  toggleBookmark: () => void
-  markComplete: () => void
+  toggleBookmark?: () => void
+  markComplete?: () => void
   completed: boolean
   toggleHelp: () => void
   closeOverlays: () => void
@@ -47,12 +47,12 @@ export function useLessonKeyboardShortcuts({
           break
         case 'b':
           e.preventDefault()
-          toggleBookmark()
+          toggleBookmark?.()
           break
         case 'm':
           if (!completed) {
             e.preventDefault()
-            markComplete()
+            markComplete?.()
           }
           break
         case '?':
