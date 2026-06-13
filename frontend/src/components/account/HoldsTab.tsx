@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Clock, Calendar, AlertCircle, RefreshCw, Loader2 } from 'lucide-react'
+import { Clock, Calendar, AlertCircle, RefreshCw, Loader2, MapPin } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { Hold } from '../../services/api'
 
@@ -82,6 +82,12 @@ export function HoldsTab({
                       <div className="flex items-center gap-1 text-amber font-medium">
                         <AlertCircle className="w-4 h-4" />
                         <span>{t('account.expires', { date: formatDate(hold.expires_at) })}</span>
+                      </div>
+                    )}
+                    {hold.pickup_branch_name && (
+                      <div className="flex items-center gap-1">
+                        <MapPin className="w-4 h-4" />
+                        <span>{hold.pickup_branch_name}</span>
                       </div>
                     )}
                   </div>
