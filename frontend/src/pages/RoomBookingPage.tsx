@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Calendar, Clock, Users, AlertCircle, CheckCircle2, Loader2, Info, X, LogIn, RotateCcw } from 'lucide-react'
+import { Calendar, Clock, Users, AlertCircle, CheckCircle2, Loader2, Info, X, LogIn, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
@@ -142,6 +142,37 @@ function canCancel(booking: Booking): boolean {
   return ['pending', 'confirmed'].includes(booking.status)
 }
 
+// Inline amenity expand toggle shown on room cards when there are more than 4 amenities.
+function AmenitiesExpand({ amenities }: { amenities: string[] }) {
+  const [expanded, setExpanded] = useState(false)
+  const visible = expanded ? amenities : amenities.slice(0, 4)
+  const hiddenCount = amenities.length - 4
+
+  return (
+    <div className="flex flex-wrap gap-1 mt-2">
+      {visible.map(amenity => (
+        <span key={amenity} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          {amenityLabel(amenity)}
+        </span>
+      ))}
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          onClick={e => { e.preventDefault(); e.stopPropagation(); setExpanded(v => !v) }}
+          aria-expanded={expanded}
+          className="inline-flex items-center gap-0.5 px-2 py-0.5 text-xs text-lsc-rose hover:underline focus-visible:outline-2 focus-visible:outline-lsc-rose rounded"
+        >
+          {expanded ? (
+            <><ChevronUp className="w-3 h-3" aria-hidden="true" />Show less</>
+          ) : (
+            <><ChevronDown className="w-3 h-3" aria-hidden="true" />+{hiddenCount} more</>
+          )}
+        </button>
+      )}
+    </div>
+  )
+}
+
 // eslint-disable-next-line complexity
 export default function RoomBookingPage() {
   const branding = useBranding()
@@ -191,6 +222,9 @@ export default function RoomBookingPage() {
   const [nameInvalid, setNameInvalid] = useState(false)
   const [emailInvalid, setEmailInvalid] = useState(false)
 
+  // Announcement text for the aria-live region (room selection / availability changes)
+  const [liveAnnouncement, setLiveAnnouncement] = useState('')
+
   // Focus the inline error when it appears
   useEffect(() => {
     if (formError && formErrorRef.current) {
@@ -206,8 +240,9 @@ export default function RoomBookingPage() {
   // Auto-fill contact info from logged-in user
   useEffect(() => {
     if (user) {
-      if (!name) setName(user.full_name || '')
+      if (!name) setName(user.full_name || `${user.first_name} ${user.last_name}`.trim())
       if (!email) setEmail(user.email || '')
+      if (!phone && user.phone) setPhone(user.phone)
     }
   }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -243,6 +278,12 @@ export default function RoomBookingPage() {
         if (!cancelled) {
           setAvailability(data)
           setAvailabilityError(null)
+          const count = data.available_slots.length
+          setLiveAnnouncement(
+            count > 0
+              ? `${count} time slot${count === 1 ? '' : 's'} available for the selected room and date.`
+              : 'No available time slots for the selected room and date.'
+          )
         }
       } catch (err: unknown) {
         if (!cancelled) {
@@ -250,6 +291,7 @@ export default function RoomBookingPage() {
           setAvailabilityError(errorMessage)
           toast.error(errorMessage)
           setAvailability(null)
+          setLiveAnnouncement('Could not load availability. Please try again.')
         }
       } finally {
         if (!cancelled) setLoadingAvailability(false)
@@ -306,6 +348,7 @@ export default function RoomBookingPage() {
   useEffect(() => {
     if (selectedRoomData) {
       setSelectedDuration(selectedRoomData.min_duration_minutes)
+      setLiveAnnouncement(`${selectedRoomData.name} selected.`)
     }
   }, [selectedRoomData?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -427,6 +470,7 @@ export default function RoomBookingPage() {
     setFormError('')
     setNameInvalid(false)
     setEmailInvalid(false)
+    setLiveAnnouncement('')
   }
 
   // ── Success screen ──────────────────────────────────────────────
@@ -481,6 +525,11 @@ export default function RoomBookingPage() {
   // ── Main layout ───────────────────────────────────────────────────
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
+      {/* Polite live region for dynamic announcements (room selection, availability) */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only" role="status">
+        {liveAnnouncement}
+      </div>
+
       {/* Header */}
       <div className="mb-8">
         <div className="inline-flex items-center gap-3 mb-4">
@@ -673,10 +722,15 @@ export default function RoomBookingPage() {
 
           {!roomsLoading && rooms.length > 0 && (
             <form onSubmit={handleSubmit} className="space-y-8">
+              {/* Required fields legend */}
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                Fields marked <span aria-hidden="true">*</span><span className="sr-only">with an asterisk</span> are required.
+              </p>
+
               {/* When do you need a space? (time-first) */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-5 h-5 inline mr-2 text-lsc-rose" />
+                  <Calendar className="w-5 h-5 inline mr-2 text-lsc-rose" aria-hidden="true" />
                   When do you need a space?
                 </h2>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
@@ -696,7 +750,7 @@ export default function RoomBookingPage() {
                 />
                 {selectedDate && loadingDayAvailability && (
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                    <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                     Checking which rooms are open that day...
                   </p>
                 )}
@@ -706,9 +760,12 @@ export default function RoomBookingPage() {
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Choose a room *</h2>
                 <div className="flex flex-wrap gap-3 mb-4">
+                  <label htmlFor="room-type-filter" className="sr-only">Filter by room type</label>
                   <select
+                    id="room-type-filter"
                     value={typeFilter}
                     onChange={e => setTypeFilter(e.target.value)}
+                    aria-label="Filter by room type"
                     className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All room types</option>
@@ -726,7 +783,8 @@ export default function RoomBookingPage() {
                     No approval needed
                   </label>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label={t('aria.roomBooking.selectARoom')}>
+                {/* Single-column below sm, two-column above */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2" role="radiogroup" aria-label={t('aria.roomBooking.selectARoom')}>
                   {filteredRooms.map(room => {
                     const isSelected = selectedRoom === room.id
                     const slotCount = dayAvailabilityByRoom[room.id]
@@ -764,6 +822,8 @@ export default function RoomBookingPage() {
                       {room.image_url && (
                         <img src={room.image_url} alt="" className="w-full h-32 object-cover rounded-lg mb-3" />
                       )}
+
+                      {/* Room name + type badge — primary content, full weight */}
                       <div className="flex flex-wrap items-center gap-1.5 pr-20">
                         <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
                         {!room.name.toLowerCase().includes((ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase()) && (
@@ -773,11 +833,12 @@ export default function RoomBookingPage() {
                         )}
                       </div>
 
-                      {/* Plain cost + approval consequence */}
-                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mt-2">
-                        {costApprovalSummary(room)}
-                      </p>
+                      {/* Use-case description — secondary, normal weight */}
+                      {descNoRate && (
+                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{descNoRate}</p>
+                      )}
 
+                      {/* Capacity */}
                       <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                         <Users className="w-4 h-4" aria-hidden="true" />
                         Up to {room.capacity} people
@@ -792,25 +853,17 @@ export default function RoomBookingPage() {
                         </p>
                       )}
 
-                      {descNoRate && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{descNoRate}</p>
-                      )}
+                      {/* Cost + approval — secondary weight */}
+                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-2">
+                        {costApprovalSummary(room)}
+                      </p>
+
                       <p id={`room-${room.id}-hint`} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         Book {durationToPlainLanguage(room.max_duration_minutes)} at a time
                       </p>
+
                       {room.amenities && room.amenities.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2">
-                          {room.amenities.slice(0, 4).map(amenity => (
-                            <span key={amenity} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                              {amenityLabel(amenity)}
-                            </span>
-                          ))}
-                          {room.amenities.length > 4 && (
-                            <span className="px-2 py-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                              +{room.amenities.length - 4} more
-                            </span>
-                          )}
-                        </div>
+                        <AmenitiesExpand amenities={room.amenities} />
                       )}
                     </label>
                     )
@@ -845,10 +898,13 @@ export default function RoomBookingPage() {
               {/* Available Time Slots */}
               {selectedRoom && selectedDate && (
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-                    <Clock className="w-4 h-4 inline mr-2" />
+                  <p
+                    id="time-slots-label"
+                    className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3"
+                  >
+                    <Clock className="w-4 h-4 inline mr-2" aria-hidden="true" />
                     Available Time Slots *
-                  </label>
+                  </p>
 
                   {loadingAvailability && (
                     <div className="text-center py-6">
@@ -858,9 +914,13 @@ export default function RoomBookingPage() {
                   )}
 
                   {!loadingAvailability && availabilityError && (
-                    <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-4 border border-status-danger-200 dark:border-status-danger-900/30">
+                    <div
+                      id="availability-error"
+                      role="alert"
+                      className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-lg p-4 border border-status-danger-200 dark:border-status-danger-900/30"
+                    >
                       <div className="flex gap-3">
-                        <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" />
+                        <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                         <div className="flex-1">
                           <p className="text-sm text-status-danger-700 dark:text-status-danger-300 font-medium">Unable to load time slots</p>
                           <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mt-1">{availabilityError}</p>
@@ -879,8 +939,13 @@ export default function RoomBookingPage() {
                   {!loadingAvailability && !availabilityError && availability && availability.available_slots.length > 0 && (
                     <>
                     {/* Start Time */}
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Pick a start time</p>
-                    <div className="grid gap-2 grid-cols-3 sm:grid-cols-4 md:grid-cols-6">
+                    <p id="time-slots-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">Pick a start time</p>
+                    <div
+                      className="grid gap-2 grid-cols-3 sm:grid-cols-4 md:grid-cols-6"
+                      role="group"
+                      aria-labelledby="time-slots-label"
+                      aria-describedby="time-slots-hint"
+                    >
                       {availability.available_slots.map((slot, idx) => (
                         <button
                           key={idx}
@@ -899,6 +964,7 @@ export default function RoomBookingPage() {
                               max_available_minutes: slot.max_available_minutes,
                             })
                           }}
+                          aria-pressed={selectedStartTime === slot.start_time}
                           className={`p-2 rounded-lg border-2 text-center transition text-sm ${
                             selectedStartTime === slot.start_time
                               ? 'border-lsc-rose bg-lsc-rose/10 text-lsc-rose font-semibold'
@@ -940,6 +1006,7 @@ export default function RoomBookingPage() {
                                     max_available_minutes: selectedSlot?.max_available_minutes,
                                   })
                                 }}
+                                aria-pressed={selectedDuration === dur}
                                 className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition ${
                                   selectedDuration === dur
                                     ? 'border-lsc-rose bg-lsc-rose/10 text-lsc-rose'
@@ -964,7 +1031,7 @@ export default function RoomBookingPage() {
 
                   {!loadingAvailability && !availabilityError && availability && availability.available_slots.length === 0 && (
                     <div className="text-center py-6 text-lsc-dark/70 dark:text-lsc-cream/70">
-                      <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <AlertCircle className="w-8 h-8 mx-auto mb-2 opacity-50" aria-hidden="true" />
                       <p>{t('roomBooking.noAvailableTimeSlotsFor')}</p>
                       <p className="text-sm mt-1">{t('roomBooking.trySelectingADifferentDate')}</p>
                     </div>
@@ -975,7 +1042,7 @@ export default function RoomBookingPage() {
               {/* Guest Count */}
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <label htmlFor="room-guests" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
-                  <Users className="w-4 h-4 inline mr-2" />
+                  <Users className="w-4 h-4 inline mr-2" aria-hidden="true" />
                   Number of People *
                 </label>
                 <input
@@ -1078,7 +1145,7 @@ export default function RoomBookingPage() {
               {/* Approval notice */}
               {selectedRoomData?.requires_approval && (
                 <div className="bg-status-warning-50 dark:bg-status-warning-900/20 rounded-xl p-4 border border-status-warning-200 dark:border-status-warning-900/30 flex gap-3">
-                  <Info className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" />
+                  <Info className="w-5 h-5 text-status-warning-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="text-sm text-status-warning-900 dark:text-status-warning-100">
                     <strong>Approval Required:</strong> This room type requires staff approval. You will be notified by email once your reservation is reviewed.
                   </p>
@@ -1087,7 +1154,7 @@ export default function RoomBookingPage() {
 
               {/* Reservation Policy */}
               <div className="bg-earth-50 dark:bg-earth-900/20 rounded-xl p-4 border border-lsc-border dark:border-earth-800/30 flex gap-3">
-                <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-sm text-earth-900 dark:text-earth-200">
                   <strong>Reservation Policy:</strong> Please arrive on time. Check in within 15 minutes of your start time or the reservation may be marked as a no-show.
                 </p>
@@ -1126,7 +1193,7 @@ export default function RoomBookingPage() {
           {/* Questions */}
           <div className="mt-12 p-6 bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl border border-lsc-border dark:border-earth-700">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <AlertCircle className="w-5 h-5" />
+              <AlertCircle className="w-5 h-5" aria-hidden="true" />
               Questions about room reservations?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
