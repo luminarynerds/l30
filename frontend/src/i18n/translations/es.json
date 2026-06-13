@@ -3826,7 +3826,8 @@
     },
     "professionalDevelopment": {
       "moduleCompletedWithScoreTofixed1": "[ES] Module completed with score: {toFixed1}%",
-      "startedTitle": "[ES] Started: {title}"
+      "startedTitle": "[ES] Started: {title}",
+      "completedTitle": "Completado: {title}"
     },
     "programPlanning": {
       "templateDeactivated": "[ES] Template deactivated"

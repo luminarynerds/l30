@@ -155,11 +155,10 @@ export default function ProfessionalDevelopmentPage() {
         method: 'POST',
         body: JSON.stringify({
           partnerId: selectedSchoolId,
-          assessmentScore: 100,
         }),
       })
       setModuleCompleted(true)
-      toast.success(t('toast.professionalDevelopment.startedTitle', { title: selectedModule.title }))
+      toast.success(t('toast.professionalDevelopment.completedTitle', { title: selectedModule.title }))
       setTimeout(() => {
         setShowModuleModal(false)
         setModuleCompleted(false)
