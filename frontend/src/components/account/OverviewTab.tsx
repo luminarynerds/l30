@@ -110,6 +110,8 @@ export function OverviewTab({
   const readyHolds = holds.filter(h => h.status === 'ready')
   const pendingHolds = holds.filter(h => h.status === 'pending')
   const outstandingFines = Number(finesSummary.total_outstanding ?? 0)
+  const totalPaid = Number(finesSummary.total_paid ?? 0)
+  const paidCount = Number(finesSummary.paid_count ?? 0)
 
   // Items due in the next 7 days (and overdue), sorted by urgency
   const dueSoonItems = unifiedCheckouts
@@ -142,7 +144,7 @@ export function OverviewTab({
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <button
               onClick={() => onSetTab('holds')}
-              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             >
               <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -152,7 +154,7 @@ export function OverviewTab({
 
             <button
               onClick={() => onSetTab('checkouts')}
-              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
             >
               <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
@@ -164,7 +166,7 @@ export function OverviewTab({
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all"
+                className="flex items-center gap-2 p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-transparent hover:border-lsc-rose dark:hover:border-lsc-rose motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
               >
                 <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-rose flex-shrink-0" aria-hidden="true" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate" title={GENRE_LABELS[genre] || genre}>
@@ -196,7 +198,7 @@ export function OverviewTab({
         }`}>
           <div className="flex items-center gap-2 mb-3">
             <Book className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
-            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Items Due Soon</h3>
+            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{t('account.itemsDueSoonCard')}</h3>
           </div>
           {(checkoutsLoading && indieBorrowsLoading) ? (
             <div role="status" className="flex items-center gap-2">
@@ -206,7 +208,7 @@ export function OverviewTab({
           ) : dueSoonItems.length === 0 ? (
             <div className="flex items-center gap-2">
               <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
-              <span className="text-sm text-status-success-700 dark:text-status-success-300">Nothing due in the next 7 days</span>
+              <span className="text-sm text-status-success-700 dark:text-status-success-300">{t('account.nothingDueSoon')}</span>
             </div>
           ) : (
             <div className="space-y-2">
@@ -231,14 +233,14 @@ export function OverviewTab({
                         (dueToday || dueTomorrow) ? 'text-status-warning-600 dark:text-status-warning-400' :
                         'text-lsc-dark/70 dark:text-lsc-cream/60'
                       }`}>
-                        {overdue ? 'Overdue' : dueToday ? 'Due today' : dueTomorrow ? 'Due tomorrow' : dueDate ? `Due ${formatDate(dueDate)}` : 'No due date'}
+                        {overdue ? t('account.overdue') : dueToday ? t('account.dueToday') : dueTomorrow ? t('account.dueTomorrow') : dueDate ? t('account.dueDate', { date: formatDate(dueDate) }) : t('account.noDueDate')}
                       </p>
                     </div>
                     {isLibrary && (
                       <button
                         onClick={() => onRenew(item.data.id)}
                         disabled={renewingId === item.data.id}
-                        className="flex-shrink-0 px-2.5 py-1 text-xs font-medium bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center gap-1"
+                        className="flex-shrink-0 px-2.5 py-1 text-xs font-medium bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors disabled:opacity-50 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
                       >
                         {renewingId === item.data.id ? (
                           <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -254,7 +256,7 @@ export function OverviewTab({
               {dueSoonItems.length > 4 && (
                 <button
                   onClick={() => onSetTab('checkouts')}
-                  className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium"
+                  className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
                 >
                   +{dueSoonItems.length - 4} more...
                 </button>
@@ -271,7 +273,7 @@ export function OverviewTab({
         }`}>
           <div className="flex items-center gap-2 mb-3">
             <Clock className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
-            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Holds</h3>
+            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{t('account.holdsCard')}</h3>
           </div>
           {holdsLoading ? (
             <div role="status" className="flex items-center gap-2">
@@ -288,37 +290,37 @@ export function OverviewTab({
                       {hold.item_title}
                     </p>
                     <p className="text-xs text-status-success-700 dark:text-status-success-300">
-                      Ready for pickup
-                      {hold.expires_at && <span> - pick up by {formatDate(hold.expires_at)}</span>}
+                      {t('account.readyForPickup')}
+                      {hold.expires_at && <span> - {t('account.pickUpBy', { date: formatDate(hold.expires_at) })}</span>}
                     </p>
                   </div>
                 </div>
               ))}
               {pendingHolds.length > 0 && (
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
-                  +{pendingHolds.length} pending {pendingHolds.length === 1 ? 'hold' : 'holds'}
+                  {t('account.holdsPendingCount', { count: pendingHolds.length })}
                 </p>
               )}
               <button
                 onClick={() => onSetTab('holds')}
-                className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium flex items-center gap-1"
+                className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
               >
-                View all holds <ChevronRight className="w-3 h-3" />
+                {t('account.viewAllHolds')} <ChevronRight className="w-3 h-3" />
               </button>
             </div>
           ) : pendingHolds.length > 0 ? (
             <div>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                No holds ready for pickup
+                {t('account.noHoldsReadyForPickup')}
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
-                {pendingHolds.length} {pendingHolds.length === 1 ? 'hold' : 'holds'} waiting in queue
+                {t('account.holdsPendingCount', { count: pendingHolds.length })}
               </p>
               <button
                 onClick={() => onSetTab('holds')}
-                className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium flex items-center gap-1 mt-2"
+                className="text-xs text-lsc-rose hover:text-lsc-rose/80 font-medium flex items-center gap-1 mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded"
               >
-                View holds <ChevronRight className="w-3 h-3" />
+                {t('account.viewAllHolds')} <ChevronRight className="w-3 h-3" />
               </button>
             </div>
           ) : (
@@ -334,7 +336,7 @@ export function OverviewTab({
         }`}>
           <div className="flex items-center gap-2 mb-3">
             <DollarSign className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
-            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Fines & Fees</h3>
+            <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{t('account.finesAndFeesCard')}</h3>
           </div>
           {outstandingFines > 0 ? (
             <div>
@@ -342,16 +344,23 @@ export function OverviewTab({
                 ${outstandingFines.toFixed(2)}
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
-                {finesSummary.outstanding_count} outstanding {finesSummary.outstanding_count === 1 ? 'fine' : 'fines'}
+                {t('account.outstandingFinesCount', { count: finesSummary.outstanding_count })}
               </p>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
-                Pay at any branch or by phone
+                {t('account.payAtBranchOrPhone')}
               </p>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
-              <span className="text-sm text-status-success-700 dark:text-status-success-300">No outstanding fees</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400" aria-hidden="true" />
+                <span className="text-sm text-status-success-700 dark:text-status-success-300">{t('account.noOutstandingFees')}</span>
+              </div>
+              {paidCount > 0 && totalPaid > 0 && (
+                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40 mt-2">
+                  {t('account.finesPaidSummary', { amount: totalPaid.toFixed(2), count: paidCount })}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -373,7 +382,7 @@ export function OverviewTab({
       <div className="mb-8">
         <button
           onClick={() => onSetTab('ebooks')}
-          className="flex items-center gap-4 p-4 bg-lsc-rose/5 dark:bg-lsc-rose/10 rounded-xl border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors text-left w-full"
+          className="flex items-center gap-4 p-4 bg-lsc-rose/5 dark:bg-lsc-rose/10 rounded-xl border border-lsc-rose/20 hover:border-lsc-rose/40 transition-colors text-left w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
         >
           <BookMarked className="w-8 h-8 text-lsc-rose flex-shrink-0" />
           <div>
@@ -456,9 +465,9 @@ export function OverviewTab({
                     </p>
                   </div>
                   <span className={`px-2 py-1 text-xs rounded-full ${
-                    hold.status === 'ready' ? 'bg-status-success-100 text-status-success-800' : 'bg-amber/20 text-amber'
+                    hold.status === 'ready' ? 'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300' : 'bg-amber/20 text-amber dark:bg-status-warning-900/30 dark:text-status-warning-300'
                   }`}>
-                    {hold.status}
+                    {hold.status === 'ready' ? t('account.holdStatusReady') : t('account.holdStatusPending')}
                   </span>
                 </div>
               ))}
