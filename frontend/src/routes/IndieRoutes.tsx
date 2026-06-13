@@ -15,6 +15,7 @@ const IndieGenrePage = lazyWithRetry(() => import('../pages/IndieGenrePage'), 'i
 const IndieCollectionPage = lazyWithRetry(() => import('../pages/IndieCollectionPage'), 'indie-indie-collection-page')
 const IndieMyBorrowsPage = lazyWithRetry(() => import('../pages/IndieMyBorrowsPage'), 'indie-indie-my-borrows-page')
 const IndieSavedBooksPage = lazyWithRetry(() => import('../pages/IndieSavedBooksPage'), 'indie-indie-saved-books-page')
+const ReaderPage = lazyWithRetry(() => import('../pages/ReaderPage'), 'indie-reader-page')
 const IndieReadingListsPage = lazyWithRetry(() => import('../pages/IndieReadingListsPage'), 'indie-indie-reading-lists-page')
 const IndieReadingListDetailPage = lazyWithRetry(() => import('../pages/IndieReadingListDetailPage'), 'indie-indie-reading-list-detail-page')
 const IndiePublicListPage = lazyWithRetry(() => import('../pages/IndiePublicListPage'), 'indie-indie-public-list-page')
@@ -37,6 +38,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="genre/:genre" element={<IndieGenrePage />} />
       <Route path="collection/:slug" element={<IndieCollectionPage />} />
       <Route path="my-borrows" element={<RequireAuth><IndieMyBorrowsPage /></RequireAuth>} />
+      <Route path="read/:ebookId" element={<RequireAuth><ReaderPage /></RequireAuth>} />
       <Route path="saved" element={<RequireAuth><IndieSavedBooksPage /></RequireAuth>} />
 
       {/* Author portal redirects to MetisLib */}

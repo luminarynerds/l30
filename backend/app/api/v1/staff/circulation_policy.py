@@ -84,7 +84,15 @@ async def _resolve_library_system_id(
         home_id = getattr(caller, "home_library_system_id", None)
         if home_id is not None:
             return home_id
-    return await _default_library_system_id(db)
+    sys_id = await _default_library_system_id(db)
+    if sys_id is None:
+        # Policy administration needs a configured system; checkout itself
+        # degrades to built-in defaults instead (circulation_policy.resolve).
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="No library system is configured yet. Run setup before managing circulation policies.",
+        )
+    return sys_id
 
 
 # ---------------------------------------------------------------------------

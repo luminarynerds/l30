@@ -21,6 +21,7 @@ from ....core.service_error_handler import handle_service_errors
 from ....core.shortcuts import get_or_404
 from ....models.catalog import CatalogItem, ItemStatus
 from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ....models.multi_branch import Branch
 from ....models.user import PatronStatus, User, UserRole
 from ....schemas.catalog import NON_HOLDABLE_STATUSES
 from ....schemas.circulation import (
@@ -33,12 +34,18 @@ from ....schemas.circulation import (
     HoldResponse,
 )
 from ....schemas.common import PaginatedResponse, PaginationInfo
-from ....services.checkout_service import renew_checkout, send_pending_hold_notification
+from ....services.checkout_service import (
+    check_patron_eligibility,
+    renew_checkout,
+    send_pending_hold_notification,
+)
 from ....services.collection_alert_service import check_hold_alerts
 from ....services.hold_service import (
     check_and_expire_hold_collecting_notifications,
     process_expired_holds_collecting_notifications,
     promote_next_hold_collecting_notification,
+    ready_hold_if_copy_free,
+    recompute_title_availability,
 )
 from ....services.smart_hold_shelf_service import auto_assign_slot_and_qr
 from ..auth import get_current_user
@@ -49,6 +56,24 @@ from .helpers import check_hold_limit, get_user_hold_expiry, validate_pickup_loc
 logger = get_logger(__name__)
 
 router = APIRouter()
+
+
+def _build_hold_response(hold: Hold, item: CatalogItem, branch: Branch | None) -> HoldResponse:
+    return HoldResponse(
+        id=hold.id,
+        user_id=hold.user_id,
+        item_id=hold.item_id,
+        status=hold.status,
+        position=hold.position,
+        queue_position=hold.position if hold.status == HoldStatus.pending else None,
+        pickup_location_id=hold.pickup_location_id,
+        pickup_branch_name=branch.name if branch else None,
+        created_at=hold.created_at,
+        notified_at=hold.notified_at,
+        expires_at=hold.expires_at,
+        item_title=item.title,
+        item_author=item.author,
+    )
 
 
 @router.get("/holds/active", response_model=PaginatedResponse[HoldResponse])
@@ -67,8 +92,9 @@ async def get_active_holds(
     ]
 
     result = await db.execute(
-        select(Hold, CatalogItem)
+        select(Hold, CatalogItem, Branch)
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
         .where(*base_filters)
         .order_by(Hold.created_at)
         .offset(pagination.offset)
@@ -82,7 +108,7 @@ async def get_active_holds(
     # return_checkout pattern; never email before the DB write persists).
     modified = False
     pending_notifications = []
-    for hold, item in rows:
+    for hold, item, branch in rows:
         expired, notification = await check_and_expire_hold_collecting_notifications(hold, db)
         if expired:
             modified = True
@@ -100,8 +126,9 @@ async def get_active_holds(
                 )
         # Re-fetch after processing expired holds
         result = await db.execute(
-            select(Hold, CatalogItem)
+            select(Hold, CatalogItem, Branch)
             .join(CatalogItem, Hold.item_id == CatalogItem.id)
+            .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
             .where(*base_filters)
             .order_by(Hold.created_at)
             .offset(pagination.offset)
@@ -115,22 +142,7 @@ async def get_active_holds(
     )
     total = count_result.scalar() or 0
 
-    items = [
-        HoldResponse(
-            id=hold.id,
-            user_id=hold.user_id,
-            item_id=hold.item_id,
-            status=hold.status,
-            position=hold.position,
-            queue_position=hold.position if hold.status == HoldStatus.pending else None,
-            created_at=hold.created_at,
-            notified_at=hold.notified_at,
-            expires_at=hold.expires_at,
-            item_title=item.title,
-            item_author=item.author,
-        )
-        for hold, item in rows
-    ]
+    items = [_build_hold_response(hold, item, branch) for hold, item, branch in rows]
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
@@ -163,6 +175,10 @@ async def place_hold(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Your account has ${balance:.2f} in unpaid fines, which needs to be resolved before placing a hold. Please visit the front desk or pay online.",
         )
+
+    # Suspension / card-expiry gate (the fine check above already ran, so its
+    # friendlier message wins for the fine case).
+    await check_patron_eligibility(current_user, db, operation="hold")
 
     # Lock the item row to prevent race conditions on hold position
     result = await db.execute(
@@ -243,14 +259,12 @@ async def place_hold(
     )
     db.add(hold)
 
-    if item.status == ItemStatus.available:
-        item.status = ItemStatus.on_hold
-        hold.status = HoldStatus.ready
-        hold.notified_at = utc_now()
-        hold_expiry = await get_user_hold_expiry(current_user, db)
-        hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+    # Capture a free copy for immediate pickup when one exists; the title
+    # status is rederived from copy/loan/reservation counts either way.
+    if await ready_hold_if_copy_free(hold, current_user, item, db):
         # Auto-assign shelf slot and QR code for immediate pickup
         await auto_assign_slot_and_qr(hold, db)
+    await recompute_title_availability(item, db)
 
     await db.commit()
     await db.refresh(hold)
@@ -272,6 +286,12 @@ async def place_hold(
     # Invalidate catalog cache since item status may have changed
     await invalidate_catalog_cache()
 
+    # Fetch branch name for the response
+    branch_result = await db.execute(
+        select(Branch).where(Branch.id == hold.pickup_location_id)
+    )
+    branch = branch_result.scalar_one_or_none()
+
     return HoldResponse(
         id=hold.id,
         user_id=hold.user_id,
@@ -280,6 +300,7 @@ async def place_hold(
         position=hold.position,
         queue_position=hold.position if hold.status == HoldStatus.pending else None,
         pickup_location_id=hold.pickup_location_id,
+        pickup_branch_name=branch.name if branch else None,
         created_at=hold.created_at,
         notified_at=hold.notified_at,
         expires_at=hold.expires_at,
@@ -306,8 +327,9 @@ async def get_user_holds(
     ]
 
     result = await db.execute(
-        select(Hold, CatalogItem)
+        select(Hold, CatalogItem, Branch)
         .join(CatalogItem, Hold.item_id == CatalogItem.id)
+        .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
         .where(*base_filters)
         .order_by(Hold.created_at)
         .offset(pagination.offset)
@@ -320,7 +342,7 @@ async def get_user_holds(
     # and flush them after commit (same pattern as get_active_holds above).
     modified = False
     pending_notifications = []
-    for hold, item in rows:
+    for hold, item, branch in rows:
         expired, notification = await check_and_expire_hold_collecting_notifications(hold, db)
         if expired:
             modified = True
@@ -338,8 +360,9 @@ async def get_user_holds(
                 )
         # Re-fetch after processing expired holds
         result = await db.execute(
-            select(Hold, CatalogItem)
+            select(Hold, CatalogItem, Branch)
             .join(CatalogItem, Hold.item_id == CatalogItem.id)
+            .outerjoin(Branch, Hold.pickup_location_id == Branch.id)
             .where(*base_filters)
             .order_by(Hold.created_at)
             .offset(pagination.offset)
@@ -353,22 +376,7 @@ async def get_user_holds(
     )
     total = count_result.scalar() or 0
 
-    items = [
-        HoldResponse(
-            id=hold.id,
-            user_id=hold.user_id,
-            item_id=hold.item_id,
-            status=hold.status,
-            position=hold.position,
-            queue_position=hold.position if hold.status == HoldStatus.pending else None,
-            created_at=hold.created_at,
-            notified_at=hold.notified_at,
-            expires_at=hold.expires_at,
-            item_title=item.title,
-            item_author=item.author,
-        )
-        for hold, item in rows
-    ]
+    items = [_build_hold_response(hold, item, branch) for hold, item, branch in rows]
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(

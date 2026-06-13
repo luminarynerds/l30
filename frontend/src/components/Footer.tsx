@@ -87,7 +87,7 @@ export default function Footer() {
           {/* Inline display toggles for screen-reader users navigating by landmark.
                These write to the same UnifiedAccessibilityContext as the FAB widget. */}
           <div className="border-t border-[#2A2A28] pt-5 pb-1 mb-1" aria-label={t('a11y.footerToggles.label', 'Quick display settings')}>
-            <p className="text-xs text-[#6B6B66] mb-3 font-medium uppercase tracking-wide">
+            <p className="text-xs text-[#A8A8A2] mb-3 font-medium uppercase tracking-wide">
               {t('a11y.footerToggles.label', 'Quick display settings')}
             </p>
             <div className="flex flex-wrap gap-2">

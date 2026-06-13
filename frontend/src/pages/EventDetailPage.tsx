@@ -20,7 +20,9 @@ import {
   ArrowRight,
   ExternalLink,
   ChevronDown,
+  Accessibility,
   ChevronLeft,
+  Hand,
   CheckCircle,
 } from 'lucide-react'
 import { fetchApi } from '@/lib/api-client'
@@ -430,6 +432,75 @@ export default function EventDetailPage() {
                 </div>
               </section>
             )}
+
+            {/* Accessibility & what to expect */}
+            {(() => {
+              const provisions: { key: string; icon: React.ElementType; label: string }[] = []
+              if (event.wheelchair_accessible) provisions.push({ key: 'wheelchair', icon: Accessibility, label: t('events.affordances.wheelchair', 'Wheelchair accessible') })
+              if (event.asl_provided) provisions.push({ key: 'asl', icon: Hand, label: t('events.affordances.asl', 'ASL provided') })
+              if (event.captioning_provided) provisions.push({ key: 'captions', icon: CheckCircle, label: t('events.affordances.captioning', 'Captioning provided') })
+              if (event.assistive_listening) provisions.push({ key: 'listening', icon: CheckCircle, label: t('events.affordances.assistiveListening', 'Assistive listening') })
+              if (event.sensory_friendly) provisions.push({ key: 'sensory', icon: CheckCircle, label: t('events.affordances.sensory', 'Sensory-friendly') })
+              if (event.large_print_available) provisions.push({ key: 'largePrint', icon: CheckCircle, label: t('events.affordances.largePrint', 'Large print available') })
+
+              const sensory: { key: string; label: string; value: string }[] = []
+              if (event.lighting) sensory.push({ key: 'lighting', label: t('events.sensory.lighting.label', 'Lighting'), value: t(`events.sensory.lighting.${event.lighting}`, event.lighting) })
+              if (event.noise_level) sensory.push({ key: 'noise', label: t('events.sensory.noise.label', 'Noise level'), value: t(`events.sensory.noise.${event.noise_level}`, event.noise_level) })
+              if (event.crowd_size) sensory.push({ key: 'crowd', label: t('events.sensory.crowd.label', 'Expected crowd'), value: t(`events.sensory.crowd.${event.crowd_size}`, event.crowd_size) })
+
+              const hasInfo =
+                provisions.length > 0 ||
+                sensory.length > 0 ||
+                event.quiet_space_available === true ||
+                Boolean(event.accessibility_notes)
+
+              if (!hasInfo) return null
+
+              return (
+                <section aria-labelledby="a11y-section-heading" className="border-t border-lsc-border dark:border-earth-700 pt-8">
+                  <h2
+                    id="a11y-section-heading"
+                    className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2"
+                  >
+                    <Accessibility className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+                    {t('events.whatToExpect.title', 'Accessibility & what to expect')}
+                  </h2>
+                  {provisions.length > 0 && (
+                    <ul className="flex flex-wrap gap-2 mb-4" aria-label={t('events.whatToExpect.provisionsLabel', 'Accessibility provisions')}>
+                      {provisions.map(({ key, icon: Icon, label }) => (
+                        <li
+                          key={key}
+                          className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full bg-forest-100 dark:bg-forest-900/40 text-forest-800 dark:text-forest-200 font-medium"
+                        >
+                          <Icon className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {sensory.length > 0 && (
+                    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3">
+                      {sensory.map(({ key, label, value }) => (
+                        <div key={key} className="flex items-center gap-1.5">
+                          <dt className="font-medium">{label}:</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {event.quiet_space_available && (
+                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
+                      {t('events.sensory.quietSpace', 'A quiet space is available')}
+                    </p>
+                  )}
+                  {event.accessibility_notes && (
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-pre-wrap">
+                      {event.accessibility_notes}
+                    </p>
+                  )}
+                </section>
+              )
+            })()}
 
             {/* Related events */}
             {!isPastEvent && (

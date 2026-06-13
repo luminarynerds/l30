@@ -28,9 +28,9 @@ export const catalogRoutes: React.ReactElement = (
       <Route path="catalog/search" element={<SemanticSearchPage />} />
       <Route path="catalog/mood/:slug" element={<MoodResultsPage />} />
       <Route path="catalog/series" element={<BrowseSeriesPage />} />
+      <Route path="catalog/partner-search" element={<FederatedSearchPage />} />
       <Route path="catalog/:id" element={<CatalogItemPage />} />
       <Route path="search" element={<SiteSearchPage />} />
-      <Route path="catalog/partner-search" element={<FederatedSearchPage />} />
       <Route path="my-books" element={<Navigate to="/account?tab=ebooks" replace />} />
       <Route path="my-shelf" element={<ReadingShelfPage />} />
       <Route path="ebooks" element={<EbooksPage />} />

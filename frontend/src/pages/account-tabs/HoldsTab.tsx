@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Loader2, Clock, RefreshCw, Calendar, AlertCircle, CheckCircle, Hourglass } from 'lucide-react'
+import { Loader2, Clock, RefreshCw, Calendar, AlertCircle, CheckCircle, Hourglass, MapPin } from 'lucide-react'
 import { Hold } from '../../api/api'
 import { formatDate } from '../../utils/helpers'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -105,6 +105,12 @@ export default function HoldsTab({
                       <div className="flex items-center gap-1 text-amber font-medium">
                         <AlertCircle className="w-4 h-4" />
                         <span>Pick up by {formatDate(hold.expires_at)}</span>
+                      </div>
+                    )}
+                    {hold.pickup_branch_name && (
+                      <div className="flex items-center gap-1">
+                        <MapPin className="w-4 h-4" />
+                        <span>{hold.pickup_branch_name}</span>
                       </div>
                     )}
                   </div>

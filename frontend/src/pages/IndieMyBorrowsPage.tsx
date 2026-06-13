@@ -21,6 +21,7 @@ import { useBranding } from '@/contexts/BrandingContext'
 interface ActiveBorrow {
   id: number
   ebook_id: number
+  indie_ebook_id?: number
   ebook_title: string
   ebook_cover_url: string | null
   author_pen_name: string
@@ -211,10 +212,18 @@ export default function IndieMyBorrowsPage() {
                           {b.download_count}/{b.max_downloads} downloads
                         </span>
                       </div>
-                      {progressMap.get(b.ebook_id)?.percent ? <ReadingProgressBar percent={progressMap.get(b.ebook_id)!.percent} className="mt-2" /> : null}
+                      {progressMap.get(b.indie_ebook_id ?? b.ebook_id)?.percent ? <ReadingProgressBar percent={progressMap.get(b.indie_ebook_id ?? b.ebook_id)!.percent} className="mt-2" /> : null}
                     </div>
 
                     <div className="flex flex-col gap-2 shrink-0">
+                      <Link
+                        to={`/indie/read/${b.indie_ebook_id ?? b.ebook_id}`}
+                        state={{ title: b.ebook_title }}
+                        aria-label={`Read ${b.ebook_title} in your browser`}
+                        className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
+                      >
+                        <BookOpen className="h-3 w-3" aria-hidden="true" /> Read
+                      </Link>
                       {b.download_count < b.max_downloads && (
                         <button
                           onClick={async () => {
@@ -240,10 +249,10 @@ export default function IndieMyBorrowsPage() {
                               toast.error(err instanceof Error ? err.message : t('toast.myEbooks.downloadFailed'))
                             }
                           }}
-                          aria-label={`Download ${b.ebook_title}`}
-                          className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90"
+                          aria-label={`Download ${b.ebook_title} as an EPUB`}
+                          className="flex items-center gap-1 px-3 py-1.5 text-xs border border-lsc-border dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
                         >
-                          <Download className="h-3 w-3" aria-hidden="true" /> Read
+                          <Download className="h-3 w-3" aria-hidden="true" /> Download
                         </button>
                       )}
                       <button

@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { render, waitFor } from '@testing-library/react'
 import { screen } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
+import '@testing-library/jest-dom'
 
 // Mock i18n so neither the widget nor UnifiedAccessibilityProvider's useI18nSync
 // needs the full I18nProvider/BrandingProvider tree.
@@ -19,6 +20,8 @@ vi.mock('@/i18n/I18nContext', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k, setLanguage: () => {}, language: 'en', isRTL: false }),
   useLanguage: () => ({ language: 'en', setLanguage: () => {}, isRTL: false }),
 }))
+
+import { MemoryRouter } from 'react-router-dom'
 
 import { UnifiedAccessibilityProvider } from '../../context/UnifiedAccessibilityContext'
 import { useUnifiedAccessibility } from '../../hooks/useUnifiedAccessibility'
@@ -40,13 +43,15 @@ function SettingsProbe() {
 function ControlledHarness() {
   const [open, setOpen] = useState(false)
   return (
-    <UnifiedAccessibilityProvider>
-      <button type="button" onClick={() => setOpen(true)}>
-        open a11y
-      </button>
-      <SettingsProbe />
-      <QuickAccessibilityWidget open={open} onOpenChange={setOpen} showCalmSession />
-    </UnifiedAccessibilityProvider>
+    <MemoryRouter>
+      <UnifiedAccessibilityProvider>
+        <button type="button" onClick={() => setOpen(true)}>
+          open a11y
+        </button>
+        <SettingsProbe />
+        <QuickAccessibilityWidget open={open} onOpenChange={setOpen} showCalmSession />
+      </UnifiedAccessibilityProvider>
+    </MemoryRouter>
   )
 }
 

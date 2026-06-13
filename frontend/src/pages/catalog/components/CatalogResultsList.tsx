@@ -418,6 +418,18 @@ export default function CatalogResultsList({
             {hasActiveFilters ? t('catalog.clearAllFilters', 'Clear all filters') : t('catalog.clearSearch', 'Clear search')}
           </button>
 
+          {activeQuery && data.total === 0 && (
+            <p className="mb-6 text-sm">
+              {t('catalog.partnerSearchCta', "Can't find it? ")}{' '}
+              <Link
+                to={`/catalog/partner-search?q=${encodeURIComponent(activeQuery)}`}
+                className="font-semibold text-lsc-rose hover:underline"
+              >
+                {t('catalog.partnerSearchCtaLink', 'Search partner libraries →')}
+              </Link>
+            </p>
+          )}
+
           {data.total === 0 && languageFilter && !(currentUserRole && STAFF_ROLES.has(currentUserRole)) && (
             <ZeroResultsLanguageCTA languageCode={languageFilter} />
           )}

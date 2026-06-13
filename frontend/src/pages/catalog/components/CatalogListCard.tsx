@@ -231,7 +231,7 @@ export default memo(function CatalogListCard({
             onLoad={(e) => { const img = e.currentTarget; if (img.naturalWidth <= 1 && img.naturalHeight <= 1) setImageError(true) }}
               />
             ) : (
-              <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="sm" />
+              <PlaceholderCover itemId={item.id} title={item.title} author={item.author} itemType={item.item_type} size="sm" hasBookmarkOverlay />
             )}
             {/* The Add-to-List dropdown was removed from this cover overlay
                 because the menu was clipped by the cover's overflow-hidden

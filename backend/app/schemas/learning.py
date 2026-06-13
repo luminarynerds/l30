@@ -143,6 +143,7 @@ class LessonBase(BaseModel):
     estimated_minutes: Optional[int] = None
     sensory_notes: Optional[str] = None
     sort_order: int = 0
+    is_preview: bool = False
     facilitator_notes: Optional[str] = None
     visual_aid_url: Optional[str] = Field(None, max_length=500)
     audio_narration_url: Optional[str] = Field(None, max_length=500)

@@ -5,8 +5,9 @@ import asyncio
 from app.core.logging import get_logger
 from datetime import datetime, timedelta, timezone
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
 from pydantic import BaseModel
 from typing import Optional
 from sqlalchemy import func, select
@@ -44,12 +45,12 @@ class BorrowResponse(BaseModel):
 class ActiveBorrowResponse(BaseModel):
     id: int
     ebook_id: int
+    indie_ebook_id: int
     ebook_title: str
     ebook_cover_url: str | None
     author_pen_name: str
     borrowed_at: str
     due_at: str
-    access_token: str
     status: str
     download_count: int
     max_downloads: int
@@ -78,7 +79,23 @@ async def get_active_borrows(
 ):
     """Get patron's active indie ebook borrows."""
     service = get_lending_service()
-    return await service.get_active_borrows(current_user.id, db)
+    raw = await service.get_active_borrows(current_user.id, db)
+    return [
+        ActiveBorrowResponse(
+            id=b["id"],
+            ebook_id=b["ebook_id"],
+            indie_ebook_id=b["indie_ebook_id"],
+            ebook_title=b["ebook_title"],
+            ebook_cover_url=b.get("ebook_cover_url"),
+            author_pen_name=b["author_pen_name"],
+            borrowed_at=b["borrowed_at"],
+            due_at=b["due_at"],
+            status=b["status"],
+            download_count=b["download_count"],
+            max_downloads=b["max_downloads"],
+        )
+        for b in raw
+    ]
 
 
 @router.post("/borrow", response_model=BorrowResponse)
@@ -163,12 +180,12 @@ async def return_ebook(
     return ActiveBorrowResponse(
         id=borrow.id,
         ebook_id=borrow.ebook_id,
+        indie_ebook_id=borrow.ebook_id,
         ebook_title=meta.get("title", "Unavailable"),
         ebook_cover_url=meta.get("cover_url"),
         author_pen_name=meta.get("author_name", "Unknown"),
         borrowed_at=borrow.borrowed_at.isoformat(),
         due_at=borrow.due_at.isoformat(),
-        access_token=borrow.access_token,
         status=borrow.status.value if isinstance(borrow.status, BorrowStatus) else borrow.status,
         download_count=borrow.download_count,
         max_downloads=borrow.max_downloads,
@@ -260,6 +277,97 @@ async def download_ebook(
     await db.commit()
 
     return RedirectResponse(url=download_url, status_code=302)
+
+
+@router.get("/read/{ebook_id}/content")
+async def stream_ebook_content(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Stream raw EPUB bytes for an active borrow, for the in-browser reader.
+
+    Keyed by ebook_id (the universal key the reader, progress, and borrow list
+    all share) and gated by an active borrow owned by the caller -- same
+    security as the token download (the loan must be the caller's and active),
+    without leaking the download token into list payloads. Streams the file body
+    through our own origin (so the reader fetch stays same-origin and the
+    upstream URL never reaches the browser) instead of 302-redirecting. Reading
+    in the browser is not a "download" -- it does NOT count against the loan's
+    download cap.
+    """
+    result = await db.execute(
+        select(IndieEbookBorrow)
+        .options(selectinload(IndieEbookBorrow.ebook))
+        .where(
+            IndieEbookBorrow.ebook_id == ebook_id,
+            IndieEbookBorrow.user_id == current_user.id,
+            IndieEbookBorrow.status == BorrowStatus.active,
+        )
+        .order_by(IndieEbookBorrow.id.desc())
+        .limit(1)
+    )
+    borrow = result.scalar_one_or_none()
+    if not borrow:
+        raise HTTPException(status_code=403, detail="No active borrow for this title")
+
+    if not borrow.ebook or not borrow.ebook.metislib_ebook_id:
+        raise HTTPException(status_code=404, detail="Ebook file not available")
+
+    from ...services.metislib_client import get_metislib_client
+    from ...utils.patron_hash import generate_patron_hash
+
+    client = get_metislib_client()
+    try:
+        download_info = await client.get_download_url(
+            borrow.ebook.metislib_ebook_id,
+            generate_patron_hash(current_user.id),
+        )
+        download_url = download_info.get("download_url") if isinstance(download_info, dict) else None
+        if not download_url:
+            raise HTTPException(status_code=404, detail="Download URL not available")
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Failed to get download URL from MetisLib: %s", e)
+        raise HTTPException(status_code=502, detail="Reader content unavailable") from e
+
+    # Open the upstream stream and validate its status BEFORE returning the
+    # StreamingResponse, so a bad upstream surfaces as a clean HTTP error
+    # rather than a truncated body after headers are already sent. The client
+    # is closed in the generator's finally so it outlives the request handler.
+    http = httpx.AsyncClient(follow_redirects=True, timeout=httpx.Timeout(60.0, connect=10.0))
+    try:
+        upstream = await http.send(http.build_request("GET", download_url), stream=True)
+    except Exception as e:
+        await http.aclose()
+        logger.error("Upstream EPUB connection failed (%s): %s", download_url, e)
+        raise HTTPException(status_code=502, detail="Reader content unavailable") from e
+
+    if upstream.status_code != 200:
+        await upstream.aclose()
+        await http.aclose()
+        logger.error("Upstream EPUB fetch returned %s for ebook %s", upstream.status_code, borrow.ebook.metislib_ebook_id)
+        raise HTTPException(status_code=502, detail="Reader content unavailable")
+
+    async def _iter_epub():
+        try:
+            async for chunk in upstream.aiter_bytes(chunk_size=65536):
+                yield chunk
+        finally:
+            await upstream.aclose()
+            await http.aclose()
+
+    headers = {
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    }
+    content_length = upstream.headers.get("content-length")
+    if content_length:
+        headers["Content-Length"] = content_length
+
+    return StreamingResponse(_iter_epub(), media_type="application/epub+zip", headers=headers)
 
 
 
@@ -410,12 +518,12 @@ async def renew_borrow(
     return ActiveBorrowResponse(
         id=borrow.id,
         ebook_id=borrow.ebook_id,
+        indie_ebook_id=borrow.ebook_id,
         ebook_title=meta.get("title", "Unavailable"),
         ebook_cover_url=meta.get("cover_url"),
         author_pen_name=meta.get("author_name", "Unknown"),
         borrowed_at=borrow.borrowed_at.isoformat(),
         due_at=borrow.due_at.isoformat(),
-        access_token=borrow.access_token,
         status=borrow.status.value if isinstance(borrow.status, BorrowStatus) else borrow.status,
         download_count=borrow.download_count,
         max_downloads=borrow.max_downloads,
@@ -488,14 +596,14 @@ async def get_borrow_history(
             async def _fetch(mid: int) -> tuple[int, dict | None]:
                 try:
                     return mid, await client.get_ebook(mid, entry_type="indie_ebook")
-                except MetisLibError:
+                except Exception:  # noqa: BLE001 -- MetisLibError OR httpx.TimeoutException; degrade gracefully per slot
                     return mid, None
 
             results = await asyncio.gather(*[_fetch(mid) for mid in metislib_ids])
             for mid, meta in results:
                 if meta:
                     metadata_map[mid] = meta
-        except MetisLibError:
+        except Exception:  # noqa: BLE001 -- outer client construction may fail; degrade to empty metadata
             pass
 
     items = []

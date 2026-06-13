@@ -10,11 +10,124 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # From circulation_config - uses time_config
 from ..core.circulation_config import HOLD_EXPIRY_DAYS
 from ..models.catalog import CatalogItem, ItemStatus
-from ..models.circulation import Hold, HoldStatus
+from ..models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ..models.inventory import ItemCopy
 from ..models.user import User
 from app.core.datetime_utils import utc_now
 
 logger = get_logger(__name__)
+
+# Title statuses derived from circulation state. Anything else (reference,
+# lost, withdrawn, in_processing, ...) is set by other workflows and must
+# never be overwritten by hold/checkout bookkeeping.
+_CIRCULATING_STATUSES = (
+    ItemStatus.available,
+    ItemStatus.checked_out,
+    ItemStatus.on_hold,
+)
+
+
+async def free_copy_count(item: CatalogItem, db: AsyncSession) -> int:
+    """Copies neither on loan nor reserved by a ready hold.
+
+    Each ready hold reserves one copy (it is captured on the hold shelf or
+    owed to the next patron). Titles with no copy records (digital/legacy)
+    have no physical copies to count; callers handle total_copies == 0 via
+    the title status instead.
+    """
+    total_copies = (await db.execute(
+        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+    )).scalar() or 0
+    if total_copies == 0:
+        return 0
+    active_loans = (await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.item_id == item.id,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        )
+    )).scalar() or 0
+    ready_holds = (await db.execute(
+        select(func.count(Hold.id)).where(
+            Hold.item_id == item.id,
+            Hold.status == HoldStatus.ready,
+        )
+    )).scalar() or 0
+    return total_copies - active_loans - ready_holds
+
+
+async def recompute_title_availability(item: CatalogItem | None, db: AsyncSession) -> None:
+    """Derive the title-level status from copy, loan, and ready-hold counts.
+
+    Replaces the scattered `item.status = on_hold/available` writes that
+    assumed one copy per title: a multi-copy title stays `available` while
+    any copy is free, regardless of loans or holds on the other copies.
+    """
+    if item is None or item.status not in _CIRCULATING_STATUSES:
+        return
+
+    total_copies = (await db.execute(
+        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+    )).scalar() or 0
+    ready_holds = (await db.execute(
+        select(func.count(Hold.id)).where(
+            Hold.item_id == item.id,
+            Hold.status == HoldStatus.ready,
+        )
+    )).scalar() or 0
+
+    if total_copies == 0:
+        # Digital/legacy titles without copy records are not loan-gated:
+        # only the hold-shelf capture is reflected in the status.
+        if ready_holds > 0:
+            item.status = ItemStatus.on_hold
+        elif item.status == ItemStatus.on_hold:
+            item.status = ItemStatus.available
+        return
+
+    active_loans = (await db.execute(
+        select(func.count(Checkout.id)).where(
+            Checkout.item_id == item.id,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        )
+    )).scalar() or 0
+
+    if total_copies - active_loans - ready_holds > 0:
+        item.status = ItemStatus.available
+    elif ready_holds > 0:
+        item.status = ItemStatus.on_hold
+    else:
+        item.status = ItemStatus.checked_out
+
+
+async def ready_hold_if_copy_free(
+    hold: Hold, user: User | None, item: CatalogItem, db: AsyncSession
+) -> bool:
+    """Capture a free copy for a just-placed hold (ready immediately).
+
+    Returns True when the hold was readied. Zero-copy titles fall back to
+    the title status, mirroring the pre-copy-aware behavior.
+    """
+    total_copies = (await db.execute(
+        select(func.count(ItemCopy.id)).where(ItemCopy.catalog_item_id == item.id)
+    )).scalar() or 0
+    if total_copies == 0:
+        copy_free = item.status == ItemStatus.available
+    else:
+        copy_free = await free_copy_count(item, db) > 0
+    if not copy_free:
+        return False
+
+    hold.status = HoldStatus.ready
+    hold.notified_at = utc_now()
+    if user is not None:
+        from ..core.authorization import get_user_role_settings
+
+        settings = await get_user_role_settings(user, db)
+        hold_expiry = settings.hold_duration_days if settings else HOLD_EXPIRY_DAYS
+    else:
+        hold_expiry = HOLD_EXPIRY_DAYS
+    hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+    return True
 
 
 async def _build_pending_notification(next_hold: Hold, db: AsyncSession):
@@ -157,8 +270,7 @@ async def check_and_expire_hold_collecting_notifications(
         next_hold.notified_at = now
         next_hold.expires_at = now + timedelta(days=HOLD_EXPIRY_DAYS)
         notification = await _build_pending_notification(next_hold, db)
-    elif item and item.status == ItemStatus.on_hold:
-        item.status = ItemStatus.available
+    await recompute_title_availability(item, db)
 
     return True, notification
 
@@ -247,15 +359,15 @@ async def process_expired_holds_collecting_notifications(
             if notification is not None:
                 notifications.append(notification)
         else:
-            # No more holds - make item available (with lock)
+            # No promotion happened: the expired reservation is released, so
+            # rederive the title status (with lock).
             item_result = await db.execute(
                 select(CatalogItem)
                 .where(CatalogItem.id == expired_hold.item_id)
                 .with_for_update()
             )
             item = item_result.scalar_one_or_none()
-            if item and item.status == ItemStatus.on_hold:
-                item.status = ItemStatus.available
+            await recompute_title_availability(item, db)
 
         processed_count += 1
 
@@ -279,22 +391,24 @@ async def promote_next_hold_collecting_notification(
     )
     next_hold = next_hold_result.scalar_one_or_none()
 
-    if next_hold:
-        next_hold.status = HoldStatus.ready
-        next_hold.notified_at = utc_now()
-        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
-        notification = await _build_pending_notification(next_hold, db)
-        return True, notification
-
-    # No more holds - make item available
     item_result = await db.execute(
         select(CatalogItem)
         .where(CatalogItem.id == item_id)
         .with_for_update()
     )
     item = item_result.scalar_one_or_none()
-    if item:
-        item.status = ItemStatus.available
+
+    if next_hold:
+        next_hold.status = HoldStatus.ready
+        next_hold.notified_at = utc_now()
+        next_hold.expires_at = utc_now() + timedelta(days=hold_expiry_days)
+        notification = await _build_pending_notification(next_hold, db)
+        await recompute_title_availability(item, db)
+        return True, notification
+
+    # No more holds: rederive status from loans/copies instead of blindly
+    # marking available (other copies may still be out).
+    await recompute_title_availability(item, db)
 
     return False, None
 
