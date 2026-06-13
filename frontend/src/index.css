@@ -7,6 +7,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Inherit the page font in all form controls; browser default is system monospace */
+input, textarea, select { font-family: inherit; }
 
 :root {
   font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
