@@ -20,7 +20,7 @@ from ....models.fine import Fine, FineStatus
 from ....models.user import User, UserRole
 from ....schemas.circulation import CheckoutCreate, CheckoutResponse
 from ....schemas.common import PaginatedResponse, PaginationInfo
-from ....schemas.fine import FineResponse, FineSummary
+from ....schemas.fine import FineResponse, FineSummary, PatronFineResponse
 from ....services.checkout_service import create_checkout, return_checkout, renew_checkout, send_pending_hold_notification
 from ....services.fine_service import check_and_create_overdue_fine, get_user_fines_summary
 from ..auth import get_current_user
@@ -391,36 +391,38 @@ async def get_checkout_history(
             ),
         )
 
-    # Count physical checkouts
+    # Count physical checkouts at DB level
     phys_count_result = await db.execute(
         select(func.count(Checkout.id)).where(Checkout.user_id == current_user.id)
     )
     phys_total = phys_count_result.scalar() or 0
 
-    # Fetch all ebook log events for this user (borrows + returns)
-    ebook_log_result = await db.execute(
-        select(EbookCheckoutLog).where(
+    # Count ebook borrow events at DB level (each borrow = one history entry)
+    ebook_count_result = await db.execute(
+        select(func.count(EbookCheckoutLog.id)).where(
             EbookCheckoutLog.user_id == current_user.id,
-            EbookCheckoutLog.action.in_(["borrow", "return"]),
-        ).order_by(EbookCheckoutLog.recorded_at)
+            EbookCheckoutLog.action == "borrow",
+        )
     )
-    ebook_events = list(ebook_log_result.scalars().all())
+    ebook_total = ebook_count_result.scalar() or 0
+    total = phys_total + ebook_total
 
-    # Pair borrows with returns; also handle orphaned returns (borrow not logged)
-    borrows = [e for e in ebook_events if e.action == "borrow"]
-    returns = [e for e in ebook_events if e.action == "return"]
-    ebook_total = 0
-
-    # Fetch ALL physical checkouts and ebook borrows, merge, sort, then paginate.
-    # Both tables are small per-user so this is fine.
+    # Paginate physical checkouts at DB level.
+    # Ordering note: physical checkouts are sorted newest-first; ebook events
+    # are appended after. The two sources are not interleaved by date in this
+    # interim implementation (true cross-source merge sort requires a UNION
+    # or application-level re-sort across both result sets).
     phys_result = await db.execute(
         select(Checkout, CatalogItem)
         .outerjoin(CatalogItem, Checkout.item_id == CatalogItem.id)
         .where(Checkout.user_id == current_user.id)
+        .order_by(Checkout.checked_out_at.desc())
+        .offset(pagination.offset)
+        .limit(pagination.limit)
     )
     phys_rows = phys_result.all()
 
-    items: list[CheckoutResponse] = [
+    paginated_items: list[CheckoutResponse] = [
         CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -436,57 +438,51 @@ async def get_checkout_history(
         for checkout, item in phys_rows
     ]
 
-    # Match borrows to returns
-    unmatched_returns = list(returns)
-    for borrow in borrows:
-        matched_return = None
-        for ret in unmatched_returns:
-            if ret.recorded_at > borrow.recorded_at:
-                matched_return = ret
-                unmatched_returns.remove(ret)
-                break
-
-        title = borrow.ebook_title or (matched_return.ebook_title if matched_return else None)
-        items.append(
-            CheckoutResponse(
-                id=-borrow.id,
-                user_id=current_user.id,
-                item_id=0,
-                status=CheckoutStatus.returned if matched_return else CheckoutStatus.active,
-                checked_out_at=borrow.recorded_at,
-                due_date=borrow.recorded_at,
-                returned_at=matched_return.recorded_at if matched_return else None,
-                renewal_count=0,
-                item_title=f"[eBook] {title}" if title else "[eBook]",
-                item_author=borrow.ebook_author or None,
+    # Ebook borrow events: fetch the page slice, then look up matching returns.
+    # Only append ebook items if this page has room after physical checkouts.
+    ebook_page_start = max(0, pagination.offset - phys_total)
+    ebook_page_limit = pagination.limit - len(paginated_items)
+    if ebook_page_limit > 0 and ebook_page_start >= 0:
+        borrow_result = await db.execute(
+            select(EbookCheckoutLog)
+            .where(
+                EbookCheckoutLog.user_id == current_user.id,
+                EbookCheckoutLog.action == "borrow",
             )
+            .order_by(EbookCheckoutLog.recorded_at.desc())
+            .offset(ebook_page_start)
+            .limit(ebook_page_limit)
         )
-        ebook_total += 1
+        borrow_events = borrow_result.scalars().all()
 
-    # Handle orphaned returns (borrow event was never logged)
-    for ret in unmatched_returns:
-        title = ret.ebook_title
-        items.append(
-            CheckoutResponse(
-                id=-ret.id,
-                user_id=current_user.id,
-                item_id=0,
-                status=CheckoutStatus.returned,
-                checked_out_at=ret.recorded_at,
-                due_date=ret.recorded_at,
-                returned_at=ret.recorded_at,
-                renewal_count=0,
-                item_title=f"[eBook] {title}" if title else "[eBook]",
-                item_author=ret.ebook_author or None,
+        for borrow in borrow_events:
+            # Find the matching return event (first return after this borrow)
+            ret_result = await db.execute(
+                select(EbookCheckoutLog)
+                .where(
+                    EbookCheckoutLog.user_id == current_user.id,
+                    EbookCheckoutLog.action == "return",
+                    EbookCheckoutLog.recorded_at > borrow.recorded_at,
+                )
+                .order_by(EbookCheckoutLog.recorded_at)
+                .limit(1)
             )
-        )
-        ebook_total += 1
-
-    total = phys_total + ebook_total
-
-    # Sort all items by checkout date descending, then paginate
-    items.sort(key=lambda x: x.checked_out_at, reverse=True)
-    paginated_items = items[pagination.offset : pagination.offset + pagination.limit]
+            matched_return = ret_result.scalar_one_or_none()
+            title = borrow.ebook_title or (matched_return.ebook_title if matched_return else None)
+            paginated_items.append(
+                CheckoutResponse(
+                    id=-borrow.id,
+                    user_id=current_user.id,
+                    item_id=0,
+                    status=CheckoutStatus.returned if matched_return else CheckoutStatus.active,
+                    checked_out_at=borrow.recorded_at,
+                    due_date=borrow.recorded_at,
+                    returned_at=matched_return.recorded_at if matched_return else None,
+                    renewal_count=0,
+                    item_title="[eBook] " + title if title else "[eBook]",
+                    item_author=borrow.ebook_author or None,
+                )
+            )
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
@@ -502,7 +498,7 @@ async def get_checkout_history(
     )
 
 
-@router.get("/fines", response_model=PaginatedResponse[FineResponse])
+@router.get("/fines", response_model=PaginatedResponse[PatronFineResponse])
 @handle_service_errors("Failed to retrieve fines")
 async def get_user_fines(
     include_paid: bool = True,
@@ -548,22 +544,18 @@ async def get_user_fines(
     rows = result.all()
 
     items = [
-        FineResponse(
+        PatronFineResponse(
             id=fine.id,
-            user_id=fine.user_id,
-            checkout_id=fine.checkout_id,
             fine_type=fine.fine_type,
             status=fine.status,
             amount=fine.amount,
             amount_paid=fine.amount_paid,
-            description=fine.description,
-            notes=fine.notes,
-            created_at=fine.created_at,
-            updated_at=fine.updated_at,
-            paid_at=fine.paid_at,
-            waived_at=fine.waived_at,
-            waived_by_id=fine.waived_by_id,
             balance=fine.balance,
+            description=fine.description,
+            created_at=fine.created_at,
+            paid_at=fine.paid_at,
+            waived=fine.waived_at is not None,
+            waived_at=fine.waived_at,
             item_title=item.title if item else None,
             item_author=item.author if item else None,
         )
