@@ -27,6 +27,9 @@ interface PlaceholderCoverProps {
   /** Visual size. `sm` matches the 80x120 list thumbnail; `md` fills the grid card. */
   size?: 'sm' | 'md'
   className?: string
+  /** When true, reserves left-padding on the title so the absolute-positioned
+   *  ShelfBookmark (top-left, ~36px wide) does not clip the first characters. */
+  hasBookmarkOverlay?: boolean
 }
 
 /** Brand-family background/text pairings (rose / plum / sage / gold / earth --
@@ -57,6 +60,10 @@ const SIZES = {
   md: { title: 'text-base leading-snug', author: 'text-xs', pad: 'p-4', format: 'text-[10px]' },
 } as const
 
+// ShelfBookmark renders as w-9 (36px) at top-2/left-2 (8px offset). These
+// nudges push the title text right so it clears the button on both sizes.
+const BOOKMARK_TITLE_NUDGE = { sm: 'pl-8', md: 'pl-9' } as const
+
 export default memo(function PlaceholderCover({
   itemId,
   title,
@@ -64,6 +71,7 @@ export default memo(function PlaceholderCover({
   itemType,
   size = 'md',
   className = '',
+  hasBookmarkOverlay = false,
 }: PlaceholderCoverProps) {
   // Deterministic color from a stable key so the same item always renders the
   // same cover across sessions and surfaces. Falls back to the title when the
@@ -72,6 +80,7 @@ export default memo(function PlaceholderCover({
   const palette = PALETTE[hashString(key) % PALETTE.length]!
   const s = SIZES[size]
   const formatLabel = itemType ? FORMAT_LABELS[itemType] || itemType : null
+  const titlePl = hasBookmarkOverlay ? BOOKMARK_TITLE_NUDGE[size] : 'pl-1'
 
   return (
     <div
@@ -84,7 +93,7 @@ export default memo(function PlaceholderCover({
     >
       {/* Spine accent bar -- subtle "this is a cover" affordance */}
       <span className="absolute top-0 left-0 h-full w-1.5 bg-black/15" />
-      <p className={`font-serif font-bold ${palette.text} ${s.title} line-clamp-4 pl-1`}>
+      <p className={`font-serif font-bold ${palette.text} ${s.title} line-clamp-4 ${titlePl}`}>
         {title}
       </p>
       <div className="pl-1">
