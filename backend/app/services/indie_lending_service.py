@@ -204,7 +204,6 @@ class IndieLendingService:
                 "author_pen_name": meta.get("author_name", "Unknown"),
                 "borrowed_at": b.borrowed_at.isoformat(),
                 "due_at": b.due_at.isoformat(),
-                "access_token": b.access_token,
                 "status": b.status.value if isinstance(b.status, BorrowStatus) else b.status,
                 "download_count": b.download_count,
                 "max_downloads": b.max_downloads,
