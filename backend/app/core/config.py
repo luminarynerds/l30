@@ -251,6 +251,12 @@ class Settings(BaseSettings):
     db_pool_recycle: int = Field(default=1800, alias="DB_POOL_RECYCLE")
     database_require_ssl: bool = Field(default=False, alias="DATABASE_REQUIRE_SSL")
 
+    # Indie OPDS import freeze — default frozen so MetisLib demo/seed titles
+    # cannot flow into the owned catalog on an accidental re-import.
+    indie_opds_import_enabled: bool = Field(
+        default=False, alias="INDIE_OPDS_IMPORT_ENABLED"
+    )
+
     # MetisLib Platform Integration
     metislib_enabled: bool = Field(default=False, alias="METISLIB_ENABLED")
     metislib_mock: bool = Field(default=True, alias="METISLIB_MOCK")
