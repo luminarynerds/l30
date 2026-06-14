@@ -496,74 +496,59 @@ class UnifiedSearchService:
         year_max: int | None = None,
         language: list[str] | None = None,
     ) -> tuple[list[UnifiedSearchResult], int]:
+        """Read owned indie_ebooks table. MetisLib client call removed (Tier-3 cutover)."""
         if formats and ContentFormat.EBOOK not in formats:
             return [], 0
         try:
-            from ..services.metislib_client import get_metislib_client
-            client = get_metislib_client()
+            from sqlalchemy import func, or_, select
+            from ..models.indie_ebook_borrow import IndieEbook
+
             is_browse = query in ("", "*")
-            # MetisLib hard-caps per_page at 100, so page through it to gather
-            # all indie candidates (the indie collection is small). Bound the
-            # number fetched so a future large indie corpus can't blow up the
-            # merge; `total` always reflects MetisLib's reported true count.
-            INDIE_PAGE_SIZE = 100
-            indie_fetch_cap = min(limit, MAX_MERGE_WINDOW)
-            items: list = []
-            total = 0
-            page = 1
-            while len(items) < indie_fetch_cap:
-                data = await client.search_catalog(
-                    query=None if is_browse else query,
-                    page=page,
-                    per_page=INDIE_PAGE_SIZE,
+            stmt = select(IndieEbook).where(
+                IndieEbook.title.isnot(None),
+                IndieEbook.copies_owned > 0,
+            )
+            if not is_browse and query.strip():
+                pattern = f"%{query.strip()}%"
+                stmt = stmt.where(
+                    or_(
+                        IndieEbook.title.ilike(pattern),
+                        IndieEbook.author_pen_name.ilike(pattern),
+                        IndieEbook.description.ilike(pattern),
+                    )
                 )
-                if not isinstance(data, dict):
-                    break
-                total = int(data.get("total", total))
-                batch = data.get("items", [])
-                if not batch:
-                    break
-                items.extend(batch)
-                if len(items) >= total or len(batch) < INDIE_PAGE_SIZE:
-                    break
-                page += 1
-            items = items[:indie_fetch_cap]
-            if not total:
-                total = len(items)
+
+            count_stmt = select(func.count()).select_from(stmt.subquery())
+            total = int((await self.db.execute(count_stmt)).scalar() or 0)
+
+            rows = (await self.db.execute(stmt.limit(min(limit, MAX_MERGE_WINDOW)))).scalars().all()
 
             results = []
-            for item in items:
-                title = item.get("title", "")
-                author = item.get("author_name") or item.get("author")
-                ebook_id = item.get("id", "")
-                isbn = item.get("isbn")
-
+            for row in rows:
+                isbn = row.isbn
+                title = row.title or ""
+                author = row.author_pen_name or None
                 dedup_key = isbn or hashlib.md5(
                     f"{title}:{author or ''}".lower().encode()
                 ).hexdigest()
-
                 results.append(UnifiedSearchResult(
-                    id=f"indie:{ebook_id}",
+                    id=f"indie:{row.id}",
                     source=ContentSource.INDIE,
-                    source_id=str(ebook_id),
+                    source_id=str(row.id),
                     title=title,
                     author=author,
                     authors=[author] if author else [],
                     format=ContentFormat.EBOOK,
                     format_details=["epub"],
-                    description=item.get("description"),
-                    cover_url=item.get("cover_url"),
+                    description=row.description,
+                    cover_url=row.cover_url,
                     isbn=isbn,
-                    publisher=item.get("publisher"),
-                    publication_year=item.get("publication_year"),
+                    publication_year=row.publication_year,
                     subjects=[],
-                    language=item.get("language", "en"),
-                    is_available=True,
+                    language=row.language or "en",
+                    is_available=(row.copies_available or 0) > 0,
                     download_formats=["epub"],
-                    # MetisLib returns ts_rank when q is set; fall back
-                    # to the historical flat 0.9 for browse / older
-                    # MetisLib versions that don't expose rank.
-                    relevance_score=float(item["rank"]) if item.get("rank") is not None else 0.9,
+                    relevance_score=0.9,
                     dedup_key=dedup_key,
                 ))
 
@@ -579,7 +564,6 @@ class UnifiedSearchService:
         except Exception:
             logger.exception("Indie ebook search failed for query: %s", query)
             return [], 0
-
 
 def get_unified_search_service(db):
     return UnifiedSearchService(db)

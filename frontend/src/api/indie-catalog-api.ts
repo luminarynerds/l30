@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /**
- * Indie Catalog API - rewired to MetisLib proxy endpoints
- * All /indie/* endpoints have been removed. This module now calls
- * /ebooks/* (the MetisLib proxy) and stubs removed features.
+ * Indie Catalog API - rewired to owned catalog endpoints (Tier 3)
+ * All discovery/detail calls now go through /indie/catalog/* (L30's owned table).
+ * MetisLib proxy calls have been removed from discovery, detail, and genre routes.
  */
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '../utils/tokenStore'
@@ -151,6 +151,7 @@ export interface BookDetailPublic {
   rating_count: number
   total_borrows: number
   created_at: string
+  page_count: number | null
 }
 
 export interface AuthorProfilePublic {
@@ -273,6 +274,64 @@ export interface StaffAuthorListDetailResponse {
   created_at?: string
 }
 
+// ==================== Owned Catalog Types ====================
+
+interface OwnedCatalogItem {
+  id: number
+  title: string
+  author_pen_name: string
+  description: string | null
+  cover_url: string | null
+  genre: string | null
+  language: string
+  content_warnings: string[]
+  available_copies: number
+  total_copies: number
+  publication_year: number | null
+}
+
+interface IndieCatalogDetail {
+  id: number
+  title: string
+  author_pen_name: string
+  description: string | null
+  cover_url: string | null
+  genre: string | null
+  language: string
+  content_warnings: string[]
+  available_copies: number
+  total_copies: number
+  publication_year: number | null
+  subjects: string[]
+  word_count: number | null
+  page_count: number | null
+  isbn: string | null
+  content_rating: string
+  author_id: number | null
+  average_rating: number | null
+  rating_count: number
+  total_borrows: number
+}
+
+function ownedToBookCard(item: OwnedCatalogItem): BookCard {
+  return {
+    id: item.id,
+    slug: generateSlug(item.title, item.id),
+    title: item.title,
+    description: item.description ?? '',
+    cover_url: item.cover_url,
+    genre: item.genre,
+    content_rating: 'unrated' as ContentRating,
+    author_id: 0,
+    author_pen_name: item.author_pen_name,
+    available_copies: item.available_copies,
+    total_copies: item.total_copies,
+    average_rating: null,
+    rating_count: 0,
+    total_borrows: 0,
+  }
+}
+
 // ==================== Public Catalog ====================
 
 export async function browseIndieCatalog(params: {
@@ -290,10 +349,7 @@ export async function browseIndieCatalog(params: {
   // endpoints all expect as ebook_id. Do NOT use metislib_ebook_id here; they collide ~1:1
   // with open-access catalog ids and caused the prior Borrow bug.
   //
-  // Known Phase 2 gaps (tracked for Phase 3):
-  //   - author_id is 0 (author profile links broken until IndieEbook.metislib_author_id added)
-  //   - content_rating always "unrated" (not stored locally)
-  //   - average_rating / total_borrows / borrow_duration_days are defaults
+  // The detail page now has author_id and content_rating via GET /indie/catalog/{id}.
   const searchParams = new URLSearchParams()
   if (params.q) searchParams.append('q', params.q)
   if (params.genre) searchParams.append('genre', params.genre)
@@ -302,19 +358,6 @@ export async function browseIndieCatalog(params: {
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
   // author_id and content_rating filters not yet supported by the owned catalog endpoint
   const qs = searchParams.toString()
-  type OwnedCatalogItem = {
-    id: number
-    title: string
-    author_pen_name: string
-    description: string | null
-    cover_url: string | null
-    genre: string | null
-    language: string
-    content_warnings: string[]
-    available_copies: number
-    total_copies: number
-    publication_year: number | null
-  }
   type OwnedCatalogPage = {
     items: OwnedCatalogItem[]
     total: number
@@ -335,7 +378,7 @@ export async function browseIndieCatalog(params: {
     word_count: null,
     content_rating: 'unrated' as ContentRating,
     content_warnings: item.content_warnings,
-    author_id: 0, // Phase 3: add metislib_author_id column to indie_ebooks
+    author_id: 0,
     author_pen_name: item.author_pen_name,
     available_copies: item.available_copies,
     total_copies: item.total_copies,
@@ -406,31 +449,48 @@ export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
 
 // ==================== Public Discovery ====================
 
+export async function getIndieCatalogRails(): Promise<{ featured: OwnedCatalogItem[]; popular: OwnedCatalogItem[]; new: OwnedCatalogItem[] }> {
+  return fetchApi<{ featured: OwnedCatalogItem[]; popular: OwnedCatalogItem[]; new: OwnedCatalogItem[] }>('/indie/catalog/rails?limit=12')
+}
+
+export async function getIndieCatalogGenres(): Promise<{ genre: string; count: number }[]> {
+  return fetchApi<{ genre: string; count: number }[]>('/indie/catalog/genres')
+}
+
 export async function getPublicBookDetail(slugOrId: string): Promise<BookDetailPublic> {
   const id = extractIdFromSlug(slugOrId)
-  // L30 proxies MetisLib's catalog detail (_format_indie_ebook) verbatim, and
-  // MetisLib uses different field names than this page expects. Normalize them
-  // here. MetisLib does NOT send author_id/author_verified/total_borrows, so
-  // those stay undefined and the page guards them.
-  // The indie detail page is always an indie title; force entry_type so a
-  // colliding open-access ebook of the same id can't shadow it.
-  const data = await fetchApi<BookDetailPublic & {
-    author_name?: string
-    total_ratings?: number
-    copies_available?: number
-    copies_owned?: number
-    maturity_level?: ContentRating
-  }>(`/ebooks/${id}?entry_type=indie_ebook`)
-  if (!data.author_pen_name && data.author_name) data.author_pen_name = data.author_name
-  data.rating_count = data.total_ratings ?? data.rating_count ?? 0
-  data.available_copies = data.copies_available ?? data.available_copies
-  // MetisLib sends copies_owned (not total_copies) and no loan period. Without
-  // these the panel rendered "4/ copies" and "Borrow for undefined days". The
-  // indie borrow loan is a fixed 21 days (backend DEFAULT_BORROW_DAYS).
-  data.total_copies = data.total_copies ?? data.copies_owned ?? data.available_copies
-  data.borrow_duration_days = data.borrow_duration_days ?? 21
-  data.content_rating = data.maturity_level ?? data.content_rating
-  return data
+  const detail = await fetchApi<IndieCatalogDetail>(`/indie/catalog/${id}`)
+  return {
+    id: detail.id,
+    indie_ebook_id: detail.id,
+    slug: generateSlug(detail.title, detail.id),
+    title: detail.title,
+    description: detail.description ?? '',
+    cover_url: detail.cover_url,
+    genre: detail.genre,
+    subjects: detail.subjects,
+    language: detail.language,
+    word_count: detail.word_count,
+    isbn: detail.isbn,
+    publication_year: detail.publication_year,
+    content_rating: detail.content_rating as ContentRating,
+    content_warnings: detail.content_warnings,
+    // author_id stays 0 so IndieBookDetailPage renders a plain name, not a link
+    author_id: 0,
+    author_pen_name: detail.author_pen_name,
+    author_bio: null,
+    author_profile_image: null,
+    author_verified: false,
+    purchase_url: null,
+    available_copies: detail.available_copies,
+    total_copies: detail.total_copies,
+    borrow_duration_days: 21,
+    average_rating: detail.average_rating,
+    rating_count: detail.rating_count,
+    total_borrows: detail.total_borrows,
+    created_at: '',
+    page_count: detail.page_count,
+  }
 }
 
 export async function getPublicBookReviews(slugOrId: string, _page: number = 1): Promise<PublicReview[]> {
@@ -490,31 +550,36 @@ export async function getPublicAuthorBooks(slug: string, page: number = 1): Prom
 }
 
 export async function getDiscoveryPage(): Promise<DiscoveryPageData> {
-  const [featured, popular, catalog, genres, staffPicks, allForAuthors] = await Promise.allSettled([
-    fetchApi<{ items: BookCard[] }>('/ebooks/featured'),
-    fetchApi<{ items: BookCard[] }>('/ebooks/popular?limit=12'),
-    fetchApi<{ items: BookCard[]; total: number }>('/ebooks?per_page=12&source_type=indie'),
-    fetchApi<{ name: string; count: number }[]>('/ebooks/genres'),
-    fetchApi<{ items: BookCard[] }>('/ebooks/staff-picks'),
-    fetchApi<{ items: { author_name?: string; author_pen_name?: string }[] }>('/ebooks?per_page=100&source_type=indie'),
+  const [rails, genres] = await Promise.allSettled([
+    getIndieCatalogRails(),
+    getIndieCatalogGenres(),
   ])
 
-  const featuredItems = featured.status === 'fulfilled' ? featured.value.items : []
-  const trendingItems = (popular.status === 'fulfilled' ? popular.value.items : []).map((b: any) => ({ ...b, author_pen_name: b.author_pen_name || b.author_name }))
-  const catalogResult = catalog.status === 'fulfilled' ? catalog.value : { items: [], total: 0 }
+  const railsData = rails.status === 'fulfilled'
+    ? rails.value
+    : { featured: [], popular: [], new: [] }
+
   const genreList = genres.status === 'fulfilled'
     ? (Array.isArray(genres.value) ? genres.value : [])
     : []
-  const staffPickItems = (staffPicks.status === 'fulfilled' ? staffPicks.value.items : []).map((b: any) => ({ ...b, author_pen_name: b.author_pen_name || b.author_name }))
+
+  const featured = railsData.featured.map(ownedToBookCard)
+  const popular = railsData.popular.map(ownedToBookCard)
+  const newArrivals = railsData.new.map(ownedToBookCard)
+
+  const authorSet = new Set<string>()
+  for (const item of [...railsData.featured, ...railsData.popular, ...railsData.new]) {
+    if (item.author_pen_name) authorSet.add(item.author_pen_name)
+  }
 
   return {
-    featured: featuredItems as BookCard[],
-    trending: trendingItems as BookCard[],
-    new_arrivals: catalogResult.items as BookCard[],
-    staff_picks: staffPickItems as BookCard[],
-    popular_genres: genreList,
-    total_books: catalogResult.total,
-    total_authors: allForAuthors.status === 'fulfilled' ? new Set(allForAuthors.value.items.map(b => b.author_pen_name || b.author_name).filter(Boolean)).size : 0,
+    featured,
+    trending: popular,
+    new_arrivals: newArrivals,
+    staff_picks: [],
+    popular_genres: genreList.map((g) => ({ name: g.genre, count: g.count })),
+    total_books: 0,
+    total_authors: authorSet.size,
   }
 }
 
@@ -542,8 +607,10 @@ export async function getGenrePage(genre: string, params?: {
 
 export async function getGenreList(): Promise<GenreInfo[]> {
   try {
-    const result = await fetchApi<GenreInfo[]>('/ebooks/genres')
-    return Array.isArray(result) ? result : []
+    const result = await getIndieCatalogGenres()
+    return Array.isArray(result)
+      ? result.map((g) => ({ name: g.genre, slug: g.genre.toLowerCase().replace(/\s+/g, '-'), count: g.count, description: null }))
+      : []
   } catch {
     return []
   }

@@ -9,10 +9,6 @@ from app.core.datetime_utils import utc_now
 from app.models.indie_ebook_borrow import BorrowStatus, IndieEbook, IndieEbookBorrow
 
 
-@pytest.mark.skip(
-    reason="search cutover deferred (indie Phase 2 Tier-3, canonical-surface "
-    "decision); IndieCatalogService lives on feat/indie-opds-phase2, not main"
-)
 @pytest.mark.asyncio
 async def test_indie_search_reads_owned(db_session):
     from app.services.unified_search_service import UnifiedSearchService
@@ -30,6 +26,12 @@ async def test_indie_search_reads_owned(db_session):
 
     assert "Searchable Owned" in [r.title for r in results]
     assert total >= 1
+    # id must be the local L30 pk (source_id), not metislib_ebook_id (9300)
+    owned_result = next(r for r in results if r.title == "Searchable Owned")
+    assert owned_result.source_id != "9300", (
+        "source_id must be the local IndieEbook.id PK, not metislib_ebook_id"
+    )
+    assert owned_result.id.startswith("indie:")
 
 
 @pytest.mark.integration
