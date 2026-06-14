@@ -59,6 +59,41 @@ def _deterministic_get_model_name_map(unique_models):
 
 
 _fastapi_v2.get_model_name_map = _deterministic_get_model_name_map
+
+# --- operationId determinism patch: sort methods before picking the first ---
+# FastAPI's generate_unique_id does `list(route.methods)[0]` where methods is
+# a set — non-deterministic when a route accepts multiple HTTP methods (e.g.
+# GET+POST on the same handler).  Sort first so GET always beats POST.
+#
+# The tricky part: APIRoute.__init__ captures generate_unique_id in a
+# DefaultPlaceholder at module-import time.  Patching fastapi.utils /
+# fastapi.routing after the fact has no effect because the Default object
+# already holds the old reference.  We must also patch the Default object
+# stored as the default parameter value in APIRoute.__init__'s signature.
+import fastapi.utils as _fastapi_utils
+import fastapi.routing as _fastapi_routing
+import inspect as _inspect
+import re as _re
+
+
+def _deterministic_generate_unique_id(route):
+    operation_id = f"{route.name}{route.path_format}"
+    operation_id = _re.sub(r"\W", "_", operation_id)
+    assert route.methods
+    operation_id = f"{operation_id}_{sorted(route.methods)[0].lower()}"
+    return operation_id
+
+
+# Patch module-level names
+_fastapi_utils.generate_unique_id = _deterministic_generate_unique_id
+_fastapi_routing.generate_unique_id = _deterministic_generate_unique_id
+
+# Patch the DefaultPlaceholder stored as the default argument in
+# APIRoute.__init__ so new routes pick up our function.
+_sig = _inspect.signature(_fastapi_routing.APIRoute.__init__)
+_default_placeholder = _sig.parameters["generate_unique_id_function"].default
+_default_placeholder.value = _deterministic_generate_unique_id
+# --- end operationId determinism patch ------------------------------------
 # --- end determinism patch ------------------------------------------------
 
 from app.main import app

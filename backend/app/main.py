@@ -140,8 +140,9 @@ register_all_routers(app, debug=settings.debug)
 
 # Serve uploaded media (blog images)
 import os
-os.makedirs("/app/uploads", exist_ok=True)
-app.mount("/uploads", StaticFiles(directory="/app/uploads"), name="uploads")
+_uploads_dir = os.getenv("STORAGE_LOCAL_PATH", "/app/uploads")
+os.makedirs(_uploads_dir, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=_uploads_dir), name="uploads")
 
 
 @app.on_event("startup")
