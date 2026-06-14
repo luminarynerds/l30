@@ -4601,6 +4601,8 @@
       "ebookBorrowedSuccessfully": "Ebook borrowed successfully!",
       "failedToGetDownload": "Failed to get download",
       "holdPlacedYourePositionIn": "Hold placed! You're #{position} in the queue.",
+      "holdLeft": "You've left the hold queue.",
+      "holdLeaveFailed": "Couldn't leave the hold. Please try again.",
       "purchaseUnavailableRightNow": "Purchase unavailable right now"
     },
     "emergencyOperationsAssessment": {
@@ -7679,6 +7681,10 @@
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",
+    "holdPositionInLine": "You're #{position} in line",
+    "holdWaitingCount": "{count} waiting",
+    "holdReady": "Your hold is ready to borrow",
+    "leaveHold": "Leave the hold",
     "linkCopiedToClipboard": "Link copied to clipboard!"
   },
   "ebooks": {

@@ -684,7 +684,7 @@ export function formatContentType(contentType: StreamingContentType): string {
 }
 
 export function formatServiceName(service: StreamingService): string {
-  const labels: Record<StreamingService, string> = {
+  const labels: Partial<Record<StreamingService, string>> = {
     palace: 'Palace Project',
   }
   return labels[service] || service
@@ -692,7 +692,7 @@ export function formatServiceName(service: StreamingService): string {
 
 export function getServiceIcon(service: StreamingService): string {
   // Return icon identifiers for use with icon libraries
-  const icons: Record<StreamingService, string> = {
+  const icons: Partial<Record<StreamingService, string>> = {
     palace: 'book-open',
   }
   return icons[service] || 'video'

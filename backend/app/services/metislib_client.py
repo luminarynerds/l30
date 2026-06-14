@@ -340,6 +340,23 @@ class MetisLibClient:
     async def cancel_hold(self, hold_id: int, patron_hash: str) -> dict:
         return await self._request("DELETE", f"/holds/{hold_id}", patron_hash=patron_hash)
 
+    async def hold_status(self, ebook_id: int, patron_hash: str) -> dict:
+        """The patron's current hold standing for an ebook (catalog or indie).
+
+        Raises MetisLibNotFound when the patron has no active hold on it.
+        """
+        return await self._request(
+            "GET", "/holds/status",
+            params={"ebook_id": ebook_id},
+            patron_hash=patron_hash,
+        )
+
+    async def leave_indie_hold(self, ebook_id: int, patron_hash: str) -> dict:
+        """Leave an indie waitlist (ebook-scoped; catalog holds use cancel_hold)."""
+        return await self._request(
+            "DELETE", f"/holds/indie/{ebook_id}", patron_hash=patron_hash,
+        )
+
     # ---- Analytics ----
 
     async def get_library_usage(self, days: int = 30) -> dict:

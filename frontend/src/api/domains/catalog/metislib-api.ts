@@ -84,6 +84,24 @@ export async function placeMetisLibHold(ebookId: number): Promise<{ hold_id: num
   return apiClient(`/ebooks/${ebookId}/hold`, { method: 'POST' })
 }
 
+export interface MetisLibHoldStatus {
+  on_hold: boolean
+  position?: number
+  total_waiting?: number
+  status?: 'waiting' | 'ready'
+  hold_id?: number
+  kind?: string
+  ready_until?: string | null
+}
+
+export async function getMetisLibHoldStatus(ebookId: number): Promise<MetisLibHoldStatus> {
+  return apiClient<MetisLibHoldStatus>(`/ebooks/${ebookId}/hold/status`)
+}
+
+export async function leaveMetisLibHold(ebookId: number): Promise<{ status: string }> {
+  return apiClient(`/ebooks/${ebookId}/hold`, { method: 'DELETE' })
+}
+
 export async function getMetisLibDownloadUrl(ebookId: number): Promise<{ download_url: string }> {
   return apiClient(`/ebooks/${ebookId}/download`)
 }
