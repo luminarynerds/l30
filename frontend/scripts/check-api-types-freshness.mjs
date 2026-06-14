@@ -25,7 +25,7 @@
  */
 
 import { execSync } from 'node:child_process'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, unlinkSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -60,33 +60,43 @@ if (!existsSync(committedTypes)) {
 
 const tmpOutput = resolve(frontendRoot, 'src', 'api', 'generated', '.schema.d.ts.check')
 
+// Strip the SPDX license header block added by spdx_header.py so that the
+// committed file (which has it) and the freshly-generated file (which doesn't)
+// compare equal when the schema itself hasn't changed.
+function stripSpdxHeader(text) {
+  return text.replace(/^\/\*\*[\s\S]*?\*\/\n/, '')
+}
+
+let exitCode = 1
 try {
   execSync(
     `npx openapi-typescript ${backendSpec} -o ${tmpOutput}`,
     { cwd: frontendRoot, stdio: 'pipe' }
   )
 
-  const committed = readFileSync(committedTypes, 'utf8')
-  const fresh = readFileSync(tmpOutput, 'utf8')
+  const committed = stripSpdxHeader(readFileSync(committedTypes, 'utf8'))
+  const fresh = stripSpdxHeader(readFileSync(tmpOutput, 'utf8'))
 
   if (committed === fresh) {
     console.log('✅ API types are up to date with the backend spec.')
-    process.exit(0)
+    exitCode = 0
   } else {
     console.error(
       '❌ API types are STALE — the backend spec has changed.\n' +
       '   Run "npm run api:generate" to regenerate, then commit the result.'
     )
-    process.exit(1)
+    exitCode = 1
   }
 } catch (err) {
   console.error('❌ Failed to generate fresh types for comparison:', err.message)
-  process.exit(1)
+  exitCode = 1
 } finally {
-  // Clean up temp file
+  // Clean up temp file before exiting (process.exit() skips finally blocks)
   try {
-    execSync(`rm -f ${tmpOutput}`, { stdio: 'pipe' })
+    unlinkSync(tmpOutput)
   } catch {
-    // ignore cleanup errors
+    // ignore — file may not exist if generation failed
   }
 }
+
+process.exit(exitCode)
