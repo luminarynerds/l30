@@ -132,7 +132,7 @@ async def get_consortium(
 async def update_consortium(
     consortium_id: int,
     data: ConsortiumUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update a consortium. Requires ADMIN role."""
@@ -168,7 +168,7 @@ async def get_consortium_settings(
 async def update_consortium_settings(
     consortium_id: int,
     data: ConsortiumSettingsUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update consortium settings. Requires ADMIN role."""
@@ -192,7 +192,7 @@ async def update_consortium_settings(
 async def add_member(
     consortium_id: int,
     data: ConsortiumMemberCreate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Add a library system as a consortium member. Requires ADMIN role."""
@@ -246,7 +246,7 @@ async def get_member(
 async def update_member(
     member_id: int,
     data: ConsortiumMemberUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update a consortium member. Requires ADMIN role."""
@@ -265,7 +265,7 @@ async def update_member(
 @router.post("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 async def suspend_member(
     member_id: int,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Suspend a consortium member. Requires ADMIN role."""
@@ -283,7 +283,7 @@ async def suspend_member(
 @router.post("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 async def activate_member(
     member_id: int,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Activate a consortium member. Requires ADMIN role."""
@@ -322,7 +322,7 @@ async def get_reciprocal_settings(
 async def update_reciprocal_settings(
     member_id: int,
     data: ReciprocalBorrowingSettingsUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update reciprocal borrowing settings. Requires ADMIN role."""
@@ -370,7 +370,7 @@ async def check_can_borrow(
 @router.post("/patron-links", response_model=ConsortiumPatronLinkResponse, status_code=status.HTTP_201_CREATED)
 async def create_patron_link(
     data: ConsortiumPatronLinkCreate,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Create a patron link for reciprocal borrowing. Requires STAFF role."""
@@ -417,7 +417,7 @@ async def block_patron_at_member(
     user_id: int,
     member_id: int,
     reason: str,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Block a patron from borrowing at a consortium member. Requires STAFF role."""
@@ -439,7 +439,7 @@ async def generate_billing(
     consortium_id: int,
     period_start: date,
     period_end: date,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Generate billing for a period. Requires ADMIN role."""
@@ -494,7 +494,7 @@ async def get_billing_record(
 
 @router.get("/billing/create-invoice", response_model=dict)
 async def get_create_invoice_info(
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
 ):
     """Get information about creating invoices."""
     return {
@@ -510,7 +510,7 @@ async def get_create_invoice_info(
 async def create_invoice(
     billing_ids: list[int],
     due_days: int = Query(30, ge=7, le=90),
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Create an invoice for billing records. Requires ADMIN role."""
@@ -530,7 +530,7 @@ async def create_invoice(
 @router.get("/billing/{billing_id}/pay", response_model=dict)
 async def get_payment_info(
     billing_id: int,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Get information about recording payment for a billing record."""
@@ -553,7 +553,7 @@ async def get_payment_info(
 async def record_payment(
     billing_id: int,
     payment_reference: str | None = Query(None),
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Record payment for a billing record. Requires ADMIN role."""
@@ -569,7 +569,7 @@ async def record_payment(
 @router.get("/billing/{billing_id}/dispute", response_model=dict)
 async def get_dispute_info(
     billing_id: int,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Get information about disputing a billing record."""
@@ -591,7 +591,7 @@ async def get_dispute_info(
 async def dispute_billing(
     billing_id: int,
     reason: str,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
 ):
     """Dispute a billing record. Requires ADMIN role."""
@@ -647,7 +647,7 @@ async def get_white_label(
 async def update_white_label(
     member_id: int,
     data: ConsortiumWhiteLabelUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumService = Depends(get_consortium_service),
 ):
     """Update white label configuration. Requires ADMIN role."""
@@ -752,7 +752,7 @@ async def export_invoice_csv(
 @router.post("/billing/export/bulk-pdf")
 async def export_invoices_bulk_pdf(
     billing_ids: list[int],
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
     export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
 ):
@@ -796,7 +796,7 @@ async def export_consortium_billing_csv(
     status: BillingStatus | None = Query(None),
     from_date: date | None = Query(None),
     to_date: date | None = Query(None),
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ConsortiumBillingService = Depends(get_billing_service),
     export_service: ConsortiumInvoiceExportService = Depends(get_invoice_export_service),
 ):
