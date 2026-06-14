@@ -32,6 +32,8 @@ import {
   getMyMetisLibCheckouts,
   borrowMetisLibEbook,
   placeMetisLibHold,
+  getMetisLibHoldStatus,
+  leaveMetisLibHold,
   getMetisLibDownloadUrl,
   overflowPurchase,
 } from '@/api/domains/catalog/metislib-api'
@@ -62,6 +64,14 @@ export default function EbookDetailPage(): React.ReactElement {
   })
   const activeCheckout = myCheckouts?.find((c) => c.ebook_id === Number(id))
   const alreadyBorrowed = !!activeCheckout
+
+  const { data: holdStatus } = useQuery({
+    queryKey: ['metislib-hold-status', id],
+    queryFn: () => getMetisLibHoldStatus(Number(id)),
+    enabled: !!user && !!id && !alreadyBorrowed,
+  })
+  const onHold = holdStatus?.on_hold === true
+  const holdReady = onHold && holdStatus?.status === 'ready'
 
   const borrowMutation = useMutation({
     mutationFn: () => borrowMetisLibEbook(Number(id)),
@@ -111,9 +121,22 @@ export default function EbookDetailPage(): React.ReactElement {
     onSuccess: (data) => {
       toast.success(t('toast.ebookDetail.holdPlacedYourePositionIn', { position: data.position }))
       queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
+      queryClient.invalidateQueries({ queryKey: ['metislib-hold-status', id] })
     },
     onError: (err: { userMessage?: string; message?: string }) => {
       toast.error(err.userMessage || t('toast.holdFailed'))
+    },
+  })
+
+  const leaveHoldMutation = useMutation({
+    mutationFn: () => leaveMetisLibHold(Number(id)),
+    onSuccess: () => {
+      toast.success(t('toast.ebookDetail.holdLeft'))
+      queryClient.invalidateQueries({ queryKey: ['metislib-hold-status', id] })
+      queryClient.invalidateQueries({ queryKey: ['metislib-ebook', id] })
+    },
+    onError: (err: { userMessage?: string; message?: string }) => {
+      toast.error(err.userMessage || t('toast.ebookDetail.holdLeaveFailed'))
     },
   })
 
@@ -262,6 +285,57 @@ export default function EbookDetailPage(): React.ReactElement {
                     )}
                     {user ? 'Borrow' : 'Sign in to borrow'}
                   </button>
+                ) : onHold ? (
+                  <div className="space-y-2">
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-lg border border-lsc-border dark:border-earth-600 bg-earth-50 dark:bg-earth-800 px-4 py-3 text-center"
+                    >
+                      {holdReady ? (
+                        <p className="text-sm font-medium text-status-success-700 dark:text-status-success-400">
+                          {t('ebookDetail.holdReady')}
+                        </p>
+                      ) : (
+                        <>
+                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                            {t('ebookDetail.holdPositionInLine', { position: holdStatus?.position ?? 0 })}
+                          </p>
+                          {typeof holdStatus?.total_waiting === 'number' && (
+                            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
+                              {t('ebookDetail.holdWaitingCount', { count: holdStatus.total_waiting })}
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    {holdReady && (
+                      <button
+                        onClick={() => borrowMutation.mutate()}
+                        disabled={borrowMutation.isPending || !user}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      >
+                        {borrowMutation.isPending ? (
+                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                        ) : (
+                          <BookMarked className="w-4 h-4" />
+                        )}
+                        Borrow
+                      </button>
+                    )}
+                    <button
+                      onClick={() => leaveHoldMutation.mutate()}
+                      disabled={leaveHoldMutation.isPending}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg font-medium hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {leaveHoldMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                      ) : (
+                        <Clock className="w-4 h-4" />
+                      )}
+                      {t('ebookDetail.leaveHold')}
+                    </button>
+                  </div>
                 ) : (
                   <>
                     <button

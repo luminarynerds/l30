@@ -535,6 +535,68 @@ async def place_hold_on_ebook(
     except MetisLibError as e:
         logger.error(f"MetisLib hold error: {e}")
         raise HTTPException(status_code=502, detail="Error placing hold") from e
+
+
+@router.get("/{ebook_id}/hold/status")
+async def get_hold_status(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """The current user's hold standing for an ebook (queue position / ready).
+
+    Returns ``{on_hold: false}`` when the patron is not in the queue, rather
+    than a 404, so the detail page can render a plain "place a hold" state.
+    """
+    client = _require_metislib()
+    patron_hash = generate_patron_hash(current_user.id)
+    try:
+        data = await client.hold_status(ebook_id, patron_hash)
+        return {"on_hold": True, **(data if isinstance(data, dict) else {})}
+    except MetisLibNotFound:
+        return {"on_hold": False}
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib hold status error: {e}")
+        raise HTTPException(status_code=502, detail="Error fetching hold status") from e
+
+
+@router.delete("/{ebook_id}/hold")
+async def leave_hold(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Leave the hold queue for an ebook.
+
+    Auto-detects catalog vs indie: indie holds leave by ebook id
+    (``DELETE /holds/indie/{id}``), catalog holds by hold id
+    (``DELETE /holds/{hold_id}``).
+    """
+    client = _require_metislib()
+    patron_hash = generate_patron_hash(current_user.id)
+    try:
+        status = await client.hold_status(ebook_id, patron_hash)
+    except MetisLibNotFound:
+        raise HTTPException(status_code=404, detail="You don't have a hold on this title.") from None
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib hold lookup error: {e}")
+        raise HTTPException(status_code=502, detail="Error leaving hold") from e
+
+    try:
+        if isinstance(status, dict) and status.get("kind") == "indie":
+            return await client.leave_indie_hold(ebook_id, patron_hash)
+        return await client.cancel_hold(int(status["hold_id"]), patron_hash)
+    except MetisLibNotFound:
+        raise HTTPException(status_code=404, detail="You don't have a hold on this title.") from None
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib leave hold error: {e}")
+        raise HTTPException(status_code=502, detail="Error leaving hold") from e
+
+
 @router.post("/{ebook_id}/buy")
 async def overflow_purchase(
     ebook_id: int,
