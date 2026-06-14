@@ -320,10 +320,32 @@ class UnifiedSearchService:
                     )
                 )
 
-            # Execute all searches concurrently
-            # Each search method handles its own errors and returns [] on failure
+            # Execute all searches concurrently with a 30 s timeout so one
+            # slow upstream cannot pin a worker indefinitely.
             with tracer.start_as_current_span("unified_search.parallel_sources"):
-                results_lists = await asyncio.gather(*search_tasks)
+                tasks = [asyncio.create_task(coro) for coro in search_tasks]
+                try:
+                    await asyncio.wait_for(
+                        asyncio.gather(*tasks, return_exceptions=True), timeout=30
+                    )
+                except asyncio.TimeoutError:
+                    pass
+                raw_results = []
+                for t in tasks:
+                    if t.done() and not t.cancelled():
+                        try:
+                            raw_results.append(t.result())
+                        except Exception:
+                            raw_results.append(([], 0))
+                    else:
+                        t.cancel()
+                        raw_results.append(([], 0))
+                completed = sum(1 for t in tasks if t.done() and not t.cancelled())
+                if completed < len(tasks):
+                    logger.warning(
+                        "unified_search partial",
+                        extra={"completed": completed, "total": len(tasks)},
+                    )
 
             # Same order tasks were appended to search_tasks above: local then indie.
             searched_sources: list[ContentSource] = []
@@ -332,8 +354,8 @@ class UnifiedSearchService:
             if ContentSource.INDIE in sources:
                 searched_sources.append(ContentSource.INDIE)
 
-            # results_lists is now a list of (results, total) tuples, in task order
-            per_source: list[tuple[list[UnifiedSearchResult], int]] = list(results_lists)
+            # raw_results is a list of (results, total) tuples, in task order
+            per_source: list[tuple[list[UnifiedSearchResult], int]] = list(raw_results)
 
             sources_searched: list[str] = [s.value for s in searched_sources]
             source_counts: dict[str, int] = {
