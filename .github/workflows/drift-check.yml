@@ -46,15 +46,15 @@ jobs:
 
       - name: Initialize schema from models
         working-directory: backend
-        run: python scripts/init_db.py
+        run: uv run python scripts/init_db.py
 
       - name: Check enum column definitions
         working-directory: backend
-        run: python scripts/check_enum_columns.py --fix-hint
+        run: uv run python scripts/check_enum_columns.py --fix-hint
 
       - name: Run drift check (full mode)
         working-directory: backend
-        run: python scripts/check_drift.py --mode full
+        run: uv run python scripts/check_drift.py --mode full
 
   api-types-freshness:
     name: API Type Freshness
@@ -84,7 +84,9 @@ jobs:
         env:
           DATABASE_URL: sqlite+aiosqlite:///./test.db
           SECRET_KEY: openapi-generation
-        run: python scripts/generate_openapi.py --format json
+          PII_ENCRYPTION_ENABLED: "false"
+          STORAGE_LOCAL_PATH: /tmp/l30-uploads
+        run: uv run python scripts/generate_openapi.py --format json
 
       - name: Install frontend dependencies
         working-directory: frontend
