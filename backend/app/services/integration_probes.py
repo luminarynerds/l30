@@ -183,21 +183,6 @@ async def _probe_sentry(settings) -> ProbeResult:
     return ProbeResult("sentry", name, category, True, "error", _now(), "DSN format invalid")
 
 
-async def _probe_google_oauth(settings) -> ProbeResult:
-    name, category = "OAuth (Google)", "Auth"
-    cid = (
-        getattr(settings, "google_oauth_client_id", "")
-        or getattr(settings, "google_client_id", "")
-        or ""
-    )
-    csec = (
-        getattr(settings, "google_oauth_client_secret", "")
-        or getattr(settings, "google_client_secret", "")
-        or ""
-    )
-    if not cid or not csec:
-        return ProbeResult("google_oauth", name, category, False, "unconfigured", None, "not configured")
-    return ProbeResult("google_oauth", name, category, True, "ok", _now(), "client_id + secret present")
 
 
 async def _probe_microsoft_oauth(settings) -> ProbeResult:
@@ -258,7 +243,6 @@ _PROBES: dict[str, Callable[[object], Awaitable[ProbeResult]]] = {
     "stripe": _probe_stripe,
     "s3": _probe_s3,
     "sentry": _probe_sentry,
-    "google_oauth": _probe_google_oauth,
     "microsoft_oauth": _probe_microsoft_oauth,
     "ollama": _probe_ollama,
     "webhook_signing": _probe_webhook_signing,
@@ -273,7 +257,6 @@ def _unconfigured_placeholder(integration_id: str, settings) -> ProbeResult:
         "stripe": ("Payments (Stripe)", "Payments", "stripe_secret_key"),
         "s3": ("Object storage (S3 backups)", "Storage", "backup_s3_bucket"),
         "sentry": ("Error tracking (Sentry)", "Observability", "sentry_dsn"),
-        "google_oauth": ("OAuth (Google)", "Auth", "google_oauth_client_id"),
         "microsoft_oauth": ("OAuth (Microsoft)", "Auth", "microsoft_oauth_client_id"),
         "ollama": ("AI provider (Ollama)", "AI", "ollama_base_url"),
         "webhook_signing": ("Webhook signing secret", "Other", "webhook_signing_secret"),
