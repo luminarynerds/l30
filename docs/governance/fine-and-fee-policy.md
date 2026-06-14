@@ -8,7 +8,7 @@ A board-adopted policy that sets fines, fees, waiver authority, and replacement-
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
+| `{{library_name}}` | Anytown Public Library |
 | `{{director_name}}` | Director name |
 | `{{board_chair_name}}` | Board Chair |
 | `{{circulation_supervisor_title}}` | Head of Circulation |

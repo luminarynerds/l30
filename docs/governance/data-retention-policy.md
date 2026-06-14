@@ -8,9 +8,9 @@ This policy tells the library, its patrons, and any auditor or regulator how lon
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
-| `{{library_address}}` | 100 Main St, Schitt Creek, OH |
-| `{{director_name}}` | Director, Little Schitt Creek Public Library |
+| `{{library_name}}` | Anytown Public Library |
+| `{{library_address}}` | 100 Main St, Anytown, OH |
+| `{{director_name}}` | Director, Anytown Public Library |
 | `{{board_chair_name}}` | Board Chair |
 | `{{state}}` | Ohio |
 | `{{state_confidentiality_statute}}` | Ohio Rev. Code Sec. 149.432 |

@@ -8,7 +8,7 @@ A director-facing memo certifying the library's compliance with the Children's O
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
+| `{{library_name}}` | Anytown Public Library |
 | `{{director_name}}` | Director name |
 | `{{board_chair_name}}` | Board Chair |
 | `{{privacy_contact_email}}` | privacy@example.org |
