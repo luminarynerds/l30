@@ -129,7 +129,7 @@ async def login(
     # If the user doesn't exist, verify against a dummy hash so the response time is
     # consistent regardless of whether the email is valid.
     _dummy_hash = "$2b$12$LJ3m4ys3Lg2VBe6p0C5Yn.OhIMFnXHPBpckgVMH/SkYFRsFfTeNHi"
-    # Guard against null password_hash (Google-only users)
+    # Guard against null password_hash (users created without a password)
     if user and not user.password_hash:
         log_security_event(
             "LOGIN_FAILED",

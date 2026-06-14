@@ -10420,9 +10420,6 @@
     "genealogyDocuments": {
       "viewDocument": "Ver document"
     },
-    "googleSignInButton": {
-      "signInWithYourGoogle": "[ES] Sign in with your Google account"
-    },
     "gutenberg": {
       "searchProjectGutenberg": "Buscar Project Gutenberg"
     },
