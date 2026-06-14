@@ -320,32 +320,37 @@ class UnifiedSearchService:
                     )
                 )
 
-            # Execute all searches concurrently with a 30 s timeout so one
-            # slow upstream cannot pin a worker indefinitely.
-            with tracer.start_as_current_span("unified_search.parallel_sources"):
-                tasks = [asyncio.create_task(coro) for coro in search_tasks]
-                try:
-                    await asyncio.wait_for(
-                        asyncio.gather(*tasks, return_exceptions=True), timeout=30
-                    )
-                except asyncio.TimeoutError:
-                    pass
+            # Run sources sequentially inside an overall 30 s timeout. They
+            # share one AsyncSession (self.db), which is NOT safe for
+            # concurrent use: gathering them raced on connection provisioning
+            # and silently dropped local catalog results (SQLAlchemy
+            # InvalidRequestError "session is provisioning a new connection").
+            # Sequential keeps the shared session correct; two local DB queries
+            # on one connection cannot truly parallelize anyway. The timeout
+            # still bounds a slow source per issue #1306.
+            with tracer.start_as_current_span("unified_search.sources"):
                 raw_results = []
-                for t in tasks:
-                    if t.done() and not t.cancelled():
-                        try:
-                            raw_results.append(t.result())
-                        except Exception:
-                            raw_results.append(([], 0))
-                    else:
-                        t.cancel()
-                        raw_results.append(([], 0))
-                completed = sum(1 for t in tasks if t.done() and not t.cancelled())
-                if completed < len(tasks):
+
+                async def _run_sources():
+                    for coro in search_tasks:
+                        raw_results.append(await coro)
+
+                try:
+                    await asyncio.wait_for(_run_sources(), timeout=30)
+                except asyncio.TimeoutError:
                     logger.warning(
-                        "unified_search partial",
-                        extra={"completed": completed, "total": len(tasks)},
+                        "unified_search timeout",
+                        extra={
+                            "completed": len(raw_results),
+                            "total": len(search_tasks),
+                        },
                     )
+                    # Close source coroutines that never started, then pad so
+                    # downstream zip/merge stays aligned with searched_sources.
+                    for coro in search_tasks[len(raw_results):]:
+                        coro.close()
+                    while len(raw_results) < len(search_tasks):
+                        raw_results.append(([], 0))
 
             # Same order tasks were appended to search_tasks above: local then indie.
             searched_sources: list[ContentSource] = []
