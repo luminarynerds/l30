@@ -30,6 +30,7 @@ jobs:
       SECRET_KEY: test-secret-key-for-ci
       JWT_SECRET: test-jwt-secret-for-ci
       ENVIRONMENT: testing
+      PII_ENCRYPTION_ENABLED: "false"
 
     steps:
       - uses: actions/checkout@v6
@@ -90,7 +91,7 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Check API types are fresh
         working-directory: frontend
