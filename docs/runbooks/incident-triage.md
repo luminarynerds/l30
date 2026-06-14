@@ -391,4 +391,4 @@ Escalate to Sam directly if:
 - An end-to-end smoke test still fails after triage. Capture the failing request + response.
 - The same incident recurs after the fix.
 
-Contact: sam@luminarynerds.com. Capture, at minimum: `docker ps`, `docker logs <broken-container> --tail 200`, the output of any failing command, and the timestamp the problem started.
+Contact: {{oncall_email}}. Capture, at minimum: `docker ps`, `docker logs <broken-container> --tail 200`, the output of any failing command, and the timestamp the problem started.

@@ -26,7 +26,7 @@ If a patron or staff member tells you "data is missing" or "the catalog looks wr
 
 1. **Do not** make local fixes (don't reseat records, don't re-create patrons, don't "fix" balances). Anything you change now will be overwritten when ops restores.
 2. **Capture what you saw.** Patron ID, item barcode, screenshot if you can.
-3. **Page the on-call sysadmin** (Sam at sam@luminarynerds.com). Provide the timestamp the problem started.
+3. **Page the on-call sysadmin** (Sam at {{oncall_email}}). Provide the timestamp the problem started.
 4. **Tell waiting patrons** the catalog is being checked. The public site will go into a maintenance state for ~15-30 minutes during a real restore. Use the desk script for "we're doing a system check, please come back in 30 minutes" rather than promising specifics.
 5. **Wait for the all-clear** before resuming circulation transactions. Resuming early means double-entries the restore will then overwrite.
 
@@ -227,4 +227,4 @@ Escalate immediately if any of these are true:
 - The backup file you need is missing from both `/opt/l30/backups/daily/` and `/opt/l30-backups/`, and the off-site copy is also unavailable.
 - You attempted decryption and the `age` identity file does not unlock the backup.
 
-Contact: Sam at sam@luminarynerds.com. Capture `docker logs l30-database`, `docker logs l30-backend`, and the full output of any failed restore command before reaching out.
+Contact: Sam at {{oncall_email}}. Capture `docker logs l30-database`, `docker logs l30-backend`, and the full output of any failed restore command before reaching out.

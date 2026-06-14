@@ -98,7 +98,7 @@ Confirm the backend came back up clean. The slow-boot healthcheck takes
 The cheapest smoke is a password-reset request to a known test address.
 
 ```bash
-# From any browser, hit https://lscl.app/forgot-password and submit your
+# From any browser, hit https://mylibrary.example/forgot-password and submit your
 # test account's email. The reset email should arrive within ~30s.
 ```
 

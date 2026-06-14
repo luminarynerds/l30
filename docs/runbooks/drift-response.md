@@ -6,7 +6,7 @@
 
 ## Who this is for
 
-- **Circulation / front-desk staff:** drift-check alerts go to the on-call sysadmin, not the desk. If a director or staff member forwards you a drift-check email by mistake, forward it to sam@luminarynerds.com and stop. Drift-check failures are not a circulation problem and do not need a desk response. Section 1 ("Quick action") is for the rare case where you receive the alert directly.
+- **Circulation / front-desk staff:** drift-check alerts go to the on-call sysadmin, not the desk. If a director or staff member forwards you a drift-check email by mistake, forward it to {{oncall_email}} and stop. Drift-check failures are not a circulation problem and do not need a desk response. Section 1 ("Quick action") is for the rare case where you receive the alert directly.
 - **Ops / engineer on call:** Section 2 ("Full procedure") is the working runbook. You'll need SSH to `stacks` and the ability to `docker exec` into `l30-backend`. Schema or migration responses may need a backend developer.
 
 When to use this runbook: you received an email from `l30-drift-check` (subject: `[L30] Drift errors detected`). The daily cron at 05:30 UTC runs `check_drift.py --mode full` and emails the alert recipient only when it finds **error-level** findings. Warnings are logged silently.
@@ -19,7 +19,7 @@ Estimated time: 5-30 minutes depending on which check failed.
 
 If you received the alert directly:
 
-1. **Forward it** to Sam at sam@luminarynerds.com if it isn't already going there.
+1. **Forward it** to Sam at {{oncall_email}} if it isn't already going there.
 2. **Do not** restart the backend, do not edit any config, do not "clear" anything.
 3. **Carry on with circulation** unless patrons are actively reporting errors. Drift-check findings rarely cause user-visible breakage; they catch schema-vs-code mismatches that need a developer.
 
@@ -35,7 +35,7 @@ If patrons are reporting errors at the same time, that's a different runbook —
 - Wrapper: `/opt/l30/scripts/check-drift.sh`.
 - Entry point inside the container: `docker exec l30-backend python scripts/check_drift.py --mode full --json`.
 - Log: `/opt/l30/logs/drift-check.log` (one block per run, exit code in the header).
-- Alert recipient: `sam@luminarynerds.com`.
+- Alert recipient: `{{oncall_email}}`.
 - Email fires only when at least one finding has `level: error`. Warnings are logged silently and do not page.
 
 There is no `DRIFT_CHECK_ENABLED` env var — the cron is enabled by being present in the system crontab. To disable temporarily, comment the line in `crontab -e` (see 2.13).
@@ -67,7 +67,7 @@ findings=145 errors=2
   schema_diff 143
   seed_validation 0
   alembic_chain 0
-  alert sent to sam@luminarynerds.com
+  alert sent to {{oncall_email}}
 ```
 
 The number after each check name is its **total** findings count. Cosmetic warnings in `schema_diff` (e.g., 143 above) don't trigger the alert on their own — if you got the email, the error count is non-zero and you need to look at which check has errors.

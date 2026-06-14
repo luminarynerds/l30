@@ -8,7 +8,7 @@ A director-facing protocol for handling system outages, data breaches, and secur
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
+| `{{library_name}}` | Anytown Public Library |
 | `{{director_name}}` | Director name |
 | `{{director_phone}}` | (555) 555-5555 |
 | `{{director_email}}` | director@example.org |
