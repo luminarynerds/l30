@@ -8,8 +8,8 @@ A public-facing notice posted on the library website and offered to every patron
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
-| `{{library_address}}` | 100 Main St, Schitt Creek, OH |
+| `{{library_name}}` | Anytown Public Library |
+| `{{library_address}}` | 100 Main St, Anytown, OH |
 | `{{library_website}}` | https://example.org |
 | `{{director_name}}` | Director name |
 | `{{privacy_contact_email}}` | privacy@example.org |

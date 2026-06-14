@@ -8,7 +8,7 @@ A director-facing procedure for handling four categories of records request the 
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
+| `{{library_name}}` | Anytown Public Library |
 | `{{director_name}}` | Director name |
 | `{{board_chair_name}}` | Board Chair |
 | `{{records_custodian}}` | Records custodian (usually director or designee) |

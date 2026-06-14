@@ -8,7 +8,7 @@ A director-facing memo, addressed to the board and on file for state-library and
 
 | Token | Example value |
 | --- | --- |
-| `{{library_name}}` | Little Schitt Creek Public Library |
+| `{{library_name}}` | Anytown Public Library |
 | `{{director_name}}` | Director name |
 | `{{board_chair_name}}` | Board Chair |
 | `{{state}}` | Ohio |

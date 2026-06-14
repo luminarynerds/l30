@@ -249,4 +249,4 @@ Escalate to Sam directly if:
 - The "key flow" verification still fails after a clean revert + rebuild. Something else is going on.
 - The same incident recurs after the rollback. The cause may not be the deploy you reverted.
 
-Contact: sam@luminarynerds.com. Capture `git log --oneline -10`, `docker inspect l30-backend | grep -E 'Image|Created'`, `docker exec l30-backend alembic current`, and the full output of any failed step before reaching out.
+Contact: {{oncall_email}}. Capture `git log --oneline -10`, `docker inspect l30-backend | grep -E 'Image|Created'`, `docker exec l30-backend alembic current`, and the full output of any failed step before reaching out.

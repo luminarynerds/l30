@@ -48,7 +48,7 @@ The pilot-blocker set: enough to get a new circulation worker through their firs
 These docs are written so any small public library can adopt them. Names, contacts, and library-specific URLs appear as tokens in double-braces:
 
 - `{{library_name}}` -- the library's public name
-- `{{library_domain}}` -- e.g. `lsclibrary.org`
+- `{{library_domain}}` -- e.g. `mylibrary.example`
 - `{{l30_staff_url}}` -- the URL staff use to reach the staff app, usually `https://{{library_domain}}/login`
 - `{{head_of_circulation_name}}` -- the person on staff who handles circulation policy and day-to-day desk supervision
 - `{{tech_services_lead_name}}` -- the person who handles cataloging and bib record issues
