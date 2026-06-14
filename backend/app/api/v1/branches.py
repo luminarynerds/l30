@@ -24,7 +24,7 @@ from ...core.cache import get_cached_with_lock
 from ...core.database import get_db
 from ...core.authorization import require_role
 from ...core.http_cache import cache_for
-from .dependencies import require_staff
+from .dependencies import require_admin, require_staff
 from ...models.user import User, UserRole
 from ...models.multi_branch import (
     BranchStatus,
@@ -162,7 +162,7 @@ async def get_library_system(
 async def update_library_system(
     system_id: int,
     data: LibrarySystemUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Update a library system. Requires ADMIN role."""
@@ -197,7 +197,7 @@ async def get_system_settings(
 async def update_system_settings(
     system_id: int,
     data: SystemSettingsUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Update system settings. Requires ADMIN role."""
@@ -223,7 +223,7 @@ async def update_system_settings(
 @router.post("/regions", response_model=RegionResponse, status_code=status.HTTP_201_CREATED)
 async def create_region(
     data: RegionCreate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Create a new region. Requires ADMIN role."""
@@ -263,7 +263,7 @@ async def get_region(
 async def update_region(
     region_id: int,
     data: RegionUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Update a region. Requires ADMIN role."""
@@ -289,7 +289,7 @@ async def update_region(
 @router.post("", response_model=BranchResponse, status_code=status.HTTP_201_CREATED)
 async def create_branch(
     data: BranchCreate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Create a new branch. Requires ADMIN role."""
@@ -356,7 +356,7 @@ async def get_branch(
 async def update_branch(
     branch_id: int,
     data: BranchUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Update a branch. Requires ADMIN role."""
@@ -411,7 +411,7 @@ async def set_branch_hours(
     branch_id: int,
     day_of_week: DayOfWeek,
     data: BranchHoursUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Set hours for a specific day. Requires ADMIN role."""
@@ -430,7 +430,7 @@ async def set_branch_hours(
 async def create_closure(
     branch_id: int,
     data: BranchClosureCreate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Create a branch closure. Requires ADMIN role."""
@@ -477,7 +477,7 @@ async def get_branch_settings(
 async def update_branch_settings(
     branch_id: int,
     data: BranchSettingsUpdate,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: BranchService = Depends(get_branch_service),
 ):
     """Update branch settings. Requires ADMIN role."""
@@ -503,7 +503,7 @@ async def update_branch_settings(
 @router.post("/transit/requests", response_model=TransitRequestResponse, status_code=status.HTTP_201_CREATED)
 async def create_transit_request(
     data: TransitRequestCreate,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Create a transit request. Requires STAFF role."""
@@ -554,7 +554,7 @@ async def get_transit_request(
 @router.post("/transit/requests/{request_id}/approve", response_model=TransitRequestResponse)
 async def approve_transit_request(
     request_id: int,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Approve a transit request. Requires STAFF role."""
@@ -567,7 +567,7 @@ async def approve_transit_request(
 @router.post("/transit/requests/{request_id}/pickup", response_model=TransitRequestResponse)
 async def mark_item_picked_up(
     request_id: int,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Mark an item as picked up. Requires STAFF role."""
@@ -580,7 +580,7 @@ async def mark_item_picked_up(
 @router.post("/transit/requests/{request_id}/receive", response_model=TransitRequestResponse)
 async def receive_transit_item(
     request_id: int,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Receive a transit item. Requires STAFF role."""
@@ -594,7 +594,7 @@ async def receive_transit_item(
 async def cancel_transit_request(
     request_id: int,
     reason: str | None = Query(None),
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Cancel a transit request. Requires STAFF role."""
@@ -611,7 +611,7 @@ async def cancel_transit_request(
 @router.post("/transit/shipments", response_model=TransitShipmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_shipment(
     data: TransitShipmentCreate,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Create a transit shipment. Requires STAFF role."""
@@ -665,7 +665,7 @@ async def get_shipment(
 async def add_item_to_shipment(
     shipment_id: int,
     transit_request_id: int,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Add an item to a shipment. Requires STAFF role."""
@@ -681,7 +681,7 @@ async def add_item_to_shipment(
 async def ship_shipment(
     shipment_id: int,
     tracking_number: str | None = Query(None),
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Mark a shipment as shipped. Requires STAFF role."""
@@ -694,7 +694,7 @@ async def ship_shipment(
 @router.post("/transit/shipments/{shipment_id}/receive", response_model=TransitShipmentResponse)
 async def receive_shipment(
     shipment_id: int,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: TransitService = Depends(get_transit_service),
 ):
     """Receive a shipment. Requires STAFF role."""
@@ -802,7 +802,7 @@ async def get_branch_circulation_trend(
 async def assign_item_to_branch(
     branch_id: int,
     data: BranchItemCopyCreate,
-    current_user: User = Depends(require_role(UserRole.STAFF)),
+    current_user: User = Depends(require_staff),
     service: BranchService = Depends(get_branch_service),
 ):
     """Assign an item to a branch. Requires STAFF role."""
@@ -841,7 +841,7 @@ async def get_items_away_from_home(
 async def close_today(
     branch_id: int,
     data: CloseTodayRequest,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """
@@ -872,6 +872,7 @@ async def close_today(
 async def get_closure_status(
     branch_id: int,
     closure_id: int,
+    current_user: User = Depends(require_staff),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get comprehensive status of a closure including all notifications and integrations."""
@@ -885,6 +886,7 @@ async def get_closure_status(
 async def get_closure_completion(
     branch_id: int,
     closure_id: int,
+    current_user: User = Depends(require_staff),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get summary of closure completion status."""
@@ -912,6 +914,7 @@ async def get_patrons_with_holds(
 async def get_affected_events(
     branch_id: int,
     closure_id: int,
+    current_user: User = Depends(require_staff),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get list of events that fall during the closure period."""
@@ -940,7 +943,7 @@ async def update_external_services(
     branch_id: int,
     closure_id: int,
     data: UpdateExternalServicesRequest,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Update status of external service integrations (website, maps, social media, etc.)."""
@@ -960,7 +963,7 @@ async def notify_partners(
     branch_id: int,
     closure_id: int,
     data: NotifyPartnersRequest,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Notify partner organizations about the closure."""
@@ -976,7 +979,7 @@ async def schedule_reopening(
     branch_id: int,
     closure_id: int,
     data: ScheduleReopeningRequest,
-    current_user: User = Depends(require_role(UserRole.ADMIN)),
+    current_user: User = Depends(require_admin),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Schedule reopening with announcement message."""
@@ -990,6 +993,7 @@ async def schedule_reopening(
 @router.get("/{branch_id}/closures/active", response_model=list[BranchClosureResponse])
 async def get_active_closures(
     branch_id: int,
+    current_user: User = Depends(require_staff),
     service: ClosureManagementService = Depends(get_closure_management_service),
 ):
     """Get all currently active closures for a branch."""

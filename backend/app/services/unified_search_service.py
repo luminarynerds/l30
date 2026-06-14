@@ -320,10 +320,37 @@ class UnifiedSearchService:
                     )
                 )
 
-            # Execute all searches concurrently
-            # Each search method handles its own errors and returns [] on failure
-            with tracer.start_as_current_span("unified_search.parallel_sources"):
-                results_lists = await asyncio.gather(*search_tasks)
+            # Run sources sequentially inside an overall 30 s timeout. They
+            # share one AsyncSession (self.db), which is NOT safe for
+            # concurrent use: gathering them raced on connection provisioning
+            # and silently dropped local catalog results (SQLAlchemy
+            # InvalidRequestError "session is provisioning a new connection").
+            # Sequential keeps the shared session correct; two local DB queries
+            # on one connection cannot truly parallelize anyway. The timeout
+            # still bounds a slow source per issue #1306.
+            with tracer.start_as_current_span("unified_search.sources"):
+                raw_results = []
+
+                async def _run_sources():
+                    for coro in search_tasks:
+                        raw_results.append(await coro)
+
+                try:
+                    await asyncio.wait_for(_run_sources(), timeout=30)
+                except asyncio.TimeoutError:
+                    logger.warning(
+                        "unified_search timeout",
+                        extra={
+                            "completed": len(raw_results),
+                            "total": len(search_tasks),
+                        },
+                    )
+                    # Close source coroutines that never started, then pad so
+                    # downstream zip/merge stays aligned with searched_sources.
+                    for coro in search_tasks[len(raw_results):]:
+                        coro.close()
+                    while len(raw_results) < len(search_tasks):
+                        raw_results.append(([], 0))
 
             # Same order tasks were appended to search_tasks above: local then indie.
             searched_sources: list[ContentSource] = []
@@ -332,8 +359,8 @@ class UnifiedSearchService:
             if ContentSource.INDIE in sources:
                 searched_sources.append(ContentSource.INDIE)
 
-            # results_lists is now a list of (results, total) tuples, in task order
-            per_source: list[tuple[list[UnifiedSearchResult], int]] = list(results_lists)
+            # raw_results is a list of (results, total) tuples, in task order
+            per_source: list[tuple[list[UnifiedSearchResult], int]] = list(raw_results)
 
             sources_searched: list[str] = [s.value for s in searched_sources]
             source_counts: dict[str, int] = {
