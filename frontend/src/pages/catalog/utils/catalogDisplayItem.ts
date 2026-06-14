@@ -9,7 +9,9 @@ export type CatalogDisplayItem = CatalogItem & { source?: string }
 
 export function toDisplayItem(r: UnifiedSearchResult): CatalogDisplayItem {
   return {
-    id: Number(r.source_id) || 0,
+    id: r.source === 'indie'
+      ? (parseInt(r.source_id.replace(/^indie:/, ''), 10) || Number(r.source_id) || 0)
+      : (Number(r.source_id) || 0),
     title: r.title,
     author: r.author,
     item_type: r.format as CatalogItem['item_type'],
