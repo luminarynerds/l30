@@ -41,10 +41,20 @@ async def invalidate_report_cache(report_type: Optional[str] = None) -> int:
         patterns = list(_REPORT_TYPE_PREFIXES.values())
 
     count = 0
-    for pat in patterns:
-        async for key in redis.scan_iter(match=pat, count=200):
-            await redis.delete(key)
-            count += 1
+    try:
+        for pat in patterns:
+            async for key in redis.scan_iter(match=pat, count=200):
+                await redis.delete(key)
+                count += 1
+    except (RedisError, OSError, RuntimeError) as exc:
+        # Best-effort: a Redis hiccup must never break the circulation operation
+        # that triggered this (checkout/renew/return). Stale report cache self-
+        # heals on the next write or TTL expiry.
+        logger.warning(
+            "Report cache invalidation failed (scope=%s): %s",
+            report_type or "all", exc,
+        )
+        return count
 
     if count:
         scope = report_type or "all"
