@@ -477,34 +477,54 @@ async def reconcile_metislib_borrow_sync() -> int:
 
             client = get_metislib_client()
 
+            # Commit per row: each remote call is a side effect, so persist its
+            # result immediately. A later DB failure then strands only the
+            # unprocessed tail instead of replaying every succeeded remote call.
             for borrow in rows:
                 try:
                     ebook = await db.get(IndieEbook, borrow.ebook_id)
                     patron = generate_patron_hash(borrow.user_id)
                     if borrow.metislib_sync_state == MetisLibSyncState.borrow_failed:
                         if not ebook or not ebook.metislib_ebook_id:
+                            # Local-only title: nothing to mirror.
                             borrow.metislib_sync_state = MetisLibSyncState.not_required
-                            continue
-                        result = await client.borrow_indie(ebook.metislib_ebook_id, patron)
-                        mid = result.get("borrow_id")
-                        if not mid:
-                            ctx.record_failure(
-                                error=RuntimeError("MetisLib borrow returned no borrow_id"),
-                                entity_type="indie_ebook_borrow", entity_id=borrow.id,
-                            )
-                            continue
-                        borrow.metislib_borrow_id = mid
-                        borrow.metislib_sync_state = MetisLibSyncState.synced
+                        else:
+                            result = await client.borrow_indie(ebook.metislib_ebook_id, patron)
+                            mid = result.get("borrow_id")
+                            if not mid:
+                                await db.rollback()
+                                ctx.record_failure(
+                                    error=RuntimeError("MetisLib borrow returned no borrow_id"),
+                                    entity_type="indie_ebook_borrow", entity_id=borrow.id,
+                                )
+                                continue
+                            borrow.metislib_borrow_id = mid
+                            borrow.metislib_sync_state = MetisLibSyncState.synced
                     else:  # return_failed
                         if borrow.metislib_borrow_id:
                             await client.return_indie(borrow.metislib_borrow_id, patron)
-                        borrow.metislib_sync_state = MetisLibSyncState.synced
+                            borrow.metislib_sync_state = MetisLibSyncState.synced
+                        elif not ebook or not ebook.metislib_ebook_id:
+                            # Never had a MetisLib borrow -> nothing to return.
+                            borrow.metislib_sync_state = MetisLibSyncState.not_required
+                        else:
+                            # return_failed with no borrow id: can't auto-reconcile;
+                            # keep it surfacing rather than silently marking synced.
+                            await db.rollback()
+                            ctx.record_failure(
+                                error=RuntimeError(
+                                    "return_failed borrow has no metislib_borrow_id"
+                                ),
+                                entity_type="indie_ebook_borrow", entity_id=borrow.id,
+                            )
+                            continue
+                    await db.commit()
                     reconciled += 1
                     ctx.record_success()
                 except Exception as e:  # keep going; the job surfaces failures
+                    await db.rollback()
                     logger.warning("Reconcile failed for borrow %d: %s", borrow.id, e)
                     ctx.record_failure(
                         error=e, entity_type="indie_ebook_borrow", entity_id=borrow.id,
                     )
-            await db.commit()
     return reconciled
