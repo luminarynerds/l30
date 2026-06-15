@@ -94,3 +94,46 @@ async def test_return_marks_failed_when_metislib_raises(db, test_patron, monkeyp
     )
     out = await IndieLendingService().return_ebook(borrow, rating=None, db=db)
     assert out.metislib_sync_state == MetisLibSyncState.return_failed
+
+
+# --- Task 5: reconcile job retries failed syncs ------------------------------
+
+class _SessionCtx:
+    """Async-context wrapper yielding the test session without closing it."""
+    def __init__(self, session):
+        self._s = session
+
+    async def __aenter__(self):
+        return self._s
+
+    async def __aexit__(self, *a):
+        return False
+
+
+@pytest.mark.asyncio
+async def test_reconcile_retries_failed_borrow_sync(db, test_patron, monkeypatch):
+    from app.services.schedulers.indie_lending_jobs import reconcile_metislib_borrow_sync
+    ebook = IndieEbook(title="Retry me", metislib_ebook_id=4321)
+    db.add(ebook)
+    await db.flush()
+    borrow = IndieEbookBorrow(
+        ebook_id=ebook.id, user_id=test_patron.id,
+        due_at=datetime.now(timezone.utc) + timedelta(days=21),
+        access_token="tok-recon", status=BorrowStatus.active,
+        metislib_sync_state=MetisLibSyncState.borrow_failed,
+    )
+    db.add(borrow)
+    await db.flush()
+    monkeypatch.setattr(
+        "app.services.metislib_client.get_metislib_client",
+        lambda: _fake_client(borrow_id=777),
+    )
+    monkeypatch.setattr(
+        "app.services.schedulers.indie_lending_jobs.AsyncSessionLocal",
+        lambda: _SessionCtx(db),
+    )
+    n = await reconcile_metislib_borrow_sync()
+    await db.refresh(borrow)
+    assert borrow.metislib_sync_state == MetisLibSyncState.synced
+    assert borrow.metislib_borrow_id == 777
+    assert n == 1

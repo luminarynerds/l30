@@ -103,6 +103,7 @@ from .embedding_jobs import backfill_catalog_embeddings
 from .community_metrics_jobs import generate_community_metrics_snapshots
 from .indie_lending_jobs import (
     expire_overdue_indie_borrows,
+    reconcile_metislib_borrow_sync,
     send_indie_due_soon_notifications,
     send_indie_author_release_digests,
 )
@@ -792,6 +793,16 @@ def init_scheduler() -> None:
         "indie_borrow_expiry",
         ScheduleType.INDIE_LENDING,
         "Indie Ebook Borrow Expiry",
+        misfire_grace_time=3600,
+    )
+
+    # Hourly reconcile of failed L30->MetisLib borrow/return syncs (no silent drift)
+    _add_job_to_unified(
+        reconcile_metislib_borrow_sync,
+        CronTrigger(minute=15),
+        "indie_metislib_sync_reconcile",
+        ScheduleType.INDIE_LENDING,
+        "Indie MetisLib Borrow-Sync Reconcile",
         misfire_grace_time=3600,
     )
 
