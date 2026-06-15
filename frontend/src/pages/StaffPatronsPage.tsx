@@ -15,8 +15,8 @@ import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import AddPatronModal from "../components/staff/AddPatronModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
-import { getPatronStatistics, renewCheckout, returnItem, cancelHold } from "../api/api"
-import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds, staffCheckoutHold } from "../api/staff-api"
+import { getPatronStatistics, returnItem, cancelHold } from "../api/api"
+import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType, getPatronCheckouts, getPatronHolds, staffCheckoutHold, staffRenewCheckout } from "../api/staff-api"
 import type { CardStatusFilter, PatronAdvancedFilters, Patron } from "@/api/staff-api/patrons"
 import type { ExpiringCardBand } from "../components/staff/patrons/PatronStatisticsDashboard"
 
@@ -356,11 +356,28 @@ export default function StaffPatronsPage(): React.ReactElement {
   const handleRenew = useCallback(async (checkoutId: number) => {
     if (!token) return
     try {
-      await renewCheckout(token, checkoutId)
+      await staffRenewCheckout(token, checkoutId)
       toast.success("Item renewed")
       await refreshCheckouts()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Renewal failed")
+      const msg = err instanceof Error ? err.message : "Renewal failed"
+      // Renewal cap is the only block staff can override here. The hold-queue
+      // block ("someone else is waiting") is intentionally not overridable.
+      if (/maximum number of/i.test(msg)) {
+        if (window.confirm(`${msg}\n\nOverride and renew anyway? (Staff override, recorded in the audit log.)`)) {
+          try {
+            await staffRenewCheckout(token, checkoutId, true)
+            toast.success("Item renewed (staff override)")
+            await refreshCheckouts()
+            return
+          } catch (err2) {
+            toast.error(err2 instanceof Error ? err2.message : "Override renewal failed")
+            throw err2
+          }
+        }
+        return
+      }
+      toast.error(msg)
       throw err
     }
   }, [token, refreshCheckouts])

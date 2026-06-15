@@ -787,6 +787,7 @@ async def renew_checkout(
     create_lifecycle_event_func=None,
     *,
     is_staff_operation: bool = False,
+    force: bool = False,
 ) -> None:
     if checkout.status not in [CheckoutStatus.active, CheckoutStatus.overdue]:
         raise ConflictError(
@@ -800,15 +801,23 @@ async def renew_checkout(
         user, db, is_staff_operation=is_staff_operation, operation="renewal"
     )
 
-    # Check renewal limit based on role settings
+    # Check renewal limit based on role settings. A staff force-renew
+    # (force=True) may push past the cap; the renewal is still recorded.
     max_renewals = await get_max_renewals(user, db)
+    overrode_cap = False
     if checkout.renewal_count >= max_renewals:
-        raise BusinessLogicError(
-            code=ErrorCode.QUOTA_EXCEEDED,
-            message=(
-                f"You have already renewed this item the maximum number of "
-                f"times ({max_renewals}). It needs to be returned."
-            ),
+        if not force:
+            raise BusinessLogicError(
+                code=ErrorCode.QUOTA_EXCEEDED,
+                message=(
+                    f"You have already renewed this item the maximum number of "
+                    f"times ({max_renewals}). It needs to be returned."
+                ),
+            )
+        overrode_cap = True
+        logger.warning(
+            "Staff force-renew past cap: checkout %s patron %s (%s/%s)",
+            checkout.id, user.id, checkout.renewal_count, max_renewals,
         )
 
     # Lock holds to prevent race condition where a hold is placed between check and renewal
@@ -859,12 +868,13 @@ async def renew_checkout(
             db=db,
             item_copy_id=checkout.item_copy_id,
             event_type=LifecycleEventType.RENEWED,
-            description=f"Checkout renewed ({checkout.renewal_count}/{max_renewals})",
+            description=f"Checkout renewed ({checkout.renewal_count}/{max_renewals})" + (" [staff override]" if overrode_cap else ""),
             metadata={
                 "patron_id": user.id,
                 "old_due_date": old_due_date.isoformat(),
                 "new_due_date": checkout.due_date.isoformat(),
                 "renewal_count": checkout.renewal_count,
+                "staff_override": overrode_cap,
             },
             performed_by_id=user.id,
             related_checkout_id=checkout.id,
