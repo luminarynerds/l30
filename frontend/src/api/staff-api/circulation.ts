@@ -182,6 +182,24 @@ export async function renewAllEligible(token: string, patronId: number): Promise
   }
 }
 
+export async function staffRenewCheckout(
+  token: string,
+  checkoutId: number,
+  override = false,
+): Promise<Checkout> {
+  try {
+    return await fetchApi<Checkout>(
+      `/staff/override-renew/${checkoutId}?override=${override}`,
+      { method: 'POST', token },
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Renewal failed')
+    }
+    throw error
+  }
+}
+
 export async function returnAllItems(token: string, patronId: number): Promise<ReturnAllResponse> {
   try {
     return await fetchApi<ReturnAllResponse>(`/staff/patrons/${patronId}/return-all`, {

@@ -12,12 +12,78 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.rate_limit import limiter
+from ....models.catalog import CatalogItem
 from ....models.circulation import Checkout
 from ....models.inventory import ItemCopy
 from ....models.user import User
+from ....schemas.circulation import CheckoutResponse
 from ..dependencies import require_staff
 
 router = APIRouter(prefix="/staff", tags=["staff-circulation-checkin"])
+
+
+@router.post("/override-renew/{checkout_id}", response_model=CheckoutResponse)
+@limiter.limit("30/minute")
+async def staff_override_renew(
+    request: Request,
+    checkout_id: int,
+    override: bool = Query(
+        False,
+        description="When true, renew past the per-patron renewal cap. The "
+                    "overdue-grace cutoff is always waived for staff; the "
+                    "hold queue still blocks when another patron is waiting.",
+    ),
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Staff renew a single checkout on behalf of any patron (desk override).
+
+    Not scoped to the caller's own checkouts and skips the overdue cutoff.
+    With override=True staff may also renew past the renewal cap (audit-
+    logged). The hold queue still applies, so a waiting patron is never
+    bumped.
+    """
+    from ....services.checkout_service import renew_checkout
+    from ..lifecycle import create_lifecycle_event
+
+    result = await db.execute(
+        select(Checkout).where(Checkout.id == checkout_id).with_for_update()
+    )
+    checkout = result.scalar_one_or_none()
+    if not checkout:
+        raise HTTPException(status_code=404, detail="Checkout not found")
+
+    patron_result = await db.execute(
+        select(User).where(User.id == checkout.user_id)
+    )
+    patron = patron_result.scalar_one_or_none()
+    if not patron:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    await renew_checkout(
+        checkout, patron, db, create_lifecycle_event,
+        is_staff_operation=True, force=override,
+    )
+
+    item_result = await db.execute(
+        select(CatalogItem).where(CatalogItem.id == checkout.item_id)
+    )
+    item = item_result.scalar_one_or_none()
+
+    await db.commit()
+
+    return CheckoutResponse(
+        id=checkout.id,
+        user_id=checkout.user_id,
+        item_id=checkout.item_id,
+        status=checkout.status,
+        checked_out_at=checkout.checked_out_at,
+        due_date=checkout.due_date,
+        returned_at=checkout.returned_at,
+        renewal_count=checkout.renewal_count,
+        item_title=item.title if item else None,
+        item_author=item.author if item else None,
+    )
 
 
 @router.post("/checkin-barcode")
