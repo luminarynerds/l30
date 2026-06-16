@@ -49,10 +49,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   ]
 
   const searchChips = [
-    { key: 'grief', label: t('home.hero.chip.grief', 'Books about grief, for kids') },
-    { key: 'tedlasso', label: t('home.hero.chip.tedlasso', 'Something like Ted Lasso') },
+    { key: 'forkids', label: t('home.hero.chip.forkids', 'Books for kids') },
+    { key: 'cozymysteries', label: t('home.hero.chip.cozymysteries', 'Cozy mysteries') },
     { key: 'largeprint', label: t('home.hero.chip.largeprint', 'Large-print mysteries') },
-    { key: 'quiet', label: t('home.hero.chip.quiet', 'Quiet picture books') },
+    { key: 'picturebooks', label: t('home.hero.chip.picturebooks', 'Picture books') },
   ]
 
   const searchPrompts = [
