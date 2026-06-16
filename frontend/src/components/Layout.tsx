@@ -166,6 +166,9 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [shortcutHelpOpen, setShortcutHelpOpen] = useState(false)
   const isStaffUser = Boolean(user && (['staff', 'admin', 'super_admin', 'director', 'legal', 'bookmobile', 'homebond'].includes(user.role) || user.is_board_member))
+  // On staff/admin routes the left rail is the real nav, so suppress the
+  // public marketing nav (catalog/events/dropdowns) from the top header.
+  const isStaffRoute = location.pathname.startsWith('/staff') || location.pathname.startsWith('/admin')
 
   // Track whether we're at lg+ width — skip-link targets differ between
   // desktop (`#main-navigation`) and mobile (`#mobile-bottom-nav`), and the
@@ -437,8 +440,10 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4"
                 aria-label={t('navigation.mainNavigation')}
               >
+                {/* On staff/admin routes the left rail is the nav, so the public
+                    marketing links are hidden (isStaffRoute). */}
                 {/* Essentials Mode: minimal nav — 4 direct links, no dropdowns */}
-                {isEssentialsMode ? (
+                {!isStaffRoute && (isEssentialsMode ? (
                   <>
                     {isFeatureEnabled('collection_management_enabled') && (
                     <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
@@ -515,7 +520,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                       </div>
                     )}
                   </>
-                )}
+                ))}
               </nav>
 
               {/* Right side actions */}
