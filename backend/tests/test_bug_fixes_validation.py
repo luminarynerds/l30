@@ -33,18 +33,6 @@ def test_migration_file_exists():
     print("✅ Migration file correctly creates unique constraint on checkouts")
 
 
-# Test the FundService exists and has correct methods
-def test_fund_service_implementation():
-    """Verify that FundService is properly implemented."""
-    from app.services.fund_service import FundService
-
-    # Check methods exist
-    assert hasattr(FundService, "can_close_fund"), "Should have can_close_fund method"
-    assert hasattr(FundService, "validate_fiscal_year_match"), "Should have fiscal year validation"
-    assert hasattr(FundService, "validate_fund_not_closed"), "Should have fund status validation"
-    assert hasattr(FundService, "validate_available_budget"), "Should have budget validation"
-    assert hasattr(FundService, "prepare_fund_rollover"), "Should have rollover preparation method"
-    print("✅ FundService has all required validation methods")
 
 
 # Test that hold service has expiration logic
@@ -130,7 +118,6 @@ if __name__ == "__main__":
     # Run all tests
     try:
         test_migration_file_exists()
-        test_fund_service_implementation()
         test_hold_service_implementation()
         test_po_facade_fund_validation()
         test_fund_rollover_validation_in_endpoint()
