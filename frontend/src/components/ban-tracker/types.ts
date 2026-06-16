@@ -100,10 +100,11 @@ export interface BanReportMatch extends AdminBanReport {
 
 export interface AdminBanStats {
   total_reports: number
-  states_affected: number
-  catalog_matches: number
-  top_ban_type: string
-  top_ban_type_count: number
+  total_states: number
+  total_catalog_matches: number
+  by_state: Record<string, number>
+  by_type: Record<string, number>
+  by_reason: Record<string, number>
 }
 
 export interface AlertCount {
