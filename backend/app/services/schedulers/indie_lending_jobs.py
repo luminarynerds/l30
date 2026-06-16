@@ -521,7 +521,7 @@ async def reconcile_metislib_borrow_sync() -> int:
                     await db.commit()
                     reconciled += 1
                     ctx.record_success()
-                except Exception as e:  # keep going; the job surfaces failures
+                except Exception as e:  # noqa: BLE001  # per-borrow resilience boundary; keep going, the job surfaces failures
                     await db.rollback()
                     logger.warning("Reconcile failed for borrow %d: %s", borrow.id, e)
                     ctx.record_failure(
