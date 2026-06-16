@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Loader2, Settings } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
@@ -21,7 +22,7 @@ export function SettingsTab(): React.ReactElement {
       <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
       <div className="space-y-4">
         <ProfileEditSection />
-        <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
+        <div className="p-4 bg-lsc-cream dark:bg-earth-800 rounded-xl">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.privacy')}</h3>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>
           <label className={`flex items-center space-x-3 ${isSavingPrivacy ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
@@ -79,6 +80,17 @@ export function SettingsTab(): React.ReactElement {
               {isSavingAggregate && <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/60" />}
             </div>
           </label>
+        </div>
+        <div className="p-4 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Accessibility</h3>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">Customize text size, contrast, motion, and other display preferences.</p>
+          <Link
+            to="/accessibility/settings"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+          >
+            <Settings className="w-4 h-4" aria-hidden="true" />
+            Accessibility settings
+          </Link>
         </div>
         <CalendarSubscribeCard />
       </div>

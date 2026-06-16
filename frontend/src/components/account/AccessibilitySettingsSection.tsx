@@ -11,11 +11,10 @@
  * - Preset profiles for quick setup
  * - Grouped settings by need type
  */
-import React, { useState } from 'react'
-import { Loader2, RotateCcw } from 'lucide-react'
+import React from 'react'
+import { RotateCcw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
-import { usePreferences } from '../../contexts/PreferencesContext'
 import { useUnifiedAccessibility } from '../../features/accessibility'
 import { PRESETS } from '../../lib/neurodivergent-presets'
 import type { SettingsPreset } from '../../types/neurodivergent-settings'
@@ -29,28 +28,13 @@ import { SoundFeedbackSection } from './accessibility/SoundFeedbackSection'
 
 export const AccessibilitySettingsSection: React.FC = () => {
   const { t } = useTranslation()
-  const { preferences, updatePreferences, loading } = usePreferences()
   const {
     applyLegacyPreset,
     resetSettings,
     announceToScreenReader,
     getCurrentPreset,
   } = useUnifiedAccessibility()
-  const [saving, setSaving] = useState(false)
   const currentPreset = getCurrentPreset()
-
-  const handlePreferenceChange = async (key: string, value: boolean | string) => {
-    setSaving(true)
-    try {
-      await updatePreferences({ [key]: value })
-      toast.success(t('toast.settingsUpdated'))
-      announceToScreenReader(`${key} setting updated`)
-    } catch {
-      toast.error(t('components.account.accessibilitySettingsSection.couldNotSaveSettingsPlease'))
-    } finally {
-      setSaving(false)
-    }
-  }
 
   const handlePresetSelect = (presetId: SettingsPreset) => {
     if (presetId === 'standard') {
@@ -71,15 +55,6 @@ export const AccessibilitySettingsSection: React.FC = () => {
     announceToScreenReader('All settings reset to defaults')
   }
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 gap-4">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your settings...</p>
-      </div>
-    )
-  }
-
   return (
     <div className="space-y-8">
       <div>
@@ -94,17 +69,9 @@ export const AccessibilitySettingsSection: React.FC = () => {
 
       <PresetSelector currentPreset={currentPreset} onSelect={handlePresetSelect} />
 
-      <ReadingVisionSection
-        preferences={preferences}
-        onPreferenceChange={handlePreferenceChange}
-        saving={saving}
-      />
+      <ReadingVisionSection />
 
-      <MotionAnimationSection
-        preferences={preferences}
-        onPreferenceChange={handlePreferenceChange}
-        saving={saving}
-      />
+      <MotionAnimationSection />
 
       <FocusConcentrationSection />
 
@@ -124,20 +91,13 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
           <button
             onClick={handleReset}
-            className="flex items-center gap-2 px-4 py-2 text-status-danger-600 dark:text-status-danger-400 border-2 border-status-danger-200 dark:border-status-danger-800 rounded-xl hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-status-danger-700 dark:text-status-danger-400 border-2 border-status-danger-200 dark:border-status-danger-800 rounded-xl hover:bg-status-danger-50 dark:bg-status-danger-900/20 dark:hover:bg-status-danger-900/20 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             Reset to Defaults
           </button>
         </div>
       </div>
-
-      {saving && (
-        <div className="fixed bottom-4 right-4 flex items-center gap-2 px-4 py-2 bg-lsc-dark text-white rounded-xl shadow-lg">
-          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-          <span className="text-sm">Saving...</span>
-        </div>
-      )}
     </div>
   )
 }

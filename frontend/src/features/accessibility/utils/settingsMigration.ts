@@ -221,16 +221,6 @@ export function migrateNeurodivergentToAccessibility(
       // Session resume → persist session
       modern.persistSession = exec.sessionResume ?? modern.persistSession;
 
-      // Task breakdown → show step indicators
-      if (exec.taskBreakdown) {
-        modern.showStepIndicators = true;
-      }
-
-      // Progress tracking → already shown in modern system
-      if (exec.progressTracking) {
-        modern.showStepIndicators = true;
-      }
-
       // Decision help → simplified view / reduced cognitive load
       if (exec.decisionHelp) {
         modern.reducedCognitiveLoad = true;
@@ -397,8 +387,8 @@ export function migrateAccessibilityToNeurodivergent(
       sessionResume: modern.persistSession ?? true,
       decisionHelp: modern.reducedCognitiveLoad ?? false,
       simplifiedChoices: modern.simplifiedView ?? false,
-      taskBreakdown: modern.showStepIndicators ?? false,
-      progressTracking: modern.showStepIndicators ?? true,
+      taskBreakdown: false,
+      progressTracking: true,
     },
     sensory: {
       fontFamily: modern.dyslexiaFont ? 'dyslexic' : 'standard',

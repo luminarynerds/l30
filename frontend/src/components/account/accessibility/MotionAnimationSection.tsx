@@ -3,17 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { VolumeX, Zap, ZapOff } from 'lucide-react'
-import type { UserPreferences } from '../../../contexts/PreferencesContext'
 import { useUnifiedAccessibility } from '../../../features/accessibility'
 import { CollapsibleSection, SettingToggle } from './controls'
 
-interface MotionAnimationSectionProps {
-  preferences: UserPreferences
-  onPreferenceChange: (key: string, value: boolean | string) => void
-  saving: boolean
-}
-
-export function MotionAnimationSection({ preferences, onPreferenceChange, saving }: MotionAnimationSectionProps) {
+export function MotionAnimationSection() {
   const { settings, updateSetting } = useUnifiedAccessibility()
 
   return (
@@ -25,10 +18,9 @@ export function MotionAnimationSection({ preferences, onPreferenceChange, saving
       <SettingToggle
         label="Reduce Motion"
         description="Turn off or slow down animations and transitions. This helps if motion makes you feel uncomfortable or distracted."
-        checked={preferences.reduced_motion}
-        onChange={(checked) => onPreferenceChange('reduced_motion', checked)}
+        checked={settings.reduceMotion}
+        onChange={(checked) => updateSetting('reduceMotion', checked)}
         icon={<ZapOff className="w-4 h-4" />}
-        disabled={saving}
       />
 
       <SettingToggle

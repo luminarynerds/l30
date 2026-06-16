@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
+import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail, Settings } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 
@@ -11,6 +12,20 @@ export default function AccessibilityPage(): JSX.Element {
   const { t } = useTranslation()
   return (
     <div className="space-y-8">
+      {/* CTA to accessibility settings */}
+      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-between gap-4 border border-lsc-border dark:border-earth-700">
+        <p className="text-lsc-dark dark:text-lsc-cream text-sm">
+          Looking to change how this site looks and feels?
+        </p>
+        <Link
+          to="/accessibility/settings"
+          className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+        >
+          <Settings className="w-4 h-4" aria-hidden="true" />
+          Adjust your accessibility settings
+        </Link>
+      </div>
+
       {/* Software Accessibility Conformance — for procurement, school IT, and a11y reviewers */}
       <section
         id="software-conformance"

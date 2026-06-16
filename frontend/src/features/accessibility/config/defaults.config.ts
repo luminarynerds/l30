@@ -140,9 +140,7 @@ function createDefaultSettings(): AccessibilitySettings {
     plainLanguage: false,
     removeTimePressure: false,
     hideDecorativeImages: false,
-    showStepIndicators: false,
     explicitConfirmations: false,
-    numberedLists: false,
     lineFocusGuide: false,
     persistSession: true, // Default to enabled for better UX
 
