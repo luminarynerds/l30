@@ -84,6 +84,7 @@ const StaffAuditReversalPage = lazyWithRetry(() => import('../pages/StaffAuditRe
 const ReleasesManagementPage = lazyWithRetry(() => import('../pages/ReleasesManagementPage'), 'staff-releases-management-page')
 const ShiftSwapBoard = lazyWithRetry(() => import('../pages/ShiftSwapBoard'), 'staff-shift-swap-board')
 const FairSchedulingDashboardPage = lazyWithRetry(() => import("../pages/FairSchedulingDashboardPage"), 'staff-fair-scheduling-dashboard-page')
+const StaffPtoPage = lazyWithRetry(() => import('../pages/StaffPtoPage'), 'staff-pto-page')
 const FairSchedulingGeneratePage = lazyWithRetry(() => import("../pages/FairSchedulingGeneratePage"), 'staff-fair-scheduling-generate-page')
 const FairSchedulingExplanationsPage = lazyWithRetry(() => import("../pages/FairSchedulingExplanationsPage"), 'staff-fair-scheduling-explanations-page')
 const FairSchedulingCallOutsPage = lazyWithRetry(() => import("../pages/FairSchedulingCallOutsPage"), 'staff-fair-scheduling-call-outs-page')
@@ -314,6 +315,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="releases" element={<Auth><ReleasesManagementPage /></Auth>} />
       <Route path="shift-swap" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><ShiftSwapBoard /></Auth></RequireFeature>} />
       <Route path="fair-scheduling" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingDashboardPage /></Auth></RequireFeature>} />
+      <Route path="pto" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><StaffPtoPage /></Auth></RequireFeature>} />
       <Route path="fair-scheduling/generate" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingGeneratePage /></Auth></RequireFeature>} />
       <Route path="fair-scheduling/explanations" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingExplanationsPage /></Auth></RequireFeature>} />
       <Route path="fair-scheduling/call-outs" element={<RequireFeature feature="staff_scheduling_enabled"><Auth><FairSchedulingCallOutsPage /></Auth></RequireFeature>} />
