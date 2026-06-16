@@ -198,7 +198,7 @@ export default function BookClubsPage(): React.ReactElement {
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
         >
           <span className="sr-only">Loading book clubs</span>
           {Array.from({ length: 6 }).map((_, i) => (
@@ -237,7 +237,7 @@ export default function BookClubsPage(): React.ReactElement {
 
       {/* Club Cards */}
       {!loading && !error && filteredClubs.length > 0 && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredClubs.map((club) => {
             const nextMeeting = club.next_meeting_date ? new Date(club.next_meeting_date) : null
             const nextMeetingFriendly = nextMeeting
