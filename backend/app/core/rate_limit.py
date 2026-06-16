@@ -31,9 +31,45 @@ def _client_identity(request: Request) -> str:
 # slowapi) to use Redis. Falls back to in-memory if the URI is empty.
 _storage_uri = settings.redis_url if settings.redis_url else "memory://"
 
-limiter = Limiter(
+
+class ResilientLimiter(Limiter):
+    """Limiter that degrades gracefully when Redis is unreachable instead of
+    returning HTTP 500 on rate-limited routes (e.g. POST /auth/login during a
+    Redis outage or Docker network drift).
+
+    Two slowapi behaviors combine to 500 a request when Redis is down:
+
+    1. ``limiter.hit()`` raises ``redis.ConnectionError``. ``swallow_errors``
+       (set on the limiter below) suppresses that, allowing the request
+       through (fail-open).
+    2. But slowapi's async wrapper then unconditionally reads
+       ``request.state.view_rate_limit``, which is only set on the success
+       path, so a swallowed error resurfaces as a secondary ``AttributeError``
+       and still 500s. Setting the attribute defensively here closes that gap.
+
+    During an outage the per-route slowapi limit fails open; the global
+    rate_limit_middleware (which has its own in-memory fallback) keeps
+    enforcing limits. When Redis is healthy, behavior (including 429s) is
+    unchanged.
+    """
+
+    def _check_request_limit(self, request, endpoint_func, in_middleware=True):
+        try:
+            super()._check_request_limit(request, endpoint_func, in_middleware)
+        finally:
+            if not hasattr(request.state, "view_rate_limit"):
+                request.state.view_rate_limit = None
+
+
+limiter = ResilientLimiter(
     key_func=_client_identity,
     storage_uri=_storage_uri,
     strategy="fixed-window",
     enabled=settings.rate_limit_enabled,
+    # Fail open when Redis is unreachable instead of raising ConnectionError,
+    # which otherwise surfaces as a 500 on decorated routes like POST
+    # /auth/login. Requires ResilientLimiter (above) to also avoid the
+    # secondary view_rate_limit AttributeError. Normal limiting is unaffected
+    # when Redis is healthy.
+    swallow_errors=True,
 )

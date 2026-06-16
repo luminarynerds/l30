@@ -49,17 +49,17 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   ]
 
   const searchChips = [
-    { key: 'grief', label: t('home.hero.chip.grief', 'Books about grief, for kids') },
-    { key: 'tedlasso', label: t('home.hero.chip.tedlasso', 'Something like Ted Lasso') },
+    { key: 'forkids', label: t('home.hero.chip.forkids', 'Books for kids') },
+    { key: 'cozymysteries', label: t('home.hero.chip.cozymysteries', 'Cozy mysteries') },
     { key: 'largeprint', label: t('home.hero.chip.largeprint', 'Large-print mysteries') },
-    { key: 'quiet', label: t('home.hero.chip.quiet', 'Quiet picture books') },
+    { key: 'picturebooks', label: t('home.hero.chip.picturebooks', 'Picture books') },
   ]
 
   const searchPrompts = [
     t('home.hero.searchPrompts.0', 'What are you in the mood for?'),
     t('home.hero.searchPrompts.1', 'In the mood to discover something new?'),
     t('home.hero.searchPrompts.2', "We probably have it. Let's look."),
-    t('home.hero.searchPrompts.3', "Tell us what you're after — we'll find it."),
+    t('home.hero.searchPrompts.3', "Tell us what you're after — we'll help you find it."),
   ]
   const searchPrompt = searchPrompts[new Date().getDate() % searchPrompts.length]
 
