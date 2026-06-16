@@ -580,7 +580,7 @@ async def health_dashboard(
 
         cache_stats = await get_cache_stats()
         checks["cache"] = {
-            "status": "healthy" if cache_stats.get("redis_connected") else "degraded",
+            "status": "healthy" if cache_stats.get("connected") else "degraded",
             **cache_stats,
         }
     except Exception as e:  # noqa: BLE001  # health probe — must not crash on any infrastructure failure
