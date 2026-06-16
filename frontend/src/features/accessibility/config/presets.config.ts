@@ -58,7 +58,6 @@ export const ADHD_FOCUS_PRESET: AccessibilityPreset = {
     enhancedFocus: true,
     enhancedFocusOpacity: 70,
     preferPagination: true,
-    showStepIndicators: true,
   },
   tags: ['adhd', 'focus', 'attention', 'distraction'],
 };
@@ -175,8 +174,6 @@ export const SCREEN_READER_PRESET: AccessibilityPreset = {
     predictableNavigation: true,
     plainLanguage: true,
     reduceMotion: true,
-    showStepIndicators: true,
-    numberedLists: true,
     focusMode: false,
     blinders: false,
     preferPagination: true,

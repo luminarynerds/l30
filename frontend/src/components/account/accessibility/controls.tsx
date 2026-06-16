@@ -21,6 +21,7 @@ export function SettingToggle({ label, description, checked, onChange, icon, dis
         <div
           role="switch"
           aria-checked={checked}
+          aria-label={label}
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
