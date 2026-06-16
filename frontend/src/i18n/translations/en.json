@@ -2770,9 +2770,9 @@
         "3": "Tell us what you're after — we'll find it."
       },
       "chip": {
-        "grief": "Books about grief, for kids",
+        "forkids": "Books for kids",
         "largeprint": "Large-print mysteries",
-        "quiet": "Quiet picture books",
+        "picturebooks": "Picture books",
         "cozymysteries": "Cozy mysteries"
       }
     },
