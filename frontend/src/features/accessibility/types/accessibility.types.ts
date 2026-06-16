@@ -236,14 +236,8 @@ export interface AccessibilitySettings {
   /** Hide decorative images (reduce visual noise) */
   hideDecorativeImages: boolean;
 
-  /** Show step indicators for multi-step tasks */
-  showStepIndicators: boolean;
-
   /** Explicit confirmations for actions (reduce anxiety about mistakes) */
   explicitConfirmations: boolean;
-
-  /** Numbered list items (clear sequence) */
-  numberedLists: boolean;
 
   /** Line focus guide for reading (highlight current line) */
   lineFocusGuide: boolean;
@@ -499,9 +493,7 @@ export function isSettingKey(value: unknown): value is SettingKey {
     'plainLanguage',
     'removeTimePressure',
     'hideDecorativeImages',
-    'showStepIndicators',
     'explicitConfirmations',
-    'numberedLists',
     'lineFocusGuide',
     'persistSession',
     // Device settings

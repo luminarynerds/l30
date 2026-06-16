@@ -29,6 +29,7 @@ const BusinessResourcesPage = lazyWithRetry(() => import('../pages/BusinessResou
 // CommunityResourcesPage merged into LifeSituationsPage - redirect below
 // AboutUsPage merged into AboutPage - redirect below
 const AccessibilityPage = lazyWithRetry(() => import('../pages/AccessibilityPage'), 'accessibility-page')
+const AccessibilitySettingsPage = lazyWithRetry(() => import('../pages/AccessibilitySettingsPage'), 'accessibility-settings-page')
 const SecurityPage = lazyWithRetry(() => import('../pages/SecurityPage'), 'security-page')
 const TechSupportPage = lazyWithRetry(() => import('../pages/TechSupportPage'), 'tech-support-page')
 const TechPosterPage = lazyWithRetry(() => import('../pages/TechPosterPage'), 'tech-poster-page')
@@ -197,12 +198,13 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ai/legal" element={withFeature('ai_tools_enabled', <AiLegalPage />)} />
       <Route path="ai/agents" element={<Navigate to="/ask-librarian" replace />} />
       <Route path="accessibility" element={<AccessibilityPage />} />
+      <Route path="accessibility/settings" element={<AccessibilitySettingsPage />} />
       <Route path="security" element={<SecurityPage />} />
       <Route path="account" element={withAuth(<AccountPage />)} />
       <Route path="account/ban-tracker-subscriptions" element={withAuth(<BanTrackerSubscriptionsPage />)} />
       <Route path="account/preferences" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
       <Route path="account/settings" element={withAuth(<Navigate to="/account?tab=settings" replace />)} />
-      <Route path="account/settings/accessibility" element={withAuth(<Navigate to="/account" replace />)} />
+      <Route path="account/settings/accessibility" element={<Navigate to="/accessibility/settings" replace />} />
       <Route path="account/notifications" element={withAuth(<Navigate to="/account?tab=notifications" replace />)} />
       <Route path="my-account" element={<Navigate to="/account" replace />} />
       <Route path="my-account/checkouts" element={<Navigate to="/account?tab=checkouts" replace />} />

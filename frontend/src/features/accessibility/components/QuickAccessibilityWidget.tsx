@@ -648,7 +648,7 @@ export function QuickAccessibilityWidget({
                       </span>
                       <button
                         onClick={() => setShowSavePrompt(!showSavePrompt)}
-                        className="text-xs text-status-warning-600 dark:text-status-warning-400 hover:text-status-warning-700 dark:hover:text-status-warning-300 font-medium transition-colors"
+                        className="text-xs text-status-warning-700 dark:text-status-warning-400 hover:text-status-warning-800 dark:hover:text-status-warning-300 font-medium transition-colors"
                         aria-label="Save current settings as profile"
                       >
                         + Save Current
@@ -764,17 +764,29 @@ export function QuickAccessibilityWidget({
                   </button>
                 )}
 
-                {/* Link to the accessibility statement page */}
-                <Link
-                  to="/accessibility"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors mt-2 border-t border-lsc-border dark:border-earth-700 pt-3"
-                >
-                  <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
-                    <BookOpen className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">View our accessibility statement</span>
-                </Link>
+                {/* Links to accessibility pages */}
+                <div className="mt-2 border-t border-lsc-border dark:border-earth-700 pt-3 space-y-1">
+                  <Link
+                    to="/accessibility/settings"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+                  >
+                    <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                      <Settings className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">All accessibility settings</span>
+                  </Link>
+                  <Link
+                    to="/accessibility"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center gap-3 w-full p-3 rounded-lg text-left hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+                  >
+                    <div className="p-2 rounded-lg bg-earth-100 dark:bg-earth-800">
+                      <BookOpen className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">View our accessibility statement</span>
+                  </Link>
+                </div>
 
                 {/* Reset to defaults — one tap back to normal for patrons who
                     can't undo changes by hand. Two-step inline confirm because

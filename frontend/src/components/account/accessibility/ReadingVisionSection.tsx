@@ -3,23 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Eye, Sun, Type, Zap } from 'lucide-react'
-import type { UserPreferences } from '../../../contexts/PreferencesContext'
 import { useUnifiedAccessibility } from '../../../features/accessibility'
 import { CollapsibleSection, SegmentedControl, SettingToggle } from './controls'
 
-type FontSize = NonNullable<UserPreferences['font_size']>
-
-interface ReadingVisionSectionProps {
-  preferences: UserPreferences
-  onPreferenceChange: (key: string, value: boolean | string) => void
-  saving: boolean
-}
-
-const FONT_SIZES = ['small', 'medium', 'large'] as const
+const FONT_SIZES = ['normal', 'large', 'xlarge'] as const
 const LINE_SPACINGS = ['normal', 'relaxed', 'loose'] as const
 const LETTER_SPACINGS = ['normal', 'wide', 'wider'] as const
 
-export function ReadingVisionSection({ preferences, onPreferenceChange, saving }: ReadingVisionSectionProps) {
+export function ReadingVisionSection() {
   const { settings, updateSetting } = useUnifiedAccessibility()
 
   return (
@@ -32,19 +23,17 @@ export function ReadingVisionSection({ preferences, onPreferenceChange, saving }
       <SettingToggle
         label="Dyslexia-Friendly Font"
         description="Switches to Atkinson Hyperlegible, a typeface designed for character differentiation (b/d, 1/l/I, 0/O) and recommended by the British Dyslexia Association."
-        checked={preferences.dyslexia_font}
-        onChange={(checked) => onPreferenceChange('dyslexia_font', checked)}
+        checked={settings.dyslexiaFont}
+        onChange={(checked) => updateSetting('dyslexiaFont', checked)}
         icon={<Type className="w-4 h-4" />}
-        disabled={saving}
       />
 
       <SettingToggle
         label="High Contrast"
         description="Increase the contrast between text and background colors. This makes text easier to read, especially in bright environments."
-        checked={preferences.high_contrast}
-        onChange={(checked) => onPreferenceChange('high_contrast', checked)}
+        checked={settings.highContrast}
+        onChange={(checked) => updateSetting('highContrast', checked)}
         icon={<Sun className="w-4 h-4" />}
-        disabled={saving}
       />
 
       <SegmentedControl
@@ -52,12 +41,11 @@ export function ReadingVisionSection({ preferences, onPreferenceChange, saving }
         description="Choose a text size that is comfortable for you to read."
         icon={<Type className="w-4 h-4" />}
         options={FONT_SIZES}
-        value={preferences.font_size as FontSize}
-        onChange={(size) => onPreferenceChange('font_size', size)}
-        disabled={saving}
+        value={settings.fontSize}
+        onChange={(size) => updateSetting('fontSize', size)}
         renderLabel={(size) => (
-          <span className={size === 'small' ? 'text-sm' : size === 'large' ? 'text-lg' : ''}>
-            {size.charAt(0).toUpperCase() + size.slice(1)}
+          <span className={size === 'normal' ? '' : size === 'large' ? 'text-lg' : 'text-xl'}>
+            {size === 'normal' ? 'Normal' : size === 'large' ? 'Large' : 'Extra Large'}
           </span>
         )}
       />
