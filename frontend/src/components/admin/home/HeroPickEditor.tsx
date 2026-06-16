@@ -5,7 +5,7 @@
  * Create / edit a single HomeHeroPick.
  *
  * - Item picker is an inline catalog search reusing GET /catalog?q=&limit=10
- *   (same shape AdminCuratedShelvesPage uses) — no new dep.
+ *   (same shape the catalog search uses) — no new dep.
  * - Annotation is markdown; soft 280-char limit (warn, don't block).
  * - Active window uses native datetime-local inputs; converted to ISO on save.
  */
