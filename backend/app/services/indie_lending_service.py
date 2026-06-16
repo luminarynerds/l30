@@ -12,6 +12,7 @@ from sqlalchemy.orm import selectinload
 
 from ..models.indie_ebook_borrow import (
     IndieEbook, IndieEbookBorrow, IndieEbookWaitlist, BorrowStatus,
+    MetisLibSyncState,
 )
 
 logger = get_logger(__name__)
@@ -64,7 +65,9 @@ class IndieLendingService:
         db.add(borrow)
         await db.flush()
 
-        # Notify MetisLib (fire-and-forget)
+        # Mirror to MetisLib. Best-effort for the patron (a MetisLib outage must
+        # not block the local borrow) but NO LONGER silent: record the outcome so
+        # the reconcile job can retry and circulation analytics stay accurate.
         if ebook.metislib_ebook_id:
             try:
                 from .metislib_client import get_metislib_client
@@ -74,8 +77,15 @@ class IndieLendingService:
                 metislib_borrow_id = result.get("borrow_id")
                 if metislib_borrow_id:
                     borrow.metislib_borrow_id = metislib_borrow_id
+                    borrow.metislib_sync_state = MetisLibSyncState.synced
+                else:
+                    borrow.metislib_sync_state = MetisLibSyncState.borrow_failed
+                    logger.warning("MetisLib borrow returned no borrow_id for ebook %s", ebook.metislib_ebook_id)
             except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib failure must not block local borrow
+                borrow.metislib_sync_state = MetisLibSyncState.borrow_failed
                 logger.warning("Failed to notify MetisLib of indie borrow: %s", e)
+        else:
+            borrow.metislib_sync_state = MetisLibSyncState.not_required
 
         await db.commit()
         await db.refresh(borrow)
@@ -101,14 +111,16 @@ class IndieLendingService:
         if rating is not None or review_text is not None:
             borrow.review_submitted_at = datetime.now(timezone.utc)
 
-        # Notify MetisLib (fire-and-forget)
+        # Mirror the return to MetisLib (best-effort, outcome recorded; see borrow).
         if borrow.metislib_borrow_id:
             try:
                 from .metislib_client import get_metislib_client
                 from ..utils.patron_hash import generate_patron_hash
                 client = get_metislib_client()
                 await client.return_indie(borrow.metislib_borrow_id, generate_patron_hash(borrow.user_id))
+                borrow.metislib_sync_state = MetisLibSyncState.synced
             except Exception as e:  # noqa: BLE001 - external integration boundary — MetisLib failure must not block local return
+                borrow.metislib_sync_state = MetisLibSyncState.return_failed
                 logger.warning("Failed to notify MetisLib of indie return: %s", e)
 
         await db.commit()

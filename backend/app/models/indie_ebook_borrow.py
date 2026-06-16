@@ -17,6 +17,13 @@ class BorrowStatus(str, enum.Enum):
     expired = "expired"
 
 
+class MetisLibSyncState(str, enum.Enum):
+    not_required = "not_required"   # local-only title (no metislib_ebook_id)
+    synced = "synced"               # MetisLib borrow created / return propagated
+    borrow_failed = "borrow_failed" # MetisLib borrow call needed but failed
+    return_failed = "return_failed" # MetisLib return call needed but failed
+
+
 class IndieEbook(Base):
     __tablename__ = "indie_ebooks"
 
@@ -69,6 +76,14 @@ class IndieEbookBorrow(Base):
     )
 
     metislib_borrow_id = Column(Integer, nullable=True)
+    metislib_sync_state = Column(
+        SQLEnum(MetisLibSyncState, name="metislibsyncstate", create_type=False,
+                values_callable=lambda x: [e.value for e in x]),
+        nullable=False,
+        server_default=MetisLibSyncState.not_required.value,
+        default=MetisLibSyncState.not_required,
+        index=True,
+    )
     access_token = Column(String(64), unique=True, nullable=False, index=True)
     download_count = Column(Integer, default=0, nullable=False)
     max_downloads = Column(Integer, default=5, nullable=False)

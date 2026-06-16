@@ -72,7 +72,6 @@ class MetisLibClient:
                 ),
                 headers={
                     "Authorization": f"Bearer {self._api_key}",
-                    "X-Library-Id": self._library_id,
                     "Accept": "application/json",
                 },
             )
