@@ -74,7 +74,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">Organizations and programs in your area</p>
             </div>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {categories.map((category) => (
               <div
                 key={category.category}

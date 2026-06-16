@@ -506,7 +506,7 @@ export default function GutenbergPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
             New to public domain literature? Here are some timeless favorites to get you started.
           </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
               { title: 'Pride and Prejudice', author: 'Jane Austen', url: 'https://www.gutenberg.org/ebooks/1342', why: 'The original rom-com' },
               { title: 'Frankenstein', author: 'Mary Shelley', url: 'https://www.gutenberg.org/ebooks/84', why: 'Sci-fi before sci-fi existed' },
