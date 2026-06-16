@@ -263,7 +263,7 @@ export default function IndieCollectionPage(): React.ReactElement {
             <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               More Collections
             </h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {collections
                 .filter((c) => c.slug !== slug)
                 .map((collection) => (

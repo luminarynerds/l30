@@ -99,7 +99,7 @@ export function BranchesPage() {
               rotating collection of books, audiobooks, DVDs, and more. You can also place holds and return
               items at any bookmobile stop.
             </p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4">
                 <h3 className="font-medium text-category-900 dark:text-category-200">Checkout & Returns</h3>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
