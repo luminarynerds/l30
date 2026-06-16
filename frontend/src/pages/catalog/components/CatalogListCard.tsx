@@ -216,7 +216,7 @@ export default memo(function CatalogListCard({
         {statusText}
         {shelfLabel ? `, ${shelfLabel}` : ''}
       </span>
-      <div className="flex gap-[18px] items-start">
+      <div className="flex flex-wrap sm:flex-nowrap gap-[18px] items-start">
         {/* Cover image - 80x120, hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
           <div className="relative w-20 min-w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
@@ -371,7 +371,7 @@ export default memo(function CatalogListCard({
 
         {/* Action buttons - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
-          <div className="relative z-[1] flex items-center gap-1 flex-shrink-0 self-start mt-[2px]">
+          <div className="relative z-[1] flex items-center gap-1 flex-shrink-0 self-start mt-[2px] w-full sm:w-auto justify-end sm:justify-start">
             <AddToListDropdown catalogItemId={item.id} />
             <button
               className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-rose hover:bg-lsc-rose/10 transition-colors"

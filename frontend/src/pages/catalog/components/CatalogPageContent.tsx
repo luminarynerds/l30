@@ -393,7 +393,7 @@ export default function CatalogPage(): React.ReactElement {
             <span className="text-sm font-bold text-lsc-dark/80 dark:text-lsc-cream/80">
               {data ? formatResultsCount(data.total) : ''}
             </span>
-            <div className="flex items-center gap-[10px]">
+            <div className="flex flex-wrap items-center justify-end gap-[10px]">
               <select
                 id="sort-select"
                 value={currentSortValue}
