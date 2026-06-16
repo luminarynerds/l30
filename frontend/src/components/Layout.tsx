@@ -245,15 +245,15 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
     [t, isFeatureEnabled, user?.role, isAuthenticated]
   )
 
-  // Track viewport width to drop the lowest-priority mobile tile on tiny phones (<360px).
+  // Track viewport width to drop the lowest-priority mobile tile on small phones (<400px).
   const [isTinyPhone, setIsTinyPhone] = useState<boolean>(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(max-width: 359px)').matches
+      ? window.matchMedia('(max-width: 399px)').matches
       : false,
   )
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia('(max-width: 359px)')
+    const mq = window.matchMedia('(max-width: 399px)')
     const handler = (e: MediaQueryListEvent) => setIsTinyPhone(e.matches)
     if (typeof mq.addEventListener === 'function') {
       mq.addEventListener('change', handler)
@@ -279,7 +279,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   }, [])
 
   // Mobile bottom nav — Search prominent, Account always visible.
-  // Lowest-priority tile (Hours) drops into MobileMoreMenu on <360px screens.
+  // Lowest-priority tile (Hours) drops into MobileMoreMenu on <400px screens.
   const bottomNavItems = useMemo(
     () => [
       ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/catalog', label: t('navigation.search'), icon: Search }] : []),

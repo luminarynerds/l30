@@ -185,7 +185,7 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
             // Single-section area — render with no subheading to avoid duplicate
             heading: null,
             items: [
-              ...(!isTinyPhone && isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') }] : []),
+              ...(isTinyPhone && isFeatureEnabled('front_desk_enabled') ? [{ to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') }] : []),
               ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
             ],
           },
