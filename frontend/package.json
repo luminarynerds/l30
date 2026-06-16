@@ -83,7 +83,7 @@
   },
   "overrides": {
     "@xmldom/xmldom": "^0.8.13",
-    "tmp": "^0.2.6",
+    "tmp": "^0.2.7",
     "minimatch": "^10.0.0",
     "glob": "^10.0.0",
     "js-yaml": "^4.1.1",
