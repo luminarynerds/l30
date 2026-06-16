@@ -2770,10 +2770,10 @@
         "3": "Tell us what you're after — we'll find it."
       },
       "chip": {
-        "grief": "Books about grief, for kids",
+        "forkids": "Books for kids",
         "largeprint": "Large-print mysteries",
-        "quiet": "Quiet picture books",
-        "tedlasso": "Something like Ted Lasso"
+        "picturebooks": "Picture books",
+        "cozymysteries": "Cozy mysteries"
       }
     },
     "hours": {
