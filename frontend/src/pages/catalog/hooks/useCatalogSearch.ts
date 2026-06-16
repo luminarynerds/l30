@@ -391,7 +391,7 @@ export function useCatalogSearch() {
     placeholderData: keepPreviousData,
   })
 
-  const { curatedShelves, readingLists } = useCatalogLandingData()
+  const { readingLists } = useCatalogLandingData()
 
   // -----------------------------------------------------------------------
   // Suggestions / Did-you-mean
@@ -723,7 +723,6 @@ export function useCatalogSearch() {
     refetch,
     filteredItems,
     readingLists,
-    curatedShelves,
 
     // Virtualizer
     shouldVirtualize,

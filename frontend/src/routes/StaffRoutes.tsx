@@ -48,7 +48,6 @@ const StaffMakerspacePage = lazyWithRetry(() => import('../pages/StaffMakerspace
 const StaffLostDamagedPage = lazyWithRetry(() => import('../pages/StaffLostDamagedPage'), 'staff-staff-lost-damaged-page')
 const StaffPicksPage = lazyWithRetry(() => import('../pages/StaffPicksPage'), 'staff-staff-picks-page')
 const AdminReadingListsPage = lazyWithRetry(() => import('../pages/AdminReadingListsPage'), 'staff-admin-reading-lists-page')
-const AdminCuratedShelvesPage = lazyWithRetry(() => import('../pages/AdminCuratedShelvesPage'), 'staff-admin-curated-shelves-page')
 const AdminHomePage = lazyWithRetry(() => import('../pages/AdminHomePage'), 'staff-admin-home-page')
 const StaffRoomsPage = lazyWithRetry(() => import('../pages/staff/rooms/StaffRoomsPage'), 'staff-staff-rooms-page')
 const StaffPatronSegmentationPage = lazyWithRetry(() => import('../pages/StaffPatronSegmentationPage'), 'staff-staff-patron-segmentation-page')
@@ -278,7 +277,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
       <Route path="picks" element={<Auth><StaffPicksPage /></Auth>} />
       <Route path="reading-lists" element={<Auth><AdminReadingListsPage /></Auth>} />
-      <Route path="curated-shelves" element={<Auth><AdminCuratedShelvesPage /></Auth>} />
       <Route path="home-page" element={<Auth><AdminHomePage /></Auth>} />
       <Route path="rooms" element={<RequireFeature feature="meeting_rooms_enabled"><Auth><StaffRoomsPage /></Auth></RequireFeature>} />
       <Route path="patron-segmentation" element={<Auth><StaffPatronSegmentationPage /></Auth>} />
