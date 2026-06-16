@@ -413,7 +413,9 @@ async def resolve_issue(
     """
     issue = await get_or_404(db, SystemStatusLog, issue_id, "Issue not found")
 
-    issue.resolved_at = utc_now()
+    # resolved_at is a naive DateTime column; strip tzinfo so asyncpg can
+    # bind it to TIMESTAMP WITHOUT TIME ZONE.
+    issue.resolved_at = utc_now().replace(tzinfo=None)
     issue.resolution_notes = request.resolution_notes
     issue.resolved_by_id = current_user.id
 
