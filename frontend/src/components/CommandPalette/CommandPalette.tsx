@@ -83,7 +83,6 @@ const STATIC_COMMANDS: StaticCommand[] = [
   { id: 'nav-end-of-shift', label: 'End of Shift', description: 'End of shift checklist and handoff', url: '/staff/end-of-shift', keywords: ['shift', 'end', 'handoff', 'checklist'] },
   { id: 'nav-positivity', label: 'Positivity Hub', description: 'Track praise and wins', url: '/staff/positivity', keywords: ['praise', 'gratitude', 'win of the day', 'compliment'] },
   { id: 'nav-certifications', label: 'Certifications', description: 'Staff certifications and credentials', url: '/staff/certifications', keywords: ['certification', 'credential', 'badge', 'training'], featureFlag: 'training_modules_enabled' },
-  { id: 'nav-pto', label: 'PTO', description: 'Paid time off tracking', url: '/staff/pto', keywords: ['pto', 'vacation', 'time off', 'leave'] },
   { id: 'nav-knowledge-base', label: 'Knowledge Base', description: 'Staff knowledge base and documentation', url: '/staff/knowledge-base', keywords: ['knowledge', 'help', 'documentation', 'faq', 'wiki'] },
   { id: 'nav-directory', label: 'Staff Directory', description: 'Staff contact directory', url: '/staff/directory', keywords: ['directory', 'contact', 'staff', 'phone'] },
   // Safety
