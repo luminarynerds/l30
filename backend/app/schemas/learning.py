@@ -161,6 +161,8 @@ class LessonUpdate(StrictInputSchema):
     sensory_notes: Optional[str] = None
     sort_order: Optional[int] = None
     facilitator_notes: Optional[str] = None
+    summary: Optional[str] = None
+    xp_reward: Optional[int] = None
     visual_aid_url: Optional[str] = Field(None, max_length=500)
     audio_narration_url: Optional[str] = Field(None, max_length=500)
 
@@ -176,6 +178,8 @@ class LessonProgressBrief(BaseModel):
 class LessonResponse(LessonBase):
     id: int
     module_id: int
+    summary: Optional[str] = None
+    xp_reward: int = 10
     variants: List[LessonVariantResponse] = Field(default_factory=list)
     progress: Optional[LessonProgressBrief] = None
 

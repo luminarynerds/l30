@@ -60,6 +60,15 @@ const EMPTY_TEMPLATE_FORM: LetterTemplateFormData = {
   is_active: true,
 }
 
+// Backend returns by_type as a {type: count} map; derive the leading entry.
+// Returns ['None', 0] when there are no reports, so the stat card never reads
+// a method off undefined (was the crash: top_ban_type_count.toLocaleString()).
+function topByType(byType: Record<string, number>): [string, number] {
+  const entries = Object.entries(byType ?? {})
+  if (entries.length === 0) return ['None', 0]
+  return entries.reduce((a, b) => (b[1] > a[1] ? b : a))
+}
+
 function StatCard({
   icon: Icon,
   label,
@@ -206,25 +215,25 @@ function TabContent({
             <StatCard
               icon={ShieldAlert}
               label="Total Reports"
-              value={stats.total_reports.toLocaleString()}
+              value={(stats.total_reports ?? 0).toLocaleString()}
               color="text-status-danger-600 dark:text-status-danger-400"
             />
             <StatCard
               icon={MapPin}
               label="States Affected"
-              value={String(stats.states_affected)}
+              value={String(stats.total_states)}
               color="text-lsc-rose dark:text-lsc-rose-light"
             />
             <StatCard
               icon={BookOpen}
               label="Catalog Matches"
-              value={String(stats.catalog_matches)}
+              value={String(stats.total_catalog_matches)}
               color="text-lsc-rose"
             />
             <StatCard
               icon={AlertTriangle}
-              label={`Top: ${stats.top_ban_type}`}
-              value={stats.top_ban_type_count.toLocaleString()}
+              label={`Top: ${topByType(stats.by_type)[0]}`}
+              value={topByType(stats.by_type)[1].toLocaleString()}
               color="text-status-warning-600 dark:text-status-warning-400"
             />
           </>

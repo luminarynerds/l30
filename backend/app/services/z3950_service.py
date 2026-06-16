@@ -178,35 +178,48 @@ async def _report_sru_degraded(source_name: str, last_error: str) -> None:
 
 
 async def _report_sru_recovered(source_name: str) -> None:
-    """Resolve any open DEGRADED log for this source. Cheap on the happy path."""
+    """Resolve all open DEGRADED logs for this source. Idempotent, self-healing.
+
+    Resolves by querying open rows for this source rather than trusting the
+    Redis dedup key. That key's TTL (6h) is shorter than a long upstream
+    outage, so relying on it alone orphaned incidents that outlived it (and let
+    each post-expiry failure log a duplicate). The title-matched DB query
+    catches every open row, including the duplicates, so recovery converges.
+    """
     try:
+        title = f"External catalog source unavailable: {source_name}"
+        resolved = 0
+        async with get_async_session() as db:
+            result = await db.execute(
+                select(SystemStatusLog).where(
+                    SystemStatusLog.status == SystemStatus.DEGRADED.value,
+                    SystemStatusLog.component == IssueComponent.CATALOG.value,
+                    SystemStatusLog.title == title,
+                    SystemStatusLog.resolved_at.is_(None),
+                )
+            )
+            for log in result.scalars().all():
+                # resolved_at is a naive DateTime column (unlike
+                # started_at, which is timezone-aware); strip tzinfo so asyncpg
+                # can bind it to TIMESTAMP WITHOUT TIME ZONE.
+                log.resolved_at = utc_now().replace(tzinfo=None)
+                log.resolution_notes = (
+                    f"Auto-resolved: {source_name} responding again."
+                )
+                resolved += 1
+            if resolved:
+                await db.flush()
+        # Clear the dedup key so the next failure can re-report immediately.
         settings = get_settings()
         client = aioredis.from_url(settings.redis_url, decode_responses=True)
         try:
-            key = f"{_SRU_STATUS_KEY_PREFIX}{source_name}"
-            log_id_str = await client.get(key)
-            if not log_id_str:
-                return
-            if not log_id_str.isdigit():
-                # Placeholder claim with no committed row; clear and bail.
-                await client.delete(key)
-                return
-            log_id = int(log_id_str)
-            async with get_async_session() as db:
-                result = await db.execute(
-                    select(SystemStatusLog).where(SystemStatusLog.id == log_id)
-                )
-                log = result.scalar_one_or_none()
-                if log and log.resolved_at is None:
-                    log.resolved_at = utc_now()
-                    log.resolution_notes = (
-                        f"Auto-resolved: {source_name} responding again."
-                    )
-                    await db.flush()
-            await client.delete(key)
-            logger.info(f"Resolved SRU source {source_name} (log id={log_id})")
+            await client.delete(f"{_SRU_STATUS_KEY_PREFIX}{source_name}")
         finally:
             await client.aclose()
+        if resolved:
+            logger.info(
+                f"Resolved {resolved} open SRU incident(s) for {source_name}"
+            )
     except Exception:
         logger.exception("Failed to resolve SRU status")
 

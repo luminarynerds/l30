@@ -2767,13 +2767,13 @@
         "0": "What are you in the mood for?",
         "1": "In the mood to discover something new?",
         "2": "We probably have it. Let's look.",
-        "3": "Tell us what you're after — we'll find it."
+        "3": "Tell us what you're after — we'll help you find it."
       },
       "chip": {
-        "grief": "Books about grief, for kids",
+        "forkids": "Books for kids",
         "largeprint": "Large-print mysteries",
-        "quiet": "Quiet picture books",
-        "tedlasso": "Something like Ted Lasso"
+        "picturebooks": "Picture books",
+        "cozymysteries": "Cozy mysteries"
       }
     },
     "hours": {

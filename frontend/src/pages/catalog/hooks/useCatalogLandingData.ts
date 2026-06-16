@@ -5,20 +5,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchApi } from '@/api/fetchApi'
 
-export interface CuratedShelf {
-  id: number
-  title: string
-  items: Array<{
-    id: number
-    title: string
-    author: string | null
-    item_type: string
-    status: string
-    cover_url: string | null
-    page_count: number | null
-  }>
-}
-
 export interface ReadingListSummary {
   id: number
   name: string
@@ -28,12 +14,6 @@ export interface ReadingListSummary {
 }
 
 export function useCatalogLandingData() {
-  const { data: curatedShelves } = useQuery({
-    queryKey: ['curated-shelves'],
-    queryFn: () => fetchApi('/curated-shelves') as Promise<CuratedShelf[]>,
-    staleTime: 300_000,
-  })
-
   const { data: readingLists } = useQuery({
     queryKey: ['public-reading-lists'],
     queryFn: async () => {
@@ -43,5 +23,5 @@ export function useCatalogLandingData() {
     staleTime: 300_000,
   })
 
-  return { curatedShelves, readingLists }
+  return { readingLists }
 }

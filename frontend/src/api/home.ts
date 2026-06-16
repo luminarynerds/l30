@@ -177,7 +177,7 @@ export function updateHomeConfig(body: HomePageConfigUpdate): Promise<HomePageCo
 }
 
 // ---- Catalog item picker helper ----------------------------------------
-// Reuses the same shape AdminCuratedShelvesPage uses: GET /catalog?q=...&limit=N.
+// Reuses the catalog search shape: GET /catalog?q=...&limit=N.
 export interface CatalogPickerResult {
   id: number
   title: string
