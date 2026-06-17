@@ -37,8 +37,8 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
   childCount: number
   spouseCount: number
 }) {
-  const genderColor = person.gender === 'male' ? 'border-l-blue-400' :
-                      person.gender === 'female' ? 'border-l-pink-400' : 'border-l-earth-400'
+  const genderColor = person.gender === 'male' ? 'border-l-sky-400' :
+                      person.gender === 'female' ? 'border-l-emerald-400' : 'border-l-amber-400'
 
   return (
     <div className={`border-l-4 ${genderColor} p-4 bg-earth-50 dark:bg-earth-700/50 rounded-r-lg`}>
@@ -120,10 +120,10 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
             <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Gender</label>
             <select value={formData.gender} onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm">
-              <option value="">Unknown</option>
+              <option value="">Not recorded</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
-              <option value="other">Other</option>
+              <option value="other">Another gender / not listed</option>
             </select>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -252,13 +252,13 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
           <div className="border-t border-lsc-border dark:border-earth-700 px-6 py-3 bg-earth-50 dark:bg-earth-900/50">
             <div className="flex gap-6 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               <span className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-earth-400" /> Male
+                <span className="w-3 h-3 rounded-full bg-sky-400" /> Male
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-pink-400" /> Female
+                <span className="w-3 h-3 rounded-full bg-emerald-400" /> Female
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-earth-400" /> Other/Unknown
+                <span className="w-3 h-3 rounded-full bg-amber-400" /> Not specified
               </span>
             </div>
           </div>

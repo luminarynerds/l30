@@ -73,12 +73,14 @@ export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
 
   const getRelationshipLabel = (relationship: string) => {
     switch (relationship) {
+      case 'self':
+        return 'You';
       case 'parent':
         return 'Parent';
       case 'child':
         return 'Child';
       default:
-        return 'You';
+        return 'Member';
     }
   };
 

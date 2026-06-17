@@ -79,10 +79,10 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
               onChange={e => setFormData(p => ({ ...p, gender: e.target.value }))}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-sm"
             >
-              <option value="">Unknown</option>
+              <option value="">Not recorded</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
-              <option value="other">Other</option>
+              <option value="other">Another gender / not listed</option>
             </select>
           </div>
           <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

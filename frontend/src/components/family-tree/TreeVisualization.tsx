@@ -70,8 +70,8 @@ export function TreeVisualization({
                 if (!node) return null;
                 const { person } = node;
                 const isSelected = selectedNodeId === person.id;
-                const genderBorder = person.gender === 'male' ? 'border-l-blue-400' :
-                                    person.gender === 'female' ? 'border-l-pink-400' : 'border-l-earth-400';
+                const genderBorder = person.gender === 'male' ? 'border-l-sky-400' :
+                                    person.gender === 'female' ? 'border-l-emerald-400' : 'border-l-amber-400';
                 return (
                   <button
                     key={person.id}
@@ -100,7 +100,7 @@ export function TreeVisualization({
                         </span>
                       )}
                       {node.spouses.length > 0 && (
-                        <span className="text-[9px] px-1 py-0.5 bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 rounded">
+                        <span className="text-[9px] px-1 py-0.5 bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 rounded">
                           {node.spouses.length}S
                         </span>
                       )}
@@ -118,9 +118,9 @@ export function TreeVisualization({
         ))}
       </div>
       <div className="flex gap-4 text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 pt-3 border-t border-earth-100 dark:border-earth-700">
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Male</span>
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-pink-400" /> Female</span>
-        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-earth-400" /> Unknown</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-sky-400" /> Male</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-emerald-400" /> Female</span>
+        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-amber-400" /> Not recorded</span>
         <span className="flex items-center gap-1">{t('familyTree.pParentsCChildrenS')}</span>
       </div>
     </div>
@@ -131,13 +131,13 @@ export function RelationshipBadge({ type }: { type: string }) {
   const colors: Record<string, string> = {
     parent: 'bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-300',
     child: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light',
-    spouse: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300',
+    spouse: 'bg-sky-100 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300',
     sibling: 'bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-300',
     partner: 'bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300',
   };
   return (
     <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${colors[type] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70'}`}>
-      {type}
+      {({'parent': 'Parent', 'child': 'Child', 'spouse': 'Spouse / partner', 'sibling': 'Sibling', 'partner': 'Partner'})[type] ?? type}
     </span>
   );
 }
