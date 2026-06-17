@@ -38,7 +38,8 @@ function PersonCard({ person, parentCount, childCount, spouseCount }: {
   spouseCount: number
 }) {
   const genderColor = person.gender === 'male' ? 'border-l-sky-400' :
-                      person.gender === 'female' ? 'border-l-emerald-400' : 'border-l-amber-400'
+                      person.gender === 'female' ? 'border-l-emerald-400' :
+                      person.gender === 'nonbinary' ? 'border-l-violet-400' : 'border-l-amber-400'
 
   return (
     <div className={`border-l-4 ${genderColor} p-4 bg-earth-50 dark:bg-earth-700/50 rounded-r-lg`}>
@@ -123,6 +124,7 @@ function AddPersonModal({ projectId, onClose, onCreated }: {
               <option value="">Not recorded</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
+              <option value="nonbinary">Nonbinary</option>
               <option value="other">Another gender / not listed</option>
             </select>
           </div>
@@ -256,6 +258,9 @@ export default function FamilyTreeTab({ projectId }: { projectId: number }) {
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded-full bg-emerald-400" /> Female
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-full bg-violet-400" /> Nonbinary
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded-full bg-amber-400" /> Not specified

@@ -21,6 +21,7 @@ export function ProfileEditSection() {
 
   const [phone, setPhone] = useState(user?.phone || '')
   const [address, setAddress] = useState(user?.address || '')
+  const [pronouns, setPronouns] = useState(user?.pronouns || '')
   const [isSaving, setIsSaving] = useState(false)
 
   // Email change state
@@ -41,7 +42,7 @@ export function ProfileEditSection() {
     if (!token) return
     setIsSaving(true)
     try {
-      await updateProfile({ phone, address })
+      await updateProfile({ phone, address, pronouns: pronouns || undefined })
       toast.success(t('toast.account.profileUpdatedSuccessfully'))
     } catch {
       toast.error(t('components.account.profileEditSection.failedToUpdateProfile'))
@@ -217,6 +218,22 @@ export function ProfileEditSection() {
               maxLength={500}
               rows={2}
               className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/50 focus:border-lsc-rose resize-none"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="profile-pronouns" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Pronouns <span className="text-lsc-dark/50 dark:text-lsc-cream/50 font-normal">(optional)</span>
+            </label>
+            <input
+              id="profile-pronouns"
+              type="text"
+              autoComplete="off"
+              value={pronouns}
+              onChange={(e) => setPronouns(e.target.value)}
+              placeholder="e.g. she/her, they/them"
+              maxLength={50}
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/50 focus:border-lsc-rose"
             />
           </div>
 
