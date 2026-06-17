@@ -544,11 +544,25 @@ export async function getPublicAuthorDetail(_slug: string): Promise<AuthorProfil
   throw new Error('Author profiles are managed by MetisLib and not available locally')
 }
 
-export async function getPublicAuthorBooks(slug: string, page: number = 1): Promise<BookCard[]> {
-  const id = extractIdFromSlug(slug)
-  if (!id) return []
-  const result = await browseIndieCatalog({ author_id: Number(id), page })
-  return result.items as unknown as BookCard[]
+export async function getPublicAuthorBooks(penName: string, page: number = 1): Promise<BookCard[]> {
+  if (!penName) return []
+  const result = await browseIndieCatalog({ author: penName, page })
+  return result.items.map((item) => ({
+    id: item.id,
+    slug: generateSlug(item.title, item.id),
+    title: item.title,
+    description: item.description,
+    cover_url: item.cover_url,
+    genre: item.genre,
+    content_rating: item.content_rating,
+    author_id: item.author_id,
+    author_pen_name: item.author_pen_name,
+    available_copies: item.available_copies,
+    total_copies: item.total_copies,
+    average_rating: item.average_rating,
+    rating_count: item.rating_count,
+    total_borrows: item.total_borrows,
+  }))
 }
 
 export async function getDiscoveryPage(): Promise<DiscoveryPageData> {

@@ -107,7 +107,7 @@ export default function AuthorUpdateCard({
         <div className="flex items-center gap-3">
           {showAuthor && (
             <Link
-              to={`/indie/author/${update.author.slug || update.author.id}`}
+              to={`/indie/author/${encodeURIComponent(update.author.pen_name || '')}`}
               className="flex items-center gap-3 group"
             >
               <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-earth-700 overflow-hidden flex-shrink-0">
