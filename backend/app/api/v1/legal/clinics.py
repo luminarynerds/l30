@@ -343,11 +343,8 @@ def _registration_to_response(registration) -> dict:
 
 # ============================================================================
 # Clinic Notify (E3 — unauthenticated opt-in)
-# NOTE: This endpoint accepts + validates email but does NOT persist it yet.
-# Persistence requires a new table (migration) — hold for Sam's approval
-# on PII collection before wiring to storage. The 200 response is intentional
-# so the FE can be shipped and tested end-to-end while the storage decision
-# is pending.
+# Persists email encrypted at rest; idempotent on duplicate (email_hash dedup).
+# Row is deleted after notification is sent (notified_at set, then purged).
 # ============================================================================
 
 class ClinicNotifyRequest(BaseModel):
@@ -355,12 +352,34 @@ class ClinicNotifyRequest(BaseModel):
 
 
 @router.post("/clinic-notify", status_code=status.HTTP_200_OK)  # noqa: role-check
-async def clinic_notify(body: ClinicNotifyRequest) -> dict:
+async def clinic_notify(
+    body: ClinicNotifyRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
     """Opt-in to a one-time email when a free legal clinic is scheduled.
 
-    Storage is intentionally omitted — see NOTE above. Returns 200 so the
-    frontend can be exercised while the migration decision is held for Sam.
+    Idempotent: duplicate submissions return 200 without creating a second row.
+    Email is Fernet-encrypted at rest; email_hash (HMAC blind index) used for dedup.
     """
-    # TODO(sam-decision): store body.email in a legal_clinic_notify table
-    # once the migration is approved. For now we accept + discard.
+    import uuid
+    from ....models.legal_clinic_notify import LegalClinicNotify
+    from ....core.encryption import hash_pii
+    from sqlalchemy import select
+
+    normalised = body.email.lower().strip()
+    h = hash_pii(normalised, field="clinic_notify_email")
+
+    result = await db.execute(
+        select(LegalClinicNotify).where(LegalClinicNotify.email_hash == h)
+    )
+    if result.scalar_one_or_none() is not None:
+        return {"status": "ok"}
+
+    row = LegalClinicNotify(
+        id=str(uuid.uuid4()),
+        email_hash=h,
+    )
+    row.email = normalised
+    db.add(row)
+    await db.commit()
     return {"status": "ok"}
