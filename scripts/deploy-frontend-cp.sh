@@ -14,6 +14,12 @@ set -eu
 
 CONTAINER=l30-frontend
 DIST=/opt/l30/frontend/dist
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --dist) DIST="$2"; shift 2 ;;
+        *) echo "deploy-frontend-cp.sh: unknown arg '$1'" >&2; exit 2 ;;
+    esac
+done
 HTML=/usr/share/nginx/html
 
 if [ ! -d "$DIST" ]; then
