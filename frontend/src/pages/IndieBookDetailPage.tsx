@@ -35,7 +35,6 @@ import {
   getPublicBookDetail,
   getPublicBookReviews,
   getBookEmbedUrl,
-  generateSlug,
   getUserBorrowForEbook,
   submitReview,
   type PublicReview,
@@ -444,7 +443,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               </h1>
               {book.author_id ? (
                 <Link
-                  to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
+                  to={`/indie/author/${encodeURIComponent(book.author_pen_name)}`}
                   className="inline-flex items-center gap-2 text-lg text-lsc-rose hover:underline"
                 >
                   <User className="w-5 h-5" aria-hidden="true" />
@@ -621,7 +620,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                       {book.author_bio}
                     </p>
                     <Link
-                      to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id)}`}
+                      to={`/indie/author/${encodeURIComponent(book.author_pen_name)}`}
                       className="text-sm text-lsc-rose hover:underline mt-2 inline-block"
                     >
                       View all books by {book.author_pen_name}

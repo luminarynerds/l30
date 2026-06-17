@@ -3,69 +3,36 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /**
- * Public Author Profile Page
- * SEO-friendly page for indie authors
+ * Public Author Page
+ * Lists every indie title by a given author. Authorship in the owned catalog
+ * is keyed on pen name (there is no per-author profile record), so the route
+ * param is the URL-encoded pen name and books are matched exactly against it.
  */
 import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
-  Users,
-  Star,
+  Calendar,
   Loader2,
   AlertCircle,
-  ExternalLink,
-  ShieldCheck,
-  UserPlus,
-  UserCheck,
-  Code,
-  Globe,
-  BookMarked,
   CheckCircle,
   Clock,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
-import { ShareButton } from '@/components/ShareButton'
 import { clsx } from '@/utils/helpers'
 import { formatGenre } from '@/utils/format-utils'
 import { getRatingInfo } from '@/utils/content-ratings'
-import { useAuth } from '@/contexts/AuthContext'
-import {
-  getPublicAuthorDetail,
-  getPublicAuthorBooks,
-  getAuthorEmbedUrl,
-  type BookCard,
-} from '@/api/indie-catalog-api'
-import {
-  followAuthor,
-  unfollowAuthor,
-  getFollowStatus,
-  getFollowerCount,
-  getAuthorUpdates,
-} from '@/api/indie-engagement-api'
-import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
-import AuthorEventsSection from '@/components/indie/AuthorEventsSection'
-import { t } from '@/i18n'
+import { getPublicAuthorBooks, type BookCard as BookCardType } from '@/api/indie-catalog-api'
 import { useBranding } from '@/contexts/BrandingContext'
 
-function isSafeUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url)
-    return ['http:', 'https:'].includes(parsed.protocol)
-  } catch {
-    return false
-  }
-}
-
-function BookCard({ book }: { book: BookCard }): React.ReactElement {
+function BookCard({ book }: { book: BookCardType }): React.ReactElement {
   const ratingInfo = getRatingInfo(book.content_rating)
   const isAvailable = book.available_copies > 0
 
   return (
     <Link
       to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow block"
+      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow block h-full"
     >
       <div className="flex gap-4">
         <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -76,7 +43,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
               className="w-full h-full object-cover"
             />
           ) : (
-            <BookOpen className="w-8 h-8 text-lsc-rose/50" />
+            <BookOpen className="w-8 h-8 text-lsc-rose/50" aria-hidden="true" />
           )}
         </div>
         <div className="flex-1 min-w-0">
@@ -91,39 +58,32 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
               </span>
             )}
             {book.content_rating && book.content_rating !== 'unrated' && (
-            <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
-              {ratingInfo.label}
-            </span>
+              <span
+                className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}
+                title={ratingInfo.description}
+                aria-label={ratingInfo.description}
+              >
+                {ratingInfo.label}
+              </span>
             )}
             {isAvailable ? (
               <span className="text-xs px-2 py-1 bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200 rounded flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
+                <CheckCircle className="w-3 h-3" aria-hidden="true" />
                 Available
               </span>
             ) : (
               <span className="text-xs px-2 py-1 bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900 dark:text-status-warning-200 rounded flex items-center gap-1">
-                <Clock className="w-3 h-3" />
+                <Clock className="w-3 h-3" aria-hidden="true" />
                 Waitlist
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {book.average_rating && (
-              <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" />
-                {book.average_rating.toFixed(1)} ({book.rating_count})
-              </span>
-            )}
-            <span className="flex items-center gap-1">
-              <Users className="w-3 h-3" />
-              {book.total_borrows} borrows
-            </span>
-          </div>
-
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={book.description}>
-            {book.description}
-          </p>
+          {book.description && (
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3 line-clamp-2" title={book.description}>
+              {book.description}
+            </p>
+          )}
         </div>
       </div>
     </Link>
@@ -133,80 +93,43 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
 export default function IndieAuthorProfilePage(): React.ReactElement {
   const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
-  const { user } = useAuth()
-  const queryClient = useQueryClient()
+  // The route param is the URL-encoded pen name; react-router has already decoded it.
+  const penName = slug ?? ''
 
-  const { data: author, isLoading, error } = useQuery({
-    queryKey: ['indie-author', slug],
-    queryFn: () => getPublicAuthorDetail(slug!),
-    enabled: !!slug,
-  })
-
-  const { data: books } = useQuery({
-    queryKey: ['indie-author-books', slug],
-    queryFn: () => getPublicAuthorBooks(slug!),
-    enabled: !!slug,
+  const { data: books, isLoading, error } = useQuery({
+    queryKey: ['indie-author-books', penName],
+    queryFn: () => getPublicAuthorBooks(penName),
+    enabled: !!penName,
   })
 
-  // Engagement queries
-  const { data: followStatus } = useQuery({
-    queryKey: ['follow-status', author?.id],
-    queryFn: () => getFollowStatus(author!.id),
-    enabled: !!author && !!user,
-  })
-  const { data: followerCount } = useQuery({
-    queryKey: ['follower-count', author?.id],
-    queryFn: () => getFollowerCount(author!.id),
-    enabled: !!author,
-  })
-  const { data: authorUpdates } = useQuery({
-    queryKey: ['author-updates', author?.id],
-    queryFn: () => getAuthorUpdates(author!.id),
-    enabled: !!author,
-  })
-
-  const followMutation = useMutation({
-    mutationFn: () =>
-      followStatus?.following ? unfollowAuthor(author!.id) : followAuthor(author!.id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['follow-status', author?.id] })
-      queryClient.invalidateQueries({ queryKey: ['follower-count', author?.id] })
-    },
-    onError: () => toast.error(t('toast.indieAuthorProfile.couldNotUpdateFollow')),
-  })
-
-  // Set page title
   useEffect(() => {
-    if (author) {
-      document.title = `${author.pen_name} | Indie Author`
+    if (penName) {
+      document.title = `${penName} | Indie Author`
     }
-    return () => { document.title = branding.library_name }
-  }, [author])
-
-  const handleCopyEmbed = () => {
-    if (!author) return
-    const embedCode = `<iframe src="${window.location.origin}${getAuthorEmbedUrl(author.id)}" width="350" height="120" frameborder="0"></iframe>`
-    navigator.clipboard.writeText(embedCode)
-    toast.success(t('toast.indieAuthorProfile.embedCodeCopied'))
-  }
+    return () => {
+      document.title = branding.library_name
+    }
+  }, [penName, branding.library_name])
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-label="Loading author" />
       </div>
     )
   }
 
-  if (error || !author) {
+  if (error || !books || books.length === 0) {
     return (
       <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Author Not Found
+          No books found
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          This author profile may have been removed or is no longer available.
+          {penName
+            ? `We couldn't find any indie titles by ${penName}.`
+            : 'This author page is no longer available.'}
         </p>
         <Link to="/indie" className="text-lsc-rose hover:underline">
           Browse indie books
@@ -215,205 +138,86 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     )
   }
 
+  const bookCount = books.length
+  const initial = penName.trim().charAt(0).toUpperCase() || '?'
+
+  const genres = Array.from(
+    new Set(books.map((b) => b.genre).filter((g): g is string => !!g)),
+  ).sort((a, b) => a.localeCompare(b))
+
+  const years = books
+    .map((b) => b.publication_year)
+    .filter((y): y is number => y != null)
+  const minYear = years.length ? Math.min(...years) : null
+  const maxYear = years.length ? Math.max(...years) : null
+  const publishedSpan =
+    minYear == null ? null : minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`
+
   return (
-    
     <div className="max-w-4xl mx-auto space-y-8">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-rose hover:underline">Indie Books</Link>
-          <span className="mx-2">/</span>
-          <span className="text-lsc-dark dark:text-lsc-cream">Authors</span>
-          <span className="mx-2">/</span>
-          <span className="text-lsc-dark dark:text-lsc-cream">{author.pen_name}</span>
-        </nav>
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <Link to="/indie" className="hover:text-lsc-rose hover:underline">Indie Books</Link>
+        <span className="mx-2" aria-hidden="true">/</span>
+        <Link to="/indie/author/browse" className="hover:text-lsc-rose hover:underline">Authors</Link>
+        <span className="mx-2" aria-hidden="true">/</span>
+        <span className="text-lsc-dark dark:text-lsc-cream">{penName}</span>
+      </nav>
 
-        {/* Author Header */}
-        <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
-          <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
-            {/* Avatar */}
-            <div className="w-32 h-32 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden flex-shrink-0 shadow-lg">
-              {author.profile_image_url ? (
-                <img
-                  src={author.profile_image_url}
-                  alt={author.pen_name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-4xl font-serif font-bold text-lsc-rose">
-                  {author.pen_name?.charAt(0) ?? '?'}
-                </div>
-              )}
-            </div>
-
-            {/* Info */}
-            <div className="flex-1 text-center md:text-left">
-              <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  {author.pen_name}
-                </h1>
-                {author.verified && (
-                  <ShieldCheck className="w-6 h-6 text-earth-600" aria-label={t('aria.indieAuthorProfile.verifiedAuthor')} />
-                )}
-              </div>
-
-              {/* Stats */}
-              <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-                <span className="flex items-center gap-1">
-                  <BookMarked className="w-4 h-4" />
-                  {author.approved_books} {author.approved_books === 1 ? 'book' : 'books'}
+      {/* Author Header */}
+      <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
+        <div className="flex items-center gap-5">
+          <div
+            aria-hidden="true"
+            className="w-20 h-20 rounded-full bg-lsc-rose text-lsc-white flex items-center justify-center flex-shrink-0"
+          >
+            <span className="text-3xl font-serif font-bold">{initial}</span>
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {penName}
+            </h1>
+            <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                {bookCount} {bookCount === 1 ? 'title' : 'titles'} in the indie collection
+              </span>
+              {publishedSpan && (
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4" aria-hidden="true" />
+                  Published {publishedSpan}
                 </span>
-                <span className="flex items-center gap-1">
-                  <Users className="w-4 h-4" />
-                  {author.total_borrows} total borrows
-                </span>
-                {followerCount && followerCount.count > 0 && (
-                  <span className="flex items-center gap-1">
-                    <UserPlus className="w-4 h-4" />
-                    {followerCount.count} {followerCount.count === 1 ? 'follower' : 'followers'}
-                  </span>
-                )}
-                {author.verified && (
-                  <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-4 h-4 text-earth-600" />
-                    Verified Author
-                  </span>
-                )}
-              </div>
-
-              {/* Follow button */}
-              <div className="flex justify-center md:justify-start mb-4">
-                <button
-                  onClick={() => {
-                    if (!user) { toast.error(t('toast.indieAuthorProfile.signInToFollowAuthors')); return }
-                    followMutation.mutate()
-                  }}
-                  disabled={followMutation.isPending}
-                  className={clsx(
-                    'flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors',
-                    followStatus?.following
-                      ? 'bg-lsc-rose/10 text-lsc-rose border border-lsc-rose/30 hover:bg-lsc-rose/20'
-                      : 'bg-lsc-rose text-white hover:bg-lsc-rose/90'
-                  )}
-                  aria-label={followStatus?.following ? 'Unfollow author' : 'Follow author'}
-                >
-                  {followStatus?.following ? (
-                    <><UserCheck className="w-4 h-4" /> Following</>
-                  ) : (
-                    <><UserPlus className="w-4 h-4" /> Follow</>
-                  )}
-                </button>
-              </div>
-
-              {/* Bio */}
-              {author.bio && (
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4 max-w-2xl">
-                  {author.bio}
-                </p>
               )}
-
-              {/* Links */}
-              <div className="flex flex-wrap justify-center md:justify-start gap-3">
-                {author.website_url && isSafeUrl(author.website_url) && (
-                  <a
-                    href={author.website_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
-                  >
-                    <Globe className="w-4 h-4" />
-                    Website
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-                {author.goodreads_url && isSafeUrl(author.goodreads_url) && (
-                  <a
-                    href={author.goodreads_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
-                  >
-                    Goodreads
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-                {author.amazon_author_url && isSafeUrl(author.amazon_author_url) && (
-                  <a
-                    href={author.amazon_author_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-rose hover:underline"
-                  >
-                    Amazon
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-2 items-start">
-              {author.id && (
-                <ShareButton
-                  resourceType="author_profile"
-                  resourceId={author.id}
-                  title={author.pen_name}
-                  {...(author.bio ? { description: author.bio } : {})}
-                  {...(author.profile_image_url ? { imageUrl: author.profile_image_url } : {})}
-                  variant="compact"
-                  showCount={true}
-                  platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
-                />
-              )}
-              <button
-                onClick={handleCopyEmbed}
-                className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800"
-                title="Get Embed Code"
-              >
-                <Code className="w-5 h-5" />
-              </button>
-            </div>
+            </p>
           </div>
         </div>
 
-        {/* Books Section */}
-        <section>
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-            Books by {author.pen_name}
-          </h2>
-
-          {books && books.length > 0 ? (
-            <div className="grid gap-4">
-              {books.map((book) => (
-                <BookCard key={book.id} book={book} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
-              <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/60" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                No books available yet. Check back soon!
-              </p>
-            </div>
-          )}
-        </section>
-
-        {/* Author Events */}
-        <AuthorEventsSection authorId={author.id} authorName={author.pen_name} />
-
-        {/* Recent Updates */}
-        {authorUpdates && authorUpdates.length > 0 && (
-          <section>
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
-              Recent Updates
-            </h2>
-            <div className="space-y-4">
-              {authorUpdates.slice(0, 5).map((update) => (
-                <AuthorUpdateCard key={update.id} update={update} showAuthor={false} />
-              ))}
-            </div>
-          </section>
+        {genres.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Writes in:</span>
+            {genres.map((g) => (
+              <span
+                key={g}
+                className="text-xs px-2.5 py-1 bg-lsc-white/70 dark:bg-earth-800/70 text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full"
+              >
+                {formatGenre(g)}
+              </span>
+            ))}
+          </div>
         )}
       </div>
-  
+
+      {/* Books */}
+      <section aria-labelledby="author-books-heading">
+        <h2 id="author-books-heading" className="sr-only">Titles by {penName}</h2>
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0 m-0">
+          {books.map((book) => (
+            <li key={book.id}>
+              <BookCard book={book} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   )
 }

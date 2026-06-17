@@ -133,7 +133,7 @@ export default function FeaturedBookHero({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               by{' '}
               <Link
-                to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id ?? 0)}`}
+                to={`/indie/author/${encodeURIComponent(book.author_pen_name)}`}
                 className="font-medium text-lsc-rose underline hover:text-lsc-rose/80"
               >
                 {book.author_pen_name}
