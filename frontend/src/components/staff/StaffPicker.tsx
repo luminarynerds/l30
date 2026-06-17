@@ -93,7 +93,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
           .get<UserListResponse>(
             `/users?search=${encodeURIComponent(q)}&role=${role}&limit=10`,
           )
-          .then((res) => (res?.data?.users ?? []))
+          .then((res) => (res?.users ?? []))
           .catch(() => [] as StaffUser[]),
       ),
     ).then((batches) => {
