@@ -1,0 +1,58 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Guarded frontend deploy: freshness -> build (outside lock) -> lock ->
+# re-check freshness -> cutover -> release.
+set -eu
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/lib/deploy-freshness.sh"
+. "$SCRIPT_DIR/lib/deploy-lock.sh"
+
+TREE=/opt/l30
+ALLOW_STALE=
+DRY_RUN=
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --tree) TREE="$2"; shift 2 ;;
+        --allow-stale) ALLOW_STALE="--allow-stale"; shift ;;
+        --dry-run) DRY_RUN=1; shift ;;
+        *) echo "usage: deploy-frontend.sh [--tree DIR] [--allow-stale] [--dry-run]" >&2; exit 2 ;;
+    esac
+done
+export DEPLOY_TREE="$TREE"
+
+# 1. fail-fast freshness (before the slow build)
+assert_fresh "$TREE" "$ALLOW_STALE"
+
+# 2. ensure node_modules (every fresh worktree needs this)
+if [ ! -e "$TREE/frontend/node_modules" ]; then
+    echo "deploy-frontend: linking node_modules -> /opt/l30/frontend/node_modules"
+    ln -sfn /opt/l30/frontend/node_modules "$TREE/frontend/node_modules"
+fi
+
+# 3. build OUTSIDE the lock
+if [ -n "$DRY_RUN" ]; then
+    echo "[dry-run] would: rm -rf $TREE/frontend/dist && npm --prefix $TREE/frontend run build"
+else
+    rm -rf "$TREE/frontend/dist"
+    npm --prefix "$TREE/frontend" run build
+fi
+
+# 4. acquire lock for the cutover
+acquire_deploy_lock 180
+trap 'release_deploy_lock' EXIT
+
+# 5. re-check freshness under the lock (origin/main may have advanced during build)
+assert_fresh "$TREE" "$ALLOW_STALE"
+
+# 6. cutover under lock
+if [ -n "$DRY_RUN" ]; then
+    echo "[dry-run] would: $SCRIPT_DIR/deploy-frontend-cp.sh --dist $TREE/frontend/dist"
+else
+    sh "$SCRIPT_DIR/deploy-frontend-cp.sh" --dist "$TREE/frontend/dist"
+fi
+
+release_deploy_lock
+trap - EXIT
+echo "deploy-frontend: done (tree=$TREE${DRY_RUN:+ [dry-run]})"
