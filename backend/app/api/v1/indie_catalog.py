@@ -217,6 +217,46 @@ async def catalog_rails(
     )
 
 
+class IndieAuthorProfile(BaseModel):
+    pen_name: str
+    bio: Optional[str] = None
+    profile_image_url: Optional[str] = None
+
+
+@router.get("/author/profile", response_model=Optional[IndieAuthorProfile])
+async def get_author_profile(
+    slug: str = Query(..., max_length=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Registered indie-author profile (bio/photo) for an author slug, or null.
+
+    Only authors with an indie_authors row carry a profile; catalog-only authors
+    return null and the page falls back to a books-only view.
+    """
+    from ...models.indie_author import IndieAuthor
+
+    author = (
+        await db.execute(
+            select(IndieAuthor).where(
+                func.btrim(
+                    func.regexp_replace(
+                        func.lower(IndieAuthor.pen_name), "[^a-z0-9]+", "-", "g"
+                    ),
+                    "-",
+                )
+                == slug
+            )
+        )
+    ).scalars().first()
+    if author is None:
+        return None
+    return IndieAuthorProfile(
+        pen_name=author.pen_name,
+        bio=author.bio,
+        profile_image_url=author.profile_image_url,
+    )
+
+
 @router.get("/{id}", response_model=IndieCatalogDetail)
 async def get_ebook_detail(id: int, db: AsyncSession = Depends(get_db)):
     """Detail page for a single owned indie ebook, keyed on local IndieEbook.id."""
@@ -264,6 +304,7 @@ async def browse_owned_catalog(
     page: int = Query(1, ge=1),
     per_page: int = Query(24, ge=1, le=100),
     author: Optional[str] = Query(None, max_length=200),
+    author_slug: Optional[str] = Query(None, max_length=200),
     db: AsyncSession = Depends(get_db),
 ):
     # Returns only rows with a title and at least one owned copy.
@@ -290,6 +331,16 @@ async def browse_owned_catalog(
 
     if author:
         stmt = stmt.where(IndieEbook.author_pen_name == author)
+    if author_slug:
+        stmt = stmt.where(
+            func.btrim(
+                func.regexp_replace(
+                    func.lower(IndieEbook.author_pen_name), "[^a-z0-9]+", "-", "g"
+                ),
+                "-",
+            )
+            == author_slug
+        )
 
     if language:
         stmt = stmt.where(IndieEbook.language == language)

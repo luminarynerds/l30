@@ -11,7 +11,7 @@
 import { Link } from 'react-router-dom'
 import { BookOpen, Star, Users, BookMarked } from 'lucide-react'
 import type { BookCard } from '@/api/indie-catalog-api'
-import { generateSlug } from '@/api/indie-catalog-api'
+import { generateSlug, penNameToSlug } from '@/api/indie-catalog-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { getRatingInfo } from '@/utils/content-ratings'
 import ShareButton from '@/components/ShareButton'
@@ -133,7 +133,7 @@ export default function FeaturedBookHero({
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               by{' '}
               <Link
-                to={`/indie/author/${encodeURIComponent(book.author_pen_name)}`}
+                to={`/indie/author/${penNameToSlug(book.author_pen_name)}`}
                 className="font-medium text-lsc-rose underline hover:text-lsc-rose/80"
               >
                 {book.author_pen_name}
