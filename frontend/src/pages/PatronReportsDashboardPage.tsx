@@ -65,17 +65,23 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
       const finesBalance = accountRes.status === 'fulfilled'
         ? Number(accountRes.value?.balance ?? 0) || 0
         : 0
-      const checkouts = checkoutsRes.status === 'fulfilled' ? checkoutsRes.value : []
-      const holds = holdsRes.status === 'fulfilled' ? holdsRes.value : []
-
-      const activeCheckouts = Array.isArray(checkouts) ? checkouts : []
-      const activeHolds = Array.isArray(holds) ? holds : []
+      // /circulation/checkouts and /holds return { data: [...] }, not a bare
+      // array — Array.isArray() on the envelope was false, so every count fell
+      // to 0 even when the patron had checkouts/holds. Unwrap .data.
+      const unwrap = (v: unknown): unknown[] => {
+        if (Array.isArray(v)) return v
+        const d = (v as { data?: unknown } | null)?.data
+        return Array.isArray(d) ? d : []
+      }
+      const activeCheckouts = (checkoutsRes.status === 'fulfilled' ? unwrap(checkoutsRes.value) : []) as Array<{ is_overdue?: boolean; status?: string }>
+      const activeHolds = holdsRes.status === 'fulfilled' ? unwrap(holdsRes.value) : []
 
       setStats({
         total_checkouts: activeCheckouts.length,
         active_checkouts: activeCheckouts.length,
         total_holds: activeHolds.length,
-        overdue_count: activeCheckouts.filter((c: { is_overdue?: boolean }) => c.is_overdue).length,
+        // checkout objects carry status:'overdue', not an is_overdue flag
+        overdue_count: activeCheckouts.filter((c) => c.is_overdue || c.status === 'overdue').length,
         fines_balance: finesBalance,
       })
       accountOk = activeCheckouts.length > 0 || finesBalance > 0 || true
