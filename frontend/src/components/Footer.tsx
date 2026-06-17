@@ -54,7 +54,7 @@ export default function Footer() {
     { to: '/privacy', label: t('footer.privacy') },
     { to: '/terms', label: t('footer.terms') },
     { to: '/accessibility', label: t('footer.accessibility') },
-    { to: '/security', label: t('footer.security', 'Security') },
+    { to: '/security', label: t('footer.security', 'Report a Vulnerability') },
     { to: '/status', label: t('footer.status') },
   ]
 
