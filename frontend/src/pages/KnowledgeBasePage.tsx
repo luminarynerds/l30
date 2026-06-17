@@ -33,6 +33,7 @@ import { useTranslation} from '@/i18n'
 import DecisionTreeBrowser from '@/components/knowledge-base/DecisionTreeBrowser'
 import { useOrganizationFeatures, type OrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { useRequireRole } from '@/hooks/useRequireRole'
 import { Link } from 'react-router-dom'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import ReactMarkdown from 'react-markdown'
@@ -87,6 +88,9 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
 export default function KnowledgeBasePage(): React.ReactElement {
   const { t } = useTranslation()
   const { isFeatureEnabled } = useOrganizationFeatures()
+  // Decision trees are staff-only; hide the Troubleshooting tab from
+  // patrons and anonymous visitors so it is not a dead, empty tab.
+  const { isAuthorized: canSeeStaffTrees } = useRequireRole('staffKnowledge')
   const [activeTab, setActiveTab] = useState<'all' | 'faqs' | 'read-alikes' | 'troubleshooting'>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
@@ -223,7 +227,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             { id: 'faqs' as const, label: t('knowledgeBase.tabs.faqs'), icon: HelpCircle },
             { id: 'read-alikes' as const, label: t('knowledgeBase.tabs.readAlikes'), icon: BookOpen },
             { id: 'troubleshooting' as const, label: t('knowledgeBase.tabs.troubleshooting'), icon: GitFork },
-          ].map((tab) => (
+          ].filter((tab) => tab.id !== 'troubleshooting' || canSeeStaffTrees).map((tab) => (
             <button
               key={tab.id}
               role="tab"
@@ -578,7 +582,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         )}
 
         {/* Troubleshooting Tab */}
-        {activeTab === 'troubleshooting' && (
+        {activeTab === 'troubleshooting' && canSeeStaffTrees && (
           <div role="tabpanel"><DecisionTreeBrowser /></div>
         )}
 
