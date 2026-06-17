@@ -453,6 +453,17 @@ export default function StaffPatronsPage(): React.ReactElement {
     setCurrentPage(1)
   }
 
+  // Alert-card row actions: open the patron record, or open it and pop the
+  // notification composer prefilled (staff reviews + sends; no silent send).
+  const handleOpenPatronFromAlert = useCallback((patronId: number) => {
+    void selectPatron({ id: patronId } as Patron)
+  }, [selectPatron])
+
+  const handleRemindPatronFromAlert = useCallback(async (patronId: number) => {
+    await selectPatron({ id: patronId } as Patron)
+    setIsNotificationModalOpen(true)
+  }, [selectPatron])
+
   const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString()
   }
@@ -500,6 +511,8 @@ export default function StaffPatronsPage(): React.ReactElement {
             activeAlertFilter={activeAlertFilter}
             onAlertFilterChange={setActiveAlertFilter}
             onAlertClick={handleAlertClick}
+            onOpenPatron={handleOpenPatronFromAlert}
+            onRemindPatron={handleRemindPatronFromAlert}
             onExpiringCardsClick={handleExpiringCardsClick}
             formatDate={formatDate}
           />

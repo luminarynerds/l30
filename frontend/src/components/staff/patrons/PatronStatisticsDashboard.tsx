@@ -14,7 +14,10 @@ import {
   Activity,
   UserX,
   CalendarClock,
+  Bell,
+  ListFilter,
 } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 import { PatronStatistics } from "../../../api/api"
 import type { CardStatusFilter } from "@/api/staff-api/patrons"
 import { useTranslation, formatCurrency } from '@/i18n'
@@ -31,8 +34,138 @@ interface PatronStatisticsDashboardProps {
   activeAlertFilter: AlertFilter
   onAlertFilterChange: (filter: AlertFilter) => void
   onAlertClick: (filter: AlertFilter) => void
+  onOpenPatron: (patronId: number) => void
+  onRemindPatron: (patronId: number) => void
   onExpiringCardsClick?: (band: ExpiringCardBand) => void
   formatDate: (date: string) => string
+}
+
+type AlertTone = "danger" | "warning" | "neutral"
+
+const ALERT_TONE: Record<AlertTone, {
+  icon: string
+  title: string
+  badge: string
+  cardActive: string
+  cardIdle: string
+}> = {
+  danger: {
+    icon: "text-status-danger-500",
+    title: "text-status-danger-700 dark:text-status-danger-400",
+    badge: "bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-400",
+    cardActive: "border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20",
+    cardIdle: "border-transparent bg-status-danger-50/50 dark:bg-status-danger-900/10 hover:border-status-danger-300 dark:border-status-danger-700 dark:hover:border-status-danger-700",
+  },
+  warning: {
+    icon: "text-status-warning-500",
+    title: "text-status-warning-700 dark:text-status-warning-400",
+    badge: "bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-400",
+    cardActive: "border-status-warning-500 bg-status-warning-50 dark:bg-status-warning-900/20",
+    cardIdle: "border-transparent bg-status-warning-50/50 dark:bg-status-warning-900/10 hover:border-status-warning-300 dark:border-status-warning-700 dark:hover:border-status-warning-700",
+  },
+  neutral: {
+    icon: "text-lsc-dark/70 dark:text-lsc-cream/70",
+    title: "text-lsc-dark/70 dark:text-lsc-cream/70",
+    badge: "bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70",
+    cardActive: "border-earth-500 bg-earth-50 dark:bg-earth-900/20",
+    cardIdle: "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-lsc-border dark:border-earth-700 dark:hover:border-earth-700",
+  },
+}
+
+interface AlertPatronRow {
+  id: number
+  name: string
+  sublabel?: string
+}
+
+/**
+ * One at-risk alert card. Each listed patron is a direct link (opens their
+ * record); overdue/fines rows also expose a Send-reminder action. The footer
+ * button still filters the patron list to this cohort (the old whole-card
+ * "click to filter" behavior, now an explicit control so the rows above can be
+ * individually actionable).
+ */
+function AtRiskAlertCard({
+  tone,
+  icon: Icon,
+  title,
+  count,
+  isActive,
+  viewAllLabel,
+  onViewAll,
+  patrons,
+  extraCount,
+  onOpenPatron,
+  onRemindPatron,
+}: {
+  tone: AlertTone
+  icon: LucideIcon
+  title: string
+  count: number
+  isActive: boolean
+  viewAllLabel: string
+  onViewAll: () => void
+  patrons: AlertPatronRow[]
+  extraCount: number
+  onOpenPatron: (patronId: number) => void
+  onRemindPatron?: (patronId: number) => void
+}) {
+  const tn = ALERT_TONE[tone]
+  return (
+    <div className={`p-4 rounded-xl border-2 transition-all ${isActive ? tn.cardActive : tn.cardIdle}`}>
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <Icon className={`w-4 h-4 ${tn.icon}`} aria-hidden="true" />
+          <span className={`font-medium ${tn.title}`}>{title}</span>
+        </div>
+        <span className={`px-2 py-0.5 text-sm font-bold rounded-full ${tn.badge}`}>{count}</span>
+      </div>
+
+      {patrons.length > 0 && (
+        <ul className="space-y-0.5 mt-2">
+          {patrons.map((p) => (
+            <li key={p.id} className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => onOpenPatron(p.id)}
+                title={`Open ${p.name}${p.sublabel ? ` ${p.sublabel}` : ""}`}
+                className="flex-1 min-w-0 text-left text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate rounded px-1 py-0.5 hover:bg-lsc-cream/70 dark:hover:bg-earth-700 hover:text-lsc-dark dark:hover:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
+              >
+                <span className="font-medium">{p.name}</span>
+                {p.sublabel && <span className="ml-1">{p.sublabel}</span>}
+              </button>
+              {onRemindPatron && (
+                <button
+                  type="button"
+                  onClick={() => onRemindPatron(p.id)}
+                  aria-label={`Send reminder to ${p.name}`}
+                  title={`Send reminder to ${p.name}`}
+                  className="shrink-0 p-1.5 rounded text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream/70 dark:hover:bg-earth-700 hover:text-lsc-rose dark:hover:text-lsc-rose-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose transition-colors"
+                >
+                  <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-2 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onViewAll}
+          aria-pressed={isActive}
+          className="inline-flex items-center gap-1 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded px-1 py-0.5 transition-colors"
+        >
+          <ListFilter className="w-3.5 h-3.5" aria-hidden="true" />
+          {isActive ? "Showing in list" : viewAllLabel}
+        </button>
+        {extraCount > 0 && (
+          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">+{extraCount} more</span>
+        )}
+      </div>
+    </div>
+  )
 }
 
 export function PatronStatisticsDashboard({
@@ -43,6 +176,8 @@ export function PatronStatisticsDashboard({
   activeAlertFilter,
   onAlertFilterChange,
   onAlertClick,
+  onOpenPatron,
+  onRemindPatron,
   onExpiringCardsClick,
   formatDate,
 }: PatronStatisticsDashboardProps) {
@@ -334,114 +469,62 @@ export function PatronStatisticsDashboard({
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Patrons with Many Overdue Items */}
-                    <button
-                      onClick={() => onAlertClick("overdue")}
-                      className={`text-left p-4 rounded-xl border-2 transition-all ${
-                        activeAlertFilter === "overdue"
-                          ? "border-status-danger-500 bg-status-danger-50 dark:bg-status-danger-900/20"
-                          : "border-transparent bg-status-danger-50/50 dark:bg-status-danger-900/10 hover:border-status-danger-300 dark:border-status-danger-700 dark:hover:border-status-danger-700"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <AlertTriangle className="w-4 h-4 text-status-danger-500" />
-                          <span className="font-medium text-status-danger-700 dark:text-status-danger-400">3+ Overdue Items</span>
-                        </div>
-                        <span className="px-2 py-0.5 text-sm font-bold bg-status-danger-100 dark:bg-status-danger-900/40 text-status-danger-700 dark:text-status-danger-400 rounded-full">
-                          {statistics.at_risk_counts.patrons_with_many_overdue}
-                        </span>
-                      </div>
-                      {statistics.patrons_with_many_overdue.length > 0 && (
-                        <div className="space-y-1 mt-2">
-                          {statistics.patrons_with_many_overdue.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name} - ${patron.overdue_count} items`}>
-                              {patron.first_name} {patron.last_name} - {patron.overdue_count} items
-                            </div>
-                          ))}
-                          {statistics.patrons_with_many_overdue.length > 3 && (
-                            <div className="text-xs text-status-danger-500 dark:text-status-danger-400">
-                              +{statistics.patrons_with_many_overdue.length - 3} more
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList')}</p>
-                    </button>
+                    <AtRiskAlertCard
+                      tone="danger"
+                      icon={AlertTriangle}
+                      title="3+ Overdue Items"
+                      count={statistics.at_risk_counts.patrons_with_many_overdue}
+                      isActive={activeAlertFilter === "overdue"}
+                      viewAllLabel={t('components.staff.patronStatisticsDashboard.clickToFilterList')}
+                      onViewAll={() => onAlertClick("overdue")}
+                      patrons={statistics.patrons_with_many_overdue.slice(0, 3).map((patron) => ({
+                        id: patron.id,
+                        name: `${patron.first_name} ${patron.last_name}`,
+                        sublabel: `- ${patron.overdue_count} items`,
+                      }))}
+                      extraCount={Math.max(0, statistics.patrons_with_many_overdue.length - 3)}
+                      onOpenPatron={onOpenPatron}
+                      onRemindPatron={onRemindPatron}
+                    />
 
                     {/* Patrons with High Fines */}
-                    <button
-                      onClick={() => onAlertClick("fines")}
-                      className={`text-left p-4 rounded-xl border-2 transition-all ${
-                        activeAlertFilter === "fines"
-                          ? "border-status-warning-500 bg-status-warning-50 dark:bg-status-warning-900/20"
-                          : "border-transparent bg-status-warning-50/50 dark:bg-status-warning-900/10 hover:border-status-warning-300 dark:border-status-warning-700 dark:hover:border-status-warning-700"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <DollarSign className="w-4 h-4 text-status-warning-500" />
-                          <span className="font-medium text-status-warning-700 dark:text-status-warning-400">Fines Over $25</span>
-                        </div>
-                        <span className="px-2 py-0.5 text-sm font-bold bg-status-warning-100 dark:bg-status-warning-900/40 text-status-warning-700 dark:text-status-warning-400 rounded-full">
-                          {statistics.at_risk_counts.patrons_with_high_fines}
-                        </span>
-                      </div>
-                      {statistics.patrons_with_high_fines.length > 0 && (
-                        <div className="space-y-1 mt-2">
-                          {statistics.patrons_with_high_fines.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name} - ${fmt(Number(patron.fines_balance))}`}>
-                              {patron.first_name} {patron.last_name} - {fmt(Number(patron.fines_balance))}
-                            </div>
-                          ))}
-                          {statistics.patrons_with_high_fines.length > 3 && (
-                            <div className="text-xs text-status-warning-500 dark:text-status-warning-400">
-                              +{statistics.patrons_with_high_fines.length - 3} more
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList2')}</p>
-                    </button>
+                    <AtRiskAlertCard
+                      tone="warning"
+                      icon={DollarSign}
+                      title="Fines Over $25"
+                      count={statistics.at_risk_counts.patrons_with_high_fines}
+                      isActive={activeAlertFilter === "fines"}
+                      viewAllLabel={t('components.staff.patronStatisticsDashboard.clickToFilterList2')}
+                      onViewAll={() => onAlertClick("fines")}
+                      patrons={statistics.patrons_with_high_fines.slice(0, 3).map((patron) => ({
+                        id: patron.id,
+                        name: `${patron.first_name} ${patron.last_name}`,
+                        sublabel: `- ${fmt(Number(patron.fines_balance))}`,
+                      }))}
+                      extraCount={Math.max(0, statistics.patrons_with_high_fines.length - 3)}
+                      onOpenPatron={onOpenPatron}
+                      onRemindPatron={onRemindPatron}
+                    />
 
                     {/* Inactive Patrons */}
-                    <button
-                      onClick={() => onAlertClick("inactive")}
-                      className={`text-left p-4 rounded-xl border-2 transition-all ${
-                        activeAlertFilter === "inactive"
-                          ? "border-earth-500 bg-earth-50 dark:bg-earth-900/20"
-                          : "border-transparent bg-earth-50/50 dark:bg-earth-900/10 hover:border-lsc-border dark:border-earth-700 dark:hover:border-earth-700"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <UserX className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                          <span className="font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Inactive 90+ Days</span>
-                        </div>
-                        <span className="px-2 py-0.5 text-sm font-bold bg-earth-100 dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full">
-                          {statistics.at_risk_counts.inactive_patrons}
-                        </span>
-                      </div>
-                      {statistics.inactive_patrons.length > 0 && (
-                        <div className="space-y-1 mt-2">
-                          {statistics.inactive_patrons.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={`${patron.first_name} ${patron.last_name}${patron.last_activity_date ? ` - Last active ${formatDate(patron.last_activity_date)}` : ''}`}>
-                              {patron.first_name} {patron.last_name}
-                              {patron.last_activity_date && (
-                                <span className="ml-1 text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  - Last active {formatDate(patron.last_activity_date)}
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                          {statistics.inactive_patrons.length > 3 && (
-                            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                              +{statistics.inactive_patrons.length - 3} more
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList3')}</p>
-                    </button>
+                    <AtRiskAlertCard
+                      tone="neutral"
+                      icon={UserX}
+                      title="Inactive 90+ Days"
+                      count={statistics.at_risk_counts.inactive_patrons}
+                      isActive={activeAlertFilter === "inactive"}
+                      viewAllLabel={t('components.staff.patronStatisticsDashboard.clickToFilterList3')}
+                      onViewAll={() => onAlertClick("inactive")}
+                      patrons={statistics.inactive_patrons.slice(0, 3).map((patron) => ({
+                        id: patron.id,
+                        name: `${patron.first_name} ${patron.last_name}`,
+                        ...(patron.last_activity_date
+                          ? { sublabel: `- Last active ${formatDate(patron.last_activity_date)}` }
+                          : {}),
+                      }))}
+                      extraCount={Math.max(0, statistics.inactive_patrons.length - 3)}
+                      onOpenPatron={onOpenPatron}
+                    />
                   </div>
                 </div>
               )}
