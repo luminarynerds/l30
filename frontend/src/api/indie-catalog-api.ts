@@ -345,6 +345,7 @@ export async function browseIndieCatalog(params: {
   page?: number
   per_page?: number
   author?: string
+  author_slug?: string
   exclude_warnings?: string[]
 }): Promise<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }> {
   // Phase 2: serve from L30's owned indie_ebooks table, not the MetisLib proxy.
@@ -360,6 +361,7 @@ export async function browseIndieCatalog(params: {
   if (params.page) searchParams.append('page', params.page.toString())
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
   if (params.author) searchParams.append('author', params.author)
+  if (params.author_slug) searchParams.append('author_slug', params.author_slug)
   // author_id and content_rating filters not yet supported by the owned catalog endpoint
   const qs = searchParams.toString()
   type OwnedCatalogPage = {
@@ -543,13 +545,26 @@ export async function getPublicBookRecommendations(_slugOrId: string, _limit: nu
   return []
 }
 
-export async function getPublicAuthorDetail(_slug: string): Promise<AuthorProfilePublic> {
-  throw new Error('Author profiles are managed by MetisLib and not available locally')
+export interface IndieAuthorProfile {
+  pen_name: string
+  bio: string | null
+  profile_image_url: string | null
 }
 
-export async function getPublicAuthorBooks(penName: string, page: number = 1): Promise<BookCard[]> {
-  if (!penName) return []
-  const result = await browseIndieCatalog({ author: penName, page })
+export async function getPublicAuthorDetail(slug: string): Promise<IndieAuthorProfile | null> {
+  if (!slug) return null
+  try {
+    return await fetchApi<IndieAuthorProfile | null>(
+      `/indie/catalog/author/profile?slug=${encodeURIComponent(slug)}`,
+    )
+  } catch {
+    return null
+  }
+}
+
+export async function getPublicAuthorBooks(slug: string, page: number = 1): Promise<BookCard[]> {
+  if (!slug) return []
+  const result = await browseIndieCatalog({ author_slug: slug, page })
   return result.items.map((item) => ({
     id: item.id,
     slug: generateSlug(item.title, item.id),
@@ -672,6 +687,10 @@ export function getAuthorEmbedUrl(authorId: number, theme: 'light' | 'dark' = 'l
 
 export function getRssFeedUrl(genre?: string): string {
   return genre ? `/indie/public/feed.rss?genre=${encodeURIComponent(genre)}` : '/indie/public/feed.rss'
+}
+
+export function penNameToSlug(penName: string | null | undefined): string {
+  return (penName ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 }
 
 export function generateSlug(title: string | null | undefined, id: number): string {

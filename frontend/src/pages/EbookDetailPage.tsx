@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
+import { penNameToSlug } from '@/api/indie-catalog-api'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   getMetisLibEbook,
@@ -414,7 +415,7 @@ export default function EbookDetailPage(): React.ReactElement {
               by{' '}
               {ebook.entry_type === 'indie_ebook' ? (
                 <Link
-                  to={`/indie/author/${encodeURIComponent(ebook.author_name)}`}
+                  to={`/indie/author/${penNameToSlug(ebook.author_name)}`}
                   className="text-lsc-rose hover:underline"
                 >
                   {ebook.author_name}

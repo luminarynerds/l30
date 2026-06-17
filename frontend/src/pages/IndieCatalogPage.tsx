@@ -48,6 +48,7 @@ import {
   type IndieEbookPublic,
   type ContentRating,
   getFeaturedAuthor,
+  penNameToSlug,
 } from '@/api/indie-catalog-api'
 import ContinueReadingRail from '@/components/indie/ContinueReadingRail'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
@@ -176,7 +177,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                 {ebook.title}
               </h3>
               <Link
-                to={`/indie/author/${encodeURIComponent(ebook.author_pen_name)}`}
+                to={`/indie/author/${penNameToSlug(ebook.author_pen_name)}`}
                 className="text-sm text-lsc-rose underline hover:text-lsc-rose/80"
               >
                 by {ebook.author_pen_name}

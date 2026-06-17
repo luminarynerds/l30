@@ -5,10 +5,12 @@
 /**
  * Public Author Page
  * Lists every indie title by a given author. Authorship in the owned catalog
- * is keyed on pen name (there is no per-author profile record), so the route
- * param is the URL-encoded pen name and books are matched exactly against it.
+ * is keyed on pen name; the route param is a hyphenated slug of that pen name
+ * (e.g. "clara-nightingale") so the URL is clean and crawler/SEO-safe. The
+ * canonical display name comes from the resolved books/profile, not the slug.
+ * Registered authors (an indie_authors row) additionally get a bio and photo.
  */
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -22,8 +24,14 @@ import {
 import { clsx } from '@/utils/helpers'
 import { formatGenre } from '@/utils/format-utils'
 import { getRatingInfo } from '@/utils/content-ratings'
-import { getPublicAuthorBooks, type BookCard as BookCardType } from '@/api/indie-catalog-api'
+import {
+  getPublicAuthorBooks,
+  getPublicAuthorDetail,
+  type BookCard as BookCardType,
+} from '@/api/indie-catalog-api'
 import { useBranding } from '@/contexts/BrandingContext'
+
+type SortKey = 'title' | 'newest' | 'available'
 
 function BookCard({ book }: { book: BookCardType }): React.ReactElement {
   const ratingInfo = getRatingInfo(book.content_rating)
@@ -93,23 +101,51 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 export default function IndieAuthorProfilePage(): React.ReactElement {
   const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
-  // The route param is the URL-encoded pen name; react-router has already decoded it.
-  const penName = slug ?? ''
+  const authorSlug = slug ?? ''
+  const [sort, setSort] = useState<SortKey>('title')
 
   const { data: books, isLoading, error } = useQuery({
-    queryKey: ['indie-author-books', penName],
-    queryFn: () => getPublicAuthorBooks(penName),
-    enabled: !!penName,
+    queryKey: ['indie-author-books', authorSlug],
+    queryFn: () => getPublicAuthorBooks(authorSlug),
+    enabled: !!authorSlug,
   })
 
+  // Registered authors (indie_authors row) get a bio + photo; others resolve to null.
+  const { data: profile } = useQuery({
+    queryKey: ['indie-author-profile', authorSlug],
+    queryFn: () => getPublicAuthorDetail(authorSlug),
+    enabled: !!authorSlug,
+  })
+
+  // Canonical pen name from the resolved data; the slug itself is lossy.
+  const displayName = profile?.pen_name ?? books?.[0]?.author_pen_name ?? ''
+
   useEffect(() => {
-    if (penName) {
-      document.title = `${penName} | Indie Author`
+    if (displayName) {
+      document.title = `${displayName} | Indie Author`
     }
     return () => {
       document.title = branding.library_name
     }
-  }, [penName, branding.library_name])
+  }, [displayName, branding.library_name])
+
+  const sortedBooks = useMemo(() => {
+    const arr = [...(books ?? [])]
+    if (sort === 'newest') {
+      arr.sort(
+        (a, b) => (b.publication_year ?? 0) - (a.publication_year ?? 0) || a.title.localeCompare(b.title),
+      )
+    } else if (sort === 'available') {
+      arr.sort(
+        (a, b) =>
+          (b.available_copies > 0 ? 1 : 0) - (a.available_copies > 0 ? 1 : 0) ||
+          a.title.localeCompare(b.title),
+      )
+    } else {
+      arr.sort((a, b) => a.title.localeCompare(b.title))
+    }
+    return arr
+  }, [books, sort])
 
   if (isLoading) {
     return (
@@ -127,9 +163,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
           No books found
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          {penName
-            ? `We couldn't find any indie titles by ${penName}.`
-            : 'This author page is no longer available.'}
+          We couldn't find any indie titles by this author.
         </p>
         <Link to="/indie" className="text-lsc-rose hover:underline">
           Browse indie books
@@ -139,7 +173,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   }
 
   const bookCount = books.length
-  const initial = penName.trim().charAt(0).toUpperCase() || '?'
+  const initial = displayName.trim().charAt(0).toUpperCase() || '?'
 
   const genres = Array.from(
     new Set(books.map((b) => b.genre).filter((g): g is string => !!g)),
@@ -161,21 +195,29 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
         <span className="mx-2" aria-hidden="true">/</span>
         <Link to="/indie/author/browse" className="hover:text-lsc-rose hover:underline">Authors</Link>
         <span className="mx-2" aria-hidden="true">/</span>
-        <span className="text-lsc-dark dark:text-lsc-cream">{penName}</span>
+        <span className="text-lsc-dark dark:text-lsc-cream">{displayName}</span>
       </nav>
 
       {/* Author Header */}
       <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
         <div className="flex items-center gap-5">
-          <div
-            aria-hidden="true"
-            className="w-20 h-20 rounded-full bg-lsc-rose text-lsc-white flex items-center justify-center flex-shrink-0"
-          >
-            <span className="text-3xl font-serif font-bold">{initial}</span>
-          </div>
+          {profile?.profile_image_url ? (
+            <img
+              src={profile.profile_image_url}
+              alt={`Photo of ${displayName}`}
+              className="w-20 h-20 rounded-full object-cover flex-shrink-0"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="w-20 h-20 rounded-full bg-lsc-rose text-lsc-white flex items-center justify-center flex-shrink-0"
+            >
+              <span className="text-3xl font-serif font-bold">{initial}</span>
+            </div>
+          )}
           <div className="min-w-0">
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              {penName}
+              {displayName}
             </h1>
             <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="flex items-center gap-1.5">
@@ -205,13 +247,43 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
             ))}
           </div>
         )}
+
+        {profile?.bio && (
+          <p className="mt-4 text-sm leading-relaxed text-lsc-dark/80 dark:text-lsc-cream/80 max-w-2xl">
+            {profile.bio}
+          </p>
+        )}
       </div>
 
       {/* Books */}
       <section aria-labelledby="author-books-heading">
-        <h2 id="author-books-heading" className="sr-only">Titles by {penName}</h2>
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <h2
+            id="author-books-heading"
+            className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+          >
+            Titles
+          </h2>
+          {books.length > 1 && (
+            <div className="flex items-center gap-2 text-sm">
+              <label htmlFor="author-sort" className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                Sort
+              </label>
+              <select
+                id="author-sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="rounded-md border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1"
+              >
+                <option value="title">Title (A–Z)</option>
+                <option value="newest">Newest</option>
+                <option value="available">Available first</option>
+              </select>
+            </div>
+          )}
+        </div>
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0 m-0">
-          {books.map((book) => (
+          {sortedBooks.map((book) => (
             <li key={book.id}>
               <BookCard book={book} />
             </li>

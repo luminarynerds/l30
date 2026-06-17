@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Users, Search } from 'lucide-react'
-import { getPublicAuthorLists } from '@/api/indie-catalog-api'
+import { getPublicAuthorLists, penNameToSlug } from '@/api/indie-catalog-api'
 import IndieFollowButton from '@/components/indie/IndieFollowButton'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
@@ -136,7 +136,7 @@ interface AuthorCardProps {
 }
 
 function AuthorCard({ author, staffNote }: AuthorCardProps) {
-  const slug = encodeURIComponent(author.pen_name)
+  const slug = penNameToSlug(author.pen_name)
   return (
     <div className="bg-earth-50 dark:bg-earth-700/50 rounded-xl p-4 hover:shadow-md transition-shadow">
       <Link

@@ -15,7 +15,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -379,31 +379,70 @@ async def seo_indie_author_detail(slug: str, db: AsyncSession = Depends(get_db))
     Degrades to unmodified shell on unknown slug to avoid crawler deindex on stale URLs.
     """
     from ...models.indie_author import IndieAuthor
+    from ...models.indie_ebook_borrow import IndieEbook
 
     settings = get_settings()
-    author_id = _extract_id_from_slug(slug)
-    if author_id is not None:
-        try:
-            result = await db.execute(select(IndieAuthor).where(IndieAuthor.id == author_id))
-            author = result.scalar_one_or_none()
-        except Exception:
-            logger.exception("seo_indie_author_detail: DB read failed; returning shell")
-            return HTMLResponse(await _get_index_html())
 
-        if author and author.pen_name:
-            title = f"{author.pen_name} — Indie Author — L30 Library"
-            description = (author.bio or f"Discover books by {author.pen_name} at L30 Library.")[:200]
-            image = author.profile_image_url
-            return HTMLResponse(await _inject_meta(
-                title,
-                description,
-                canonical_url=f"{settings.frontend_url.rstrip('/')}/indie/author/{slug}",
-                og_type="article",
-                image=image or None,
-            ))
+    def _slug_expr(col):
+        return func.btrim(
+            func.regexp_replace(func.lower(col), "[^a-z0-9]+", "-", "g"), "-"
+        )
 
-    # Unknown slug or no pen_name — degrade gracefully (don't 404, avoids crawler deindex)
-    return HTMLResponse(await _get_index_html())
+    try:
+        author = (
+            await db.execute(
+                select(IndieAuthor).where(_slug_expr(IndieAuthor.pen_name) == slug)
+            )
+        ).scalar_one_or_none()
+        catalog_row = (
+            await db.execute(
+                select(IndieEbook.author_pen_name, func.count())
+                .where(
+                    _slug_expr(IndieEbook.author_pen_name) == slug,
+                    IndieEbook.title.is_not(None),
+                    IndieEbook.copies_owned > 0,
+                )
+                .group_by(IndieEbook.author_pen_name)
+                .order_by(func.count().desc())
+                .limit(1)
+            )
+        ).first()
+    except Exception:
+        logger.exception("seo_indie_author_detail: DB read failed; returning shell")
+        return HTMLResponse(await _get_index_html())
+
+    catalog_name = catalog_row[0] if catalog_row else None
+    book_count = catalog_row[1] if catalog_row else 0
+
+    # Legacy <pen_name>-<id> slug: resolve the registered author by id.
+    if author is None and book_count == 0:
+        author_id = _extract_id_from_slug(slug)
+        if author_id is not None:
+            author = (
+                await db.execute(select(IndieAuthor).where(IndieAuthor.id == author_id))
+            ).scalar_one_or_none()
+
+    if author is None and book_count == 0:
+        return HTMLResponse(await _get_index_html())
+
+    display_name = (
+        (author.pen_name if (author and author.pen_name) else None) or catalog_name or slug
+    )
+    if author and author.bio:
+        description = author.bio[:200]
+    elif book_count:
+        noun = "title" if book_count == 1 else "titles"
+        description = f"Browse {book_count} indie {noun} by {display_name} at L30 Library."
+    else:
+        description = f"Discover books by {display_name} at L30 Library."
+    image = author.profile_image_url if author else None
+    return HTMLResponse(await _inject_meta(
+        f"{display_name} — Indie Author — L30 Library",
+        description,
+        canonical_url=f"{settings.frontend_url.rstrip('/')}/indie/author/{slug}",
+        og_type="article",
+        image=image or None,
+    ))
 
 
 @router.get("/seo/indie/book/{slug}", response_class=HTMLResponse)
