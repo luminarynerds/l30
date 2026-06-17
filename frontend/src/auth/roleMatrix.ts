@@ -20,6 +20,9 @@ export const ADMIN_ROLE_GROUPS = {
   adminOrDirector: ['admin', 'super_admin', 'director'],
   adminOrStaff: ['admin', 'super_admin', 'staff'],
   adminStaffOrDirector: ['admin', 'super_admin', 'staff', 'director'],
+  // Mirrors backend require_staff (dependencies.py): who may read staff
+  // knowledge-base articles and decision trees.
+  staffKnowledge: ['admin', 'super_admin', 'staff', 'director', 'legal'],
   superAdmin: ['super_admin'],
   teacher: ['teacher'],
 } as const satisfies Record<string, ReadonlyArray<Role>>
