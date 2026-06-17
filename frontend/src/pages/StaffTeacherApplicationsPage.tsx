@@ -132,7 +132,7 @@ export default function StaffTeacherApplicationsPage(): React.ReactElement {
   }
 
   return (
-    <AdminShell>
+    <AdminShell title="Teacher Applications">
       <main id="main-content" className="p-4 sm:p-6 max-w-6xl mx-auto">
         <header className="mb-6">
           <div className="flex items-center gap-3">

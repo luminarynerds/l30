@@ -61,8 +61,10 @@ export default function StaffChildcareCheckoutModal({
       let phone = overridePhone
       if (!usingOverride && selectedIdx !== null) {
         const e = authorized[selectedIdx]
-        name = e.name
-        phone = e.phone
+        if (e) {
+          name = e.name
+          phone = e.phone
+        }
       }
       return checkoutChildcareRegistration(registration.id, {
         picked_up_by_name: name,

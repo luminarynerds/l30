@@ -108,7 +108,7 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
   const isActive = (path: string): boolean => {
     // Split off optional query string so links like '/account?tab=checkouts'
     // can compare query params against the current URL, not just pathname.
-    const [pathOnly, queryStr] = path.split('?')
+    const [pathOnly = '', queryStr] = path.split('?')
     if (!location.pathname.startsWith(pathOnly)) return false
     if (!queryStr) return true
     const expected = new URLSearchParams(queryStr)
@@ -270,7 +270,7 @@ export default function MobileMoreMenu({ onOpenAuth, isTinyPhone = false }: Mobi
             escapeDeactivates: true,
             // Fallback must be focusable; document.body is not. Trigger button
             // is rendered alongside the drawer in the same parent.
-            fallbackFocus: () => closeButtonRef.current || triggerButtonRef.current,
+            fallbackFocus: () => (closeButtonRef.current ?? triggerButtonRef.current)!,
             returnFocusOnDeactivate: true,
             onDeactivate: () => {
               // Sync visual state when ESC deactivates the trap so the drawer

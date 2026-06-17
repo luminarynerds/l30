@@ -58,7 +58,16 @@ export function usePatronAccount() {
     setError(null)
     try {
       const data = await api.get(`${API_BASE}/patron/account`)
-      setAccount(data)
+      // The API serializes Decimal money fields as strings; coerce to numbers so
+      // the AccountBalance (number) type is honest and consumers can call numeric
+      // methods like .toFixed() without crashing.
+      setAccount(data ? {
+        ...data,
+        balance: Number(data.balance ?? 0) || 0,
+        total_deposited: Number(data.total_deposited ?? 0) || 0,
+        total_spent: Number(data.total_spent ?? 0) || 0,
+        low_balance_threshold: Number(data.low_balance_threshold ?? 0) || 0,
+      } : null)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load account')
     } finally {
