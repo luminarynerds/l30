@@ -383,12 +383,13 @@ function FeeWaiverCalculator() {
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('legalCalculators.includeYourselfAndDependents')}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+            <label htmlFor="fee-waiver-income" className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
               Annual Household Income *
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70">$</span>
               <input
+                id="fee-waiver-income"
                 type="number"
                 value={form.annual_income}
                 onChange={e => setForm(f => ({ ...f, annual_income: Number(e.target.value) }))}
