@@ -414,7 +414,7 @@ export default function EbookDetailPage(): React.ReactElement {
               by{' '}
               {ebook.entry_type === 'indie_ebook' ? (
                 <Link
-                  to={`/indie/author/${ebook.author_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
+                  to={`/indie/author/${encodeURIComponent(ebook.author_name)}`}
                   className="text-lsc-rose hover:underline"
                 >
                   {ebook.author_name}
