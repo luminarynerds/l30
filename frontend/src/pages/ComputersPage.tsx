@@ -23,7 +23,7 @@ export default function ComputersPage() {
   const {
     stations, reservations, currentSession,
     fetchStations, fetchReservations, fetchCurrentSession,
-    createReservation, cancelReservation, checkIn,
+    createReservation, cancelReservation, checkIn, startSession,
   } = useComputerSessions()
 
   useEffect(() => {
@@ -96,6 +96,17 @@ export default function ComputersPage() {
     }
   }
 
+  const handleStartSession = async (computerId: number, durationMinutes: number) => {
+    try {
+      await startSession(computerId, durationMinutes)
+      toast.success(t('toast.computers.sessionStarted'))
+      await fetchReservations()
+      setTab('session')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t('toast.computers.failedToStart'))
+    }
+  }
+
   const tabs: { key: Tab; label: string; icon: typeof Monitor }[] = [
     { key: 'stations', label: 'Available Computers', icon: Monitor },
     { key: 'book', label: 'Book a Time', icon: Calendar },
@@ -157,7 +168,7 @@ export default function ComputersPage() {
           aria-labelledby="computers-tab-stations"
           className="space-y-4"
         >
-          <StationList onReserve={handleReserve} />
+          <StationList onReserve={handleReserve} onStartSession={handleStartSession} />
           <div
             className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg flex items-start gap-3"
             role="note"
