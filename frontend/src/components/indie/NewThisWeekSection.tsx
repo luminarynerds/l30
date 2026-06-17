@@ -150,6 +150,7 @@ export default function NewThisWeekSection({
         {/* Scrollable container */}
         <ul
           ref={scrollRef}
+          role="list"
           onScroll={updateScrollButtons}
           className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-2 list-none m-0 p-0"
         >

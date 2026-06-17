@@ -260,7 +260,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
         <button
           onClick={() => setIsOpen(!isOpen)}
           className="p-1.5 rounded-full transition-colors text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70"
-          aria-label={t('aria.shareButton.shareThisItem')}
+          aria-label={title ? `Share ${title}` : t('aria.shareButton.shareThisItem')}
           aria-expanded={isOpen}
           disabled={isLoading}
         >

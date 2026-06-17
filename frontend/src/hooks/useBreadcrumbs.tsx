@@ -56,7 +56,7 @@ export function useBreadcrumbs(): Breadcrumb[] {
           label = 'AI Tools'
           break
         case 'indie':
-          label = 'Local Authors'
+          label = 'Indie eBooks'
           break
         case 'learn':
           label = 'Learn'
