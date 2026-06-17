@@ -9,9 +9,10 @@ import { useComputerSessions } from './useComputerSessions'
 
 interface StationListProps {
   onReserve: (computerId: number, startTime: Date, durationMinutes: number) => void | Promise<void>
+  onStartSession: (computerId: number, durationMinutes: number) => void | Promise<void>
 }
 
-export function StationList({ onReserve }: StationListProps) {
+export function StationList({ onReserve, onStartSession }: StationListProps) {
   const { stations, loading, error, fetchStations } = useComputerSessions()
 
   useEffect(() => { fetchStations() }, [fetchStations])
@@ -42,6 +43,7 @@ export function StationList({ onReserve }: StationListProps) {
           computer={station as unknown as Computer}
           isAvailable={station.status === 'available'}
           onReserve={onReserve}
+          onStartSession={onStartSession}
         />
       ))}
     </div>
