@@ -83,9 +83,9 @@ export default function ExpandableGuideCard({
             aria-expanded={isExpanded}
             aria-controls={`guide-panel-${guide.id}`}
           >
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-rose transition-colors">
+            <span className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2 block group-hover:text-lsc-rose transition-colors">
               {guide.title}
-            </h3>
+            </span>
           </button>
 
           {guide.summary && (
@@ -274,7 +274,7 @@ export default function ExpandableGuideCard({
                 aria-label={`Mark ${guide.title} as helpful`}
                 aria-pressed={false}
               >
-                <Heart className="w-3 h-3" />
+                <Heart aria-hidden="true" className="w-3 h-3" />
                 Helpful
               </button>
               <button
@@ -283,7 +283,7 @@ export default function ExpandableGuideCard({
                 aria-label={`Mark ${guide.title} as not helpful`}
                 aria-pressed={false}
               >
-                <MessageCircle className="w-3 h-3" />
+                <MessageCircle aria-hidden="true" className="w-3 h-3" />
                 Not helpful
               </button>
             </>

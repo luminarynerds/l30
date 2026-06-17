@@ -173,14 +173,28 @@ export default function LegalResourcesPage(): React.ReactElement {
       )}
       icon={Scale}
     >
+      {/* Crosslink to policy pages */}
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+        Looking for library policies?{' '}
+        <a href="/privacy" className="text-lsc-rose hover:underline">Privacy</a>
+        {' · '}
+        <a href="/terms" className="text-lsc-rose hover:underline">Terms</a>
+        {' · '}
+        <a href="/accessibility" className="text-lsc-rose hover:underline">Accessibility</a>
+      </p>
+
+      {/* Page-level last updated stamp — mirrors /privacy and /terms pattern */}
+      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-4">Last updated June 2026</p>
+
       {/* Legal disclaimer banner — kept above the wizard so patrons see it
           before engaging with any legal content. I4: solid text tokens
           for AA contrast in both themes (was dark:text-lsc-rose-light/50,
-          which is sub-AA on bg-lsc-dark/20). */}
+          which is sub-AA on bg-lsc-dark/20). I2: max-w-prose clamps the
+          block at ~65ch so it doesn't span 140ch at desktop widths. */}
       <div
         role="note"
         aria-label={t('aria.legalResources.legalDisclaimer')}
-        className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6"
+        className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-800 rounded-xl p-4 mb-6 max-w-prose"
       >
         <p className="text-sm text-lsc-dark dark:text-lsc-cream">
           <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
