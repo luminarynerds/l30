@@ -59,8 +59,11 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
       let insightsOk = false
 
       // Build stats from account balance + checkout/hold counts
+      // /patron/account serializes balance as a string (Decimal). Coerce to a
+      // number so the `fines_balance > 0` guard and `.toFixed(2)` below don't
+      // crash the page for any patron with a non-zero balance.
       const finesBalance = accountRes.status === 'fulfilled'
-        ? accountRes.value?.balance ?? 0
+        ? Number(accountRes.value?.balance ?? 0) || 0
         : 0
       const checkouts = checkoutsRes.status === 'fulfilled' ? checkoutsRes.value : []
       const holds = holdsRes.status === 'fulfilled' ? holdsRes.value : []
