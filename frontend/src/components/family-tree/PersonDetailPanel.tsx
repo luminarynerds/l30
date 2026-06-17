@@ -41,7 +41,7 @@ export function PersonDetailPanel({
   const eventColors: Record<string, string> = {
     birth: 'bg-status-success-500',
     death: 'bg-earth-500',
-    marriage: 'bg-pink-500',
+    marriage: 'bg-sky-500',
     immigration: 'bg-earth-500',
     military_service: 'bg-status-danger-500',
     education: 'bg-category-500',
@@ -76,9 +76,17 @@ export function PersonDetailPanel({
 
       <div className="p-4 space-y-3">
         <div className="grid grid-cols-2 gap-3 text-sm">
-          {person.gender && (
-            <DetailRow label="Gender" value={person.gender} />
-          )}
+          {(() => {
+            const genderMap: Record<string, string> = {
+              male: 'Male',
+              female: 'Female',
+              other: 'Another gender / not listed',
+              unknown: 'Not recorded',
+              '': 'Not recorded',
+            };
+            const display = genderMap[person.gender ?? ''] ?? person.gender;
+            return display ? <DetailRow label="Gender" value={display} /> : null;
+          })()}
           {person.birth_date && (
             <DetailRow label="Born" value={`${person.birth_date}${person.birth_place ? `, ${person.birth_place}` : ''}`} />
           )}
