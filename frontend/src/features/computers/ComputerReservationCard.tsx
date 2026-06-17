@@ -18,12 +18,14 @@ import { t } from "@/i18n";
 interface ComputerReservationCardProps {
   computer: Computer;
   onReserve: (computerId: number, startTime: Date, duration: number) => void;
+  onStartSession: (computerId: number, duration: number) => void;
   isAvailable: boolean;
 }
 
 export function ComputerReservationCard({
   computer,
   onReserve,
+  onStartSession,
   isAvailable,
 }: ComputerReservationCardProps) {
   const [selectedDuration, setSelectedDuration] = useState(60);
@@ -51,6 +53,10 @@ export function ComputerReservationCard({
 
   const handleReserve = () => {
     onReserve(computer.id, selectedTime, selectedDuration);
+  };
+
+  const handleStart = () => {
+    onStartSession(computer.id, selectedDuration);
   };
 
   // Format for datetime-local min attribute: "YYYY-MM-DDTHH:mm"
@@ -166,6 +172,14 @@ export function ComputerReservationCard({
               {computer.is_extendable && <option value={120}>{t("computers.card.duration120")}</option>}
             </select>
           </div>
+
+          <button
+            onClick={handleStart}
+            disabled={!isAvailable}
+            className="w-full bg-status-success-600 hover:bg-status-success-700 disabled:bg-earth-400 text-white font-medium py-2 rounded-lg transition-colors"
+          >
+            {t("computers.card.startSessionButton")}
+          </button>
 
           <div>
             <label htmlFor={`start-time-${computer.id}`} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
