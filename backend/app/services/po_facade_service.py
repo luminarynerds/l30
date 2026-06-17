@@ -772,9 +772,10 @@ class POFacadeService:
 
             # Update fund
             fund = po.fund
-            fund.encumbered_amount = (
-                fund.encumbered_amount or Decimal("0.00")
-            ) - received_value
+            fund.encumbered_amount = max(
+                (fund.encumbered_amount or Decimal("0.00")) - received_value,
+                Decimal("0.00"),
+            )
             fund.spent_amount = (fund.spent_amount or Decimal("0.00")) + received_value
 
             # Update PO status
@@ -871,9 +872,10 @@ class POFacadeService:
 
         if received_value > 0:
             fund = po.fund
-            fund.encumbered_amount = (
-                fund.encumbered_amount or Decimal("0.00")
-            ) - received_value
+            fund.encumbered_amount = max(
+                (fund.encumbered_amount or Decimal("0.00")) - received_value,
+                Decimal("0.00"),
+            )
             fund.spent_amount = (fund.spent_amount or Decimal("0.00")) + received_value
 
         po.status = (
