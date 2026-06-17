@@ -8,6 +8,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import App from './App'
 import './index.css'
 import { getInitialLanguage, loadLanguage } from './i18n/translations'
+import { shouldReloadAfterChunkError } from './utils/lazyWithRetry'
 
 if (import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
@@ -18,20 +19,20 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 }
 
 // Auto-recover from stale dynamic-import chunks after a deploy. The user's
-// open tab still references the old chunk hashes (e.g. LoginPage-XYZ.js)
-// which are gone from the server. Reload once per session — if the chunk
-// is still missing after the reload, the SDK captures it instead of looping.
+// open tab still references old content-hashed chunk URLs that now 404.
+// Reload to pick up the fresh shell, but suppress the reload if we just did
+// one (the chunk is genuinely missing, not merely stale) to avoid a loop.
+// A later deploy in the same session falls outside that window and recovers.
 // See: https://luminary-nerds.sentry.io/issues/L30-LIBRARY-2K
-const VITE_PRELOAD_RELOAD_FLAG = '__l30_vite_preload_reload__'
+const VITE_PRELOAD_RELOAD_KEY = '__l30_vite_preload_reload_ts__'
 window.addEventListener('vite:preloadError', (event) => {
   const e = event as Event & { payload?: unknown }
-  if (sessionStorage.getItem(VITE_PRELOAD_RELOAD_FLAG) === '1') {
+  if (!shouldReloadAfterChunkError(sessionStorage, VITE_PRELOAD_RELOAD_KEY)) {
     Sentry.captureException(e.payload ?? new Error('vite preloadError after reload'), {
       tags: { trap: 'vite_preload_after_reload' },
     })
     return
   }
-  sessionStorage.setItem(VITE_PRELOAD_RELOAD_FLAG, '1')
   window.location.reload()
 })
 
