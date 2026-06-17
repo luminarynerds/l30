@@ -35,6 +35,70 @@ const SECTION_LABELS: Record<SectionId, string> = {
 function isSectionId(value: string): value is SectionId {
   return value === 'resources' || value === 'clinics' || value === 'forms' || value === 'privacy'
 }
+const PAGE_SECTIONS = [
+  { id: 'legal-triage-section', label: 'Get Started' },
+  { id: 'legal-quick-access-section', label: 'Quick Access' },
+  { id: 'legal-resources-heading', label: 'Legal Resources' },
+  { id: 'legal-clinics-heading', label: 'Free Clinics' },
+  { id: 'legal-forms-heading', label: 'Common Forms' },
+  { id: 'legal-privacy-heading', label: 'Online Privacy' },
+  { id: 'legal-collections-section', label: 'Collections' },
+] as const
+
+function LegalJumpNav(): React.ReactElement {
+  const [open, setOpen] = useState(false)
+
+  const handleJump = (id: string) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    el.focus({ preventScroll: true })
+    setOpen(false)
+  }
+
+  return (
+    <nav aria-label="Page sections" className="mb-6">
+      {/* Mobile: collapsible */}
+      <div className="sm:hidden">
+        <button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="w-full flex items-center justify-between px-4 py-2.5 bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-earth-50"
+        >
+          <span>On this page</span>
+          <span aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+        </button>
+        {open && (
+          <ul className="mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden divide-y divide-lsc-border dark:divide-earth-700">
+            {PAGE_SECTIONS.map(({ id, label }) => (
+              <li key={id}>
+                <button
+                  onClick={() => handleJump(id)}
+                  className="w-full text-left px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {/* Desktop: horizontal pill row */}
+      <div className="hidden sm:flex flex-wrap gap-2" aria-label="Jump to section">
+        {PAGE_SECTIONS.map(({ id, label }) => (
+          <button
+            key={id}
+            onClick={() => handleJump(id)}
+            className="px-3 py-1.5 text-xs font-medium bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-cream/80 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 rounded-full transition-colors"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 
 export default function LegalResourcesPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -95,7 +159,7 @@ export default function LegalResourcesPage(): React.ReactElement {
     if (!isSectionId(section)) return
     const heading = document.getElementById(`legal-${section}-heading`)
     if (!heading) return
-    heading.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    heading.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     heading.focus({ preventScroll: true })
     setJumpAnnouncement(`Jumped to ${SECTION_LABELS[section]}`)
   }, [])
@@ -124,6 +188,9 @@ export default function LegalResourcesPage(): React.ReactElement {
         </p>
       </div>
 
+      {/* E1: Sticky jump-nav */}
+      <LegalJumpNav />
+
       {/* E5 — aria-live status region for wizard section-jumps. Always
           rendered (no conditional mount) so SRs can announce updates
           reliably; sr-only so it stays visually hidden. */}
@@ -136,6 +203,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         {jumpAnnouncement}
       </div>
 
+      <section id="legal-triage-section" aria-label="Guided Legal Journeys" className="mb-6" tabIndex={-1}>
       <LegalTriageWizard
         key={triageKey}
         topics={topics}
@@ -143,11 +211,18 @@ export default function LegalResourcesPage(): React.ReactElement {
         onSelectTopic={setActiveCategory}
         onJumpToSection={handleJumpToSection}
       />
-      <QuickAccessProviders providers={providers} />
-      <div className="mb-6">
-        <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
-      </div>
-      <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
+        <div className="mt-4">
+          <RestartTriageLink onRestart={() => setTriageKey((k) => k + 1)} />
+        </div>
+      </section>
+
+      <section id="legal-quick-access-section" aria-label="Quick Access to Legal Help" className="mb-6" tabIndex={-1}>
+        <QuickAccessProviders providers={providers} />
+      </section>
+
+      <section id="legal-collections-section" aria-label="Featured Legal Collections" className="mb-6" tabIndex={-1}>
+        <FeaturedCollections collections={collections} isLoading={collectionsLoading} />
+      </section>
 
       {/* I1 — Always-visible stacked sections (no tabs). Ordering: Resources
           first because that's where the wizard most often routes patrons. */}

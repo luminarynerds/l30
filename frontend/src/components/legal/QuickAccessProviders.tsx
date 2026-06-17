@@ -28,7 +28,7 @@ export default function QuickAccessProviders({ providers }: QuickAccessProviders
           >
             <div className="flex items-center gap-2 mb-3">
               <Scale aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-earth-50 truncate" title={provider.name}>{provider.name}</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-earth-50 line-clamp-2 leading-snug" title={provider.name}>{provider.name}</h3>
             </div>
             <div className="space-y-2 text-sm">
               {provider.phone && (

@@ -242,11 +242,17 @@ export default function ExpandableGuideCard({
 
       {/* Footer */}
       <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-0.5">
           {helpfulRatio !== null && (
-            <span>
-              <Heart className="w-3 h-3 inline mr-1" />
+            <span className="block">
+              <Heart aria-hidden="true" className="w-3 h-3 inline mr-1" />
               {helpfulRatio}% found helpful
+            </span>
+          )}
+          {guide.last_reviewed_at && (
+            <span className="block">
+              Last reviewed:{' '}
+              {new Date(guide.last_reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
           )}
         </div>

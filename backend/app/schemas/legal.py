@@ -218,6 +218,7 @@ class LegalFormSummaryResponse(BaseModel):
     status: FormStatus
     topic_id: Optional[int] = None
     topic_name: Optional[str] = None
+    last_reviewed_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -436,6 +437,7 @@ class LegalGuideSummaryResponse(BaseModel):
     is_featured: bool
     topic_id: Optional[int] = None
     topic_name: Optional[str] = None
+    last_reviewed_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True

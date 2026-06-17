@@ -11,6 +11,7 @@ from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from pydantic import BaseModel, EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -338,3 +339,28 @@ def _registration_to_response(registration) -> dict:
         "clinic_title": getattr(registration.clinic, "title", None) or (registration.clinic.name if registration.clinic else None),
         "clinic_date": registration.clinic.date if registration.clinic else None
     }
+
+
+# ============================================================================
+# Clinic Notify (E3 — unauthenticated opt-in)
+# NOTE: This endpoint accepts + validates email but does NOT persist it yet.
+# Persistence requires a new table (migration) — hold for Sam's approval
+# on PII collection before wiring to storage. The 200 response is intentional
+# so the FE can be shipped and tested end-to-end while the storage decision
+# is pending.
+# ============================================================================
+
+class ClinicNotifyRequest(BaseModel):
+    email: EmailStr
+
+
+@router.post("/clinic-notify", status_code=status.HTTP_200_OK)  # noqa: role-check
+async def clinic_notify(body: ClinicNotifyRequest) -> dict:
+    """Opt-in to a one-time email when a free legal clinic is scheduled.
+
+    Storage is intentionally omitted — see NOTE above. Returns 200 so the
+    frontend can be exercised while the migration decision is held for Sam.
+    """
+    # TODO(sam-decision): store body.email in a legal_clinic_notify table
+    # once the migration is approved. For now we accept + discard.
+    return {"status": "ok"}

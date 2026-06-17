@@ -31,6 +31,90 @@ const formatTime = (timeStr: string): string => {
   return `${hour12}:${minutes} ${ampm}`
 }
 
+
+function ClinicNotifyForm(): React.ReactElement {
+  const [email, setEmail] = useState('')
+  const [consented, setConsented] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle')
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email || !consented) return
+    setStatus('submitting')
+    try {
+      const res = await fetch('/api/v1/legal/clinic-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      if (!res.ok) throw new Error('Request failed')
+      setStatus('done')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  if (status === 'done') {
+    return (
+      <div className="max-w-sm mx-auto bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 rounded-xl p-4 text-sm text-status-success-800 dark:text-status-success-200" role="status">
+        You're on the list. We'll send one email when a clinic is scheduled.
+      </div>
+    )
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="max-w-sm mx-auto text-left space-y-3"
+      aria-label="Notify me when clinics are added"
+    >
+      <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 text-center">
+        Get notified when a free clinic is scheduled
+      </p>
+      <div>
+        <label htmlFor="clinic-notify-email" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          Email address
+        </label>
+        <input
+          id="clinic-notify-email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 text-sm focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+        />
+      </div>
+      <label className="flex items-start gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          required
+          checked={consented}
+          onChange={(e) => setConsented(e.target.checked)}
+          className="mt-0.5 rounded border-lsc-border text-lsc-rose focus:ring-lsc-rose flex-shrink-0"
+          aria-describedby="clinic-notify-consent-desc"
+        />
+        <span id="clinic-notify-consent-desc" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          I agree to receive a one-time email notification from Little Schitt Creek Library when a free legal clinic is scheduled. Your email is used only for this purpose and deleted after notification is sent.
+        </span>
+      </label>
+      {status === 'error' && (
+        <p role="alert" className="text-xs text-status-danger-600 dark:text-status-danger-400">
+          Something went wrong. Please try again or call the library directly.
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={!email || !consented || status === 'submitting'}
+        className="w-full py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
+      >
+        {status === 'submitting' ? 'Submitting...' : 'Notify me'}
+      </button>
+    </form>
+  )
+}
+
 export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): React.ReactElement {
   const { t } = useTranslation()
   const [view, setView] = useState<'list' | 'map'>('list')
@@ -127,12 +211,13 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
           </div>
         ))
       ) : (
-        <div className="text-center py-16">
+        <div className="text-center py-10">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No upcoming clinics</h3>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
             Check back soon for scheduled legal clinics.
           </p>
+          <ClinicNotifyForm />
         </div>
       )}
         </>

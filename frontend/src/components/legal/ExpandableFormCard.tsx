@@ -264,8 +264,14 @@ export default function ExpandableFormCard({
 
       {/* Footer */}
       <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          <span className="inline-flex items-center gap-1">Form available in {form.languages_available?.length || 1} language(s)</span>
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-0.5">
+          <span className="block">Form available in {form.languages_available?.length || 1} language(s)</span>
+          {form.last_reviewed_at && (
+            <span className="block">
+              Last reviewed:{' '}
+              {new Date(form.last_reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
