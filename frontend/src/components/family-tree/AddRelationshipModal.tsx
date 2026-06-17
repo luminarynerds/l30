@@ -28,10 +28,10 @@ export function AddRelationshipModal({ projectId, anchorPersonId, persons, onClo
   const [saving, setSaving] = useState(false);
 
   const relationshipOptions: { value: RelationshipType; label: string; desc: string }[] = [
-    { value: 'parent', label: 'Parent', desc: 'The selected person is a parent of the anchor person' },
-    { value: 'child', label: 'Child', desc: 'The selected person is a child of the anchor person' },
-    { value: 'spouse', label: 'Spouse / Partner', desc: 'The selected person is a spouse or partner' },
-    { value: 'sibling', label: 'Sibling', desc: 'The selected person is a sibling' },
+    { value: 'parent', label: 'Parent', desc: 'This person is a parent of the one you are editing' },
+    { value: 'child', label: 'Child', desc: 'This person is a child of the one you are editing' },
+    { value: 'spouse', label: 'Spouse / Partner', desc: 'Married to or partnered with this person' },
+    { value: 'sibling', label: 'Sibling', desc: 'This person and the one you are editing share a parent' },
   ];
 
   async function handleSubmit() {

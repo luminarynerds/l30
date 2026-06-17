@@ -348,7 +348,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                         onChange={(e) => setPreferredContact(e.target.value)}
                         className={inputClass}
                       >
-                        <option value="">-- None --</option>
+                        <option value="">No preference on file</option>
                         <option value="email">Email</option>
                         <option value="phone">Phone</option>
                         <option value="mail">Mail</option>
