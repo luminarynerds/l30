@@ -82,6 +82,7 @@ export function AddPersonModal({ projectId, onClose, onCreated }: AddPersonModal
               <option value="">Not recorded</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
+              <option value="nonbinary">Nonbinary</option>
               <option value="other">Another gender / not listed</option>
             </select>
           </div>

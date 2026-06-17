@@ -90,6 +90,7 @@ class UserUpdate(StrictInputSchema):
     preferred_contact_method: str | None = Field(None, max_length=20)
     language_preference: str | None = Field(None, max_length=50)
     accessibility_needs: str | None = None
+    pronouns: str | None = Field(None, max_length=50)
     patron_type: str | None = Field(None, max_length=20)
     custom_fields: str | None = None  # JSON string
     date_of_birth: date | None = None
@@ -159,6 +160,7 @@ class UserResponse(BaseModel):
     # UI Preferences
     ui_mode: str = Field(default='full', description='UI preference: essentials or full')
     # Indie author info (if user is an indie author)
+    pronouns: str | None = None
     # Temporary card fields
     card_type: str | None = None
     card_trial_expires_at: datetime | None = None

@@ -33,6 +33,7 @@ _SELF_EDITABLE_FIELDS = frozenset({
     "preferred_contact_method",
     "language_preference",
     "accessibility_needs",
+    "pronouns",
     "custom_fields",
 })
 

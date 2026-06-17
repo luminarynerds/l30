@@ -80,6 +80,7 @@ export function PersonDetailPanel({
             const genderMap: Record<string, string> = {
               male: 'Male',
               female: 'Female',
+              nonbinary: 'Nonbinary',
               other: 'Another gender / not listed',
               unknown: 'Not recorded',
               '': 'Not recorded',

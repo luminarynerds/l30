@@ -174,6 +174,7 @@ class User(Base):
     preferred_contact_method = Column(String(20), nullable=True)  # email, phone, mail
     language_preference = Column(String(50), nullable=True)
     accessibility_needs = Column(Text, nullable=True)
+    pronouns = Column(String(50), nullable=True)
     patron_type = Column(String(20), nullable=True)  # adult, teen, child
     custom_fields = Column(Text, nullable=True)  # JSON string for key-value pairs
     # Teacher card: when role==TEACHER, this links the user to a school
