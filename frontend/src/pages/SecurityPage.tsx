@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { ShieldCheck, Mail, Clock, CheckCircle2, XCircle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ShieldCheck, Mail, Clock, CheckCircle2, XCircle, Lock } from 'lucide-react'
 
 export default function SecurityPage(): JSX.Element {
   return (
@@ -18,6 +19,15 @@ export default function SecurityPage(): JSX.Element {
           </div>
         </div>
       </header>
+
+      <aside className="bg-lsc-cream dark:bg-lsc-brown/20 border-l-4 border-lsc-rose dark:border-lsc-rose-light rounded-r-xl p-4 flex gap-3">
+        <Lock aria-hidden="true" className="w-5 h-5 mt-0.5 shrink-0 text-lsc-rose dark:text-lsc-rose-light" />
+        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          Looking for how we protect your personal information and keep your reading history private? That is on our{' '}
+          <Link to="/privacy" className="font-semibold underline text-lsc-dark dark:text-lsc-cream">Privacy Policy</Link>.
+          This page is for reporting a security vulnerability.
+        </p>
+      </aside>
 
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">If you found a security issue</h2>
@@ -40,7 +50,7 @@ export default function SecurityPage(): JSX.Element {
           <li className="flex gap-3"><Clock aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-rose dark:text-lsc-rose-light" /><span><strong>Acknowledgement within 2 business days.</strong> A real human will reply.</span></li>
           <li className="flex gap-3"><CheckCircle2 aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-rose dark:text-lsc-rose-light" /><span><strong>Good-faith safe harbor.</strong> We will not pursue legal action against researchers acting in good faith under this policy.</span></li>
           <li className="flex gap-3"><CheckCircle2 aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-rose dark:text-lsc-rose-light" /><span><strong>Coordinated disclosure.</strong> Please give us reasonable time (typically 90 days) before public disclosure.</span></li>
-          <li className="flex gap-3"><CheckCircle2 aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-rose dark:text-lsc-rose-light" /><span><strong>Credit when you want it.</strong> If you’d like attribution after the fix ships, we’ll list you in our acknowledgements.</span></li>
+          <li className="flex gap-3"><CheckCircle2 aria-hidden="true" className="w-5 h-5 mt-0.5 text-lsc-rose dark:text-lsc-rose-light" /><span><strong>Credit when you want it.</strong> If you&rsquo;d like attribution after the fix ships, we&rsquo;ll list you in our acknowledgements.</span></li>
         </ul>
       </section>
 
@@ -73,14 +83,16 @@ export default function SecurityPage(): JSX.Element {
       </section>
 
       <section className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
-        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Please don’t</h2>
-        <ul className="list-disc pl-5 text-sm text-lsc-dark/80 dark:text-lsc-cream/80 space-y-1">
-          <li>Access, modify, or destroy data that isn’t yours.</li>
-          <li>Disrupt service for other users.</li>
-          <li>Publicly disclose the issue before we’ve had a chance to fix it.</li>
-          <li>Use automated scanners that generate substantial traffic.</li>
+        <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Please don&rsquo;t</h2>
+        <ul className="space-y-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          <li className="flex gap-3"><XCircle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-lsc-brown dark:text-lsc-rose-light" /><span>Access, modify, or destroy data that isn&rsquo;t yours.</span></li>
+          <li className="flex gap-3"><XCircle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-lsc-brown dark:text-lsc-rose-light" /><span>Disrupt service for other users.</span></li>
+          <li className="flex gap-3"><XCircle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-lsc-brown dark:text-lsc-rose-light" /><span>Publicly disclose the issue before we&rsquo;ve had a chance to fix it.</span></li>
+          <li className="flex gap-3"><XCircle aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-lsc-brown dark:text-lsc-rose-light" /><span>Use automated scanners that generate substantial traffic.</span></li>
         </ul>
       </section>
+
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Last reviewed June 17, 2026.</p>
     </div>
   )
 }
