@@ -11,6 +11,7 @@ from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from pydantic import BaseModel, EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -338,3 +339,47 @@ def _registration_to_response(registration) -> dict:
         "clinic_title": getattr(registration.clinic, "title", None) or (registration.clinic.name if registration.clinic else None),
         "clinic_date": registration.clinic.date if registration.clinic else None
     }
+
+
+# ============================================================================
+# Clinic Notify (E3 — unauthenticated opt-in)
+# Persists email encrypted at rest; idempotent on duplicate (email_hash dedup).
+# Row is deleted after notification is sent (notified_at set, then purged).
+# ============================================================================
+
+class ClinicNotifyRequest(BaseModel):
+    email: EmailStr
+
+
+@router.post("/clinic-notify", status_code=status.HTTP_200_OK)  # noqa: role-check
+async def clinic_notify(
+    body: ClinicNotifyRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Opt-in to a one-time email when a free legal clinic is scheduled.
+
+    Idempotent: duplicate submissions return 200 without creating a second row.
+    Email is Fernet-encrypted at rest; email_hash (HMAC blind index) used for dedup.
+    """
+    import uuid
+    from ....models.legal_clinic_notify import LegalClinicNotify
+    from ....core.encryption import hash_pii
+    from sqlalchemy import select
+
+    normalised = body.email.lower().strip()
+    h = hash_pii(normalised, field="clinic_notify_email")
+
+    result = await db.execute(
+        select(LegalClinicNotify).where(LegalClinicNotify.email_hash == h)
+    )
+    if result.scalar_one_or_none() is not None:
+        return {"status": "ok"}
+
+    row = LegalClinicNotify(
+        id=str(uuid.uuid4()),
+        email_hash=h,
+    )
+    row.email = normalised
+    db.add(row)
+    await db.commit()
+    return {"status": "ok"}

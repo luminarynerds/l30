@@ -73,6 +73,7 @@ export interface LegalGuideSummary {
   topic_name: string | null
   helpful_count?: number
   not_helpful_count?: number
+  last_reviewed_at?: string | null
 }
 
 export interface LegalGuideListResponse {
@@ -98,6 +99,7 @@ export interface LegalForm {
   when_to_use: string | null
   form_url: string | null
   instructions_url: string | null
+  last_reviewed_at?: string | null
 }
 
 export interface LegalFormListResponse {

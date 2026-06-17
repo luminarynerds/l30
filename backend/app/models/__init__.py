@@ -404,6 +404,7 @@ from .legal_compliance import (
     LegalAlertSeverity, AlertStatus, LegalChangeType,
     EnforcementAction, AuditEventType
 )
+from .legal_clinic_notify import LegalClinicNotify  # noqa: F401
 from .learning_platform_enhanced import (
     # Phase 1: Progress Tracking
     Milestone, UserMilestone, LearningObjective,
@@ -1576,3 +1577,6 @@ from .patron_consent import PatronConsent  # noqa: F401
 
 # Patron waiting-list signups (invite-only /register flow).
 from .waitlist import WaitlistSignup  # noqa: F401
+
+# Legal clinic email opt-ins (PII: encrypted at rest, row deleted after send).
+from .legal_clinic_notify import LegalClinicNotify  # noqa: F401

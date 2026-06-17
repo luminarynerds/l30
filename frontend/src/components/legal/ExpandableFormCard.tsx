@@ -61,9 +61,9 @@ export default function ExpandableFormCard({
               aria-expanded={isExpanded}
               aria-controls={`form-panel-${form.id}`}
             >
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-rose transition-colors">
+              <span className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-1 block group-hover:text-lsc-rose transition-colors">
                 {form.plain_language_title || form.title}
-              </h3>
+              </span>
             </button>
             {form.description && (
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
@@ -264,8 +264,14 @@ export default function ExpandableFormCard({
 
       {/* Footer */}
       <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          <span className="inline-flex items-center gap-1">Form available in {form.languages_available?.length || 1} language(s)</span>
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-0.5">
+          <span className="block">Form available in {form.languages_available?.length || 1} language(s)</span>
+          {form.last_reviewed_at && (
+            <span className="block">
+              Last reviewed:{' '}
+              {new Date(form.last_reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

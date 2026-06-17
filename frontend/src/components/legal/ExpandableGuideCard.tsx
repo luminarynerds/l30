@@ -83,9 +83,9 @@ export default function ExpandableGuideCard({
             aria-expanded={isExpanded}
             aria-controls={`guide-panel-${guide.id}`}
           >
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-rose transition-colors">
+            <span className="font-serif font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2 block group-hover:text-lsc-rose transition-colors">
               {guide.title}
-            </h3>
+            </span>
           </button>
 
           {guide.summary && (
@@ -242,11 +242,17 @@ export default function ExpandableGuideCard({
 
       {/* Footer */}
       <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-0.5">
           {helpfulRatio !== null && (
-            <span>
-              <Heart className="w-3 h-3 inline mr-1" />
+            <span className="block">
+              <Heart aria-hidden="true" className="w-3 h-3 inline mr-1" />
               {helpfulRatio}% found helpful
+            </span>
+          )}
+          {guide.last_reviewed_at && (
+            <span className="block">
+              Last reviewed:{' '}
+              {new Date(guide.last_reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
           )}
         </div>
@@ -268,7 +274,7 @@ export default function ExpandableGuideCard({
                 aria-label={`Mark ${guide.title} as helpful`}
                 aria-pressed={false}
               >
-                <Heart className="w-3 h-3" />
+                <Heart aria-hidden="true" className="w-3 h-3" />
                 Helpful
               </button>
               <button
@@ -277,7 +283,7 @@ export default function ExpandableGuideCard({
                 aria-label={`Mark ${guide.title} as not helpful`}
                 aria-pressed={false}
               >
-                <MessageCircle className="w-3 h-3" />
+                <MessageCircle aria-hidden="true" className="w-3 h-3" />
                 Not helpful
               </button>
             </>

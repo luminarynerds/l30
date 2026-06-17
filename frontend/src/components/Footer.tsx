@@ -50,6 +50,7 @@ export default function Footer() {
   ]
 
   const legalLinks = [
+    { to: '/legal', label: 'Legal Help' },
     { to: '/privacy', label: t('footer.privacy') },
     { to: '/terms', label: t('footer.terms') },
     { to: '/accessibility', label: t('footer.accessibility') },
