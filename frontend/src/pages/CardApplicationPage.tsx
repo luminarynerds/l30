@@ -35,7 +35,7 @@ const ID_TYPES = [
   { value: 'state_id', label: 'State ID' },
   { value: 'passport', label: 'Passport' },
   { value: 'utility_bill', label: 'Utility Bill' },
-  { value: 'other', label: 'Other' },
+  { value: 'other', label: 'Other document' },
 ]
 
 // NOTE: patron-facing "Check Application Status" tab and its supporting
@@ -440,6 +440,11 @@ export default function CardApplicationPage(): React.ReactElement {
                           <option key={t.value} value={t.value}>{t.label}</option>
                         ))}
                       </select>
+                      {formData.id_type === 'other' && (
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">
+                          We accept many documents — if yours isn't listed, apply and a staff member will follow up.
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label htmlFor="id_number_last4" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
