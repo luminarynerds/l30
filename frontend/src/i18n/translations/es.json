@@ -3512,6 +3512,8 @@
     },
     "computers": {
       "reservationCancelled": "[ES] Reservation cancelled",
+      "checkedIn": "¡Registrado! Iniciando tu sesión.",
+      "failedToCheckIn": "Error al registrar la entrada",
       "reservationCreated": "[ES] Reservation created!",
       "selectAComputerFirstFrom": "[ES] Select a computer first from the stations tab",
       "failedToCancelReservation": "Error al cancelar reservation",

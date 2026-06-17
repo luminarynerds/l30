@@ -4577,6 +4577,8 @@
     },
     "computers": {
       "reservationCancelled": "Reservation cancelled",
+      "checkedIn": "Checked in! Starting your session.",
+      "failedToCheckIn": "Failed to check in",
       "reservationCreated": "Reservation created!",
       "selectAComputerFirstFrom": "Select a computer first from the stations tab",
       "failedToCancelReservation": "Failed to cancel reservation",

@@ -89,6 +89,12 @@ export function useComputerSessions() {
     await fetchReservations()
   }, [fetchReservations])
 
+  const checkIn = useCallback(async (reservationId: number) => {
+    await api.post(`${API_BASE}/computers/reservations/${reservationId}/check-in`, {})
+    await fetchCurrentSession()
+    await fetchReservations()
+  }, [fetchCurrentSession, fetchReservations])
+
   const startSession = useCallback(async (computerId: number, durationMinutes = 60) => {
     const result = await api.post(`${API_BASE}/computers/sessions/start`, {
       computer_id: computerId,
@@ -112,7 +118,7 @@ export function useComputerSessions() {
   return {
     stations, reservations, currentSession, loading, error,
     fetchStations, fetchReservations, fetchCurrentSession,
-    createReservation, cancelReservation,
+    createReservation, cancelReservation, checkIn,
     startSession, extendSession, endSession,
   }
 }

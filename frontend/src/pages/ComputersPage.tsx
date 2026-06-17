@@ -23,7 +23,7 @@ export default function ComputersPage() {
   const {
     stations, reservations, currentSession,
     fetchStations, fetchReservations, fetchCurrentSession,
-    createReservation, cancelReservation,
+    createReservation, cancelReservation, checkIn,
   } = useComputerSessions()
 
   useEffect(() => {
@@ -83,6 +83,16 @@ export default function ComputersPage() {
       toast.success(t('toast.computers.reservationCancelled'))
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCancelReservation'))
+    }
+  }
+
+  const handleCheckIn = async (id: number) => {
+    try {
+      await checkIn(id)
+      toast.success(t('toast.computers.checkedIn'))
+      setTab('session')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t('toast.computers.failedToCheckIn'))
     }
   }
 
@@ -246,7 +256,7 @@ export default function ComputersPage() {
               <ul className="space-y-3 list-none p-0 m-0" aria-label="Active reservations">
                 {activeReservations.map(r => (
                   <li key={r.id}>
-                    <ReservationCard reservation={r} onCancel={handleCancel} />
+                    <ReservationCard reservation={r} onCancel={handleCancel} onCheckIn={handleCheckIn} />
                   </li>
                 ))}
               </ul>
