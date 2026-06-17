@@ -111,6 +111,26 @@ const GENRE_CHIPS: { label: string; value: string }[] = [
   { label: 'Literary Fiction', value: 'Literary Fiction' },
 ]
 
+// Subtle per-genre tint for the UNSELECTED filter pills (selected stays brand rose).
+// Deterministic by genre name so API-driven genres get a stable color too.
+const GENRE_TINT_CLASSES: string[] = [
+  'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-900/50',
+  'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-200 dark:hover:bg-sky-900/50',
+  'bg-violet-50 text-violet-700 hover:bg-violet-100 dark:bg-violet-950/40 dark:text-violet-200 dark:hover:bg-violet-900/50',
+  'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50',
+  'bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50',
+  'bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-900/50',
+  'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-200 dark:hover:bg-indigo-900/50',
+  'bg-orange-50 text-orange-800 hover:bg-orange-100 dark:bg-orange-950/40 dark:text-orange-200 dark:hover:bg-orange-900/50',
+]
+
+function genreTint(value: string): string | null {
+  if (!value) return null
+  let h = 0
+  for (let i = 0; i < value.length; i++) h = (h * 31 + value.charCodeAt(i)) >>> 0
+  return GENRE_TINT_CLASSES[h % GENRE_TINT_CLASSES.length] ?? null
+}
+
 function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, flaggedWarnings = [], hiddenWarnings = [] }: {
   ebook: IndieEbookPublic
   onBorrow: (id: number) => void
@@ -660,6 +680,30 @@ export default function IndieCatalogPage(): React.ReactElement {
         </form>
       </div>
 
+      {/* How indie works -- explainer strip */}
+      <section aria-labelledby="why-indie-heading" className="max-w-4xl mx-auto mt-2 mb-10">
+        <h2 id="why-indie-heading" className="text-center text-xs font-semibold uppercase tracking-wide text-lsc-rose mb-4">
+          How indie works
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-3 list-none p-0 m-0">
+          <li className="rounded-xl bg-lsc-cream/60 dark:bg-earth-800 p-4 text-center">
+            <Heart aria-hidden="true" className="w-6 h-6 mx-auto mb-2 text-lsc-rose" />
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authors get paid</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">When we buy an indie author&apos;s book, a fair share goes straight to them.</p>
+          </li>
+          <li className="rounded-xl bg-lsc-cream/60 dark:bg-earth-800 p-4 text-center">
+            <BookMarked aria-hidden="true" className="w-6 h-6 mx-auto mb-2 text-lsc-rose" />
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">We own our copy</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">It&apos;s ours to lend for good, not a license that expires when a contract ends.</p>
+          </li>
+          <li className="rounded-xl bg-lsc-cream/60 dark:bg-earth-800 p-4 text-center">
+            <CheckCircle aria-hidden="true" className="w-6 h-6 mx-auto mb-2 text-lsc-rose" />
+            <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">You borrow free</h3>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">No fees, no waitlist on most titles. Borrow it and start reading.</p>
+          </li>
+        </ul>
+      </section>
+
       {/* Continue reading -- logged-in only, hidden in Quiet Mode */}
       {!quietMode && user && <ContinueReadingRail />}
 
@@ -895,7 +939,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               'px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors',
               selectedGenre === chip.value
                 ? 'bg-lsc-rose text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/20'
+                : (genreTint(chip.value) || 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/20 dark:hover:bg-lsc-rose/20')
             )}
             aria-pressed={selectedGenre === chip.value}
           >
