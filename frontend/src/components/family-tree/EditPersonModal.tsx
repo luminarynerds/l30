@@ -70,6 +70,7 @@ export function EditPersonModal({ projectId, person, onClose, onSaved }: EditPer
               <option value="">Not recorded</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
+              <option value="nonbinary">Nonbinary</option>
               <option value="other">Another gender / not listed</option>
             </select>
           </div>

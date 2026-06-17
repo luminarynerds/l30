@@ -24,6 +24,7 @@ export interface User {
   library_card: string | null
   phone: string | null
   address: string | null
+  pronouns: string | null
   email_verified: boolean
   track_reading_history: boolean
   aggregate_recommendations_opt_out?: boolean
@@ -59,6 +60,7 @@ export interface UpdateProfileData {
   last_name?: string
   phone?: string
   address?: string
+  pronouns?: string
   track_reading_history?: boolean
   aggregate_recommendations_opt_out?: boolean
 }

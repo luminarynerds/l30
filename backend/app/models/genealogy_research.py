@@ -38,6 +38,7 @@ class ProjectRole(str, PyEnum):
 class PersonGender(str, PyEnum):
     MALE = "male"
     FEMALE = "female"
+    NONBINARY = "nonbinary"
     OTHER = "other"
     UNKNOWN = "unknown"
 
