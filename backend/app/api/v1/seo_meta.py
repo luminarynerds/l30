@@ -382,28 +382,37 @@ async def seo_indie_author_detail(slug: str, db: AsyncSession = Depends(get_db))
     from ...models.indie_ebook_borrow import IndieEbook
 
     settings = get_settings()
-    pen_name = slug
+
+    def _slug_expr(col):
+        return func.btrim(
+            func.regexp_replace(func.lower(col), "[^a-z0-9]+", "-", "g"), "-"
+        )
 
     try:
         author = (
             await db.execute(
-                select(IndieAuthor).where(func.lower(IndieAuthor.pen_name) == func.lower(pen_name))
+                select(IndieAuthor).where(_slug_expr(IndieAuthor.pen_name) == slug)
             )
         ).scalar_one_or_none()
-        book_count = (
+        catalog_row = (
             await db.execute(
-                select(func.count())
-                .select_from(IndieEbook)
+                select(IndieEbook.author_pen_name, func.count())
                 .where(
-                    IndieEbook.author_pen_name == pen_name,
+                    _slug_expr(IndieEbook.author_pen_name) == slug,
                     IndieEbook.title.is_not(None),
                     IndieEbook.copies_owned > 0,
                 )
+                .group_by(IndieEbook.author_pen_name)
+                .order_by(func.count().desc())
+                .limit(1)
             )
-        ).scalar() or 0
+        ).first()
     except Exception:
         logger.exception("seo_indie_author_detail: DB read failed; returning shell")
         return HTMLResponse(await _get_index_html())
+
+    catalog_name = catalog_row[0] if catalog_row else None
+    book_count = catalog_row[1] if catalog_row else 0
 
     # Legacy <pen_name>-<id> slug: resolve the registered author by id.
     if author is None and book_count == 0:
@@ -416,7 +425,9 @@ async def seo_indie_author_detail(slug: str, db: AsyncSession = Depends(get_db))
     if author is None and book_count == 0:
         return HTMLResponse(await _get_index_html())
 
-    display_name = author.pen_name if (author and author.pen_name) else pen_name
+    display_name = (
+        (author.pen_name if (author and author.pen_name) else None) or catalog_name or slug
+    )
     if author and author.bio:
         description = author.bio[:200]
     elif book_count:

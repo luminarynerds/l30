@@ -9,6 +9,7 @@
 import { Link } from "react-router-dom"
 import { User, BookOpen, ChevronRight } from "lucide-react"
 import IndieFollowButton from "@/components/indie/IndieFollowButton"
+import { penNameToSlug } from "@/api/indie-catalog-api"
 
 export interface FeaturedAuthor {
   id: number
@@ -23,7 +24,7 @@ export default function AuthorSpotlight({
 }: {
   author: FeaturedAuthor
 }): React.ReactElement {
-  const authorSlug = encodeURIComponent(author.pen_name)
+  const authorSlug = penNameToSlug(author.pen_name)
 
   return (
     <section aria-label="Author Spotlight">

@@ -38,6 +38,7 @@ import {
   getUserBorrowForEbook,
   submitReview,
   type PublicReview,
+  penNameToSlug,
 } from '@/api/indie-catalog-api'
 import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
 import {
@@ -443,7 +444,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
               </h1>
               {book.author_id ? (
                 <Link
-                  to={`/indie/author/${encodeURIComponent(book.author_pen_name)}`}
+                  to={`/indie/author/${penNameToSlug(book.author_pen_name)}`}
                   className="inline-flex items-center gap-2 text-lg text-lsc-rose hover:underline"
                 >
                   <User className="w-5 h-5" aria-hidden="true" />
@@ -620,7 +621,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                       {book.author_bio}
                     </p>
                     <Link
-                      to={`/indie/author/${encodeURIComponent(book.author_pen_name)}`}
+                      to={`/indie/author/${penNameToSlug(book.author_pen_name)}`}
                       className="text-sm text-lsc-rose hover:underline mt-2 inline-block"
                     >
                       View all books by {book.author_pen_name}

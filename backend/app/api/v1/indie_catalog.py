@@ -225,19 +225,27 @@ class IndieAuthorProfile(BaseModel):
 
 @router.get("/author/profile", response_model=Optional[IndieAuthorProfile])
 async def get_author_profile(
-    name: str = Query(..., max_length=200),
+    slug: str = Query(..., max_length=200),
     db: AsyncSession = Depends(get_db),
 ):
-    """Registered indie-author profile (bio/photo) for a pen name, or null.
+    """Registered indie-author profile (bio/photo) for an author slug, or null.
 
-    Only authors with an indie_authors row carry a profile; catalog-only pen
-    names return null and the page falls back to a books-only view.
+    Only authors with an indie_authors row carry a profile; catalog-only authors
+    return null and the page falls back to a books-only view.
     """
     from ...models.indie_author import IndieAuthor
 
     author = (
         await db.execute(
-            select(IndieAuthor).where(func.lower(IndieAuthor.pen_name) == func.lower(name))
+            select(IndieAuthor).where(
+                func.btrim(
+                    func.regexp_replace(
+                        func.lower(IndieAuthor.pen_name), "[^a-z0-9]+", "-", "g"
+                    ),
+                    "-",
+                )
+                == slug
+            )
         )
     ).scalars().first()
     if author is None:
@@ -296,6 +304,7 @@ async def browse_owned_catalog(
     page: int = Query(1, ge=1),
     per_page: int = Query(24, ge=1, le=100),
     author: Optional[str] = Query(None, max_length=200),
+    author_slug: Optional[str] = Query(None, max_length=200),
     db: AsyncSession = Depends(get_db),
 ):
     # Returns only rows with a title and at least one owned copy.
@@ -322,6 +331,16 @@ async def browse_owned_catalog(
 
     if author:
         stmt = stmt.where(IndieEbook.author_pen_name == author)
+    if author_slug:
+        stmt = stmt.where(
+            func.btrim(
+                func.regexp_replace(
+                    func.lower(IndieEbook.author_pen_name), "[^a-z0-9]+", "-", "g"
+                ),
+                "-",
+            )
+            == author_slug
+        )
 
     if language:
         stmt = stmt.where(IndieEbook.language == language)

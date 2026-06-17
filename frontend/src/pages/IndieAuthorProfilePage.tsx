@@ -5,8 +5,9 @@
 /**
  * Public Author Page
  * Lists every indie title by a given author. Authorship in the owned catalog
- * is keyed on pen name (there is no per-author profile record), so the route
- * param is the URL-encoded pen name and books are matched exactly against it.
+ * is keyed on pen name; the route param is a hyphenated slug of that pen name
+ * (e.g. "clara-nightingale") so the URL is clean and crawler/SEO-safe. The
+ * canonical display name comes from the resolved books/profile, not the slug.
  * Registered authors (an indie_authors row) additionally get a bio and photo.
  */
 import { useEffect, useMemo, useState } from 'react'
@@ -100,31 +101,33 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
 export default function IndieAuthorProfilePage(): React.ReactElement {
   const branding = useBranding()
   const { slug } = useParams<{ slug: string }>()
-  // The route param is the URL-encoded pen name; react-router has already decoded it.
-  const penName = slug ?? ''
+  const authorSlug = slug ?? ''
   const [sort, setSort] = useState<SortKey>('title')
 
   const { data: books, isLoading, error } = useQuery({
-    queryKey: ['indie-author-books', penName],
-    queryFn: () => getPublicAuthorBooks(penName),
-    enabled: !!penName,
+    queryKey: ['indie-author-books', authorSlug],
+    queryFn: () => getPublicAuthorBooks(authorSlug),
+    enabled: !!authorSlug,
   })
 
   // Registered authors (indie_authors row) get a bio + photo; others resolve to null.
   const { data: profile } = useQuery({
-    queryKey: ['indie-author-profile', penName],
-    queryFn: () => getPublicAuthorDetail(penName),
-    enabled: !!penName,
+    queryKey: ['indie-author-profile', authorSlug],
+    queryFn: () => getPublicAuthorDetail(authorSlug),
+    enabled: !!authorSlug,
   })
 
+  // Canonical pen name from the resolved data; the slug itself is lossy.
+  const displayName = profile?.pen_name ?? books?.[0]?.author_pen_name ?? ''
+
   useEffect(() => {
-    if (penName) {
-      document.title = `${penName} | Indie Author`
+    if (displayName) {
+      document.title = `${displayName} | Indie Author`
     }
     return () => {
       document.title = branding.library_name
     }
-  }, [penName, branding.library_name])
+  }, [displayName, branding.library_name])
 
   const sortedBooks = useMemo(() => {
     const arr = [...(books ?? [])]
@@ -160,9 +163,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
           No books found
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          {penName
-            ? `We couldn't find any indie titles by ${penName}.`
-            : 'This author page is no longer available.'}
+          We couldn't find any indie titles by this author.
         </p>
         <Link to="/indie" className="text-lsc-rose hover:underline">
           Browse indie books
@@ -172,7 +173,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   }
 
   const bookCount = books.length
-  const initial = penName.trim().charAt(0).toUpperCase() || '?'
+  const initial = displayName.trim().charAt(0).toUpperCase() || '?'
 
   const genres = Array.from(
     new Set(books.map((b) => b.genre).filter((g): g is string => !!g)),
@@ -194,7 +195,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
         <span className="mx-2" aria-hidden="true">/</span>
         <Link to="/indie/author/browse" className="hover:text-lsc-rose hover:underline">Authors</Link>
         <span className="mx-2" aria-hidden="true">/</span>
-        <span className="text-lsc-dark dark:text-lsc-cream">{penName}</span>
+        <span className="text-lsc-dark dark:text-lsc-cream">{displayName}</span>
       </nav>
 
       {/* Author Header */}
@@ -203,7 +204,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
           {profile?.profile_image_url ? (
             <img
               src={profile.profile_image_url}
-              alt={`Photo of ${penName}`}
+              alt={`Photo of ${displayName}`}
               className="w-20 h-20 rounded-full object-cover flex-shrink-0"
             />
           ) : (
@@ -216,7 +217,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
           )}
           <div className="min-w-0">
             <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-              {penName}
+              {displayName}
             </h1>
             <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-wrap items-center gap-x-4 gap-y-1">
               <span className="flex items-center gap-1.5">
