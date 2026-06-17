@@ -3758,6 +3758,7 @@
     }
   },
   "navigation": {
+    "viewPublicSite": "View public site",
     "account": "Account",
     "acquisitions": "Acquisitions",
     "administration": "Administration",
