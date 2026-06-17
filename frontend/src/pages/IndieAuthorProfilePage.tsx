@@ -13,8 +13,7 @@ import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
-  Users,
-  Star,
+  Calendar,
   Loader2,
   AlertCircle,
   CheckCircle,
@@ -80,21 +79,8 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             )}
           </div>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {book.average_rating != null && book.rating_count > 0 && (
-              <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-status-warning-500 fill-yellow-500" aria-hidden="true" />
-                {book.average_rating.toFixed(1)} ({book.rating_count})
-              </span>
-            )}
-            <span className="flex items-center gap-1">
-              <Users className="w-3 h-3" aria-hidden="true" />
-              {book.total_borrows} borrows
-            </span>
-          </div>
-
           {book.description && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2" title={book.description}>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3 line-clamp-2" title={book.description}>
               {book.description}
             </p>
           )}
@@ -153,6 +139,19 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   }
 
   const bookCount = books.length
+  const initial = penName.trim().charAt(0).toUpperCase() || '?'
+
+  const genres = Array.from(
+    new Set(books.map((b) => b.genre).filter((g): g is string => !!g)),
+  ).sort((a, b) => a.localeCompare(b))
+
+  const years = books
+    .map((b) => b.publication_year)
+    .filter((y): y is number => y != null)
+  const minYear = years.length ? Math.min(...years) : null
+  const maxYear = years.length ? Math.max(...years) : null
+  const publishedSpan =
+    minYear == null ? null : minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -167,13 +166,45 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
 
       {/* Author Header */}
       <div className="bg-gradient-to-r from-lsc-rose/10 to-lsc-cream dark:from-lsc-rose/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          {penName}
-        </h1>
-        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
-          <BookOpen className="w-4 h-4" aria-hidden="true" />
-          {bookCount} {bookCount === 1 ? 'title' : 'titles'} in the indie collection
-        </p>
+        <div className="flex items-center gap-5">
+          <div
+            aria-hidden="true"
+            className="w-20 h-20 rounded-full bg-lsc-rose text-lsc-white flex items-center justify-center flex-shrink-0"
+          >
+            <span className="text-3xl font-serif font-bold">{initial}</span>
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {penName}
+            </h1>
+            <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+                {bookCount} {bookCount === 1 ? 'title' : 'titles'} in the indie collection
+              </span>
+              {publishedSpan && (
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4" aria-hidden="true" />
+                  Published {publishedSpan}
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {genres.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Writes in:</span>
+            {genres.map((g) => (
+              <span
+                key={g}
+                className="text-xs px-2.5 py-1 bg-lsc-white/70 dark:bg-earth-800/70 text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full"
+              >
+                {formatGenre(g)}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Books */}

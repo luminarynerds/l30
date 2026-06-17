@@ -26,6 +26,7 @@ export interface IndieEbookPublic {
   subjects: string[]
   language: string
   word_count: number | null
+  publication_year?: number | null
   content_rating: ContentRating
   content_warnings: string[]
   author_id: number
@@ -185,6 +186,7 @@ export interface BookCard {
   average_rating: number | null
   rating_count: number
   total_borrows: number
+  publication_year?: number | null
 }
 
 export interface DiscoveryPageData {
@@ -378,6 +380,7 @@ export async function browseIndieCatalog(params: {
     subjects: [],
     language: item.language,
     word_count: null,
+    publication_year: item.publication_year,
     content_rating: 'unrated' as ContentRating,
     content_warnings: item.content_warnings,
     author_id: 0,
@@ -562,6 +565,7 @@ export async function getPublicAuthorBooks(penName: string, page: number = 1): P
     average_rating: item.average_rating,
     rating_count: item.rating_count,
     total_borrows: item.total_borrows,
+    publication_year: item.publication_year ?? null,
   }))
 }
 
