@@ -543,8 +543,21 @@ export async function getPublicBookRecommendations(_slugOrId: string, _limit: nu
   return []
 }
 
-export async function getPublicAuthorDetail(_slug: string): Promise<AuthorProfilePublic> {
-  throw new Error('Author profiles are managed by MetisLib and not available locally')
+export interface IndieAuthorProfile {
+  pen_name: string
+  bio: string | null
+  profile_image_url: string | null
+}
+
+export async function getPublicAuthorDetail(penName: string): Promise<IndieAuthorProfile | null> {
+  if (!penName) return null
+  try {
+    return await fetchApi<IndieAuthorProfile | null>(
+      `/indie/catalog/author/profile?name=${encodeURIComponent(penName)}`,
+    )
+  } catch {
+    return null
+  }
 }
 
 export async function getPublicAuthorBooks(penName: string, page: number = 1): Promise<BookCard[]> {

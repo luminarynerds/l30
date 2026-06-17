@@ -217,6 +217,38 @@ async def catalog_rails(
     )
 
 
+class IndieAuthorProfile(BaseModel):
+    pen_name: str
+    bio: Optional[str] = None
+    profile_image_url: Optional[str] = None
+
+
+@router.get("/author/profile", response_model=Optional[IndieAuthorProfile])
+async def get_author_profile(
+    name: str = Query(..., max_length=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Registered indie-author profile (bio/photo) for a pen name, or null.
+
+    Only authors with an indie_authors row carry a profile; catalog-only pen
+    names return null and the page falls back to a books-only view.
+    """
+    from ...models.indie_author import IndieAuthor
+
+    author = (
+        await db.execute(
+            select(IndieAuthor).where(func.lower(IndieAuthor.pen_name) == func.lower(name))
+        )
+    ).scalars().first()
+    if author is None:
+        return None
+    return IndieAuthorProfile(
+        pen_name=author.pen_name,
+        bio=author.bio,
+        profile_image_url=author.profile_image_url,
+    )
+
+
 @router.get("/{id}", response_model=IndieCatalogDetail)
 async def get_ebook_detail(id: int, db: AsyncSession = Depends(get_db)):
     """Detail page for a single owned indie ebook, keyed on local IndieEbook.id."""
