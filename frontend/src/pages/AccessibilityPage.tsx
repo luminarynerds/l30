@@ -300,6 +300,44 @@ export default function AccessibilityPage(): JSX.Element {
           We respond to accessibility feedback within 2 business days (Monday through Friday). If we cannot fix the issue immediately, we will explain what we are doing and when you can expect a solution.
         </p>
       </section>
+
+      {/* ADA Title II Grievance Procedure */}
+      <section
+        id="grievance"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-cream dark:border-lsc-brown"
+        aria-labelledby="grievance-heading"
+      >
+        <h2 id="grievance-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          Accessibility Grievance Procedure (ADA Title II)
+        </h2>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          {branding.library_name} provides equal access to its services, programs, and activities. If you believe you were denied access to, or discriminated against in, a library service, program, or activity on the basis of disability, you may file a grievance under Title II of the Americans with Disabilities Act (ADA).
+        </p>
+        <dl className="space-y-3 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
+          <div>
+            <dt className="font-semibold">How to file</dt>
+            <dd>
+              Submit your grievance in writing, or in another accessible format on request, to the ADA Coordinator at{" "}
+              <a href="mailto:accessibility@l30.org" className="underline">accessibility@l30.org</a>. Please include your name, how to reach you, a description of what happened, the date it occurred, and the resolution you are seeking.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">When to file</dt>
+            <dd>As soon as possible, and ideally within 60 calendar days of the alleged barrier or discrimination.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">What happens next</dt>
+            <dd>The ADA Coordinator will respond within 15 business days, in a format accessible to you, and will work with you to resolve the issue. If the response does not resolve the matter, you may request a review by the Library Director.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Alternative formats</dt>
+            <dd>This procedure, and any library information, is available in large print or other accessible formats on request.</dd>
+          </div>
+        </dl>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+          Filing a grievance with the library does not affect your right to file a complaint with the U.S. Department of Justice or to pursue other remedies available under the ADA.
+        </p>
+      </section>
     </div>
   )
 }

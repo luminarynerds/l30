@@ -318,6 +318,46 @@ export default function PrivacyPage(): React.ReactElement {
         </p>
       </section>
 
+      {/* Confidentiality of Library Records — Ohio Revised Code 149.432 */}
+      <section
+        id="records-confidentiality"
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm"
+        aria-labelledby="records-confidentiality-heading"
+      >
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <FileText aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
+          </div>
+          <h3 id="records-confidentiality-heading" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Confidentiality of Library Records (Ohio Revised Code &sect; 149.432)
+          </h3>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          Ohio law protects the privacy of library users. Under Ohio Revised Code &sect; 149.432, any library record that identifies you as having requested, used, or borrowed library materials or services is confidential. We will not disclose it except:
+        </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
+            To you, or to a person you authorize in writing
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
+            To library staff acting within the scope of their duties to operate the library
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
+            In response to a valid court order, subpoena, or other legal process, as required by law
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">•</span>
+            As otherwise required or permitted by Ohio Revised Code &sect; 149.432
+          </li>
+        </ul>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
+          This protection covers your borrowing history, holds, search and browsing activity, computer and Wi-Fi use, program registrations, and any personally identifying information in your library account.
+        </p>
+      </section>
+
       {/* Law Enforcement & Government Requests */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
