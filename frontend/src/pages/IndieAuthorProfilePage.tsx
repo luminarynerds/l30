@@ -421,13 +421,15 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                 >
                   <Link
                     to={`/indie/book/${bookSlug}`}
-                    className="block rounded-t-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-lsc-rose focus-visible:outline-offset-2"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    className="block rounded-t-xl"
                   >
                     <div className="w-full h-48 rounded-t-xl overflow-hidden bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
                       {book.cover_url ? (
                         <img
                           src={book.cover_url}
-                          alt={`Cover of ${book.title}`}
+                          alt=""
                           className="w-full h-full object-cover"
                         />
                       ) : (
