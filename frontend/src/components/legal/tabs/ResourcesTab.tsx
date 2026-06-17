@@ -87,7 +87,7 @@ export default function ResourcesTab({
           <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : topics.length > 0 && (
-        <div role="group" aria-label={t('aria.legalResources.filterByTopic')} className="flex flex-wrap gap-2 sm:gap-3 mb-8">
+        <div role="group" aria-label={t('aria.legalResources.filterByTopic')} className="flex gap-2 sm:gap-3 mb-8 overflow-x-auto pb-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-lsc-border sm:flex-wrap">
           <button
             onClick={() => onActiveCategoryChange(null)}
             aria-pressed={activeCategory === null}
