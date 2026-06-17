@@ -5,7 +5,7 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, useId, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Settings } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Settings, ArrowUpRight } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -440,10 +440,31 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                 className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0 pl-4"
                 aria-label={t('navigation.mainNavigation')}
               >
-                {/* On staff/admin routes the left rail is the nav, so the public
-                    marketing links are hidden (isStaffRoute). */}
-                {/* Essentials Mode: minimal nav — 4 direct links, no dropdowns */}
-                {!isStaffRoute && (isEssentialsMode ? (
+                {/* On staff/admin routes the left rail is the real nav. Surface
+                    Catalog + Events quick links and an explicit "View public
+                    site" link so staff can reach patron pages — the top nav was
+                    otherwise empty here after #1616 hid all marketing links. */}
+                {isStaffRoute ? (
+                  <>
+                    {isFeatureEnabled('collection_management_enabled') && (
+                      <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
+                        {t('navigation.catalog')}
+                      </NavLink>
+                    )}
+                    {isFeatureEnabled('events_enabled') && (
+                      <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
+                        {t('navigation.events')}
+                      </NavLink>
+                    )}
+                    <Link
+                      to="/"
+                      className="ml-auto inline-flex items-center gap-1.5 shrink-0 px-2.5 py-2 rounded-xl text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors"
+                    >
+                      <span>{t('navigation.viewPublicSite', 'View public site')}</span>
+                      <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
+                    </Link>
+                  </>
+                ) : (isEssentialsMode ? (
                   <>
                     {isFeatureEnabled('collection_management_enabled') && (
                     <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
