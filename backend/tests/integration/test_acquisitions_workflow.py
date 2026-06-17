@@ -1462,3 +1462,50 @@ async def test_complete_acquisition_lifecycle(test_db, test_staff, test_admin, f
 
     # Delivery was early
     assert po.actual_delivery < po.expected_delivery
+
+
+@pytest.mark.asyncio
+async def test_receive_from_edi_never_drives_encumbrance_negative(
+    test_db, test_staff, fund, vendor_a
+):
+    """Regression: a PO received without prior encumbrance (EDI auto-receive or
+    seeded data) must not push the fund encumbered balance below zero. A negative
+    encumbrance cancels the spend in available = allocated - encumbered - spent,
+    masking real spending and overstating available funds."""
+    from app.services.po_facade_service import POFacadeService
+
+    assert fund.encumbered_amount == Decimal("0.00")  # never encumbered
+    po = PurchaseOrder(
+        po_number="PO-2026-EDI-FLOOR",
+        vendor_id=vendor_a.id,
+        fund_id=fund.id,
+        order_date=date(2026, 5, 2),
+        status=PurchaseOrderStatus.APPROVED,
+        total_amount=Decimal("207.94"),
+        created_by_id=test_staff.id,
+    )
+    test_db.add(po)
+    await test_db.commit()
+    await test_db.refresh(po)
+
+    item = PurchaseOrderItem(
+        purchase_order_id=po.id,
+        title="EDI Book",
+        author="Author",
+        isbn="ISBN-EDI-FLOOR",
+        quantity=1,
+        unit_price=Decimal("207.94"),
+        received_quantity=0,
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    await test_db.refresh(po, attribute_names=["items", "fund"])
+
+    await POFacadeService(test_db).receive_order_from_edi(
+        po, [{"item_id": item.id, "received_quantity": 1}]
+    )
+
+    assert fund.encumbered_amount == Decimal("0.00")  # floored, not -207.94
+    assert fund.spent_amount == Decimal("207.94")
+    assert fund.available_amount == Decimal("9792.06")  # 10000 - 0 - 207.94
