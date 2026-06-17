@@ -263,6 +263,7 @@ async def browse_owned_catalog(
     sort: str = Query("title", pattern="^(title|newest|available)$"),
     page: int = Query(1, ge=1),
     per_page: int = Query(24, ge=1, le=100),
+    author: Optional[str] = Query(None, max_length=200),
     db: AsyncSession = Depends(get_db),
 ):
     # Returns only rows with a title and at least one owned copy.
@@ -280,11 +281,15 @@ async def browse_owned_catalog(
                 IndieEbook.title.ilike(pattern),
                 IndieEbook.author_pen_name.ilike(pattern),
                 IndieEbook.description.ilike(pattern),
+                IndieEbook.genre.ilike(pattern),
             )
         )
 
     if genre:
         stmt = stmt.where(IndieEbook.genre.ilike(f"%{genre}%"))
+
+    if author:
+        stmt = stmt.where(IndieEbook.author_pen_name == author)
 
     if language:
         stmt = stmt.where(IndieEbook.language == language)

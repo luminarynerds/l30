@@ -56,6 +56,7 @@ import { clean } from '@/lib/utils'
 import AddToListButton from '@/components/indie/AddToListButton'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import ReadersAlsoEnjoyed from '@/components/indie/ReadersAlsoEnjoyed'
+import MoreByAuthor from '@/components/indie/MoreByAuthor'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { getContentPreferences } from '@/api/indie-engagement-api'
 import ContentWarningBadges from '@/components/indie/ContentWarningBadges'
@@ -142,7 +143,12 @@ function WriteReviewForm({ bookId, onReviewSubmitted }: { bookId: number; onRevi
     onError: (err: Error) => toast.error(err.message || 'Failed to submit review'),
   })
 
-  if (!user || borrowLoading) return null
+  if (borrowLoading) return null
+  if (!user) return (
+    <p className="text-lsc-dark/70 dark:text-lsc-cream/60 italic mt-4">
+      <Link to={`/login?next=${encodeURIComponent(window.location.pathname)}`} className="underline text-lsc-brown dark:text-lsc-cream">Sign in</Link> to write a review.
+    </p>
+  )
   if (!borrowStatus) return null
   if (borrowStatus.status === 'active') return null
 
@@ -472,9 +478,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
                   {book.total_borrows} {book.total_borrows === 1 ? 'reader' : 'readers'}
                 </span>
               )}
-              <span className={clsx('px-3 py-1 rounded-full text-sm font-medium', ratingInfo.color)} aria-label={ratingInfo.description}>
-                {ratingInfo.label}
-              </span>
+              {book.content_rating && book.content_rating !== 'unrated' && (
+                <span className={clsx('px-3 py-1 rounded-full text-sm font-medium', ratingInfo.color)} aria-label={ratingInfo.description}>
+                  {ratingInfo.label}
+                </span>
+              )}
             </div>
 
             {/* Badges */}
@@ -649,6 +657,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
             </p>
           )}
         </section>
+        {/* More by this author */}
+        {book?.author_pen_name && <MoreByAuthor authorPenName={book.author_pen_name} currentBookId={book.id} />}
         {/* Readers Also Enjoyed */}
         {book && <ReadersAlsoEnjoyed ebookId={book.id} />}
 

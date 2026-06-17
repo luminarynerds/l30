@@ -84,9 +84,11 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
                 <span aria-hidden="true">{book.average_rating.toFixed(1)}</span>
               </span>
             )}
+            {book.content_rating && book.content_rating !== 'unrated' && (
             <span className={clsx('text-xs px-2 py-0.5 rounded', ratingInfo.color)} aria-label={ratingInfo.description}>
               {ratingInfo.label}
             </span>
+            )}
           </div>
         </div>
       </Link>

@@ -90,9 +90,11 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
                 {formatGenre(book.genre)}
               </span>
             )}
+            {book.content_rating && book.content_rating !== 'unrated' && (
             <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
               {ratingInfo.label}
             </span>
+            )}
             {isAvailable ? (
               <span className="text-xs px-2 py-1 bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200 rounded flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />

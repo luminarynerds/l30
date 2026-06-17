@@ -107,13 +107,15 @@ export default function FeaturedBookHero({
             )}
 
             {/* Content rating badge */}
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-medium ${ratingInfo.color}`}
-              title={ratingInfo.description}
-              aria-label={ratingInfo.description}
-            >
-              {ratingInfo.label}
-            </span>
+            {book.content_rating && book.content_rating !== 'unrated' && (
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-medium ${ratingInfo.color}`}
+                title={ratingInfo.description}
+                aria-label={ratingInfo.description}
+              >
+                {ratingInfo.label}
+              </span>
+            )}
           </div>
 
           {/* Title */}
