@@ -71,6 +71,7 @@ export default function ContentPreferencesPanel({ onClose }: ContentPreferencesP
           Content Warning Preferences
         </h3>
         <button
+          type="button"
           onClick={onClose}
           className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-rose"
           aria-label="Close preferences"

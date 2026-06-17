@@ -342,6 +342,7 @@ export async function browseIndieCatalog(params: {
   sort?: string
   page?: number
   per_page?: number
+  author?: string
   exclude_warnings?: string[]
 }): Promise<{ items: IndieEbookPublic[]; total: number; page: number; per_page: number; pages: number }> {
   // Phase 2: serve from L30's owned indie_ebooks table, not the MetisLib proxy.
@@ -356,6 +357,7 @@ export async function browseIndieCatalog(params: {
   if (params.sort) searchParams.append('sort', params.sort)
   if (params.page) searchParams.append('page', params.page.toString())
   if (params.per_page) searchParams.append('per_page', params.per_page.toString())
+  if (params.author) searchParams.append('author', params.author)
   // author_id and content_rating filters not yet supported by the owned catalog endpoint
   const qs = searchParams.toString()
   type OwnedCatalogPage = {

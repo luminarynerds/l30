@@ -87,6 +87,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           <p className="text-sm text-lsc-rose truncate" title={`by ${book.author_pen_name}`}>by {book.author_pen_name}</p>
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
+            {book.content_rating && book.content_rating !== 'unrated' && (
             <span
               className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}
               title={ratingInfo.description}
@@ -94,6 +95,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
             >
               {ratingInfo.label}
             </span>
+            )}
             {isAvailable ? (
               <span className="text-xs px-2 py-1 bg-status-success-100 text-status-success-700 dark:bg-status-success-900 dark:text-status-success-200 rounded flex items-center gap-1">
                 <CheckCircle aria-hidden="true" className="w-3 h-3" />

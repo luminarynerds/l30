@@ -65,6 +65,7 @@ import { getContentPreferences } from '@/api/indie-engagement-api'
 import ContentPreferencesPanel from '@/components/indie/ContentPreferencesPanel'
 import ContentWarningBadges from '@/components/indie/ContentWarningBadges'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 import { t } from '@/i18n'
@@ -170,13 +171,15 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing, 
                 {formatGenre(ebook.genre)}
               </span>
             )}
-            <span
-              className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}
-              title={ratingInfo.description}
-              aria-label={ratingInfo.description}
-            >
-              {ratingInfo.label}
-            </span>
+            {ebook.content_rating && ebook.content_rating !== 'unrated' && (
+              <span
+                className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}
+                title={ratingInfo.description}
+                aria-label={ratingInfo.description}
+              >
+                {ratingInfo.label}
+              </span>
+            )}
             {ebook.content_warnings && ebook.content_warnings.length > 0 && (
               <ContentWarningBadges
                 warnings={ebook.content_warnings}
@@ -356,6 +359,7 @@ export default function IndieCatalogPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { quietMode } = useNeurodivergentUX()
+  usePageTitle('Indie eBooks', 'Browse and borrow indie ebooks from local authors.')
   const { settings } = useAccessibility()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -1016,22 +1020,23 @@ export default function IndieCatalogPage(): React.ReactElement {
           </div>
 
           {visibleItems.length > 0 ? (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div role="list" className="grid gap-4 lg:grid-cols-2">
               {visibleItems.map((ebook) => (
-                <EbookCard
-                  key={ebook.id}
-                  ebook={ebook}
-                  onBorrow={(id) => borrowMutation.mutate(id)}
-                  onJoinWaitlist={(id) => waitlistMutation.mutate(id)}
-                  onPlaceHold={(id) => preorderHoldMutation.mutate(id)}
-                  isBorrowing={
-                    (borrowMutation.isPending && borrowMutation.variables === ebook.id) ||
-                    (waitlistMutation.isPending && waitlistMutation.variables === ebook.id) ||
-                    (preorderHoldMutation.isPending && preorderHoldMutation.variables === ebook.id)
-                  }
-                  flaggedWarnings={contentPrefs?.flagged_warnings || []}
-                  hiddenWarnings={contentPrefs?.hidden_warnings || []}
-                />
+                <div role="listitem" key={ebook.id}>
+                  <EbookCard
+                    ebook={ebook}
+                    onBorrow={(id) => borrowMutation.mutate(id)}
+                    onJoinWaitlist={(id) => waitlistMutation.mutate(id)}
+                    onPlaceHold={(id) => preorderHoldMutation.mutate(id)}
+                    isBorrowing={
+                      (borrowMutation.isPending && borrowMutation.variables === ebook.id) ||
+                      (waitlistMutation.isPending && waitlistMutation.variables === ebook.id) ||
+                      (preorderHoldMutation.isPending && preorderHoldMutation.variables === ebook.id)
+                    }
+                    flaggedWarnings={contentPrefs?.flagged_warnings || []}
+                    hiddenWarnings={contentPrefs?.hidden_warnings || []}
+                  />
+                </div>
               ))}
             </div>
           ) : (
