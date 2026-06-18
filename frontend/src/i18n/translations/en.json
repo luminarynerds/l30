@@ -6405,6 +6405,8 @@
     "adminCourseForm": {
       "lessonTitleIsRequired": "Lesson title is required",
       "goBackToCoursesList": "Go back to courses list",
+      "viewAsPatron": "View as patron",
+      "viewAsPatronNewTab": "(opens in a new tab)",
       "aBriefOverviewOfThe": "A brief overview of the course content and learning objectives...",
       "noModulesYetAddA": "No modules yet. Add a module to start organizing your content.",
       "lessonsInThisModule": "Lessons in this module"

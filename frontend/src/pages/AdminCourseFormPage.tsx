@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
-import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye } from 'lucide-react';
 import {
   getCourseStageHistory,
   createStubLesson,
@@ -578,15 +578,29 @@ export default function AdminCourseFormPage() {
         : 'Fill in the details below to create a new course.'}
       icon={<BookOpen className="w-7 h-7 text-lsc-rose" />}
       actions={
-        <button
-          type="button"
-          onClick={() => navigate('/staff/admin/courses')}
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg p-2 transition-colors"
-          aria-label={t('admin.adminCourseForm.goBackToCoursesList')}
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Back to Courses
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => navigate('/staff/admin/courses')}
+            className="inline-flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg p-2 transition-colors"
+            aria-label={t('admin.adminCourseForm.goBackToCoursesList')}
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Back to Courses
+          </button>
+          {isEdit && id && (
+            <a
+              href={`/learn/course/${id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg p-2 transition-colors"
+            >
+              <Eye className="w-4 h-4" aria-hidden="true" />
+              {t('admin.adminCourseForm.viewAsPatron', 'View as patron')}
+              <span className="sr-only">{t('admin.adminCourseForm.viewAsPatronNewTab', '(opens in a new tab)')}</span>
+            </a>
+          )}
+        </div>
       }
       loading={loading}
       maxWidth="max-w-6xl"
