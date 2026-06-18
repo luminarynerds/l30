@@ -302,3 +302,68 @@ class TestFinancialDataCaching:
         assert _is_sensitive_endpoint(endpoint), (
             f"Financial endpoint {endpoint} MUST be marked sensitive"
         )
+
+
+class TestIndiePerUserEndpoints:
+    """Per-user indie engagement endpoints must never be publicly cached.
+
+    The /api/v1/indie blanket rule in caching_headers.py marks all indie
+    paths `public, max-age=1800`. security_headers.py overrides that for
+    specific per-user sub-paths listed in SENSITIVE_ENDPOINT_PATTERNS.
+    """
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            # Bookmarks / favorites
+            "/api/v1/indie/bookmarks",
+            "/api/v1/indie/bookmarks/81/status",
+            "/api/v1/indie/bookmarks/81",
+            # Personal reading lists
+            "/api/v1/indie/reading-lists",
+            "/api/v1/indie/reading-lists/5",
+            # Reading progress (per-patron, per-book)
+            "/api/v1/indie/reading-progress/81",
+            "/api/v1/indie/reading-progress/active",
+            # Content preferences
+            "/api/v1/indie/content-preferences",
+            # Author follow status
+            "/api/v1/indie/authors/12/follow",
+            "/api/v1/indie/authors/me/follows",
+            # Active borrows and borrow history
+            "/api/v1/indie/lending/borrows/active",
+            "/api/v1/indie/lending/borrows/history",
+            "/api/v1/indie/lending/borrows",
+            # For-you recommendations (patron-personalised)
+            "/api/v1/indie/lending/for-you",
+        ],
+    )
+    def test_per_user_indie_endpoint_is_sensitive(self, path: str):
+        """Per-user indie paths MUST be sensitive so the public indie media
+        cache rule doesn't serve one patron's state to another."""
+        assert _is_sensitive_endpoint(path) is True, (
+            f"Per-user indie path '{path}' must be in SENSITIVE_ENDPOINT_PATTERNS "
+            "to prevent cross-user stale-cache bugs"
+        )
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            # Public indie catalog — MUST remain cacheable (no over-reach)
+            "/api/v1/indie/catalog",
+            "/api/v1/indie/catalog/81",
+            # Lending preview and just-available are public
+            "/api/v1/indie/lending/preview/81",
+            "/api/v1/indie/lending/just-available",
+            # Author detail pages and events
+            "/api/v1/indie/authors/12/events",
+            # Book-level recommendations are public
+            "/api/v1/indie/books/81/recommendations",
+        ],
+    )
+    def test_public_indie_endpoint_is_not_sensitive(self, path: str):
+        """Public indie catalog/discovery paths must NOT be marked sensitive,
+        preserving the `public, max-age=1800` caching rule for performance."""
+        assert _is_sensitive_endpoint(path) is False, (
+            f"Public indie path '{path}' should NOT be in SENSITIVE_ENDPOINT_PATTERNS"
+        )
