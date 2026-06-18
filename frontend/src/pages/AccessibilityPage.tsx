@@ -326,8 +326,20 @@ export default function AccessibilityPage(): JSX.Element {
             <dd>As soon as possible, and ideally within 60 calendar days of the alleged barrier or discrimination.</dd>
           </div>
           <div>
-            <dt className="font-semibold">What happens next</dt>
-            <dd>The ADA Coordinator will respond within 15 business days, in a format accessible to you, and will work with you to resolve the issue. If the response does not resolve the matter, you may request a review by the Library Director.</dd>
+            <dt className="font-semibold">Acknowledgment</dt>
+            <dd>We will acknowledge your grievance within 2 business days of receiving it.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Response</dt>
+            <dd>The ADA Coordinator will respond in writing within 15 business days, in a format accessible to you, and will work with you to resolve the issue.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Appeals</dt>
+            <dd>If the Coordinator&apos;s response does not resolve the matter, you may appeal in writing to the Library Director within 15 business days. If the Director&apos;s decision still does not resolve it, you may appeal to the Library Board, which meets the third Tuesday of each month at 6:30 p.m.</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Record retention</dt>
+            <dd>Grievances and the library&apos;s responses are retained for 3 years.</dd>
           </div>
           <div>
             <dt className="font-semibold">Alternative formats</dt>
@@ -335,6 +347,9 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
         </dl>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+          The library will not retaliate against anyone for filing a grievance or for participating in the resolution of one.
+        </p>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
           Filing a grievance with the library does not affect your right to file a complaint with the U.S. Department of Justice or to pursue other remedies available under the ADA.
         </p>
       </section>
