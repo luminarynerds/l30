@@ -49,6 +49,18 @@ SENSITIVE_ENDPOINT_PATTERNS = [
     # Favorites/reading lists when authenticated
     re.compile(r"^/api/v\d+/favorites"),
     re.compile(r"^/api/v\d+/reading-lists"),
+    # Indie reader engagement — per-user state (favorites, reading lists,
+    # progress, content prefs, author follows, active borrows). Must never be
+    # publicly cached; the /indie blanket media rule would otherwise mark these
+    # `public, max-age=1800` and serve one patron stale/cross-user state.
+    re.compile(r"^/api/v\d+/indie/bookmarks"),
+    re.compile(r"^/api/v\d+/indie/reading-lists"),
+    re.compile(r"^/api/v\d+/indie/reading-progress"),
+    re.compile(r"^/api/v\d+/indie/content-preferences"),
+    re.compile(r"^/api/v\d+/indie/authors/[^/]+/follow"),
+    re.compile(r"^/api/v\d+/indie/authors/me/follows"),
+    re.compile(r"^/api/v\d+/indie/lending/borrows"),
+    re.compile(r"^/api/v\d+/indie/lending/for-you"),
 ]
 
 
