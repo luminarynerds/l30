@@ -5304,6 +5304,7 @@
       "pleaseSaveTheLessonFrom": "Please save the lesson from the course builder",
       "failedToDeleteQuestion": "Failed to delete question",
       "writeYourLessonContentHere": "Write your lesson content here using Markdown...",
+      "lessonContent": "Contenido de la lección",
       "videoTranscriptForAccessibility": "Video transcript for accessibility...",
       "explainWhyThisAnswerIs": "Explain why this answer is correct...",
       "stepByStepInstructionsFor": "Step-by-step instructions for this exercise...",

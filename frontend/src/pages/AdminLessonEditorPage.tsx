@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
-import DOMPurify from "dompurify";
 import api from "../api/api";
 import {
   Save, ArrowLeft, Plus, Trash2, Eye, EyeOff,
@@ -18,6 +17,9 @@ import { AdminShell } from '../components/shells';
 import MediaUploadField from '../components/training/MediaUploadField';
 import { useAutoSave } from '../hooks/useAutoSave';
 import AutoSaveIndicator from '../components/AutoSaveIndicator';
+import RichTextEditor, { type RichTextEditorHandle } from '@/components/editor/RichTextEditor';
+import { MarkdownContent } from '@/components/learning/MarkdownContent';
+import { toEditorHtml } from '@/lib/rich-text';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -95,6 +97,7 @@ export default function AdminLessonEditorPage() {
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const rteRef = useRef<RichTextEditorHandle>(null);
 
   const [lesson, setLesson] = useState<LessonData>({
     module_id: 0,
@@ -125,12 +128,22 @@ export default function AdminLessonEditorPage() {
       const response = await api.get(`/learning/lessons/${lessonId}`);
       const data = response.data || response;
 
+      // Legacy article bodies are Markdown; the WYSIWYG editor needs HTML.
+      // Convert on load (idempotent for content already saved as HTML) so the
+      // editor and the patron preview both render correctly. Non-article bodies
+      // (e.g. video transcript) are left untouched.
+      const isArticle = (data.lesson_type as LessonType) === 'article';
+      const rawBody = (data.content?.body as string) || "";
+      const loadedContent = isArticle
+        ? { ...(data.content || {}), body: toEditorHtml(rawBody) }
+        : (data.content || { body: "" });
+
       setLesson({
         id: data.id,
         module_id: data.module_id,
         title: data.title,
         lesson_type: data.lesson_type,
-        content: data.content || { body: "" },
+        content: loadedContent,
         estimated_minutes: data.estimated_minutes,
         sensory_notes: data.sensory_notes || "",
         facilitator_notes: data.facilitator_notes || "",
@@ -139,6 +152,10 @@ export default function AdminLessonEditorPage() {
         visual_aid_url: data.visual_aid_url || "",
         audio_narration_url: data.audio_narration_url || "",
       });
+
+      if (isArticle) {
+        rteRef.current?.setContent(toEditorHtml(rawBody));
+      }
 
       if (data.quiz_questions) {
         setQuizQuestions(data.quiz_questions.map((q: QuizQuestion) => ({
@@ -495,24 +512,24 @@ export default function AdminLessonEditorPage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Content (Markdown supported)
+                  Content
                 </label>
                 {previewMode ? (
-                  <div className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]">
-                    <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((lesson.content.body as string || '').replace(/\n/g, '<br/>')) }} />
-                  </div>
+                  <MarkdownContent
+                    content={(lesson.content.body as string) || ''}
+                    className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]"
+                  />
                 ) : (
-                  <textarea
-                    rows={15}
-                    value={(lesson.content.body as string) || ''}
-                    onChange={(e) => updateContent('body', e.target.value)}
-                    placeholder={t('admin.adminLessonEditor.writeYourLessonContentHere')}
-                    className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm"
+                  <RichTextEditor
+                    ref={rteRef}
+                    defaultValue={(lesson.content.body as string) || ''}
+                    onChange={(html) => updateContent('body', html)}
+                    ariaLabel={t('admin.adminLessonEditor.lessonContent', 'Lesson content')}
                   />
                 )}
               </div>
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                Supports Markdown: **bold**, *italic*, # headings, - lists, [links](url), ```code blocks```
+                Use the formatting toolbar to style the lesson. Switch to Preview to see exactly how patrons will read it.
               </p>
             </div>
           )}
