@@ -160,14 +160,14 @@ export default function LearnCatalogPage() {
               <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-rose flex-shrink-0" />
               <p className="text-lsc-dark dark:text-lsc-cream">
                 <span className="font-medium">{t('learn.readyToStartLearning')}</span>{' '}
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learnCatalog.registerForFreeToEnroll', 'Register for free to enroll in courses and track your progress.')}</span>
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learnCatalog.registerForFreeToEnroll', 'Register to enroll in courses and track your progress.')}</span>
               </p>
             </div>
             <Link
               to="/account"
               className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
             >
-              {t('learnCatalog.signUpFree', 'Sign Up Free')}
+              {t('learnCatalog.signUpFree', 'Sign Up')}
             </Link>
           </div>
         )}

@@ -83,7 +83,7 @@ export default function LessonViewerPage() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         {!canTrackProgress && (
           <div className="mb-6 flex items-center justify-between gap-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-            <span>You're reading a free preview. Sign in to enroll and track your progress.</span>
+            <span>You're reading a preview. Sign in to enroll and track your progress.</span>
             <a href="/account" className="shrink-0 text-lsc-rose dark:text-lsc-rose-light hover:underline font-medium">Sign in</a>
           </div>
         )}
