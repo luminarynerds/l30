@@ -27,6 +27,9 @@ import { getRatingInfo } from '@/utils/content-ratings'
 import {
   getPublicAuthorBooks,
   getPublicAuthorDetail,
+  browseIndieCatalog,
+  penNameToSlug,
+  generateSlug,
   type BookCard as BookCardType,
 } from '@/api/indie-catalog-api'
 import { useBranding } from '@/contexts/BrandingContext'
@@ -103,6 +106,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   const { slug } = useParams<{ slug: string }>()
   const authorSlug = slug ?? ''
   const [sort, setSort] = useState<SortKey>('title')
+  const [viewMode, setViewMode] = useState<'flat' | 'grouped'>('flat')
 
   const { data: books, isLoading, error } = useQuery({
     queryKey: ['indie-author-books', authorSlug],
@@ -119,6 +123,20 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
 
   // Canonical pen name from the resolved data; the slug itself is lossy.
   const displayName = profile?.pen_name ?? books?.[0]?.author_pen_name ?? ''
+
+  const { data: catalogPage } = useQuery({
+    queryKey: ['indie-catalog-rail'],
+    queryFn: () => browseIndieCatalog({ per_page: 20, sort: 'newest' }),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  // Filter out this author's own books; take up to 10 for the discovery rail.
+  const railBooks = useMemo(() => {
+    const items = catalogPage?.items ?? []
+    return items
+      .filter((b) => b.author_pen_name !== displayName)
+      .slice(0, 10)
+  }, [catalogPage, displayName])
 
   useEffect(() => {
     if (displayName) {
@@ -146,6 +164,31 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     }
     return arr
   }, [books, sort])
+
+  // Distinct genres for the toggle guard: only show when 2+ genres present.
+  const distinctGenres = useMemo(
+    () => Array.from(new Set((books ?? []).map((b) => b.genre).filter((g): g is string => !!g))),
+    [books],
+  )
+
+  // Groups ordered by descending title count; ungrouped books trail as "Other".
+  const genreGroups = useMemo(() => {
+    if (viewMode !== 'grouped') return []
+    const map = new Map<string, BookCardType[]>()
+    const noGenre: BookCardType[] = []
+    for (const book of sortedBooks) {
+      if (book.genre) {
+        const arr = map.get(book.genre) ?? []
+        arr.push(book)
+        map.set(book.genre, arr)
+      } else {
+        noGenre.push(book)
+      }
+    }
+    const sorted = [...map.entries()].sort((a, b) => b[1].length - a[1].length)
+    if (noGenre.length) sorted.push(['__other__', noGenre])
+    return sorted
+  }, [sortedBooks, viewMode])
 
   if (isLoading) {
     return (
@@ -257,39 +300,164 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
 
       {/* Books */}
       <section aria-labelledby="author-books-heading">
-        <div className="flex items-center justify-between gap-4 mb-4">
+        <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
           <h2
             id="author-books-heading"
             className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
           >
             Titles
           </h2>
-          {books.length > 1 && (
-            <div className="flex items-center gap-2 text-sm">
-              <label htmlFor="author-sort" className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                Sort
-              </label>
-              <select
-                id="author-sort"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-                className="rounded-md border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1"
-              >
-                <option value="title">Title (A–Z)</option>
-                <option value="newest">Newest</option>
-                <option value="available">Available first</option>
-              </select>
-            </div>
-          )}
+          <div className="flex items-center gap-3 flex-wrap">
+            {distinctGenres.length >= 2 && (
+              <fieldset className="flex items-center gap-1 text-sm border-0 p-0 m-0">
+                <legend className="sr-only">View mode</legend>
+                {(['flat', 'grouped'] as const).map((mode) => {
+                  const label = mode === 'flat' ? 'All titles' : 'By genre'
+                  const id = `view-mode-${mode}`
+                  return (
+                    <label
+                      key={mode}
+                      htmlFor={id}
+                      className={clsx(
+                        'cursor-pointer px-3 py-1 rounded-full text-xs font-medium transition-colors',
+                        viewMode === mode
+                          ? 'bg-lsc-rose text-lsc-white'
+                          : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-rose/10',
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        id={id}
+                        name="view-mode"
+                        value={mode}
+                        checked={viewMode === mode}
+                        onChange={() => setViewMode(mode)}
+                        className="sr-only"
+                      />
+                      {label}
+                    </label>
+                  )
+                })}
+              </fieldset>
+            )}
+            {books.length > 1 && (
+              <div className="flex items-center gap-2 text-sm">
+                <label htmlFor="author-sort" className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                  Sort
+                </label>
+                <select
+                  id="author-sort"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortKey)}
+                  className="rounded-md border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1"
+                >
+                  <option value="title">Title (A-Z)</option>
+                  <option value="newest">Newest</option>
+                  <option value="available">Available first</option>
+                </select>
+              </div>
+            )}
+          </div>
         </div>
-        <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0 m-0">
-          {sortedBooks.map((book) => (
-            <li key={book.id}>
-              <BookCard book={book} />
-            </li>
-          ))}
-        </ul>
+
+        {viewMode === 'grouped' && genreGroups.length > 0 ? (
+          <div className="space-y-8">
+            {genreGroups.map(([genre, groupBooks]) => {
+              const headingId = `genre-group-${genre}`
+              const label = genre === '__other__' ? 'Other' : formatGenre(genre)
+              return (
+                <section key={genre} aria-labelledby={headingId}>
+                  <h3
+                    id={headingId}
+                    className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-3 flex items-center gap-2"
+                  >
+                    <span>{label}</span>
+                    <span className="text-lsc-dark/40 dark:text-lsc-cream/40 font-normal">
+                      · {groupBooks.length}
+                    </span>
+                  </h3>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0 m-0">
+                    {groupBooks.map((book) => (
+                      <li key={book.id}>
+                        <BookCard book={book} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            })}
+          </div>
+        ) : (
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0 m-0">
+            {sortedBooks.map((book) => (
+              <li key={book.id}>
+                <BookCard book={book} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
+
+      {/* Discovery Rail */}
+      {railBooks.length >= 3 && (
+        <section aria-labelledby="indie-rail-heading">
+          <h2
+            id="indie-rail-heading"
+            className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4"
+          >
+            More from the indie collection
+          </h2>
+          <div
+            role="group"
+            aria-label="More indie titles"
+            className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-thin scrollbar-track-transparent scrollbar-thumb-lsc-border"
+          >
+            {railBooks.map((book) => {
+              const bookSlug = generateSlug(book.title, book.id)
+              return (
+                <div
+                  key={book.id}
+                  className="snap-start flex-shrink-0 w-36 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <Link
+                    to={`/indie/book/${bookSlug}`}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    className="block rounded-t-xl"
+                  >
+                    <div className="w-full h-48 rounded-t-xl overflow-hidden bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
+                      {book.cover_url ? (
+                        <img
+                          src={book.cover_url}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <BookOpen className="w-8 h-8 text-lsc-rose/50" aria-hidden="true" />
+                      )}
+                    </div>
+                  </Link>
+                  <div className="p-2">
+                    <Link
+                      to={`/indie/book/${bookSlug}`}
+                      className="text-xs font-serif font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 hover:text-lsc-rose block focus-visible:outline focus-visible:outline-2 focus-visible:outline-lsc-rose focus-visible:outline-offset-2 rounded"
+                      title={book.title}
+                    >
+                      {book.title}
+                    </Link>
+                    <Link
+                      to={`/indie/author/${penNameToSlug(book.author_pen_name)}`}
+                      className="text-xs text-lsc-rose hover:underline mt-0.5 block truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-lsc-rose focus-visible:outline-offset-2 rounded"
+                    >
+                      {book.author_pen_name}
+                    </Link>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
