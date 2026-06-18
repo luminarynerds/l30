@@ -7355,7 +7355,7 @@
     "failedToRefreshData": "Failed to refresh data"
   },
   "courseDetail": {
-    "freePreview": "Free preview",
+    "freePreview": "Preview",
     "pleaseSelectARating": "Please select a rating",
     "thankYouForYourReview": "Thank you for your review!",
     "unableToSubmitReviewPlease": "Unable to submit review. Please try again.",
@@ -7363,7 +7363,7 @@
     "successfullyEnrolledInCourse": "Successfully enrolled in course!",
     "unableToEnrollPleaseTry": "Unable to enroll. Please try again.",
     "listOfPrerequisiteCourses": "List of prerequisite courses",
-    "createAFreeAccountTo": "Create a free account to take this course",
+    "createAFreeAccountTo": "Create an account to take this course",
     "shareYourThoughtsAboutThis": "Share your thoughts about this course (optional)...",
     "noReviewsYetBeThe": "No reviews yet. Be the first to review this course!",
     "backToCatalog": "Back to Catalog",
@@ -7388,8 +7388,8 @@
     "share": "Share",
     "completePrereqsFirst": "Complete the prerequisite courses above before enrolling",
     "enrolling": "Enrolling...",
-    "enrollNowFree": "Enroll Now - Free",
-    "signInToEnrollFree": "Sign In to Enroll - Free",
+    "enrollNowFree": "Enroll Now",
+    "signInToEnrollFree": "Sign In to Enroll",
     "courseContent": "Course Content",
     "toggle": "Toggle",
     "moduleSingular": "module",
@@ -7406,8 +7406,8 @@
   "learnCatalog": {
     "heading": "Course Catalog",
     "subheading": "Explore our neurodivergent-friendly courses with flexible pacing and multiple formats.",
-    "registerForFreeToEnroll": "Register for free to enroll in courses and track your progress.",
-    "signUpFree": "Sign Up Free",
+    "registerForFreeToEnroll": "Register to enroll in courses and track your progress.",
+    "signUpFree": "Sign Up",
     "filters": "Filters",
     "filtersAriaLabel": "Filters",
     "activeSuffix": "active",
@@ -8572,7 +8572,7 @@
   "learningPaths": {
     "discoverGuidedLearningPathsTo": "Discover guided learning paths to explore new skills at your own pace",
     "readyToStartALearning": "Ready to start a learning path?",
-    "registerForFreeToEnroll": "Register for free to enroll and track your progress."
+    "registerForFreeToEnroll": "Register to enroll and track your progress."
   },
   "legalCalculators": {
     "calculateLegalDeadlinesAccountingFor": "Calculate legal deadlines accounting for court holidays and business days",
