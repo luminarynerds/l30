@@ -5,23 +5,7 @@
 // frontend/src/pages/BlogFormPage.tsx
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import { useEditor, EditorContent } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
-import Link from "@tiptap/extension-link"
-import { BlogImage } from "@/extensions/blog-image"
-import { Callout, type CalloutType } from "@/extensions/callout"
 import {
-  Bold,
-  Italic,
-  List,
-  ListOrdered,
-  Heading2,
-  Heading3,
-  Quote,
-  Code,
-  Link as LinkIcon,
-  Image as ImageIcon,
-  ImagePlus,
   ArrowLeft,
   Save,
   Eye,
@@ -32,12 +16,6 @@ import {
   X,
   Maximize2,
   Minimize2,
-  Info,
-  AlertTriangle,
-  Lightbulb,
-  AlertCircle,
-  ChevronDown,
-  Minus,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import DOMPurify from "dompurify"
@@ -46,7 +24,7 @@ import { AdminShell } from "@/components/shells/AdminShell"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { useAutoSave } from "@/hooks/useAutoSave"
 import AutoSaveIndicator from "@/components/AutoSaveIndicator"
-import ImageAltModal from "@/components/blog/ImageAltModal"
+import RichTextEditor, { type RichTextEditorHandle } from "@/components/editor/RichTextEditor"
 import MediaLibraryPanel from "@/components/blog/MediaLibraryPanel"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import { validateBlogBodyImages } from "@/lib/blog-image-validation"
@@ -101,36 +79,24 @@ export default function BlogFormPage(): React.ReactElement {
   const [selectedVersion, setSelectedVersion] = useState<BlogPostVersionResponse | null>(null)
   const [loadingVersions, setLoadingVersions] = useState(false)
   const [versionToRestore, setVersionToRestore] = useState<number | null>(null)
-  const [linkModalOpen, setLinkModalOpen] = useState(false)
-  const [linkUrlInput, setLinkUrlInput] = useState("")
-  const [isUploading, setIsUploading] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
-  const [showCalloutPicker, setShowCalloutPicker] = useState(false)
   const [showMediaLibrary, setShowMediaLibrary] = useState(false)
-  const [pendingAltImage, setPendingAltImage] = useState<{ url: string; suggestedAlt: string } | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const contentLoadedRef = useRef(false)
+  const rteRef = useRef<RichTextEditorHandle>(null)
 
-  const editor = useEditor({
-    immediatelyRender: true,
-    extensions: [
-      StarterKit.configure({
-        heading: { levels: [2, 3, 4] },
-      }),
-      Link.configure({ openOnClick: false }),
-      BlogImage,
-      Callout,
-    ],
-    content: formData.body,
-    onUpdate: ({ editor }) => {
-      setFormData((prev) => ({ ...prev, body: editor.getHTML() }))
-    },
-  })
+  const handleBodyChange = useCallback((html: string) => {
+    setFormData((prev) => ({ ...prev, body: html }))
+  }, [])
+
+  const blogImageUpload = useCallback(async (file: File) => {
+    if (!token) throw new Error("Not signed in")
+    const result = await uploadBlogMedia(token, file)
+    return { url: result.url }
+  }, [token])
 
   // Load existing post for editing
   useEffect(() => {
     if (!isEdit || !id || !token || contentLoadedRef.current) return
-    if (!editor) return
     setLoadingPost(true)
     getAdminPost(token, parseInt(id))
       .then((post) => {
@@ -152,12 +118,12 @@ export default function BlogFormPage(): React.ReactElement {
         if (post.scheduled_at) {
           setScheduleDate(new Date(post.scheduled_at).toISOString().slice(0, 16))
         }
-        editor.commands.setContent(post.body)
+        rteRef.current?.setContent(post.body)
         contentLoadedRef.current = true
       })
       .finally(() => setLoadingPost(false))
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, isEdit, token, editor])
+  }, [id, isEdit, token])
 
   // Auto-generate slug from title
   useEffect(() => {
@@ -279,7 +245,7 @@ export default function BlogFormPage(): React.ReactElement {
         series_order: restored.series_order ?? undefined,
         tags: restored.tags.map((t) => t.name),
       })
-      editor?.commands.setContent(restored.body)
+      rteRef.current?.setContent(restored.body)
       setSelectedVersion(null)
       setShowVersions(false)
       toast.success("Version restored")
@@ -391,103 +357,12 @@ export default function BlogFormPage(): React.ReactElement {
     }
   }
 
-  const addLink = () => {
-    setLinkUrlInput("")
-    setLinkModalOpen(true)
-  }
-
-  const handleLinkInsert = () => {
-    const trimmed = linkUrlInput.trim()
-    if (trimmed && editor) {
-      editor.chain().focus().setLink({ href: trimmed }).run()
-    }
-    setLinkModalOpen(false)
-    setLinkUrlInput("")
-  }
-
-  const handleImageUpload = useCallback(
-    async (file: File) => {
-      if (!token || !editor) return
-      if (!file.type.startsWith("image/")) {
-        toast.error("Only image files are allowed")
-        return
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("Image must be under 5MB")
-        return
-      }
-      setIsUploading(true)
-      try {
-        const result = await uploadBlogMedia(token, file)
-        // Open accessible alt-text modal instead of window.prompt().
-        // Empty alt without role="presentation" silently passes axe but
-        // hides info from screen readers; the modal forces an explicit choice.
-        setPendingAltImage({
-          url: result.url,
-          suggestedAlt: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "),
-        })
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Upload failed")
-      } finally {
-        setIsUploading(false)
-      }
-    },
-    [token, editor]
-  )
-
-  const handleAltConfirm = useCallback(
-    ({ alt, decorative }: { alt: string; decorative: boolean }) => {
-      if (!editor || !pendingAltImage) return
-      const attrs: { src: string; alt: string; role?: string } = {
-        src: pendingAltImage.url,
-        alt: decorative ? "" : alt,
-      }
-      if (decorative) attrs.role = "presentation"
-      editor.chain().focus().setImage(attrs).run()
-      setPendingAltImage(null)
-    },
-    [editor, pendingAltImage]
-  )
-
   const handleMediaInsert = useCallback(
     ({ url, alt, decorative }: { url: string; alt: string; decorative: boolean }) => {
-      if (!editor) return
-      const attrs: { src: string; alt: string; role?: string } = {
-        src: url,
-        alt: decorative ? "" : alt,
-      }
-      if (decorative) attrs.role = "presentation"
-      editor.chain().focus().setImage(attrs).run()
+      rteRef.current?.insertImage({ url, alt, decorative })
     },
-    [editor]
+    []
   )
-
-  const addImage = () => {
-    fileInputRef.current?.click()
-  }
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) handleImageUpload(file)
-    e.target.value = ""
-  }
-
-  const handleEditorDrop = useCallback(
-    (e: React.DragEvent) => {
-      const files = e.dataTransfer?.files
-      if (!files?.length) return
-      const imageFile = Array.from(files).find((f) => f.type.startsWith("image/"))
-      if (imageFile) {
-        e.preventDefault()
-        handleImageUpload(imageFile)
-      }
-    },
-    [handleImageUpload]
-  )
-
-  const handleEditorDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-  }, [])
 
   if (loadingPost) {
     return (
@@ -781,208 +656,15 @@ export default function BlogFormPage(): React.ReactElement {
               Content
             </label>
             )}
-            {editor && (<>
-              {/* Hidden file input for image upload - must be outside editor container */}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp"
-                onChange={handleFileChange}
-                className="hidden"
-                aria-hidden="true"
-              />
-              <div className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden">
-                {/* Toolbar */}
-                <div className="flex flex-wrap gap-1 p-2 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700">
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleBold().run()}
-                    active={editor.isActive("bold")}
-                    label="Bold"
-                  >
-                    <Bold className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleItalic().run()}
-                    active={editor.isActive("italic")}
-                    label="Italic"
-                  >
-                    <Italic className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-                    active={editor.isActive("heading", { level: 2 })}
-                    label="Heading 2"
-                  >
-                    <Heading2 className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-                    active={editor.isActive("heading", { level: 3 })}
-                    label="Heading 3"
-                  >
-                    <Heading3 className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleBulletList().run()}
-                    active={editor.isActive("bulletList")}
-                    label="Bullet list"
-                  >
-                    <List className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                    active={editor.isActive("orderedList")}
-                    label="Numbered list"
-                  >
-                    <ListOrdered className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleBlockquote().run()}
-                    active={editor.isActive("blockquote")}
-                    label="Blockquote"
-                  >
-                    <Quote className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-                    active={editor.isActive("codeBlock")}
-                    label="Code block"
-                  >
-                    <Code className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => editor.chain().focus().setHorizontalRule().run()}
-                    active={false}
-                    label="Horizontal rule"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton onClick={addLink} active={editor.isActive("link")} label="Add link">
-                    <LinkIcon className="w-4 h-4" />
-                  </ToolbarButton>
-                  <ToolbarButton onClick={addImage} active={false} label="Upload image">
-                    {isUploading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-                  </ToolbarButton>
-                  <ToolbarButton
-                    onClick={() => setShowMediaLibrary(true)}
-                    active={false}
-                    label="Insert from media library"
-                  >
-                    <ImagePlus className="w-4 h-4" />
-                  </ToolbarButton>
-
-                  <div className="w-px h-5 bg-lsc-border dark:bg-earth-700 mx-0.5" />
-
-                  {/* Callout picker */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setShowCalloutPicker(!showCalloutPicker)}
-                      onBlur={() => setTimeout(() => setShowCalloutPicker(false), 150)}
-                      className={`flex items-center gap-1 p-2 rounded-lg transition-colors ${
-                        editor.isActive("callout")
-                          ? "bg-lsc-rose/20 text-lsc-rose"
-                          : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
-                      }`}
-                      aria-label="Insert callout"
-                      aria-expanded={showCalloutPicker}
-                    >
-                      <Info className="w-4 h-4" />
-                      <ChevronDown className="w-3 h-3" />
-                    </button>
-                    {showCalloutPicker && (
-                      <div className="absolute top-full left-0 mt-1 z-20 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg py-1 min-w-[160px]">
-                        {([
-                          { type: "info" as CalloutType, icon: Info, label: "Info" },
-                          { type: "tip" as CalloutType, icon: Lightbulb, label: "Tip" },
-                          { type: "warning" as CalloutType, icon: AlertTriangle, label: "Warning" },
-                          { type: "important" as CalloutType, icon: AlertCircle, label: "Important" },
-                        ]).map(({ type, icon: Icon, label }) => (
-                          <button
-                            key={type}
-                            type="button"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              if (editor.isActive("callout")) {
-                                editor.chain().focus().unsetCallout().run()
-                              } else {
-                                editor.chain().focus().setCallout({ type }).run()
-                              }
-                              setShowCalloutPicker(false)
-                            }}
-                            className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
-                          >
-                            <Icon className="w-4 h-4" />
-                            {label}
-                          </button>
-                        ))}
-                        {editor.isActive("callout") && (
-                          <>
-                            <div className="border-t border-lsc-border dark:border-earth-700 my-1" />
-                            <button
-                              type="button"
-                              onMouseDown={(e) => e.preventDefault()}
-                              onClick={() => {
-                                editor.chain().focus().unsetCallout().run()
-                                setShowCalloutPicker(false)
-                              }}
-                              className="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-status-danger-600 dark:text-status-danger-400 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
-                            >
-                              <X className="w-4 h-4" />
-                              Remove callout
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {/* Editor content */}
-                <EditorContent
-                  editor={editor}
-                  className={`prose prose-lg dark:prose-invert max-w-none p-4 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus-within:outline-none ${focusMode ? "min-h-[70vh]" : "min-h-[300px]"}`}
-                  onDrop={handleEditorDrop}
-                  onDragOver={handleEditorDragOver}
-                />
-                {isUploading && (
-                  <div className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 bg-lsc-cream/50 dark:bg-earth-700/50 border-t border-lsc-border dark:border-earth-700">
-                    <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
-                    Uploading image...
-                  </div>
-                )}
-              </div>
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 px-1 pt-1">
-                {(() => {
-                  const text = editor.getText()
-                  const words = text.split(/\s+/).filter(Boolean).length
-                  return `${words} words / ${text.length} characters`
-                })()}
-              </div>
-              <style>{`
-                .ProseMirror .callout {
-                  border-left: 4px solid;
-                  border-radius: 0.5rem;
-                  padding: 0.75rem 1rem;
-                  margin: 0.75rem 0;
-                }
-                .ProseMirror .callout[data-callout-type="info"] {
-                  border-color: #3b82f6;
-                  background: rgba(59, 130, 246, 0.08);
-                }
-                .ProseMirror .callout[data-callout-type="tip"] {
-                  border-color: #22c55e;
-                  background: rgba(34, 197, 94, 0.08);
-                }
-                .ProseMirror .callout[data-callout-type="warning"] {
-                  border-color: #f59e0b;
-                  background: rgba(245, 158, 11, 0.08);
-                }
-                .ProseMirror .callout[data-callout-type="important"] {
-                  border-color: #ef4444;
-                  background: rgba(239, 68, 68, 0.08);
-                }
-              `}</style>
-            </>)}
+            <RichTextEditor
+              ref={rteRef}
+              defaultValue={formData.body}
+              onChange={handleBodyChange}
+              onImageUpload={blogImageUpload}
+              onOpenMediaLibrary={() => setShowMediaLibrary(true)}
+              focusMode={focusMode}
+              ariaLabel="Post content"
+            />
           </div>
 
           {!focusMode && (<>
@@ -1228,61 +910,6 @@ export default function BlogFormPage(): React.ReactElement {
         onCancel={() => setVersionToRestore(null)}
       />
 
-      {/* Accessible alt-text modal (replaces window.prompt) */}
-      {pendingAltImage && (
-        <ImageAltModal
-          isOpen={!!pendingAltImage}
-          imageUrl={pendingAltImage.url}
-          initialAlt={pendingAltImage.suggestedAlt}
-          onConfirm={handleAltConfirm}
-          onCancel={() => setPendingAltImage(null)}
-        />
-      )}
-
-      {/* Link URL modal (replaces window.prompt) */}
-      {linkModalOpen && (
-        <ModalBackdrop onClose={() => setLinkModalOpen(false)} title="Insert link">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-sm mx-4 space-y-4">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Insert link</h2>
-            <div className="space-y-1">
-              <label htmlFor="blog-link-url" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                URL
-              </label>
-              <input
-                id="blog-link-url"
-                type="url"
-                value={linkUrlInput}
-                onChange={(e) => setLinkUrlInput(e.target.value)}
-                autoFocus
-                placeholder="https://example.com"
-                className="w-full px-3 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault()
-                    handleLinkInsert()
-                  }
-                }}
-              />
-            </div>
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setLinkModalOpen(false)}
-                className="px-4 py-2 text-sm rounded-xl border border-lsc-border dark:border-earth-700"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleLinkInsert}
-                disabled={!linkUrlInput.trim()}
-                className="px-4 py-2 text-sm rounded-xl bg-lsc-rose text-white font-medium hover:bg-lsc-rose/90 disabled:opacity-50"
-              >
-                Insert
-              </button>
-            </div>
-          </div>
-        </ModalBackdrop>
-      )}
-
       {/* Media library (previously-uploaded images) */}
       <MediaLibraryPanel
         isOpen={showMediaLibrary}
@@ -1291,37 +918,5 @@ export default function BlogFormPage(): React.ReactElement {
         onInsert={handleMediaInsert}
       />
     </AdminShell>
-  )
-}
-
-// ============================================================================
-// Toolbar Button
-// ============================================================================
-
-function ToolbarButton({
-  onClick,
-  active,
-  label,
-  children,
-}: {
-  onClick: () => void
-  active: boolean
-  label: string
-  children: React.ReactNode
-}): React.ReactElement {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`p-2 rounded-lg transition-colors ${
-        active
-          ? "bg-lsc-rose/20 text-lsc-rose"
-          : "text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700"
-      }`}
-      aria-label={label}
-      aria-pressed={active}
-    >
-      {children}
-    </button>
   )
 }
