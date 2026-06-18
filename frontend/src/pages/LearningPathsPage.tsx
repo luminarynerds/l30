@@ -61,7 +61,7 @@ export default function LearningPathsPage() {
             to="/account"
             className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
           >
-            Sign Up Free
+            Sign Up
           </Link>
         </div>
       )}

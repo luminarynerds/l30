@@ -399,13 +399,13 @@ export default function CourseDetailPage() {
                   className="bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-earth-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-medium w-fit"
                   aria-disabled={!!(prerequisites && !prerequisites.all_met)}
                 >
-                  {enrolling ? t('courseDetail.enrolling', 'Enrolling...') : t('courseDetail.enrollNowFree', 'Enroll Now - Free')}
+                  {enrolling ? t('courseDetail.enrolling', 'Enrolling...') : t('courseDetail.enrollNowFree', 'Enroll Now')}
                 </button>
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white px-8 py-3 rounded-xl font-medium">
-                  {t('courseDetail.signInToEnrollFree', 'Sign In to Enroll - Free')}
+                  {t('courseDetail.signInToEnrollFree', 'Sign In to Enroll')}
                   <ChevronRight aria-hidden="true" className="w-5 h-5" />
                 </Link>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('courseDetail.createAFreeAccountTo')}</p>
@@ -433,7 +433,7 @@ export default function CourseDetailPage() {
                             <span className="flex-1 text-lsc-dark dark:text-earth-300 group-hover:text-lsc-rose dark:text-lsc-rose-light">{lesson.title}</span>
                             {!isEnrolled && lesson.is_preview && (
                               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-status-success-100 dark:bg-status-success-900/30 text-status-success-700 dark:text-status-success-400">
-                                {t('courseDetail.freePreview', 'Free preview')}
+                                {t('courseDetail.freePreview', 'Preview')}
                               </span>
                             )}
                             {lesson.estimated_minutes && <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{lesson.estimated_minutes} {t('courseDetail.min', 'min')}</span>}
