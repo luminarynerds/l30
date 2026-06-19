@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useState } from 'react'
-import { Save, Pause, Play, Loader2, AlertCircle, Check } from 'lucide-react'
+import { Loader2, AlertCircle, Check, RotateCcw } from 'lucide-react'
 
 export type CourseSaveStatus =
   | 'idle'
@@ -52,110 +52,98 @@ export default function CourseSaveStatusBar({
   }, [])
 
   let message: string
-  let tone: 'neutral' | 'progress' | 'success' | 'warn' | 'error'
+  let icon: React.ReactNode = null
+  let colorClass: string
 
   if (status === 'writing') {
     message = 'Writing...'
-    tone = 'progress'
+    colorClass = 'text-lsc-dark/70 dark:text-lsc-cream/70'
+    icon = <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" aria-hidden="true" />
   } else if (status === 'saving') {
-    message = 'Saving...'
-    tone = 'progress'
+    message = 'Saving…'
+    colorClass = 'text-lsc-dark/70 dark:text-lsc-cream/70'
+    icon = <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" aria-hidden="true" />
   } else if (status === 'failed-retry') {
-    message = 'Last save failed - retrying'
-    tone = 'warn'
+    message = 'Last save failed – retrying'
+    colorClass = 'text-status-warn-700 dark:text-status-warn-300'
+    icon = <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
   } else if (status === 'validation-error') {
-    message = `${errorMessage ?? 'Validation error'} - fix to continue`
-    tone = 'error'
+    message = `${errorMessage ?? 'Validation error'} – fix to continue`
+    colorClass = 'text-status-danger-700 dark:text-status-danger-300'
+    icon = <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
   } else if (lastSavedAt) {
-    message = `Saved ${formatAbsolute(lastSavedAt)} - ${formatRelative(lastSavedAt, now)}`
-    tone = 'success'
+    message = `Saved ${formatAbsolute(lastSavedAt)} – ${formatRelative(lastSavedAt, now)}`
+    colorClass = 'text-lsc-dark/60 dark:text-lsc-cream/60'
+    icon = <Check className="w-3.5 h-3.5" aria-hidden="true" />
   } else {
     message = 'Not saved yet'
-    tone = 'neutral'
+    colorClass = 'text-lsc-dark/50 dark:text-lsc-cream/50'
   }
 
-  const toneClass =
-    tone === 'success'
-      ? 'text-status-success-700 dark:text-status-success-300'
-      : tone === 'warn'
-        ? 'text-status-warn-700 dark:text-status-warn-300'
-        : tone === 'error'
-          ? 'text-status-danger-700 dark:text-status-danger-300'
-          : tone === 'progress'
-            ? 'text-lsc-rose dark:text-lsc-rose-light'
-            : 'text-lsc-dark/70 dark:text-lsc-cream/70'
-
   return (
-    <div
-      className="
-        flex flex-wrap items-center gap-3 px-3 py-2 mb-4
-        bg-lsc-white dark:bg-earth-800
-        border border-lsc-border dark:border-earth-700
-        rounded-lg text-sm
-      "
-    >
+    <div className="flex items-center gap-2 text-sm">
       <span
         data-testid="course-save-status"
         role="status"
         aria-live="polite"
-        className={`inline-flex items-center gap-2 ${toneClass}`}
+        className={`inline-flex items-center gap-1.5 ${colorClass}`}
       >
-        {status === 'saving' || status === 'writing' ? (
-          <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
-        ) : status === 'failed-retry' ? (
-          <AlertCircle className="w-4 h-4" aria-hidden="true" />
-        ) : status === 'validation-error' ? (
-          <AlertCircle className="w-4 h-4" aria-hidden="true" />
-        ) : status === 'saved' || lastSavedAt ? (
-          <Check className="w-4 h-4" aria-hidden="true" />
-        ) : null}
+        {icon}
         <span>{message}</span>
       </span>
 
-      <div className="ml-auto flex items-center gap-2">
+      {status === 'failed-retry' && (
         <button
           type="button"
           onClick={onManualSave}
-          aria-label="Save now (Cmd+S)"
           className="
-            inline-flex items-center gap-1.5
-            px-3 py-1.5 rounded-md
-            bg-lsc-rose text-white text-sm font-medium
-            hover:bg-lsc-rose/90 motion-safe:transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-            dark:focus:ring-offset-earth-800
+            inline-flex items-center gap-1 text-sm font-medium
+            text-status-warn-700 dark:text-status-warn-300
+            underline underline-offset-2
+            hover:no-underline
+            focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
           "
         >
-          <Save className="w-3.5 h-3.5" aria-hidden="true" />
-          Save
+          <RotateCcw className="w-3 h-3" aria-hidden="true" />
+          Retry
         </button>
-        <button
-          type="button"
-          onClick={onTogglePause}
-          aria-pressed={paused}
+      )}
+
+      <details className="relative ml-1">
+        <summary
           className="
-            inline-flex items-center gap-1.5
-            px-3 py-1.5 rounded-md
-            border border-lsc-border dark:border-earth-600
-            text-lsc-dark dark:text-lsc-cream text-sm
-            hover:bg-lsc-cream dark:hover:bg-earth-700
-            motion-safe:transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-rose
+            list-none cursor-pointer select-none
+            text-lsc-dark/40 dark:text-lsc-cream/40
+            hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70
+            focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+            text-base leading-none
           "
+          aria-label="Autosave options"
         >
-          {paused ? (
-            <>
-              <Play className="w-3.5 h-3.5" aria-hidden="true" />
-              Resume autosave
-            </>
-          ) : (
-            <>
-              <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-              Pause autosave
-            </>
-          )}
-        </button>
-      </div>
+          &#8943;
+        </summary>
+        <div className="
+          absolute right-0 top-full mt-1 z-10
+          bg-lsc-white dark:bg-earth-800
+          border border-lsc-border dark:border-earth-700
+          rounded shadow-md min-w-[10rem]
+          p-1
+        ">
+          <button
+            type="button"
+            onClick={onTogglePause}
+            aria-pressed={paused}
+            className="
+              w-full text-left px-3 py-2 text-sm rounded
+              text-lsc-dark dark:text-lsc-cream
+              hover:bg-lsc-cream dark:hover:bg-earth-700
+              focus:outline-none focus:ring-2 focus:ring-lsc-rose
+            "
+          >
+            {paused ? 'Resume autosave' : 'Pause autosave'}
+          </button>
+        </div>
+      </details>
     </div>
   )
 }

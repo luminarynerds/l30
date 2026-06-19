@@ -2,10 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * "What's missing" side panel (Wave 3). Sticky right-rail region surfacing
- * course + lesson completeness issues; per-item Skip-for-now persists in
- * localStorage keyed by courseId; scoped aria-live announces count delta only;
- * amber tone, no celebration animation at count=0.
+ * "What's missing" roll-up panel. Previously a persistent column; now opened
+ * from the header badge. Per-item dismiss persists in localStorage keyed by
+ * courseId; scoped aria-live announces count delta only; amber tone, no
+ * celebration animation at count=0.
+ *
+ * A11y: each "Skip" button has a descriptive aria-label that names its target
+ * so a screen-reader list isn't N identical "Skip for now"s.
  */
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -75,59 +78,55 @@ export default function WhatsMissingPanel({ courseId, course, modules }: Props) 
   }
 
   return (
-    <aside
-      id="whats-missing-panel"
-      className="sticky top-4 w-full max-w-xs rounded border border-status-warning-300 bg-status-warning-50 dark:bg-status-warning-900/20 p-3"
-    >
-      <section role="region" aria-labelledby="whats-missing-heading">
-        <h3
-          id="whats-missing-heading"
-          className="text-sm font-semibold text-status-warning-800 dark:text-status-warning-200"
-        >
-          {count === 0 ? 'Ready to publish' : `${count} thing${count === 1 ? '' : 's'} to finish`}
-        </h3>
+    <section role="region" aria-labelledby="whats-missing-heading" className="w-full">
+      <h3
+        id="whats-missing-heading"
+        className="text-sm font-semibold text-status-warning-800 dark:text-status-warning-200"
+      >
+        {count === 0 ? 'Ready to publish' : `${count} thing${count === 1 ? '' : 's'} to finish`}
+      </h3>
 
-        <div aria-live="polite" aria-atomic="false" className="sr-only">{announce}</div>
+      <div aria-live="polite" aria-atomic="false" className="sr-only">{announce}</div>
 
-        {count > 0 && (
-          <ul className="mt-2 space-y-2">
-            {visibleIssues.map((issue) => (
-              <li key={issue.code} className="text-sm flex items-start gap-2">
-                <span className="flex-1 text-status-warning-900 dark:text-status-warning-100">
-                  {issue.message}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleSkip(issue.code)}
-                  className="text-xs underline text-status-warning-700 dark:text-status-warning-300 focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
-                >
-                  Skip for now
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {hiddenCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowHidden(s => !s)}
-            className="mt-3 text-xs text-status-warning-700 dark:text-status-warning-300 underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
-          >
-            {showHidden ? `${hiddenCount} hidden — hide` : `${hiddenCount} hidden — show`}
-          </button>
-        )}
-
-        {showHidden && hiddenCount > 0 && (
-          <ul className="mt-2 space-y-1">
-            {allIssues.filter(i => dismissed[i.code]).map((issue) => (
-              <li key={issue.code} className="text-xs text-status-warning-700 dark:text-status-warning-300">
+      {count > 0 && (
+        <ul className="mt-2 space-y-2">
+          {visibleIssues.map((issue) => (
+            <li key={issue.code} className="text-sm flex items-start gap-2">
+              <span className="flex-1 text-status-warning-900 dark:text-status-warning-100">
                 {issue.message}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </aside>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSkip(issue.code)}
+                aria-label={`Dismiss: ${issue.message}`}
+                className="text-xs underline text-status-warning-700 dark:text-status-warning-300 focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded shrink-0"
+              >
+                Skip for now
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowHidden(s => !s)}
+          className="mt-3 text-xs text-status-warning-700 dark:text-status-warning-300 underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+        >
+          {showHidden ? `${hiddenCount} hidden — hide` : `${hiddenCount} hidden — show`}
+        </button>
+      )}
+
+      {showHidden && hiddenCount > 0 && (
+        <ul className="mt-2 space-y-1">
+          {allIssues.filter(i => dismissed[i.code]).map((issue) => (
+            <li key={issue.code} className="text-xs text-status-warning-700 dark:text-status-warning-300">
+              {issue.message}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
