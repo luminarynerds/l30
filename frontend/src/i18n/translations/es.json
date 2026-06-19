@@ -9003,11 +9003,11 @@
     "knowledgeBase": {
       "articleList": {
         "noArticlesFoundTryAdjusting": "No se encontraron artículos. Intente ajustar sus filtros.",
-        "needsReview": "Necesita revision",
+        "needsReview": "Necesita revisión",
         "flagOutdated": "Marcar como desactualizado",
-        "outdatedReason": "Marcado como desactualizado desde la lista de articulos.",
-        "flaggedSuccess": "Articulo marcado para revision",
-        "flaggedError": "Error al marcar el articulo"
+        "outdatedReason": "Marcado como desactualizado desde la lista de artículos.",
+        "flaggedSuccess": "Artículo marcado para revisión",
+        "flaggedError": "Error al marcar el artículo"
       },
       "articleViewer": {
         "pleaseDescribeTheIssue": "Por favor, describa el problema..."
