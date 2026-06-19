@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useParams } from 'react-router-dom'
 import RequireAuth from '../components/RequireAuth'
 import RequireFeature from '../components/RequireFeature'
 import { lazyWithRetry } from '../utils/lazyWithRetry'
@@ -153,7 +153,6 @@ const AdminLearningPathFormPage = lazyWithRetry(() => import('../pages/AdminLear
 const AdminSessionsPage = lazyWithRetry(() => import('../pages/AdminSessionsPage'), 'staff-admin-sessions-page')
 const AdminCoursesPage = lazyWithRetry(() => import('../pages/AdminCoursesPage'), 'staff-admin-courses-page')
 const AdminCourseFormPage = lazyWithRetry(() => import('../pages/AdminCourseFormPage'), 'staff-admin-course-form-page')
-const AdminLessonEditorPage = lazyWithRetry(() => import('../pages/AdminLessonEditorPage'), 'staff-admin-lesson-editor-page')
 const AlternateFormatsRequestPage = lazyWithRetry(() => import('../pages/AlternateFormatsRequestPage'), 'staff-alternate-formats-request-page')
 const AdminCourseTemplatesPage = lazyWithRetry(() => import('../pages/AdminCourseTemplatesPage'), 'staff-admin-course-templates-page')
 const AdminCourseBulkImportPage = lazyWithRetry(() => import('../pages/AdminCourseBulkImportPage'), 'staff-admin-course-bulk-import-page')
@@ -224,6 +223,11 @@ const AdminSystemDashboardPage = lazyWithRetry(() => import('../pages/AdminSyste
 const AdminOutreachDashboardPage = lazyWithRetry(() => import('../pages/AdminOutreachDashboardPage'), 'staff-admin-outreach-dashboard-page')
 const AdminCirculationPolicyDashboardPage = lazyWithRetry(() => import('../pages/AdminCirculationPolicyDashboardPage'), 'staff-admin-circulation-policy-dashboard-page')
 const AdminLibraryConfigDashboardPage = lazyWithRetry(() => import('../pages/AdminLibraryConfigDashboardPage'), 'staff-admin-library-config-dashboard-page')
+
+function LessonRouteRedirect() {
+  const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>()
+  return <Navigate to={`/staff/admin/courses/${courseId}/edit?lesson=${lessonId}`} replace />
+}
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={["staff", "admin", "director", "legal", "bookmobile", "homebond", "board_member"]}>{children}</RequireAuth>
@@ -404,7 +408,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/courses" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCoursesPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/new" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFormPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/:id/edit" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseFormPage /></Auth></RequireFeature>} />
-      <Route path="admin/courses/:courseId/lessons/:lessonId" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminLessonEditorPage /></Auth></RequireFeature>} />
+      <Route path="admin/courses/:courseId/lessons/:lessonId" element={<RequireFeature feature="learning_platform_enabled"><Auth><LessonRouteRedirect /></Auth></RequireFeature>} />
       <Route path="admin/alternate-formats-request" element={<RequireFeature feature="learning_platform_enabled"><Auth><AlternateFormatsRequestPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/templates" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseTemplatesPage /></Auth></RequireFeature>} />
       <Route path="admin/courses/import" element={<RequireFeature feature="learning_platform_enabled"><Auth><AdminCourseBulkImportPage /></Auth></RequireFeature>} />

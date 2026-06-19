@@ -3,19 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /// <reference types="vitest/globals" />
+/// <reference types="@testing-library/jest-dom/vitest" />
 import React from 'react'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
-
-// Editor stub that surfaces the route params so tests can assert the URL.
-function EditorStub() {
-  const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>()
-  return (
-    <div data-testid="editor-stub">
-      EDITOR_STUB course:{courseId} lesson:{lessonId}
-    </div>
-  )
-}
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { vi, describe, it, expect, beforeEach } from 'vitest'
 
 // AdminShell pulls in AuthContext + Preferences + sidebar config.
 vi.mock('@/components/shells', () => ({
@@ -65,9 +57,8 @@ vi.mock('@/components/ConfirmDialog', () => ({
   default: () => null,
 }))
 
-// Heavy section components — stub minimally. ModulesSection is the SUT
-// surface here; render two buttons that route to handleOpenLesson so we
-// can assert + click without expanding modules / firing other listeners.
+// Heavy section components — stub minimally. ModulesSection surfaces
+// onOpenLessonForm so we can click Add/Edit buttons.
 vi.mock('../../components/training/CourseDetailsSection', () => ({
   default: ({
     formData,
@@ -126,9 +117,31 @@ vi.mock('../../components/training/ModulesSection', () => ({
   ),
 }))
 
+// WhatsMissingPanel
+vi.mock('@/components/training/WhatsMissingPanel', () => ({
+  default: () => <div data-testid="whats-missing-stub" />,
+}))
+
 // Stub the autosave bar so we don't have to care about its inner state.
 vi.mock('../../components/training/CourseSaveStatusBar', () => ({
   default: () => null,
+}))
+
+// LessonEditorPanel is now rendered inline; stub it so we can assert its
+// presence without needing TipTap or media upload machinery.
+vi.mock('@/components/LessonEditorPanel', () => ({
+  default: ({ lessonId }: { lessonId: number }) => (
+    <div data-testid="lesson-editor-panel" data-lesson-id={lessonId}>
+      LESSON_PANEL lesson:{lessonId}
+    </div>
+  ),
+}))
+vi.mock('../../components/LessonEditorPanel', () => ({
+  default: ({ lessonId }: { lessonId: number }) => (
+    <div data-testid="lesson-editor-panel" data-lesson-id={lessonId}>
+      LESSON_PANEL lesson:{lessonId}
+    </div>
+  ),
 }))
 
 // Mock courses-api: keep real exports, override createStubLesson +
@@ -214,10 +227,6 @@ const renderEdit = (id = '42') => render(
   <MemoryRouter initialEntries={[`/staff/admin/courses/${id}/edit`]}>
     <Routes>
       <Route path="/staff/admin/courses/:id/edit" element={<AdminCourseFormPage />} />
-      <Route
-        path="/staff/admin/courses/:courseId/lessons/:lessonId"
-        element={<EditorStub />}
-      />
     </Routes>
   </MemoryRouter>,
 )
@@ -233,7 +242,7 @@ describe('AdminCourseFormPage route-to-editor (W2-A)', () => {
     apiMock.put.mockResolvedValue({})
   })
 
-  it('"+ Add lesson" creates a stub and navigates to the editor', async () => {
+  it('"+ Add lesson" creates a stub and opens the inline lesson panel', async () => {
     vi.mocked(coursesApi.createStubLesson).mockResolvedValue({
       id: 999,
       module_id: 7,
@@ -248,11 +257,11 @@ describe('AdminCourseFormPage route-to-editor (W2-A)', () => {
     await waitFor(() =>
       expect(coursesApi.createStubLesson).toHaveBeenCalledWith(7),
     )
-    // Assert the exact URL — wrong stub id (e.g. accidentally using
-    // module.id) would land on /lessons/7 instead of /lessons/999.
+    // The inline panel should appear with the stub's lesson id.
     await waitFor(() =>
-      expect(screen.getByTestId('editor-stub')).toHaveTextContent(
-        'course:42 lesson:999',
+      expect(screen.getByTestId('lesson-editor-panel')).toHaveAttribute(
+        'data-lesson-id',
+        '999',
       ),
     )
   })
@@ -267,7 +276,7 @@ describe('AdminCourseFormPage route-to-editor (W2-A)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('clicking an existing lesson Edit routes to the editor with that lessons id', async () => {
+  it('clicking an existing lesson Edit opens the inline panel with that lesson id', async () => {
     renderEdit()
     const editBtn = await screen.findByRole('button', {
       name: /Edit lesson: Census records/i,
@@ -275,12 +284,13 @@ describe('AdminCourseFormPage route-to-editor (W2-A)', () => {
     fireEvent.click(editBtn)
     // Existing lesson id is 200 in the fixture.
     await waitFor(() =>
-      expect(screen.getByTestId('editor-stub')).toHaveTextContent(
-        'course:42 lesson:200',
+      expect(screen.getByTestId('lesson-editor-panel')).toHaveAttribute(
+        'data-lesson-id',
+        '200',
       ),
     )
     // No stub should have been created — Edit on a saved lesson is a
-    // pure navigation.
+    // pure selection, not a stub creation.
     expect(coursesApi.createStubLesson).not.toHaveBeenCalled()
   })
 
