@@ -235,6 +235,10 @@ export default function CatalogPage(): React.ReactElement {
     try { localStorage.setItem('catalog-hide-covers', 'false') } catch {}
     setDataSaverNoticeDismissed(true)
   }
+  const resetCoversToDefault = () => {
+    setHideCovers(false)
+    try { localStorage.setItem('catalog-hide-covers', 'false') } catch {}
+  }
   const resolvedShowImages = effectiveShowImages && !hideCovers
   const resolvedViewMode = hideCovers ? 'list' as const : viewMode
   const resolvedGridDisabled = isGridDisabled || hideCovers
@@ -407,7 +411,7 @@ export default function CatalogPage(): React.ReactElement {
                   </option>
                 ))}
               </select>
-              <CatalogDisplayMenu hideCovers={hideCovers} onToggleHideCovers={toggleHideCovers} />
+              <CatalogDisplayMenu hideCovers={hideCovers} onToggleHideCovers={toggleHideCovers} onResetCovers={resetCoversToDefault} />
               <CatalogViewToggle viewMode={resolvedViewMode} onViewChange={setViewMode} disabled={resolvedGridDisabled} />
             </div>
           </div>
