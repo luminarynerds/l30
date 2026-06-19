@@ -12,6 +12,7 @@ import {
 import api from '../../api/api'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface PrepAgendaItem {
   id: number
@@ -150,7 +151,7 @@ export default function MeetingPrepPage(): React.ReactElement {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <Link
             to="/staff/admin/board"
             className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-rose transition-colors mb-6"
@@ -162,7 +163,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
             <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/80">Loading prep packet...</span>
           </div>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -170,7 +171,7 @@ export default function MeetingPrepPage(): React.ReactElement {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <Link
             to="/staff/admin/board"
             className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-rose transition-colors mb-6"
@@ -189,7 +190,7 @@ export default function MeetingPrepPage(): React.ReactElement {
               Try Again
             </button>
           </div>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -199,7 +200,7 @@ export default function MeetingPrepPage(): React.ReactElement {
   return (
     <>
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Back Link */}
         <Link
           to="/staff/admin/board"
@@ -382,7 +383,7 @@ export default function MeetingPrepPage(): React.ReactElement {
             )}
           </CollapsibleSection>
         </div>
-      </div>
+      </PageContainer>
     </div>
     </>
   )

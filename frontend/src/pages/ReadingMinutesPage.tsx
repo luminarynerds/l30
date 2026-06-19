@@ -28,6 +28,7 @@ import {
 } from '@/api/reading-minutes-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import PageContainer from '@/components/layout/PageContainer'
 
 type ViewTab = 'status' | 'log' | 'leaderboard'
 
@@ -85,7 +86,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <Clock className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
             Reading Minutes
@@ -93,7 +94,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Please log in to view and track your reading minutes.
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }

@@ -11,6 +11,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 const ROLES = ['staff', 'admin', 'LIBRARIAN', 'CIRCULATION', 'CATALOGING', 'REFERENCE']
 
@@ -114,9 +115,9 @@ export default function StaffManagementPage(): React.ReactElement {
   if (!user || !['admin', 'super_admin'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <p className="text-lsc-dark dark:text-lsc-cream">Admin access required</p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -124,7 +125,7 @@ export default function StaffManagementPage(): React.ReactElement {
   return (
 
     <AdminShell title="Staff Management" subtitle={t('staffManagement.manageLibraryStaffMembers')}>    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
-      <div className="max-w-7xl mx-auto px-4">
+      <PageContainer>
         <div className="flex items-center justify-between mb-8">
           <div></div>
           <button onClick={openAddForm} className="px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl flex items-center gap-2 transition-colors">
@@ -202,7 +203,7 @@ export default function StaffManagementPage(): React.ReactElement {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {showForm && (
         <ModalBackdrop onClose={() => setShowForm(false)} title={editingId ? 'Edit Staff Member' : 'Add Staff Member'}>

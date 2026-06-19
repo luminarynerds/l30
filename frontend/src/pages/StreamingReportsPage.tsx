@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function StreamingReportsPage() {
   const { t } = useTranslation()
@@ -92,7 +93,7 @@ export default function StreamingReportsPage() {
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b">
-        <div className="max-w-7xl mx-auto px-4 py-6">
+        <PageContainer width="wide" className="py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div></div>
             <div className="flex items-center gap-4">
@@ -137,11 +138,11 @@ export default function StreamingReportsPage() {
               )}
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <PageContainer width="wide" className="py-6">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
@@ -413,7 +414,7 @@ export default function StreamingReportsPage() {
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('streamingReports.noDataAvailableForThe')}</p>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
     </AdminShell>
   )

@@ -38,6 +38,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 type TabType = 'copies' | 'audits' | 'lookup'
 
@@ -210,7 +211,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   return (
 
     <AdminShell title="Inventory Management" subtitle={t('inventoryManagement.manageItemCopiesConductAudits')}>    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer width="wide" className="py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between flex-wrap gap-4">
           <div></div>
@@ -764,7 +765,7 @@ export default function InventoryManagementPage(): React.ReactElement {
           confirmLabel="Withdraw"
           confirmVariant="danger"
         />
-      </div>
+      </PageContainer>
     </div>
   </AdminShell>
   )

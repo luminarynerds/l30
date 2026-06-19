@@ -32,6 +32,7 @@ import { getVendorEDIProfile } from '@/api/domains/admin/edi-api'
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function AcquisitionVendorsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -157,7 +158,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
   return (
 
     <AdminShell title="Acquisition Vendors">    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer width="wide" className="py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -498,7 +499,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
             </div>
           </ModalBackdrop>
         )}
-      </div>
+      </PageContainer>
     </div>
   </AdminShell>
   )

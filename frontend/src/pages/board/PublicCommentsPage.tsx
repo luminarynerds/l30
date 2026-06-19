@@ -24,8 +24,7 @@ import {
   submitPublicComment,
   type CommentPeriod,
 } from '../../api/board-public-comments-api'
-
-
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMeeting {
   id: number
@@ -97,16 +96,16 @@ function PublicCommentsLanding() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="flex items-center justify-center min-h-[400px]">
           <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <MessageSquare className="h-7 w-7 text-lsc-rose" />
@@ -196,7 +195,7 @@ function PublicCommentsLanding() {
           <li>You may also attend meetings in person to address the board</li>
         </ul>
       </div>
-    </div>
+    </PageContainer>
   )
 }
 
@@ -415,17 +414,17 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="flex items-center justify-center min-h-[400px]">
           <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
   if (error || !meeting) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <Link
           to="/board/meetings"
           className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
@@ -438,12 +437,12 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
             <p className="text-status-danger-700 dark:text-status-danger-300">{error || 'Meeting not found'}</p>
           </div>
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <Link
         to="/board/meetings"
         className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
@@ -596,6 +595,6 @@ function PublicCommentsMeeting({ meetingId }: { meetingId: string }) {
           </div>
         </div>
       </div>
-    </div>
+    </PageContainer>
   )
 }

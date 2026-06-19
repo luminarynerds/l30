@@ -12,6 +12,7 @@ import {
   ArrowRight, GripVertical,
 } from 'lucide-react'
 import { AdminShell } from '../components/shells/AdminShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -516,7 +517,7 @@ export default function StaffWorkflowsPage() {
 
   return (
 
-    <AdminShell title="Workflow Automation" subtitle="Create automated multi-step processes that run without manual intervention.">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Workflow Automation" subtitle="Create automated multi-step processes that run without manual intervention.">    <PageContainer width="wide" className="py-8">
       {/* Page header */}
       <div className="mb-8">
       </div>
@@ -661,7 +662,7 @@ export default function StaffWorkflowsPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   </AdminShell>
   )
 }

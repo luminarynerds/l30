@@ -13,6 +13,7 @@ import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { parseDate } from '@/utils/format-utils'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Vendor {
   id: number
@@ -218,9 +219,9 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-earth-50 dark:bg-earth-950 py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <p className="text-lsc-dark dark:text-lsc-cream">Staff access required</p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -228,7 +229,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
   return (
     <AdminShell title="Acquisition Management" subtitle={t('acquisitionManagement.manageVendorsPurchaseOrdersAnd')}>
       <div className="min-h-screen bg-earth-50 dark:bg-earth-950 py-8 transition-colors duration-500">
-        <div className="max-w-7xl mx-auto px-6">
+        <PageContainer>
           <div className="flex items-center justify-between mb-10">
             <div className="flex gap-1">
               {(['vendors', 'orders', 'funds'] as const).map((tab) => (
@@ -391,7 +392,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               ))}
             </div>
           ) : null}
-        </div>
+        </PageContainer>
 
         {showForm && (
           <ModalBackdrop onClose={() => setShowForm(false)} title="Dialog">

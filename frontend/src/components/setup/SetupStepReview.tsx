@@ -4,6 +4,7 @@
  */
 import { useState, useMemo } from 'react'
 import { Search, Calendar, BookOpen, Wifi, Users, Rocket } from 'lucide-react'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface SetupConfig {
   library_name: string
@@ -93,7 +94,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <PageContainer width="form" className="py-8">
       <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
         You&apos;re all set!
       </h1>
@@ -227,6 +228,6 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
           )}
         </button>
       </div>
-    </div>
+    </PageContainer>
   )
 }

@@ -13,6 +13,7 @@ import {
 import { patronOnboardingApi } from '@/api/domains/patron/patron-onboarding-api'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 const GENRES = [
   { id: 'fiction', label: 'Fiction', icon: BookOpen },
@@ -92,7 +93,7 @@ export default function PreferencesPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+      <PageContainer width="form" className="py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
@@ -234,7 +235,7 @@ export default function PreferencesPage(): React.ReactElement {
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
           <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }

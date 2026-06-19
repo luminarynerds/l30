@@ -31,6 +31,7 @@ import {
   type EventProgramPartnerCreate,
   type EventProgramPartnerUpdate,
 } from '@/api/domains/services/program-partners-api'
+import PageContainer from '@/components/layout/PageContainer'
 
 const PER_PAGE = 20
 
@@ -162,7 +163,7 @@ export default function StaffProgramPartnersPage(): React.ReactElement {
       title={t('programPartners.pageTitle', 'Programming Partners')}
       subtitle={t('programPartners.subtitle', 'Manage partner organizations for library events.')}
     >
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <PageContainer width="wide" className="py-6">
         {/* Top bar */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 flex flex-col md:flex-row gap-4 md:items-center">
           <div className="flex-1 relative">
@@ -408,7 +409,7 @@ export default function StaffProgramPartnersPage(): React.ReactElement {
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {showForm && (
         <ModalBackdrop

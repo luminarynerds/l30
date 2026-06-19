@@ -54,6 +54,7 @@ import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 // ==================== Status Styles ====================
 
@@ -676,7 +677,7 @@ export default function InterlibraryLoanPage() {
 
   if (!token) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
+      <PageContainer className="py-12 text-center">
         <BookOpen className="w-12 h-12 text-brand-500 mx-auto mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Interlibrary Loan
@@ -684,7 +685,7 @@ export default function InterlibraryLoanPage() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           Please sign in to request items from other libraries.
         </p>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -701,7 +702,7 @@ export default function InterlibraryLoanPage() {
 
   return (
 
-    <AdminShell title="Interlibrary Loan">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Interlibrary Loan">    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -895,7 +896,7 @@ export default function InterlibraryLoanPage() {
           {dueReminders && <DueRemindersCard reminders={dueReminders} />}
         </div>
       )}
-    </div>
+    </PageContainer>
   </AdminShell>
   )
 }

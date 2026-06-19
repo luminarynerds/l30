@@ -24,6 +24,7 @@ import { listBillingRecords, recordPayment, type ConsortiumBilling, type Billing
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 type StatusFilter = 'all' | BillingStatus
 
@@ -311,7 +312,7 @@ export default function TreasurerDashboardPage() {
   return (
 
     <AdminShell title="Treasurer Dashboard">    <div className="min-h-screen bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-900 dark:to-earth-900/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer width="wide" className="py-8">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div>
@@ -716,7 +717,7 @@ export default function TreasurerDashboardPage() {
             </div>
           </ModalBackdrop>
         )}
-      </div>
+      </PageContainer>
     </div>
   </AdminShell>
   )

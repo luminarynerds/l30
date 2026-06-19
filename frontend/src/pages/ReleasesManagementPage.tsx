@@ -35,6 +35,7 @@ import { AuthorsTab } from '../components/releases/AuthorsTab'
 import { ReleasesSettingsTab } from '../components/releases/ReleasesSettingsTab'
 import { CreateAuthorModal } from '../components/releases/CreateAuthorModal'
 import { CreatePOModal } from '../components/releases/CreatePOModal'
+import PageContainer from '@/components/layout/PageContainer'
 
 type ActiveTab = 'releases' | 'authors' | 'settings'
 
@@ -267,13 +268,13 @@ export default function ReleasesManagementPage(): React.ReactElement {
   if (!isStaffOrAdmin) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             Staff or admin access required
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -281,7 +282,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
   return (
 
     <AdminShell title="Releases Management">    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
-      <div className="max-w-7xl mx-auto px-4">
+      <PageContainer>
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -382,7 +383,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
             onRefreshAll={() => setConfirmRefreshAll(true)}
           />
         )}
-      </div>
+      </PageContainer>
 
       {/* Create Author Modal */}
       {showForm && (

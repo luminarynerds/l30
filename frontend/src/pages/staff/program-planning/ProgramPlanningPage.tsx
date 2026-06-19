@@ -13,6 +13,7 @@ import ProgramPlansTab from './components/ProgramPlansTab'
 import MarketingRemindersTab from './components/MarketingRemindersTab'
 import SuccessMetricsTab from './components/SuccessMetricsTab'
 import { AdminShell } from '@/components/shells/AdminShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function ProgramPlanningPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -53,11 +54,11 @@ export default function ProgramPlanningPage(): React.ReactElement {
     return (
       <AdminShell title="Program Planning" icon={<ClipboardCheck className="w-5 h-5" />}>
         <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-          <div className="max-w-4xl mx-auto px-4 text-center">
+          <PageContainer className="text-center">
             <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('programPlanning.staffOrAdminAccessRequired')}</p>
-          </div>
+          </PageContainer>
         </div>
       </AdminShell>
     )
@@ -66,7 +67,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
   return (
     <AdminShell title="Program Planning" icon={<ClipboardCheck className="w-5 h-5" />}>
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark">
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <PageContainer className="py-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
@@ -114,7 +115,7 @@ export default function ProgramPlanningPage(): React.ReactElement {
           {activeTab === 'reminders' && <MarketingRemindersTab />}
           {activeTab === 'metrics' && <SuccessMetricsTab />}
         </div>
-        </div>
+        </PageContainer>
       </div>
     </AdminShell>
   )

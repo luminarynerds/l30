@@ -20,6 +20,7 @@ import { useUsersAdmin } from './useUsersAdmin'
 import { useRolesPermissions } from './useRolesPermissions'
 import UsersTab from './UsersTab'
 import RolesPermissionsTab from './RolesPermissionsTab'
+import PageContainer from '@/components/layout/PageContainer'
 
 // Tab types
 type AdminTab = 'users' | 'roles'
@@ -39,7 +40,7 @@ export default function AdminUsersPage(): React.ReactElement {
   if (!isAuthorized) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Staff-Only Area
@@ -47,7 +48,7 @@ export default function AdminUsersPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             Admin access required
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }

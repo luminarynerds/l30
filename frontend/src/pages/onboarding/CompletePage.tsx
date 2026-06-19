@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 const GENRE_LABELS: Record<string, string> = {
   fiction: 'Fiction',
@@ -68,7 +69,7 @@ export default function CompletePage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
+      <PageContainer width="form" className="py-8 space-y-8">
         {/* Success header */}
         <div className="text-center space-y-4">
           <div className="mx-auto w-16 h-16 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center">
@@ -198,7 +199,7 @@ export default function CompletePage(): React.ReactElement {
           <div className="w-2 h-2 rounded-full bg-lsc-rose/40" />
           <div className="w-2.5 h-2.5 rounded-full bg-lsc-rose" />
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }
