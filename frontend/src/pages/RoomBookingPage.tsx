@@ -524,7 +524,7 @@ export default function RoomBookingPage() {
 
   // ── Main layout ───────────────────────────────────────────────────
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Polite live region for dynamic announcements (room selection, availability) */}
       <div aria-live="polite" aria-atomic="true" className="sr-only" role="status">
         {liveAnnouncement}
