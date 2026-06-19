@@ -232,16 +232,84 @@ const noLowContrastTextRule = {
   },
 };
 
+// ── Rule: no-hardcoded-page-width ─────────────────────────────
+// Flags hand-rolled page-root width wrappers (max-w-{2..7}xl + mx-auto + px-4).
+// Use <PageContainer width="…"> or StandardPageLayout so the content width
+// stays in one place (src/components/layout/page-width.ts) and can't drift.
+
+const PAGE_WIDTH_WRAPPER = /max-w-(?:2xl|3xl|4xl|5xl|6xl|7xl)\b/;
+
+function checkStringForPageWidth(context, node, value) {
+  if (
+    PAGE_WIDTH_WRAPPER.test(value) &&
+    /\bmx-auto\b/.test(value) &&
+    /\bpx-4\b/.test(value)
+  ) {
+    context.report({
+      node,
+      message:
+        'Hardcoded page width. Use <PageContainer width="…"> or StandardPageLayout instead of max-w-*xl mx-auto on a page root. See src/components/layout/page-width.ts.',
+    });
+  }
+}
+
+const noHardcodedPageWidthRule = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Disallow hardcoded page-root content widths; use PageContainer/StandardPageLayout',
+      category: 'Design System',
+      recommended: true,
+    },
+    schema: [],
+    messages: {},
+  },
+  create(context) {
+    function inClassName(node) {
+      const ancestors = context.getAncestors ? context.getAncestors() : context.sourceCode.getAncestors(node);
+      return ancestors.some(
+        (a) =>
+          (a.type === 'JSXAttribute' && a.name && a.name.name === 'className') ||
+          (a.type === 'CallExpression' &&
+            a.callee &&
+            (a.callee.name === 'clsx' || a.callee.name === 'cn' || a.callee.name === 'twMerge'))
+      );
+    }
+    return {
+      JSXAttribute(node) {
+        if (node.name.name !== 'className') return;
+        if (node.value && node.value.type === 'Literal' && typeof node.value.value === 'string') {
+          checkStringForPageWidth(context, node.value, node.value.value);
+        }
+      },
+      Literal(node) {
+        if (typeof node.value !== 'string') return;
+        if (!PAGE_WIDTH_WRAPPER.test(node.value)) return;
+        if (inClassName(node)) checkStringForPageWidth(context, node, node.value);
+      },
+      TemplateLiteral(node) {
+        if (!inClassName(node)) return;
+        for (const quasi of node.quasis) {
+          if (quasi.value && quasi.value.raw) {
+            checkStringForPageWidth(context, quasi, quasi.value.raw);
+          }
+        }
+      },
+    };
+  },
+};
+
 // ── Plugin export ─────────────────────────────────────────────
 
 const plugin = {
   meta: {
     name: 'eslint-plugin-lsc-design-tokens',
-    version: '1.1.0',
+    version: '1.2.0',
   },
   rules: {
     'no-banned-tokens': noBannedTokensRule,
     'no-low-contrast-text': noLowContrastTextRule,
+    'no-hardcoded-page-width': noHardcodedPageWidthRule,
   },
 };
 
