@@ -691,7 +691,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Status badges in dark mode */
 .dark .bg-status-success-100 { background-color: rgba(123, 160, 152, 0.15) !important; }
 .dark .bg-status-danger-100 { background-color: rgba(212, 160, 160, 0.15) !important; }
-.dark .text-status-success-800 { color: #7BA098 !important; }
+.dark .text-status-success-800 { color: #93b8b0 !important; }
 .dark .text-status-danger-800 { color: #D49898 !important; }
 
 .dark .hover\:bg-gray-50:hover,
