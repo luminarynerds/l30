@@ -9,6 +9,7 @@ import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts'
 import { t } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function WiFiPage() {
   const branding = useBranding()
@@ -27,7 +28,7 @@ export default function WiFiPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <PageContainer width="read" className="py-8">
       {/* Header */}
       <div className="mb-12">
         <div className="inline-flex items-center gap-3 mb-4">
@@ -202,6 +203,6 @@ export default function WiFiPage() {
           Visit Tech Support
         </a>
       </div>
-    </div>
+    </PageContainer>
   )
 }

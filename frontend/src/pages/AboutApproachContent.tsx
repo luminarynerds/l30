@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Link } from 'react-router-dom'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function AboutApproachContent(): React.ReactElement {
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <PageContainer width="read" className="pb-16">
       {/* Hero */}
       <header className="mb-10">
         <p className="text-xs font-semibold uppercase tracking-widest text-lsc-rose mb-4">
@@ -136,6 +137,6 @@ export default function AboutApproachContent(): React.ReactElement {
         quotes, and statistics are illustrative. The software is real, open source,
         and available at l30.org.
       </p>
-    </div>
+    </PageContainer>
   )
 }

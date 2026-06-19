@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { StatusVariant } from '@/components/ui/StatusBadge'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface EbookCardTierInfo {
   tier: string
@@ -154,7 +155,7 @@ export default function IndieVaultSubscribePage() {
   const availableTiers = tiers?.filter(t => t.is_available) ?? []
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <PageContainer width="form" className="py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <BookKey className="h-6 w-6" aria-hidden="true" /> Indie Vault Access Card
@@ -374,6 +375,6 @@ export default function IndieVaultSubscribePage() {
           )}
         </>
       )}
-    </div>
+    </PageContainer>
   )
 }
