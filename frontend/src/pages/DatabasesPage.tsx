@@ -101,7 +101,7 @@ export default function DatabasesPage(): React.ReactElement {
 
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg p-6 text-center" role="alert">
           <h2 className="font-serif text-lg font-semibold text-status-danger-800 dark:text-status-danger-200">
             Unable to load databases
@@ -115,7 +115,7 @@ export default function DatabasesPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">

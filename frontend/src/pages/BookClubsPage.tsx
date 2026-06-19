@@ -111,7 +111,7 @@ export default function BookClubsPage(): React.ReactElement {
   const trimmedQuery = debouncedQuery.trim()
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
