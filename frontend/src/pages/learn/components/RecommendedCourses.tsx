@@ -28,12 +28,13 @@ export function RecommendedCourses({ courses }: RecommendedCoursesProps) {
             <div className="p-4">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose line-clamp-1" title={course.title}>{course.title}</h3>
               <p className="text-xs text-lsc-rose dark:text-lsc-rose-light mt-1 flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />{course.reason}
+                <TrendingUp className="w-3 h-3" aria-hidden="true" />{course.reason}
               </p>
-              <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                {course.difficulty && <span className="capitalize">{course.difficulty}</span>}
-                {course.estimated_minutes && (<span className="flex items-center gap-1"><Clock className="w-3 h-3" />{course.estimated_minutes} {t('learn.min', 'min')}</span>)}
-              </div>
+              {course.estimated_minutes && (
+                <div className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="flex items-center gap-1"><Clock className="w-3 h-3" aria-hidden="true" />{course.estimated_minutes} {t('learn.min', 'min')}</span>
+                </div>
+              )}
             </div>
           </Link>
         ))}
