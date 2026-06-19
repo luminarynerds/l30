@@ -21,7 +21,7 @@ import { AvailableCourse, Module, CourseFormData } from '../components/training/
 import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import CourseOutlineRail from '../components/training/CourseOutlineRail'
-import { groupIssuesByTarget, type AuthoringIssue } from '@/lib/authoring-checks'
+import { groupIssuesByTarget, getDismissedIssueKeys, type AuthoringIssue } from '@/lib/authoring-checks'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
 import LessonEditorPanel from '@/components/LessonEditorPanel'
@@ -631,13 +631,17 @@ export default function AdminCourseFormPage() {
     [formData.title, formData.thumbnail_url, formData.access_level, formData.difficulty],
   )
 
-  const groupedIssues = useMemo(
-    () =>
-      isEdit
-        ? groupIssuesByTarget(authoringCourse, authoringModules)
-        : { course: [] as AuthoringIssue[], byLesson: {} as Record<number, AuthoringIssue[]> },
-    [isEdit, authoringCourse, authoringModules],
-  )
+  const groupedIssues = useMemo(() => {
+    if (!isEdit) return { course: [] as AuthoringIssue[], byLesson: {} as Record<number, AuthoringIssue[]> }
+    const dismissed = getDismissedIssueKeys(id ?? '')
+    const raw = groupIssuesByTarget(authoringCourse, authoringModules)
+    return {
+      course: raw.course.filter((i) => !dismissed.has(i.code)),
+      byLesson: Object.fromEntries(
+        Object.entries(raw.byLesson).map(([k, v]) => [k, v.filter((i) => !dismissed.has(i.code))]),
+      ) as Record<number, AuthoringIssue[]>,
+    }
+  }, [isEdit, id, authoringCourse, authoringModules])
 
   const issuesByLessonCount = useMemo(
     () =>

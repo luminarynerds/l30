@@ -165,6 +165,7 @@ function renderEditPage() {
 describe('AdminCourseFormPage checklist signals', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    localStorage.clear()
     apiMock.get.mockImplementation((url: string) => {
       if (url.includes('/learning/courses/5')) return Promise.resolve(COURSE_FIXTURE)
       if (url.endsWith('/learning/courses')) return Promise.resolve({ items: [] })
@@ -199,5 +200,22 @@ describe('AdminCourseFormPage checklist signals', () => {
     await waitFor(() => {
       expect(screen.queryByText(/3 thing/i)).not.toBeInTheDocument()
     })
+  })
+
+  it("badge count drops when a dismissed issue key is pre-seeded in localStorage", async () => {
+    // localStorage is a vi.fn() mock (see src/__tests__/setup.ts).
+    // Configure getItem to return the dismissed map for courseId 5 so
+    // getDismissedIssueKeys picks it up when the component mounts.
+    const dismissedJson = JSON.stringify({ course_missing_thumbnail: true })
+    vi.spyOn(localStorage, "getItem").mockImplementation((key: string) =>
+      key === "lsc_authoring_dismissed_5" ? dismissedJson : null,
+    )
+
+    renderEditPage()
+    await screen.findByTestId("course-details-section")
+
+    // With one dismissed, only 2 remain -> badge reads "2 to finish"
+    const badge = await screen.findByRole("button", { name: /to finish/i })
+    expect(badge).toHaveAccessibleName(expect.stringMatching(/2 to finish/i))
   })
 })

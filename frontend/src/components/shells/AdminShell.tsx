@@ -25,7 +25,7 @@ export function AdminShell({
   loading = false,
   error = null,
   children,
-  maxWidth = 'max-w-7xl',
+  maxWidth = 'max-w-none',
 }: AdminShellProps) {
   if (loading) {
     return (
