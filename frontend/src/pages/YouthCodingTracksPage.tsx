@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import YouthSubNav from '@/pages/youth/YouthSubNav'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Track {
   id: string
@@ -104,7 +105,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
       <YouthSubNav />
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-8">
+        <PageContainer className="py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
               <Code2 aria-hidden="true" className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
@@ -118,10 +119,10 @@ export default function YouthCodingTracksPage(): React.ReactElement {
               </p>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         {/* Coming Soon Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
@@ -218,7 +219,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
           ))}
         </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   )
 }

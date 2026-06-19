@@ -11,6 +11,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { getLearningPaths, type LearningPath } from "../api/learning-paths-api";
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function LearningPathsPage() {
   const { t } = useTranslation()
@@ -41,7 +42,7 @@ export default function LearningPathsPage() {
   }, []);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <div className="mb-8">
         <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
@@ -73,6 +74,6 @@ export default function LearningPathsPage() {
       )}
 
       <LearningPathList paths={paths} loading={loading} />
-    </div>
+    </PageContainer>
   );
 }
