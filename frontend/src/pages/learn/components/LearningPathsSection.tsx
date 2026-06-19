@@ -34,7 +34,7 @@ export function LearningPathsSection({ paths }: LearningPathsSectionProps) {
             <div className="flex-1 min-w-0">
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={path.title}>{path.title}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                {path.total_courses} {t('learn.coursesLabel', 'courses')}
+                {path.total_courses} {path.total_courses === 1 ? t('learn.courseLabel', 'course') : t('learn.coursesLabel', 'courses')}
                 {path.is_enrolled && path.progress !== undefined && ` \u2022 ${path.progress}% ${t('learn.complete', 'complete')}`}
               </p>
             </div>
