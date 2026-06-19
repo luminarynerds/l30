@@ -22,7 +22,7 @@ import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import ModulesSection from '../components/training/ModulesSection'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
-import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
+// WhatsMissingPanel removed from column layout (Task 3 will reintroduce as header badge/drawer)
 import LessonEditorPanel from '@/components/LessonEditorPanel'
 
 export default function AdminCourseFormPage() {
@@ -597,13 +597,34 @@ export default function AdminCourseFormPage() {
       loading={loading}
       maxWidth="max-w-6xl"
     >
-      {/* Two-column master/detail layout: left = course form + outline, right = lesson panel */}
+      {/* Two-zone master/detail layout: left = course outline, right = detail pane (course settings XOR lesson) */}
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* ── Left: course form ── */}
+        {/* ── Left zone: course outline (ModulesSection placeholder; Task 2 will replace with CourseOutlineRail) ── */}
+        <div className="lg:w-72 shrink-0">
+          <ModulesSection
+            modules={modules}
+            onAddModule={addModule}
+            onUpdateModule={updateModule}
+            onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
+            onToggleModule={toggleModule}
+            onMoveModule={moveModule}
+            onOpenLessonForm={handleOpenLesson}
+            onDeleteLesson={(moduleIndex, lessonIndex, title) =>
+              setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
+            }
+            onMoveLesson={moveLesson}
+          />
+
+          {stubError && (
+            <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
+              {stubError}
+            </div>
+          )}
+        </div>
+
+        {/* ── Right zone: detail pane — course settings XOR lesson editor, never both ── */}
         <div className="flex-1 min-w-0">
           <form onSubmit={handleSubmit} noValidate>
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="flex-1 min-w-0">
             {isEdit && (
               <CourseSaveStatusBar
                 status={autoSaveStatus}
@@ -617,116 +638,92 @@ export default function AdminCourseFormPage() {
                 onTogglePause={toggleAutoSavePause}
               />
             )}
-            <CourseDetailsSection
-              formData={formData}
-              errors={errors}
-              onUpdate={updateField}
-              courseId={id && id !== 'new' ? id : undefined}
-            />
 
-            <PrerequisitesSection
-              formData={formData}
-              availableCourses={availableCourses}
-              loadingCourses={loadingCourses}
-              isEdit={isEdit}
-              onToggle={togglePrerequisite}
-              onClearAll={() => updateField('prerequisite_course_ids', [])}
-            />
-
-            <ModulesSection
-              modules={modules}
-              onAddModule={addModule}
-              onUpdateModule={updateModule}
-              onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
-              onToggleModule={toggleModule}
-              onMoveModule={moveModule}
-              onOpenLessonForm={handleOpenLesson}
-              onDeleteLesson={(moduleIndex, lessonIndex, title) =>
-                setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
-              }
-              onMoveLesson={moveLesson}
-            />
-
-            {stubError && (
-              <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
-                {stubError}
-              </div>
-            )}
-
-            {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <button
-                type="submit"
-                disabled={saving}
-                className="
-                  flex-1 bg-lsc-rose text-white
-                  px-6 py-4 rounded-xl font-semibold
-                  hover:bg-lsc-rose/90 motion-safe:transition-colors
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  flex items-center justify-center gap-2
-                  focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-                  dark:focus:ring-offset-earth-800
-                  min-h-[52px]
-                "
+            {selectedLessonId ? (
+              <aside
+                aria-label="Lesson editor"
+                className="border-lsc-border dark:border-earth-700"
               >
-                {saving ? (
-                  <>
-                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-5 h-5" aria-hidden="true" />
-                    {isEdit ? 'Save Changes' : 'Create Course'}
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/staff/admin/courses')}
-                disabled={saving}
-                className="
-                  px-6 py-4 rounded-xl font-semibold
-                  border border-lsc-border dark:border-earth-700
-                  text-lsc-dark dark:text-lsc-cream
-                  hover:bg-lsc-cream dark:hover:bg-earth-700
-                  motion-safe:transition-colors
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  focus:outline-none focus:ring-2 focus:ring-lsc-rose
-                  min-h-[52px]
-                "
-              >
-                Cancel
-              </button>
-            </div>
-              </div>
-              {isEdit && id && (
-                <div className="lg:w-72 shrink-0">
-                  <WhatsMissingPanel
-                    courseId={id}
-                    course={{
-                      title: formData.title,
-                      thumbnail_url: formData.thumbnail_url,
-                      access_level: formData.access_level,
-                      difficulty: formData.difficulty,
-                    }}
-                    modules={modules.map(m => ({
-                      id: m.id,
-                      title: m.title,
-                      sort_order: m.sort_order,
-                      lessons: m.lessons.map(l => ({
-                        id: l.id,
-                        title: l.title,
-                        lesson_type: l.lesson_type,
-                        content: l.content,
-                        sort_order: l.sort_order,
-                      })),
-                    }))}
-                  />
+                <h2
+                  ref={lessonPanelRef}
+                  tabIndex={-1}
+                  className="sr-only"
+                >
+                  Lesson editor
+                </h2>
+                <LessonEditorPanel
+                  lessonId={Number(selectedLessonId)}
+                  onClose={clearLesson}
+                  onSaved={() => { void fetchCourse(); }}
+                />
+              </aside>
+            ) : (
+              <>
+                <CourseDetailsSection
+                  formData={formData}
+                  errors={errors}
+                  onUpdate={updateField}
+                  courseId={id && id !== 'new' ? id : undefined}
+                />
+
+                <PrerequisitesSection
+                  formData={formData}
+                  availableCourses={availableCourses}
+                  loadingCourses={loadingCourses}
+                  isEdit={isEdit}
+                  onToggle={togglePrerequisite}
+                  onClearAll={() => updateField('prerequisite_course_ids', [])}
+                />
+
+                {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
+
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="
+                      flex-1 bg-lsc-rose text-white
+                      px-6 py-4 rounded-xl font-semibold
+                      hover:bg-lsc-rose/90 motion-safe:transition-colors
+                      disabled:opacity-50 disabled:cursor-not-allowed
+                      flex items-center justify-center gap-2
+                      focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+                      dark:focus:ring-offset-earth-800
+                      min-h-[52px]
+                    "
+                  >
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-5 h-5" aria-hidden="true" />
+                        {isEdit ? 'Save Changes' : 'Create Course'}
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/staff/admin/courses')}
+                    disabled={saving}
+                    className="
+                      px-6 py-4 rounded-xl font-semibold
+                      border border-lsc-border dark:border-earth-700
+                      text-lsc-dark dark:text-lsc-cream
+                      hover:bg-lsc-cream dark:hover:bg-earth-700
+                      motion-safe:transition-colors
+                      disabled:opacity-50 disabled:cursor-not-allowed
+                      focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                      min-h-[52px]
+                    "
+                  >
+                    Cancel
+                  </button>
                 </div>
-              )}
-            </div>
+              </>
+            )}
 
             <ConfirmDialog
               isOpen={!!deleteModuleConfirm}
@@ -757,27 +754,6 @@ export default function AdminCourseFormPage() {
             />
           </form>
         </div>
-
-        {/* ── Right: inline lesson editor panel ── */}
-        {selectedLessonId && (
-          <aside
-            aria-label="Lesson editor"
-            className="lg:w-[28rem] shrink-0 border-l border-lsc-border dark:border-earth-700 pl-4"
-          >
-            <h2
-              ref={lessonPanelRef}
-              tabIndex={-1}
-              className="sr-only"
-            >
-              Lesson editor
-            </h2>
-            <LessonEditorPanel
-              lessonId={Number(selectedLessonId)}
-              onClose={clearLesson}
-              onSaved={() => { void fetchCourse(); }}
-            />
-          </aside>
-        )}
       </div>
     </AdminShell>
   );
