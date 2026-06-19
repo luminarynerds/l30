@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye, AlertTriangle, X as CloseIcon } from 'lucide-react';
@@ -30,7 +30,6 @@ export default function AdminCourseFormPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isEdit = Boolean(id && id !== 'new');
 
@@ -38,8 +37,10 @@ export default function AdminCourseFormPage() {
   const selectedLessonId = searchParams.get('lesson');
   const lessonPanelRef = useRef<HTMLHeadingElement>(null);
   const courseSettingsPanelRef = useRef<HTMLHeadingElement>(null);
+  const didSelectRef = useRef(false);
 
   const selectLesson = useCallback((lessonId: number) => {
+    didSelectRef.current = true;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('lesson', String(lessonId));
@@ -48,6 +49,7 @@ export default function AdminCourseFormPage() {
   }, [setSearchParams]);
 
   const clearLesson = useCallback(() => {
+    didSelectRef.current = true;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('lesson');
@@ -56,8 +58,10 @@ export default function AdminCourseFormPage() {
   }, [setSearchParams]);
 
   // Move focus into the detail panel on selection (a11y).
-  // Lesson selected -> lesson panel h2; course settings selected -> settings panel h2.
+  // Only fires when the user explicitly selected/cleared a lesson — not on initial mount.
   useEffect(() => {
+    if (!didSelectRef.current) return;
+    didSelectRef.current = false;
     if (selectedLessonId) {
       lessonPanelRef.current?.focus();
     } else {
@@ -122,6 +126,28 @@ export default function AdminCourseFormPage() {
       if (e.key === 'Escape') {
         setChecklistOpen(false);
         checklistBtnRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && checklistDrawerRef.current) {
+        const focusable = Array.from(
+          checklistDrawerRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => !el.hasAttribute('disabled'));
+        if (focusable.length === 0) { e.preventDefault(); return; }
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       }
     };
     window.addEventListener('keydown', handler);
@@ -356,10 +382,6 @@ export default function AdminCourseFormPage() {
   }, [autoSaveStatus]);
 
   // ------------------------------------------------------------------------
-
-  // The location.state scroll-restore effect (W2-A) is retired now that lessons
-  // open inline; the standalone lesson route is a redirect.
-  void location;
 
   const togglePrerequisite = (courseId: number) => {
     setFormData((prev) => {
@@ -751,156 +773,154 @@ export default function AdminCourseFormPage() {
 
         {/* ── Right zone: detail pane — course settings XOR lesson editor, never both ── */}
         <div className="flex-1 min-w-0">
-          <form onSubmit={handleSubmit} noValidate>
-            {selectedLessonId ? (
-              <aside
-                aria-label="Lesson editor"
-                className="border-lsc-border dark:border-earth-700"
+          {selectedLessonId ? (
+            <aside
+              aria-label="Lesson editor"
+              className="border-lsc-border dark:border-earth-700"
+            >
+              <h2
+                ref={lessonPanelRef}
+                tabIndex={-1}
+                className="sr-only"
               >
-                <h2
-                  ref={lessonPanelRef}
-                  tabIndex={-1}
-                  className="sr-only"
-                >
-                  Lesson editor
-                </h2>
-                {/* Back to outline link — visible only on narrow screens */}
-                <a
-                  href="#course-outline-body"
-                  onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                Lesson editor
+              </h2>
+              {/* Back to outline link — visible only on narrow screens */}
+              <a
+                href="#course-outline-body"
+                onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                className="
+                  lg:hidden inline-flex items-center gap-1 mb-3
+                  text-xs text-lsc-rose hover:underline
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                "
+              >
+                ← Back to outline
+              </a>
+              <LessonEditorPanel
+                lessonId={Number(selectedLessonId)}
+                onClose={clearLesson}
+                onSaved={() => { void fetchCourse(); }}
+                issues={selectedLessonIssues}
+              />
+            </aside>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <h2
+                ref={courseSettingsPanelRef}
+                tabIndex={-1}
+                className="sr-only"
+              >
+                Course settings
+              </h2>
+              {/* Back to outline link — visible only on narrow screens */}
+              <a
+                href="#course-outline-body"
+                onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                className="
+                  lg:hidden inline-flex items-center gap-1 mb-3
+                  text-xs text-lsc-rose hover:underline
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                "
+              >
+                ← Back to outline
+              </a>
+              <CourseDetailsSection
+                formData={formData}
+                errors={errors}
+                onUpdate={updateField}
+                courseId={id && id !== 'new' ? id : undefined}
+                issues={groupedIssues.course}
+              />
+
+              <PrerequisitesSection
+                formData={formData}
+                availableCourses={availableCourses}
+                loadingCourses={loadingCourses}
+                isEdit={isEdit}
+                onToggle={togglePrerequisite}
+                onClearAll={() => updateField('prerequisite_course_ids', [])}
+              />
+
+              {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <button
+                  type="submit"
+                  disabled={saving}
                   className="
-                    lg:hidden inline-flex items-center gap-1 mb-3
-                    text-xs text-lsc-rose hover:underline
-                    focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                    flex-1 bg-lsc-rose text-white
+                    px-6 py-4 rounded-xl font-semibold
+                    hover:bg-lsc-rose/90 motion-safe:transition-colors
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                    flex items-center justify-center gap-2
+                    focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+                    dark:focus:ring-offset-earth-800
+                    min-h-[52px]
                   "
                 >
-                  ← Back to outline
-                </a>
-                <LessonEditorPanel
-                  lessonId={Number(selectedLessonId)}
-                  onClose={clearLesson}
-                  onSaved={() => { void fetchCourse(); }}
-                  issues={selectedLessonIssues}
-                />
-              </aside>
-            ) : (
-              <>
-                <h2
-                  ref={courseSettingsPanelRef}
-                  tabIndex={-1}
-                  className="sr-only"
-                >
-                  Course settings
-                </h2>
-                {/* Back to outline link — visible only on narrow screens */}
-                <a
-                  href="#course-outline-body"
-                  onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                  {saving ? (
+                    <>
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5" aria-hidden="true" />
+                      {isEdit ? 'Save Changes' : 'Create Course'}
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/staff/admin/courses')}
+                  disabled={saving}
                   className="
-                    lg:hidden inline-flex items-center gap-1 mb-3
-                    text-xs text-lsc-rose hover:underline
-                    focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                    px-6 py-4 rounded-xl font-semibold
+                    border border-lsc-border dark:border-earth-700
+                    text-lsc-dark dark:text-lsc-cream
+                    hover:bg-lsc-cream dark:hover:bg-earth-700
+                    motion-safe:transition-colors
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                    min-h-[52px]
                   "
                 >
-                  ← Back to outline
-                </a>
-                <CourseDetailsSection
-                  formData={formData}
-                  errors={errors}
-                  onUpdate={updateField}
-                  courseId={id && id !== 'new' ? id : undefined}
-                  issues={groupedIssues.course}
-                />
-
-                <PrerequisitesSection
-                  formData={formData}
-                  availableCourses={availableCourses}
-                  loadingCourses={loadingCourses}
-                  isEdit={isEdit}
-                  onToggle={togglePrerequisite}
-                  onClearAll={() => updateField('prerequisite_course_ids', [])}
-                />
-
-                {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
-
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="
-                      flex-1 bg-lsc-rose text-white
-                      px-6 py-4 rounded-xl font-semibold
-                      hover:bg-lsc-rose/90 motion-safe:transition-colors
-                      disabled:opacity-50 disabled:cursor-not-allowed
-                      flex items-center justify-center gap-2
-                      focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-                      dark:focus:ring-offset-earth-800
-                      min-h-[52px]
-                    "
-                  >
-                    {saving ? (
-                      <>
-                        <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-                        Saving...
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-5 h-5" aria-hidden="true" />
-                        {isEdit ? 'Save Changes' : 'Create Course'}
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/staff/admin/courses')}
-                    disabled={saving}
-                    className="
-                      px-6 py-4 rounded-xl font-semibold
-                      border border-lsc-border dark:border-earth-700
-                      text-lsc-dark dark:text-lsc-cream
-                      hover:bg-lsc-cream dark:hover:bg-earth-700
-                      motion-safe:transition-colors
-                      disabled:opacity-50 disabled:cursor-not-allowed
-                      focus:outline-none focus:ring-2 focus:ring-lsc-rose
-                      min-h-[52px]
-                    "
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </>
-            )}
-
-            <ConfirmDialog
-              isOpen={!!deleteModuleConfirm}
-              title="Delete Module?"
-              message={`Are you sure you want to delete "${deleteModuleConfirm?.title}"? All lessons in this module will also be deleted.`}
-              confirmText="Delete Module"
-              cancelText="Cancel"
-              confirmVariant="danger"
-              onConfirm={() => {
-                if (deleteModuleConfirm) deleteModule(deleteModuleConfirm.index);
-              }}
-              onCancel={() => setDeleteModuleConfirm(null)}
-            />
-
-            <ConfirmDialog
-              isOpen={!!deleteLessonConfirm}
-              title="Delete Lesson?"
-              message={`Are you sure you want to delete "${deleteLessonConfirm?.title}"?`}
-              confirmText="Delete Lesson"
-              cancelText="Cancel"
-              confirmVariant="danger"
-              onConfirm={() => {
-                if (deleteLessonConfirm) {
-                  deleteLesson(deleteLessonConfirm.moduleIndex, deleteLessonConfirm.lessonIndex);
-                }
-              }}
-              onCancel={() => setDeleteLessonConfirm(null)}
-            />
-          </form>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteModuleConfirm}
+        title="Delete Module?"
+        message={`Are you sure you want to delete "${deleteModuleConfirm?.title}"? All lessons in this module will also be deleted.`}
+        confirmText="Delete Module"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (deleteModuleConfirm) deleteModule(deleteModuleConfirm.index);
+        }}
+        onCancel={() => setDeleteModuleConfirm(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={!!deleteLessonConfirm}
+        title="Delete Lesson?"
+        message={`Are you sure you want to delete "${deleteLessonConfirm?.title}"?`}
+        confirmText="Delete Lesson"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (deleteLessonConfirm) {
+            deleteLesson(deleteLessonConfirm.moduleIndex, deleteLessonConfirm.lessonIndex);
+          }
+        }}
+        onCancel={() => setDeleteLessonConfirm(null)}
+      />
       {/* ── Checklist drawer (header badge → WhatsMissingPanel) ── */}
       {isEdit && id && checklistOpen && (
         <div
@@ -908,7 +928,7 @@ export default function AdminCourseFormPage() {
           id="checklist-drawer"
           role="dialog"
           aria-modal="true"
-          aria-label="Items to finish"
+          aria-labelledby="checklist-drawer-heading"
           className="
             fixed inset-y-0 right-0 z-50 w-80 max-w-full
             bg-lsc-white dark:bg-earth-800
@@ -917,7 +937,7 @@ export default function AdminCourseFormPage() {
           "
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 id="checklist-drawer-heading" className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
               Quality checklist
             </h2>
             <button

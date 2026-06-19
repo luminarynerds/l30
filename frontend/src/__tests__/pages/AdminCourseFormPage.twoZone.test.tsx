@@ -180,4 +180,16 @@ describe('AdminCourseFormPage two-zone', () => {
     // WhatsMissingPanel stub must not be present in the layout
     expect(screen.queryByTestId('whats-missing-stub')).not.toBeInTheDocument()
   })
+
+  it('no <form> is nested inside another <form> when a lesson is selected', async () => {
+    renderWithRoute('/staff/admin/courses/1/edit?lesson=7')
+    await waitFor(() =>
+      expect(screen.getByTestId('lesson-editor-panel')).toBeInTheDocument(),
+    )
+    // Every <form> in the document must not have a <form> ancestor.
+    const forms = document.querySelectorAll('form')
+    forms.forEach((form) => {
+      expect(form.parentElement?.closest('form')).toBeNull()
+    })
+  })
 })

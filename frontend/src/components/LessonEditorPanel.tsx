@@ -203,16 +203,33 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
   // lessonId is stable for the lifetime of this panel render
   }, [lessonId]);
 
+  const autoSaveEnabled = !loading && !saving && !!lesson.title.trim();
+
   const {
     status: autoSaveStatus,
     lastSaved: autoSaveLastSaved,
     error: autoSaveError,
+    forceSave,
   } = useAutoSave<AutoSaveSnapshot>({
     data: autoSaveSnapshot,
     onSave: autoSavePanel,
     delay: 2000,
-    enabled: !loading && !saving && !!lesson.title.trim(),
+    enabled: autoSaveEnabled,
   });
+
+  // Flush pending autosave when unmounting (switching lessons) so unsaved work
+  // is not silently dropped. Guard: same condition as the autosave enabled flag.
+  const forceSaveRef = useRef(forceSave);
+  forceSaveRef.current = forceSave;
+  const autoSaveEnabledRef = useRef(autoSaveEnabled);
+  autoSaveEnabledRef.current = autoSaveEnabled;
+  useEffect(() => {
+    return () => {
+      if (autoSaveEnabledRef.current) {
+        void forceSaveRef.current();
+      }
+    };
+  }, [lessonId]);
 
   const saveQuizQuestionsFor = async (id: number, questions: QuizQuestion[]) => {
     for (let i = 0; i < questions.length; i++) {
