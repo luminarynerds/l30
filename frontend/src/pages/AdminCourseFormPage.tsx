@@ -596,6 +596,11 @@ export default function AdminCourseFormPage() {
             }}
             onMoveModule={moveModule}
             onMoveLesson={moveLesson}
+            onDeleteModule={(i) => setDeleteModuleConfirm({ index: i, title: modules[i]?.title ?? '' })}
+            onDeleteLesson={(mi, li) => {
+              const lesson = modules[mi]?.lessons[li]
+              setDeleteLessonConfirm({ moduleIndex: mi, lessonIndex: li, title: lesson?.title ?? '' })
+            }}
             issuesByLesson={{}}
           />
 

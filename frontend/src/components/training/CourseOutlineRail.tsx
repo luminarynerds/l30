@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Plus, ChevronUp, ChevronDown, FileText, Video, HelpCircle, Code, Beaker, AlertTriangle, Check, BookOpen } from 'lucide-react'
+import { Plus, ChevronUp, ChevronDown, FileText, Video, HelpCircle, Code, Beaker, AlertTriangle, Check, BookOpen, Trash2 } from 'lucide-react'
 import type { Module, Lesson } from './training-types'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -17,6 +17,8 @@ export interface CourseOutlineRailProps {
   onAddLesson: (moduleId: number) => void
   onMoveModule: (index: number, direction: 'up' | 'down') => void
   onMoveLesson: (moduleIndex: number, lessonIndex: number, direction: 'up' | 'down') => void
+  onDeleteModule: (moduleIndex: number) => void
+  onDeleteLesson: (moduleIndex: number, lessonIndex: number) => void
   issuesByLesson: Record<number, number>
 }
 
@@ -98,6 +100,8 @@ export default function CourseOutlineRail({
   onAddLesson,
   onMoveModule,
   onMoveLesson,
+  onDeleteModule,
+  onDeleteLesson,
   issuesByLesson,
 }: CourseOutlineRailProps) {
   const visibleModules = modules.filter((m) => !m.isDeleted)
@@ -193,6 +197,19 @@ export default function CourseOutlineRail({
                     >
                       <ChevronDown className="w-3 h-3" aria-hidden="true" />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteModule(actualModuleIndex)}
+                      aria-label={`Delete module: ${moduleLabel}`}
+                      className="
+                        p-1 rounded text-status-danger-600 dark:text-status-danger-400
+                        hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30
+                        focus:outline-none focus:ring-1 focus:ring-status-danger-600
+                        min-w-[28px] min-h-[28px] flex items-center justify-center
+                      "
+                    >
+                      <Trash2 className="w-3 h-3" aria-hidden="true" />
+                    </button>
                   </div>
                 </div>
 
@@ -208,14 +225,13 @@ export default function CourseOutlineRail({
                       return (
                         <li key={lesson.id ?? `new-lesson-${lIndex}`}>
                           <div className="flex items-center gap-1">
-                            {/* Lesson select button */}
+                            {/* Lesson select button — accessible name comes from children */}
                             <button
                               type="button"
                               onClick={() => {
                                 if (lesson.id !== undefined) onSelectLesson(lesson.id)
                               }}
                               aria-current={isSelected ? 'true' : undefined}
-                              aria-label={lessonLabel}
                               className={[
                                 'flex-1 flex items-center gap-1.5 px-2 py-1.5 text-left rounded min-h-[32px]',
                                 'focus:outline-none focus:ring-2 focus:ring-lsc-rose',
@@ -226,9 +242,9 @@ export default function CourseOutlineRail({
                               ].join(' ')}
                             >
                               <LessonTypeGlyph type={lesson.lesson_type} />
-                              <span className="truncate text-xs flex-1" aria-hidden="true">{lessonLabel}</span>
+                              <span className="truncate text-xs flex-1">{lessonLabel}</span>
                               {lesson.estimated_minutes != null && (
-                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 shrink-0" aria-hidden="true">
+                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 shrink-0">
                                   {lesson.estimated_minutes}m
                                 </span>
                               )}
@@ -268,6 +284,21 @@ export default function CourseOutlineRail({
                                 <ChevronDown className="w-2.5 h-2.5" aria-hidden="true" />
                               </button>
                             </div>
+
+                            {/* Delete lesson control */}
+                            <button
+                              type="button"
+                              onClick={() => onDeleteLesson(actualModuleIndex, actualLessonIndex)}
+                              aria-label={`Delete lesson: ${lessonLabel}`}
+                              className="
+                                shrink-0 p-0.5 rounded text-status-danger-600 dark:text-status-danger-400
+                                hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30
+                                focus:outline-none focus:ring-1 focus:ring-status-danger-600
+                                min-w-[20px] min-h-[32px] flex items-center justify-center
+                              "
+                            >
+                              <Trash2 className="w-3 h-3" aria-hidden="true" />
+                            </button>
                           </div>
                         </li>
                       )
