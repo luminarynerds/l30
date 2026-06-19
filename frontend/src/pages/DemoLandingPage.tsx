@@ -6,6 +6,7 @@ import {
   Server, Accessibility, BookOpen,
 } from 'lucide-react'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function DemoLandingPage(): React.ReactElement {
   usePageTitle('L30 — Library Management System')
@@ -20,7 +21,7 @@ export default function DemoLandingPage(): React.ReactElement {
           <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#7BA098] rounded-full blur-[128px]" />
         </div>
 
-        <div className="relative max-w-5xl mx-auto px-4 text-center">
+        <PageContainer className="relative text-center">
           <div className="flex items-center justify-center gap-2 mb-6">
             <BookOpen className="w-8 h-8 text-[#8B5E5E]" aria-hidden="true" />
             <span className="text-[#8B5E5E] font-semibold text-lg tracking-wide uppercase">L30</span>
@@ -59,12 +60,12 @@ export default function DemoLandingPage(): React.ReactElement {
               </div>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </section>
 
       {/* Stackable spine */}
       <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
-        <div className="max-w-5xl mx-auto px-4">
+        <PageContainer>
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-4">
             Start with two things. Stack the rest at your pace.
           </h2>
@@ -127,12 +128,12 @@ export default function DemoLandingPage(): React.ReactElement {
             Toggle on what you need. Leave the rest off. Add more as you grow comfortable.
             No migration, no re-implementation, no upsell call.
           </p>
-        </div>
+        </PageContainer>
       </section>
 
       {/* Help-agent beat */}
       <section className="py-20 bg-lsc-white dark:bg-earth-800/50">
-        <div className="max-w-5xl mx-auto px-4">
+        <PageContainer>
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-6">
             Ask it the silly questions. Nobody&rsquo;s keeping score.
           </h2>
@@ -145,12 +146,12 @@ export default function DemoLandingPage(): React.ReactElement {
             anything&rsquo;s saved. When it can&rsquo;t help, a librarian picks up with your
             summarized conversation already in hand. No starting over.
           </p>
-        </div>
+        </PageContainer>
       </section>
 
       {/* Constants — two things never toggle off */}
       <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
-        <div className="max-w-5xl mx-auto px-4">
+        <PageContainer>
           <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
             Two things never toggle off.
           </h2>
@@ -181,12 +182,12 @@ export default function DemoLandingPage(): React.ReactElement {
               </p>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </section>
 
       {/* Live-demo proof */}
       <section className="py-20 bg-lsc-white dark:bg-earth-800/50">
-        <div className="max-w-5xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <h2 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream mb-4">
             Not a slideshow. It&rsquo;s running.
           </h2>
@@ -210,16 +211,16 @@ export default function DemoLandingPage(): React.ReactElement {
           <p className="text-earth-600 dark:text-earth-400">
             Running live at Little Schitt Creek Library today.
           </p>
-        </div>
+        </PageContainer>
       </section>
 
       {/* Attribute strip */}
       <section className="py-12 bg-earth-50 dark:bg-[#1E1A24]">
-        <div className="max-w-5xl mx-auto px-4">
+        <PageContainer>
           <p className="text-center text-sm text-earth-500 dark:text-earth-500">
             Open-source · Self-hosted · Multi-language · WCAG AA
           </p>
-        </div>
+        </PageContainer>
       </section>
     </div>
   )

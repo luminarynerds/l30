@@ -26,6 +26,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function CertificateVerificationPage(): React.ReactElement {
   const branding = useBranding()
@@ -87,7 +88,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-lsc-rose/20 mb-4">
@@ -257,7 +258,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
             of any certificate by entering its unique number.
           </p>
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }

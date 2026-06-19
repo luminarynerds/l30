@@ -10,6 +10,7 @@ import {
   type Survey,
 } from '@/api/domains/engagement'
 import { SurveyRenderer } from '@/components/engagement/SurveyRenderer'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function SurveyPage() {
   const { id } = useParams<{ id: string }>()
@@ -28,7 +29,7 @@ export default function SurveyPage() {
   }, [surveyId])
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <PageContainer width="form" className="py-8">
       {error ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow border border-lsc-border dark:border-earth-700 p-6">
           <h1 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -48,6 +49,6 @@ export default function SurveyPage() {
           onSubmit={(answers) => submitSurveyResponse(surveyId, answers)}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

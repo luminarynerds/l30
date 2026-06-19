@@ -13,6 +13,7 @@ import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifi
 import CatalogGridCard from './CatalogGridCard'
 import { useTranslation } from '@/i18n/I18nContext'
 import CatalogListCard from './CatalogListCard'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function MoodResultsPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -78,26 +79,26 @@ export default function MoodResultsPage() {
 
   if (moodsLoading && !mood) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <PageContainer className="py-12 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
         Loading...
-      </div>
+      </PageContainer>
     )
   }
 
   if (!mood) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
+      <PageContainer className="py-12 text-center">
         <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('mood.notFound')}</h1>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mb-4">
           {t('mood.notFoundDescription')}
         </p>
         <Link to="/catalog" className="text-sm text-lsc-rose hover:underline">{t('mood.backToCatalog')}</Link>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <PageContainer className="py-6">
       {/* Header */}
       <div className="mb-6">
         <Link
@@ -205,6 +206,6 @@ export default function MoodResultsPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

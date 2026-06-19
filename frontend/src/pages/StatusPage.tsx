@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import api from '@/lib/api-client'
 import { useTranslation} from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'maintenance'
 
@@ -322,7 +323,7 @@ export default function StatusPage(): React.ReactElement {
   }, [fetchStatus])
 
   return (
-    <div className="space-y-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="space-y-10 py-8">
       {/* Header */}
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
@@ -767,6 +768,6 @@ export default function StatusPage(): React.ReactElement {
           </Link>
         </div>
       </section>
-    </div>
+    </PageContainer>
   )
 }
