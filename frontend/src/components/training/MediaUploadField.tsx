@@ -8,37 +8,35 @@ import toast from 'react-hot-toast';
 import { Upload, Loader2, X } from 'lucide-react';
 import { getAccessToken } from '../../utils/tokenStore';
 
-const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1';
-
-type MediaType = 'visual_aid' | 'audio';
-
 interface Props {
   label: string;
   value: string;
   onChange: (url: string) => void;
-  lessonId: number | string | null | undefined;
-  mediaType: MediaType;
+  // Caller builds the upload URL; returns null when upload is not yet possible (e.g. unsaved entity)
+  getUploadUrl: () => string | null;
   accept: string;
   helpText?: string;
+  disabledHint?: string;
 }
 
 export default function MediaUploadField({
   label,
   value,
   onChange,
-  lessonId,
-  mediaType,
+  getUploadUrl,
   accept,
   helpText,
+  disabledHint,
 }: Props) {
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const canUpload = lessonId !== null && lessonId !== undefined && lessonId !== 'new';
-
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !canUpload) return;
+    if (!file) return;
+
+    const uploadUrl = getUploadUrl();
+    if (!uploadUrl) return;
 
     setUploading(true);
     try {
@@ -48,7 +46,7 @@ export default function MediaUploadField({
       const token = getAccessToken();
       // eslint-disable-next-line no-restricted-syntax -- multipart/form-data upload; fetchApi forces JSON Content-Type
       const res = await fetch(
-        `${API_BASE}/learning/lessons/${lessonId}/media?media_type=${mediaType}`,
+        uploadUrl,
         {
           method: 'POST',
           headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -74,8 +72,9 @@ export default function MediaUploadField({
     }
   };
 
-  const isImage = mediaType === 'visual_aid' && value;
-  const isAudio = mediaType === 'audio' && value;
+  const canUpload = getUploadUrl() !== null;
+  const isImage = accept.startsWith('image/') && value;
+  const isAudio = accept.startsWith('audio/') && value;
 
   return (
     <div>
@@ -120,10 +119,10 @@ export default function MediaUploadField({
           onChange={handleFile}
           disabled={!canUpload || uploading}
           className="hidden"
-          id={`upload-${mediaType}`}
+          id={`upload-${label.toLowerCase().replace(/\s+/g, '-')}`}
         />
         <label
-          htmlFor={`upload-${mediaType}`}
+          htmlFor={`upload-${label.toLowerCase().replace(/\s+/g, '-')}`}
           className={`
             inline-flex items-center gap-2
             px-3 py-1.5 rounded-lg text-sm font-medium
@@ -141,9 +140,9 @@ export default function MediaUploadField({
           )}
           {uploading ? 'Uploading...' : 'Upload file'}
         </label>
-        {!canUpload && (
+        {!canUpload && disabledHint && (
           <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            Save the lesson first to enable upload
+            {disabledHint}
           </span>
         )}
         {helpText && canUpload && (

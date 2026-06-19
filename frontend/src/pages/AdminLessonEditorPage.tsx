@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api/api";
+import { API_BASE } from '@/api/types';
 import {
   Save, ArrowLeft, Plus, Trash2, Eye, EyeOff,
   FileText, Video, HelpCircle, Beaker, FlaskConical,
@@ -756,8 +757,8 @@ export default function AdminLessonEditorPage() {
                 label="Visual Aid"
                 value={lesson.visual_aid_url}
                 onChange={(url) => setLesson({ ...lesson, visual_aid_url: url })}
-                lessonId={lessonId}
-                mediaType="visual_aid"
+                getUploadUrl={() => lessonId && lessonId !== 'new' ? `${API_BASE}/learning/lessons/${lessonId}/media?media_type=visual_aid` : null}
+                disabledHint="Save the lesson first to enable upload"
                 accept="image/png,image/jpeg,image/gif,image/webp"
                 helpText="PNG, JPEG, GIF, WebP up to 10MB"
               />
@@ -765,8 +766,8 @@ export default function AdminLessonEditorPage() {
                 label="Audio Narration"
                 value={lesson.audio_narration_url}
                 onChange={(url) => setLesson({ ...lesson, audio_narration_url: url })}
-                lessonId={lessonId}
-                mediaType="audio"
+                getUploadUrl={() => lessonId && lessonId !== 'new' ? `${API_BASE}/learning/lessons/${lessonId}/media?media_type=audio` : null}
+                disabledHint="Save the lesson first to enable upload"
                 accept="audio/mpeg,audio/wav,audio/ogg"
                 helpText="MP3, WAV, Ogg up to 50MB"
               />
