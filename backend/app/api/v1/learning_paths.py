@@ -74,7 +74,12 @@ async def list_learning_paths(
         db=db, status=status, is_public=is_public, skip=skip, limit=limit
     )
 
-    return [LearningPathResponse.model_validate(p) for p in paths]
+    results = []
+    for p in paths:
+        r = LearningPathResponse.model_validate(p)
+        r.total_courses = len(p.path_courses)
+        results.append(r)
+    return results
 
 
 @router.get("/{path_id}", response_model=LearningPathDetail)
