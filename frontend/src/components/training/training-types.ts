@@ -41,4 +41,6 @@ export interface CourseFormData {
   sensory_warning: string;
   quiz_passing_threshold: string;
   prerequisite_course_ids: number[];
+  xp_reward: string;
+  duration_days: string;
 }

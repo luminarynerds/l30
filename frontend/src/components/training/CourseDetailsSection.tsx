@@ -10,14 +10,17 @@ import AccessibleFormField, {
 } from '../admin/AccessibleFormField';
 import { useTranslation } from '@/i18n';
 import { CourseFormData } from './training-types';
+import MediaUploadField from './MediaUploadField';
+import { API_BASE } from '@/api/types';
 
 interface Props {
   formData: CourseFormData;
   errors: Record<string, string>;
   onUpdate: (field: keyof CourseFormData, value: unknown) => void;
+  courseId?: string;
 }
 
-export default function CourseDetailsSection({ formData, errors, onUpdate }: Props) {
+export default function CourseDetailsSection({ formData, errors, onUpdate, courseId }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -68,19 +71,19 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
           />
         </AccessibleFormField>
 
-        <AccessibleFormField
-          id="thumbnail_url"
-          label="Thumbnail URL"
-          helpText="URL to an image that represents this course."
-        >
-          <input
-            type="url"
-            value={formData.thumbnail_url}
-            onChange={(e) => onUpdate('thumbnail_url', e.target.value)}
-            className={inputClasses}
-            placeholder={t('placeholder.indie.httpsexamplecomimagejpg')}
-          />
-        </AccessibleFormField>
+        <MediaUploadField
+          label="Thumbnail"
+          value={formData.thumbnail_url}
+          onChange={(url) => onUpdate('thumbnail_url', url)}
+          getUploadUrl={() =>
+            courseId
+              ? `${API_BASE}/learning/courses/${courseId}/media?media_type=thumbnail`
+              : null
+          }
+          accept="image/*"
+          helpText="Upload an image or paste a URL."
+          disabledHint="Save the course first to enable upload"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <AccessibleFormField
@@ -142,6 +145,36 @@ export default function CourseDetailsSection({ formData, errors, onUpdate }: Pro
               className={`${inputClasses} ${errors.quiz_passing_threshold ? 'border-status-danger-500 dark:border-status-danger-400' : ''}`}
               min="0"
               max="100"
+            />
+          </AccessibleFormField>
+
+          <AccessibleFormField
+            id="xp_reward"
+            label="XP reward"
+            helpText="Experience points awarded on course completion."
+          >
+            <input
+              type="number"
+              value={formData.xp_reward}
+              onChange={(e) => onUpdate('xp_reward', e.target.value)}
+              className={inputClasses}
+              placeholder="100"
+              min="0"
+            />
+          </AccessibleFormField>
+
+          <AccessibleFormField
+            id="duration_days"
+            label="Duration (days)"
+            helpText="Number of days to complete the course."
+          >
+            <input
+              type="number"
+              value={formData.duration_days}
+              onChange={(e) => onUpdate('duration_days', e.target.value)}
+              className={inputClasses}
+              placeholder="e.g. 30"
+              min="1"
             />
           </AccessibleFormField>
         </div>

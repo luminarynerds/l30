@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye } from 'lucide-react';
@@ -23,13 +23,43 @@ import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import ModulesSection from '../components/training/ModulesSection'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
+import LessonEditorPanel from '@/components/LessonEditorPanel'
 
 export default function AdminCourseFormPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isEdit = Boolean(id && id !== 'new');
+
+  // ---- Lesson selection (master/detail) -----------------------------------
+  const selectedLessonId = searchParams.get('lesson');
+  const lessonPanelRef = useRef<HTMLHeadingElement>(null);
+
+  const selectLesson = useCallback((lessonId: number) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('lesson', String(lessonId));
+      return next;
+    });
+  }, [setSearchParams]);
+
+  const clearLesson = useCallback(() => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('lesson');
+      return next;
+    });
+  }, [setSearchParams]);
+
+  // Move focus into the panel when a lesson is selected (a11y).
+  useEffect(() => {
+    if (selectedLessonId && lessonPanelRef.current) {
+      lessonPanelRef.current.focus();
+    }
+  }, [selectedLessonId]);
+  // -------------------------------------------------------------------------
 
   const [formData, setFormData] = useState<CourseFormData>({
     title: '',
@@ -41,6 +71,8 @@ export default function AdminCourseFormPage() {
     sensory_warning: '',
     quiz_passing_threshold: '70',
     prerequisite_course_ids: [],
+    xp_reward: '100',
+    duration_days: '',
   });
 
   const [modules, setModules] = useState<Module[]>([]);
@@ -64,9 +96,6 @@ export default function AdminCourseFormPage() {
   const [stubError, setStubError] = useState<string | null>(null);
 
   // ---- Autosave (W1-A) ---------------------------------------------------
-  // Edit-form only. New-course creation still goes through explicit handleSubmit
-  // (no id to PUT against yet). Course-level autosave is the W2-A precondition:
-  // routing to a lesson editor before this lands would silently drop edits.
   const [autoSaveStatus, setAutoSaveStatus] = useState<CourseSaveStatus>('idle');
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [autoSaveError, setAutoSaveError] = useState<string | undefined>(undefined);
@@ -75,13 +104,12 @@ export default function AdminCourseFormPage() {
   const isInitialLoadRef = useRef(true);
   const formDataRef = useRef(formData);
   formDataRef.current = formData;
-  // Locked when a 4xx fires; releases as soon as the user edits a field
-  // (formData reference changes). Compared by reference, not by deep equality
-  // — that's the whole point of the gate.
   const validationLockRef = useRef<CourseFormData | null>(null);
+  const isRefetchingRef = useRef(false);
   // ------------------------------------------------------------------------
 
   const fetchCourse = useCallback(async () => {
+    isRefetchingRef.current = true;
     try {
       setLoading(true);
       const data = await api.get(`${API_BASE}/learning/courses/${id}`);
@@ -95,6 +123,8 @@ export default function AdminCourseFormPage() {
         sensory_warning: data.sensory_warning || '',
         quiz_passing_threshold: data.quiz_passing_threshold?.toString() || '70',
         prerequisite_course_ids: data.prerequisite_course_ids || [],
+        xp_reward: data.xp_reward?.toString() || '100',
+        duration_days: data.duration_days?.toString() || '',
       });
 
       if (data.modules && Array.isArray(data.modules)) {
@@ -123,6 +153,7 @@ export default function AdminCourseFormPage() {
       navigate('/staff/admin/courses');
     } finally {
       setLoading(false);
+      isRefetchingRef.current = false;
     }
   }, [id, navigate, t]);
 
@@ -169,11 +200,11 @@ export default function AdminCourseFormPage() {
       sensory_warning: fd.sensory_warning.trim() || null,
       quiz_passing_threshold: parseInt(fd.quiz_passing_threshold) || 70,
       prerequisite_course_ids: fd.prerequisite_course_ids,
+      xp_reward: fd.xp_reward === '' ? 100 : parseInt(fd.xp_reward, 10),
+      duration_days: fd.duration_days ? parseInt(fd.duration_days) : null,
     };
   }, []);
 
-  // Manual save (button + Cmd-S) intentionally bypasses autoSavePaused.
-  // Pause stops automatic saves; explicit user intent (button/keybind) still saves.
   const performSave = useCallback(async () => {
     if (!isEdit || !id) return;
     setAutoSaveStatus('saving');
@@ -189,7 +220,6 @@ export default function AdminCourseFormPage() {
         data: { courseId: id },
       });
     } catch (err: unknown) {
-      // ApiError exposes `.status`; fall back to other common shapes.
       const e = err as {
         status?: number;
         response?: { status?: number; data?: { detail?: string } };
@@ -205,8 +235,6 @@ export default function AdminCourseFormPage() {
           e?.response?.data?.detail ||
           e?.message ||
           'Validation error';
-        // Lock to the current formData snapshot — the gate releases as soon
-        // as the user edits a field (which changes the formData reference).
         validationLockRef.current = formDataRef.current;
         setAutoSaveError(detail);
         setAutoSaveStatus('validation-error');
@@ -229,22 +257,14 @@ export default function AdminCourseFormPage() {
     }
   }, [id, isEdit, buildAutosavePayload]);
 
-  // Debounced autosave triggered by formData changes.
-  // Validation errors lock the autosave to the formData snapshot in effect at
-  // the moment of failure; the lock releases as soon as formData diverges
-  // (i.e. the user edited a field), even if `autoSavePaused` hasn't flipped
-  // via state yet (same-tick state batching).
   useEffect(() => {
-    // Skip the initial mount + the post-fetch hydration so we don't autosave
-    // the fixture we just loaded.
     if (isInitialLoadRef.current) {
       isInitialLoadRef.current = false;
       return;
     }
     if (!isEdit || loading) return;
+    if (isRefetchingRef.current) return;
 
-    // Validation-error gate: if formData hasn't changed since the failure,
-    // stay paused; if it has, release the lock + unpause.
     if (validationLockRef.current) {
       if (validationLockRef.current === formData) return;
       validationLockRef.current = null;
@@ -267,9 +287,6 @@ export default function AdminCourseFormPage() {
     };
   }, [formData, isEdit, loading, autoSavePaused, performSave]);
 
-  // Cmd-S / Ctrl-S triggers immediate save.
-  // Manual save (button + Cmd-S) intentionally bypasses autoSavePaused.
-  // Pause stops automatic saves; explicit user intent (button/keybind) still saves.
   const performSaveRef = useRef(performSave);
   performSaveRef.current = performSave;
   useEffect(() => {
@@ -284,12 +301,10 @@ export default function AdminCourseFormPage() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  // beforeunload guard while a save is in flight or pending.
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (autoSaveStatus === 'writing' || autoSaveStatus === 'saving') {
         e.preventDefault();
-        // Modern browsers ignore the string but still require returnValue set.
         e.returnValue = '';
       }
     };
@@ -300,7 +315,6 @@ export default function AdminCourseFormPage() {
   const toggleAutoSavePause = useCallback(() => {
     setAutoSavePaused((p) => {
       if (p) {
-        // Manually resuming clears any stale validation-error gate.
         validationLockRef.current = null;
         if (autoSaveStatus === 'validation-error') setAutoSaveStatus('idle');
       }
@@ -310,26 +324,9 @@ export default function AdminCourseFormPage() {
 
   // ------------------------------------------------------------------------
 
-  // W2-A: when returning from AdminLessonEditorPage, scroll the just-edited
-  // lesson card into view + briefly outline it. The card carries
-  // `data-lesson-id`; Task 2 (W2-B) adds the attribute, so for now this
-  // silently no-ops if the selector doesn't match.
-  useEffect(() => {
-    const editedId = (location.state as { editedLessonId?: number } | null)?.editedLessonId;
-    if (!editedId) return;
-    // Wait one tick for the lesson list to render after data reload.
-    const t = setTimeout(() => {
-      const card = document.querySelector(`[data-lesson-id="${editedId}"]`);
-      if (card instanceof HTMLElement) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          card.classList.add('ring-2', 'ring-amber-400');
-          setTimeout(() => card.classList.remove('ring-2', 'ring-amber-400'), 1500);
-        }
-      }
-    }, 100);
-    return () => clearTimeout(t);
-  }, [location.state]);
+  // The location.state scroll-restore effect (W2-A) is retired now that lessons
+  // open inline; the standalone lesson route is a redirect.
+  void location;
 
   const togglePrerequisite = (courseId: number) => {
     setFormData((prev) => {
@@ -400,6 +397,8 @@ export default function AdminCourseFormPage() {
         sensory_warning: formData.sensory_warning.trim() || null,
         quiz_passing_threshold: parseInt(formData.quiz_passing_threshold) || 70,
         prerequisite_course_ids: formData.prerequisite_course_ids,
+        xp_reward: formData.xp_reward === '' ? 100 : parseInt(formData.xp_reward, 10),
+        duration_days: formData.duration_days ? parseInt(formData.duration_days) : null,
       };
 
       if (isEdit) {
@@ -508,9 +507,8 @@ export default function AdminCourseFormPage() {
     });
   };
 
-  // W2-A: route "+ Add lesson" / "Edit lesson" into AdminLessonEditorPage
-  // instead of opening the raw-JSON-textarea modal. Course-level autosave
-  // (W1-A) protects unsaved course edits during the navigation.
+  // Open a lesson inline in the detail panel. For existing lessons, select by
+  // id. For new lessons, create a stub first then select the stub's id.
   const handleOpenLesson = useCallback(
     async (moduleIndex: number, lessonIndex?: number | null) => {
       const module = modules[moduleIndex];
@@ -520,10 +518,7 @@ export default function AdminCourseFormPage() {
       if (lessonIndex !== undefined && lessonIndex !== null) {
         const lesson = module.lessons[lessonIndex];
         if (lesson?.id) {
-          navigate(
-            `/staff/admin/courses/${id}/lessons/${lesson.id}`,
-            { state: { returnToCourseId: id } },
-          );
+          selectLesson(lesson.id);
           return;
         }
       }
@@ -535,16 +530,13 @@ export default function AdminCourseFormPage() {
       }
       try {
         const stub = await createStubLesson(module.id);
-        navigate(
-          `/staff/admin/courses/${id}/lessons/${stub.id}`,
-          { state: { returnToCourseId: id } },
-        );
+        selectLesson(stub.id);
       } catch (err) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
         setStubError('Could not create lesson. Check your connection and try again.');
       }
     },
-    [modules, id, navigate],
+    [modules, selectLesson],
   );
 
   const deleteLesson = (moduleIndex: number, lessonIndex: number) => {
@@ -605,160 +597,188 @@ export default function AdminCourseFormPage() {
       loading={loading}
       maxWidth="max-w-6xl"
     >
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="flex flex-col lg:flex-row gap-6">
-          <div className="flex-1 min-w-0">
-        {isEdit && (
-          <CourseSaveStatusBar
-            status={autoSaveStatus}
-            lastSavedAt={lastSavedAt}
-            errorMessage={autoSaveError}
-            onManualSave={() => {
-              if (debounceRef.current) clearTimeout(debounceRef.current);
-              void performSave();
-            }}
-            paused={autoSavePaused}
-            onTogglePause={toggleAutoSavePause}
-          />
-        )}
-        <CourseDetailsSection
-          formData={formData}
-          errors={errors}
-          onUpdate={updateField}
-        />
-
-        <PrerequisitesSection
-          formData={formData}
-          availableCourses={availableCourses}
-          loadingCourses={loadingCourses}
-          isEdit={isEdit}
-          onToggle={togglePrerequisite}
-          onClearAll={() => updateField('prerequisite_course_ids', [])}
-        />
-
-        <ModulesSection
-          modules={modules}
-          onAddModule={addModule}
-          onUpdateModule={updateModule}
-          onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
-          onToggleModule={toggleModule}
-          onMoveModule={moveModule}
-          onOpenLessonForm={handleOpenLesson}
-          onDeleteLesson={(moduleIndex, lessonIndex, title) =>
-            setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
-          }
-          onMoveLesson={moveLesson}
-        />
-
-        {stubError && (
-          <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
-            {stubError}
-          </div>
-        )}
-
-        {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
-
-        <div className="flex flex-col sm:flex-row gap-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="
-              flex-1 bg-lsc-rose text-white
-              px-6 py-4 rounded-xl font-semibold
-              hover:bg-lsc-rose/90 motion-safe:transition-colors
-              disabled:opacity-50 disabled:cursor-not-allowed
-              flex items-center justify-center gap-2
-              focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-              dark:focus:ring-offset-earth-800
-              min-h-[52px]
-            "
-          >
-            {saving ? (
-              <>
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <Save className="w-5 h-5" aria-hidden="true" />
-                {isEdit ? 'Save Changes' : 'Create Course'}
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/staff/admin/courses')}
-            disabled={saving}
-            className="
-              px-6 py-4 rounded-xl font-semibold
-              border border-lsc-border dark:border-earth-700
-              text-lsc-dark dark:text-lsc-cream
-              hover:bg-lsc-cream dark:hover:bg-earth-700
-              motion-safe:transition-colors
-              disabled:opacity-50 disabled:cursor-not-allowed
-              focus:outline-none focus:ring-2 focus:ring-lsc-rose
-              min-h-[52px]
-            "
-          >
-            Cancel
-          </button>
-        </div>
-          </div>
-          {isEdit && id && (
-            <div className="lg:w-72 shrink-0">
-              <WhatsMissingPanel
-                courseId={id}
-                course={{
-                  title: formData.title,
-                  thumbnail_url: formData.thumbnail_url,
-                  access_level: formData.access_level,
-                  difficulty: formData.difficulty,
+      {/* Two-column master/detail layout: left = course form + outline, right = lesson panel */}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* ── Left: course form ── */}
+        <div className="flex-1 min-w-0">
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="flex flex-col lg:flex-row gap-6">
+              <div className="flex-1 min-w-0">
+            {isEdit && (
+              <CourseSaveStatusBar
+                status={autoSaveStatus}
+                lastSavedAt={lastSavedAt}
+                errorMessage={autoSaveError}
+                onManualSave={() => {
+                  if (debounceRef.current) clearTimeout(debounceRef.current);
+                  void performSave();
                 }}
-                modules={modules.map(m => ({
-                  id: m.id,
-                  title: m.title,
-                  sort_order: m.sort_order,
-                  lessons: m.lessons.map(l => ({
-                    id: l.id,
-                    title: l.title,
-                    lesson_type: l.lesson_type,
-                    content: l.content,
-                    sort_order: l.sort_order,
-                  })),
-                }))}
+                paused={autoSavePaused}
+                onTogglePause={toggleAutoSavePause}
               />
+            )}
+            <CourseDetailsSection
+              formData={formData}
+              errors={errors}
+              onUpdate={updateField}
+              courseId={id && id !== 'new' ? id : undefined}
+            />
+
+            <PrerequisitesSection
+              formData={formData}
+              availableCourses={availableCourses}
+              loadingCourses={loadingCourses}
+              isEdit={isEdit}
+              onToggle={togglePrerequisite}
+              onClearAll={() => updateField('prerequisite_course_ids', [])}
+            />
+
+            <ModulesSection
+              modules={modules}
+              onAddModule={addModule}
+              onUpdateModule={updateModule}
+              onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
+              onToggleModule={toggleModule}
+              onMoveModule={moveModule}
+              onOpenLessonForm={handleOpenLesson}
+              onDeleteLesson={(moduleIndex, lessonIndex, title) =>
+                setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
+              }
+              onMoveLesson={moveLesson}
+            />
+
+            {stubError && (
+              <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
+                {stubError}
+              </div>
+            )}
+
+            {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button
+                type="submit"
+                disabled={saving}
+                className="
+                  flex-1 bg-lsc-rose text-white
+                  px-6 py-4 rounded-xl font-semibold
+                  hover:bg-lsc-rose/90 motion-safe:transition-colors
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  flex items-center justify-center gap-2
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+                  dark:focus:ring-offset-earth-800
+                  min-h-[52px]
+                "
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-5 h-5" aria-hidden="true" />
+                    {isEdit ? 'Save Changes' : 'Create Course'}
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/staff/admin/courses')}
+                disabled={saving}
+                className="
+                  px-6 py-4 rounded-xl font-semibold
+                  border border-lsc-border dark:border-earth-700
+                  text-lsc-dark dark:text-lsc-cream
+                  hover:bg-lsc-cream dark:hover:bg-earth-700
+                  motion-safe:transition-colors
+                  disabled:opacity-50 disabled:cursor-not-allowed
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                  min-h-[52px]
+                "
+              >
+                Cancel
+              </button>
             </div>
-          )}
+              </div>
+              {isEdit && id && (
+                <div className="lg:w-72 shrink-0">
+                  <WhatsMissingPanel
+                    courseId={id}
+                    course={{
+                      title: formData.title,
+                      thumbnail_url: formData.thumbnail_url,
+                      access_level: formData.access_level,
+                      difficulty: formData.difficulty,
+                    }}
+                    modules={modules.map(m => ({
+                      id: m.id,
+                      title: m.title,
+                      sort_order: m.sort_order,
+                      lessons: m.lessons.map(l => ({
+                        id: l.id,
+                        title: l.title,
+                        lesson_type: l.lesson_type,
+                        content: l.content,
+                        sort_order: l.sort_order,
+                      })),
+                    }))}
+                  />
+                </div>
+              )}
+            </div>
+
+            <ConfirmDialog
+              isOpen={!!deleteModuleConfirm}
+              title="Delete Module?"
+              message={`Are you sure you want to delete "${deleteModuleConfirm?.title}"? All lessons in this module will also be deleted.`}
+              confirmText="Delete Module"
+              cancelText="Cancel"
+              confirmVariant="danger"
+              onConfirm={() => {
+                if (deleteModuleConfirm) deleteModule(deleteModuleConfirm.index);
+              }}
+              onCancel={() => setDeleteModuleConfirm(null)}
+            />
+
+            <ConfirmDialog
+              isOpen={!!deleteLessonConfirm}
+              title="Delete Lesson?"
+              message={`Are you sure you want to delete "${deleteLessonConfirm?.title}"?`}
+              confirmText="Delete Lesson"
+              cancelText="Cancel"
+              confirmVariant="danger"
+              onConfirm={() => {
+                if (deleteLessonConfirm) {
+                  deleteLesson(deleteLessonConfirm.moduleIndex, deleteLessonConfirm.lessonIndex);
+                }
+              }}
+              onCancel={() => setDeleteLessonConfirm(null)}
+            />
+          </form>
         </div>
-      </form>
 
-      <ConfirmDialog
-        isOpen={!!deleteModuleConfirm}
-        title="Delete Module?"
-        message={`Are you sure you want to delete "${deleteModuleConfirm?.title}"? All lessons in this module will also be deleted.`}
-        confirmText="Delete Module"
-        cancelText="Cancel"
-        confirmVariant="danger"
-        onConfirm={() => {
-          if (deleteModuleConfirm) deleteModule(deleteModuleConfirm.index);
-        }}
-        onCancel={() => setDeleteModuleConfirm(null)}
-      />
-
-      <ConfirmDialog
-        isOpen={!!deleteLessonConfirm}
-        title="Delete Lesson?"
-        message={`Are you sure you want to delete "${deleteLessonConfirm?.title}"?`}
-        confirmText="Delete Lesson"
-        cancelText="Cancel"
-        confirmVariant="danger"
-        onConfirm={() => {
-          if (deleteLessonConfirm) {
-            deleteLesson(deleteLessonConfirm.moduleIndex, deleteLessonConfirm.lessonIndex);
-          }
-        }}
-        onCancel={() => setDeleteLessonConfirm(null)}
-      />
+        {/* ── Right: inline lesson editor panel ── */}
+        {selectedLessonId && (
+          <aside
+            aria-label="Lesson editor"
+            className="lg:w-[28rem] shrink-0 border-l border-lsc-border dark:border-earth-700 pl-4"
+          >
+            <h2
+              ref={lessonPanelRef}
+              tabIndex={-1}
+              className="sr-only"
+            >
+              Lesson editor
+            </h2>
+            <LessonEditorPanel
+              lessonId={Number(selectedLessonId)}
+              onClose={clearLesson}
+              onSaved={() => { void fetchCourse(); }}
+            />
+          </aside>
+        )}
+      </div>
     </AdminShell>
   );
 }
@@ -774,8 +794,7 @@ const STAGE_HISTORY_KEY: Record<string, string> = {
 };
 
 // Stage-transition audit panel: one GET on mount, reverse-chronological,
-// no fetch loop. Failure is non-fatal — we just show an inline message
-// and Sentry-log; it must not block course editing.
+// no fetch loop. Failure is non-fatal.
 function StageHistoryPanel({ courseId, t }: { courseId: number; t: TFn }) {
   const [rows, setRows] = useState<CourseStageTransitionRow[] | null>(null);
   const [error, setError] = useState(false);
