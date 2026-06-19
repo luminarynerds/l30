@@ -10779,7 +10779,8 @@
       "searchInventory": "Buscar inventory"
     },
     "staffKnowledgeBase": {
-      "knowledgeBaseSections": "[ES] Knowledge base sections"
+      "knowledgeBaseSections": "[ES] Knowledge base sections",
+      "searchKb": "Buscar en la base de conocimientos"
     },
     "staffLCSH": {
       "searchSubjectHeadings": "Buscar subject headings"

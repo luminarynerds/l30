@@ -183,15 +183,16 @@ export default function StaffKnowledgeBase() {
             )}
           </div>
 
-          {activeTab === 'articles' && (
-            <div className="mt-4">
-              <KnowledgeBaseSearch
-                query={searchQuery}
-                onQueryChange={setSearchQuery}
-              />
-            </div>
-          )}
         </div>
+      </div>
+
+      {/* Persistent global search — always visible regardless of active section */}
+      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2">
+        <KnowledgeBaseSearch
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          onSubmit={() => selectTab('articles')}
+        />
       </div>
 
       {/* Navigation Tabs */}

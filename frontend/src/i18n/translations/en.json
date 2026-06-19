@@ -13461,7 +13461,8 @@
       "searchInventory": "Search inventory"
     },
     "staffKnowledgeBase": {
-      "knowledgeBaseSections": "Knowledge base sections"
+      "knowledgeBaseSections": "Knowledge base sections",
+      "searchKb": "Search the knowledge base"
     },
     "staffLCSH": {
       "searchSubjectHeadings": "Search subject headings"
