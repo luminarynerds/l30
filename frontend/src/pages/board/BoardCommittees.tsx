@@ -9,6 +9,7 @@ import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
 import { API_BASE } from '@/api/types'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Committee {
   id: number;
@@ -124,7 +125,7 @@ export default function BoardCommittees() {
 
   return (
     <>
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
@@ -216,7 +217,7 @@ export default function BoardCommittees() {
           .
         </p>
       </div>
-    </div>
+    </PageContainer>
     </>
   );
 }

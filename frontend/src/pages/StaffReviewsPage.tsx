@@ -8,6 +8,7 @@ import { Star, BookOpen } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { getStaffReviews, type ReviewRecord } from '@/api/domains/content/reviews-api'
 import { clsx } from '@/utils/helpers'
+import PageContainer from '@/components/layout/PageContainer'
 
 const PAGE_SIZE = 12
 
@@ -41,7 +42,7 @@ export default function StaffReviewsPage() {
   const hasMore = reviews.length === loadedCount
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-8">
         <Star className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
@@ -147,6 +148,6 @@ export default function StaffReviewsPage() {
           )}
         </>
       )}
-    </div>
+    </PageContainer>
   )
 }

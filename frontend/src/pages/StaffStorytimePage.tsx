@@ -13,6 +13,7 @@ import { getAccessToken } from '@/utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
 import { CreateStorytimeSeriesModal } from '../components/staff/CreateStorytimeSeriesModal'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 // Types
 interface DashboardSummary {
@@ -174,7 +175,7 @@ export default function StaffStorytimePage(): React.ReactElement {
 
   return (
     <AdminShell title="Storytime">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -438,7 +439,7 @@ export default function StaffStorytimePage(): React.ReactElement {
             editing={editingSeries}
           />
         )}
-      </div>
+      </PageContainer>
     </AdminShell>
   )
 }

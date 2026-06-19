@@ -16,6 +16,7 @@ import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { CreateAmaSessionModal } from '../components/staff/CreateAmaSessionModal'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 const STATUS_LABELS: Record<AmaSessionStatus, string> = {
   live: 'Live',
@@ -162,7 +163,7 @@ export default function StaffAmasPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Ask Me Anything">    <div className="max-w-6xl mx-auto px-4 py-8">
+    <AdminShell title="Ask Me Anything">    <PageContainer className="py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -246,7 +247,7 @@ export default function StaffAmasPage(): React.ReactElement {
           editing={editingSession}
         />
       )}
-    </div>
+    </PageContainer>
   </AdminShell>
   )
 }

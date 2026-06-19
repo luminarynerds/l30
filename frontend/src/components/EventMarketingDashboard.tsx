@@ -18,6 +18,7 @@ import {
   Eye,
   MousePointer,
 } from 'lucide-react';
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Campaign {
   id: number;
@@ -79,7 +80,7 @@ export const EventMarketingDashboard: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -137,7 +138,7 @@ export const EventMarketingDashboard: React.FC = () => {
           />
         )}
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

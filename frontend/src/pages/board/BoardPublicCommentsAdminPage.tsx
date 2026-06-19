@@ -47,6 +47,7 @@ import { CommentPeriodsTab } from '../../components/board/CommentPeriodsTab'
 import { SpeakersTab } from '../../components/board/SpeakersTab'
 import { CommentsListTab } from '../../components/board/CommentsListTab'
 import { AdminShell } from '../../components/shells/AdminShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMeeting {
   id: number
@@ -414,18 +415,18 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
   if (loading) {
     return (
       <AdminShell title="Public Comments Management">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
           </div>
-        </div>
+        </PageContainer>
       </AdminShell>
     )
   }
 
   return (
     <AdminShell title="Public Comments Management">
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -728,7 +729,7 @@ export default function BoardPublicCommentsAdminPage(): React.ReactElement {
         </>
       )}
       </Modal>
-    </div>
+    </PageContainer>
     </AdminShell>
   )
 }

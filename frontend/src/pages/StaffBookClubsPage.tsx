@@ -14,6 +14,7 @@ import { getAccessToken } from '@/utils/tokenStore'
 import { AdminShell } from '../components/shells/AdminShell'
 import { CreateBookClubModal } from '../components/staff/CreateBookClubModal'
 import { ImportMembersModal } from '../components/book-clubs/ImportMembersModal'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BookClub {
   id: number
@@ -152,7 +153,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
 
   return (
     <AdminShell title="Book Clubs">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
@@ -227,7 +228,7 @@ export default function StaffBookClubsPage(): React.ReactElement {
             onClose={() => setWaitlistClub(null)}
           />
         )}
-      </div>
+      </PageContainer>
     </AdminShell>
   )
 }

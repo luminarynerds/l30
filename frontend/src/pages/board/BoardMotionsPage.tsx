@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import api from "../../api/api";
 import { useTranslation} from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMotion {
   id: number;
@@ -323,7 +324,7 @@ export default function BoardMotionsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
@@ -333,13 +334,13 @@ export default function BoardMotionsPage() {
             ))}
           </div>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
     <>
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
@@ -588,7 +589,7 @@ export default function BoardMotionsPage() {
         </div>
         </section>
       </div>
-    </div>
+    </PageContainer>
   </>
   );
 }

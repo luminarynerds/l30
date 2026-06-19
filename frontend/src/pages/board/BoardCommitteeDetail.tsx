@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import api from "../../api/api";
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Committee {
   id: number;
@@ -183,12 +184,12 @@ export default function BoardCommitteeDetail() {
   if (loading) {
     return (
       <>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
         </div>
-      </div>
+      </PageContainer>
       </>
     );
   }
@@ -196,7 +197,7 @@ export default function BoardCommitteeDetail() {
   if (error || !committee) {
     return (
       <>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <Link
           to="/board/committees"
           className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream mb-4"
@@ -209,7 +210,7 @@ export default function BoardCommitteeDetail() {
             <span>{error || "Committee not found"}</span>
           </div>
         </div>
-      </div>
+      </PageContainer>
       </>
     );
   }
@@ -223,7 +224,7 @@ export default function BoardCommitteeDetail() {
 
   return (
     <>
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <Link
         to="/board/committees"
         className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream mb-4"
@@ -575,7 +576,7 @@ export default function BoardCommitteeDetail() {
           )}
         </div>
       )}
-    </div>
+    </PageContainer>
     </>
   );
 }

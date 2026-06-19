@@ -21,6 +21,7 @@ import { acknowledgePanicAlert, resolvePanicAlert } from '../api/panic-alert-api
 import { useTranslation} from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { PanicAlertSoundSettings } from '../components/PanicAlertSoundSettings'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -123,7 +124,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
   return (
 
     <AdminShell title="Panic Alerts">    <div className="min-h-screen bg-cream-50 dark:bg-earth-900">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
@@ -348,7 +349,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
             ))
           )}
         </div>
-      </div>
+      </PageContainer>
     </div>
   </AdminShell>
   )

@@ -20,6 +20,7 @@ import { CatalogSearchScene } from '@/components/board-demo/CatalogSearchScene'
 import { AccessibilityScene } from '@/components/board-demo/AccessibilityScene'
 import { SecurityScene } from '@/components/board-demo/SecurityScene'
 import { WowScene } from '@/components/board-demo/WowScene'
+import PageContainer from '@/components/layout/PageContainer'
 
 const SCENE_COMPONENTS: Record<number, React.FC> = {
   0: WelcomeScene,
@@ -149,7 +150,7 @@ export default function BoardDemoPage(): React.ReactElement {
       )}
 
       <div className="sticky top-0 z-40 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-3">
+        <PageContainer className="py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <BookOpen className="w-5 h-5 text-lsc-rose" />
@@ -200,10 +201,10 @@ export default function BoardDemoPage(): React.ReactElement {
             </div>
           </div>
           <ProgressBar current={currentScene} total={SCENES.length} />
-        </div>
+        </PageContainer>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-4">
+      <PageContainer className="pt-4">
         <div className="flex gap-1.5 overflow-x-auto pb-2 scrollbar-hide">
           {SCENES.map((s, i) => (
             <button
@@ -224,7 +225,7 @@ export default function BoardDemoPage(): React.ReactElement {
             </button>
           ))}
         </div>
-      </div>
+      </PageContainer>
 
       <SceneTransition sceneKey={currentScene}>
         <main className="max-w-6xl mx-auto px-4 py-6">
@@ -265,7 +266,7 @@ export default function BoardDemoPage(): React.ReactElement {
       </SceneTransition>
 
       <div className="sticky bottom-0 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <PageContainer className="py-3 flex items-center justify-between">
           <button
             onClick={goPrev}
             disabled={currentScene === 0}
@@ -293,7 +294,7 @@ export default function BoardDemoPage(): React.ReactElement {
             Next
             <ChevronRight className="w-4 h-4" />
           </button>
-        </div>
+        </PageContainer>
       </div>
     </div>
   )
