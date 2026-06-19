@@ -342,7 +342,8 @@ export function CirculationPolicySection({ onBack }: CirculationPolicySectionPro
                 No circulation policies yet. Use "Add policy" to create one. Until then, Site Settings defaults apply to everything.
               </div>
             ) : (
-              <table className="min-w-full text-sm">
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-sm">
                 <thead className="border-b border-lsc-border dark:border-earth-700">
                   <tr className="text-left text-xs uppercase text-lsc-dark/60 dark:text-lsc-cream/60">
                     <th scope="col" className="px-4 py-3">Scope</th>
@@ -414,7 +415,8 @@ export function CirculationPolicySection({ onBack }: CirculationPolicySectionPro
                     )
                   })}
                 </tbody>
-              </table>
+                </table>
+              </div>
             )}
           </div>
 

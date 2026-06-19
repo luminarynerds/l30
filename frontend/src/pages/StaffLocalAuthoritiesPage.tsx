@@ -310,7 +310,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
               </p>
             </div>
           ) : (
-            <table className="min-w-full text-sm">
+            <table className="w-full text-sm">
               <thead className="bg-lsc-cream dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream">
                 <tr>
                   <th className="text-left px-4 py-2 font-medium">Heading</th>
