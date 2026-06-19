@@ -15,6 +15,7 @@ import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { useBranding } from '@/contexts/BrandingContext'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface ReadingBalance {
   minutes_owed: number
@@ -278,18 +279,18 @@ export default function ReadToReducePage(): React.ReactElement {
   if (authLoading || isLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!isAuthenticated) return <div className="text-center py-12"><p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.pleaseLogInToUse')}</p></div>
   if (balance && balance.minutes_owed === 0) return (
-    <div className="max-w-2xl mx-auto py-8 px-4">
+    <PageContainer className="py-8">
       <div className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-sage-900/20 dark:to-earth-800 rounded-xl p-8 text-center shadow-lg border border-earth-100 dark:border-lsc-dark">
         <div className="w-20 h-20 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full flex items-center justify-center mx-auto mb-4"><Trophy className="w-10 h-10 text-lsc-rose dark:text-lsc-rose-light" /></div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('readToReduce.youReAllCaughtUp')}</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('readToReduce.youDonTHaveAny')}</p>
         {achievements.filter(a => a.earned).length > 0 && <div className="mt-6"><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Your Badges</p><div className="flex justify-center gap-2">{achievements.filter(a => a.earned).map(badge => <div key={badge.slug} className="w-10 h-10 bg-lsc-cream rounded-full flex items-center justify-center text-lsc-rose">{ICON_MAP[badge.icon] || <Star className="w-5 h-5" />}</div>)}</div></div>}
       </div>
-    </div>
+    </PageContainer>
   )
 
   return (
-    <div className="max-w-4xl mx-auto py-6 px-4 space-y-6">
+    <PageContainer className="py-6 space-y-6">
       <div className="text-center">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full mb-4"><Sparkles className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" /><span className="font-medium text-lsc-rose dark:text-lsc-rose-light">Read to Reduce</span></div>
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('readToReduce.turnReadingTimeIntoFree')}</h1>
@@ -375,6 +376,6 @@ export default function ReadToReducePage(): React.ReactElement {
       </div>
 
       <ExportModal isOpen={showExport} onClose={() => setShowExport(false)} token={token} />
-    </div>
+    </PageContainer>
   )
 }

@@ -1,3 +1,5 @@
+import PageContainer from '@/components/layout/PageContainer'
+
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -5,7 +7,7 @@
 export default function InstallPage() {
   return (
     <div className="min-h-screen bg-lsc-white dark:bg-earth-900">
-      <div className="mx-auto max-w-3xl px-4 py-12">
+      <PageContainer className="py-12">
         <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">Install L30</h1>
         <p className="mt-2 text-earth-600 dark:text-earth-400">
           L30 runs anywhere Docker runs. One command to start.
@@ -61,7 +63,7 @@ export default function InstallPage() {
             <p>{'docker compose exec -T database psql -U l30 l30 < backup.sql'}</p>
           </div>
         </section>
-      </div>
+      </PageContainer>
     </div>
   )
 }

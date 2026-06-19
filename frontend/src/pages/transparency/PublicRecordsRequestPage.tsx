@@ -11,6 +11,7 @@ import {
   type PublicRecordsDisclosureLogEntry,
 } from '@/api/public-records-api'
 import { TurnstileWidget } from "@/components/TurnstileWidget"
+import PageContainer from '@/components/layout/PageContainer'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -272,7 +273,7 @@ export default function PublicRecordsRequestPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <PageContainer className="py-8">
       <h1 className="mb-2 text-2xl font-bold">{t('publicRecords.pageTitle')}</h1>
       <p className="mb-8 text-gray-600 dark:text-gray-400">{t('publicRecords.pageIntro')}</p>
 
@@ -421,6 +422,6 @@ export default function PublicRecordsRequestPage() {
       )}
 
       <DisclosureLog t={t} />
-    </main>
+    </PageContainer>
   )
 }

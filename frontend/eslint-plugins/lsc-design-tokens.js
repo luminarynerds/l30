@@ -244,7 +244,8 @@ function checkStringForPageWidth(context, node, value) {
     PAGE_WIDTH_WRAPPER.test(value) &&
     /\bmx-auto\b/.test(value) &&
     /\bpx-4\b/.test(value) &&
-    !/\bflex\b/.test(value)
+    !/\bflex\b/.test(value) &&
+    !/\bcontainer\b/.test(value)
   ) {
     context.report({
       node,
