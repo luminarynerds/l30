@@ -47,4 +47,18 @@ describe('StaffKnowledgeBase persistent search', () => {
     const articlesTab = await screen.findByRole('tab', { name: /articles & policies/i })
     expect(articlesTab).toHaveAttribute('aria-selected', 'true')
   })
+
+  it('hides the persistent search bar on the quick-answers tab (default)', () => {
+    render(<StaffKnowledgeBase />, {
+      routerProps: { initialEntries: ['/staff/knowledge-base'] },
+    })
+    expect(screen.queryByRole('searchbox', { name: /search the knowledge base/i })).toBeNull()
+  })
+
+  it('shows the persistent search bar on the articles tab', async () => {
+    render(<StaffKnowledgeBase />, {
+      routerProps: { initialEntries: ['/staff/knowledge-base?section=articles'] },
+    })
+    expect(await screen.findByRole('searchbox', { name: /search the knowledge base/i })).toBeInTheDocument()
+  })
 })
