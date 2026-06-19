@@ -81,7 +81,11 @@ export default function BlogFormPage(): React.ReactElement {
   const [versionToRestore, setVersionToRestore] = useState<number | null>(null)
   const [focusMode, setFocusMode] = useState(false)
   const [showMediaLibrary, setShowMediaLibrary] = useState(false)
-  const contentLoadedRef = useRef(false)
+  // Tracks which post id has been loaded into the form, so switching posts
+  // in place (route param change without unmount) reloads instead of leaving
+  // the previous post's content in the form (which autosave would then write
+  // to the new id).
+  const loadedIdRef = useRef<string | undefined>(undefined)
   const rteRef = useRef<RichTextEditorHandle>(null)
 
   const handleBodyChange = useCallback((html: string) => {
@@ -96,7 +100,7 @@ export default function BlogFormPage(): React.ReactElement {
 
   // Load existing post for editing
   useEffect(() => {
-    if (!isEdit || !id || !token || contentLoadedRef.current) return
+    if (!isEdit || !id || !token || loadedIdRef.current === id) return
     setLoadingPost(true)
     getAdminPost(token, parseInt(id))
       .then((post) => {
@@ -119,7 +123,7 @@ export default function BlogFormPage(): React.ReactElement {
           setScheduleDate(new Date(post.scheduled_at).toISOString().slice(0, 16))
         }
         rteRef.current?.setContent(post.body)
-        contentLoadedRef.current = true
+        loadedIdRef.current = id
       })
       .finally(() => setLoadingPost(false))
   // eslint-disable-next-line react-hooks/exhaustive-deps
