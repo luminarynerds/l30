@@ -19,6 +19,7 @@ import AutoSaveIndicator from './AutoSaveIndicator';
 import RichTextEditor, { type RichTextEditorHandle } from '@/components/editor/RichTextEditor';
 import { MarkdownContent } from '@/components/learning/MarkdownContent';
 import { toEditorHtml } from '@/lib/rich-text';
+import type { AuthoringIssue } from '@/lib/authoring-checks';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -91,9 +92,10 @@ interface LessonEditorPanelProps {
   lessonId: number;
   onClose: () => void;
   onSaved?: (lessonId: number) => void;
+  issues?: AuthoringIssue[];
 }
 
-export default function LessonEditorPanel({ lessonId, onClose, onSaved }: LessonEditorPanelProps) {
+export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }: LessonEditorPanelProps) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -406,6 +408,29 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
           </button>
         </div>
       </div>
+
+      {issues && issues.length > 0 && (
+        <ul
+          className="space-y-1.5"
+          aria-label="Items to finish for this lesson"
+        >
+          {issues.map((issue) => (
+            <li
+              key={issue.code}
+              className="flex items-start gap-2 text-sm text-status-warning-800 dark:text-status-warning-200"
+            >
+              <span
+                role="img"
+                aria-label="warning"
+                className="shrink-0 mt-0.5 text-status-warning-600 dark:text-status-warning-400"
+              >
+                &#9651;
+              </span>
+              <span>{issue.message}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Basic Info */}

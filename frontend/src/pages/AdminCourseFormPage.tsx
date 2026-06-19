@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
-import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye, AlertTriangle, X as CloseIcon } from 'lucide-react';
 import {
   getCourseStageHistory,
   createStubLesson,
@@ -21,8 +21,9 @@ import { AvailableCourse, Module, CourseFormData } from '../components/training/
 import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import CourseOutlineRail from '../components/training/CourseOutlineRail'
+import { groupIssuesByTarget, type AuthoringIssue } from '@/lib/authoring-checks'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
-// WhatsMissingPanel removed from column layout (Task 3 will reintroduce as header badge/drawer)
+import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
 import LessonEditorPanel from '@/components/LessonEditorPanel'
 
 export default function AdminCourseFormPage() {
@@ -94,6 +95,9 @@ export default function AdminCourseFormPage() {
   // failure in the modules section instead of the "+ Add lesson" click feeling
   // like a silent no-op.
   const [stubError, setStubError] = useState<string | null>(null);
+
+  // ---- Checklist badge (Task 3) ------------------------------------------
+  const [checklistOpen, setChecklistOpen] = useState(false);
 
   // ---- Autosave (W1-A) ---------------------------------------------------
   const [autoSaveStatus, setAutoSaveStatus] = useState<CourseSaveStatus>('idle');
@@ -544,6 +548,70 @@ export default function AdminCourseFormPage() {
     setDeleteLessonConfirm(null);
   };
 
+  // ---- Grouped issues for checklist signals (Task 3) ---------------------
+  const authoringModules = useMemo(
+    () =>
+      modules
+        .filter((m) => !m.isDeleted)
+        .map((m) => ({
+          id: m.id,
+          title: m.title,
+          sort_order: m.sort_order,
+          lessons: m.lessons
+            .filter((l) => !l.isDeleted)
+            .map((l) => ({
+              id: l.id,
+              title: l.title,
+              lesson_type: l.lesson_type,
+              content: l.content,
+              sort_order: l.sort_order,
+            })),
+        })),
+    [modules],
+  )
+
+  const authoringCourse = useMemo(
+    () => ({
+      title: formData.title,
+      thumbnail_url: formData.thumbnail_url,
+      access_level: formData.access_level,
+      difficulty: formData.difficulty,
+    }),
+    [formData.title, formData.thumbnail_url, formData.access_level, formData.difficulty],
+  )
+
+  const groupedIssues = useMemo(
+    () =>
+      isEdit
+        ? groupIssuesByTarget(authoringCourse, authoringModules)
+        : { course: [] as AuthoringIssue[], byLesson: {} as Record<number, AuthoringIssue[]> },
+    [isEdit, authoringCourse, authoringModules],
+  )
+
+  const issuesByLessonCount = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(groupedIssues.byLesson).map(([k, v]) => [Number(k), v.length]),
+      ) as Record<number, number>,
+    [groupedIssues.byLesson],
+  )
+
+  const totalOpenIssues = useMemo(
+    () =>
+      groupedIssues.course.length +
+      Object.values(groupedIssues.byLesson).reduce((s, v) => s + v.length, 0),
+    [groupedIssues],
+  )
+
+  const selectedLessonIssues = useMemo(
+    () =>
+      selectedLessonId
+        ? (groupedIssues.byLesson[Number(selectedLessonId)] ?? [])
+        : [],
+    [selectedLessonId, groupedIssues.byLesson],
+  )
+  // -------------------------------------------------------------------------
+
   return (
     <AdminShell
       title={isEdit ? 'Edit Course' : 'Create Course'}
@@ -574,6 +642,24 @@ export default function AdminCourseFormPage() {
               <span className="sr-only">{t('admin.adminCourseForm.viewAsPatronNewTab', '(opens in a new tab)')}</span>
             </a>
           )}
+          {isEdit && totalOpenIssues > 0 && (
+            <button
+              type="button"
+              onClick={() => setChecklistOpen((o) => !o)}
+              className="
+                inline-flex items-center gap-1.5 text-sm
+                text-status-warning-700 dark:text-status-warning-300
+                hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30
+                rounded-lg px-2 py-1.5 transition-colors
+                focus:outline-none focus:ring-2 focus:ring-lsc-rose
+              "
+              aria-expanded={checklistOpen}
+              aria-controls="checklist-drawer"
+            >
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+              {totalOpenIssues} to finish
+            </button>
+          )}
         </div>
       }
       loading={loading}
@@ -601,7 +687,7 @@ export default function AdminCourseFormPage() {
               const lesson = modules[mi]?.lessons[li]
               setDeleteLessonConfirm({ moduleIndex: mi, lessonIndex: li, title: lesson?.title ?? '' })
             }}
-            issuesByLesson={{}}
+            issuesByLesson={issuesByLessonCount}
           />
 
           {stubError && (
@@ -644,6 +730,7 @@ export default function AdminCourseFormPage() {
                   lessonId={Number(selectedLessonId)}
                   onClose={clearLesson}
                   onSaved={() => { void fetchCourse(); }}
+                  issues={selectedLessonIssues}
                 />
               </aside>
             ) : (
@@ -653,6 +740,7 @@ export default function AdminCourseFormPage() {
                   errors={errors}
                   onUpdate={updateField}
                   courseId={id && id !== 'new' ? id : undefined}
+                  issues={groupedIssues.course}
                 />
 
                 <PrerequisitesSection
@@ -744,6 +832,42 @@ export default function AdminCourseFormPage() {
           </form>
         </div>
       </div>
+      {/* ── Checklist drawer (header badge → WhatsMissingPanel) ── */}
+      {isEdit && id && checklistOpen && (
+        <div
+          id="checklist-drawer"
+          role="dialog"
+          aria-modal="false"
+          aria-label="Items to finish"
+          className="
+            fixed inset-y-0 right-0 z-50 w-80 max-w-full
+            bg-lsc-white dark:bg-earth-800
+            border-l border-lsc-border dark:border-earth-700
+            shadow-xl flex flex-col
+          "
+        >
+          <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              Quality checklist
+            </h2>
+            <button
+              type="button"
+              onClick={() => setChecklistOpen(false)}
+              aria-label="Close checklist"
+              className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+            >
+              <CloseIcon className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4">
+            <WhatsMissingPanel
+              courseId={id}
+              course={authoringCourse}
+              modules={authoringModules}
+            />
+          </div>
+        </div>
+      )}
     </AdminShell>
   );
 }
