@@ -9,6 +9,7 @@ import { submitCardApplication, CardApplication, CardApplicationCreate } from '@
 import { useTranslation} from '@/i18n'
 import { RequiredMark } from '@/components/ui/RequiredMark'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
+import PageContainer from '@/components/layout/PageContainer'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
@@ -123,7 +124,7 @@ export default function CardApplicationPage(): React.ReactElement {
   }
 
   return (
-    <main className="space-y-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer as="main" className="space-y-10 py-8">
       {/* Header */}
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
@@ -506,6 +507,6 @@ export default function CardApplicationPage(): React.ReactElement {
           </Link>
         </p>
       </section>
-    </main>
+    </PageContainer>
   )
 }

@@ -4,6 +4,7 @@
  */
 import { useEffect } from 'react'
 import { AccessibilitySettingsSection } from '../components/account/AccessibilitySettingsSection'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function AccessibilitySettingsPage(): JSX.Element {
   useEffect(() => {
@@ -11,9 +12,9 @@ export default function AccessibilitySettingsPage(): JSX.Element {
   }, [])
 
   return (
-    <main className="max-w-3xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <PageContainer as="main" width="read" className="py-8">
       <h1 className="sr-only">Accessibility Settings</h1>
       <AccessibilitySettingsSection />
-    </main>
+    </PageContainer>
   )
 }

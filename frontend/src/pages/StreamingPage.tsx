@@ -118,6 +118,7 @@ export default function StreamingPage() {
 
       {/* Tabs */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b sticky top-0 z-10">
+        {/* eslint-disable-next-line lsc-design-tokens/no-hardcoded-page-width -- sticky tab bar aligns tabs to content width, not a page root */}
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex gap-6">
             {[

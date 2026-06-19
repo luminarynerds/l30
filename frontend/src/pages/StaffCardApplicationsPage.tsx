@@ -19,6 +19,7 @@ import {
 import { useTranslation } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const styles = {
@@ -166,7 +167,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Card Applications">    <main className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <AdminShell title="Card Applications">    <PageContainer as="main" width="wide" className="space-y-6 py-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -511,7 +512,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
           </div>
         </ModalBackdrop>
       )}
-    </main>
+    </PageContainer>
   </AdminShell>
   )
 }

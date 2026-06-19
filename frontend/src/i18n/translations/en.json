@@ -10988,6 +10988,22 @@
       },
       "videoTutorials": {
         "noVideoTutorialsAvailableYet": "No video tutorials available yet."
+      },
+      "staffKnowledgeBase": {
+        "title": "Staff Knowledge Base",
+        "subtitle": "Policies, procedures, how-tos, and answers all in one place",
+        "unanswered": "unanswered",
+        "flagsPending": "flags pending",
+        "tabs": {
+          "howDoI": "How Do I...?",
+          "articles": "Articles & Policies",
+          "decisionTrees": "Decision Trees",
+          "videos": "Videos",
+          "onboarding": "Onboarding",
+          "askColleague": "Ask a Colleague",
+          "bookmarks": "Bookmarks",
+          "flaggedContent": "Flagged Content"
+        }
       }
     },
     "learning": {
