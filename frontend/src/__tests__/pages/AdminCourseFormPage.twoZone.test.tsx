@@ -64,8 +64,8 @@ vi.mock('../../components/training/CourseDetailsSection', () => ({
 vi.mock('../../components/training/PrerequisitesSection', () => ({
   default: () => <div data-testid="prereq-section" />,
 }))
-vi.mock('../../components/training/ModulesSection', () => ({
-  default: () => <div data-testid="modules-section" />,
+vi.mock('../../components/training/CourseOutlineRail', () => ({
+  default: () => <div data-testid="course-outline-rail" />,
 }))
 vi.mock('@/components/training/WhatsMissingPanel', () => ({
   default: () => <div data-testid="whats-missing-stub" />,

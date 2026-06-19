@@ -20,7 +20,7 @@ import { AdminShell } from '@/components/shells'
 import { AvailableCourse, Module, CourseFormData } from '../components/training/training-types'
 import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
-import ModulesSection from '../components/training/ModulesSection'
+import CourseOutlineRail from '../components/training/CourseOutlineRail'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 // WhatsMissingPanel removed from column layout (Task 3 will reintroduce as header badge/drawer)
 import LessonEditorPanel from '@/components/LessonEditorPanel'
@@ -429,17 +429,6 @@ export default function AdminCourseFormPage() {
     setModules([...modules, newModule]);
   };
 
-  const updateModule = (index: number, field: keyof Module, value: unknown) => {
-    setModules((prev) => {
-      const updated = [...prev];
-      const module = updated[index];
-      if (module) {
-        updated[index] = { ...module, [field]: value };
-      }
-      return updated;
-    });
-  };
-
   const deleteModule = (index: number) => {
     setModules((prev) => {
       const updated = [...prev];
@@ -454,13 +443,6 @@ export default function AdminCourseFormPage() {
       return updated;
     });
     setDeleteModuleConfirm(null);
-  };
-
-  const toggleModule = (index: number) => {
-    const module = modules[index];
-    if (module) {
-      updateModule(index, 'isExpanded', !module.isExpanded);
-    }
   };
 
   const moveModule = (index: number, direction: 'up' | 'down') => {
@@ -599,20 +581,22 @@ export default function AdminCourseFormPage() {
     >
       {/* Two-zone master/detail layout: left = course outline, right = detail pane (course settings XOR lesson) */}
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* ── Left zone: course outline (ModulesSection placeholder; Task 2 will replace with CourseOutlineRail) ── */}
+        {/* ── Left zone: course outline rail ── */}
         <div className="lg:w-72 shrink-0">
-          <ModulesSection
+          <CourseOutlineRail
+            courseTitle={formData.title || 'Untitled course'}
             modules={modules}
+            selectedLessonId={selectedLessonId ? Number(selectedLessonId) : null}
+            onSelectCourse={clearLesson}
+            onSelectLesson={(lessonId) => selectLesson(lessonId)}
             onAddModule={addModule}
-            onUpdateModule={updateModule}
-            onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
-            onToggleModule={toggleModule}
+            onAddLesson={(moduleId) => {
+              const moduleIndex = modules.findIndex((m) => m.id === moduleId)
+              if (moduleIndex >= 0) void handleOpenLesson(moduleIndex)
+            }}
             onMoveModule={moveModule}
-            onOpenLessonForm={handleOpenLesson}
-            onDeleteLesson={(moduleIndex, lessonIndex, title) =>
-              setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
-            }
             onMoveLesson={moveLesson}
+            issuesByLesson={{}}
           />
 
           {stubError && (

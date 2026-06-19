@@ -57,8 +57,8 @@ vi.mock('@/components/ConfirmDialog', () => ({
   default: () => null,
 }))
 
-// Heavy section components — stub minimally. ModulesSection surfaces
-// onOpenLessonForm so we can click Add/Edit buttons.
+// Heavy section components — stub minimally. CourseOutlineRail surfaces
+// onAddLesson and onSelectLesson so we can click Add/Edit buttons.
 vi.mock('../../components/training/CourseDetailsSection', () => ({
   default: ({
     formData,
@@ -80,26 +80,28 @@ vi.mock('../../components/training/CourseDetailsSection', () => ({
 vi.mock('../../components/training/PrerequisitesSection', () => ({
   default: () => <div data-testid="prereq-section" />,
 }))
-vi.mock('../../components/training/ModulesSection', () => ({
+vi.mock('../../components/training/CourseOutlineRail', () => ({
   default: ({
     modules,
-    onOpenLessonForm,
+    onAddLesson,
+    onSelectLesson,
   }: {
     modules: Array<{
       id?: number
       title: string
       lessons: Array<{ id?: number; title: string }>
     }>
-    onOpenLessonForm: (moduleIndex: number, lessonIndex?: number | null) => void
+    onAddLesson: (moduleId: number) => void
+    onSelectLesson: (lessonId: number) => void
   }) => (
-    <div data-testid="modules-section">
+    <div data-testid="course-outline-rail">
       {modules.map((m, mIdx) => (
         <div key={m.id ?? `m-${mIdx}`}>
           {m.lessons.map((l, lIdx) => (
             <button
               key={l.id ?? `l-${lIdx}`}
               type="button"
-              onClick={() => onOpenLessonForm(mIdx, lIdx)}
+              onClick={() => l.id !== undefined && onSelectLesson(l.id)}
               aria-label={`Edit lesson: ${l.title}`}
             >
               Edit lesson {l.title}
@@ -107,7 +109,7 @@ vi.mock('../../components/training/ModulesSection', () => ({
           ))}
           <button
             type="button"
-            onClick={() => onOpenLessonForm(mIdx)}
+            onClick={() => m.id !== undefined && onAddLesson(m.id)}
           >
             Add lesson
           </button>

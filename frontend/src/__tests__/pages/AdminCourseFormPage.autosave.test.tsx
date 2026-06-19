@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /// <reference types="vitest/globals" />
+/// <reference types="@testing-library/jest-dom/vitest" />
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { expect } from 'vitest'
 
 // AdminShell pulls in AuthContext + Preferences + sidebar config.
 // Pass-through so the test focuses on the autosave bar.
@@ -80,8 +82,8 @@ vi.mock('../../components/training/CourseDetailsSection', () => ({
 vi.mock('../../components/training/PrerequisitesSection', () => ({
   default: () => <div data-testid="prereq-section" />,
 }))
-vi.mock('../../components/training/ModulesSection', () => ({
-  default: () => <div data-testid="modules-section" />,
+vi.mock('../../components/training/CourseOutlineRail', () => ({
+  default: () => <div data-testid="course-outline-rail" />,
 }))
 
 // Stage history panel does its own GET on mount; stub it.
