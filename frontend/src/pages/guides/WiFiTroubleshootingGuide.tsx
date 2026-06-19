@@ -6,6 +6,7 @@ import { useState, useMemo } from 'react'
 import { ChevronLeft, Wifi, AlertCircle, WifiOff, Lock, Signal, Gauge } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
+import PageContainer from '@/components/layout/PageContainer'
 
 type TroubleshootingPath = 'no-network' | 'connection-fails' | 'keeps-disconnecting' | 'slow-speed' | null
 
@@ -436,7 +437,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <PageContainer width="read" className="py-8">
         {/* Header */}
         <button
           onClick={() => window.history.back()}
@@ -513,7 +514,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
             <li>✓ Check if airplane mode is turned OFF</li>
           </ul>
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }

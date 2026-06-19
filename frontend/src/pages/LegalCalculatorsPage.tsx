@@ -31,6 +31,7 @@ import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { parseDate } from '@/utils/format-utils'
+import PageContainer from '@/components/layout/PageContainer'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
 
@@ -771,7 +772,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-4xl mx-auto px-4 py-8">
+        <PageContainer className="py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
               <Calculator className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" />
@@ -785,10 +786,10 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               </p>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <PageContainer className="py-6">
         {/* Emergency Help */}
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4 mb-6">
           <div className="flex items-start gap-3">
@@ -866,7 +867,7 @@ export default function LegalCalculatorsPage(): React.ReactElement {
             </a>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }

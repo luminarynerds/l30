@@ -29,6 +29,7 @@ import {
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 type WizardStatus = 'idle' | 'loading' | 'active' | 'complete' | 'referred' | 'error'
 
@@ -524,7 +525,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-3xl mx-auto px-4 py-8">
+        <PageContainer width="form" className="py-8">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
               <Scale className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" />
@@ -538,20 +539,20 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
               </p>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Disclaimer */}
-      <div className="max-w-3xl mx-auto px-4 pt-4">
+      <PageContainer width="form" className="pt-4">
         <div className="bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-xl p-3">
           <p className="text-xs text-status-warning-800 dark:text-status-warning-200">
             <strong>Note:</strong> This tool provides general information and helps you find legal forms. It does not provide legal advice.
             For your specific situation, please consult a qualified attorney or legal aid organization.
           </p>
         </div>
-      </div>
+      </PageContainer>
 
-      <div className="max-w-3xl mx-auto px-4 py-6">
+      <PageContainer width="form" className="py-6">
         {/* Idle State */}
         {wizardStatus === 'idle' && (
           <div className="space-y-6">
@@ -726,7 +727,7 @@ export default function LegalDocumentWizardPage(): React.ReactElement {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {/* Help Dialog */}
       {showHelpDialog && (
