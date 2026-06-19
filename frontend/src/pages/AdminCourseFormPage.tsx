@@ -660,6 +660,19 @@ export default function AdminCourseFormPage() {
               {totalOpenIssues} to finish
             </button>
           )}
+          {isEdit && (
+            <CourseSaveStatusBar
+              status={autoSaveStatus}
+              lastSavedAt={lastSavedAt}
+              errorMessage={autoSaveError}
+              onManualSave={() => {
+                if (debounceRef.current) clearTimeout(debounceRef.current);
+                void performSave();
+              }}
+              paused={autoSavePaused}
+              onTogglePause={toggleAutoSavePause}
+            />
+          )}
         </div>
       }
       loading={loading}
@@ -700,20 +713,6 @@ export default function AdminCourseFormPage() {
         {/* ── Right zone: detail pane — course settings XOR lesson editor, never both ── */}
         <div className="flex-1 min-w-0">
           <form onSubmit={handleSubmit} noValidate>
-            {isEdit && (
-              <CourseSaveStatusBar
-                status={autoSaveStatus}
-                lastSavedAt={lastSavedAt}
-                errorMessage={autoSaveError}
-                onManualSave={() => {
-                  if (debounceRef.current) clearTimeout(debounceRef.current);
-                  void performSave();
-                }}
-                paused={autoSavePaused}
-                onTogglePause={toggleAutoSavePause}
-              />
-            )}
-
             {selectedLessonId ? (
               <aside
                 aria-label="Lesson editor"

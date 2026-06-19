@@ -417,4 +417,49 @@ describe('AdminCourseFormPage autosave', () => {
     })
     expect(idleEvent.defaultPrevented).toBe(false)
   })
+
+  it('renders save status in a role="status" aria-live region with no standalone Save button at idle', async () => {
+    await setupLoaded()
+
+    // The status element must carry the live region role so screen readers
+    // announce state changes without focus movement.
+    const statusEl = screen.getByTestId('course-save-status')
+    expect(statusEl).toHaveAttribute('role', 'status')
+    expect(statusEl).toHaveAttribute('aria-live', 'polite')
+
+    // After the ambient redesign the prominent "Save" button is removed from
+    // the status bar entirely — only a Retry affordance appears on failure.
+    // A standalone "Save now" button must NOT be present at idle state.
+    expect(screen.queryByRole('button', { name: /save now/i })).not.toBeInTheDocument()
+  })
+
+  it('exposes a Retry button (not just toast) when save status is failed-retry', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    apiMock.get.mockImplementation((url: string) => {
+      if (url.includes('/learning/courses/42')) return Promise.resolve(COURSE_FIXTURE)
+      if (url.endsWith('/learning/courses')) return Promise.resolve({ items: [] })
+      return Promise.resolve({})
+    })
+    const apiError = Object.assign(new Error('Server crash'), {
+      status: 500,
+      detail: 'Server crash',
+    })
+    apiMock.put.mockRejectedValue(apiError)
+    renderEditPage()
+    await waitFor(() => expect(screen.getByDisplayValue('Genealogy 101')).toBeInTheDocument())
+
+    const titleInput = screen.getByDisplayValue('Genealogy 101')
+    fireEvent.change(titleInput, { target: { value: 'Edited for retry test' } })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100)
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('course-save-status')).toHaveTextContent(/Last save failed.*retrying/i)
+    })
+
+    // An inline Retry button must be reachable by keyboard users — not hidden
+    // behind a toast or requiring a page reload.
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
+  })
 })
