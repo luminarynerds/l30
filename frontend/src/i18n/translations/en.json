@@ -1492,6 +1492,14 @@
       "title": "Search Partner Libraries"
     },
     "hideCovers": "Hide covers",
+    "display": {
+      "button": "Display",
+      "comfortHeading": "Reading comfort",
+      "layoutHeading": "Layout",
+      "quietMode": "Quiet mode",
+      "quietModeHint": "Fewer tags, calmer page",
+      "reset": "Reset display to defaults"
+    },
     "dataSaver": {
       "message": "Covers hidden to save data.",
       "showCovers": "Show covers",

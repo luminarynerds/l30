@@ -1304,6 +1304,14 @@
       "resultCount": "{{count}} results found"
     },
     "hideCovers": "Ocultar portadas",
+    "display": {
+      "button": "Visualización",
+      "comfortHeading": "Comodidad de lectura",
+      "layoutHeading": "Diseño",
+      "quietMode": "Modo silencioso",
+      "quietModeHint": "Menos etiquetas, página más tranquila",
+      "reset": "Restablecer la visualización"
+    },
     "dataSaver": {
       "message": "Portadas ocultas para ahorrar datos.",
       "showCovers": "Mostrar portadas",
