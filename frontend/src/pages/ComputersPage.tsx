@@ -13,6 +13,7 @@ import { ActiveSession } from '../features/computers/ActiveSession'
 import { WaitlistStatus } from '../features/computers/WaitlistStatus'
 import { ReservationCard } from '../features/computers/ReservationCard'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 type Tab = 'stations' | 'book' | 'session'
 
@@ -119,7 +120,7 @@ export default function ComputersPage() {
 
   return (
     <>
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Monitor aria-hidden="true" className="w-8 h-8 text-lsc-rose" />
@@ -292,7 +293,7 @@ export default function ComputersPage() {
           )}
         </div>
       )}
-    </div>
+    </PageContainer>
 
     </>
     )

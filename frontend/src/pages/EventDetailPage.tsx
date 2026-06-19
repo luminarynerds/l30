@@ -39,6 +39,7 @@ import { generateGoogleCalendarUrl, generateOutlookCalendarUrl } from '@/utils/c
 import { useBranding } from '@/contexts/BrandingContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { getMyEventRegistrations, type MyEventRegistration } from '@/services/api'
+import PageContainer from '@/components/layout/PageContainer'
 
 async function getEventById(eventId: number): Promise<Event> {
   return fetchApi<Event>(`/events/${eventId}`)
@@ -192,7 +193,7 @@ export default function EventDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8" role="status" aria-label={t('events.detail.loadingEvent')}>
+      <PageContainer className="py-8" role="status" aria-label={t('events.detail.loadingEvent')}>
         <div className="motion-safe:animate-pulse space-y-6">
           <div className="h-6 w-32 bg-earth-200 dark:bg-earth-700 rounded" />
           <div className="h-48 bg-earth-200 dark:bg-earth-700 rounded-xl" />
@@ -203,13 +204,13 @@ export default function EventDetailPage() {
             <div className="h-4 w-4/6 bg-earth-100 dark:bg-earth-800 rounded" />
           </div>
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
   if (isError || !event) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
           <AlertTriangle className="w-10 h-10 text-earth-400 dark:text-earth-500" aria-hidden="true" />
           <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-lg">{t('events.detail.eventNotFound')}</p>
@@ -221,7 +222,7 @@ export default function EventDetailPage() {
             {t('events.detail.backToEvents')}
           </Link>
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -280,7 +281,7 @@ export default function EventDetailPage() {
 
   return (
     <>
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         {/* Back link */}
         <Link
           to="/events"
@@ -711,7 +712,7 @@ export default function EventDetailPage() {
             </div>
           </aside>
         </div>
-      </div>
+      </PageContainer>
 
       {/* Registration modal */}
       {showRegistration && (

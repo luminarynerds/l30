@@ -16,6 +16,7 @@ import {
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface CreatorInfo {
   id: number
@@ -101,7 +102,7 @@ export default function PublicReadingListDetailPage() {
 
   return (
     <div className={clsx('min-h-screen', isDark ? 'bg-earth-950' : 'bg-lsc-cream')}>
-      <div className="max-w-4xl mx-auto px-4 py-8 md:py-12">
+      <PageContainer className="py-8 md:py-12">
         {/* Back Link */}
         <Link
           to="/public-reading-lists"
@@ -282,7 +283,7 @@ export default function PublicReadingListDetailPage() {
             </div>
           </>
         )}
-      </div>
+      </PageContainer>
     </div>
   )
 }

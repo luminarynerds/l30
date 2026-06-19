@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Globe, BookOpen, Loader2, User } from "lucide-react"
 import { getSharedIndieReadingList } from "@/api/indie-engagement-api"
 import { useBranding } from "@/contexts/BrandingContext"
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function IndiePublicListPage() {
   const { token } = useParams<{ token: string }>()
@@ -34,19 +35,19 @@ export default function IndiePublicListPage() {
 
   if (error || !list) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8 text-center">
+      <PageContainer className="py-8 text-center">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
           This list is not available or may have been made private.
         </p>
         <Link to="/indie" className="text-lsc-rose underline hover:text-lsc-rose/80">
           Browse the catalog
         </Link>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="mb-6">
         <div className="flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">
           <Globe className="w-3 h-3" />
@@ -96,6 +97,6 @@ export default function IndiePublicListPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

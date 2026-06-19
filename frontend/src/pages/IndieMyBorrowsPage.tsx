@@ -17,6 +17,7 @@ import ReadingProgressBar from '@/components/indie/ReadingProgressBar'
 import { useTranslation} from '@/i18n'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface ActiveBorrow {
   id: number
@@ -115,7 +116,7 @@ export default function IndieMyBorrowsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <BookOpen className="h-6 w-6" aria-hidden="true" /> My Indie Books
@@ -435,7 +436,7 @@ export default function IndieMyBorrowsPage() {
           )}
         </>
       )}
-    </div>
+    </PageContainer>
   )
 }
 

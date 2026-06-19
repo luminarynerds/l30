@@ -24,6 +24,7 @@ import { useTranslation} from '@/i18n'
 import { nextBannedBooksWeek } from '@/utils/bannedBooksWeek'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
+import PageContainer from '@/components/layout/PageContainer'
 
 const INITIAL_FORM: ReconsiderationRequest = {
   title: '',
@@ -111,7 +112,7 @@ export default function BannedBooksPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
@@ -657,6 +658,6 @@ export default function BannedBooksPage() {
           </Link>
         </div>
       </section>
-    </div>
+    </PageContainer>
   )
 }

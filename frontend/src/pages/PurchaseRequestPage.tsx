@@ -16,6 +16,7 @@ import {
 } from '@/api/purchase-requests-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import PageContainer from '@/components/layout/PageContainer'
 
 const MATERIAL_TYPES: { value: RequestMaterialType; label: string }[] = [
   { value: 'book', label: 'Book' },
@@ -170,7 +171,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <BookOpen className="w-8 h-8 text-brand-600" />
@@ -439,6 +440,6 @@ export default function PurchaseRequestPage(): React.ReactElement {
         onConfirm={handleCancelConfirm}
         onCancel={() => { setConfirmOpen(false); setPendingCancelId(null) }}
       />
-    </div>
+    </PageContainer>
   )
 }

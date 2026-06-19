@@ -11,6 +11,7 @@ import {
   updateIndieReadingList,
   removeFromIndieReadingList} from "@/api/indie-engagement-api"
 import { useBranding } from "@/contexts/BrandingContext"
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function IndieReadingListDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -64,14 +65,14 @@ export default function IndieReadingListDetailPage() {
 
   if (!list) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8 text-center">
+      <PageContainer className="py-8 text-center">
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">List not found</p>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="mb-6">
         <Link
           to="/indie/lists"
@@ -159,6 +160,6 @@ export default function IndieReadingListDetailPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

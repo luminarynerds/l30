@@ -19,6 +19,7 @@ import {
 import { fetchApi } from '@/lib/api-client'
 import { clsx } from '@/utils/helpers'
 import { useTranslation} from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 // Types for public reading lists
 interface CreatorInfo {
@@ -349,7 +350,7 @@ export default function PublicReadingListsPage() {
         'border-b-2',
         isDark ? 'bg-earth-900 border-earth-800' : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
       )}>
-        <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
+        <PageContainer className="py-8 md:py-12">
           <div className="flex items-center gap-3 mb-4">
             <Library className="w-8 h-8 text-lsc-rose" aria-hidden="true" />
             <h1 className={clsx(
@@ -365,11 +366,11 @@ export default function PublicReadingListsPage() {
           )}>
             Discover reading lists created by library patrons. Browse by topic, creator, or popularity.
           </p>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8 md:py-12">
+      <PageContainer className="py-8 md:py-12">
         {/* Trending Section - Show before search results */}
         {!searchQuery && (
           <section className="mb-12">
@@ -633,7 +634,7 @@ export default function PublicReadingListsPage() {
             <EmptyState isDark={isDark} />
           )}
         </section>
-      </div>
+      </PageContainer>
     </div>
   )
 }

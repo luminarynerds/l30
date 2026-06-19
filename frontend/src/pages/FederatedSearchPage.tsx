@@ -20,6 +20,7 @@ import { SearchLoadingState } from '@/features/federated-search/components/Searc
 import { useFederatedSearch } from '@/features/federated-search/hooks/useFederatedSearch'
 import type { FederatedSearchResult } from '@/features/federated-search/types/federated-search.types'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function FederatedSearchPage() {
   const { t } = useTranslation()
@@ -75,7 +76,7 @@ export default function FederatedSearchPage() {
   )
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="text-center mb-8">
         <div className="flex items-center justify-center gap-3 mb-3">
@@ -255,6 +256,6 @@ export default function FederatedSearchPage() {
           </div>
         </ModalBackdrop>
       )}
-    </div>
+    </PageContainer>
   )
 }

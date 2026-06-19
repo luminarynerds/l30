@@ -11,6 +11,7 @@ import IndieFollowButton from '@/components/indie/IndieFollowButton'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface AuthorItemResponse {
   id: number
@@ -62,7 +63,7 @@ export default function IndieAuthorBrowsePage() {
     : allAuthors
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
@@ -126,7 +127,7 @@ export default function IndieAuthorBrowsePage() {
           )}
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }
 
