@@ -11,6 +11,7 @@ import { clsx } from '@/utils/helpers'
 interface CatalogDisplayMenuProps {
   hideCovers: boolean
   onToggleHideCovers: () => void
+  onResetCovers: () => void
 }
 
 interface ToggleRowProps {
@@ -63,7 +64,7 @@ function ToggleRow({ label, description, checked, onChange }: ToggleRowProps) {
  * so they persist across the site and never fight a logged-in patron's global
  * preference. Persistence is localStorage-only, so this works for anonymous visitors.
  */
-export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers }: CatalogDisplayMenuProps): JSX.Element {
+export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers, onResetCovers }: CatalogDisplayMenuProps): JSX.Element {
   const { t } = useTranslation()
   const { settings, updateSetting } = useAccessibility()
   const [open, setOpen] = useState(false)
@@ -84,6 +85,14 @@ export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers }: C
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
+
+  // Default state for everything this menu controls. Reset restores all three.
+  const atDefaults = !settings.dyslexiaFont && !settings.quietMode && !hideCovers
+  const handleReset = () => {
+    if (settings.dyslexiaFont) updateSetting('dyslexiaFont', false)
+    if (settings.quietMode) updateSetting('quietMode', false)
+    if (hideCovers) onResetCovers()
+  }
 
   return (
     <div ref={rootRef} className="relative">
@@ -126,6 +135,15 @@ export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers }: C
             checked={hideCovers}
             onChange={onToggleHideCovers}
           />
+          <div className="h-px bg-lsc-border dark:bg-earth-700 my-1.5" />
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={atDefaults}
+            className="w-full text-left px-2 py-2 rounded-lg text-sm text-lsc-rose hover:bg-lsc-cream dark:hover:bg-earth-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+          >
+            {t('catalog.display.reset', 'Reset display to defaults')}
+          </button>
         </div>
       )}
     </div>
