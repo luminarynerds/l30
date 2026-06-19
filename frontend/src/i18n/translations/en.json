@@ -13578,6 +13578,10 @@
     },
     "youthHomeworkHelp": {
       "searchHomeworkResources": "Search homework resources"
+    },
+    "knowledgeBaseDrawer": {
+      "title": "Knowledge Base",
+      "open": "Open Knowledge Base"
     }
   },
   "placeholder": {

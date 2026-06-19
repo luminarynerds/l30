@@ -10,6 +10,8 @@ import { useAuth } from '../../contexts/AuthContext'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
 import { QuickAccessibilityWidget } from '../../features/accessibility/components/QuickAccessibilityWidget'
+import { useLocation } from 'react-router-dom'
+import { KnowledgeBaseHelpButton } from '../knowledge-base/KnowledgeBaseHelpButton'
 
 interface StaffLayoutProps {
   children: React.ReactNode

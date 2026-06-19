@@ -10896,6 +10896,10 @@
     },
     "youthHomeworkHelp": {
       "searchHomeworkResources": "Buscar homework resources"
+    },
+    "knowledgeBaseDrawer": {
+      "title": "Base de conocimientos",
+      "open": "Abrir base de conocimientos"
     }
   },
   "placeholder": {
