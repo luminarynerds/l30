@@ -31,6 +31,7 @@ import { t } from '@/i18n'
 import { WorkCard } from '../components/bibframe/WorkCard'
 import { WorkDetailPanel } from '../components/bibframe/WorkDetailPanel'
 import { BibframeFilterPanel, type FilterState, EMPTY_FILTERS } from '../components/bibframe/BibframeFilterPanel'
+import PageContainer from '@/components/layout/PageContainer'
 
 const SORT_OPTIONS: { value: string; label: string; sort_by: BibframeSearchParams['sort_by']; sort_direction: BibframeSearchParams['sort_direction'] }[] = [
   { value: 'relevance-desc', label: 'Relevance', sort_by: 'relevance', sort_direction: 'desc' },
@@ -149,7 +150,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
   const totalItems = data?.total ?? 0
 
   return (
-    <div className="space-y-8 px-4 py-8 max-w-5xl mx-auto">
+    <PageContainer className="space-y-8 py-8">
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <Link
@@ -418,6 +419,6 @@ export default function BibframeCatalogPage(): React.ReactElement {
           onClose={() => setSelectedWorkId(null)}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }

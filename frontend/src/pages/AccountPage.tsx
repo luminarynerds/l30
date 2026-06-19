@@ -67,6 +67,7 @@ import { SettingsTab } from '../components/account/SettingsTab'
 import { MyDataTab } from '../components/account/MyDataTab'
 import { FinesReviewSection } from '../components/account/FinesReviewSection'
 import { Link } from 'react-router-dom'
+import PageContainer from '@/components/layout/PageContainer'
 
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
@@ -595,7 +596,7 @@ export default function AccountPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-cream dark:bg-lsc-dark">
-      <div className="max-w-7xl mx-auto py-8 px-4">
+      <PageContainer className="py-8">
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myAccount')}</h1>
@@ -923,7 +924,7 @@ export default function AccountPage(): React.ReactElement {
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }
