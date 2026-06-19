@@ -8,6 +8,7 @@ import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { axe } from 'jest-axe'
 
 // ── Shell ──────────────────────────────────────────────────────────────────
 vi.mock('@/components/shells', () => ({
@@ -181,5 +182,16 @@ describe('AdminCourseFormPage master/detail', () => {
 
     expect(screen.queryByRole('complementary', { name: /lesson editor/i })).not.toBeInTheDocument()
     expect(screen.queryByTestId('lesson-editor-panel')).not.toBeInTheDocument()
+  })
+
+  it('has no accessibility violations with lesson panel open', async () => {
+    const { container } = renderWithRoute('/staff/admin/courses/1/edit?lesson=7')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('lesson-editor-panel')).toBeInTheDocument(),
+    )
+
+    const results = await axe(container)
+    expect(results).toHaveNoViolations()
   })
 })

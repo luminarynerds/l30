@@ -7,6 +7,7 @@
 import type { ForwardedRef } from 'react'
 import { render, screen, act, waitFor } from '@testing-library/react'
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { axe } from 'jest-axe'
 
 vi.mock('@/lib/sentry-lazy', () => ({
   init: vi.fn(),
@@ -124,6 +125,13 @@ describe('LessonEditorPanel', () => {
     await screen.findByDisplayValue('Intro')
     const labels = screen.getAllByText(/facilitator notes/i)
     expect(labels).toHaveLength(1)
+  })
+
+  it('has no accessibility violations', async () => {
+    const { container } = render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} />)
+    await screen.findByDisplayValue('Intro')
+    const results = await axe(container)
+    expect(results).toHaveNoViolations()
   })
 
   // Real bug vector: a NEW quiz question (isNew: true, no id) must be POSTed
