@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { Printer, FileText, Clock, CheckCircle, AlertTriangle, ExternalLink } from 'lucide-react'
 import api from '../api/api'
 import { useAuth } from '../contexts/AuthContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface PrintJob {
   id: number
@@ -70,7 +71,7 @@ export default function MyPrintJobsPage() {
   ]
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Printer className="w-8 h-8 text-lsc-rose" />
@@ -224,6 +225,6 @@ export default function MyPrintJobsPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

@@ -21,6 +21,7 @@ import QuickLogSheet from '@/components/shelf/QuickLogSheet'
 import ConfettiCelebration from '@/components/shelf/ConfettiCelebration'
 import ShelfPreferences from '@/components/shelf/ShelfPreferences'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function ReadingShelfPage() {
   const { user } = useAuth()
@@ -34,14 +35,14 @@ export default function ReadingShelfPage() {
   // Unauthenticated state
   if (!user) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
+      <PageContainer className="py-12 text-center">
         <BookMarked className="w-12 h-12 mx-auto mb-4 text-lsc-dark/70 dark:text-lsc-cream/60" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">My Reading Shelf</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Sign in to track your reading.</p>
         <Link to="/login" className="text-lsc-rose dark:text-lsc-rose-light font-medium hover:underline">
           Sign in
         </Link>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -49,7 +50,7 @@ export default function ReadingShelfPage() {
   const totalBooks = allStatuses.length
   if (totalBooks === 0) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <div className="flex items-center gap-3 mb-6">
           <BookMarked className="w-7 h-7 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">My Reading Shelf</h1>
@@ -70,12 +71,12 @@ export default function ReadingShelfPage() {
             Browse the Catalog
           </Link>
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header with title + preferences gear */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
@@ -135,6 +136,6 @@ export default function ReadingShelfPage() {
 
       {/* Confetti overlay */}
       <ConfettiCelebration milestone={justEarned} />
-    </div>
+    </PageContainer>
   )
 }

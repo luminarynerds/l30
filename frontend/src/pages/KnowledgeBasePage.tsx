@@ -38,6 +38,7 @@ import { Link } from 'react-router-dom'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import PageContainer from '@/components/layout/PageContainer'
 
 const ENTRY_TYPE_KEYS = [
   { value: 'faq', labelKey: 'knowledgeBase.entryType.faq', icon: HelpCircle },
@@ -193,7 +194,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center justify-center gap-3">
@@ -700,7 +701,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             </div>
           </ModalBackdrop>
         )}
-      </div>
+      </PageContainer>
     </div>
   )
 }

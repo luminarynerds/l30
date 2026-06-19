@@ -32,6 +32,7 @@ import { API_BASE } from '@/api/types'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import PageContainer from '@/components/layout/PageContainer'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -369,7 +370,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
 
   if (!user) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+      <PageContainer className="py-16 text-center">
         <BookOpen className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
         <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           My Books
@@ -378,7 +379,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
           Sign in to view your borrowed eBooks.
         </p>
         <Link to="/login" className="text-lsc-rose hover:underline">Sign in</Link>
-      </div>
+      </PageContainer>
     )
   }
 

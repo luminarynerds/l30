@@ -21,6 +21,7 @@ import {
   type EquipmentReservation,
   type ReservationStatus,
 } from '../api/equipment-api'
+import PageContainer from '@/components/layout/PageContainer'
 
 type Tab = 'browse' | 'checkouts' | 'reservations'
 
@@ -154,7 +155,7 @@ export default function MyEquipmentPage() {
   ]
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Laptop className="w-8 h-8 text-lsc-rose" />
@@ -449,6 +450,6 @@ export default function MyEquipmentPage() {
           </div>
         </ModalBackdrop>
       )}
-    </div>
+    </PageContainer>
   )
 }

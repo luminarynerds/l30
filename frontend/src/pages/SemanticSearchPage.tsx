@@ -49,6 +49,7 @@ import {
   HybridWeightSlider,
   CollectionFilter,
 } from '../components/catalog/semantic-search/SearchControls'
+import PageContainer from '@/components/layout/PageContainer'
 
 const AUTOCOMPLETE_DEBOUNCE_MS = 150
 
@@ -406,7 +407,7 @@ export default function SemanticSearchPage() {
   const hasResults = results.length > 0 || gems.length > 0 || similarAuthors.length > 0
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <div className="p-2 bg-gradient-to-br from-lsc-rose to-category-600 rounded-xl">
@@ -804,6 +805,6 @@ export default function SemanticSearchPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </PageContainer>
   )
 }

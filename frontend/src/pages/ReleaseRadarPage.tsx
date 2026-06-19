@@ -10,6 +10,7 @@ import { useTranslation} from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import { fetchApi } from '@/api/fetchApi'
+import PageContainer from '@/components/layout/PageContainer'
 
 const PAGE_SIZE = 10
 
@@ -421,19 +422,19 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
   if (!isAuthenticated) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12 text-center">
+      <PageContainer className="py-12 text-center">
         <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-rose mb-4" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">{t('releaseRadar.trackUpcomingBookReleasesFrom')}</p>
         <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-rose hover:bg-lsc-rose/90 text-white rounded-xl font-medium transition-colors">
           Sign in to get started
         </a>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
@@ -601,6 +602,6 @@ export default function ReleaseRadarPage(): React.ReactElement {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

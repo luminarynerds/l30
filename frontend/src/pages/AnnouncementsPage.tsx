@@ -32,6 +32,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 const PRIORITY_KEYS = {
   normal: 'announcements.priorityNormal',
@@ -190,7 +191,7 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -478,7 +479,7 @@ export default function AnnouncementsPage(): React.ReactElement {
           confirmLabel={t('common.delete')}
           confirmVariant="danger"
         />
-      </div>
+      </PageContainer>
     </div>
   )
 }

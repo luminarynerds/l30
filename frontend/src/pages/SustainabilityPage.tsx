@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react'
 import { Leaf, Zap, Car, Smartphone, TrendingDown } from 'lucide-react'
 import api from '@/lib/api-client'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface PublicSummary {
   month: string
@@ -29,7 +30,7 @@ export default function SustainabilityPage() {
   }, [])
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
+    <PageContainer className="py-12">
       <div className="text-center mb-12">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-status-success-100 dark:bg-status-success-900/30 mb-4">
           <Leaf className="w-8 h-8 text-status-success-600 dark:text-status-success-400" />
@@ -143,6 +144,6 @@ export default function SustainabilityPage() {
           Carbon intensity: US grid average (0.494 kgCO<sub>2</sub>/kWh).
         </p>
       </div>
-    </div>
+    </PageContainer>
   )
 }

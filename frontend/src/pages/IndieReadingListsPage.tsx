@@ -13,6 +13,7 @@ import {
   type IndieReadingListSummary,
 } from "@/api/indie-engagement-api"
 import { useBranding } from "@/contexts/BrandingContext"
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function IndieReadingListsPage() {
   const branding = useBranding()
@@ -49,7 +50,7 @@ export default function IndieReadingListsPage() {
   })
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <List className="w-6 h-6 text-lsc-rose" />
@@ -153,6 +154,6 @@ export default function IndieReadingListsPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }
