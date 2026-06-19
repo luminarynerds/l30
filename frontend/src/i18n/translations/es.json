@@ -9052,6 +9052,22 @@
       },
       "videoTutorials": {
         "noVideoTutorialsAvailableYet": "Aún no hay tutoriales en video disponibles."
+      },
+      "staffKnowledgeBase": {
+        "title": "Base de conocimientos del personal",
+        "subtitle": "Políticas, procedimientos, instrucciones y respuestas, todo en un solo lugar",
+        "unanswered": "sin responder",
+        "flagsPending": "reportes pendientes",
+        "tabs": {
+          "howDoI": "¿Cómo hago...?",
+          "articles": "Artículos y políticas",
+          "decisionTrees": "Árboles de decisión",
+          "videos": "Videos",
+          "onboarding": "Incorporación",
+          "askColleague": "Preguntar a un colega",
+          "bookmarks": "Marcadores",
+          "flaggedContent": "Contenido reportado"
+        }
       }
     },
     "learning": {

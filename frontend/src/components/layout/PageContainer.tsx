@@ -16,26 +16,29 @@
  * <PageContainer>            // width="content" (1296px)
  * <PageContainer width="read">  // prose column
  */
-import { type ReactNode } from 'react'
+import { type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 
 import { clsx } from '@/utils/helpers'
 import { PAGE_WIDTH, type PageWidth } from './page-width'
 
-interface PageContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+interface PageContainerProps extends HTMLAttributes<HTMLElement> {
   /** Content-width tier (default: 'content') */
   width?: PageWidth
+  /** Element/component to render as (default: 'div'). Use 'main' for the page landmark. */
+  as?: ElementType
   children?: ReactNode
 }
 
 export default function PageContainer({
+  as: Tag = 'div',
   width = 'content',
   className,
   children,
   ...rest
 }: PageContainerProps): React.ReactElement {
   return (
-    <div className={clsx(PAGE_WIDTH[width], 'mx-auto px-4 sm:px-6 lg:px-8', className)} {...rest}>
+    <Tag className={clsx(PAGE_WIDTH[width], 'mx-auto px-4 sm:px-6 lg:px-8', className)} {...rest}>
       {children}
-    </div>
+    </Tag>
   )
 }

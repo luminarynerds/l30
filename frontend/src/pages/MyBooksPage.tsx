@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
+import { PAGE_WIDTH } from '@/components/layout/page-width'
 import { useAuth } from '@/contexts/AuthContext'
 import { getMyMetisLibCheckouts, returnMetisLibEbook, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import { fetchApi } from '@/lib/api-client'
@@ -417,7 +418,7 @@ export default function MyBooksPage({ embedded }: { embedded?: boolean } = {}): 
     : ''
 
   return (
-    <div className={embedded ? undefined : "max-w-3xl mx-auto px-4 py-8"}>
+    <div className={embedded ? undefined : clsx(PAGE_WIDTH.read, 'mx-auto px-4 py-8')}>
       {/* Rating dialog */}
       {returningBook && (
         <RatingDialog

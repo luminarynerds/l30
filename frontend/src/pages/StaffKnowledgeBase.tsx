@@ -29,6 +29,7 @@ import { useEssentialsMode } from '../contexts/EssentialsModeContext';
 import api from '../api/api';
 import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 type Tab =
   | 'quick-answers'
@@ -143,7 +144,7 @@ export default function StaffKnowledgeBase() {
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-7xl mx-auto px-4 py-6">
+        <PageContainer width="wide" className="py-6">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
               <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />
@@ -183,23 +184,23 @@ export default function StaffKnowledgeBase() {
             )}
           </div>
 
-        </div>
+        </PageContainer>
       </div>
 
       {/* Persistent global search — hidden on quick-answers (which has its own search form) */}
       {activeTab !== 'quick-answers' && (
-        <div className="max-w-7xl mx-auto px-4 pt-4 pb-2">
+        <PageContainer width="wide" className="pt-4 pb-2">
           <KnowledgeBaseSearch
             query={searchQuery}
             onQueryChange={setSearchQuery}
             onSubmit={() => selectTab('articles')}
           />
-        </div>
+        </PageContainer>
       )}
 
       {/* Navigation Tabs */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4">
+        <PageContainer width="wide">
           <div
             role="tablist"
             aria-label={t('aria.staffKnowledgeBase.knowledgeBaseSections')}
@@ -242,17 +243,11 @@ export default function StaffKnowledgeBase() {
               );
             })}
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Content */}
-      <div
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={tabId(activeTab)}
-        tabIndex={0}
-        className="max-w-7xl mx-auto px-4 py-8 outline-none"
-      >
+      <PageContainer width="wide" className="py-8 outline-none" id={panelId} role="tabpanel" aria-labelledby={tabId(activeTab)} tabIndex={0}>
         {activeTab === 'quick-answers' && <QuickAnswers />}
         {activeTab === 'articles' && <ArticleList searchQuery={searchQuery} />}
         {activeTab === 'decision-trees' && <DecisionTreeBrowser />}
@@ -261,7 +256,7 @@ export default function StaffKnowledgeBase() {
         {activeTab === 'qa' && <StaffQA />}
         {activeTab === 'bookmarks' && <BookmarkedArticles />}
         {activeTab === 'flags' && isStaff && <ContentFlagsReview />}
-      </div>
+      </PageContainer>
     </div>
     </AdminShell>
   );

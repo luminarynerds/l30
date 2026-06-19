@@ -28,6 +28,7 @@ if (!['wide', 'content', 'read', 'form'].includes(tier) || files.length === 0) {
 }
 
 const MANAGED = new Set(['StandardPageLayout', 'PageContainer'])
+const ROOT_TAGS = new Set(['div', 'main', 'section'])
 const SIG_WIDTH = /^max-w-(2xl|3xl|4xl|5xl|6xl|7xl|\[\d+px\])$/
 const isGutterPx = (c) => /^(sm:|md:|lg:|xl:)?px-\d/.test(c)
 // Strip only width + horizontal gutters (PageContainer re-adds the same px).
@@ -38,7 +39,7 @@ const hasSignature = (cs) =>
 
 function signatureClasses(el) {
   const opening = el.getOpeningElement && el.getOpeningElement()
-  if (!opening || opening.getTagNameNode().getText() !== 'div') return null
+  if (!opening || !ROOT_TAGS.has(opening.getTagNameNode().getText())) return null
   const attr = opening.getAttribute('className')
   if (!attr || attr.getKind() !== SyntaxKind.JsxAttribute) return null
   const init = attr.getInitializer()
@@ -99,11 +100,13 @@ function transform(el, classes) {
   const remaining = classes.filter((c) => !isLayout(c))
   const open = el.getOpeningElement()
   const close = el.getClosingElement()
+  const tag = open.getTagNameNode().getText()
   const others = open
     .getAttributes()
     .filter((a) => !(a.getKind() === SyntaxKind.JsxAttribute && a.getNameNode().getText() === 'className'))
     .map((a) => a.getText())
   const parts = []
+  if (tag !== 'div') parts.push(`as="${tag}"`)
   if (tier !== 'content') parts.push(`width="${tier}"`)
   if (remaining.length) parts.push(`className="${remaining.join(' ')}"`)
   parts.push(...others)
