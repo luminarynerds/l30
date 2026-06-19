@@ -24,6 +24,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { getMyMetisLibCheckouts, returnMetisLibEbook, getMetisLibDownloadUrl, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 function DownloadButton({ accessId, title }: { accessId: number; title: string }): React.ReactElement {
   const [loading, setLoading] = useState(false)
@@ -149,7 +150,7 @@ export default function MyEbooksPage(): React.ReactElement {
 
   if (!user) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+      <PageContainer className="py-16 text-center">
         <BookOpen className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
         <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           My eBooks
@@ -160,12 +161,12 @@ export default function MyEbooksPage(): React.ReactElement {
         <Link to="/login" className="text-lsc-rose hover:underline">
           Sign in
         </Link>
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -239,6 +240,6 @@ export default function MyEbooksPage(): React.ReactElement {
           </Link>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

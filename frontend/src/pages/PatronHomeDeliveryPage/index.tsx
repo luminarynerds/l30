@@ -27,6 +27,7 @@ import { EnrollmentTab } from "./EnrollmentManagement"
 import { DeliveriesTab } from "./DeliverySchedule"
 import { PreferencesTab } from "./ReadingPreferences"
 import { RequestsTab } from "./ItemRequests"
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function PatronHomeDeliveryPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -109,7 +110,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-cream dark:bg-earth-900">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
@@ -182,7 +183,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
             <RequestsTab />
           )}
         </div>
-      </div>
+      </PageContainer>
     </div>
   )
 }

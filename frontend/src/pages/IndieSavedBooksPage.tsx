@@ -13,6 +13,7 @@ import { getMyBookmarks } from '@/api/indie-engagement-api'
 import { getPublicBookDetail, generateSlug, type BookDetailPublic } from '@/api/indie-catalog-api'
 import BookmarkButton from '@/components/indie/BookmarkButton'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function IndieSavedBooksPage() {
   const branding = useBranding()
@@ -48,7 +49,7 @@ export default function IndieSavedBooksPage() {
   const loading = isLoading || booksLoading
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="flex items-center gap-3 mb-6">
         <Bookmark className="w-6 h-6 text-lsc-rose" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -116,6 +117,6 @@ export default function IndieSavedBooksPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

@@ -41,6 +41,7 @@ import {
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function EbookDetailPage(): React.ReactElement {
   const branding = useBranding()
@@ -188,7 +189,7 @@ export default function EbookDetailPage(): React.ReactElement {
 
   if (error || !ebook) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-16 text-center">
+      <PageContainer className="py-16 text-center">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-status-danger-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           eBook Not Found
@@ -199,7 +200,7 @@ export default function EbookDetailPage(): React.ReactElement {
         <Link to="/ebooks" className="text-lsc-rose hover:underline">
           Browse eBooks
         </Link>
-      </div>
+      </PageContainer>
     )
   }
 
@@ -213,7 +214,7 @@ export default function EbookDetailPage(): React.ReactElement {
   const SourceIcon = isOpenAccess ? Globe : Feather
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <PageContainer className="py-8 space-y-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
         <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-rose transition-colors">
@@ -514,6 +515,6 @@ export default function EbookDetailPage(): React.ReactElement {
           )}
         </div>
       </div>
-    </div>
+    </PageContainer>
   )
 }

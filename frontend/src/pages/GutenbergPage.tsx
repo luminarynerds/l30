@@ -31,6 +31,7 @@ import {
   PenLine,
   ShieldCheck,
 } from 'lucide-react'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Genre {
   id: string
@@ -218,7 +219,7 @@ export default function GutenbergPage(): React.ReactElement {
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
       {/* Hero Section */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <PageContainer className="py-12">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
               <Library className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
@@ -249,12 +250,12 @@ export default function GutenbergPage(): React.ReactElement {
               )
             })}
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Why We're Winding Down Commercial Digital Platforms */}
       <div className="bg-status-warning-50 dark:bg-status-warning-900/30 border-b border-status-warning-200 dark:border-status-warning-800/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <PageContainer className="py-10">
           <div className="flex items-start gap-3 mb-6">
             <div className="p-2 bg-status-warning-100 dark:bg-status-warning-900/50 rounded-lg flex-shrink-0">
               <AlertTriangle className="w-6 h-6 text-status-warning-600 dark:text-status-warning-400" aria-hidden="true" />
@@ -338,11 +339,11 @@ export default function GutenbergPage(): React.ReactElement {
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+      <PageContainer className="py-8 space-y-12">
         {/* Search Section */}
         <section>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
@@ -767,7 +768,7 @@ export default function GutenbergPage(): React.ReactElement {
             - Norman Cousins
           </p>
         </section>
-      </div>
+      </PageContainer>
     </div>
   )
 }

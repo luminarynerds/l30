@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import { Library, BookOpen, Loader2, ArrowLeft } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { getMetisLibCollections } from '@/api/domains/catalog/metislib-api'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function EbookCollectionsPage(): React.ReactElement {
   const { data, isLoading } = useQuery({
@@ -15,7 +16,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
   })
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Back link */}
       <Link to="/ebooks" className="inline-flex items-center gap-1.5 text-sm text-earth-600 dark:text-lsc-cream/50 hover:text-lsc-rose mb-6 transition-colors">
         <ArrowLeft className="w-4 h-4" />
@@ -80,6 +81,6 @@ export default function EbookCollectionsPage(): React.ReactElement {
           </Link>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

@@ -14,6 +14,7 @@ import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import { useAuth } from '@/contexts/AuthContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface AvailabilitySlot {
   start_time: string
@@ -477,7 +478,7 @@ export default function RoomBookingPage() {
   if (submitted) {
     const isPending = submittedStatus === 'pending'
     return (
-      <div className="max-w-2xl mx-auto px-4 py-12 text-center">
+      <PageContainer className="py-12 text-center">
         <div className={`p-8 rounded-xl border ${
           isPending
             ? 'bg-status-warning-50 dark:bg-status-warning-900/20 border-status-warning-200 dark:border-status-warning-900/30'
@@ -518,13 +519,13 @@ export default function RoomBookingPage() {
             </button>
           </div>
         </div>
-      </div>
+      </PageContainer>
     )
   }
 
   // ── Main layout ───────────────────────────────────────────────────
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Polite live region for dynamic announcements (room selection, availability) */}
       <div aria-live="polite" aria-atomic="true" className="sr-only" role="status">
         {liveAnnouncement}
@@ -1205,6 +1206,6 @@ export default function RoomBookingPage() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

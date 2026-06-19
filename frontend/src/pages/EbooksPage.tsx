@@ -32,6 +32,7 @@ import {
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
+import PageContainer from '@/components/layout/PageContainer'
 
 function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'normal' | 'large' }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
@@ -171,7 +172,7 @@ export default function EbooksPage(): React.ReactElement {
   const totalPages = catalog?.pages ?? 1
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       {/* Hero Header */}
       <div className="mb-10 text-center">
         <h1 className="font-serif text-4xl md:text-5xl font-bold text-lsc-dark dark:text-lsc-cream mb-3">
@@ -326,6 +327,6 @@ export default function EbooksPage(): React.ReactElement {
           </div>
         )}
       </section>
-    </div>
+    </PageContainer>
   )
 }
