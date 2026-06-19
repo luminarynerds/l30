@@ -196,6 +196,11 @@ class LessonMediaUploadResponse(BaseModel):
     url: str
 
 
+class CourseMediaUploadResponse(BaseModel):
+    media_type: str
+    url: str
+
+
 # Module schemas
 class ModuleBase(BaseModel):
     title: str = Field(..., max_length=200)
