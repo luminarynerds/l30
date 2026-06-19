@@ -668,7 +668,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">
+              <table className="w-full divide-y divide-lsc-border dark:divide-earth-700">
                 <thead className="bg-lsc-cream dark:bg-earth-800">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Title</th>

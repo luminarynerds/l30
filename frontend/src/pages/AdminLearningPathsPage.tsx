@@ -70,7 +70,7 @@ export default function AdminLearningPathsPage() {
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLearningPaths.noLearningPathsYet')}</div>
       ) : (
         <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700">
-          <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">
+          <table className="w-full divide-y divide-lsc-border dark:divide-earth-700">
             <thead className="bg-lsc-cream dark:bg-earth-700">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
