@@ -109,7 +109,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     return user?.is_board_member ? label + ' / Board' : label
   }, [role, user?.is_board_member])
 
-  const renderLink = (item: { label: string; path: string; icon?: React.ElementType; badge?: 'pendingFlags' }) => {
+  const renderLink = (item: Pick<RailItem, "label" | "path" | "badge"> & { icon?: React.ElementType }) => {
     const ItemIcon = item.icon
     const active = isActive(item.path)
     return (
