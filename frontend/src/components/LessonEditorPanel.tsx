@@ -180,7 +180,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
   // Guard: no autosave until title is non-blank.
   const autoSaveSnapshot: AutoSaveSnapshot = { lesson, quizQuestions };
 
-  const autoSavePanel = useCallback(async (snapshot: AutoSaveSnapshot) => {
+  // Persist a snapshot to an EXPLICIT lesson id. Taking the target id as an
+  // argument (instead of closing over the panel's current lessonId) is what
+  // makes the switch-flush safe: when navigating away we must write the
+  // OUTGOING lesson, never the one being navigated to. See the flush effect.
+  const putLessonSnapshot = useCallback(async (targetLessonId: number, snapshot: AutoSaveSnapshot) => {
     const { lesson: data, quizQuestions: questions } = snapshot;
     const payload = {
       title: data.title,
@@ -194,14 +198,18 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
       visual_aid_url: data.visual_aid_url || null,
       audio_narration_url: data.audio_narration_url || null,
     };
-    await api.put(`/learning/lessons/${lessonId}`, payload);
+    await api.put(`/learning/lessons/${targetLessonId}`, payload);
 
     // Quiz questions: save alongside lesson fields in the same autosave pass.
     if (data.lesson_type === 'quiz') {
-      await saveQuizQuestionsFor(lessonId, questions);
+      await saveQuizQuestionsFor(targetLessonId, questions);
     }
-  // lessonId is stable for the lifetime of this panel render
-  }, [lessonId]);
+  }, []);
+
+  const autoSavePanel = useCallback(
+    (snapshot: AutoSaveSnapshot) => putLessonSnapshot(lessonId, snapshot),
+    [lessonId, putLessonSnapshot],
+  );
 
   const autoSaveEnabled = !loading && !saving && !!lesson.title.trim();
 
@@ -209,7 +217,6 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
     status: autoSaveStatus,
     lastSaved: autoSaveLastSaved,
     error: autoSaveError,
-    forceSave,
   } = useAutoSave<AutoSaveSnapshot>({
     data: autoSaveSnapshot,
     onSave: autoSavePanel,
@@ -217,19 +224,37 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
     enabled: autoSaveEnabled,
   });
 
-  // Flush pending autosave when unmounting (switching lessons) so unsaved work
-  // is not silently dropped. Guard: same condition as the autosave enabled flag.
-  const forceSaveRef = useRef(forceSave);
-  forceSaveRef.current = forceSave;
+  // Flush genuinely-unsaved edits to the lesson being navigated AWAY from.
+  //
+  // Refs float forward to the latest render, but on a lesson switch this
+  // cleanup runs BEFORE the incoming lesson's fetch resolves, so snapshotRef
+  // still holds the OUTGOING lesson's data -- and we PUT it to the captured
+  // outgoing id. Previously this flushed the floating forceSave, which wrote
+  // the outgoing content to the INCOMING lesson id and corrupted siblings just
+  // by clicking through the outline (data-loss incident 2026-06-19). The dirty
+  // check (snapshot vs the loaded baseline) keeps a no-edit click from
+  // rewriting an untouched lesson at all.
+  const snapshotRef = useRef(autoSaveSnapshot);
+  snapshotRef.current = autoSaveSnapshot;
   const autoSaveEnabledRef = useRef(autoSaveEnabled);
   autoSaveEnabledRef.current = autoSaveEnabled;
+  const baselineRef = useRef<string>('');
   useEffect(() => {
+    // Re-baseline only when a different lesson finishes loading, not on edits.
+    if (!loading) {
+      baselineRef.current = JSON.stringify(autoSaveSnapshot);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, lessonId]);
+  useEffect(() => {
+    const outgoingLessonId = lessonId;
     return () => {
-      if (autoSaveEnabledRef.current) {
-        void forceSaveRef.current();
-      }
+      if (!autoSaveEnabledRef.current) return;
+      const snapshot = snapshotRef.current;
+      if (JSON.stringify(snapshot) === baselineRef.current) return;
+      void putLessonSnapshot(outgoingLessonId, snapshot);
     };
-  }, [lessonId]);
+  }, [lessonId, putLessonSnapshot]);
 
   const saveQuizQuestionsFor = async (id: number, questions: QuizQuestion[]) => {
     for (let i = 0; i < questions.length; i++) {
@@ -735,42 +760,19 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
             </div>
           )}
 
-          {/* Sandbox/Lab Content */}
+          {/* Sandbox/Lab Content -- edits content.body, which LabBody renders */}
           {(lesson.lesson_type === 'sandbox' || lesson.lesson_type === 'lab') && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Instructions
+                <label htmlFor="panel-lesson-lab-body" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Content <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(Markdown -- shown to patrons)</span>
                 </label>
                 <textarea
-                  rows={6}
-                  value={(lesson.content.instructions as string) || ''}
-                  onChange={(e) => updateContent('instructions', e.target.value)}
+                  id="panel-lesson-lab-body"
+                  rows={18}
+                  value={(lesson.content.body as string) || ''}
+                  onChange={(e) => updateContent('body', e.target.value)}
                   placeholder={t('admin.adminLessonEditor.stepByStepInstructionsFor')}
-                  className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Starter Code / Template
-                </label>
-                <textarea
-                  rows={8}
-                  value={(lesson.content.starter_code as string) || ''}
-                  onChange={(e) => updateContent('starter_code', e.target.value)}
-                  placeholder={t('placeholder.adminLessonEditor.starterCodeOrTemplate')}
-                  className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Expected Solution (for reference)
-                </label>
-                <textarea
-                  rows={8}
-                  value={(lesson.content.solution as string) || ''}
-                  onChange={(e) => updateContent('solution', e.target.value)}
-                  placeholder={t('placeholder.adminLessonEditor.expectedSolution')}
                   className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm"
                 />
               </div>

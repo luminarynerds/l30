@@ -242,4 +242,80 @@ describe('LessonEditorPanel', () => {
     // PUT (update) is expected; POST (create) must never be called for an existing question.
     expect(apiMock.post).not.toHaveBeenCalled()
   })
+
+  // Fix 2 regression: lab/sandbox lessons store their patron-facing text in
+  // content.body (LabBody renders it). The editor previously bound to
+  // content.instructions/starter_code/solution, so the body was invisible and
+  // uneditable. The editor must expose content.body for lab/sandbox lessons.
+  it('lab lesson edits content.body, not instructions/starter/solution', async () => {
+    apiMock.get.mockResolvedValue({
+      id: 12,
+      module_id: 1,
+      title: 'Sticky Note Lab',
+      lesson_type: 'lab',
+      content: { body: '# Sticky Note\n\nDo the thing.' },
+      quiz_questions: [],
+      estimated_minutes: 15,
+      sensory_notes: '',
+      facilitator_notes: '',
+      xp_reward: 15,
+      summary: '',
+      visual_aid_url: '',
+      audio_narration_url: '',
+    })
+
+    const { container } = render(<LessonEditorPanel lessonId={12} onClose={vi.fn()} />)
+    await screen.findByDisplayValue('Sticky Note Lab')
+
+    const bodyField = container.querySelector('#panel-lesson-lab-body') as HTMLTextAreaElement | null
+    expect(bodyField).not.toBeNull()
+    expect(bodyField!.tagName).toBe('TEXTAREA')
+    // Bound to content.body (what LabBody renders), not instructions/starter/solution.
+    expect(bodyField!.value).toContain('Do the thing.')
+
+    // The dead, never-rendered fields are gone.
+    expect(screen.queryByText('Starter Code / Template')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Expected Solution/)).not.toBeInTheDocument()
+  })
+
+  // Fix 1 regression (data-loss incident 2026-06-19): switching lessons must
+  // NOT write the outgoing lesson's content to the incoming lesson id. With no
+  // edits the switch-flush must not PUT at all (dirty-gated), and it must never
+  // target the new id carrying the old body.
+  it('does not flush outgoing lesson content onto the incoming lesson id', async () => {
+    apiMock.get.mockImplementation((url: string) => {
+      if (url.endsWith('/lessons/10')) {
+        return Promise.resolve({
+          id: 10, module_id: 1, title: 'Lesson Ten', lesson_type: 'lab',
+          content: { body: 'TEN BODY' }, quiz_questions: [],
+          estimated_minutes: 10, sensory_notes: '', facilitator_notes: '',
+          xp_reward: 10, summary: '', visual_aid_url: '', audio_narration_url: '',
+        })
+      }
+      return Promise.resolve({
+        id: 20, module_id: 1, title: 'Lesson Twenty', lesson_type: 'lab',
+        content: { body: 'TWENTY BODY' }, quiz_questions: [],
+        estimated_minutes: 10, sensory_notes: '', facilitator_notes: '',
+        xp_reward: 10, summary: '', visual_aid_url: '', audio_narration_url: '',
+      })
+    })
+
+    const { rerender } = render(<LessonEditorPanel lessonId={10} onClose={vi.fn()} />)
+    await screen.findByDisplayValue('Lesson Ten')
+
+    // Switch lessons with no edits.
+    rerender(<LessonEditorPanel lessonId={20} onClose={vi.fn()} />)
+    await screen.findByDisplayValue('Lesson Twenty')
+
+    const corrupting = apiMock.put.mock.calls.find(
+      ([url, payload]) =>
+        url.endsWith('/lessons/20') && payload?.content?.body === 'TEN BODY',
+    )
+    expect(corrupting).toBeUndefined()
+
+    const anyPutTo20 = apiMock.put.mock.calls.some(([url]) =>
+      url.endsWith('/lessons/20'),
+    )
+    expect(anyPutTo20).toBe(false)
+  })
 })
