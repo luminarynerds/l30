@@ -29,6 +29,7 @@ import { NarrativePromptsPanel } from '../../components/board/NarrativePromptsPa
 import { WebsiteTrafficCard } from '../../components/board/WebsiteTrafficCard'
 import { EmailReportModal } from '../../components/board/EmailReportModal'
 import { BoardReportGeneratorForm } from '../../components/board/BoardReportGeneratorForm'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function BoardReportsPage() {
   const { t } = useTranslation()
@@ -160,7 +161,7 @@ export default function BoardReportsPage() {
   if (loading && reports.length === 0 && !previewData) {
     return (
       <>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <div className="motion-safe:animate-pulse space-y-4">
             <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -174,14 +175,14 @@ export default function BoardReportsPage() {
               ))}
             </div>
           </div>
-        </div>
+        </PageContainer>
       </>
     );
   }
 
   return (
     <>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -471,7 +472,7 @@ export default function BoardReportsPage() {
             }}
           />
         )}
-      </div>
+      </PageContainer>
     </>
   );
 }

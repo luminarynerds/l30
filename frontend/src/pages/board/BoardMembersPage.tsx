@@ -10,6 +10,7 @@ import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
 import { useBranding } from '@/contexts/BrandingContext'
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMember {
   id: number;
@@ -107,7 +108,7 @@ export default function BoardMembersPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -116,13 +117,13 @@ export default function BoardMembersPage() {
             ))}
           </div>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
     <>
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       {/* Page header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
@@ -266,7 +267,7 @@ export default function BoardMembersPage() {
           .
         </p>
       </div>
-    </div>
+    </PageContainer>
   </>
   );
 }

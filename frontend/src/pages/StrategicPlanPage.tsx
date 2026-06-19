@@ -15,6 +15,7 @@ import toast from "react-hot-toast";
 import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface Metric {
   name: string;
@@ -215,18 +216,18 @@ export default function StrategicPlanPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   if (!dashboard?.has_active_plan || !plan) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="text-center py-16">
           <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
@@ -237,14 +238,14 @@ export default function StrategicPlanPage() {
             </p>
           )}
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   const progress = dashboard.progress!;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-6xl">
+    <PageContainer className="py-8">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -644,6 +645,6 @@ export default function StrategicPlanPage() {
         onConfirm={() => { pendingAction?.(); setConfirmOpen(false); setPendingAction(null) }}
         onCancel={() => { setConfirmOpen(false); setPendingAction(null) }}
       />
-    </div>
+    </PageContainer>
   );
 }

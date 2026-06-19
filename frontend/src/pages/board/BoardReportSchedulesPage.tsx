@@ -11,6 +11,7 @@ import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface ReportSchedule {
   id: number;
@@ -115,7 +116,7 @@ export default function BoardReportSchedulesPage() {
   if (loading) {
     return (
       <>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <div className="motion-safe:animate-pulse space-y-4">
             <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
             <div className="space-y-3">
@@ -124,14 +125,14 @@ export default function BoardReportSchedulesPage() {
               ))}
             </div>
           </div>
-        </div>
+        </PageContainer>
       </>
     );
   }
 
   return (
     <>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
           <div>
@@ -283,7 +284,7 @@ export default function BoardReportSchedulesPage() {
           onConfirm={confirmDeleteSchedule}
           onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
         />
-      </div>
+      </PageContainer>
     </>
   );
 }

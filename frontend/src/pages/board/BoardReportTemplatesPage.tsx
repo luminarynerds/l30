@@ -11,6 +11,7 @@ import api from "../../api/api";
 import toast from "react-hot-toast";
 import { API_BASE } from '@/api/types'
 import { useTranslation} from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface ReportTemplate {
   id: number;
@@ -77,7 +78,7 @@ export default function BoardReportTemplatesPage() {
   if (loading) {
     return (
       <>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <div className="motion-safe:animate-pulse space-y-4">
             <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
             <div className="space-y-3">
@@ -86,14 +87,14 @@ export default function BoardReportTemplatesPage() {
               ))}
             </div>
           </div>
-        </div>
+        </PageContainer>
       </>
     );
   }
 
   return (
     <>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Header */}
         <div className="mb-8 flex justify-between items-start">
           <div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Report Templates</h1></div>
@@ -232,7 +233,7 @@ export default function BoardReportTemplatesPage() {
           onConfirm={confirmDeleteTemplate}
           onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
         />
-      </div>
+      </PageContainer>
     </>
   );
 }

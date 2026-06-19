@@ -21,6 +21,7 @@ import {
 import api from "../../api/api"
 import { API_BASE } from "@/api/types"
 import { useBranding } from '@/contexts/BrandingContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMeeting {
   id: number
@@ -200,7 +201,7 @@ export default function BoardDashboardPage() {
   if (loading) {
     return (
       <>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer className="py-8">
           <div className="motion-safe:animate-pulse space-y-6">
             <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3"></div>
             <div className="h-48 bg-earth-200 dark:bg-earth-600 rounded-xl"></div>
@@ -209,14 +210,14 @@ export default function BoardDashboardPage() {
               <div className="h-64 bg-earth-200 dark:bg-earth-600 rounded-xl"></div>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </>
     )
   }
 
   return (
     <>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         {/* Page Header */}
         <div className="mb-8">
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -404,7 +405,7 @@ export default function BoardDashboardPage() {
             ))}
           </div>
         </section>
-      </div>
+      </PageContainer>
     </>
   )
 }

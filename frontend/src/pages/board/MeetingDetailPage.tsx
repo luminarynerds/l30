@@ -10,6 +10,7 @@ import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface BoardMeeting {
   id: number;
@@ -189,31 +190,31 @@ export default function MeetingDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="motion-safe:animate-pulse space-y-4">
           <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
           <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   if (error || !meeting) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4 print:hidden">
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
         <div className="bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-6">
           <p className="text-status-danger-700 dark:text-status-danger-300">{error || "Meeting not found"}</p>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
     <>
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <Link to="/board/meetings" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4 print:hidden">
         <ChevronLeft className="h-4 w-4" /> Back to Meetings
       </Link>
@@ -453,7 +454,7 @@ export default function MeetingDetailPage() {
           </nav>
         </div>
       </div>
-    </div>
+    </PageContainer>
   </>
   );
 }
