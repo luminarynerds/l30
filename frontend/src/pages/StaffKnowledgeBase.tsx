@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useRef, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   BookOpen,
@@ -40,7 +41,10 @@ type Tab =
   | 'flags';
 
 export default function StaffKnowledgeBase() {
-  const [activeTab, setActiveTab] = useState<Tab>('quick-answers');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const SECTION_IDS: Tab[] = ['quick-answers','articles','decision-trees','videos','onboarding','qa','bookmarks','flags'];
+  const rawSection = searchParams.get('section') as Tab | null;
+  const activeTab: Tab = rawSection && SECTION_IDS.includes(rawSection) ? rawSection : 'quick-answers';
   const [searchQuery, setSearchQuery] = useState('');
   const { user } = useAuth();
   const { isEssentialsMode } = useEssentialsMode();
@@ -97,7 +101,7 @@ export default function StaffKnowledgeBase() {
   const activeIndex = Math.max(0, tabs.findIndex(tab => tab.id === activeTab));
 
   const selectTab = (id: Tab) => {
-    setActiveTab(id);
+    setSearchParams({ section: id }, { replace: false });
     setSearchQuery('');
   };
 
@@ -196,7 +200,8 @@ export default function StaffKnowledgeBase() {
           <div
             role="tablist"
             aria-label={t('aria.staffKnowledgeBase.knowledgeBaseSections')}
-            className="flex overflow-x-auto gap-1"
+            aria-orientation="horizontal"
+            className="flex flex-wrap gap-2 py-2"
           >
             {tabs.map((tab, index) => {
               const Icon = tab.icon;
@@ -216,13 +221,13 @@ export default function StaffKnowledgeBase() {
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => selectTab(tab.id)}
                   onKeyDown={handleTabKeyDown}
-                  className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-full font-medium text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 ${
                     isActive
-                      ? 'border-lsc-rose text-lsc-rose dark:text-lsc-rose-light'
-                      : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100 hover:border-lsc-border dark:hover:border-earth-600'
+                      ? 'bg-lsc-rose text-white'
+                      : 'bg-earth-100 text-earth-700 hover:bg-earth-200 dark:bg-earth-700 dark:text-earth-200 dark:hover:bg-earth-600'
                   } ${deemphasized ? 'opacity-60' : ''}`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4" aria-hidden />
                   {tab.label}
                   {/* Badge counts are decluttered in EssentialsMode. */}
                   {!isEssentialsMode && badge !== undefined && badge > 0 && (
