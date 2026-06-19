@@ -186,14 +186,16 @@ export default function StaffKnowledgeBase() {
         </div>
       </div>
 
-      {/* Persistent global search — always visible regardless of active section */}
-      <div className="max-w-7xl mx-auto px-4 pt-4 pb-2">
-        <KnowledgeBaseSearch
-          query={searchQuery}
-          onQueryChange={setSearchQuery}
-          onSubmit={() => selectTab('articles')}
-        />
-      </div>
+      {/* Persistent global search — hidden on quick-answers (which has its own search form) */}
+      {activeTab !== 'quick-answers' && (
+        <div className="max-w-7xl mx-auto px-4 pt-4 pb-2">
+          <KnowledgeBaseSearch
+            query={searchQuery}
+            onQueryChange={setSearchQuery}
+            onSubmit={() => selectTab('articles')}
+          />
+        </div>
+      )}
 
       {/* Navigation Tabs */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
