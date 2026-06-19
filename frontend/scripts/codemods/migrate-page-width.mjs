@@ -33,7 +33,7 @@ const SIG_WIDTH = /^max-w-(2xl|3xl|4xl|5xl|6xl|7xl|\[\d+px\])$/
 const isGutterPx = (c) => /^(sm:|md:|lg:|xl:)?px-\d/.test(c)
 // Strip only width + horizontal gutters (PageContainer re-adds the same px).
 // Keep py-* and everything else so vertical spacing is unchanged.
-const isLayout = (c) => SIG_WIDTH.test(c) || c === 'mx-auto' || isGutterPx(c)
+const isLayout = (c) => SIG_WIDTH.test(c) || c === 'mx-auto' || c === 'container' || isGutterPx(c)
 const hasSignature = (cs) =>
   cs.some((c) => SIG_WIDTH.test(c)) && cs.includes('mx-auto') && cs.some(isGutterPx)
 

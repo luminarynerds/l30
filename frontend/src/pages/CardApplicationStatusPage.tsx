@@ -15,6 +15,7 @@ import {
   type CardApplicationPublicStatus,
 } from '@/api/card-applications-api'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return ''
@@ -101,7 +102,7 @@ export default function CardApplicationStatusPage(): React.ReactElement {
   })
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
+    <PageContainer className="py-12">
       <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50 mb-2">
         {t('cardApplication.statusPage.title', 'Application Status')}
       </h1>
@@ -194,6 +195,6 @@ export default function CardApplicationStatusPage(): React.ReactElement {
           </dl>
         </article>
       )}
-    </main>
+    </PageContainer>
   )
 }
