@@ -38,6 +38,7 @@ import { PackageOpen } from 'lucide-react'
 import { type LucideIcon } from 'lucide-react'
 
 import PageSkeleton from '@/components/PageSkeleton'
+import { PAGE_WIDTH, type PageWidth } from '@/components/layout/page-width'
 
 interface StandardPageLayoutProps {
   /** Page heading (rendered as h1) */
@@ -57,15 +58,18 @@ interface StandardPageLayoutProps {
   /** CTA button in the empty state */
   emptyAction?: { label: string; href: string }
   /** Max width of the page container (default: '6xl') */
-  maxWidth?: 'md' | 'lg' | 'xl' | '6xl' | '7xl'
+  maxWidth?: PageWidth | (string & {})
 }
 
-const maxWidthMap: Record<string, string> = {
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
-  '6xl': 'max-w-6xl',
-  '7xl': 'max-w-7xl',
+// Resolve a (possibly legacy) maxWidth value to a content-width class.
+// Canonical tiers live in PAGE_WIDTH (single source of truth); legacy values
+// that historically fell back to 6xl keep doing so. The 7xl passthrough is
+// deprecated (only /branches) and should migrate to a tier.
+function resolveWidthClass(maxWidth: string): string {
+  if (maxWidth in PAGE_WIDTH) return PAGE_WIDTH[maxWidth as PageWidth]
+  if (maxWidth === 'xl') return PAGE_WIDTH.form
+  if (maxWidth === '7xl') return 'max-w-7xl'
+  return PAGE_WIDTH.content
 }
 
 export default function StandardPageLayout({
@@ -79,7 +83,7 @@ export default function StandardPageLayout({
   emptyAction,
   maxWidth = '6xl',
 }: StandardPageLayoutProps): React.ReactElement {
-  const containerClass = maxWidthMap[maxWidth] ?? maxWidthMap['6xl']
+  const containerClass = resolveWidthClass(maxWidth)
 
   return (
     <div className={`${containerClass} mx-auto px-4 sm:px-6 lg:px-8`}>
