@@ -116,65 +116,63 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
 
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
 
-  // Fix 4: wrap fetchLesson in useCallback keyed on lessonId so the effect
-  // dependency is accurate and the closure captures the correct lessonId.
-  const fetchLesson = useCallback(async () => {
-    // Fix 3: clear stale quiz data immediately so a failed/empty refetch
-    // doesn't leave the previous lesson's questions visible.
-    setQuizQuestions([]);
-    // Fix 4: capture lessonId at the start of this fetch so stale-check
-    // guards below can detect if lessonId changed during an await.
-    const capturedLessonId = lessonId;
-    try {
-      setLoading(true);
-      const response = await api.get(`/learning/lessons/${lessonId}`);
-      // Fix 4: stale-check — bail if lessonId changed while we were waiting.
-      if (lessonId !== capturedLessonId) return;
-      const data = response.data || response;
-
-      const isArticle = (data.lesson_type as LessonType) === 'article';
-      const rawBody = (data.content?.body as string) || "";
-      const loadedContent = isArticle
-        ? { ...(data.content || {}), body: toEditorHtml(rawBody) }
-        : (data.content || { body: "" });
-
-      setLesson({
-        id: data.id,
-        module_id: data.module_id,
-        title: data.title,
-        lesson_type: data.lesson_type,
-        content: loadedContent,
-        estimated_minutes: data.estimated_minutes,
-        sensory_notes: data.sensory_notes || "",
-        facilitator_notes: data.facilitator_notes || "",
-        xp_reward: data.xp_reward || 10,
-        summary: data.summary || "",
-        visual_aid_url: data.visual_aid_url || "",
-        audio_narration_url: data.audio_narration_url || "",
-      });
-
-      if (isArticle) {
-        rteRef.current?.setContent(toEditorHtml(rawBody));
-      }
-
-      if (data.quiz_questions) {
-        setQuizQuestions(data.quiz_questions.map((q: QuizQuestion) => ({
-          ...q,
-          options: q.options || [],
-          explanation: q.explanation || "",
-        })));
-      }
-    } catch (_err) {
-      Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
-      toast.error(t('admin.adminLessonEditor.failedToLoadLesson'));
-    } finally {
-      setLoading(false);
-    }
-  }, [lessonId, t]);
-
   useEffect(() => {
-    fetchLesson();
-  }, [fetchLesson]);
+    let cancelled = false;
+    // Clear stale quiz data immediately so a previous lesson's questions
+    // don't remain visible while the new fetch is in flight.
+    setQuizQuestions([]);
+
+    (async () => {
+      try {
+        setLoading(true);
+        const response = await api.get(`/learning/lessons/${lessonId}`);
+        // If lessonId changed (or panel unmounted) while awaiting, discard result.
+        if (cancelled) return;
+        const data = response.data || response;
+
+        const isArticle = (data.lesson_type as LessonType) === 'article';
+        const rawBody = (data.content?.body as string) || "";
+        const loadedContent = isArticle
+          ? { ...(data.content || {}), body: toEditorHtml(rawBody) }
+          : (data.content || { body: "" });
+
+        setLesson({
+          id: data.id,
+          module_id: data.module_id,
+          title: data.title,
+          lesson_type: data.lesson_type,
+          content: loadedContent,
+          estimated_minutes: data.estimated_minutes,
+          sensory_notes: data.sensory_notes || "",
+          facilitator_notes: data.facilitator_notes || "",
+          xp_reward: data.xp_reward || 10,
+          summary: data.summary || "",
+          visual_aid_url: data.visual_aid_url || "",
+          audio_narration_url: data.audio_narration_url || "",
+        });
+
+        if (isArticle) {
+          rteRef.current?.setContent(toEditorHtml(rawBody));
+        }
+
+        if (data.quiz_questions) {
+          setQuizQuestions(data.quiz_questions.map((q: QuizQuestion) => ({
+            ...q,
+            options: q.options || [],
+            explanation: q.explanation || "",
+          })));
+        }
+      } catch (_err) {
+        if (cancelled) return;
+        Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
+        toast.error(t('admin.adminLessonEditor.failedToLoadLesson'));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [lessonId, t]);
 
   // Unified autosave: article fields + quiz questions on the same 2s debounce.
   // Guard: no autosave until title is non-blank.

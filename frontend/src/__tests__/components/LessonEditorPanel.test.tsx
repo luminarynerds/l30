@@ -126,6 +126,68 @@ describe('LessonEditorPanel', () => {
     expect(labels).toHaveLength(1)
   })
 
+  // Real bug vector: a NEW quiz question (isNew: true, no id) must be POSTed
+  // exactly once even if the autosave debounce fires a second time before the
+  // state write from the first save has settled. Pre-fix: the second debounce
+  // would see isNew still true (stale closure) and POST again, creating a dupe.
+  // Post-fix: saveQuizQuestionsFor writes the server id back via setQuizQuestions,
+  // so the second debounce's snapshot has id set and calls PUT instead.
+  it('calls POST exactly once for a new question across two debounce cycles', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+
+    apiMock.get.mockResolvedValue({
+      id: 7,
+      module_id: 1,
+      title: 'Quiz lesson',
+      lesson_type: 'quiz',
+      content: {},
+      quiz_questions: [],
+      estimated_minutes: 10,
+      sensory_notes: '',
+      facilitator_notes: '',
+      xp_reward: 10,
+      summary: '',
+      visual_aid_url: '',
+      audio_narration_url: '',
+    })
+    apiMock.put.mockResolvedValue({})
+    // POST returns the server-assigned id — triggers setQuizQuestions write-back.
+    apiMock.post.mockResolvedValue({ id: 55 })
+
+    const { rerender } = render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} />)
+
+    // Wait for load; lesson title is non-blank so autosave becomes enabled.
+    await waitFor(() => expect(screen.getByDisplayValue('Quiz lesson')).toBeInTheDocument())
+
+    // Simulate adding a new question by re-rendering with the panel's internal
+    // addQuizQuestion state. We drive this by clicking the "Add Question" button.
+    const addBtn = screen.getByRole('button', { name: /add question/i })
+    await act(async () => {
+      addBtn.click()
+    })
+
+    // First debounce cycle — should POST the new question.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100)
+    })
+    // Let the post-save state write (setQuizQuestions) propagate.
+    await waitFor(() => expect(apiMock.post).toHaveBeenCalledTimes(1))
+
+    // Second debounce cycle — the state write-back set isNew=false + id=55,
+    // so this pass must PUT (update), not POST again.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100)
+    })
+    await act(async () => { await Promise.resolve() })
+
+    // POST must still be exactly 1 — the second debounce took the PUT path.
+    expect(apiMock.post).toHaveBeenCalledTimes(1)
+    // And PUT was called (lesson fields + the now-existing question).
+    expect(apiMock.put).toHaveBeenCalled()
+
+    void rerender
+  })
+
   // Fix 1 regression: quiz question with an existing id must never call the
   // create (POST) endpoint — only PUT (update). This guards the inverse of the
   // duplicate-create bug without needing full fake-timer autosave plumbing.
