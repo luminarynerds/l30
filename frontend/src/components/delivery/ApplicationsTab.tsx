@@ -57,7 +57,7 @@ export function ApplicationsTab({
       </div>
 
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow overflow-hidden">
-        <table className="min-w-full divide-y divide-earth-200 dark:divide-earth-700">
+        <table className="w-full divide-y divide-earth-200 dark:divide-earth-700">
           <thead className="bg-earth-50 dark:bg-earth-900">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Patron</th>
