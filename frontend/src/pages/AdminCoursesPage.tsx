@@ -797,7 +797,7 @@ export default function AdminCoursesPage() {
               {/* Desktop table */}
               <div className="overflow-x-auto hidden md:block">
                 <table
-                  className="min-w-full divide-y divide-lsc-border dark:divide-earth-700 hidden md:table"
+                  className="w-full divide-y divide-lsc-border dark:divide-earth-700 hidden md:table"
                   aria-label={t('aria.adminCourses.trainingCourses')}
                 >
                   <thead className="bg-lsc-cream dark:bg-earth-700">
