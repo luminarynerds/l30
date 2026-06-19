@@ -239,6 +239,7 @@ class CourseBase(BaseModel):
     quiz_passing_threshold: Optional[int] = Field(default=70, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
     prerequisite_course_ids: Optional[List[int]] = Field(default_factory=list, description="List of course IDs that must be completed before enrolling")
     duration_days: Optional[int] = Field(default=None, description="Days to complete after enrollment; null means no deadline")
+    xp_reward: Optional[int] = Field(default=100, ge=0)
 
     @field_validator('prerequisite_course_ids', mode='before')
     @classmethod
@@ -263,6 +264,7 @@ class CourseUpdate(StrictInputSchema):
     quiz_passing_threshold: Optional[int] = Field(None, ge=0, le=100, description="Minimum percentage to pass quizzes (0-100)")
     prerequisite_course_ids: Optional[List[int]] = Field(None, description="List of course IDs that must be completed before enrolling")
     duration_days: Optional[int] = Field(None, description="Days to complete after enrollment; null means no deadline")
+    xp_reward: Optional[int] = Field(None, ge=0)
 
 
 class CoursePublishToggleRequest(StrictInputSchema):

@@ -20,11 +20,8 @@ export default function AdminLessonEditorPage() {
 
   const handleClose = () => navigate(`/staff/admin/courses/${returnToCourseId}/edit`);
 
-  const handleSaved = (savedLessonId: number) => {
-    navigate(
-      `/staff/admin/courses/${returnToCourseId}/edit`,
-      { state: { editedLessonId: savedLessonId } },
-    );
+  const handleSaved = (_savedLessonId: number) => {
+    navigate(`/staff/admin/courses/${returnToCourseId}/edit`);
   };
 
   if (!lessonId || lessonId === 'new') {

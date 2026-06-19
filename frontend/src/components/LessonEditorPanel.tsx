@@ -415,10 +415,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
           </h3>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="panel-lesson-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Title *
             </label>
             <input
+              id="panel-lesson-title"
               type="text"
               required
               value={lesson.title}
@@ -445,10 +446,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="panel-lesson-duration" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 Duration (min)
               </label>
               <input
+                id="panel-lesson-duration"
                 type="number"
                 min="1"
                 value={lesson.estimated_minutes || ''}
@@ -458,10 +460,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="panel-lesson-xp-reward" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 XP Reward
               </label>
               <input
+                id="panel-lesson-xp-reward"
                 type="number"
                 min="0"
                 value={lesson.xp_reward}
@@ -471,10 +474,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="panel-lesson-sensory-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                 Sensory Notes
               </label>
               <input
+                id="panel-lesson-sensory-notes"
                 type="text"
                 value={lesson.sensory_notes}
                 onChange={(e) => setLesson({ ...lesson, sensory_notes: e.target.value })}
@@ -486,10 +490,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
 
           {/* Facilitator Notes — rendered exactly once */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="panel-lesson-facilitator-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Facilitator Notes <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
             </label>
             <textarea
+              id="panel-lesson-facilitator-notes"
               value={lesson.facilitator_notes}
               onChange={(e) => setLesson({ ...lesson, facilitator_notes: e.target.value })}
               placeholder="Setup checklist, pacing notes, scripts for difficult moments..."

@@ -105,9 +105,11 @@ export default function AdminCourseFormPage() {
   const formDataRef = useRef(formData);
   formDataRef.current = formData;
   const validationLockRef = useRef<CourseFormData | null>(null);
+  const isRefetchingRef = useRef(false);
   // ------------------------------------------------------------------------
 
   const fetchCourse = useCallback(async () => {
+    isRefetchingRef.current = true;
     try {
       setLoading(true);
       const data = await api.get(`${API_BASE}/learning/courses/${id}`);
@@ -151,6 +153,7 @@ export default function AdminCourseFormPage() {
       navigate('/staff/admin/courses');
     } finally {
       setLoading(false);
+      isRefetchingRef.current = false;
     }
   }, [id, navigate, t]);
 
@@ -260,6 +263,7 @@ export default function AdminCourseFormPage() {
       return;
     }
     if (!isEdit || loading) return;
+    if (isRefetchingRef.current) return;
 
     if (validationLockRef.current) {
       if (validationLockRef.current === formData) return;
