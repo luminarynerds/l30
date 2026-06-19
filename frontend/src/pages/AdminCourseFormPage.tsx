@@ -41,6 +41,8 @@ export default function AdminCourseFormPage() {
     sensory_warning: '',
     quiz_passing_threshold: '70',
     prerequisite_course_ids: [],
+    xp_reward: '100',
+    duration_days: '',
   });
 
   const [modules, setModules] = useState<Module[]>([]);
@@ -95,6 +97,8 @@ export default function AdminCourseFormPage() {
         sensory_warning: data.sensory_warning || '',
         quiz_passing_threshold: data.quiz_passing_threshold?.toString() || '70',
         prerequisite_course_ids: data.prerequisite_course_ids || [],
+        xp_reward: data.xp_reward?.toString() || '100',
+        duration_days: data.duration_days?.toString() || '',
       });
 
       if (data.modules && Array.isArray(data.modules)) {
@@ -169,6 +173,8 @@ export default function AdminCourseFormPage() {
       sensory_warning: fd.sensory_warning.trim() || null,
       quiz_passing_threshold: parseInt(fd.quiz_passing_threshold) || 70,
       prerequisite_course_ids: fd.prerequisite_course_ids,
+      xp_reward: fd.xp_reward ? parseInt(fd.xp_reward) : null,
+      duration_days: fd.duration_days ? parseInt(fd.duration_days) : null,
     };
   }, []);
 
@@ -400,6 +406,8 @@ export default function AdminCourseFormPage() {
         sensory_warning: formData.sensory_warning.trim() || null,
         quiz_passing_threshold: parseInt(formData.quiz_passing_threshold) || 70,
         prerequisite_course_ids: formData.prerequisite_course_ids,
+        xp_reward: formData.xp_reward ? parseInt(formData.xp_reward) : null,
+        duration_days: formData.duration_days ? parseInt(formData.duration_days) : null,
       };
 
       if (isEdit) {
@@ -625,6 +633,7 @@ export default function AdminCourseFormPage() {
           formData={formData}
           errors={errors}
           onUpdate={updateField}
+          courseId={id && id !== 'new' ? id : undefined}
         />
 
         <PrerequisitesSection
