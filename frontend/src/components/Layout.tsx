@@ -623,7 +623,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
 
         {accessibilitySettings.blinders && (
           <div className="bg-lsc-rose border-t border-b border-lsc-rose/80">
-            <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-sm">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium text-white">{t('components.layout.focusTunnelIsOn')}</span>
               <span className="text-white/90">{t('components.layout.thisNarrowsPageWidthTo')}</span>
               <button
@@ -647,7 +647,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
             ? "overflow-auto min-h-0"
             : isEssentialsHomeRoute
               ? "w-full pb-24 lg:pb-8"
-              : "max-w-7xl mx-auto px-4 py-8 w-full pb-24 lg:pb-8"
+              : "max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full pb-24 lg:pb-8"
         )}
         tabIndex={-1}
       >
