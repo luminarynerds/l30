@@ -23,6 +23,7 @@ import GuidanceTab from './SuggestionsTab'
 import ProjectSearchTab from './SearchTab'
 import ProjectSettingsTab from './CollaboratorsTab'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function GenealogyResearchPage() {
   const {
@@ -46,7 +47,7 @@ export default function GenealogyResearchPage() {
 
   if (!selectedProject) {
     return (
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer width="wide" className="py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
@@ -128,12 +129,12 @@ export default function GenealogyResearchPage() {
             onCreate={handleCreateProject}
           />
         )}
-      </div>
+      </PageContainer>
     )
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
+    <PageContainer width="wide" className="py-6">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <button
@@ -179,7 +180,7 @@ export default function GenealogyResearchPage() {
       {activeTab === 'guidance' && <GuidanceTab projectId={selectedProject.id} />}
       {activeTab === 'search' && <ProjectSearchTab projectId={selectedProject.id} />}
       {activeTab === 'settings' && <ProjectSettingsTab project={selectedProject} onUpdate={p => setSelectedProject(p)} />}
-    </div>
+    </PageContainer>
   )
 }
 

@@ -9,6 +9,7 @@ import { getMyRegistrations, getProgramProgress } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import ReadingLogEntryForm from '@/components/ReadingLogEntryForm'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function ReadingLogsPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -41,13 +42,13 @@ export default function ReadingLogsPage(): React.ReactElement {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Reading Logs</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Please log in to view and manage your reading logs.
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }

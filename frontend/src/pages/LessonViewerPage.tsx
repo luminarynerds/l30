@@ -21,6 +21,7 @@ import { PlacementRecommendation } from '../components/learning/lesson-viewer/Pl
 import { VariantSelector } from '../components/learning/lesson-viewer/VariantSelector'
 import { useLessonKeyboardShortcuts } from '../components/learning/lesson-viewer/useLessonKeyboardShortcuts'
 import { useLessonViewer } from '../components/learning/lesson-viewer/useLessonViewer'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function LessonViewerPage() {
   const v = useLessonViewer()
@@ -80,7 +81,7 @@ export default function LessonViewerPage() {
         courseTitle={v.courseStructure?.title || ''}
       />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         {!canTrackProgress && (
           <div className="mb-6 flex items-center justify-between gap-4 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
             <span>You're reading a preview. Sign in to enroll and track your progress.</span>
@@ -127,7 +128,7 @@ export default function LessonViewerPage() {
           currentIndex={v.currentIndex}
           totalLessons={v.allLessons.length}
         />
-      </div>
+      </PageContainer>
     </div>
   )
 }

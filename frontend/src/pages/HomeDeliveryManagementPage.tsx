@@ -57,6 +57,7 @@ import { PreferencesTab } from '../components/delivery/PreferencesTab';
 import { ReviewApplicationModal } from '../components/delivery/ReviewApplicationModal';
 import { CreateDeliveryModal } from '../components/delivery/CreateDeliveryModal';
 import { CreateRouteModal } from '../components/delivery/CreateRouteModal';
+import PageContainer from '@/components/layout/PageContainer'
 
 type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'preferences' | 'reports';
 
@@ -337,7 +338,7 @@ export default function HomeDeliveryManagementPage() {
     <AdminShell title="Home Delivery Service" subtitle={t('homeDeliveryManagement.managePatronApplicationsVolunteersAnd')}>
       <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
         <div className="bg-lsc-white dark:bg-earth-800 border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <PageContainer width="wide">
             <div className="py-6">
               <div className="flex items-center gap-3">
                 <Home className="w-8 h-8 text-status-warning-600" />
@@ -365,10 +366,10 @@ export default function HomeDeliveryManagementPage() {
                 </button>
               ))}
             </div>
-          </div>
+          </PageContainer>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <PageContainer width="wide" className="py-6">
           {activeTab === 'dashboard' && (summary ? (
             <DashboardTab
               summary={summary}
@@ -474,7 +475,7 @@ export default function HomeDeliveryManagementPage() {
               </Link>
             </div>
           )}
-        </div>
+        </PageContainer>
 
         {showReviewModal && selectedApplication && (
           <ReviewApplicationModal

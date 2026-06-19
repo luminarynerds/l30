@@ -4,6 +4,7 @@
  */
 import { useState, useCallback, useMemo } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface SetupConfig {
   library_name: string
@@ -200,7 +201,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext, em
   ]
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <PageContainer width="form" className="py-8">
       {!embedded && (
         <>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -318,6 +319,6 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext, em
           </button>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

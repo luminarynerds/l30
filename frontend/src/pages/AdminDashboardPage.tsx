@@ -30,6 +30,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { StatGrid } from '@/components/ui/StatGrid';
 import AdminGettingStartedChecklist from '@/components/onboarding/AdminGettingStartedChecklist';
 import { useTranslation} from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface ConfigCard {
   id: string;
@@ -294,7 +295,7 @@ export default function AdminDashboardPage() {
       <div className="min-h-screen bg-lsc-white dark:bg-earth-900">
         {/* Header Section */}
         <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <PageContainer width="wide" className="py-6">
             <div className="flex items-start justify-between">
               <div>
                 <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -362,10 +363,10 @@ export default function AdminDashboardPage() {
                 );
               })()}
             </div>
-          </div>
+          </PageContainer>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <PageContainer width="wide" className="py-8 space-y-8">
           <AdminGettingStartedChecklist />
           {/* Quick Stats Row */}
           <StatGrid columns={4}>
@@ -589,7 +590,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           )}
-        </div>
+        </PageContainer>
       </div>
     </AdminShell>
   );

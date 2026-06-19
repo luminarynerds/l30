@@ -14,6 +14,7 @@ import { CheckInTab } from '../components/attendance/CheckInTab'
 import { TrendsTab } from '../components/attendance/TrendsTab'
 import { CreateSessionModal } from '../components/attendance/CreateSessionModal'
 import { AdminShell } from '../components/shells/AdminShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 type Tab = 'dashboard' | 'sessions' | 'check-in' | 'trends'
 
@@ -28,10 +29,10 @@ export default function AttendanceTrackingPage() {
   if (!user || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <AdminShell title="Attendance Tracking">
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
+      <PageContainer className="py-12 text-center">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark/70 dark:text-lsc-cream/70">Staff-Only Area</h1>
         <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">{t('attendanceTracking.staffOrAdminAccessRequired')}</p>
-      </div>
+      </PageContainer>
       </AdminShell>
     )
   }

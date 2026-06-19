@@ -40,6 +40,7 @@ import { ReviewNeedingResponseCard } from '../components/review-responses/Review
 import { ComposeResponseModal } from '../components/review-responses/ComposeResponseModal'
 import { RejectionModal } from '../components/review-responses/RejectionModal'
 import { ResponseDetailModal } from '../components/review-responses/ResponseDetailModal'
+import PageContainer from '@/components/layout/PageContainer'
 
 function StatsCard({ icon, label, value, subtext, color }: {
   icon: React.ReactNode
@@ -242,7 +243,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
   }
 
   return (
-    <AdminShell title="Review Responses">    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <AdminShell title="Review Responses">    <PageContainer width="wide" className="py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -555,7 +556,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           isProcessing={approveMutation.isPending}
         />
       )}
-    </div>
+    </PageContainer>
   </AdminShell>
   )
 }

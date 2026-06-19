@@ -34,6 +34,7 @@ import { formatEnumLabel } from '@/utils/format-utils'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { ChallengeRationaleViewer } from '@/components/challenges/ChallengeRationaleViewer'
+import PageContainer from '@/components/layout/PageContainer'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'received', 'under_review', 'committee_review', 'board_review',
@@ -139,7 +140,7 @@ export default function StaffBookChallengesPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer width="wide" className="py-8">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -362,7 +363,7 @@ export default function StaffBookChallengesPage() {
           isAddingNote={addNoteMutation.isPending}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }
 

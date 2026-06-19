@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { fetchApi } from '@/api/fetchApi'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface PatronStats {
   total_checkouts: number
@@ -148,7 +149,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   ]
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <BarChart3 className="w-8 h-8 text-library-600" />
@@ -249,6 +250,6 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
           )
         })}
       </div>
-    </div>
+    </PageContainer>
   )
 }

@@ -11,6 +11,7 @@ import SetupStepFeatures from '@/components/setup/SetupStepFeatures'
 import SetupStepColors from '@/components/setup/SetupStepColors'
 import SetupStepHero from '@/components/setup/SetupStepHero'
 import SetupStepReview from '@/components/setup/SetupStepReview'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface SetupConfig {
   library_name: string
@@ -161,7 +162,7 @@ export default function SetupWizardPage(): React.ReactElement {
 
       {/* Step content */}
       {step === 1 && (
-        <div className="max-w-2xl mx-auto px-4 pt-6">
+        <PageContainer width="form" className="pt-6">
           <label className="block text-sm mb-4">
             Have a plan file?{' '}
             <input type="file" accept="application/json,.json" data-testid="plan-import"
@@ -173,7 +174,7 @@ export default function SetupWizardPage(): React.ReactElement {
               }} />
           </label>
           {importError && <p className="text-sm text-status-error-600">{importError}</p>}
-        </div>
+        </PageContainer>
       )}
       {step === 1 && (
         <SetupStepName

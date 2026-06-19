@@ -12,6 +12,7 @@ import { useTranslation } from '@/i18n'
 import { useDashboardProfile } from '@/hooks/useDashboardProfile'
 import DashboardOnboarding from '../components/staff/dashboard/DashboardOnboarding'
 import DashboardShell from '../components/staff/dashboard/DashboardShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 const SIDEBAR_FUNCTIONS = new Set(['front_desk', 'page_shelver', 'kids_services', 'marketing'])
 
@@ -47,12 +48,12 @@ export default function StaffDashboardPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <PageContainer width="wide" className="py-6 space-y-6">
       <div>
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff Dashboard</h1>
         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Welcome back, {user.first_name}!</p>
       </div>
       <DashboardShell />
-    </div>
+    </PageContainer>
   )
 }

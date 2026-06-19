@@ -27,6 +27,7 @@ import {
   type OutputFormat,
 } from '@/api/unified-reports-api'
 import { AdminShell } from '../components/shells'
+import PageContainer from '@/components/layout/PageContainer'
 
 const REPORT_TYPE_CONFIG: Record<ReportType, { label: string; icon: React.ElementType; description: string }> = {
   circulation: { label: 'Circulation', icon: BookOpen, description: 'Checkouts, returns, holds, and overdue items' },
@@ -315,7 +316,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
 
   return (
       <AdminShell title="Unified Reports">
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <PageContainer width="wide" className="py-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
         <div>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -676,7 +677,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
           </div>
         )}
       </div>
-    </div>
+    </PageContainer>
   
       </AdminShell>
     )

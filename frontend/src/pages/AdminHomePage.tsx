@@ -13,6 +13,7 @@ import { useTranslation } from '@/i18n'
 import { HeroPickList } from '../components/admin/home/HeroPickList'
 import { ShelfList } from '../components/admin/home/ShelfList'
 import { PageConfigEditor } from '../components/admin/home/PageConfigEditor'
+import PageContainer from '@/components/layout/PageContainer'
 
 type Tab = 'hero' | 'shelves' | 'page'
 
@@ -35,7 +36,7 @@ export default function AdminHomePage() {
       )}
       icon={<Home className="w-6 h-6 text-lsc-rose" />}
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+      <PageContainer>
         <div
           role="tablist"
           aria-label={t('admin.adminHomePage.tablistLabel', 'Home page sections')}
@@ -73,7 +74,7 @@ export default function AdminHomePage() {
           {tab === 'shelves' && <ShelfList />}
           {tab === 'page' && <PageConfigEditor />}
         </div>
-      </div>
+      </PageContainer>
     </AdminShell>
   )
 }
