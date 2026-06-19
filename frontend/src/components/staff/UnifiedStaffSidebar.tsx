@@ -10,6 +10,7 @@ import { useOrganizationFeatures } from '../../contexts/OrganizationFeaturesCont
 import { clsx } from '../../utils/helpers'
 import { t } from '@/i18n'
 import { useAllHubFavorites } from '@/hooks/useAllHubFavorites'
+import { usePendingFlagCount } from '@/hooks/usePendingFlagCount'
 import { buildHubRegistry } from '../navigation/hubRegistry'
 import { staffNavIndex } from '../header-search/staff-nav-index'
 import { FeatureFlag, RailItem, AREAS, FOOTER_ITEMS, ROLE_SIDEBAR_ACCESS, DASHBOARD_PATH } from './staffSidebarMenu'
@@ -37,6 +38,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   const { user } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const role = (user?.role || '').toLowerCase()
+  const isStaff = !!user
+  const pendingFlags = usePendingFlagCount(isStaff)
 
   const abilities = useMemo(() => {
     const set = new Set(ROLE_SIDEBAR_ACCESS[role] || [])
@@ -106,7 +109,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
     return user?.is_board_member ? label + ' / Board' : label
   }, [role, user?.is_board_member])
 
-  const renderLink = (item: { label: string; path: string; icon?: React.ElementType }) => {
+  const renderLink = (item: { label: string; path: string; icon?: React.ElementType; badge?: 'pendingFlags' }) => {
     const ItemIcon = item.icon
     const active = isActive(item.path)
     return (
@@ -126,6 +129,14 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       >
         {ItemIcon && <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />}
         {!collapsed && <span className="whitespace-normal">{item.label}</span>}
+        {!collapsed && item.badge === 'pendingFlags' && pendingFlags > 0 && (
+          <span
+            className="ml-auto min-w-[18px] h-[18px] px-1 flex items-center justify-center text-xs font-bold bg-lsc-rose text-white rounded-full"
+            aria-label={t('aria.staffSidebar.pendingFlags', '{count} flagged articles pending review').replace('{count}', String(pendingFlags))}
+          >
+            {pendingFlags > 99 ? '99+' : pendingFlags}
+          </span>
+        )}
       </Link>
     )
   }
