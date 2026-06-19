@@ -92,6 +92,7 @@ class LearningPathResponse(LearningPathBase):
     created_at: datetime | None = None
     updated_at: Optional[datetime]
     created_by_id: Optional[int]
+    total_courses: int = 0
 
     class Config:
         from_attributes = True

@@ -6,11 +6,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
+import { learningApi } from '@/components/training';
 import { logger } from '@/utils/logger';
 import { GentleProgress } from '../components/training';
 import { API_BASE } from '@/api/types'
@@ -52,16 +54,28 @@ const getDailyTip = () => {
   return LEARNING_TIPS[dayOfYear % LEARNING_TIPS.length];
 };
 
-// Motivational messages based on progress
+// Motivational messages based on progress and streak state
 type MotivationalMessage = { key: string; fallback: string };
-const getMotivationalMessage = (completedLessons: number, _totalLessons: number, completedCourses: number): MotivationalMessage => {
-  if (completedCourses >= 5) return { key: 'learn.motivationalChampion', fallback: "You're becoming a learning champion! 🏆" };
-  if (completedCourses >= 3) return { key: 'learn.motivationalThreeComplete', fallback: "Three courses complete! You're on a roll!" };
-  if (completedCourses >= 1) return { key: 'learn.motivationalFirstDone', fallback: "First course done! That's a big milestone!" };
-  if (completedLessons >= 10) return { key: 'learn.motivationalTenLessons', fallback: "10+ lessons completed! Keep up the momentum!" };
-  if (completedLessons >= 5) return { key: 'learn.motivationalGreatProgress', fallback: "You're making great progress!" };
-  if (completedLessons >= 1) return { key: 'learn.motivationalStarted', fallback: "You've started your journey. Every step counts!" };
-  return { key: 'learn.motivationalReady', fallback: "Ready to begin? Pick a course that sparks your curiosity!" };
+const getMotivationalMessage = (
+  completedLessons: number,
+  _totalLessons: number,
+  completedCourses: number,
+  currentStreak: number,
+): MotivationalMessage => {
+  if (completedCourses >= 5) return { key: 'learn.motivationalChampion', fallback: "You've finished five courses. That's real." };
+  if (completedCourses >= 3) return { key: 'learn.motivationalThreeComplete', fallback: "Three courses done. You're building something here." };
+  if (completedCourses >= 1) return { key: 'learn.motivationalFirstDone', fallback: "First course complete. The hard part was starting." };
+  if (completedLessons >= 10) return { key: 'learn.motivationalTenLessons', fallback: "Ten lessons in. You know more today than you did last week." };
+  if (completedLessons >= 5) return { key: 'learn.motivationalGreatProgress', fallback: "Five lessons down. Keep going at your own pace." };
+  // Streak-aware: returning patron with gap vs active streak vs brand new
+  if (completedLessons > 0 && currentStreak === 0) {
+    return { key: 'learn.motivationalReturning', fallback: "Welcome back. Pick up where you left off." };
+  }
+  if (completedLessons > 0 && currentStreak > 0) {
+    return { key: 'learn.motivationalActiveStreak', fallback: "You're on a streak. Each lesson builds on the last." };
+  }
+  if (completedLessons >= 1) return { key: 'learn.motivationalStarted', fallback: "You've taken the first step. Every lesson counts." };
+  return { key: 'learn.motivationalReady', fallback: "Pick a course that looks interesting. That's the only rule." };
 };
 
 export default function LearnPage() {
@@ -222,14 +236,22 @@ export default function LearnPage() {
     [enrolledCourses],
   );
 
+  // Gamification stats (same query key as UserStatsCard — no extra request when authenticated)
+  const { data: gamificationStats } = useQuery({
+    queryKey: ['my-stats'],
+    queryFn: learningApi.getMyStats,
+    enabled: isAuthenticated,
+  });
+
   // Motivational message
   const motivationalMessage = useMemo(() => {
     const completedCourses = enrolledCourses.filter(e => e.enrollment.completed_at).length;
     const completedLessons = enrolledCourses.reduce((sum, c) => sum + c.completed_lessons, 0);
     const totalLessons = enrolledCourses.reduce((sum, c) => sum + c.total_lessons, 0);
-    const msg = getMotivationalMessage(completedLessons, totalLessons, completedCourses);
+    const currentStreak = gamificationStats?.current_streak ?? 0;
+    const msg = getMotivationalMessage(completedLessons, totalLessons, completedCourses, currentStreak);
     return t(msg.key, msg.fallback);
-  }, [enrolledCourses, t]);
+  }, [enrolledCourses, gamificationStats, t]);
 
   if (loading) {
     return (
@@ -306,16 +328,30 @@ export default function LearnPage() {
                       )}
                     </p>
                     <ul className="space-y-2 mb-4">
-                      {unstartedCourses.slice(0, 3).map(e => (
-                        <li key={e.course.id} className="text-sm text-lsc-dark dark:text-lsc-cream">
-                          <Link
-                            to={`/learn/course/${e.course.id}`}
-                            className="font-medium hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
-                          >
-                            {e.course.title}
-                          </Link>
-                        </li>
-                      ))}
+                      {unstartedCourses.slice(0, 3).map(e => {
+                        const lessonCount = e.total_lessons;
+                        const hrs = e.course.estimated_minutes ? Math.round(e.course.estimated_minutes / 60 * 10) / 10 : null;
+                        const timePart = hrs
+                          ? (hrs >= 1 ? `~${hrs} ${t('learn.hrs', 'hrs')}` : `~${e.course.estimated_minutes} ${t('learn.min', 'min')}`)
+                          : null;
+                        const meta = [
+                          lessonCount ? `${lessonCount} ${t('learn.lessons', 'lessons')}` : null,
+                          timePart,
+                        ].filter(Boolean).join(' · ');
+                        return (
+                          <li key={e.course.id} className="text-sm text-lsc-dark dark:text-lsc-cream">
+                            <Link
+                              to={`/learn/course/${e.course.id}`}
+                              className="font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded"
+                            >
+                              {e.course.title}
+                            </Link>
+                            {meta && (
+                              <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{meta}</span>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                     {unstartedCourses[0] && (
                       <Link

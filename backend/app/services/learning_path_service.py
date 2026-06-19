@@ -66,7 +66,7 @@ class LearningPathService:
         skip: int = 0,
         limit: int = 100,
     ) -> List[LearningPath]:
-        query = select(LearningPath)
+        query = select(LearningPath).options(selectinload(LearningPath.path_courses))
 
         if status:
             query = query.where(LearningPath.status == status)
