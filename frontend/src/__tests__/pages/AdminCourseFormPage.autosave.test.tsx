@@ -3,9 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 /// <reference types="vitest/globals" />
+/// <reference types="@testing-library/jest-dom/vitest" />
 import React from 'react'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { expect } from 'vitest'
 
 // AdminShell pulls in AuthContext + Preferences + sidebar config.
 // Pass-through so the test focuses on the autosave bar.
@@ -80,8 +82,8 @@ vi.mock('../../components/training/CourseDetailsSection', () => ({
 vi.mock('../../components/training/PrerequisitesSection', () => ({
   default: () => <div data-testid="prereq-section" />,
 }))
-vi.mock('../../components/training/ModulesSection', () => ({
-  default: () => <div data-testid="modules-section" />,
+vi.mock('../../components/training/CourseOutlineRail', () => ({
+  default: () => <div data-testid="course-outline-rail" />,
 }))
 
 // Stage history panel does its own GET on mount; stub it.
@@ -414,5 +416,50 @@ describe('AdminCourseFormPage autosave', () => {
       window.dispatchEvent(idleEvent)
     })
     expect(idleEvent.defaultPrevented).toBe(false)
+  })
+
+  it('renders save status in a role="status" aria-live region with no standalone Save button at idle', async () => {
+    await setupLoaded()
+
+    // The status element must carry the live region role so screen readers
+    // announce state changes without focus movement.
+    const statusEl = screen.getByTestId('course-save-status')
+    expect(statusEl).toHaveAttribute('role', 'status')
+    expect(statusEl).toHaveAttribute('aria-live', 'polite')
+
+    // After the ambient redesign the prominent "Save" button is removed from
+    // the status bar entirely — only a Retry affordance appears on failure.
+    // A standalone "Save now" button must NOT be present at idle state.
+    expect(screen.queryByRole('button', { name: /save now/i })).not.toBeInTheDocument()
+  })
+
+  it('exposes a Retry button (not just toast) when save status is failed-retry', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    apiMock.get.mockImplementation((url: string) => {
+      if (url.includes('/learning/courses/42')) return Promise.resolve(COURSE_FIXTURE)
+      if (url.endsWith('/learning/courses')) return Promise.resolve({ items: [] })
+      return Promise.resolve({})
+    })
+    const apiError = Object.assign(new Error('Server crash'), {
+      status: 500,
+      detail: 'Server crash',
+    })
+    apiMock.put.mockRejectedValue(apiError)
+    renderEditPage()
+    await waitFor(() => expect(screen.getByDisplayValue('Genealogy 101')).toBeInTheDocument())
+
+    const titleInput = screen.getByDisplayValue('Genealogy 101')
+    fireEvent.change(titleInput, { target: { value: 'Edited for retry test' } })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100)
+    })
+
+    await waitFor(() => {
+      expect(screen.getByTestId('course-save-status')).toHaveTextContent(/Last save failed.*retrying/i)
+    })
+
+    // An inline Retry button must be reachable by keyboard users — not hidden
+    // behind a toast or requiring a page reload.
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
   })
 })

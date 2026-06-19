@@ -162,3 +162,34 @@ export function collectAllIssues(
     ...modules.flatMap(m => m.lessons.flatMap(checkLesson)),
   ]
 }
+
+export interface GroupedIssues {
+  course: AuthoringIssue[]
+  byLesson: Record<number, AuthoringIssue[]>
+}
+
+/**
+ * Groups all issues by target: course-scoped and module-scoped issues go into
+ * `course`; lesson-scoped issues with a known lessonId go into `byLesson`.
+ * Lesson issues without an id also fall into `course` since they can't be
+ * attributed to a specific lesson row in the rail.
+ */
+export function groupIssuesByTarget(
+  course: AuthoringCourse,
+  modules: AuthoringModule[],
+): GroupedIssues {
+  const all = collectAllIssues(course, modules)
+  const result: GroupedIssues = { course: [], byLesson: {} }
+
+  for (const issue of all) {
+    if (issue.scope.kind === 'lesson' && issue.scope.lessonId !== undefined) {
+      const lid = issue.scope.lessonId
+      if (!result.byLesson[lid]) result.byLesson[lid] = []
+      result.byLesson[lid].push(issue)
+    } else {
+      result.course.push(issue)
+    }
+  }
+
+  return result
+}

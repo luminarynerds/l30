@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
-import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye, AlertTriangle, X as CloseIcon } from 'lucide-react';
 import {
   getCourseStageHistory,
   createStubLesson,
@@ -20,7 +20,8 @@ import { AdminShell } from '@/components/shells'
 import { AvailableCourse, Module, CourseFormData } from '../components/training/training-types'
 import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
-import ModulesSection from '../components/training/ModulesSection'
+import CourseOutlineRail from '../components/training/CourseOutlineRail'
+import { groupIssuesByTarget, type AuthoringIssue } from '@/lib/authoring-checks'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
 import LessonEditorPanel from '@/components/LessonEditorPanel'
@@ -29,15 +30,17 @@ export default function AdminCourseFormPage() {
   const { t } = useTranslation()
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
-  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isEdit = Boolean(id && id !== 'new');
 
   // ---- Lesson selection (master/detail) -----------------------------------
   const selectedLessonId = searchParams.get('lesson');
   const lessonPanelRef = useRef<HTMLHeadingElement>(null);
+  const courseSettingsPanelRef = useRef<HTMLHeadingElement>(null);
+  const didSelectRef = useRef(false);
 
   const selectLesson = useCallback((lessonId: number) => {
+    didSelectRef.current = true;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('lesson', String(lessonId));
@@ -46,6 +49,7 @@ export default function AdminCourseFormPage() {
   }, [setSearchParams]);
 
   const clearLesson = useCallback(() => {
+    didSelectRef.current = true;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('lesson');
@@ -53,10 +57,15 @@ export default function AdminCourseFormPage() {
     });
   }, [setSearchParams]);
 
-  // Move focus into the panel when a lesson is selected (a11y).
+  // Move focus into the detail panel on selection (a11y).
+  // Only fires when the user explicitly selected/cleared a lesson — not on initial mount.
   useEffect(() => {
-    if (selectedLessonId && lessonPanelRef.current) {
-      lessonPanelRef.current.focus();
+    if (!didSelectRef.current) return;
+    didSelectRef.current = false;
+    if (selectedLessonId) {
+      lessonPanelRef.current?.focus();
+    } else {
+      courseSettingsPanelRef.current?.focus();
     }
   }, [selectedLessonId]);
   // -------------------------------------------------------------------------
@@ -94,6 +103,56 @@ export default function AdminCourseFormPage() {
   // failure in the modules section instead of the "+ Add lesson" click feeling
   // like a silent no-op.
   const [stubError, setStubError] = useState<string | null>(null);
+
+  // ---- Checklist badge (Task 3) ------------------------------------------
+  const [checklistOpen, setChecklistOpen] = useState(false);
+  const checklistBtnRef = useRef<HTMLButtonElement>(null);
+  const checklistDrawerRef = useRef<HTMLDivElement>(null);
+
+  // Move focus into drawer on open; return focus on Esc close.
+  useEffect(() => {
+    if (checklistOpen && checklistDrawerRef.current) {
+      // Focus the first focusable element in the drawer
+      const first = checklistDrawerRef.current.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      first?.focus();
+    }
+  }, [checklistOpen]);
+
+  useEffect(() => {
+    if (!checklistOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setChecklistOpen(false);
+        checklistBtnRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && checklistDrawerRef.current) {
+        const focusable = Array.from(
+          checklistDrawerRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => !el.hasAttribute('disabled'));
+        if (focusable.length === 0) { e.preventDefault(); return; }
+        const first = focusable[0]!;
+        const last = focusable[focusable.length - 1]!;
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [checklistOpen]);
 
   // ---- Autosave (W1-A) ---------------------------------------------------
   const [autoSaveStatus, setAutoSaveStatus] = useState<CourseSaveStatus>('idle');
@@ -324,10 +383,6 @@ export default function AdminCourseFormPage() {
 
   // ------------------------------------------------------------------------
 
-  // The location.state scroll-restore effect (W2-A) is retired now that lessons
-  // open inline; the standalone lesson route is a redirect.
-  void location;
-
   const togglePrerequisite = (courseId: number) => {
     setFormData((prev) => {
       const current = prev.prerequisite_course_ids;
@@ -429,17 +484,6 @@ export default function AdminCourseFormPage() {
     setModules([...modules, newModule]);
   };
 
-  const updateModule = (index: number, field: keyof Module, value: unknown) => {
-    setModules((prev) => {
-      const updated = [...prev];
-      const module = updated[index];
-      if (module) {
-        updated[index] = { ...module, [field]: value };
-      }
-      return updated;
-    });
-  };
-
   const deleteModule = (index: number) => {
     setModules((prev) => {
       const updated = [...prev];
@@ -454,13 +498,6 @@ export default function AdminCourseFormPage() {
       return updated;
     });
     setDeleteModuleConfirm(null);
-  };
-
-  const toggleModule = (index: number) => {
-    const module = modules[index];
-    if (module) {
-      updateModule(index, 'isExpanded', !module.isExpanded);
-    }
   };
 
   const moveModule = (index: number, direction: 'up' | 'down') => {
@@ -562,6 +599,70 @@ export default function AdminCourseFormPage() {
     setDeleteLessonConfirm(null);
   };
 
+  // ---- Grouped issues for checklist signals (Task 3) ---------------------
+  const authoringModules = useMemo(
+    () =>
+      modules
+        .filter((m) => !m.isDeleted)
+        .map((m) => ({
+          id: m.id,
+          title: m.title,
+          sort_order: m.sort_order,
+          lessons: m.lessons
+            .filter((l) => !l.isDeleted)
+            .map((l) => ({
+              id: l.id,
+              title: l.title,
+              lesson_type: l.lesson_type,
+              content: l.content,
+              sort_order: l.sort_order,
+            })),
+        })),
+    [modules],
+  )
+
+  const authoringCourse = useMemo(
+    () => ({
+      title: formData.title,
+      thumbnail_url: formData.thumbnail_url,
+      access_level: formData.access_level,
+      difficulty: formData.difficulty,
+    }),
+    [formData.title, formData.thumbnail_url, formData.access_level, formData.difficulty],
+  )
+
+  const groupedIssues = useMemo(
+    () =>
+      isEdit
+        ? groupIssuesByTarget(authoringCourse, authoringModules)
+        : { course: [] as AuthoringIssue[], byLesson: {} as Record<number, AuthoringIssue[]> },
+    [isEdit, authoringCourse, authoringModules],
+  )
+
+  const issuesByLessonCount = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(groupedIssues.byLesson).map(([k, v]) => [Number(k), v.length]),
+      ) as Record<number, number>,
+    [groupedIssues.byLesson],
+  )
+
+  const totalOpenIssues = useMemo(
+    () =>
+      groupedIssues.course.length +
+      Object.values(groupedIssues.byLesson).reduce((s, v) => s + v.length, 0),
+    [groupedIssues],
+  )
+
+  const selectedLessonIssues = useMemo(
+    () =>
+      selectedLessonId
+        ? (groupedIssues.byLesson[Number(selectedLessonId)] ?? [])
+        : [],
+    [selectedLessonId, groupedIssues.byLesson],
+  )
+  // -------------------------------------------------------------------------
+
   return (
     <AdminShell
       title={isEdit ? 'Edit Course' : 'Create Course'}
@@ -592,193 +693,274 @@ export default function AdminCourseFormPage() {
               <span className="sr-only">{t('admin.adminCourseForm.viewAsPatronNewTab', '(opens in a new tab)')}</span>
             </a>
           )}
+          {isEdit && totalOpenIssues > 0 && (
+            <button
+              ref={checklistBtnRef}
+              type="button"
+              onClick={() => {
+                const wasOpen = checklistOpen;
+                setChecklistOpen((o) => !o);
+                if (!wasOpen) {
+                  // Focus will move into drawer (handled by useEffect below)
+                } else {
+                  // Focus returns to trigger on close
+                  checklistBtnRef.current?.focus();
+                }
+              }}
+              className="
+                inline-flex items-center gap-1.5 text-sm
+                text-status-warning-700 dark:text-status-warning-300
+                hover:bg-status-warning-100 dark:hover:bg-status-warning-900/30
+                rounded-lg px-2 py-1.5 transition-colors
+                focus:outline-none focus:ring-2 focus:ring-lsc-rose
+              "
+              aria-expanded={checklistOpen}
+              aria-controls="checklist-drawer"
+            >
+              <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+              {totalOpenIssues} to finish
+            </button>
+          )}
+          {isEdit && (
+            <CourseSaveStatusBar
+              status={autoSaveStatus}
+              lastSavedAt={lastSavedAt}
+              errorMessage={autoSaveError}
+              onManualSave={() => {
+                if (debounceRef.current) clearTimeout(debounceRef.current);
+                void performSave();
+              }}
+              paused={autoSavePaused}
+              onTogglePause={toggleAutoSavePause}
+            />
+          )}
         </div>
       }
       loading={loading}
       maxWidth="max-w-6xl"
     >
-      {/* Two-column master/detail layout: left = course form + outline, right = lesson panel */}
+      {/* Two-zone master/detail layout: left = course outline, right = detail pane (course settings XOR lesson) */}
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* ── Left: course form ── */}
-        <div className="flex-1 min-w-0">
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="flex flex-col lg:flex-row gap-6">
-              <div className="flex-1 min-w-0">
-            {isEdit && (
-              <CourseSaveStatusBar
-                status={autoSaveStatus}
-                lastSavedAt={lastSavedAt}
-                errorMessage={autoSaveError}
-                onManualSave={() => {
-                  if (debounceRef.current) clearTimeout(debounceRef.current);
-                  void performSave();
-                }}
-                paused={autoSavePaused}
-                onTogglePause={toggleAutoSavePause}
-              />
-            )}
-            <CourseDetailsSection
-              formData={formData}
-              errors={errors}
-              onUpdate={updateField}
-              courseId={id && id !== 'new' ? id : undefined}
-            />
+        {/* ── Left zone: course outline rail ── */}
+        <div className="lg:w-72 shrink-0">
+          <CourseOutlineRail
+            courseTitle={formData.title || 'Untitled course'}
+            modules={modules}
+            selectedLessonId={selectedLessonId ? Number(selectedLessonId) : null}
+            onSelectCourse={clearLesson}
+            onSelectLesson={(lessonId) => selectLesson(lessonId)}
+            onAddModule={addModule}
+            onAddLesson={(moduleId) => {
+              const moduleIndex = modules.findIndex((m) => m.id === moduleId)
+              if (moduleIndex >= 0) void handleOpenLesson(moduleIndex)
+            }}
+            onMoveModule={moveModule}
+            onMoveLesson={moveLesson}
+            onDeleteModule={(i) => setDeleteModuleConfirm({ index: i, title: modules[i]?.title ?? '' })}
+            onDeleteLesson={(mi, li) => {
+              const lesson = modules[mi]?.lessons[li]
+              setDeleteLessonConfirm({ moduleIndex: mi, lessonIndex: li, title: lesson?.title ?? '' })
+            }}
+            issuesByLesson={issuesByLessonCount}
+          />
 
-            <PrerequisitesSection
-              formData={formData}
-              availableCourses={availableCourses}
-              loadingCourses={loadingCourses}
-              isEdit={isEdit}
-              onToggle={togglePrerequisite}
-              onClearAll={() => updateField('prerequisite_course_ids', [])}
-            />
-
-            <ModulesSection
-              modules={modules}
-              onAddModule={addModule}
-              onUpdateModule={updateModule}
-              onDeleteModule={(index, title) => setDeleteModuleConfirm({ index, title })}
-              onToggleModule={toggleModule}
-              onMoveModule={moveModule}
-              onOpenLessonForm={handleOpenLesson}
-              onDeleteLesson={(moduleIndex, lessonIndex, title) =>
-                setDeleteLessonConfirm({ moduleIndex, lessonIndex, title })
-              }
-              onMoveLesson={moveLesson}
-            />
-
-            {stubError && (
-              <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
-                {stubError}
-              </div>
-            )}
-
-            {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <button
-                type="submit"
-                disabled={saving}
-                className="
-                  flex-1 bg-lsc-rose text-white
-                  px-6 py-4 rounded-xl font-semibold
-                  hover:bg-lsc-rose/90 motion-safe:transition-colors
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  flex items-center justify-center gap-2
-                  focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-                  dark:focus:ring-offset-earth-800
-                  min-h-[52px]
-                "
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-5 h-5" aria-hidden="true" />
-                    {isEdit ? 'Save Changes' : 'Create Course'}
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/staff/admin/courses')}
-                disabled={saving}
-                className="
-                  px-6 py-4 rounded-xl font-semibold
-                  border border-lsc-border dark:border-earth-700
-                  text-lsc-dark dark:text-lsc-cream
-                  hover:bg-lsc-cream dark:hover:bg-earth-700
-                  motion-safe:transition-colors
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                  focus:outline-none focus:ring-2 focus:ring-lsc-rose
-                  min-h-[52px]
-                "
-              >
-                Cancel
-              </button>
+          {stubError && (
+            <div role="alert" className="mt-2 mb-4 text-sm text-status-danger-600 dark:text-status-danger-400">
+              {stubError}
             </div>
-              </div>
-              {isEdit && id && (
-                <div className="lg:w-72 shrink-0">
-                  <WhatsMissingPanel
-                    courseId={id}
-                    course={{
-                      title: formData.title,
-                      thumbnail_url: formData.thumbnail_url,
-                      access_level: formData.access_level,
-                      difficulty: formData.difficulty,
-                    }}
-                    modules={modules.map(m => ({
-                      id: m.id,
-                      title: m.title,
-                      sort_order: m.sort_order,
-                      lessons: m.lessons.map(l => ({
-                        id: l.id,
-                        title: l.title,
-                        lesson_type: l.lesson_type,
-                        content: l.content,
-                        sort_order: l.sort_order,
-                      })),
-                    }))}
-                  />
-                </div>
-              )}
-            </div>
-
-            <ConfirmDialog
-              isOpen={!!deleteModuleConfirm}
-              title="Delete Module?"
-              message={`Are you sure you want to delete "${deleteModuleConfirm?.title}"? All lessons in this module will also be deleted.`}
-              confirmText="Delete Module"
-              cancelText="Cancel"
-              confirmVariant="danger"
-              onConfirm={() => {
-                if (deleteModuleConfirm) deleteModule(deleteModuleConfirm.index);
-              }}
-              onCancel={() => setDeleteModuleConfirm(null)}
-            />
-
-            <ConfirmDialog
-              isOpen={!!deleteLessonConfirm}
-              title="Delete Lesson?"
-              message={`Are you sure you want to delete "${deleteLessonConfirm?.title}"?`}
-              confirmText="Delete Lesson"
-              cancelText="Cancel"
-              confirmVariant="danger"
-              onConfirm={() => {
-                if (deleteLessonConfirm) {
-                  deleteLesson(deleteLessonConfirm.moduleIndex, deleteLessonConfirm.lessonIndex);
-                }
-              }}
-              onCancel={() => setDeleteLessonConfirm(null)}
-            />
-          </form>
+          )}
         </div>
 
-        {/* ── Right: inline lesson editor panel ── */}
-        {selectedLessonId && (
-          <aside
-            aria-label="Lesson editor"
-            className="lg:w-[28rem] shrink-0 border-l border-lsc-border dark:border-earth-700 pl-4"
-          >
-            <h2
-              ref={lessonPanelRef}
-              tabIndex={-1}
-              className="sr-only"
+        {/* ── Right zone: detail pane — course settings XOR lesson editor, never both ── */}
+        <div className="flex-1 min-w-0">
+          {selectedLessonId ? (
+            <aside
+              aria-label="Lesson editor"
+              className="border-lsc-border dark:border-earth-700"
             >
-              Lesson editor
-            </h2>
-            <LessonEditorPanel
-              lessonId={Number(selectedLessonId)}
-              onClose={clearLesson}
-              onSaved={() => { void fetchCourse(); }}
-            />
-          </aside>
-        )}
+              <h2
+                ref={lessonPanelRef}
+                tabIndex={-1}
+                className="sr-only"
+              >
+                Lesson editor
+              </h2>
+              {/* Back to outline link — visible only on narrow screens */}
+              <a
+                href="#course-outline-body"
+                onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                className="
+                  lg:hidden inline-flex items-center gap-1 mb-3
+                  text-xs text-lsc-rose hover:underline
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                "
+              >
+                ← Back to outline
+              </a>
+              <LessonEditorPanel
+                lessonId={Number(selectedLessonId)}
+                onClose={clearLesson}
+                onSaved={() => { void fetchCourse(); }}
+                issues={selectedLessonIssues}
+              />
+            </aside>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <h2
+                ref={courseSettingsPanelRef}
+                tabIndex={-1}
+                className="sr-only"
+              >
+                Course settings
+              </h2>
+              {/* Back to outline link — visible only on narrow screens */}
+              <a
+                href="#course-outline-body"
+                onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                className="
+                  lg:hidden inline-flex items-center gap-1 mb-3
+                  text-xs text-lsc-rose hover:underline
+                  focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                "
+              >
+                ← Back to outline
+              </a>
+              <CourseDetailsSection
+                formData={formData}
+                errors={errors}
+                onUpdate={updateField}
+                courseId={id && id !== 'new' ? id : undefined}
+                issues={groupedIssues.course}
+              />
+
+              <PrerequisitesSection
+                formData={formData}
+                availableCourses={availableCourses}
+                loadingCourses={loadingCourses}
+                isEdit={isEdit}
+                onToggle={togglePrerequisite}
+                onClearAll={() => updateField('prerequisite_course_ids', [])}
+              />
+
+              {isEdit && id && <StageHistoryPanel courseId={parseInt(id, 10)} t={t} />}
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="
+                    flex-1 bg-lsc-rose text-white
+                    px-6 py-4 rounded-xl font-semibold
+                    hover:bg-lsc-rose/90 motion-safe:transition-colors
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                    flex items-center justify-center gap-2
+                    focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
+                    dark:focus:ring-offset-earth-800
+                    min-h-[52px]
+                  "
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5" aria-hidden="true" />
+                      {isEdit ? 'Save Changes' : 'Create Course'}
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/staff/admin/courses')}
+                  disabled={saving}
+                  className="
+                    px-6 py-4 rounded-xl font-semibold
+                    border border-lsc-border dark:border-earth-700
+                    text-lsc-dark dark:text-lsc-cream
+                    hover:bg-lsc-cream dark:hover:bg-earth-700
+                    motion-safe:transition-colors
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                    min-h-[52px]
+                  "
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteModuleConfirm}
+        title="Delete Module?"
+        message={`Are you sure you want to delete "${deleteModuleConfirm?.title}"? All lessons in this module will also be deleted.`}
+        confirmText="Delete Module"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (deleteModuleConfirm) deleteModule(deleteModuleConfirm.index);
+        }}
+        onCancel={() => setDeleteModuleConfirm(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={!!deleteLessonConfirm}
+        title="Delete Lesson?"
+        message={`Are you sure you want to delete "${deleteLessonConfirm?.title}"?`}
+        confirmText="Delete Lesson"
+        cancelText="Cancel"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (deleteLessonConfirm) {
+            deleteLesson(deleteLessonConfirm.moduleIndex, deleteLessonConfirm.lessonIndex);
+          }
+        }}
+        onCancel={() => setDeleteLessonConfirm(null)}
+      />
+      {/* ── Checklist drawer (header badge → WhatsMissingPanel) ── */}
+      {isEdit && id && checklistOpen && (
+        <div
+          ref={checklistDrawerRef}
+          id="checklist-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checklist-drawer-heading"
+          className="
+            fixed inset-y-0 right-0 z-50 w-80 max-w-full
+            bg-lsc-white dark:bg-earth-800
+            border-l border-lsc-border dark:border-earth-700
+            shadow-xl flex flex-col
+          "
+        >
+          <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700">
+            <h2 id="checklist-drawer-heading" className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              Quality checklist
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                setChecklistOpen(false);
+                checklistBtnRef.current?.focus();
+              }}
+              aria-label="Close checklist"
+              className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+            >
+              <CloseIcon className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-4">
+            <WhatsMissingPanel
+              courseId={id}
+              course={authoringCourse}
+              modules={authoringModules}
+            />
+          </div>
+        </div>
+      )}
     </AdminShell>
   );
 }

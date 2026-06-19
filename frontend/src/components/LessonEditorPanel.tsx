@@ -10,7 +10,7 @@ import { API_BASE } from '@/api/types';
 import {
   Save, X as CloseIcon, Plus, Trash2, Eye, EyeOff,
   FileText, Video, HelpCircle, Beaker, FlaskConical,
-  GripVertical, Check, X,
+  GripVertical, Check, X, AlertTriangle,
 } from "lucide-react";
 import { useTranslation } from '@/i18n'
 import MediaUploadField from './training/MediaUploadField';
@@ -19,6 +19,7 @@ import AutoSaveIndicator from './AutoSaveIndicator';
 import RichTextEditor, { type RichTextEditorHandle } from '@/components/editor/RichTextEditor';
 import { MarkdownContent } from '@/components/learning/MarkdownContent';
 import { toEditorHtml } from '@/lib/rich-text';
+import type { AuthoringIssue } from '@/lib/authoring-checks';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -91,9 +92,10 @@ interface LessonEditorPanelProps {
   lessonId: number;
   onClose: () => void;
   onSaved?: (lessonId: number) => void;
+  issues?: AuthoringIssue[];
 }
 
-export default function LessonEditorPanel({ lessonId, onClose, onSaved }: LessonEditorPanelProps) {
+export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }: LessonEditorPanelProps) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -201,16 +203,33 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
   // lessonId is stable for the lifetime of this panel render
   }, [lessonId]);
 
+  const autoSaveEnabled = !loading && !saving && !!lesson.title.trim();
+
   const {
     status: autoSaveStatus,
     lastSaved: autoSaveLastSaved,
     error: autoSaveError,
+    forceSave,
   } = useAutoSave<AutoSaveSnapshot>({
     data: autoSaveSnapshot,
     onSave: autoSavePanel,
     delay: 2000,
-    enabled: !loading && !saving && !!lesson.title.trim(),
+    enabled: autoSaveEnabled,
   });
+
+  // Flush pending autosave when unmounting (switching lessons) so unsaved work
+  // is not silently dropped. Guard: same condition as the autosave enabled flag.
+  const forceSaveRef = useRef(forceSave);
+  forceSaveRef.current = forceSave;
+  const autoSaveEnabledRef = useRef(autoSaveEnabled);
+  autoSaveEnabledRef.current = autoSaveEnabled;
+  useEffect(() => {
+    return () => {
+      if (autoSaveEnabledRef.current) {
+        void forceSaveRef.current();
+      }
+    };
+  }, [lessonId]);
 
   const saveQuizQuestionsFor = async (id: number, questions: QuizQuestion[]) => {
     for (let i = 0; i < questions.length; i++) {
@@ -406,6 +425,26 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
           </button>
         </div>
       </div>
+
+      {issues && issues.length > 0 && (
+        <ul
+          className="space-y-1.5"
+          aria-label="Items to finish for this lesson"
+        >
+          {issues.map((issue) => (
+            <li
+              key={issue.code}
+              className="flex items-start gap-2 text-sm text-status-warning-800 dark:text-status-warning-200"
+            >
+              <AlertTriangle
+                className="w-4 h-4 shrink-0 mt-0.5 text-status-warning-600 dark:text-status-warning-400"
+                aria-hidden="true"
+              />
+              <span>{issue.message}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Basic Info */}
