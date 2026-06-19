@@ -11,7 +11,7 @@ export default function AccessibilityPage(): JSX.Element {
   const branding = useBranding()
   const { t } = useTranslation()
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-7xl mx-auto">
       {/* CTA to accessibility settings */}
       <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-between gap-4 border border-lsc-border dark:border-earth-700">
         <p className="text-lsc-dark dark:text-lsc-cream text-sm">
