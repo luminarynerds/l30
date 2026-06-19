@@ -8,6 +8,7 @@ import { ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
 import { RubricAssessment } from '../components/rubrics/RubricAssessment';
 import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric, RubricAssessment as RubricAssessmentType } from '../components/rubrics/types';
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function RubricAssessPage() {
   const { rubricId, assessmentId } = useParams<{ rubricId: string; assessmentId?: string }>();
@@ -60,31 +61,31 @@ export default function RubricAssessPage() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <PageContainer width="wide" className="py-12">
         <div className="text-center">
           <Loader2 className="h-12 w-12 motion-safe:animate-spin text-earth-600 mx-auto mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   if (error || !rubric) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <PageContainer width="wide" className="py-12">
         <div className="text-center">
           <p className="text-status-danger-500 mb-4">{error || 'Rubric not found'}</p>
           <Link to="/rubrics" className="text-lsc-rose dark:text-lsc-rose-light hover:underline">
             Back to Rubrics
           </Link>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   if (completed && existingAssessment) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <PageContainer width="wide" className="py-12">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-8 text-center">
           <div className="w-16 h-16 bg-status-success-100 dark:bg-status-success-900/40 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="h-10 w-10 text-status-success-600 dark:text-status-success-400" />
@@ -124,12 +125,12 @@ export default function RubricAssessPage() {
             </button>
           </div>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer width="wide" className="py-8">
       {/* Toast */}
       {toast && (
         <div
@@ -171,6 +172,6 @@ export default function RubricAssessPage() {
           onComplete={handleComplete}
         />
       </div>
-    </div>
+    </PageContainer>
   );
 }

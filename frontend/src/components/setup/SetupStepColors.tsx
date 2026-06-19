@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Check } from 'lucide-react'
 import { hexToRgb, lightenForDarkMode } from '@/lib/colors'
+import PageContainer from '@/components/layout/PageContainer'
 
 function useIsDarkClass(): boolean {
   const [isDark, setIsDark] = useState(
@@ -109,7 +110,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext, embe
   )
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
+    <PageContainer width="form" className="py-8">
       {!embedded && (
         <>
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
@@ -281,6 +282,6 @@ export default function SetupStepColors({ config, onChange, onBack, onNext, embe
           </button>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

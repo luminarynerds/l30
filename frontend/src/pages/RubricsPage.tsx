@@ -11,6 +11,7 @@ import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric } from '../components/rubrics/types';
 import { clean } from '@/lib/utils';
 import { t } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function RubricsPage() {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ export default function RubricsPage() {
   const otherRubrics = rubrics.filter((r) => !r.is_featured);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer width="wide" className="py-8">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-4">
@@ -215,6 +216,6 @@ export default function RubricsPage() {
           </section>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

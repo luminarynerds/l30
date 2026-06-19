@@ -19,6 +19,7 @@ import { useTranslation} from '@/i18n'
 import ConfirmDialog from "@/components/ConfirmDialog"
 import { AdminShell } from '../components/shells/AdminShell'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import PageContainer from '@/components/layout/PageContainer'
 
 const STATUS_OPTIONS: { value: PurchaseRequestStatus | ''; label: string }[] = [
   { value: '', label: 'All Statuses' },
@@ -269,7 +270,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Purchase Requests">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Purchase Requests">    <PageContainer width="wide" className="py-8">
       <div className="mb-6">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <BookOpen className="w-7 h-7 text-brand-600" />
@@ -746,7 +747,7 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
           </div>
         </ModalBackdrop>
       )}
-    </div>
+    </PageContainer>
     <ConfirmDialog
       isOpen={confirmOpen}
       title="Delete this template?"

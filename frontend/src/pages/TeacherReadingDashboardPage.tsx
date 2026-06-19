@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
 import { useTranslation} from '@/i18n'
 import { fetchApi } from '@/api/fetchApi'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface SchoolBadge {
   id: number
@@ -169,11 +170,11 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   if (!user) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -182,7 +183,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   if (dashboardError && (dashboardError as Error & { status?: number }).status === 403) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-2xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <AlertCircle className="w-12 h-12 text-lsc-rose mx-auto mb-4" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             Dashboard not available
@@ -191,7 +192,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             This dashboard is for a school you&apos;re not registered as a teacher at.
             Contact the library if this looks wrong.
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -202,18 +203,18 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     if (schoolsLoading) {
       return (
         <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-          <div className="max-w-6xl mx-auto px-4 text-center">
+          <PageContainer className="text-center">
             <div className="inline-block">
               <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full motion-safe:animate-spin"></div>
             </div>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">Loading schools...</p>
-          </div>
+          </PageContainer>
         </div>
       )
     }
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-2xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <AlertCircle className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" aria-hidden="true" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             No partner schools yet
@@ -221,7 +222,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
             Once a school partner is onboarded, you&apos;ll be able to view its reading dashboard here.
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -229,12 +230,12 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   if (dashboardLoading || programsLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-6xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <div className="inline-block">
             <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full motion-safe:animate-spin"></div>
           </div>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">Loading dashboard...</p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
@@ -273,7 +274,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-950 border-b border-lsc-dark/10 dark:border-lsc-cream/10 sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 py-6">
+        <PageContainer className="py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-education-primary/10 rounded-lg">
@@ -321,10 +322,10 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
               </select>
             </div>
           )}
-        </div>
+        </PageContainer>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <MetricCard
@@ -446,7 +447,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
             <ArrowRight className="w-5 h-5 text-education-primary flex-shrink-0" aria-hidden="true" />
           </div>
         </Link>
-      </div>
+      </PageContainer>
     </div>
   )
 }

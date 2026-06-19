@@ -41,6 +41,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
+import PageContainer from '@/components/layout/PageContainer'
 
 type TabType = 'overview' | 'budgets' | 'settings'
 
@@ -99,7 +100,7 @@ export default function StaffStreamingPage() {
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
       {/* Header */}
       <div className="bg-lsc-white dark:bg-earth-800 border-b">
-        <div className="max-w-7xl mx-auto px-4 py-6">
+        <PageContainer width="wide" className="py-6">
           <div className="flex items-center justify-between">
             <div></div>
             <button
@@ -133,17 +134,17 @@ export default function StaffStreamingPage() {
               </button>
             ))}
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <PageContainer width="wide" className="py-6">
         {activeTab === 'overview' && stats && <OverviewTab stats={stats} />}
         {activeTab === 'budgets' && <BudgetsTab budgets={budgets} configs={configs} onUpdate={fetchData} />}
         {activeTab === 'settings' && isAdmin && (
           <SettingsTab configs={configs} onUpdate={fetchData} />
         )}
-      </div>
+      </PageContainer>
     </div>
   )
 }

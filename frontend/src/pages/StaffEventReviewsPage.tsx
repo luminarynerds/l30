@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { ReviewModerationQueue } from "@/components/ReviewModerationQueue"
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function StaffEventReviewsPage(): React.ReactElement {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6">
+    <PageContainer className="py-6">
       <header className="mb-6">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Event Reviews
@@ -16,6 +17,6 @@ export default function StaffEventReviewsPage(): React.ReactElement {
         </p>
       </header>
       <ReviewModerationQueue />
-    </div>
+    </PageContainer>
   )
 }

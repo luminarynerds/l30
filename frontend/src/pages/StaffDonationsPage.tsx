@@ -18,6 +18,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { t } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { parseDate } from '@/utils/format-utils'
+import PageContainer from '@/components/layout/PageContainer'
 
 // ============ Constants ============
 
@@ -270,7 +271,7 @@ export default function StaffDonationsPage(): React.ReactElement {
 
   return (
 
-    <AdminShell title="Donations">    <div className="max-w-7xl mx-auto px-4 py-8">
+    <AdminShell title="Donations">    <PageContainer width="wide" className="py-8">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
@@ -848,7 +849,7 @@ export default function StaffDonationsPage(): React.ReactElement {
           </div>
         </ModalBackdrop>
       )}
-    </div>
+    </PageContainer>
   </AdminShell>
   )
 }

@@ -10,13 +10,14 @@
 import React from 'react';
 import { AdminShell } from '../components/shells/AdminShell';
 import SharingAnalyticsDashboard from '../components/admin/SharingAnalyticsDashboard';
+import PageContainer from '@/components/layout/PageContainer'
 
 const AdminSharingAnalyticsPage: React.FC = () => {
   return (
     <AdminShell title="Sharing Analytics">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer width="wide" className="py-8">
         <SharingAnalyticsDashboard />
-      </div>
+      </PageContainer>
     </AdminShell>
   );
 };

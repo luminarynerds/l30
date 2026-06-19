@@ -22,6 +22,7 @@ import {
   GraduationCap,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface TeacherCard {
   to: string
@@ -76,7 +77,7 @@ export default function TeacherHomePage(): React.ReactElement {
     <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark">
       {/* Page header */}
       <div className="bg-lsc-white dark:bg-earth-950 border-b border-lsc-dark/10 dark:border-lsc-cream/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <PageContainer width="wide" className="py-8">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-education-primary/10 rounded-lg">
               <GraduationCap
@@ -93,11 +94,11 @@ export default function TeacherHomePage(): React.ReactElement {
               </p>
             </div>
           </div>
-        </div>
+        </PageContainer>
       </div>
 
       {/* Cards grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer width="wide" className="py-8">
         <ul
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
           aria-label={t('teacherHome.title')}
@@ -131,7 +132,7 @@ export default function TeacherHomePage(): React.ReactElement {
             )
           })}
         </ul>
-      </div>
+      </PageContainer>
     </div>
   )
 }

@@ -21,21 +21,20 @@ import { type ReactNode } from 'react'
 import { clsx } from '@/utils/helpers'
 import { PAGE_WIDTH, type PageWidth } from './page-width'
 
-interface PageContainerProps {
+interface PageContainerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Content-width tier (default: 'content') */
   width?: PageWidth
-  /** Extra classes merged after the width + gutters */
-  className?: string
-  children: ReactNode
+  children?: ReactNode
 }
 
 export default function PageContainer({
   width = 'content',
   className,
   children,
+  ...rest
 }: PageContainerProps): React.ReactElement {
   return (
-    <div className={clsx(PAGE_WIDTH[width], 'mx-auto px-4 sm:px-6 lg:px-8', className)}>
+    <div className={clsx(PAGE_WIDTH[width], 'mx-auto px-4 sm:px-6 lg:px-8', className)} {...rest}>
       {children}
     </div>
   )

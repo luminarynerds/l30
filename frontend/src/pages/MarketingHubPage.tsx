@@ -20,6 +20,7 @@ import {
   useOrganizationFeatures,
   type OrganizationFeatures,
 } from '@/contexts/OrganizationFeaturesContext'
+import PageContainer from '@/components/layout/PageContainer'
 
 type TabId = 'create' | 'history' | 'campaigns' | 'analytics' | 'directory'
 
@@ -95,20 +96,20 @@ export default function MarketingHubPage(): React.ReactElement {
   if (!user || !token || !['admin', 'super_admin', 'staff'].includes(user.role)) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <PageContainer className="text-center">
           <AlertCircle aria-hidden="true" className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4 opacity-90" />
           <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
             {t('marketingHub.staffOrAdminAccessRequired')}
           </p>
-        </div>
+        </PageContainer>
       </div>
     )
   }
 
   return (
     <StaffLayout title="Marketing Hub">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <StatsHeader token={token} onSelectTab={(id) => setActiveTab(id as TabId)} />
 
         {/* Tabs */}
@@ -164,7 +165,7 @@ export default function MarketingHubPage(): React.ReactElement {
             <DirectoryPanel categories={enabledCategories} />
           )}
         </div>
-      </div>
+      </PageContainer>
     </StaffLayout>
   )
 }
