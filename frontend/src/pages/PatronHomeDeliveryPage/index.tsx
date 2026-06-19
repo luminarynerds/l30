@@ -109,7 +109,7 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
 
   return (
     <div className="min-h-screen bg-cream dark:bg-earth-900">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
