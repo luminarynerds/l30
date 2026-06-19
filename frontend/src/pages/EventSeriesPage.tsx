@@ -10,6 +10,7 @@ import { fetchApi } from '@/lib/api-client'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { useAuth } from '@/contexts/AuthContext'
 import { TurnstileWidget } from '@/components/TurnstileWidget'
+import PageContainer from '@/components/layout/PageContainer'
 
 interface SeriesOccurrence {
   event_id: number
@@ -140,18 +141,18 @@ export default function EventSeriesPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <div role="status" aria-live="polite" className="flex items-center gap-2 text-gray-600">
           <Loader2 className="animate-spin h-5 w-5" aria-hidden="true" />
           Loading series…
         </div>
-      </main>
+      </PageContainer>
     )
   }
 
   if (isError || !data) {
     return (
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <PageContainer className="py-8">
         <div role="alert" className="rounded border border-red-200 bg-red-50 p-4 text-red-900">
           <h1 className="font-semibold text-lg flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -167,7 +168,7 @@ export default function EventSeriesPage(): React.ReactElement {
             </Link>
           </p>
         </div>
-      </main>
+      </PageContainer>
     )
   }
 
@@ -175,7 +176,7 @@ export default function EventSeriesPage(): React.ReactElement {
   const occurrencesToShow = data.occurrences.slice(0, 8)
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8">
+    <PageContainer className="py-8">
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-600">
         <Link to="/events" className="underline">
           Events
@@ -361,6 +362,6 @@ export default function EventSeriesPage(): React.ReactElement {
           </div>
         )}
       </section>
-    </main>
+    </PageContainer>
   )
 }

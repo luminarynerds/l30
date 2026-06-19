@@ -243,7 +243,8 @@ function checkStringForPageWidth(context, node, value) {
   if (
     PAGE_WIDTH_WRAPPER.test(value) &&
     /\bmx-auto\b/.test(value) &&
-    /\bpx-4\b/.test(value)
+    /\bpx-4\b/.test(value) &&
+    !/\bflex\b/.test(value)
   ) {
     context.report({
       node,
@@ -265,6 +266,9 @@ const noHardcodedPageWidthRule = {
     messages: {},
   },
   create(context) {
+    // Page-root widths only live in src/pages/**; chrome components legitimately set widths.
+    const fn = context.filename || (context.getFilename && context.getFilename()) || '';
+    if (!/[\\/]pages[\\/]/.test(fn)) return {};
     function inClassName(node) {
       const ancestors = context.getAncestors ? context.getAncestors() : context.sourceCode.getAncestors(node);
       return ancestors.some(

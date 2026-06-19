@@ -228,7 +228,7 @@ export default function BoardDemoPage(): React.ReactElement {
       </PageContainer>
 
       <SceneTransition sceneKey={currentScene}>
-        <main className="max-w-6xl mx-auto px-4 py-6">
+        <PageContainer as="main" className="py-6">
           <div className={`rounded-xl bg-gradient-to-r ${scene.bgGradient} p-6 mb-6`}>
             <div className="flex items-center gap-4">
               <div className={`p-3 rounded-xl bg-lsc-white/80 dark:bg-earth-800/80 shadow-sm`}>
@@ -262,7 +262,7 @@ export default function BoardDemoPage(): React.ReactElement {
           </div>
 
           <SceneComponent />
-        </main>
+        </PageContainer>
       </SceneTransition>
 
       <div className="sticky bottom-0 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur border-t border-lsc-border dark:border-earth-700">
