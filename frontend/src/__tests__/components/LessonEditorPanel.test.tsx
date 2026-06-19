@@ -5,7 +5,7 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom/vitest" />
 import type { ForwardedRef } from 'react'
-import { render, screen, act, waitFor } from '@testing-library/react'
+import { render, screen, act, waitFor, fireEvent } from '@testing-library/react'
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { axe } from 'jest-axe'
 
@@ -317,5 +317,26 @@ describe('LessonEditorPanel', () => {
       url.endsWith('/lessons/20'),
     )
     expect(anyPutTo20).toBe(false)
+  })
+
+  // Fix: merely opening/loading a lesson must NOT autosave. The debounce treated
+  // the initial->loaded data change as an edit and PUT the lesson back (which
+  // round-tripped article bodies to HTML just from viewing). Only real edits save.
+  it('does not autosave when a lesson is merely opened (no edits)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+
+    render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} />)
+    await waitFor(() => expect(screen.getByDisplayValue('Intro')).toBeInTheDocument())
+
+    // Well past the 2s debounce: opening alone must not have saved.
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500) })
+    expect(apiMock.put).not.toHaveBeenCalled()
+
+    // A real edit still autosaves.
+    await act(async () => {
+      fireEvent.change(screen.getByDisplayValue('Intro'), { target: { value: 'Intro edited' } })
+    })
+    await act(async () => { await vi.advanceTimersByTimeAsync(2500) })
+    await waitFor(() => expect(apiMock.put).toHaveBeenCalled())
   })
 })

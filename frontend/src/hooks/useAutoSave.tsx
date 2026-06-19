@@ -80,6 +80,18 @@ export function useAutoSave<T>({
     await save()
   }, [save])
 
+  // When autosave flips from disabled -> enabled (e.g. a record finishes loading
+  // and the form becomes editable), re-baseline to the current data so the
+  // initial load is not mistaken for an edit. Without this, merely opening a
+  // record triggers a spurious save (round-tripping content on view).
+  const prevEnabledRef = useRef(enabled)
+  useEffect(() => {
+    if (enabled && !prevEnabledRef.current) {
+      previousDataRef.current = data
+    }
+    prevEnabledRef.current = enabled
+  }, [enabled, data])
+
   // Auto-save effect
   useEffect(() => {
     if (!enabled) return
