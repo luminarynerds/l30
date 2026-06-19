@@ -51,7 +51,7 @@ from ...schemas.learning import (
     ExternalResourceResponse, ExternalResourceCreate, ExternalResourceUpdate,
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
     ModuleCreate, ModuleUpdate, ModuleResponse,
-    LessonCreate, LessonUpdate, LessonResponse, LessonMediaUploadResponse,
+    LessonCreate, LessonUpdate, LessonResponse, LessonMediaUploadResponse, CourseMediaUploadResponse,
     CoursePrerequisitesStatus, PrerequisiteCourseInfo,
     SkillBrief,
     UserPreferencesResponse, UserPreferencesUpdate,
@@ -1744,6 +1744,75 @@ async def upload_lesson_media(
     )
 
     return LessonMediaUploadResponse(media_type=media_type, url=storage_path)
+
+
+
+@router.post(
+    "/courses/{course_id}/media",
+    response_model=CourseMediaUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_course_media(
+    course_id: int,
+    media_type: Literal["thumbnail"] = Query(...),
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Upload a course thumbnail (image). Returns the public URL.
+
+    The caller persists it on the course via PUT /courses/{course_id}
+    (thumbnail_url). Mirrors upload_lesson_media.
+    """
+    await get_or_404(db, Course, course_id, "Course not found")
+
+    from app.core.file_validation import MAX_FILE_SIZES
+    size_limit = MAX_FILE_SIZES.get("image", MAX_FILE_SIZES["default"])
+    chunks = []
+    total = 0
+    while True:
+        chunk = await file.read(64 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > size_limit:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="File too large",
+            )
+        chunks.append(chunk)
+    content = b"".join(chunks)
+    detected_mime = validate_file_type(content[:16], file.filename or "upload")
+
+    if detected_mime is None or not detected_mime.startswith("image/"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Thumbnail must be an image (PNG, JPEG, GIF, WebP)",
+        )
+
+    if not validate_file_size(len(content), "image"):
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="File too large",
+        )
+
+    storage = get_storage()
+    storage_key = storage.generate_unique_key(
+        prefix=f"course-media/{course_id}/thumbnail",
+        filename=file.filename or "upload",
+    )
+    storage_path, _hash, _size = await storage.upload_file(
+        file_data=BytesIO(content),
+        key=storage_key,
+        content_type=detected_mime,
+    )
+
+    logger.info(
+        "Course media upload: user_id=%s course_id=%s mime=%s size=%s",
+        current_user.id, course_id, detected_mime, len(content),
+    )
+
+    return CourseMediaUploadResponse(media_type=media_type, url=storage_path)
 
 
 # ============ ENROLLMENTS ============
