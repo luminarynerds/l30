@@ -15,6 +15,7 @@ import { getLearningPath, enrollInLearningPath, getWaitlistStatus, joinWaitlist,
 import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { Button } from '@/components/ui/Button'
 import { ErrorAlert } from '@/components/ui/ErrorAlert'
+import PageContainer from '@/components/layout/PageContainer'
 
 export default function LearningPathDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -116,18 +117,18 @@ export default function LearningPathDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <div className="motion-safe:animate-pulse">
           <div className="h-8 bg-earth-200 dark:bg-earth-600 rounded w-1/3 mb-4"></div>
           <div className="h-64 bg-earth-200 dark:bg-earth-600 rounded"></div>
         </div>
-      </div>
+      </PageContainer>
     );
   }
 
   if (error || !path) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <PageContainer className="py-8">
         <ErrorAlert
           title="Couldn't load learning path"
           message={error || "Learning path not found"}
@@ -139,12 +140,12 @@ export default function LearningPathDetailPage() {
         >
           ← Back to Learning Paths
         </Button>
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <PageContainer className="py-8">
       <Button variant="tertiary"
         onClick={() => navigate("/learning-paths")}
       >
@@ -180,6 +181,6 @@ export default function LearningPathDetailPage() {
       {cohortEnabled && (
         <CohortPanel pathId={Number(id)} isAuthenticated={isAuthenticated} />
       )}
-    </div>
+    </PageContainer>
   );
 }

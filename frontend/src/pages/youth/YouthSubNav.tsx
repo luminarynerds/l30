@@ -5,6 +5,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Baby, BookOpen, Code2, Users, Archive } from 'lucide-react'
 import clsx from 'clsx'
+import PageContainer from '@/components/layout/PageContainer'
 
 const YOUTH_NAV_ITEMS = [
   { href: '/youth', label: 'Hub', icon: Baby },
@@ -22,7 +23,7 @@ export default function YouthSubNav() {
       className="sticky top-16 z-30 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur-sm border-b border-lsc-border dark:border-earth-700"
       aria-label="Youth programs"
     >
-      <div className="max-w-6xl mx-auto px-4">
+      <PageContainer>
         <ul className="flex gap-1 overflow-x-auto scrollbar-hide py-2 -mx-4 px-4">
           {YOUTH_NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive = pathname === href || (href !== '/youth' && pathname.startsWith(href))
@@ -44,7 +45,7 @@ export default function YouthSubNav() {
             )
           })}
         </ul>
-      </div>
+      </PageContainer>
     </nav>
   )
 }
