@@ -38,7 +38,7 @@ export function LearnHeader({ isAuthenticated, firstName }: LearnHeaderProps) {
       <div className="flex gap-3">
         {isAuthenticated ? (
           <Link
-            to="/account"
+            to="/account?tab=settings"
             aria-label={t("learn.settings", "Settings")}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown/90"
           >
