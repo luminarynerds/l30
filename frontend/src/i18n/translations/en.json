@@ -10938,7 +10938,12 @@
     },
     "knowledgeBase": {
       "articleList": {
-        "noArticlesFoundTryAdjusting": "No articles found. Try adjusting your filters."
+        "noArticlesFoundTryAdjusting": "No articles found. Try adjusting your filters.",
+        "needsReview": "Needs review",
+        "flagOutdated": "Flag as outdated",
+        "outdatedReason": "Flagged as outdated from the article list.",
+        "flaggedSuccess": "Article flagged for review",
+        "flaggedError": "Failed to flag article"
       },
       "articleViewer": {
         "pleaseDescribeTheIssue": "Please describe the issue..."
@@ -13461,7 +13466,8 @@
       "searchInventory": "Search inventory"
     },
     "staffKnowledgeBase": {
-      "knowledgeBaseSections": "Knowledge base sections"
+      "knowledgeBaseSections": "Knowledge base sections",
+      "searchKb": "Search the knowledge base"
     },
     "staffLCSH": {
       "searchSubjectHeadings": "Search subject headings"
@@ -13572,6 +13578,10 @@
     },
     "youthHomeworkHelp": {
       "searchHomeworkResources": "Search homework resources"
+    },
+    "knowledgeBaseDrawer": {
+      "title": "Knowledge Base",
+      "open": "Open Knowledge Base"
     }
   },
   "placeholder": {

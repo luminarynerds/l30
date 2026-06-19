@@ -9,6 +9,7 @@ import api from '../../api/api';
 import ArticleViewer from './ArticleViewer';
 import { useTranslation } from '@/i18n'
 import { useFocusAndAnnounce } from '@/hooks/useFocusAndAnnounce'
+import toast from 'react-hot-toast'
 
 interface Article {
   id: number;
@@ -20,10 +21,19 @@ interface Article {
   bookmark_count: number;
   helpful_count: number;
   created_at: string;
+  updated_at?: string;
+  last_verified_at?: string | null;
 }
 
 interface ArticleListProps {
   searchQuery: string;
+}
+
+const STALE_AFTER_MS = 365 * 24 * 60 * 60 * 1000;
+function isStale(a: { last_verified_at?: string | null; updated_at?: string }): boolean {
+  const ref = a.last_verified_at ?? a.updated_at;
+  if (!ref) return false;
+  return Date.now() - new Date(ref).getTime() > STALE_AFTER_MS;
 }
 
 export default function ArticleList({ searchQuery }: ArticleListProps) {
@@ -218,6 +228,11 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                     <span className="px-2 py-1 bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100 text-xs font-medium rounded">
                       {article.category}
                     </span>
+                    {isStale(article) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-status-warning-100 text-status-warning-800 dark:bg-status-warning-900/40 dark:text-status-warning-200">
+                        {t('components.knowledgeBase.articleList.needsReview', 'Needs review')}
+                      </span>
+                    )}
                   </div>
                   <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
                     <button
@@ -252,6 +267,26 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                   <Bookmark className="w-4 h-4" aria-hidden="true" />
                   {`${article.bookmark_count} ${t('components.knowledgeBase.articleList.bookmarks', 'bookmarks')}`}
                 </div>
+              </div>
+              <div className="mt-3 flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await api.post("/staff-knowledge/flags", {
+                        article_id: article.id,
+                        reason: "outdated",
+                        description: t("components.knowledgeBase.articleList.outdatedReason", "Flagged as outdated from the article list."),
+                      })
+                      toast.success(t("components.knowledgeBase.articleList.flaggedSuccess", "Article flagged for review"))
+                    } catch {
+                      toast.error(t("components.knowledgeBase.articleList.flaggedError", "Failed to flag article"))
+                    }
+                  }}
+                  className="text-xs text-earth-500 dark:text-earth-400 hover:text-lsc-rose dark:hover:text-lsc-rose-light underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded"
+                >
+                  {t("components.knowledgeBase.articleList.flagOutdated", "Flag as outdated")}
+                </button>
               </div>
             </div>
           ))}

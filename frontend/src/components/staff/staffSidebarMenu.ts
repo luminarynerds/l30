@@ -14,6 +14,7 @@ export interface RailItem {
   /** ROLE_SIDEBAR_ACCESS ability that must be present for this item to render. */
   access: string
   featureFlag?: FeatureFlag
+  badge?: 'pendingFlags'
 }
 
 /** Clickable logo target. */
@@ -44,5 +45,5 @@ export const AREAS: RailItem[] = [
 // Footer utility links (Accessibility + Collapse are rendered by the component).
 export const FOOTER_ITEMS: RailItem[] = [
   { label: 'Admin', path: '/staff/admin/settings', icon: Settings,    access: 'configuration' },
-  { label: 'Help',  path: '/staff/knowledge-base', icon: HelpCircle,  access: 'help' },
+  { label: 'Help',  path: '/staff/knowledge-base', icon: HelpCircle,  access: 'help', badge: 'pendingFlags' },
 ]

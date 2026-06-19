@@ -70,6 +70,7 @@ class StaffKnowledgeArticleResponse(BaseModel):
     created_by_id: int
     created_at: datetime | None = None
     updated_at: datetime | None = None
+    last_verified_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 
@@ -283,6 +284,8 @@ class ArticleSearchResult(BaseModel):
     view_count: int
     bookmark_count: int
     created_at: datetime | None = None
+    updated_at: datetime | None = None
+    last_verified_at: datetime | None = None
     model_config = {"from_attributes": True}
 
 

@@ -13,6 +13,7 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
     features: {}, loading: false, isFeatureEnabled: () => true, fetchFeatures: vi.fn(),
   }),
 }))
+vi.mock('@/hooks/usePendingFlagCount', () => ({ usePendingFlagCount: () => 0 }))
 vi.mock('@/hooks/useAllHubFavorites', () => ({ useAllHubFavorites: vi.fn(() => ({ favoritePaths: [], isLoading: false })) }))
 
 import { useAuth } from '@/contexts/AuthContext'
