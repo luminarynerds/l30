@@ -39,7 +39,7 @@ export function KnowledgeBaseDrawer({ open, onClose }: KnowledgeBaseDrawerProps)
           onDeactivate: onClose,
           allowOutsideClick: true,
           returnFocusOnDeactivate: true,
-          initialFocus: () => closeRef.current ?? undefined,
+          initialFocus: () => closeRef.current!,
           fallbackFocus: () => closeRef.current ?? document.body,
         }}
       >
