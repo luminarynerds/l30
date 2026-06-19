@@ -9002,7 +9002,12 @@
     },
     "knowledgeBase": {
       "articleList": {
-        "noArticlesFoundTryAdjusting": "No se encontraron artículos. Intente ajustar sus filtros."
+        "noArticlesFoundTryAdjusting": "No se encontraron artículos. Intente ajustar sus filtros.",
+        "needsReview": "Necesita revision",
+        "flagOutdated": "Marcar como desactualizado",
+        "outdatedReason": "Marcado como desactualizado desde la lista de articulos.",
+        "flaggedSuccess": "Articulo marcado para revision",
+        "flaggedError": "Error al marcar el articulo"
       },
       "articleViewer": {
         "pleaseDescribeTheIssue": "Por favor, describa el problema..."

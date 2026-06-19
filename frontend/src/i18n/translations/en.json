@@ -10938,7 +10938,12 @@
     },
     "knowledgeBase": {
       "articleList": {
-        "noArticlesFoundTryAdjusting": "No articles found. Try adjusting your filters."
+        "noArticlesFoundTryAdjusting": "No articles found. Try adjusting your filters.",
+        "needsReview": "Needs review",
+        "flagOutdated": "Flag as outdated",
+        "outdatedReason": "Flagged as outdated from the article list.",
+        "flaggedSuccess": "Article flagged for review",
+        "flaggedError": "Failed to flag article"
       },
       "articleViewer": {
         "pleaseDescribeTheIssue": "Please describe the issue..."
