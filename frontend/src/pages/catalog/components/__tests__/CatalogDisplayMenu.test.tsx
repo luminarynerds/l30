@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { fireEvent, render, screen } from '@testing-library/react'
+import '@testing-library/jest-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import CatalogDisplayMenu from '../CatalogDisplayMenu'
 
@@ -34,27 +35,27 @@ describe('CatalogDisplayMenu', () => {
   })
 
   it('dyslexia switch reflects settings.dyslexiaFont (off)', () => {
-    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} />)
+    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} onResetCovers={() => {}} />)
     openMenu()
     expect(screen.getByRole('switch', { name: /Dyslexia-friendly text/i })).toHaveAttribute('aria-checked', 'false')
   })
 
   it('dyslexia switch reflects settings.dyslexiaFont (on)', () => {
     mockSettings = { dyslexiaFont: true, quietMode: false }
-    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} />)
+    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} onResetCovers={() => {}} />)
     openMenu()
     expect(screen.getByRole('switch', { name: /Dyslexia-friendly text/i })).toHaveAttribute('aria-checked', 'true')
   })
 
   it('toggling dyslexia calls updateSetting with the shared dyslexiaFont key set true', () => {
-    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} />)
+    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} onResetCovers={() => {}} />)
     openMenu()
     fireEvent.click(screen.getByRole('switch', { name: /Dyslexia-friendly text/i }))
     expect(updateSetting).toHaveBeenCalledWith('dyslexiaFont', true)
   })
 
   it('toggling quiet mode calls updateSetting with quietMode set true', () => {
-    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} />)
+    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} onResetCovers={() => {}} />)
     openMenu()
     fireEvent.click(screen.getByRole('switch', { name: /Quiet mode/i }))
     expect(updateSetting).toHaveBeenCalledWith('quietMode', true)
@@ -62,11 +63,30 @@ describe('CatalogDisplayMenu', () => {
 
   it('hide covers switch reflects the prop and calls back on click', () => {
     const onToggleHideCovers = vi.fn()
-    render(<CatalogDisplayMenu hideCovers onToggleHideCovers={onToggleHideCovers} />)
+    render(<CatalogDisplayMenu hideCovers onToggleHideCovers={onToggleHideCovers} onResetCovers={() => {}} />)
     openMenu()
     const sw = screen.getByRole('switch', { name: /Hide covers/i })
     expect(sw).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(sw)
     expect(onToggleHideCovers).toHaveBeenCalledTimes(1)
+  })
+
+  it('reset is disabled when everything is already at defaults', () => {
+    render(<CatalogDisplayMenu hideCovers={false} onToggleHideCovers={() => {}} onResetCovers={() => {}} />)
+    openMenu()
+    expect(screen.getByRole('button', { name: /Reset display to defaults/i })).toBeDisabled()
+  })
+
+  it('reset turns off comfort settings and restores covers', () => {
+    mockSettings = { dyslexiaFont: true, quietMode: true }
+    const onResetCovers = vi.fn()
+    render(<CatalogDisplayMenu hideCovers onToggleHideCovers={() => {}} onResetCovers={onResetCovers} />)
+    openMenu()
+    const reset = screen.getByRole('button', { name: /Reset display to defaults/i })
+    expect(reset).toBeEnabled()
+    fireEvent.click(reset)
+    expect(updateSetting).toHaveBeenCalledWith('dyslexiaFont', false)
+    expect(updateSetting).toHaveBeenCalledWith('quietMode', false)
+    expect(onResetCovers).toHaveBeenCalledTimes(1)
   })
 })
