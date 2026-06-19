@@ -8,7 +8,7 @@ import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Coffee, Lightbulb, RefreshCw, Clock, Star, Shuffle, Target, Zap, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
@@ -17,8 +17,8 @@ import { logger } from '@/utils/logger';
 import { GentleProgress } from '../components/training';
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
-import type { EnrolledCourse, RecentlyViewedCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
-import { getRecentlyViewed, getLastLesson, RECENTLY_VIEWED_KEY, LAST_LESSON_KEY } from '../services/learning-storage';
+import type { EnrolledCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
+import { getLastLesson, RECENTLY_VIEWED_KEY, LAST_LESSON_KEY } from '../services/learning-storage';
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useBranding } from '@/contexts/BrandingContext'
 import {
@@ -26,7 +26,6 @@ import {
   QuickResumeBanner,
   QuickPicks,
   CourseSearchBar,
-  RecentlyViewed,
   InProgressCourses,
   CompletedCourses,
   RecommendedCourses,
@@ -36,23 +35,6 @@ import {
 } from './learn/components';
 
 export { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
-
-// Daily learning tips
-const LEARNING_TIPS = [
-  { tipKey: 'learn.tipTakeBreaks', tip: "Take breaks every 25 minutes to help information stick better.", icon: Coffee },
-  { tipKey: 'learn.tipExplainToOthers', tip: "Try explaining what you learned to someone else - it deepens understanding.", icon: Lightbulb },
-  { tipKey: 'learn.tipRevisitLessons', tip: "It's okay to revisit lessons. Repetition strengthens memory.", icon: RefreshCw },
-  { tipKey: 'learn.tipOwnPace', tip: "Learning at your own pace is more effective than rushing through.", icon: Clock },
-  { tipKey: 'learn.tipCelebrateWins', tip: "Celebrate small wins - every lesson completed is progress!", icon: Star },
-  { tipKey: 'learn.tipDifferentFormat', tip: "If you're feeling stuck, try a different content format like audio or visual.", icon: Shuffle },
-  { tipKey: 'learn.tipConnectConcepts', tip: "Connect new concepts to things you already know.", icon: Target },
-  { tipKey: 'learn.tipSleepMatters', tip: "Your brain processes information while you sleep. Rest matters!", icon: Zap },
-];
-
-const getDailyTip = () => {
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
-  return LEARNING_TIPS[dayOfYear % LEARNING_TIPS.length];
-};
 
 // Motivational messages based on progress and streak state
 type MotivationalMessage = { key: string; fallback: string };
@@ -87,16 +69,13 @@ export default function LearnPage() {
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
   const [allCourses, setAllCourses] = useState<RecommendedCourse[]>([]);
   const [learningPaths, setLearningPaths] = useState<LearningPath[]>([]);
-  const [recentlyViewed, setRecentlyViewed] = useState<RecentlyViewedCourse[]>([]);
   const [lastLesson, setLastLessonState] = useState<LastLesson | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [_error, setError] = useState<string | null>(null);
-  const dailyTip = useMemo(() => getDailyTip(), []);
 
   useEffect(() => {
-    // Load recently viewed and last lesson (localStorage now, API when available)
-    getRecentlyViewed(isAuthenticated).then(setRecentlyViewed);
+    // Load last lesson position (localStorage now, API when available)
     getLastLesson().then(setLastLessonState);
 
     // Fetch courses and learning paths (public endpoint)
@@ -142,7 +121,7 @@ export default function LearnPage() {
       let allSucceeded = true;
       try {
         const viewsRaw = localStorage.getItem(RECENTLY_VIEWED_KEY);
-        const views: RecentlyViewedCourse[] = viewsRaw ? JSON.parse(viewsRaw) : [];
+        const views: { id: number }[] = viewsRaw ? JSON.parse(viewsRaw) : [];
         for (const v of views) {
           try {
             await api.post(`${API_BASE}/learning/courses/${v.id}/view`);
@@ -300,11 +279,10 @@ export default function LearnPage() {
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             {enrolledCourses.length > 0 && (
-              <GentleProgress completed={completedLessons} total={totalLessons} showPercentage />
-            )}
-
-            {recentlyViewed.length > 0 && !searchTerm && (
-              <RecentlyViewed courses={recentlyViewed} />
+              <div>
+                <GentleProgress completed={completedLessons} total={totalLessons} showPercentage />
+                <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{motivationalMessage}</p>
+              </div>
             )}
 
             {unstartedCourses.length > 0 && !searchTerm && (
@@ -404,9 +382,6 @@ export default function LearnPage() {
           <LearnSidebar
             isAuthenticated={isAuthenticated}
             hideGamification={preferences.hide_gamification}
-            hasEnrolledCourses={enrolledCourses.length > 0}
-            motivationalMessage={motivationalMessage}
-            dailyTip={dailyTip}
           />
         </div>
       </div>
