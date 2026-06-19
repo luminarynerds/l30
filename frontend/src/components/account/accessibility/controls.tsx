@@ -15,32 +15,32 @@ interface SettingToggleProps {
 }
 
 export function SettingToggle({ label, description, checked, onChange, icon, disabled }: SettingToggleProps) {
+  const toggle = () => {
+    if (!disabled) onChange(!checked)
+  }
   return (
-    <label className="flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-rose/30 transition-colors cursor-pointer group">
+    <div
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : 0}
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          toggle()
+        }
+      }}
+      className={`flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-rose/30 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+    >
       <div className="flex-shrink-0 mt-0.5">
         <div
-          role="switch"
-          aria-checked={checked}
-          aria-label={label}
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              if (!disabled) onChange(!checked)
-            }
-          }}
-          onClick={() => !disabled && onChange(!checked)}
-          className={`
-            relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-            ${checked ? 'bg-status-success-500' : 'bg-earth-300 dark:bg-earth-600'}
-            ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-          `}
+          aria-hidden="true"
+          className={`relative w-12 h-7 rounded-full transition-colors ${checked ? 'bg-status-success-500' : 'bg-earth-300 dark:bg-earth-600'}`}
         >
           <div
-            className={`
-              absolute top-1 w-5 h-5 rounded-full bg-lsc-white dark:bg-earth-800 shadow-md transition-transform
-              ${checked ? 'translate-x-6' : 'translate-x-1'}
-            `}
+            className={`absolute top-1 w-5 h-5 rounded-full bg-lsc-white dark:bg-earth-800 shadow-md transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`}
           />
         </div>
       </div>
@@ -58,7 +58,7 @@ export function SettingToggle({ label, description, checked, onChange, icon, dis
           <Check className="w-5 h-5 text-status-success-500" aria-hidden="true" />
         </div>
       )}
-    </label>
+    </div>
   )
 }
 
