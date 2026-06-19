@@ -38,12 +38,12 @@ interface PlaceholderCoverProps {
  *  tailwind theme: `lsc-rose`, `category-*` (the plum/purple ramp), `forest-*`
  *  (the green/sage ramp), `earth-*`, and the single `lsc-gold`. */
 const PALETTE: { bg: string; text: string; accent: string }[] = [
-  { bg: 'bg-lsc-rose', text: 'text-white', accent: 'text-white/75' },
-  { bg: 'bg-category-700', text: 'text-white', accent: 'text-white/75' },
-  { bg: 'bg-category-800', text: 'text-white', accent: 'text-white/75' },
-  { bg: 'bg-forest-800', text: 'text-white', accent: 'text-white/75' },
-  { bg: 'bg-earth-700', text: 'text-white', accent: 'text-white/75' },
-  { bg: 'bg-lsc-gold', text: 'text-earth-900', accent: 'text-earth-900/75' },
+  { bg: 'bg-lsc-rose', text: 'text-white', accent: 'text-white/90' },
+  { bg: 'bg-category-700', text: 'text-white', accent: 'text-white/90' },
+  { bg: 'bg-category-800', text: 'text-white', accent: 'text-white/90' },
+  { bg: 'bg-forest-800', text: 'text-white', accent: 'text-white/90' },
+  { bg: 'bg-earth-700', text: 'text-white', accent: 'text-white/90' },
+  { bg: 'bg-lsc-gold', text: 'text-earth-900', accent: 'text-earth-900/90' },
 ]
 
 /** Stable 32-bit string hash (same algorithm CatalogItemThumbnail uses). */
