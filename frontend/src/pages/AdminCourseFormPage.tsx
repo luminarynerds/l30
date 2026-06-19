@@ -37,6 +37,7 @@ export default function AdminCourseFormPage() {
   // ---- Lesson selection (master/detail) -----------------------------------
   const selectedLessonId = searchParams.get('lesson');
   const lessonPanelRef = useRef<HTMLHeadingElement>(null);
+  const courseSettingsPanelRef = useRef<HTMLHeadingElement>(null);
 
   const selectLesson = useCallback((lessonId: number) => {
     setSearchParams((prev) => {
@@ -54,10 +55,13 @@ export default function AdminCourseFormPage() {
     });
   }, [setSearchParams]);
 
-  // Move focus into the panel when a lesson is selected (a11y).
+  // Move focus into the detail panel on selection (a11y).
+  // Lesson selected -> lesson panel h2; course settings selected -> settings panel h2.
   useEffect(() => {
-    if (selectedLessonId && lessonPanelRef.current) {
-      lessonPanelRef.current.focus();
+    if (selectedLessonId) {
+      lessonPanelRef.current?.focus();
+    } else {
+      courseSettingsPanelRef.current?.focus();
     }
   }, [selectedLessonId]);
   // -------------------------------------------------------------------------
@@ -98,6 +102,31 @@ export default function AdminCourseFormPage() {
 
   // ---- Checklist badge (Task 3) ------------------------------------------
   const [checklistOpen, setChecklistOpen] = useState(false);
+  const checklistBtnRef = useRef<HTMLButtonElement>(null);
+  const checklistDrawerRef = useRef<HTMLDivElement>(null);
+
+  // Move focus into drawer on open; return focus on Esc close.
+  useEffect(() => {
+    if (checklistOpen && checklistDrawerRef.current) {
+      // Focus the first focusable element in the drawer
+      const first = checklistDrawerRef.current.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      first?.focus();
+    }
+  }, [checklistOpen]);
+
+  useEffect(() => {
+    if (!checklistOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setChecklistOpen(false);
+        checklistBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [checklistOpen]);
 
   // ---- Autosave (W1-A) ---------------------------------------------------
   const [autoSaveStatus, setAutoSaveStatus] = useState<CourseSaveStatus>('idle');
@@ -644,8 +673,18 @@ export default function AdminCourseFormPage() {
           )}
           {isEdit && totalOpenIssues > 0 && (
             <button
+              ref={checklistBtnRef}
               type="button"
-              onClick={() => setChecklistOpen((o) => !o)}
+              onClick={() => {
+                const wasOpen = checklistOpen;
+                setChecklistOpen((o) => !o);
+                if (!wasOpen) {
+                  // Focus will move into drawer (handled by useEffect below)
+                } else {
+                  // Focus returns to trigger on close
+                  checklistBtnRef.current?.focus();
+                }
+              }}
               className="
                 inline-flex items-center gap-1.5 text-sm
                 text-status-warning-700 dark:text-status-warning-300
@@ -725,6 +764,18 @@ export default function AdminCourseFormPage() {
                 >
                   Lesson editor
                 </h2>
+                {/* Back to outline link — visible only on narrow screens */}
+                <a
+                  href="#course-outline-body"
+                  onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                  className="
+                    lg:hidden inline-flex items-center gap-1 mb-3
+                    text-xs text-lsc-rose hover:underline
+                    focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                  "
+                >
+                  ← Back to outline
+                </a>
                 <LessonEditorPanel
                   lessonId={Number(selectedLessonId)}
                   onClose={clearLesson}
@@ -734,6 +785,25 @@ export default function AdminCourseFormPage() {
               </aside>
             ) : (
               <>
+                <h2
+                  ref={courseSettingsPanelRef}
+                  tabIndex={-1}
+                  className="sr-only"
+                >
+                  Course settings
+                </h2>
+                {/* Back to outline link — visible only on narrow screens */}
+                <a
+                  href="#course-outline-body"
+                  onClick={(e) => { e.preventDefault(); document.getElementById('course-outline-body')?.querySelector('button')?.focus(); }}
+                  className="
+                    lg:hidden inline-flex items-center gap-1 mb-3
+                    text-xs text-lsc-rose hover:underline
+                    focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded
+                  "
+                >
+                  ← Back to outline
+                </a>
                 <CourseDetailsSection
                   formData={formData}
                   errors={errors}
@@ -834,9 +904,10 @@ export default function AdminCourseFormPage() {
       {/* ── Checklist drawer (header badge → WhatsMissingPanel) ── */}
       {isEdit && id && checklistOpen && (
         <div
+          ref={checklistDrawerRef}
           id="checklist-drawer"
           role="dialog"
-          aria-modal="false"
+          aria-modal="true"
           aria-label="Items to finish"
           className="
             fixed inset-y-0 right-0 z-50 w-80 max-w-full
@@ -851,7 +922,10 @@ export default function AdminCourseFormPage() {
             </h2>
             <button
               type="button"
-              onClick={() => setChecklistOpen(false)}
+              onClick={() => {
+                setChecklistOpen(false);
+                checklistBtnRef.current?.focus();
+              }}
               aria-label="Close checklist"
               className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
             >

@@ -10,7 +10,7 @@ import { API_BASE } from '@/api/types';
 import {
   Save, X as CloseIcon, Plus, Trash2, Eye, EyeOff,
   FileText, Video, HelpCircle, Beaker, FlaskConical,
-  GripVertical, Check, X,
+  GripVertical, Check, X, AlertTriangle,
 } from "lucide-react";
 import { useTranslation } from '@/i18n'
 import MediaUploadField from './training/MediaUploadField';
@@ -419,13 +419,10 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
               key={issue.code}
               className="flex items-start gap-2 text-sm text-status-warning-800 dark:text-status-warning-200"
             >
-              <span
-                role="img"
-                aria-label="warning"
-                className="shrink-0 mt-0.5 text-status-warning-600 dark:text-status-warning-400"
-              >
-                &#9651;
-              </span>
+              <AlertTriangle
+                className="w-4 h-4 shrink-0 mt-0.5 text-status-warning-600 dark:text-status-warning-400"
+                aria-hidden="true"
+              />
               <span>{issue.message}</span>
             </li>
           ))}

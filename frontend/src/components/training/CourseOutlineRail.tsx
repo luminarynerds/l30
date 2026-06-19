@@ -2,7 +2,8 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Plus, ChevronUp, ChevronDown, FileText, Video, HelpCircle, Code, Beaker, AlertTriangle, Check, BookOpen, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Plus, ChevronUp, ChevronDown, Menu, FileText, Video, HelpCircle, Code, Beaker, AlertTriangle, Check, BookOpen, Trash2 } from 'lucide-react'
 import type { Module, Lesson } from './training-types'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -82,7 +83,7 @@ function StatusGlyph({
     )
   }
   return (
-    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 shrink-0">
+    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 shrink-0">
       draft
     </span>
   )
@@ -105,6 +106,7 @@ export default function CourseOutlineRail({
   issuesByLesson,
 }: CourseOutlineRailProps) {
   const visibleModules = modules.filter((m) => !m.isDeleted)
+  const [railOpen, setRailOpen] = useState(false)
 
   return (
     <nav
@@ -116,12 +118,39 @@ export default function CourseOutlineRail({
         text-sm
       "
     >
+      {/* ── Narrow-screen disclosure: visible below lg, hides rail body ── */}
+      <button
+        type="button"
+        onClick={() => setRailOpen((o) => !o)}
+        aria-expanded={railOpen}
+        aria-controls="course-outline-body"
+        className="
+          lg:hidden flex items-center gap-2 px-3 py-2.5 w-full text-left
+          text-sm font-medium text-lsc-dark dark:text-lsc-cream
+          border-b border-lsc-border dark:border-earth-700
+          hover:bg-lsc-cream dark:hover:bg-earth-700
+          focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-inset
+        "
+      >
+        <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
+        Jump to lesson
+        <ChevronDown
+          className={["w-4 h-4 shrink-0 ml-auto motion-safe:transition-transform", railOpen ? "rotate-180" : ""].join(" ")}
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* ── Outline body: always visible on lg+, toggled on narrow ── */}
+      <div
+        id="course-outline-body"
+        className={["flex flex-col flex-1", railOpen ? "" : "hidden lg:flex"].join(" ")}
+      >
       {/* ── Course title row (root selection) ── */}
       <div className="px-3 pt-3 pb-2">
         <h2
           className="
             text-xs font-semibold uppercase tracking-wider
-            text-lsc-dark/50 dark:text-lsc-cream/50
+            text-lsc-dark/70 dark:text-lsc-cream/70
             mb-2
           "
         >
@@ -173,7 +202,7 @@ export default function CourseOutlineRail({
                       disabled={mIndex === 0}
                       aria-label={`Move module ${mIndex + 1} up`}
                       className="
-                        p-1 rounded text-lsc-dark/50 dark:text-lsc-cream/50
+                        p-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70
                         hover:bg-lsc-cream dark:hover:bg-earth-700
                         disabled:opacity-30 disabled:cursor-not-allowed
                         focus:outline-none focus:ring-1 focus:ring-lsc-rose
@@ -188,7 +217,7 @@ export default function CourseOutlineRail({
                       disabled={mIndex === visibleModules.length - 1}
                       aria-label={`Move module ${mIndex + 1} down`}
                       className="
-                        p-1 rounded text-lsc-dark/50 dark:text-lsc-cream/50
+                        p-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70
                         hover:bg-lsc-cream dark:hover:bg-earth-700
                         disabled:opacity-30 disabled:cursor-not-allowed
                         focus:outline-none focus:ring-1 focus:ring-lsc-rose
@@ -313,7 +342,7 @@ export default function CourseOutlineRail({
                     onClick={() => onAddLesson(module.id as number)}
                     className="
                       w-full flex items-center gap-1 px-2 py-1 ml-3 mt-1 text-left rounded
-                      text-xs text-lsc-dark/50 dark:text-lsc-cream/50
+                      text-xs text-lsc-dark/70 dark:text-lsc-cream/70
                       hover:bg-lsc-cream dark:hover:bg-earth-700
                       hover:text-lsc-rose dark:hover:text-lsc-rose
                       focus:outline-none focus:ring-1 focus:ring-lsc-rose
@@ -349,6 +378,7 @@ export default function CourseOutlineRail({
           Add module
         </button>
       </div>
+      </div>{/* end course-outline-body */}
     </nav>
   )
 }
