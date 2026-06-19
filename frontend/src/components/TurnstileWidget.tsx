@@ -54,7 +54,7 @@ interface Props {
   appearance?: 'always' | 'interaction-only'
 }
 
-export function TurnstileWidget({ onVerify, theme = 'auto', className = '', appearance = 'always' }: Props): JSX.Element {
+export function TurnstileWidget({ onVerify, theme = 'auto', className = '', appearance = 'interaction-only' }: Props): JSX.Element {
   const mountRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
   const onVerifyRef = useRef(onVerify)
