@@ -32,7 +32,7 @@ export function SettingToggle({ label, description, checked, onChange, icon, dis
           toggle()
         }
       }}
-      className={`flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-rose/30 transition-colors group focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      className={`flex items-start gap-4 p-4 rounded-xl bg-lsc-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-rose/30 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       <div className="flex-shrink-0 mt-0.5">
         <div
