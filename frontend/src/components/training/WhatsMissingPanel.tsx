@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   collectAllIssues,
+  getDismissedIssueKeys,
   type AuthoringCourse,
   type AuthoringModule,
 } from '@/lib/authoring-checks'
@@ -30,12 +31,10 @@ function storageKey(courseId: Props['courseId']) {
 }
 
 function loadDismissed(courseId: Props['courseId']): DismissedMap {
-  try {
-    const raw = localStorage.getItem(storageKey(courseId))
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
+  const keys = getDismissedIssueKeys(courseId)
+  const map: DismissedMap = {}
+  keys.forEach((k) => { map[k] = true })
+  return map
 }
 
 function saveDismissed(courseId: Props['courseId'], map: DismissedMap) {

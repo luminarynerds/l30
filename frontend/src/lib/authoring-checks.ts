@@ -193,3 +193,22 @@ export function groupIssuesByTarget(
 
   return result
 }
+
+/**
+ * Returns the set of issue codes the user has dismissed (skipped) for a given
+ * course. Uses the same localStorage key and shape as WhatsMissingPanel so
+ * both surfaces stay in sync without duplicating the persistence logic.
+ *
+ * Safe to call in non-browser environments (SSR / tests without localStorage):
+ * returns an empty Set on any error.
+ */
+export function getDismissedIssueKeys(courseId: number | string): Set<string> {
+  try {
+    const raw = localStorage.getItem(`lsc_authoring_dismissed_${courseId}`)
+    if (!raw) return new Set()
+    const map: Record<string, unknown> = JSON.parse(raw)
+    return new Set(Object.keys(map))
+  } catch {
+    return new Set()
+  }
+}
