@@ -10,6 +10,8 @@ import { useAuth } from '../../contexts/AuthContext'
 import { usePreferences } from '../../contexts/PreferencesContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
 import { QuickAccessibilityWidget } from '../../features/accessibility/components/QuickAccessibilityWidget'
+import { useLocation } from 'react-router-dom'
+import { KnowledgeBaseHelpButton } from '../knowledge-base/KnowledgeBaseHelpButton'
 
 interface StaffLayoutProps {
   children: React.ReactNode
@@ -29,6 +31,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
   const { user, isLoading: authLoading } = useAuth()
   const { preferences, updatePreferences } = usePreferences()
   const sidebarCollapsed = preferences.sidebar_collapsed ?? false
+  const location = useLocation()
 
   const toggleSidebarCollapse = async () => {
     await updatePreferences({ sidebar_collapsed: !sidebarCollapsed })
@@ -161,6 +164,8 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
           )}
         </div>
       </div>
+
+      {location.pathname !== '/staff/knowledge-base' && <KnowledgeBaseHelpButton />}
 
       {/* Accessibility quick-settings panel for the staff shell. Controlled by
           the sidebar trigger; floats fixed regardless of DOM position. */}
