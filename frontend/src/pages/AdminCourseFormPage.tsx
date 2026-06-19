@@ -173,7 +173,7 @@ export default function AdminCourseFormPage() {
       sensory_warning: fd.sensory_warning.trim() || null,
       quiz_passing_threshold: parseInt(fd.quiz_passing_threshold) || 70,
       prerequisite_course_ids: fd.prerequisite_course_ids,
-      xp_reward: fd.xp_reward ? parseInt(fd.xp_reward) : null,
+      xp_reward: fd.xp_reward === '' ? 100 : parseInt(fd.xp_reward, 10),
       duration_days: fd.duration_days ? parseInt(fd.duration_days) : null,
     };
   }, []);
@@ -406,7 +406,7 @@ export default function AdminCourseFormPage() {
         sensory_warning: formData.sensory_warning.trim() || null,
         quiz_passing_threshold: parseInt(formData.quiz_passing_threshold) || 70,
         prerequisite_course_ids: formData.prerequisite_course_ids,
-        xp_reward: formData.xp_reward ? parseInt(formData.xp_reward) : null,
+        xp_reward: formData.xp_reward === '' ? 100 : parseInt(formData.xp_reward, 10),
         duration_days: formData.duration_days ? parseInt(formData.duration_days) : null,
       };
 

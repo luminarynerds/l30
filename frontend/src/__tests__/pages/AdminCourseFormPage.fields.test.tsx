@@ -4,7 +4,7 @@
  */
 /// <reference types="vitest/globals" />
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 vi.mock('@/components/shells', () => ({
@@ -135,5 +135,53 @@ describe('AdminCourseFormPage fields', () => {
       screen.getByDisplayValue('Genealogy 101')
     })
     expect(screen.getByRole('spinbutton', { name: /duration.*days/i })).toBeDefined()
+  })
+
+})
+
+function renderNewPage() {
+  return render(
+    <MemoryRouter initialEntries={['/staff/admin/courses/new']}>
+      <Routes>
+        <Route path="/staff/admin/courses/:id" element={<AdminCourseFormPage />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('AdminCourseFormPage xp_reward fallback', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    apiMock.get.mockResolvedValue({ items: [] })
+    apiMock.post.mockResolvedValue({})
+  })
+
+  it('sends xp_reward: 100 when XP field is cleared before submit', async () => {
+    renderNewPage()
+
+    // Wait for the form to settle (available-courses GET resolves).
+    await waitFor(() => {
+      expect(screen.getByRole('spinbutton', { name: /xp reward/i })).toBeDefined()
+    })
+
+    // Fill required title field.
+    const titleInput = screen.getByLabelText(/course title/i)
+    fireEvent.change(titleInput, { target: { value: 'Test Course' } })
+
+    // Clear XP reward — simulates user deleting the default value.
+    const xpInput = screen.getByRole('spinbutton', { name: /xp reward/i })
+    fireEvent.change(xpInput, { target: { value: '' } })
+
+    // Submit the form.
+    await act(async () => {
+      fireEvent.submit(screen.getByRole('button', { name: /create course/i }).closest('form')!)
+    })
+
+    await waitFor(() => {
+      expect(apiMock.post).toHaveBeenCalled()
+    })
+
+    const [, payload] = apiMock.post.mock.calls[0] as [string, Record<string, unknown>]
+    expect(payload.xp_reward).toBe(100)
   })
 })
