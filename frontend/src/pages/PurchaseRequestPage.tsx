@@ -170,7 +170,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
           <BookOpen className="w-8 h-8 text-brand-600" />

@@ -154,7 +154,7 @@ export default function MyEquipmentPage() {
   ]
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <Laptop className="w-8 h-8 text-lsc-rose" />
