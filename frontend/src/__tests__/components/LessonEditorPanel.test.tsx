@@ -5,8 +5,8 @@
 /// <reference types="vitest/globals" />
 /// <reference types="@testing-library/jest-dom/vitest" />
 import type { ForwardedRef } from 'react'
-import { render, screen } from '@testing-library/react'
-import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { render, screen, act, waitFor } from '@testing-library/react'
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 vi.mock('@/lib/sentry-lazy', () => ({
   init: vi.fn(),
@@ -108,11 +108,15 @@ describe('LessonEditorPanel', () => {
     apiMock.put.mockResolvedValue({})
   })
 
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('loads lesson and shows title', async () => {
     render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} />)
     const titleInput = await screen.findByDisplayValue('Intro')
-    expect(titleInput).toBeDefined()
-    expect(screen.getByTestId('rich-text-editor')).toBeDefined()
+    expect(titleInput).toBeInTheDocument()
+    expect(screen.getByTestId('rich-text-editor')).toBeInTheDocument()
   })
 
   it('renders facilitator notes only once', async () => {
@@ -120,5 +124,52 @@ describe('LessonEditorPanel', () => {
     await screen.findByDisplayValue('Intro')
     const labels = screen.getAllByText(/facilitator notes/i)
     expect(labels).toHaveLength(1)
+  })
+
+  // Fix 1 regression: quiz question with an existing id must never call the
+  // create (POST) endpoint — only PUT (update). This guards the inverse of the
+  // duplicate-create bug without needing full fake-timer autosave plumbing.
+  it('does not call POST create when autosaving a question that already has an id', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+
+    apiMock.get.mockResolvedValue({
+      id: 7,
+      module_id: 1,
+      title: 'Quiz lesson',
+      lesson_type: 'quiz',
+      content: {},
+      quiz_questions: [
+        {
+          id: 42,
+          question_text: 'What is a library?',
+          question_type: 'multiple_choice',
+          options: [{ text: 'A place with books', is_correct: true }],
+          explanation: '',
+          sort_order: 0,
+        },
+      ],
+      estimated_minutes: 10,
+      sensory_notes: '',
+      facilitator_notes: '',
+      xp_reward: 10,
+      summary: '',
+      visual_aid_url: '',
+      audio_narration_url: '',
+    })
+    apiMock.put.mockResolvedValue({})
+    apiMock.post.mockResolvedValue({ id: 99 })
+
+    render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} />)
+
+    // Wait for load to complete.
+    await waitFor(() => expect(screen.getByDisplayValue('Quiz lesson')).toBeInTheDocument())
+
+    // Advance past the 2s autosave debounce.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500)
+    })
+
+    // PUT (update) is expected; POST (create) must never be called for an existing question.
+    expect(apiMock.post).not.toHaveBeenCalled()
   })
 })

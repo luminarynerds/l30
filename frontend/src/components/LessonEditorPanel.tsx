@@ -116,16 +116,20 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
 
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
 
-  useEffect(() => {
-    fetchLesson();
-  // lessonId change re-fetches; fetchLesson is stable (uses the arg below)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonId]);
-
-  const fetchLesson = async () => {
+  // Fix 4: wrap fetchLesson in useCallback keyed on lessonId so the effect
+  // dependency is accurate and the closure captures the correct lessonId.
+  const fetchLesson = useCallback(async () => {
+    // Fix 3: clear stale quiz data immediately so a failed/empty refetch
+    // doesn't leave the previous lesson's questions visible.
+    setQuizQuestions([]);
+    // Fix 4: capture lessonId at the start of this fetch so stale-check
+    // guards below can detect if lessonId changed during an await.
+    const capturedLessonId = lessonId;
     try {
       setLoading(true);
       const response = await api.get(`/learning/lessons/${lessonId}`);
+      // Fix 4: stale-check — bail if lessonId changed while we were waiting.
+      if (lessonId !== capturedLessonId) return;
       const data = response.data || response;
 
       const isArticle = (data.lesson_type as LessonType) === 'article';
@@ -166,7 +170,11 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
     } finally {
       setLoading(false);
     }
-  };
+  }, [lessonId, t]);
+
+  useEffect(() => {
+    fetchLesson();
+  }, [fetchLesson]);
 
   // Unified autosave: article fields + quiz questions on the same 2s debounce.
   // Guard: no autosave until title is non-blank.
@@ -193,7 +201,6 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
       await saveQuizQuestionsFor(lessonId, questions);
     }
   // lessonId is stable for the lifetime of this panel render
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
 
   const {
@@ -219,7 +226,17 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
       };
       try {
         if (question.isNew || !question.id) {
-          await api.post(`/learning/admin/lessons/${id}/quiz-questions`, payload);
+          // Fix 1: capture the create response and write the server-assigned id
+          // back into state so the next autosave debounce PUTs (updates) instead
+          // of re-POSTing and creating a duplicate.
+          const created = await api.post(`/learning/admin/lessons/${id}/quiz-questions`, payload);
+          const createdData = created.data || created;
+          // Fix 1 (cont.) + Fix 2: After this setState, autoSaveSnapshot changes
+          // (isNew→false, id set). This triggers exactly one more autosave debounce
+          // which will PUT (update). It stabilizes there — no infinite loop.
+          setQuizQuestions(prev => prev.map(q =>
+            q === question ? { ...question, id: createdData.id, isNew: false } : q
+          ));
         } else {
           await api.put(`/learning/admin/lessons/${id}/quiz-questions/${question.id}`, payload);
         }
@@ -581,7 +598,7 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved }: Lesson
                 <div className="space-y-6">
                   {quizQuestions.map((question, qIndex) => (
                     <div
-                      key={qIndex}
+                      key={question.id ?? `new-${qIndex}`}
                       className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
                     >
                       <div className="flex items-start gap-3 mb-4">
