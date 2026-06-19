@@ -12,7 +12,7 @@ export default function AccessibilitySettingsPage(): JSX.Element {
   }, [])
 
   return (
-    <PageContainer as="main" width="read" className="py-8">
+    <PageContainer width="read" className="py-8">
       <h1 className="sr-only">Accessibility Settings</h1>
       <AccessibilitySettingsSection />
     </PageContainer>

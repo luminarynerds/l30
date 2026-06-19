@@ -124,7 +124,7 @@ export default function CardApplicationPage(): React.ReactElement {
   }
 
   return (
-    <PageContainer as="main" className="space-y-10 py-8">
+    <PageContainer className="space-y-10 py-8">
       {/* Header */}
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">

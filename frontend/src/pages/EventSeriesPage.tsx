@@ -141,7 +141,7 @@ export default function EventSeriesPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <PageContainer as="main" className="py-8">
+      <PageContainer className="py-8">
         <div role="status" aria-live="polite" className="flex items-center gap-2 text-gray-600">
           <Loader2 className="animate-spin h-5 w-5" aria-hidden="true" />
           Loading series…
@@ -152,7 +152,7 @@ export default function EventSeriesPage(): React.ReactElement {
 
   if (isError || !data) {
     return (
-      <PageContainer as="main" className="py-8">
+      <PageContainer className="py-8">
         <div role="alert" className="rounded border border-red-200 bg-red-50 p-4 text-red-900">
           <h1 className="font-semibold text-lg flex items-center gap-2">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -176,7 +176,7 @@ export default function EventSeriesPage(): React.ReactElement {
   const occurrencesToShow = data.occurrences.slice(0, 8)
 
   return (
-    <PageContainer as="main" className="py-8">
+    <PageContainer className="py-8">
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-gray-600">
         <Link to="/events" className="underline">
           Events
