@@ -8,7 +8,7 @@ import { useBranding } from '@/contexts/BrandingContext'
 export default function PrivacyPage(): React.ReactElement {
   const branding = useBranding()
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="bg-gradient-to-r from-lsc-rose to-lsc-rose rounded-xl p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
