@@ -112,7 +112,7 @@ export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers, onR
         <div
           className="absolute right-0 mt-2 w-64 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-lg p-2 z-20"
         >
-          <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-lsc-dark/45 dark:text-lsc-cream/45">
+          <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60">
             {t('catalog.display.comfortHeading', 'Reading comfort')}
           </p>
           <ToggleRow
@@ -127,7 +127,7 @@ export default function CatalogDisplayMenu({ hideCovers, onToggleHideCovers, onR
             onChange={() => updateSetting('quietMode', !settings.quietMode)}
           />
           <div className="h-px bg-lsc-border dark:bg-earth-700 my-1.5" />
-          <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-lsc-dark/45 dark:text-lsc-cream/45">
+          <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60">
             {t('catalog.display.layoutHeading', 'Layout')}
           </p>
           <ToggleRow
