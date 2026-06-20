@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.email import send_email
 from ..models.parent_onboarding import ParentOnboardingFollowup
-from .parent_onboarding_service import FollowupService
+from .parent_onboarding import FollowupService
 
 logger = get_logger(__name__)
 

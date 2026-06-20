@@ -8,8 +8,8 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ..core.pii_audit import log_pii_access
-from ..models.parent_onboarding import (
+from ...core.pii_audit import log_pii_access
+from ...models.parent_onboarding import (
     CareAssignmentStatus, CareCoordinatorAssignment, CareCoordinatorCheckIn,
     ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
     ChildcareSessionStatus, EnrollmentFacilitationStatus, GroupMemberStatus,
@@ -20,7 +20,7 @@ from ..models.parent_onboarding import (
     ParentResourceGuideSection, ResourceGuideFlagReason, ResourceGuideFlagResolution,
     ResourceGuideFlagStatus, ServiceEnrollmentFacilitation,
 )
-from ..models.user import User
+from ...models.user import User
 
 logger = get_logger(__name__)
 
@@ -2019,11 +2019,11 @@ class ParentOnboardingDashboardService:
 #   - All session-scoped lookups go through the noun service, not the
 #     ParentOnboardingSessionService, so the surface stays cohesive.
 
-from ..models.parent_onboarding import (  # noqa: E402  (extends the imports above)
+from ...models.parent_onboarding import (  # noqa: E402  (extends the imports above)
     FollowupStatus, ParentOnboardingFollowup, ParentOnboardingReferral,
     PartnerAgency,
 )
-from ..models.user import User  # noqa: E402
+from ...models.user import User  # noqa: E402
 
 
 class PartnerAgencyService:
@@ -2241,7 +2241,7 @@ class ReferralService:
 # Two services, kept independent so the catalog one can be reused by other
 # session-style features (home-visits will want the same picker eventually).
 
-from ..models.parent_onboarding import (  # noqa: E402
+from ...models.parent_onboarding import (  # noqa: E402
     ParentOnboardingSessionHandout, ResourceHandout,
 )
 
