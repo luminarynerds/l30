@@ -277,7 +277,7 @@ export default function CourseOutlineRail({
                                   {lesson.estimated_minutes}m
                                 </span>
                               )}
-                              <StatusGlyph issueCount={issueCount} isDraft={false} />
+                              <StatusGlyph issueCount={issueCount} isDraft={lesson.is_published !== true} />
                             </button>
 
                             {/* Reorder controls */}

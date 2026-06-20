@@ -95,4 +95,41 @@ describe('CourseOutlineRail', () => {
     await userEvent.click(deleteBtn)
     expect(onDeleteLesson).toHaveBeenCalledWith(0, 0)
   })
+
+  it('shows draft badge when lesson is not published and has no issues', () => {
+    const draftModules: Module[] = [
+      {
+        id: 2,
+        title: 'Draft Module',
+        sort_order: 0,
+        lessons: [
+          {
+            id: 8,
+            title: 'Draft Lesson',
+            lesson_type: 'article',
+            sort_order: 0,
+            content: {},
+            is_published: false,
+          },
+        ],
+      },
+    ]
+    render(
+      <CourseOutlineRail
+        courseTitle="Test"
+        modules={draftModules}
+        selectedLessonId={null}
+        onSelectCourse={vi.fn()}
+        onSelectLesson={vi.fn()}
+        onAddModule={vi.fn()}
+        onAddLesson={vi.fn()}
+        onMoveModule={vi.fn()}
+        onMoveLesson={vi.fn()}
+        onDeleteModule={vi.fn()}
+        onDeleteLesson={vi.fn()}
+        issuesByLesson={{}}
+      />,
+    )
+    expect(screen.getByText('draft')).toBeInTheDocument()
+  })
 })
