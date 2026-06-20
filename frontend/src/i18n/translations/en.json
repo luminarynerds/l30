@@ -13760,7 +13760,10 @@
     },
     "knowledgeBaseDrawer": {
       "title": "Knowledge Base",
-      "open": "Open Knowledge Base"
+      "open": "Open Knowledge Base",
+      "openFull": "Full knowledge base",
+      "expand": "Widen panel",
+      "collapse": "Narrow panel"
     },
     "staffSidebar": {
       "pendingFlags": "{count} flagged articles pending review"
