@@ -4,7 +4,7 @@
  */
 import { Link } from 'react-router-dom'
 import { ArrowRight, Calendar, MapPin, Users } from 'lucide-react'
-import type { Event } from '@/api/domains/services/events-api'
+import type { Event } from '@/api/events-api'
 import { useTranslation } from '@/i18n/I18nContext'
 
 interface UpcomingProgramsStripProps {

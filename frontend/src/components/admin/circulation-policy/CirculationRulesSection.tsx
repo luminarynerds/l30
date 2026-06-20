@@ -7,7 +7,6 @@ import toast from 'react-hot-toast'
 import {
   BookOpen, Save, Plus, Trash2, Info, Layers, Shield, X,
 } from 'lucide-react'
-import { useTranslation as _useTranslation } from '@/i18n'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
 import { SectionShell } from '../ai-settings/SectionShell'
 

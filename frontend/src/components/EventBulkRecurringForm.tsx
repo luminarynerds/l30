@@ -32,7 +32,7 @@ import {
   type EventBulkCreateDryRunResponse,
   type EventBulkCreateRequest,
   type EventBulkCreateResponse,
-} from '@/api/domains/services/events-api'
+} from '@/api/events-api'
 
 interface Props {
   onCancel: () => void

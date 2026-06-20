@@ -8,7 +8,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import UpcomingProgramsStrip from './UpcomingProgramsStrip'
-import type { Event } from '@/api/domains/services/events-api'
+import type { Event } from '@/api/events-api'
 
 // Minimal t() stub: string fallback returned directly; object params substitute
 // both {{key}} and {key} patterns into the key (mirrors real getTranslation

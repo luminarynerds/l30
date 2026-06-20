@@ -57,7 +57,7 @@ export default function NavigationProgress(): React.ReactElement | null {
 
     // Delay before showing — if navigation finishes within 200ms (cached route,
     // back/forward, hash change), don't flash the bar.
-    let timers: ReturnType<typeof setTimeout>[] = []
+    const timers: ReturnType<typeof setTimeout>[] = []
     const startTimer = setTimeout(() => {
       setIsNavigating(true)
       setProgress(0)

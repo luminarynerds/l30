@@ -31,6 +31,7 @@ export default function SetupStepImport({ value, onChange }: Props): React.React
       const form = new FormData()
       form.append('source_system', value.source_system)
       form.append('file', file)
+      // eslint-disable-next-line no-restricted-syntax -- multipart FormData upload; fetchApi forces application/json
       const res = await fetch(`${API_BASE}/setup/plan/analyze`, { method: 'POST', body: form })
       if (!res.ok) throw new Error(`analyze failed: ${res.status}`)
       const rep: AnalyzeReport = await res.json()
