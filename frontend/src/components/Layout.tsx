@@ -95,10 +95,12 @@ export function ShortcutHelpDialog({ onClose }: { onClose: () => void }): React.
     <div
       className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center motion-safe:animate-fade-in"
       onClick={onClose}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         ref={focusTrapRef}
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 max-w-md w-full mx-4 p-6"

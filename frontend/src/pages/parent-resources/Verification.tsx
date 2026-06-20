@@ -241,6 +241,8 @@ export function FlagOutOfDateModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
+      role="presentation"
     >
       <div
         role="dialog"

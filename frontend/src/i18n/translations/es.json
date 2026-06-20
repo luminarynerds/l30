@@ -5316,7 +5316,10 @@
       "videoTranscriptForAccessibility": "Video transcript for accessibility...",
       "explainWhyThisAnswerIs": "Explain why this answer is correct...",
       "stepByStepInstructionsFor": "Step-by-step instructions for this exercise...",
-      "briefSummaryOfThisLesson": "Brief summary of this lesson..."
+      "briefSummaryOfThisLesson": "Brief summary of this lesson...",
+      "changeLessonTypeTitle": "¿Cambiar tipo de lección?",
+      "changeLessonTypeMessage": "Cambiar el tipo puede borrar el contenido actual. Esto no se puede deshacer.",
+      "changeLessonTypeConfirm": "Sí, cambiar tipo"
     },
     "adminLibraryAgents": {
       "aBriefDescriptionOfWho": "A brief description of who this agent is...",

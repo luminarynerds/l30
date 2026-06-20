@@ -101,8 +101,9 @@ function TreeNode({
   const hasChildren = node.children.length > 0
   return (
     <div>
-      <div
-        className={`flex items-center gap-1 py-1 pr-2 rounded-lg cursor-pointer ${
+      <button
+        type="button"
+        className={`w-full text-left flex items-center gap-1 py-1 pr-2 rounded-lg ${
           isSelected
             ? "bg-lsc-rose/10 text-lsc-dark dark:text-lsc-cream"
             : "hover:bg-lsc-cream dark:hover:bg-earth-700"
@@ -137,7 +138,7 @@ function TreeNode({
           {levelLabel(node.level)}
           {node.item_count > 0 ? ` · ${node.item_count}` : ""}
         </span>
-      </div>
+      </button>
       {open &&
         node.children.map((child) => (
           <TreeNode
