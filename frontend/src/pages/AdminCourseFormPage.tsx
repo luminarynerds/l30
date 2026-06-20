@@ -11,6 +11,7 @@ import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye, AlertTria
 import {
   getCourseStageHistory,
   createStubLesson,
+  duplicateLesson,
   updateModule,
   type CourseStageTransitionRow,
 } from '@/api/domains/learning/courses-api';
@@ -22,9 +23,11 @@ import { AvailableCourse, Module, CourseFormData } from '../components/training/
 import CourseDetailsSection from '../components/training/CourseDetailsSection'
 import PrerequisitesSection from '../components/training/PrerequisitesSection'
 import CourseOutlineRail from '../components/training/CourseOutlineRail'
-import { groupIssuesByTarget, getDismissedIssueKeys, type AuthoringIssue } from '@/lib/authoring-checks'
+import { groupIssuesByTarget, getDismissedIssueKeys, type AuthoringIssue, type IssueScope } from '@/lib/authoring-checks'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
+import LessonTemplatePicker from '@/components/training/LessonTemplatePicker'
+import { type LessonTemplate } from '@/lib/lesson-templates'
 import LessonEditorPanel, { type LessonEditorPanelHandle } from '@/components/LessonEditorPanel'
 
 export default function AdminCourseFormPage() {
@@ -123,6 +126,10 @@ export default function AdminCourseFormPage() {
     lessonIndex: number;
     title: string;
   } | null>(null);
+
+  // E2: template picker (module id = picker open; null = closed)
+  const [templatePickerModuleId, setTemplatePickerModuleId] = useState<number | null>(null)
+  const [pendingTemplateModuleId, setPendingTemplateModuleId] = useState<number | null>(null)
 
   // W2-A: stub-lesson creation error (inline, not toast) so the admin sees the
   // failure in the modules section instead of the "+ Add lesson" click feeling
@@ -599,6 +606,23 @@ export default function AdminCourseFormPage() {
     [modules],
   )
 
+  const handleDuplicateLesson = useCallback(
+    async (moduleIndex: number, lessonIndex: number) => {
+      const lesson = modules[moduleIndex]?.lessons[lessonIndex]
+      if (!lesson?.id) return
+      setStubError(null)
+      try {
+        const copy = await duplicateLesson(lesson.id)
+        await fetchCourse()
+        selectLesson(copy.id)
+      } catch (err) {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+        setStubError('Could not duplicate lesson. Check your connection and try again.')
+      }
+    },
+    [modules, fetchCourse, selectLesson],
+  )
+
   const handleOpenLesson = useCallback(
     async (moduleIndex: number, lessonIndex?: number | null) => {
       const module = modules[moduleIndex];
@@ -613,18 +637,13 @@ export default function AdminCourseFormPage() {
         }
       }
 
-      // No lessonIndex (or lesson lacks a server-side id) -> create stub.
+      // No lessonIndex (or lesson lacks a server-side id) -> show template picker first.
       if (!module.id) {
         setStubError('Save the course first to add lessons to a new module.');
         return;
       }
-      try {
-        const stub = await createStubLesson(module.id);
-        selectLesson(stub.id);
-      } catch (err) {
-        Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-        setStubError('Could not create lesson. Check your connection and try again.');
-      }
+      setPendingTemplateModuleId(module.id)
+      setTemplatePickerModuleId(module.id)
     },
     [modules, selectLesson],
   );
@@ -819,6 +838,7 @@ export default function AdminCourseFormPage() {
               setDeleteLessonConfirm({ moduleIndex: mi, lessonIndex: li, title: lesson?.title ?? '' })
             }}
             issuesByLesson={issuesByLessonCount}
+            onDuplicateLesson={handleDuplicateLesson}
             onUpdateModuleTitle={handleUpdateModuleTitle}
             pendingSwitch={
               pendingLessonSwitch
@@ -1036,9 +1056,46 @@ export default function AdminCourseFormPage() {
               courseId={id}
               course={authoringCourse}
               modules={authoringModules}
+              onNavigate={(scope: IssueScope) => {
+                if (scope.kind === 'lesson' && scope.lessonId !== undefined) {
+                  setChecklistOpen(false)
+                  checklistBtnRef.current?.focus()
+                  selectLesson(scope.lessonId)
+                }
+              }}
             />
           </div>
         </div>
+      )}
+      {/* ── E2: Lesson template picker ── */}
+      {templatePickerModuleId !== null && (
+        <LessonTemplatePicker
+          onSelect={async (tpl: LessonTemplate) => {
+            const moduleId = pendingTemplateModuleId
+            setTemplatePickerModuleId(null)
+            setPendingTemplateModuleId(null)
+            if (!moduleId) return
+            try {
+              const stub = await createStubLesson(moduleId)
+              if (tpl.id !== 'blank') {
+                const { updateLesson } = await import('@/api/domains/learning/courses-api')
+                await updateLesson(stub.id, {
+                  lesson_type: tpl.lessonType,
+                  content: tpl.defaultContent,
+                })
+              }
+              await fetchCourse()
+              selectLesson(stub.id)
+            } catch (err) {
+              Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+              setStubError('Could not create lesson. Check your connection and try again.')
+            }
+          }}
+          onCancel={() => {
+            setTemplatePickerModuleId(null)
+            setPendingTemplateModuleId(null)
+          }}
+        />
       )}
     </AdminShell>
   );

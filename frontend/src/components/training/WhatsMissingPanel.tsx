@@ -16,12 +16,14 @@ import {
   getDismissedIssueKeys,
   type AuthoringCourse,
   type AuthoringModule,
+  type IssueScope,
 } from '@/lib/authoring-checks'
 
 interface Props {
   courseId: number | string
   course: AuthoringCourse
   modules: AuthoringModule[]
+  onNavigate?: (scope: IssueScope) => void
 }
 
 type DismissedMap = Record<string, true>
@@ -45,7 +47,7 @@ function saveDismissed(courseId: Props['courseId'], map: DismissedMap) {
   }
 }
 
-export default function WhatsMissingPanel({ courseId, course, modules }: Props) {
+export default function WhatsMissingPanel({ courseId, course, modules, onNavigate }: Props) {
   const [dismissed, setDismissed] = useState<DismissedMap>(() => loadDismissed(courseId))
   const [showHidden, setShowHidden] = useState(false)
   const [announce, setAnnounce] = useState('')
@@ -91,9 +93,20 @@ export default function WhatsMissingPanel({ courseId, course, modules }: Props) 
         <ul className="mt-2 space-y-2">
           {visibleIssues.map((issue) => (
             <li key={issue.code} className="text-sm flex items-start gap-2">
-              <span className="flex-1 text-status-warning-900 dark:text-status-warning-100">
-                {issue.message}
-              </span>
+              {onNavigate && issue.scope.kind === 'lesson' && issue.scope.lessonId !== undefined ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate(issue.scope)}
+                  className="flex-1 text-left text-status-warning-900 dark:text-status-warning-100 underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
+                  aria-label={`Go to: ${issue.message}`}
+                >
+                  {issue.message}
+                </button>
+              ) : (
+                <span className="flex-1 text-status-warning-900 dark:text-status-warning-100">
+                  {issue.message}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => handleSkip(issue.code)}

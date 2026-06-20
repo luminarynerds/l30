@@ -5,7 +5,7 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import {
   Plus, ChevronUp, ChevronDown, Menu, FileText, Video, HelpCircle,
-  Code, Beaker, AlertTriangle, Check, BookOpen, Trash2, GripVertical, Pencil,
+  Code, Beaker, AlertTriangle, Check, BookOpen, Trash2, GripVertical, Pencil, Copy,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import type { Module, Lesson } from './training-types'
@@ -24,6 +24,7 @@ export interface CourseOutlineRailProps {
   onMoveLesson: (moduleIndex: number, lessonIndex: number, direction: 'up' | 'down') => void
   onDeleteModule: (moduleIndex: number) => void
   onDeleteLesson: (moduleIndex: number, lessonIndex: number) => void
+  onDuplicateLesson?: (moduleIndex: number, lessonIndex: number) => void
   onUpdateModuleTitle?: (actualModuleIndex: number, title: string) => Promise<void>
   issuesByLesson: Record<number, number>
   pendingSwitch?: {
@@ -113,6 +114,7 @@ export default function CourseOutlineRail({
   onMoveLesson,
   onDeleteModule,
   onDeleteLesson,
+  onDuplicateLesson,
   onUpdateModuleTitle,
   issuesByLesson,
   pendingSwitch,
@@ -685,6 +687,22 @@ export default function CourseOutlineRail({
                                     </button>
                                   </div>
 
+                                  {/* Duplicate lesson */}
+                                  {onDuplicateLesson && (
+                                    <button
+                                      type="button"
+                                      onClick={() => onDuplicateLesson(actualModuleIndex, actualLessonIndex)}
+                                      aria-label={`Duplicate lesson: ${lessonLabel}`}
+                                      className="
+                                        shrink-0 p-0.5 rounded text-lsc-dark/50 dark:text-lsc-cream/50
+                                        hover:bg-lsc-cream dark:hover:bg-earth-700
+                                        focus:outline-none focus:ring-1 focus:ring-lsc-rose
+                                        min-w-[20px] min-h-[32px] flex items-center justify-center
+                                      "
+                                    >
+                                      <Copy className="w-3 h-3" aria-hidden="true" />
+                                    </button>
+                                  )}
                                   {/* Delete lesson control */}
                                   <button
                                     type="button"
