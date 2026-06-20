@@ -901,6 +901,7 @@ export default function AdminCourseFormPage() {
                 onSaved={() => { void fetchCourse(); }}
                 issues={selectedLessonIssues}
                 onDirtyChange={(dirty) => { lessonIsDirtyRef.current = dirty }}
+                courseId={id && id !== 'new' ? id : undefined}
               />
             </aside>
           ) : (

@@ -4,7 +4,7 @@
  */
 import * as Sentry from "@/lib/sentry-lazy"
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../../../api/api'
 import { isApiError } from '@/lib/api-client'
@@ -35,6 +35,8 @@ export type FeedbackType =
 export function useLessonViewer() {
   const { t } = useTranslation()
   const { id: courseId, lessonId } = useParams<{ id: string; lessonId: string }>()
+  const [searchParams] = useSearchParams()
+  const isStaffPreview = searchParams.get('preview') === 'true'
   const navigate = useNavigate()
   const { isAuthenticated, user } = useAuth()
   const { preferences } = usePreferences()
@@ -87,7 +89,10 @@ export function useLessonViewer() {
     setFeedbackSubmitted(false)
     ;(async () => {
       try {
-        const data = await api.get(`${API_BASE}/learning/lessons/${lessonId}`)
+        const lessonUrl = isStaffPreview
+          ? `${API_BASE}/learning/lessons/${lessonId}?preview=true`
+          : `${API_BASE}/learning/lessons/${lessonId}`
+        const data = await api.get(lessonUrl)
         if (cancelled) return
         setLesson(data)
         const savedPosition = data.progress?.scroll_position
@@ -126,7 +131,7 @@ export function useLessonViewer() {
     return () => {
       cancelled = true
     }
-  }, [lessonId, courseId, preferences?.preferred_content_variant])
+  }, [lessonId, courseId, isStaffPreview, preferences?.preferred_content_variant])
 
   useEffect(() => {
     if (!courseId) return
@@ -261,6 +266,7 @@ export function useLessonViewer() {
     courseId,
     lessonId,
     isAuthenticated,
+    isStaffPreview,
     user,
     lesson,
     courseStructure,

@@ -95,6 +95,7 @@ interface LessonEditorPanelProps {
   onSaved?: (lessonId: number) => void;
   issues?: AuthoringIssue[];
   onDirtyChange?: (dirty: boolean) => void;
+  courseId?: string;
 }
 
 export interface LessonEditorPanelHandle {
@@ -103,7 +104,7 @@ export interface LessonEditorPanelHandle {
 }
 
 const LessonEditorPanel = forwardRef<LessonEditorPanelHandle, LessonEditorPanelProps>(
-  function LessonEditorPanel({ lessonId, onClose, onSaved, issues, onDirtyChange }, ref) {
+  function LessonEditorPanel({ lessonId, onClose, onSaved, issues, onDirtyChange, courseId }, ref) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -500,6 +501,19 @@ const LessonEditorPanel = forwardRef<LessonEditorPanelHandle, LessonEditorPanelP
             {previewMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             {previewMode ? 'Edit' : 'Preview'}
           </button>
+          {courseId && lesson.id && (
+            <a
+              href={`/learn/course/${courseId}/lesson/${lesson.id}?preview=true`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('lessonEditor.previewAsPatronAriaLabel', 'Preview this lesson as a patron (opens in a new tab)')}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-200 dark:hover:bg-earth-600"
+            >
+              <Eye className="w-4 h-4" aria-hidden="true" />
+              {t('lessonEditor.previewAsPatron', 'Preview as patron')}
+              <span className="sr-only">{t('lessonEditor.opensInNewTab', '(opens in a new tab)')}</span>
+            </a>
+          )}
           <button
             type="button"
             onClick={onClose}
