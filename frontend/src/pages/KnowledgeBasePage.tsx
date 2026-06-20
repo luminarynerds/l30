@@ -563,7 +563,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                           <div className="mt-3">
                             <Link
                               to={`/catalog/${rec.then_try_catalog_id}?action=hold`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-lsc-rose text-white text-xs font-medium hover:bg-lsc-rose/90"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-lsc-rose text-white text-xs font-medium hover:bg-lsc-rose/90"
                             >
                               {t('knowledgeBase.placeHold', 'Place hold')}
                             </Link>

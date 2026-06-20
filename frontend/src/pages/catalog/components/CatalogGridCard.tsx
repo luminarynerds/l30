@@ -220,7 +220,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
       {/* One quiet meta line: format + large-print flag. Staff-pick, Lexile,
           call number and location live on the item detail page so the browse
           grid stays scannable. */}
-      <div className="flex items-center gap-1 text-xs text-earth-500 dark:text-lsc-cream/55 truncate" aria-hidden="true">
+      <div className="flex items-center gap-1 text-xs text-earth-600 dark:text-lsc-cream/55 truncate" aria-hidden="true">
         {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
         <span>{FORMAT_LABELS[item.item_type] || item.item_type}</span>
         {item.is_large_print && <span className="ml-0.5 text-xs font-semibold text-status-warning-600 dark:text-status-warning-400">{t('catalog.card.largePrintShort', 'LP')}</span>}
@@ -233,7 +233,7 @@ export default memo(function CatalogGridCard({ item, source, shelfStatus, copyAv
         </div>
       )}
       {item.location && (
-        <p className="text-xs text-earth-400 dark:text-lsc-cream/40 truncate mt-0.5" aria-hidden="true">
+        <p className="text-xs text-earth-600 dark:text-lsc-cream/40 truncate mt-0.5" aria-hidden="true">
           {item.location}
         </p>
       )}

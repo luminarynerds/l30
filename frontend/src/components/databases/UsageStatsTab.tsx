@@ -77,7 +77,7 @@ export function UsageStatsTab({ isAdmin }: UsageStatsTabProps): React.ReactEleme
             id="usage-year"
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            className="rounded-md border border-earth-300 bg-white px-3 py-2 text-sm dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
+            className="rounded-lg border border-earth-300 bg-white px-3 py-2 text-sm dark:border-earth-700 dark:bg-earth-900 dark:text-lsc-cream"
           >
             {Array.from({ length: 5 }, (_, i) => currentYear - i).map((y) => (
               <option key={y} value={y}>
@@ -92,7 +92,7 @@ export function UsageStatsTab({ isAdmin }: UsageStatsTabProps): React.ReactEleme
                 console.error('Usage report download failed:', err)
               })
             }}
-            className="inline-flex items-center gap-2 rounded-md bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 dark:bg-lsc-rose-light dark:text-lsc-dark"
+            className="inline-flex items-center gap-2 rounded-lg bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 dark:bg-lsc-rose-light dark:text-lsc-dark"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Download DR_D1 ({year})
@@ -278,7 +278,7 @@ function UsageStatsForm({
           aria-label="Month"
           value={month}
           onChange={(e) => setMonth(Number(e.target.value))}
-          className="rounded-md border border-earth-300 bg-white px-2 py-1 text-sm dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream"
+          className="rounded-lg border border-earth-300 bg-white px-2 py-1 text-sm dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream"
         >
           {MONTH_LABELS.map((label, idx) => (
             <option key={label} value={idx + 1}>
@@ -306,7 +306,7 @@ function UsageStatsForm({
                   [key]: Number(e.target.value) || 0,
                 }))
               }
-              className="rounded-md border border-earth-300 bg-white px-3 py-2 text-sm dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream"
+              className="rounded-lg border border-earth-300 bg-white px-3 py-2 text-sm dark:border-earth-700 dark:bg-earth-800 dark:text-lsc-cream"
             />
           </label>
         ))}
@@ -316,7 +316,7 @@ function UsageStatsForm({
         <button
           type="submit"
           disabled={disabled || mutation.isPending}
-          className="inline-flex items-center gap-2 rounded-md bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 disabled:opacity-50 dark:bg-lsc-rose-light dark:text-lsc-dark"
+          className="inline-flex items-center gap-2 rounded-lg bg-lsc-rose px-4 py-2 text-sm font-medium text-white hover:bg-lsc-rose/90 disabled:opacity-50 dark:bg-lsc-rose-light dark:text-lsc-dark"
         >
           <Save className="h-4 w-4" aria-hidden="true" />
           {mutation.isPending ? 'Saving...' : 'Save Month'}

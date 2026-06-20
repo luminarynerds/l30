@@ -37,7 +37,7 @@ function StatusBadge({ status }: { status: string | null | undefined }) {
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-earth-500 dark:text-earth-400">{label}</dt>
+      <dt className="text-xs font-medium uppercase tracking-wide text-earth-600 dark:text-earth-400">{label}</dt>
       <dd className="mt-0.5 text-sm text-earth-900 dark:text-earth-100">{value === null || value === undefined || value === '' ? '—' : value}</dd>
     </div>
   )
@@ -88,7 +88,7 @@ export default function StaffWeedingCandidatePage() {
             <section className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Scissors className="h-5 w-5 text-earth-400" />
+                  <Scissors className="h-5 w-5 text-earth-600" />
                   <h2 className="text-base font-semibold text-earth-900 dark:text-earth-100">Weeding recommendation</h2>
                 </div>
                 <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export default function StaffWeedingCandidatePage() {
                 </div>
               )}
               {c.outdated_flags && (
-                <p className="mt-3 text-xs text-earth-500 dark:text-earth-400">{c.outdated_flags}</p>
+                <p className="mt-3 text-xs text-earth-600 dark:text-earth-400">{c.outdated_flags}</p>
               )}
             </section>
 

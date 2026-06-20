@@ -50,7 +50,7 @@ export default function BookPreviewModal({ ebookId, onClose }: BookPreviewModalP
           role="dialog"
           aria-modal="true"
           aria-labelledby="preview-modal-title"
-          className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-2xl w-full max-w-2xl my-8 flex flex-col max-h-[85vh]"
+          className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-lg w-full max-w-2xl my-8 flex flex-col max-h-[85vh]"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}

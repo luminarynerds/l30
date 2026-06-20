@@ -127,7 +127,7 @@ export default function DutyHero({ role, inline = false }: DutyHeroProps) {
         </div>
         <div>
           <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{slot.mission}</div>
-          <div className="text-xs text-earth-500 dark:text-earth-400">{slot.subtitle}</div>
+          <div className="text-xs text-earth-600 dark:text-earth-400">{slot.subtitle}</div>
         </div>
       </div>
     </div>

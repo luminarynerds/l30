@@ -460,7 +460,7 @@ export default function BlogFormPage(): React.ReactElement {
 
       {/* Version History Panel */}
       {showVersions && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Version History</h2>
             <button
@@ -550,7 +550,7 @@ export default function BlogFormPage(): React.ReactElement {
 
       {showPreview ? (
         /* Preview mode */
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-8 space-y-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8 space-y-6">
           <h2 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">{formData.title || "Untitled"}</h2>
           {formData.tldr && (
             <aside className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl border-l-4 border-lsc-rose">
@@ -577,7 +577,7 @@ export default function BlogFormPage(): React.ReactElement {
               type="text"
               value={formData.title}
               onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-lg"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-lg"
               placeholder="Post title"
             />
           </div>
@@ -592,7 +592,7 @@ export default function BlogFormPage(): React.ReactElement {
               type="text"
               value={formData.slug}
               onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm font-mono"
               placeholder="post-url-slug"
             />
           </div>
@@ -607,7 +607,7 @@ export default function BlogFormPage(): React.ReactElement {
               value={formData.tldr}
               onChange={(e) => setFormData((prev) => ({ ...prev, tldr: e.target.value }))}
               rows={2}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               placeholder="Quick summary for readers who are short on time"
             />
           </div>
@@ -623,7 +623,7 @@ export default function BlogFormPage(): React.ReactElement {
               onChange={(e) => setFormData((prev) => ({ ...prev, meta_description: e.target.value }))}
               rows={2}
               maxLength={160}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               placeholder="Custom search engine description. Falls back to TL;DR if empty."
             />
             <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
@@ -641,7 +641,7 @@ export default function BlogFormPage(): React.ReactElement {
               type="url"
               value={formData.featured_image || ""}
               onChange={(e) => setFormData((prev) => ({ ...prev, featured_image: e.target.value }))}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
               placeholder="https://..."
             />
             {formData.featured_image && (
@@ -710,7 +710,7 @@ export default function BlogFormPage(): React.ReactElement {
                       handleAddTag()
                     }
                   }}
-                  className="flex-1 px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   placeholder="Add a tag and press Enter"
                   autoComplete="off"
                 />
@@ -754,7 +754,7 @@ export default function BlogFormPage(): React.ReactElement {
                 type="text"
                 value={formData.author_name}
                 onChange={(e) => setFormData((prev) => ({ ...prev, author_name: e.target.value }))}
-                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
             <div>
@@ -766,7 +766,7 @@ export default function BlogFormPage(): React.ReactElement {
                 type="text"
                 value={formData.author_role}
                 onChange={(e) => setFormData((prev) => ({ ...prev, author_role: e.target.value }))}
-                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               />
             </div>
           </div>
@@ -782,7 +782,7 @@ export default function BlogFormPage(): React.ReactElement {
                 type="text"
                 value={formData.series_name}
                 onChange={(e) => setFormData((prev) => ({ ...prev, series_name: e.target.value }))}
-                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 placeholder="e.g., Beginning of the End"
               />
             </div>
@@ -801,7 +801,7 @@ export default function BlogFormPage(): React.ReactElement {
                     series_order: e.target.value ? parseInt(e.target.value) : undefined,
                   }))
                 }
-                className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 placeholder="1"
               />
             </div>
@@ -818,7 +818,7 @@ export default function BlogFormPage(): React.ReactElement {
               value={scheduleDate}
               onChange={(e) => setScheduleDate(e.target.value)}
               min={new Date().toISOString().slice(0, 16)}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
             {scheduleDate && (
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
@@ -833,7 +833,7 @@ export default function BlogFormPage(): React.ReactElement {
       {/* Pre-publish checklist */}
       {showPublishChecklist && (
         <ModalBackdrop onClose={() => setShowPublishChecklist(false)} title="Pre-publish checklist">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-md mx-4 space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md mx-4 space-y-4">
             <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Pre-publish checklist</h2>
             <ul className="space-y-2 text-sm">
               <li className="flex items-center gap-2">

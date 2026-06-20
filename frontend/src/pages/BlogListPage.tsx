@@ -114,7 +114,7 @@ export default function BlogListPage(): React.ReactElement {
   const gridPosts = showFeatured ? posts.slice(1) : posts
 
   return (
-    <div className="bg-[#ece6ec] dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-2xl min-h-screen">
+    <div className="bg-[#ece6ec] dark:bg-transparent -mx-4 sm:-mx-6 px-4 sm:px-6 py-8 rounded-xl min-h-screen">
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
       <div className="space-y-2 border-b-2 border-lsc-dark dark:border-lsc-cream pb-4">
@@ -136,7 +136,7 @@ export default function BlogListPage(): React.ReactElement {
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={t('blog.searchPlaceholder')}
-            className="w-full pl-9 pr-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="w-full pl-9 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             aria-label="Search blog posts"
           />
         </div>
@@ -170,7 +170,7 @@ export default function BlogListPage(): React.ReactElement {
       {isLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 motion-safe:animate-pulse h-48" />
+            <div key={i} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 motion-safe:animate-pulse h-48" />
           ))}
         </div>
       )}

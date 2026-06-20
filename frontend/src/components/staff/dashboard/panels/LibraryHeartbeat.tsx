@@ -46,7 +46,7 @@ export default function LibraryHeartbeat() {
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-soft-sm">
       <div className="flex items-center gap-2 mb-3">
         <Activity className="w-4 h-4 text-lsc-rose" />
-        <h4 className="text-xs font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider">
+        <h4 className="text-xs font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wider">
           Library Pulse
         </h4>
       </div>
@@ -54,7 +54,7 @@ export default function LibraryHeartbeat() {
         {stats.map((s) => (
           <div key={s.label}>
             <div className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{s.value}</div>
-            <div className="text-xs text-earth-500">{s.label}</div>
+            <div className="text-xs text-earth-600">{s.label}</div>
           </div>
         ))}
       </div>

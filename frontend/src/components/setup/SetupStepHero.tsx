@@ -80,7 +80,7 @@ export default function SetupStepHero({ config, onChange, onBack, onNext, embedd
               value={config.hero_title}
               onChange={(e) => onChange({ ...config, hero_title: e.target.value })}
             />
-            <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Keep it short and welcoming</p>
+            <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Keep it short and welcoming</p>
           </div>
 
           <div>

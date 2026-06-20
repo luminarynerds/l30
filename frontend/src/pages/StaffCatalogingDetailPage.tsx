@@ -40,7 +40,7 @@ function StatusBadge({ status }: { status: string | null | undefined }) {
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-earth-500 dark:text-earth-400">{label}</dt>
+      <dt className="text-xs font-medium uppercase tracking-wide text-earth-600 dark:text-earth-400">{label}</dt>
       <dd className="mt-0.5 text-sm text-earth-900 dark:text-earth-100">{value === null || value === undefined || value === '' ? '—' : value}</dd>
     </div>
   )
@@ -90,7 +90,7 @@ export default function StaffCatalogingDetailPage() {
             <section className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-earth-400" />
+                  <BookOpen className="h-5 w-5 text-earth-600" />
                   <h2 className="text-base font-semibold text-earth-900 dark:text-earth-100">Bibliographic record</h2>
                 </div>
                 <StatusBadge status={item.status} />
@@ -111,13 +111,13 @@ export default function StaffCatalogingDetailPage() {
               </dl>
               {item.subjects && (
                 <div className="mt-4">
-                  <dt className="text-xs font-medium uppercase tracking-wide text-earth-500 dark:text-earth-400">Subjects</dt>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-earth-600 dark:text-earth-400">Subjects</dt>
                   <dd className="mt-0.5 text-sm text-earth-900 dark:text-earth-100">{item.subjects}</dd>
                 </div>
               )}
               {item.description && (
                 <div className="mt-4">
-                  <dt className="text-xs font-medium uppercase tracking-wide text-earth-500 dark:text-earth-400">Description</dt>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-earth-600 dark:text-earth-400">Description</dt>
                   <dd className="mt-0.5 text-sm leading-relaxed text-earth-700 dark:text-earth-300">{item.description}</dd>
                 </div>
               )}
@@ -125,17 +125,17 @@ export default function StaffCatalogingDetailPage() {
 
             <section className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 p-5">
               <h2 className="text-base font-semibold text-earth-900 dark:text-earth-100">
-                Copies <span className="text-earth-400 font-normal">({copies.length})</span>
+                Copies <span className="text-earth-600 font-normal">({copies.length})</span>
               </h2>
               {copiesQ.isLoading ? (
-                <p className="mt-3 text-sm text-earth-500">Loading copies…</p>
+                <p className="mt-3 text-sm text-earth-600">Loading copies…</p>
               ) : copies.length === 0 ? (
-                <p className="mt-3 text-sm text-earth-500">No copies recorded for this title.</p>
+                <p className="mt-3 text-sm text-earth-600">No copies recorded for this title.</p>
               ) : (
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-left text-xs uppercase tracking-wide text-earth-500 dark:text-earth-400 border-b border-earth-200 dark:border-earth-700">
+                      <tr className="text-left text-xs uppercase tracking-wide text-earth-600 dark:text-earth-400 border-b border-earth-200 dark:border-earth-700">
                         <th className="py-2 pr-4 font-medium">Barcode</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Location</th>

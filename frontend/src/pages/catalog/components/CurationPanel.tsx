@@ -107,7 +107,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
       {/* Search to add pins */}
       <div className="mb-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search catalog to pin an item..."
@@ -115,7 +115,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
           />
-          {isSearching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-earth-400" />}
+          {isSearching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 motion-safe:animate-spin text-earth-600" />}
         </div>
 
         {searchResults?.items && searchResults.items.length > 0 && (
@@ -126,7 +126,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
                 <div key={result.id} className="flex items-center justify-between p-2 text-sm">
                   <div className="min-w-0 flex-1">
                     <span className="font-medium text-lsc-dark dark:text-lsc-cream truncate block">{result.title}</span>
-                    {result.author && <span className="text-earth-500 dark:text-earth-400 text-xs">{result.author}</span>}
+                    {result.author && <span className="text-earth-600 dark:text-earth-400 text-xs">{result.author}</span>}
                   </div>
                   <div className="flex items-center gap-2 ml-2 flex-shrink-0">
                     <input
@@ -165,7 +165,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
                   <button
                     onClick={() => handleReorder(idx, "up")}
                     disabled={idx === 0 || reorderMutation.isPending}
-                    className="p-0.5 text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-30"
+                    className="p-0.5 text-earth-600 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-30"
                     aria-label="Move up"
                   >
                     <ArrowUp className="w-3 h-3" />
@@ -173,7 +173,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
                   <button
                     onClick={() => handleReorder(idx, "down")}
                     disabled={idx === pinnedItems.length - 1 || reorderMutation.isPending}
-                    className="p-0.5 text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-30"
+                    className="p-0.5 text-earth-600 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-30"
                     aria-label="Move down"
                   >
                     <ArrowDown className="w-3 h-3" />
@@ -181,7 +181,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate block">{rec.title}</span>
-                  {rec.author && <span className="text-xs text-earth-500 dark:text-earth-400">{rec.author}</span>}
+                  {rec.author && <span className="text-xs text-earth-600 dark:text-earth-400">{rec.author}</span>}
                 </div>
                 <Button
                   variant="tertiary"
@@ -202,7 +202,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
       {/* Algorithm items (can hide) */}
       {isLoading ? (
         <div className="flex justify-center py-4">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-earth-400" />
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-earth-600" />
         </div>
       ) : algorithmItems.length > 0 ? (
         <div>
@@ -214,7 +214,7 @@ export function CurationPanel({ itemId, onClose }: CurationPanelProps) {
               <div key={rec.id} className="flex items-center gap-2 p-2 bg-lsc-white dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
                 <div className="flex-1 min-w-0">
                   <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate block">{rec.title}</span>
-                  {rec.author && <span className="text-xs text-earth-500 dark:text-earth-400">{rec.author}</span>}
+                  {rec.author && <span className="text-xs text-earth-600 dark:text-earth-400">{rec.author}</span>}
                 </div>
                 <div className="flex gap-1">
                   <Button

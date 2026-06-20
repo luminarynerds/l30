@@ -128,7 +128,7 @@ export default function SavedSearchesPanel({
               {savedSearches.map((s) => (
                 <li
                   key={s.id}
-                  className="rounded-md border border-lsc-border/60 dark:border-earth-700/60 bg-lsc-cream/40 dark:bg-earth-900/30 p-2"
+                  className="rounded-lg border border-lsc-border/60 dark:border-earth-700/60 bg-lsc-cream/40 dark:bg-earth-900/30 p-2"
                   data-testid={`saved-search-row-${s.id}`}
                 >
                   {renameId === s.id ? (

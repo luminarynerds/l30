@@ -70,7 +70,7 @@ export default function ComputerLabStatus(): React.ReactElement | null {
       aria-labelledby="computer-lab-status-heading"
       className="max-w-6xl mx-auto px-6"
     >
-      <div className="rounded-2xl border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-8 py-10 md:px-12 md:py-14 space-y-6">
+      <div className="rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900 px-8 py-10 md:px-12 md:py-14 space-y-6">
         <h2
           id="computer-lab-status-heading"
           className="font-mono text-xs uppercase tracking-[0.25em] text-earth-700 dark:text-earth-400"

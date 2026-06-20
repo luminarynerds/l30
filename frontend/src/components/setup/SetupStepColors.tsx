@@ -159,7 +159,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext, embe
               </div>
               <div className="px-3 pb-3 bg-lsc-white dark:bg-earth-800">
                 <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{preset.name}</p>
-                <p className="text-xs text-earth-500">
+                <p className="text-xs text-earth-600">
                   {preset.primary} / {preset.accent}
                 </p>
               </div>
@@ -176,7 +176,7 @@ export default function SetupStepColors({ config, onChange, onBack, onNext, embe
           className="w-full flex items-center justify-between px-6 py-4 text-left"
         >
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">Custom Colors</span>
-          <span className="text-sm text-earth-500">{customOpen ? 'Close' : 'Open'}</span>
+          <span className="text-sm text-earth-600">{customOpen ? 'Close' : 'Open'}</span>
         </button>
 
         {customOpen && (

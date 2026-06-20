@@ -315,7 +315,7 @@ export function Step1AccountFields({
           <div className="w-full border-t border-earth-200 dark:border-earth-700" />
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-lsc-white dark:bg-earth-900 text-earth-500 dark:text-earth-400">
+          <span className="px-2 bg-lsc-white dark:bg-earth-900 text-earth-600 dark:text-earth-400">
             or
           </span>
         </div>

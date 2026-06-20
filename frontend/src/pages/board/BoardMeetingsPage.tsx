@@ -436,7 +436,7 @@ export default function BoardMeetingsPage() {
           {meeting.minutes_approved === true && (
             <a
               href={"/board/meetings/" + meeting.id}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-200 border border-sage-200 dark:border-sage-700 hover:bg-sage-100 dark:hover:bg-sage-900/40"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-200 border border-sage-200 dark:border-sage-700 hover:bg-sage-100 dark:hover:bg-sage-900/40"
               aria-label={`View minutes for ${meeting.title}`}
             >
               <FileText className="h-3 w-3" aria-hidden="true" />
@@ -445,7 +445,7 @@ export default function BoardMeetingsPage() {
           )}
           {meeting.minutes_approved === false && (
             <span
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700/40 text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border/60 dark:border-earth-700/60 cursor-not-allowed"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream/60 dark:bg-earth-700/40 text-lsc-dark/60 dark:text-lsc-cream/60 border border-lsc-border/60 dark:border-earth-700/60 cursor-not-allowed"
               title="Minutes pending board approval"
               aria-label="Minutes pending board approval"
             >
@@ -587,7 +587,7 @@ export default function BoardMeetingsPage() {
           <a
             href={`${API_BASE}/board/meetings/calendar.ics`}
             title="Subscribe to calendar feed"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
             <Calendar className="h-4 w-4" />
             <span className="sr-only sm:not-sr-only">iCal</span>
@@ -595,7 +595,7 @@ export default function BoardMeetingsPage() {
           <a
             href={`${API_BASE}/board/meetings/feed.xml`}
             title="RSS feed"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose transition-colors"
           >
             <Rss className="h-4 w-4" />
             <span className="sr-only sm:not-sr-only">RSS</span>

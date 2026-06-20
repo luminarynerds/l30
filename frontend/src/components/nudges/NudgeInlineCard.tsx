@@ -24,7 +24,7 @@ export function NudgeInlineCard({ nudge }: Props) {
         <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90">{nudge.content.body}</p>
         <button
           onClick={() => dismissNudge(nudge.id)}
-          className="flex-shrink-0 p-1 text-earth-400 hover:text-earth-600"
+          className="flex-shrink-0 p-1 text-earth-600 hover:text-earth-600"
           aria-label="Dismiss tip"
         >
           <X className="w-4 h-4" />

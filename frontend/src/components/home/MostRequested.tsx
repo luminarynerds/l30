@@ -33,7 +33,7 @@ export default function MostRequested() {
     <section aria-label={t('home.mostRequested.label', 'Most requested')}>
       <Link
         to={`/catalog/${item.id}`}
-        className="group flex items-stretch gap-5 rounded-2xl border border-lsc-border dark:border-earth-700/50 bg-lsc-rose/10 p-5 sm:p-6 shadow-soft-sm motion-safe:transition-transform motion-safe:hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
+        className="group flex items-stretch gap-5 rounded-xl border border-lsc-border dark:border-earth-700/50 bg-lsc-rose/10 p-5 sm:p-6 shadow-soft-sm motion-safe:transition-transform motion-safe:hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
       >
         <span aria-hidden="true" className="w-2 flex-shrink-0 self-stretch rounded-full bg-lsc-rose" />
         <span className="flex min-w-0 flex-col gap-1">

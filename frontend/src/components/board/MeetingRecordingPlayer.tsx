@@ -71,7 +71,7 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
           <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
             {!iframeLoaded && (
               <div className="absolute inset-0 flex items-center justify-center bg-earth-100 dark:bg-earth-800 rounded-lg">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-400" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600" />
               </div>
             )}
             <iframe
@@ -93,7 +93,7 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
           <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
             {!iframeLoaded && (
               <div className="absolute inset-0 flex items-center justify-center bg-earth-100 dark:bg-earth-800 rounded-lg">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-400" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-earth-600" />
               </div>
             )}
             <iframe

@@ -101,7 +101,7 @@ export function AvailabilityGrid({ date, onPick }: AvailabilityGridProps) {
                     className={`w-full h-8 rounded text-xs ${
                       s.is_available
                         ? 'bg-status-success-50 dark:bg-status-success-900/20 border border-status-success-200 dark:border-status-success-800 hover:bg-status-success-100 dark:hover:bg-status-success-900/30 cursor-pointer text-lsc-dark dark:text-lsc-cream'
-                        : 'bg-earth-100 dark:bg-earth-800 text-earth-500 dark:text-earth-600 cursor-not-allowed'
+                        : 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-600 cursor-not-allowed'
                     }`}
                   >
                     {s.is_available ? '' : '×'}

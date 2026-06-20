@@ -263,14 +263,14 @@ export default function AdminIntegrationsPage(): JSX.Element {
               <button
                 type="button"
                 onClick={handleCancelSendTest}
-                className="px-3 py-1.5 text-sm rounded-md border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/40 dark:hover:bg-earth-700/60"
+                className="px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/40 dark:hover:bg-earth-700/60"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => void handleConfirmSendTestEmail()}
-                className="px-3 py-1.5 text-sm rounded-md bg-lsc-rose text-white hover:bg-lsc-rose/90"
+                className="px-3 py-1.5 text-sm rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90"
               >
                 Send
               </button>

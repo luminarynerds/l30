@@ -145,7 +145,7 @@ export function HeroPickEditor({ pickId, initial, onDone }: Props) {
                   setItemId(null)
                   setItemLabel('')
                 }}
-                className="text-xs text-earth-500 hover:text-lsc-rose"
+                className="text-xs text-earth-600 hover:text-lsc-rose"
               >
                 {t('common.change', 'Change')}
               </button>
@@ -155,7 +155,7 @@ export function HeroPickEditor({ pickId, initial, onDone }: Props) {
             <>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-earth-400" aria-hidden="true" />
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-earth-600" aria-hidden="true" />
                   <input
                     value={searchQ}
                     onChange={(e) => setSearchQ(e.target.value)}
@@ -194,7 +194,7 @@ export function HeroPickEditor({ pickId, initial, onDone }: Props) {
                         className="w-full text-left px-3 py-2 hover:bg-earth-50 dark:hover:bg-earth-700/50"
                       >
                         <div className="text-sm text-lsc-dark dark:text-lsc-cream truncate">{r.title}</div>
-                        <div className="text-xs text-earth-500">
+                        <div className="text-xs text-earth-600">
                           {r.author || t('admin.adminHomePage.unknownAuthor', 'Unknown author')}
                           {r.item_type ? ` · ${r.item_type}` : ''}
                         </div>
@@ -216,7 +216,7 @@ export function HeroPickEditor({ pickId, initial, onDone }: Props) {
             <button
               type="button"
               onClick={() => setShowPreview((v) => !v)}
-              className="text-xs text-earth-500 hover:text-lsc-rose"
+              className="text-xs text-earth-600 hover:text-lsc-rose"
             >
               {showPreview
                 ? t('common.edit', 'Edit')
@@ -236,7 +236,7 @@ export function HeroPickEditor({ pickId, initial, onDone }: Props) {
               className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm font-mono"
             />
           )}
-          <div className={`text-xs ${overLimit ? 'text-status-warning-600' : 'text-earth-500'}`}>
+          <div className={`text-xs ${overLimit ? 'text-status-warning-600' : 'text-earth-600'}`}>
             {annotation.length} / {ANNOTATION_SOFT_LIMIT}
             {overLimit
               ? ` · ${t('admin.adminHomePage.hero.annotationOver', 'Over recommended length — may truncate visually')}`

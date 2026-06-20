@@ -155,7 +155,7 @@ export default function ReportAuditLogPage() {
       {/* Filters */}
       <div className="mb-6 flex flex-wrap items-end gap-4">
         <div>
-          <label className="block text-xs font-medium text-earth-500 dark:text-earth-400 mb-1">
+          <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">
             Report Type
           </label>
           <select
@@ -171,7 +171,7 @@ export default function ReportAuditLogPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-earth-500 dark:text-earth-400 mb-1">
+          <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">
             From
           </label>
           <input
@@ -183,7 +183,7 @@ export default function ReportAuditLogPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-earth-500 dark:text-earth-400 mb-1">
+          <label className="block text-xs font-medium text-earth-600 dark:text-earth-400 mb-1">
             To
           </label>
           <input
@@ -197,7 +197,7 @@ export default function ReportAuditLogPage() {
         {(typeFilter || startDate || endDate) && (
           <button
             onClick={clearFilters}
-            className="text-sm text-earth-500 dark:text-earth-400 hover:text-lsc-rose underline min-h-[44px]"
+            className="text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-rose underline min-h-[44px]"
           >
             Clear filters
           </button>
@@ -227,7 +227,7 @@ export default function ReportAuditLogPage() {
           <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
             {data?.items.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-4 py-12 text-center text-earth-400 dark:text-earth-500">
+                <td colSpan={8} className="px-4 py-12 text-center text-earth-600 dark:text-earth-500">
                   No report generation logs found.
                 </td>
               </tr>
@@ -255,7 +255,7 @@ export default function ReportAuditLogPage() {
                   {formatDate(entry.generated_at)}
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <span className="inline-flex items-center gap-1 text-earth-500 dark:text-earth-400">
+                  <span className="inline-flex items-center gap-1 text-earth-600 dark:text-earth-400">
                     <Clock className="h-3 w-3" />
                     {formatDuration(entry.duration_ms)}
                   </span>
@@ -269,7 +269,7 @@ export default function ReportAuditLogPage() {
                       <Zap className="h-3 w-3" /> Hit
                     </span>
                   ) : (
-                    <span className="text-earth-400 dark:text-earth-500 text-xs">Fresh</span>
+                    <span className="text-earth-600 dark:text-earth-500 text-xs">Fresh</span>
                   )}
                 </td>
               </tr>
@@ -281,7 +281,7 @@ export default function ReportAuditLogPage() {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="mt-4 flex items-center justify-between">
-          <p className="text-sm text-earth-500 dark:text-earth-400">
+          <p className="text-sm text-earth-600 dark:text-earth-400">
             Showing {offset + 1}--{Math.min(offset + PAGE_SIZE, data?.total || 0)} of {data?.total || 0}
           </p>
           <div className="flex items-center gap-2">

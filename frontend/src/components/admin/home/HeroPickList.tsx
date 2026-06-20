@@ -38,7 +38,7 @@ function StatusPill({ status }: { status: 'active' | 'scheduled' | 'expired' }) 
     scheduled:
       'bg-status-info-100 text-status-info-700 dark:bg-status-info-900/30 dark:text-status-info-400',
     expired:
-      'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400',
+      'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400',
   }
   const label: Record<typeof status, string> = {
     active: t('admin.adminHomePage.status.active', 'Active'),
@@ -102,7 +102,7 @@ export function HeroPickList() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12 text-earth-500">
+        <div className="text-center py-12 text-earth-600">
           {t('common.loading', 'Loading...')}
         </div>
       ) : error ? (
@@ -110,7 +110,7 @@ export function HeroPickList() {
           {(error as Error).message}
         </div>
       ) : picks.length === 0 ? (
-        <div className="text-center py-12 text-earth-500">
+        <div className="text-center py-12 text-earth-600">
           {t('admin.adminHomePage.hero.empty', 'No hero picks yet. Create one to feature on the home page.')}
         </div>
       ) : (
@@ -123,13 +123,13 @@ export function HeroPickList() {
                 className="flex items-center gap-3 p-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
                 <div className="w-8 h-12 bg-earth-200 dark:bg-earth-700 rounded flex items-center justify-center shrink-0">
-                  <BookOpen className="w-4 h-4 text-earth-400" aria-hidden="true" />
+                  <BookOpen className="w-4 h-4 text-earth-600" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                     {p.item.title}
                   </div>
-                  <div className="text-xs text-earth-500 dark:text-earth-400 truncate">
+                  <div className="text-xs text-earth-600 dark:text-earth-400 truncate">
                     {p.item.author ||
                       t('admin.adminHomePage.unknownAuthor', 'Unknown author')}
                     {' · '}
@@ -140,7 +140,7 @@ export function HeroPickList() {
                 <StatusPill status={status} />
                 <button
                   onClick={() => setEditingId(p.id)}
-                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-400"
+                  className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-600"
                   aria-label={t('common.edit', 'Edit')}
                 >
                   <Pencil className="w-3.5 h-3.5" />

@@ -30,7 +30,7 @@ function MatchIndicator({ status }: { status: MatchStatus }) {
     case "different":
       return <span role="img" aria-label={t('staff.cataloging.z3950.differs', 'Differs')} className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-status-warning-100 dark:bg-status-warning-900/40"><ArrowRight className="w-3 h-3 text-status-warning-600 dark:text-status-warning-400" /></span>
     case "empty":
-      return <span role="img" aria-label={t('staff.cataloging.z3950.empty', 'Not in record')} className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-earth-100 dark:bg-earth-700"><Minus className="w-3 h-3 text-earth-400 dark:text-earth-500" /></span>
+      return <span role="img" aria-label={t('staff.cataloging.z3950.empty', 'Not in record')} className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-earth-100 dark:bg-earth-700"><Minus className="w-3 h-3 text-earth-600 dark:text-earth-500" /></span>
   }
 }
 

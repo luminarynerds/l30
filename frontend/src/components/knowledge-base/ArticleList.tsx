@@ -283,7 +283,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
                       toast.error(t("components.knowledgeBase.articleList.flaggedError", "Failed to flag article"))
                     }
                   }}
-                  className="text-xs text-earth-500 dark:text-earth-400 hover:text-lsc-rose dark:hover:text-lsc-rose-light underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded"
+                  className="text-xs text-earth-600 dark:text-earth-400 hover:text-lsc-rose dark:hover:text-lsc-rose-light underline focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded"
                 >
                   {t("components.knowledgeBase.articleList.flagOutdated", "Flag as outdated")}
                 </button>

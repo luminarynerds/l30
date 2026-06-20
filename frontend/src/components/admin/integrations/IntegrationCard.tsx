@@ -141,7 +141,7 @@ export function IntegrationCard({
           type="button"
           onClick={onProbe}
           disabled={probing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-60 disabled:cursor-not-allowed transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-60 disabled:cursor-not-allowed transition"
         >
           {probing ? (
             <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function IntegrationCard({
             type="button"
             onClick={onSendTest}
             disabled={probing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/40 dark:hover:bg-earth-700/60 disabled:opacity-60 disabled:cursor-not-allowed transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/40 dark:hover:bg-earth-700/60 disabled:opacity-60 disabled:cursor-not-allowed transition"
           >
             <Send className="w-3.5 h-3.5" aria-hidden="true" />
             {/* TODO: i18n -- adminIntegrations.sendTestEmailButton */}

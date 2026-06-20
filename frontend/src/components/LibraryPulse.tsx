@@ -102,7 +102,7 @@ export default function LibraryPulse({
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label={t('home.communityPulse.label')}>
       {/* 1. Visit Us Card (now dominant) */}
       <div className="lg:col-span-2">
-        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col shadow-soft-sm">
+        <div className="h-full bg-lsc-white dark:bg-earth-800/40 rounded-xl border border-lsc-border dark:border-earth-700/50 p-6 flex flex-col shadow-soft-sm">
           <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
             {t('home.visitUs.title')}
           </h2>
@@ -178,10 +178,10 @@ export default function LibraryPulse({
         ))}
 
         {/* Main Status Hub */}
-        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-2xl border border-lsc-border dark:border-earth-700/50 overflow-hidden shadow-soft-sm">
+        <div className="bg-lsc-white dark:bg-earth-800/40 rounded-xl border border-lsc-border dark:border-earth-700/50 overflow-hidden shadow-soft-sm">
           <div className="p-5 sm:p-6">
             <div className="flex items-center gap-4 mb-4">
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-status-warning-50 dark:bg-status-warning-900/20'} transition-colors duration-500`}>
+              <div className={`w-14 h-14 rounded-xl flex items-center justify-center ${open ? 'bg-forest-50 dark:bg-forest-900/20' : 'bg-status-warning-50 dark:bg-status-warning-900/20'} transition-colors duration-500`}>
                 <Clock className={`w-7 h-7 ${open ? 'text-forest-600 dark:text-forest-400' : 'text-status-warning-600 dark:text-status-warning-400'}`} />
               </div>
               <div>
@@ -216,7 +216,7 @@ export default function LibraryPulse({
                       className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:ring-2 focus-visible:ring-sage-500 focus-visible:outline-none"
                       aria-label={`Dismiss ${announcement.title}`}
                     >
-                      <X className="w-3 h-3 text-earth-400" aria-hidden="true" />
+                      <X className="w-3 h-3 text-earth-600" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -235,7 +235,7 @@ export default function LibraryPulse({
                     {event.title} <span className="text-earth-700 dark:text-earth-300 font-normal ml-1">{countdown}</span>
                   </span>
                 </div>
-                <ArrowRight className="w-4 h-4 text-earth-400 group-hover:text-sage-600 motion-safe:group-hover:translate-x-1 transition-all duration-300" />
+                <ArrowRight className="w-4 h-4 text-earth-600 group-hover:text-sage-600 motion-safe:group-hover:translate-x-1 transition-all duration-300" />
               </Link>
             )}
           </div>

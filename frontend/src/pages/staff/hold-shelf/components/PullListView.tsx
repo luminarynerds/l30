@@ -61,7 +61,7 @@ function InlineSlotEditor({
             {currentSlot}
           </span>
         ) : (
-          <span className="text-earth-400 dark:text-earth-600 text-sm hover:text-lsc-rose transition-colors">
+          <span className="text-earth-600 dark:text-earth-600 text-sm hover:text-lsc-rose transition-colors">
             + slot
           </span>
         )}
@@ -232,7 +232,7 @@ export function PullListView({
                           className={`inline-flex items-center gap-1 text-xs font-medium rounded px-1.5 py-0.5 transition-colors ${
                             item.patron_on_way
                               ? "bg-status-info-100 dark:bg-status-info-900/30 text-status-info-700 dark:text-status-info-300 hover:bg-status-info-200"
-                              : "text-earth-400 dark:text-earth-600 hover:text-status-info-600 hover:bg-status-info-50 dark:hover:bg-status-info-900/20"
+                              : "text-earth-600 dark:text-earth-600 hover:text-status-info-600 hover:bg-status-info-50 dark:hover:bg-status-info-900/20"
                           }`}
                           title={item.patron_on_way ? "Click to clear on-way" : "Mark patron as on way"}
                         >

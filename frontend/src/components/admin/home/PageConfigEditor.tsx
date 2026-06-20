@@ -49,7 +49,7 @@ export function PageConfigEditor() {
   })
 
   if (isLoading) {
-    return <div className="text-center py-12 text-earth-500">{t('common.loading', 'Loading...')}</div>
+    return <div className="text-center py-12 text-earth-600">{t('common.loading', 'Loading...')}</div>
   }
   if (error) {
     return <div className="text-center py-12 text-status-danger-600">{(error as Error).message}</div>
@@ -124,7 +124,7 @@ export function PageConfigEditor() {
           rows={3}
           className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm"
         />
-        <p className="text-xs text-earth-500 dark:text-earth-400">
+        <p className="text-xs text-earth-600 dark:text-earth-400">
           {t(
             'admin.adminHomePage.config.fields.emptyStateHelp',
             'Shown when no hero pick is active and all shelves resolved empty.'

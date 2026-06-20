@@ -90,11 +90,11 @@ export function ShelfList() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12 text-earth-500">{t('common.loading', 'Loading...')}</div>
+        <div className="text-center py-12 text-earth-600">{t('common.loading', 'Loading...')}</div>
       ) : error ? (
         <div className="text-center py-12 text-status-danger-600">{(error as Error).message}</div>
       ) : shelves.length === 0 ? (
-        <div className="text-center py-12 text-earth-500">
+        <div className="text-center py-12 text-earth-600">
           {t('admin.adminHomePage.shelves.empty', 'No shelves yet. Create one to populate the home page.')}
         </div>
       ) : (
@@ -109,7 +109,7 @@ export function ShelfList() {
                   type="button"
                   disabled={idx === 0}
                   onClick={() => move(idx, -1)}
-                  className="p-0.5 text-earth-400 hover:text-lsc-rose disabled:opacity-30"
+                  className="p-0.5 text-earth-600 hover:text-lsc-rose disabled:opacity-30"
                   aria-label={t('admin.adminHomePage.shelves.moveUp', 'Move up')}
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
@@ -118,7 +118,7 @@ export function ShelfList() {
                   type="button"
                   disabled={idx === shelves.length - 1}
                   onClick={() => move(idx, 1)}
-                  className="p-0.5 text-earth-400 hover:text-lsc-rose disabled:opacity-30"
+                  className="p-0.5 text-earth-600 hover:text-lsc-rose disabled:opacity-30"
                   aria-label={t('admin.adminHomePage.shelves.moveDown', 'Move down')}
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
@@ -128,7 +128,7 @@ export function ShelfList() {
                 <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
                   {s.heading || s.slug}
                 </div>
-                <div className="text-xs text-earth-500 dark:text-earth-400 truncate">
+                <div className="text-xs text-earth-600 dark:text-earth-400 truncate">
                   {s.query_kind} · max {s.max_items}
                 </div>
               </div>
@@ -138,7 +138,7 @@ export function ShelfList() {
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
                   s.is_active
                     ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400'
-                    : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-400'
+                    : 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'
                 }`}
               >
                 {s.is_active ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
@@ -148,7 +148,7 @@ export function ShelfList() {
               </button>
               <button
                 onClick={() => setEditingId(s.id)}
-                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-400"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-600"
                 aria-label={t('common.edit', 'Edit')}
               >
                 <Pencil className="w-3.5 h-3.5" />

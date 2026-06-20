@@ -212,7 +212,7 @@ export default function EventDetailPage() {
     return (
       <PageContainer className="py-8">
         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-          <AlertTriangle className="w-10 h-10 text-earth-400 dark:text-earth-500" aria-hidden="true" />
+          <AlertTriangle className="w-10 h-10 text-earth-600 dark:text-earth-500" aria-hidden="true" />
           <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-lg">{t('events.detail.eventNotFound')}</p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">{t('events.detail.eventNotFoundHint')}</p>
           <Link

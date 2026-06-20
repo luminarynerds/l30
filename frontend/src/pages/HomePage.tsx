@@ -186,7 +186,7 @@ export default function HomePage(): React.ReactElement {
           </div>
         )}
         {homePageError && !homePageLoading && (
-          <div role="alert" className="rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-8 text-center">
+          <div role="alert" className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-8 text-center">
             <p className="text-base text-earth-700 dark:text-earth-300">
               {t('home.shelves.error', 'We could not load the home page right now. Please try again.')}
             </p>
@@ -199,7 +199,7 @@ export default function HomePage(): React.ReactElement {
           const hasContent = Boolean(hero) || shelves.length > 0
           if (!hasContent) {
             return (
-              <div className="rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-12 text-center space-y-4">
+              <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 p-12 text-center space-y-4">
                 <p className="text-base text-earth-700 dark:text-earth-300">
                   {config?.empty_state_message ?? t('home.shelves.empty', 'Our shelves are being prepared. Check back soon.')}
                 </p>
