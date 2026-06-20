@@ -30,7 +30,7 @@ from app.models.parent_onboarding import (
     HomeVisitStatusHistory,
     ParentHomeVisit,
 )
-from app.services.parent_onboarding_service import (
+from app.services.parent_onboarding import (
     HomeVisitService,
     InvalidHomeVisitTransitionError,
 )

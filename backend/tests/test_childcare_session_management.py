@@ -38,7 +38,7 @@ from app.models.parent_onboarding import (
     ChildcareSession,
     ChildcareSessionStatus,
 )
-from app.services.parent_onboarding_service import ChildcareService
+from app.services.parent_onboarding import ChildcareService
 
 
 # ---------------------------------------------------------------------------
@@ -267,7 +267,7 @@ def test_patch_route_is_library_admin_gated():
     see this module's docstring).
     """
     from app.api.v1.dependencies import require_library_admin
-    from app.api.v1.parent_onboarding import update_childcare_session
+    from app.api.v1.parent_onboarding._legacy import update_childcare_session
 
     # FastAPI stashes the resolved dependency on the function via
     # ``Depends(...)`` default; check that ``require_library_admin`` is the

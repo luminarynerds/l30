@@ -11,7 +11,7 @@ from ..core.email import send_email
 from ..models.parent_onboarding import ParentHomeVisit
 from ..models.user import User, UserRole
 from .organization_features_service import OrganizationFeaturesService
-from .parent_onboarding_service import HomeVisitSafetyService
+from .parent_onboarding import HomeVisitSafetyService
 
 logger = get_logger(__name__)
 

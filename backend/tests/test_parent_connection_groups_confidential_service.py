@@ -17,7 +17,7 @@ from app.models.parent_onboarding import (
     ParentConnectionGroup,
     ParentConnectionGroupMember,
 )
-from app.services.parent_onboarding_service import ConnectionGroupService
+from app.services.parent_onboarding import ConnectionGroupService
 
 
 async def _mk_user(test_db, *, email: str, role):

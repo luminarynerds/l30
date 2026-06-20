@@ -15,7 +15,7 @@ from datetime import date
 
 import pytest
 
-from app.api.v1.parent_onboarding import _serialize_group, _CONFIDENTIAL_STRIPPED_KEYS
+from app.api.v1.parent_onboarding._legacy import _serialize_group, _CONFIDENTIAL_STRIPPED_KEYS
 from app.models.parent_onboarding import (
     ConnectionGroupType,
     GroupMemberStatus,
