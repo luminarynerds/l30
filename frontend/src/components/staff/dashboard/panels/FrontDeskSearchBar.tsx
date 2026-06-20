@@ -52,12 +52,16 @@ export default function FrontDeskSearchBar() {
     if (!value) return
 
     if (token && looksLikeScan(value)) {
-      const result = await searchPatrons(token, value, 1, undefined, undefined, 5)
-      const first = result.patrons[0]
-      if (first) {
-        pinPatron(first)
-        setQuery('')
-        return
+      try {
+        const result = await searchPatrons(token, value, 1, undefined, undefined, 5)
+        const first = result.patrons[0]
+        if (first) {
+          pinPatron(first)
+          setQuery('')
+          return
+        }
+      } catch {
+        // Scan lookup failed; fall through to the full search page below.
       }
     }
 
