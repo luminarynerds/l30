@@ -755,36 +755,6 @@ async def create_agreement(
     )
 
 
-@router.get("/agreements/{agreement_id}/sign", response_model=AgreementResponse)
-async def check_agreement_signable(
-    agreement_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check if an agreement can be signed."""
-    agreement = await get_or_404(db, EquipmentAgreement, agreement_id, "Agreement not found")
-
-    patron = await db.get(User, agreement.user_id)
-
-    return AgreementResponse(
-        id=agreement.id,
-        user_id=agreement.user_id,
-        agreement_version=agreement.agreement_version,
-        status=agreement.status,
-        agreement_text=agreement.agreement_text,
-        signature=agreement.signature,
-        signed_at=agreement.signed_at,
-        valid_from=agreement.valid_from,
-        valid_until=agreement.valid_until,
-        equipment_types_covered=agreement.equipment_types_covered,
-        is_valid=agreement.is_valid,
-        created_at=agreement.created_at,
-        updated_at=agreement.updated_at,
-        patron_name=patron.full_name if patron else None,
-        patron_email=patron.email if patron else None,
-    )
-
-
 @router.post("/agreements/{agreement_id}/sign", response_model=AgreementResponse)
 async def sign_agreement(
     agreement_id: int,
@@ -804,36 +774,6 @@ async def sign_agreement(
         signature=sign_in.signature,
         ip_address=client_ip,
     )
-
-    patron = await db.get(User, agreement.user_id)
-
-    return AgreementResponse(
-        id=agreement.id,
-        user_id=agreement.user_id,
-        agreement_version=agreement.agreement_version,
-        status=agreement.status,
-        agreement_text=agreement.agreement_text,
-        signature=agreement.signature,
-        signed_at=agreement.signed_at,
-        valid_from=agreement.valid_from,
-        valid_until=agreement.valid_until,
-        equipment_types_covered=agreement.equipment_types_covered,
-        is_valid=agreement.is_valid,
-        created_at=agreement.created_at,
-        updated_at=agreement.updated_at,
-        patron_name=patron.full_name if patron else None,
-        patron_email=patron.email if patron else None,
-    )
-
-
-@router.get("/agreements/{agreement_id}/revoke", response_model=AgreementResponse)
-async def check_agreement_revocable(
-    agreement_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Check if an agreement can be revoked."""
-    agreement = await get_or_404(db, EquipmentAgreement, agreement_id, "Agreement not found")
 
     patron = await db.get(User, agreement.user_id)
 
@@ -1380,42 +1320,6 @@ async def get_active_alerts(
     )
 
 
-@router.get("/alerts/{alert_id}/acknowledge", response_model=AlertResponse)
-async def check_alert_acknowledgeable(
-    alert_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Check if an alert can be acknowledged."""
-    alert = await get_or_404(db, EquipmentAlert, alert_id, "Alert not found")
-
-    equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
-    patron = await db.get(User, alert.user_id) if alert.user_id else None
-
-    return AlertResponse(
-        id=alert.id,
-        alert_type=alert.alert_type,
-        priority=alert.priority,
-        status=alert.status,
-        equipment_id=alert.equipment_id,
-        checkout_id=alert.checkout_id,
-        reservation_id=alert.reservation_id,
-        user_id=alert.user_id,
-        title=alert.title,
-        message=alert.message,
-        days_overdue=alert.days_overdue,
-        escalation_level=alert.escalation_level,
-        created_at=alert.created_at,
-        acknowledged_at=alert.acknowledged_at,
-        resolved_at=alert.resolved_at,
-        equipment_name=equipment.name if equipment else None,
-        equipment_barcode=equipment.barcode if equipment else None,
-        patron_name=patron.full_name if patron else None,
-        patron_email=patron.email if patron else None,
-        patron_phone=patron.phone if patron else None,
-    )
-
-
 @router.post("/alerts/{alert_id}/acknowledge", response_model=AlertResponse)
 async def acknowledge_alert(
     alert_id: int,
@@ -1430,42 +1334,6 @@ async def acknowledge_alert(
         staff_id=current_user.id,
         notes=ack_in.notes,
     )
-
-    equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
-    patron = await db.get(User, alert.user_id) if alert.user_id else None
-
-    return AlertResponse(
-        id=alert.id,
-        alert_type=alert.alert_type,
-        priority=alert.priority,
-        status=alert.status,
-        equipment_id=alert.equipment_id,
-        checkout_id=alert.checkout_id,
-        reservation_id=alert.reservation_id,
-        user_id=alert.user_id,
-        title=alert.title,
-        message=alert.message,
-        days_overdue=alert.days_overdue,
-        escalation_level=alert.escalation_level,
-        created_at=alert.created_at,
-        acknowledged_at=alert.acknowledged_at,
-        resolved_at=alert.resolved_at,
-        equipment_name=equipment.name if equipment else None,
-        equipment_barcode=equipment.barcode if equipment else None,
-        patron_name=patron.full_name if patron else None,
-        patron_email=patron.email if patron else None,
-        patron_phone=patron.phone if patron else None,
-    )
-
-
-@router.get("/alerts/{alert_id}/resolve", response_model=AlertResponse)
-async def check_alert_resolvable(
-    alert_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Check if an alert can be resolved."""
-    alert = await get_or_404(db, EquipmentAlert, alert_id, "Alert not found")
 
     equipment = await equipment_service.get_equipment(db, alert.equipment_id) if alert.equipment_id else None
     patron = await db.get(User, alert.user_id) if alert.user_id else None
@@ -1534,25 +1402,6 @@ async def resolve_alert(
         patron_email=patron.email if patron else None,
         patron_phone=patron.phone if patron else None,
     )
-
-
-@router.get("/alerts/process-overdue")
-async def check_overdue_processing_status(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Check the status of overdue alert processing."""
-    # Get count of existing overdue alerts
-    result = await db.execute(
-        select(func.count(EquipmentAlert.id)).where(
-            EquipmentAlert.alert_type == "overdue"
-        )
-    )
-    overdue_count = result.scalar() or 0
-    return {
-        "overdue_alerts_pending": overdue_count,
-        "status": "ready_to_process" if overdue_count == 0 else "processing_needed"
-    }
 
 
 @router.post("/alerts/process-overdue")
@@ -1696,91 +1545,6 @@ async def get_equipment_dashboard(
 ):
     """Get equipment dashboard metrics. Staff only."""
     return await reports.get_dashboard_metrics(db)
-
-
-@router.get("/maintenance/{maintenance_id}/complete", response_model=MaintenanceResponse)
-async def get_maintenance__maintenance_id__complete(
-    maintenance_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Get maintenance record details."""
-    maintenance = await equipment_service.get_maintenance(db, maintenance_id)
-    if not maintenance:
-        raise HTTPException(status_code=404, detail="Maintenance record not found")
-
-    equipment = await equipment_service.get_equipment(db, maintenance.equipment_id)
-
-    return MaintenanceResponse(
-        id=maintenance.id,
-        equipment_id=maintenance.equipment_id,
-        maintenance_type=maintenance.maintenance_type,
-        status=maintenance.status,
-        description=maintenance.description,
-        issues_found=maintenance.issues_found,
-        work_performed=maintenance.work_performed,
-        scheduled_date=maintenance.scheduled_date,
-        started_at=maintenance.started_at,
-        completed_at=maintenance.completed_at,
-        condition_before=maintenance.condition_before,
-        condition_after=maintenance.condition_after,
-        parts_cost=maintenance.parts_cost,
-        labor_cost=maintenance.labor_cost,
-        total_cost=maintenance.total_cost,
-        external_vendor=maintenance.external_vendor,
-        vendor_invoice=maintenance.vendor_invoice,
-        performed_by_id=maintenance.performed_by_id,
-        requires_followup=maintenance.requires_followup,
-        followup_notes=maintenance.followup_notes,
-        followup_date=maintenance.followup_date,
-        created_at=maintenance.created_at,
-        updated_at=maintenance.updated_at,
-        equipment_name=equipment.name if equipment else None,
-        equipment_barcode=equipment.barcode if equipment else None,
-    )
-
-
-
-@router.get("/maintenance/{maintenance_id}/start", response_model=MaintenanceResponse)
-async def get_maintenance__maintenance_id__start_status(
-    maintenance_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff),
-):
-    """Get maintenance record details and check eligibility to start."""
-    maintenance = await equipment_service.get_maintenance(db, maintenance_id)
-    if not maintenance:
-        raise HTTPException(status_code=404, detail="Maintenance record not found")
-
-    equipment = await equipment_service.get_equipment(db, maintenance.equipment_id)
-
-    return MaintenanceResponse(
-        id=maintenance.id,
-        equipment_id=maintenance.equipment_id,
-        maintenance_type=maintenance.maintenance_type,
-        status=maintenance.status,
-        description=maintenance.description,
-        issues_found=maintenance.issues_found,
-        work_performed=maintenance.work_performed,
-        scheduled_date=maintenance.scheduled_date,
-        started_at=maintenance.started_at,
-        completed_at=maintenance.completed_at,
-        condition_before=maintenance.condition_before,
-        condition_after=maintenance.condition_after,
-        parts_cost=maintenance.parts_cost,
-        labor_cost=maintenance.labor_cost,
-        total_cost=maintenance.total_cost,
-        external_vendor=maintenance.external_vendor,
-        vendor_invoice=maintenance.vendor_invoice,
-        performed_by_id=maintenance.performed_by_id,
-        requires_followup=maintenance.requires_followup,
-        followup_notes=maintenance.followup_notes,
-        followup_date=maintenance.followup_date,
-        created_at=maintenance.created_at,
-        updated_at=maintenance.updated_at,
-        equipment_name=equipment.name if equipment else None,
-        equipment_barcode=equipment.barcode if equipment else None,
-    )
 
 
 # ============================================================================
