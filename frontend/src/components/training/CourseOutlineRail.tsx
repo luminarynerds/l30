@@ -451,7 +451,13 @@ export default function CourseOutlineRail({
 
               return (
                 <div
-                  role="none"
+                  role="treeitem"
+                  aria-expanded={isExpanded}
+                  aria-level={1}
+                  aria-selected={false}
+                  id={`treeitem-${String(moduleKey)}`}
+                  tabIndex={focusedKey === String(moduleKey) ? 0 : -1}
+                  onFocus={() => setFocusedKey(String(moduleKey))}
                   key={module.id ?? `new-${mIndex}`}
                   draggable={true}
                   onDragStart={(e) => {
@@ -469,7 +475,7 @@ export default function CourseOutlineRail({
                   }
                 >
                   {/* Module header */}
-                  <div role="none" className="flex items-center gap-1 mb-1">
+                  <div className="flex items-center gap-1 mb-1">
                     {/* Module toggle / inline edit */}
                     {editingModuleKey === moduleKey ? (
                       <form
@@ -501,14 +507,8 @@ export default function CourseOutlineRail({
                     ) : (
                       <button
                         type="button"
-                        role="treeitem"
-                        aria-expanded={isExpanded}
-                        aria-controls={isExpanded ? lessonListId : undefined}
-                        aria-selected={false}
-                        id={`treeitem-${String(moduleKey)}`}
-                        tabIndex={focusedKey === String(moduleKey) ? 0 : -1}
+                        tabIndex={-1}
                         onClick={() => toggleModule(moduleKey)}
-                        onFocus={() => setFocusedKey(String(moduleKey))}
                         onDoubleClick={() => { setEditingModuleKey(moduleKey); setEditingTitle(moduleLabel) }}
                         className="flex-1 flex items-center gap-1 px-1 py-0.5 text-left rounded text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-1 focus:ring-lsc-rose motion-safe:transition-colors"
                       >
@@ -609,7 +609,7 @@ export default function CourseOutlineRail({
                                     : undefined
                                 }
                               >
-                                <div role="none" className="flex items-center gap-1">
+                                <div className="flex items-center gap-1">
                                   {/* Grip handle */}
                                   <button
                                     type="button"

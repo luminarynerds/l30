@@ -88,7 +88,7 @@ describe('CourseOutlineRail', () => {
   it('delete module button calls onDeleteModule with correct module index', async () => {
     const onDeleteModule = vi.fn()
     setup({ onDeleteModule })
-    const deleteBtn = screen.getByRole('button', { name: /delete module: foundations/i })
+    const deleteBtn = screen.getByLabelText(/delete module: foundations/i)
     await userEvent.click(deleteBtn)
     expect(onDeleteModule).toHaveBeenCalledWith(0)
   })
@@ -96,7 +96,7 @@ describe('CourseOutlineRail', () => {
   it('delete lesson button calls onDeleteLesson with correct indices', async () => {
     const onDeleteLesson = vi.fn()
     setup({ onDeleteLesson })
-    const deleteBtn = screen.getByRole('button', { name: /delete lesson: intro/i })
+    const deleteBtn = screen.getByLabelText(/delete lesson: intro/i)
     await userEvent.click(deleteBtn)
     expect(onDeleteLesson).toHaveBeenCalledWith(0, 0)
   })
@@ -153,8 +153,9 @@ describe('CourseOutlineRail', () => {
 
   it('clicking module header toggles collapse', async () => {
     setup()
+    const toggleBtn = screen.getByRole('button', { name: /1\. foundations/i })
     const moduleItem = screen.getByRole('treeitem', { name: /1\. foundations/i })
-    await userEvent.click(moduleItem)
+    await userEvent.click(toggleBtn)
     expect(moduleItem).toHaveAttribute('aria-expanded', 'false')
   })
 
@@ -185,7 +186,7 @@ describe('CourseOutlineRail', () => {
   it('clicking edit button puts module title into edit mode', async () => {
     const onUpdateModuleTitle = vi.fn().mockResolvedValue(undefined)
     setup({ onUpdateModuleTitle })
-    const editBtn = screen.getByRole('button', { name: /edit title of module 1/i })
+    const editBtn = screen.getByLabelText(/edit title of module 1/i)
     await userEvent.click(editBtn)
     expect(screen.getByRole('textbox', { name: /module 1 title/i })).toBeInTheDocument()
   })
@@ -193,7 +194,7 @@ describe('CourseOutlineRail', () => {
   it('submitting module title edit calls onUpdateModuleTitle', async () => {
     const onUpdateModuleTitle = vi.fn().mockResolvedValue(undefined)
     setup({ onUpdateModuleTitle })
-    const editBtn = screen.getByRole('button', { name: /edit title of module 1/i })
+    const editBtn = screen.getByLabelText(/edit title of module 1/i)
     await userEvent.click(editBtn)
     const input = screen.getByRole('textbox', { name: /module 1 title/i })
     fireEvent.change(input, { target: { value: 'New Title' } })
@@ -203,6 +204,6 @@ describe('CourseOutlineRail', () => {
 
   it('each lesson row has a grip handle', () => {
     setup()
-    expect(screen.getByRole('button', { name: /drag to reorder.*intro/i })).toBeInTheDocument()
+    expect(screen.getByLabelText(/drag to reorder.*intro/i)).toBeInTheDocument()
   })
 })
