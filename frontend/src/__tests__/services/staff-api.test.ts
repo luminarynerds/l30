@@ -241,12 +241,10 @@ describe('Staff API', () => {
       expect(call).toContain('sort_by=fines_balance')
     })
 
-    it('should return empty result on error', async () => {
+    it('should propagate errors instead of silently returning empty', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Server error'))
 
-      const result = await searchPatrons('token', 'test')
-
-      expect(result).toEqual({ patrons: [], total: 0, page: 1, per_page: 20 })
+      await expect(searchPatrons('token', 'test')).rejects.toThrow('Server error')
     })
   })
 

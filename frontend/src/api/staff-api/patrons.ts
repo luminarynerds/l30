@@ -647,60 +647,56 @@ export async function searchPatrons(
   statusFilter?: 'all' | 'active' | 'blocked',
   perPage = 20
 ): Promise<PatronSearchResult> {
-  try {
-    const params = new URLSearchParams()
-    if (query) params.set('search', query)
+  const params = new URLSearchParams()
+  if (query) params.set('search', query)
 
-    // Pagination - backend uses limit/offset, convert from page
-    params.set('limit', perPage.toString())
-    params.set('offset', ((page - 1) * perPage).toString())
+  // Pagination - backend uses limit/offset, convert from page
+  params.set('limit', perPage.toString())
+  params.set('offset', ((page - 1) * perPage).toString())
 
-    // Status filter
-    if (statusFilter && statusFilter !== 'all') {
-      params.set('is_active', statusFilter === 'active' ? 'true' : 'false')
+  // Status filter
+  if (statusFilter && statusFilter !== 'all') {
+    params.set('is_active', statusFilter === 'active' ? 'true' : 'false')
+  }
+
+  // Advanced filters
+  if (advancedFilters) {
+    if (advancedFilters.memberSinceFrom) {
+      params.set('member_since_from', advancedFilters.memberSinceFrom)
     }
-
-    // Advanced filters
-    if (advancedFilters) {
-      if (advancedFilters.memberSinceFrom) {
-        params.set('member_since_from', advancedFilters.memberSinceFrom)
-      }
-      if (advancedFilters.memberSinceTo) {
-        params.set('member_since_to', advancedFilters.memberSinceTo)
-      }
-      if (advancedFilters.finesMin !== undefined) {
-        params.set('fines_min', advancedFilters.finesMin.toString())
-      }
-      if (advancedFilters.finesMax !== undefined) {
-        params.set('fines_max', advancedFilters.finesMax.toString())
-      }
-      if (advancedFilters.checkoutCountMin !== undefined) {
-        params.set('checkout_count_min', advancedFilters.checkoutCountMin.toString())
-      }
-      if (advancedFilters.hasOverdue && advancedFilters.hasOverdue !== 'all') {
-        params.set('has_overdue', advancedFilters.hasOverdue)
-      }
-      if (advancedFilters.cardStatus && advancedFilters.cardStatus !== 'any') {
-        params.set('cardStatus', advancedFilters.cardStatus)
-      }
-      if (advancedFilters.sortBy) {
-        params.set('sort_by', advancedFilters.sortBy)
-      }
-      if (advancedFilters.sortDirection) {
-        params.set('sort_direction', advancedFilters.sortDirection)
-      }
+    if (advancedFilters.memberSinceTo) {
+      params.set('member_since_to', advancedFilters.memberSinceTo)
     }
-
-    const response = await fetchApi<{ patrons: Patron[]; total_count: number }>(`/staff/patrons?${params}`, { token })
-
-    return {
-      patrons: response.patrons,
-      total: response.total_count,
-      page,
-      per_page: perPage,
+    if (advancedFilters.finesMin !== undefined) {
+      params.set('fines_min', advancedFilters.finesMin.toString())
     }
-  } catch {
-    return { patrons: [], total: 0, page: 1, per_page: perPage }
+    if (advancedFilters.finesMax !== undefined) {
+      params.set('fines_max', advancedFilters.finesMax.toString())
+    }
+    if (advancedFilters.checkoutCountMin !== undefined) {
+      params.set('checkout_count_min', advancedFilters.checkoutCountMin.toString())
+    }
+    if (advancedFilters.hasOverdue && advancedFilters.hasOverdue !== 'all') {
+      params.set('has_overdue', advancedFilters.hasOverdue)
+    }
+    if (advancedFilters.cardStatus && advancedFilters.cardStatus !== 'any') {
+      params.set('cardStatus', advancedFilters.cardStatus)
+    }
+    if (advancedFilters.sortBy) {
+      params.set('sort_by', advancedFilters.sortBy)
+    }
+    if (advancedFilters.sortDirection) {
+      params.set('sort_direction', advancedFilters.sortDirection)
+    }
+  }
+
+  const response = await fetchApi<{ patrons: Patron[]; total_count: number }>(`/staff/patrons?${params}`, { token })
+
+  return {
+    patrons: response.patrons,
+    total: response.total_count,
+    page,
+    per_page: perPage,
   }
 }
 
