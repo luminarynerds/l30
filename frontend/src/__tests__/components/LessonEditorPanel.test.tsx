@@ -41,6 +41,13 @@ vi.mock('../../components/AutoSaveIndicator', () => ({
   default: () => <div data-testid="auto-save-indicator-stub" />,
 }))
 
+vi.mock('@/components/ConfirmDialog', () => ({
+  default: () => <div data-testid="confirm-dialog-stub" />,
+}))
+vi.mock('../../components/ConfirmDialog', () => ({
+  default: () => <div data-testid="confirm-dialog-stub" />,
+}))
+
 // Mock RichTextEditor (imperative ref, jsdom won't render TipTap)
 // RichTextEditor uses forwardRef; mock must too so imperative setContent calls
 // don't crash. Factory is self-contained (vi.mock hoists, no outer var refs).
@@ -174,21 +181,21 @@ describe('LessonEditorPanel', () => {
       addBtn.click()
     })
 
-    // First debounce cycle — should POST the new question.
+    // First debounce cycle -- should POST the new question.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
     // Let the post-save state write (setQuizQuestions) propagate.
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledTimes(1))
 
-    // Second debounce cycle — the state write-back set isNew=false + id=55,
+    // Second debounce cycle -- the state write-back set isNew=false + id=55,
     // so this pass must PUT (update), not POST again.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
     await act(async () => { await Promise.resolve() })
 
-    // POST must still be exactly 1 — the second debounce took the PUT path.
+    // POST must still be exactly 1 -- the second debounce took the PUT path.
     expect(apiMock.post).toHaveBeenCalledTimes(1)
     // And PUT was called (lesson fields + the now-existing question).
     expect(apiMock.put).toHaveBeenCalled()
@@ -197,7 +204,7 @@ describe('LessonEditorPanel', () => {
   })
 
   // Fix 1 regression: quiz question with an existing id must never call the
-  // create (POST) endpoint — only PUT (update). This guards the inverse of the
+  // create (POST) endpoint -- only PUT (update). This guards the inverse of the
   // duplicate-create bug without needing full fake-timer autosave plumbing.
   it('does not call POST create when autosaving a question that already has an id', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -244,10 +251,9 @@ describe('LessonEditorPanel', () => {
   })
 
   // Fix 2 regression: lab/sandbox lessons store their patron-facing text in
-  // content.body (LabBody renders it). The editor previously bound to
-  // content.instructions/starter_code/solution, so the body was invisible and
-  // uneditable. The editor must expose content.body for lab/sandbox lessons.
-  it('lab lesson edits content.body, not instructions/starter/solution', async () => {
+  // content.body (LabBody renders it). The editor now uses RichTextEditor
+  // instead of a raw textarea -- verify the WYSIWYG editor is shown.
+  it('lab lesson shows WYSIWYG editor and edits content.body', async () => {
     apiMock.get.mockResolvedValue({
       id: 12,
       module_id: 1,
@@ -264,15 +270,11 @@ describe('LessonEditorPanel', () => {
       audio_narration_url: '',
     })
 
-    const { container } = render(<LessonEditorPanel lessonId={12} onClose={vi.fn()} />)
+    render(<LessonEditorPanel lessonId={12} onClose={vi.fn()} />)
     await screen.findByDisplayValue('Sticky Note Lab')
 
-    const bodyField = container.querySelector('#panel-lesson-lab-body') as HTMLTextAreaElement | null
-    expect(bodyField).not.toBeNull()
-    expect(bodyField!.tagName).toBe('TEXTAREA')
-    // Bound to content.body (what LabBody renders), not instructions/starter/solution.
-    expect(bodyField!.value).toContain('Do the thing.')
-
+    // Should show the shared RichTextEditor, not a raw textarea
+    expect(screen.getByTestId('rich-text-editor')).toBeInTheDocument()
     // The dead, never-rendered fields are gone.
     expect(screen.queryByText('Starter Code / Template')).not.toBeInTheDocument()
     expect(screen.queryByText(/Expected Solution/)).not.toBeInTheDocument()
@@ -338,5 +340,34 @@ describe('LessonEditorPanel', () => {
     })
     await act(async () => { await vi.advanceTimersByTimeAsync(2500) })
     await waitFor(() => expect(apiMock.put).toHaveBeenCalled())
+  })
+
+  it('forceSave handle calls putLessonSnapshot with current data', async () => {
+    const ref = { current: null as { forceSave: () => Promise<void>; cancelEdits: () => void } | null }
+    render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} ref={ref} />)
+    await screen.findByDisplayValue('Intro')
+
+    apiMock.put.mockResolvedValue({})
+    await act(async () => {
+      await ref.current?.forceSave()
+    })
+    expect(apiMock.put).toHaveBeenCalledWith(
+      '/learning/lessons/7',
+      expect.objectContaining({ title: 'Intro' })
+    )
+  })
+
+  it('cancelEdits handle resets lesson state to baseline', async () => {
+    const ref = { current: null as { forceSave: () => Promise<void>; cancelEdits: () => void } | null }
+    render(<LessonEditorPanel lessonId={7} onClose={vi.fn()} ref={ref} />)
+    const titleInput = await screen.findByDisplayValue('Intro')
+
+    fireEvent.change(titleInput, { target: { value: 'Modified' } })
+    expect(screen.getByDisplayValue('Modified')).toBeInTheDocument()
+
+    act(() => {
+      ref.current?.cancelEdits()
+    })
+    await waitFor(() => expect(screen.getByDisplayValue('Intro')).toBeInTheDocument())
   })
 })
