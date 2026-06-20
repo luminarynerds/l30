@@ -11,6 +11,7 @@ import { Save, ArrowLeft, Loader2, BookOpen, History, ArrowRight, Eye, AlertTria
 import {
   getCourseStageHistory,
   createStubLesson,
+  updateModule,
   type CourseStageTransitionRow,
 } from '@/api/domains/learning/courses-api';
 import api from '../api/api';
@@ -57,6 +58,13 @@ export default function AdminCourseFormPage() {
     });
   }, [setSearchParams]);
 
+  // Dirty-guard for lesson switches
+  const lessonIsDirtyRef = useRef(false)
+  const [pendingLessonSwitch, setPendingLessonSwitch] = useState<{
+    lessonId: number
+    lessonTitle: string
+  } | null>(null)
+
   // Move focus into the detail panel on selection (a11y).
   // Only fires when the user explicitly selected/cleared a lesson — not on initial mount.
   useEffect(() => {
@@ -85,6 +93,22 @@ export default function AdminCourseFormPage() {
   });
 
   const [modules, setModules] = useState<Module[]>([]);
+
+  const handleSelectLesson = useCallback(
+    (lessonId: number) => {
+      if (lessonIsDirtyRef.current && selectedLessonId && Number(selectedLessonId) !== lessonId) {
+        let title = 'this lesson'
+        for (const m of modules) {
+          const l = m.lessons.find((lesson) => lesson.id === Number(selectedLessonId))
+          if (l) { title = l.title || 'Untitled lesson'; break }
+        }
+        setPendingLessonSwitch({ lessonId, lessonTitle: title })
+        return
+      }
+      selectLesson(lessonId)
+    },
+    [selectedLessonId, modules, selectLesson],
+  )
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -546,6 +570,34 @@ export default function AdminCourseFormPage() {
 
   // Open a lesson inline in the detail panel. For existing lessons, select by
   // id. For new lessons, create a stub first then select the stub's id.
+  const handleUpdateModuleTitle = useCallback(
+    async (actualModuleIndex: number, title: string) => {
+      const mod = modules[actualModuleIndex]
+      if (!mod?.id) {
+        setModules((prev) => {
+          const updated = [...prev]
+          const m = updated[actualModuleIndex]
+          if (m) updated[actualModuleIndex] = { ...m, title }
+          return updated
+        })
+        return
+      }
+      try {
+        await updateModule(mod.id, { title })
+        setModules((prev) => {
+          const updated = [...prev]
+          const m = updated[actualModuleIndex]
+          if (m) updated[actualModuleIndex] = { ...m, title }
+          return updated
+        })
+      } catch (err) {
+        Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
+        toast.error('Could not save module title. Try again.')
+      }
+    },
+    [modules],
+  )
+
   const handleOpenLesson = useCallback(
     async (moduleIndex: number, lessonIndex?: number | null) => {
       const module = modules[moduleIndex];
@@ -752,7 +804,7 @@ export default function AdminCourseFormPage() {
             modules={modules}
             selectedLessonId={selectedLessonId ? Number(selectedLessonId) : null}
             onSelectCourse={clearLesson}
-            onSelectLesson={(lessonId) => selectLesson(lessonId)}
+            onSelectLesson={handleSelectLesson}
             onAddModule={addModule}
             onAddLesson={(moduleId) => {
               const moduleIndex = modules.findIndex((m) => m.id === moduleId)
@@ -766,6 +818,24 @@ export default function AdminCourseFormPage() {
               setDeleteLessonConfirm({ moduleIndex: mi, lessonIndex: li, title: lesson?.title ?? '' })
             }}
             issuesByLesson={issuesByLessonCount}
+            onUpdateModuleTitle={handleUpdateModuleTitle}
+            pendingSwitch={
+              pendingLessonSwitch
+                ? {
+                    lessonTitle: pendingLessonSwitch.lessonTitle,
+                    onSave: async () => {
+                      lessonIsDirtyRef.current = false
+                      setPendingLessonSwitch(null)
+                      selectLesson(pendingLessonSwitch.lessonId)
+                    },
+                    onDiscard: () => {
+                      lessonIsDirtyRef.current = false
+                      setPendingLessonSwitch(null)
+                      selectLesson(pendingLessonSwitch.lessonId)
+                    },
+                  }
+                : null
+            }
           />
 
           {stubError && (
@@ -806,6 +876,7 @@ export default function AdminCourseFormPage() {
                 onClose={clearLesson}
                 onSaved={() => { void fetchCourse(); }}
                 issues={selectedLessonIssues}
+                onDirtyChange={(dirty) => { lessonIsDirtyRef.current = dirty }}
               />
             </aside>
           ) : (

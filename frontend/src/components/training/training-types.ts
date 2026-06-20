@@ -18,6 +18,7 @@ export interface Lesson {
   sort_order: number;
   isNew?: boolean;
   isDeleted?: boolean;
+  is_published?: boolean;
 }
 
 export interface Module {

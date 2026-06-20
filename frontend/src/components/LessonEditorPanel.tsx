@@ -93,9 +93,10 @@ interface LessonEditorPanelProps {
   onClose: () => void;
   onSaved?: (lessonId: number) => void;
   issues?: AuthoringIssue[];
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
-export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }: LessonEditorPanelProps) {
+export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, onDirtyChange }: LessonEditorPanelProps) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -246,6 +247,14 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, lessonId]);
+  const onDirtyChangeRef = useRef(onDirtyChange)
+  onDirtyChangeRef.current = onDirtyChange
+  useEffect(() => {
+    const isDirty = autoSaveEnabled && JSON.stringify(autoSaveSnapshot) !== baselineRef.current
+    onDirtyChangeRef.current?.(isDirty)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoSaveEnabled, autoSaveSnapshot])
+
   useEffect(() => {
     const outgoingLessonId = lessonId;
     return () => {
