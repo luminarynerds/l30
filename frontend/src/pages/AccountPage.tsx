@@ -509,19 +509,6 @@ export default function AccountPage(): React.ReactElement {
     return new Date(dueDate) < new Date()
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center" role="status">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-        <span className="sr-only">{t('account.loadingAccount')}</span>
-      </div>
-    )
-  }
-
-  if (!isAuthenticated) {
-    return <AuthForm />
-  }
-
   const overdueCount = checkouts.filter(c => isOverdue(c.due_date)).length
   const holdsReadyCount = holds.filter(h => h.status === 'ready').length
   const dueSoonCount = checkouts.filter(c => {
@@ -593,6 +580,20 @@ export default function AccountPage(): React.ReactElement {
   }, [navSections, activeTab, setSearchParams])
 
   const initials = user ? `${(user.first_name || '')[0] || ''}${(user.last_name || '')[0] || ''}`.toUpperCase() : '?'
+
+  // Guards kept below all hooks so hook order stays stable across renders.
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center" role="status">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <span className="sr-only">{t('account.loadingAccount')}</span>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return <AuthForm />
+  }
 
   return (
     <div className="min-h-screen bg-cream dark:bg-lsc-dark">
