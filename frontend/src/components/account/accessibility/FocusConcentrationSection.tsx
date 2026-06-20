@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Check, Focus, Heart, Keyboard } from 'lucide-react'
+import { Check, Clock, Focus, Heart, Keyboard } from 'lucide-react'
 import { useUnifiedAccessibility } from '../../../features/accessibility'
 import { CollapsibleSection, SettingToggle } from './controls'
 
@@ -37,6 +37,14 @@ export function FocusConcentrationSection() {
         checked={settings.breakReminders}
         onChange={(checked) => updateSetting('breakReminders', checked)}
         icon={<Heart className="w-4 h-4" />}
+      />
+
+      <SettingToggle
+        label="Show Session Timer"
+        description="Show a small clock in the corner with your active time, with no break nudges. Turn it off to hide the clock."
+        checked={settings.showSessionTime}
+        onChange={(checked) => updateSetting('showSessionTime', checked)}
+        icon={<Clock className="w-4 h-4" />}
       />
 
       <SettingToggle

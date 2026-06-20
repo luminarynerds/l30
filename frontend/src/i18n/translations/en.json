@@ -13597,7 +13597,10 @@
     },
     "knowledgeBaseDrawer": {
       "title": "Knowledge Base",
-      "open": "Open Knowledge Base"
+      "open": "Open Knowledge Base",
+      "openFull": "Full knowledge base",
+      "expand": "Widen panel",
+      "collapse": "Narrow panel"
     }
   },
   "placeholder": {

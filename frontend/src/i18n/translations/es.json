@@ -10915,7 +10915,10 @@
     },
     "knowledgeBaseDrawer": {
       "title": "Base de conocimientos",
-      "open": "Abrir base de conocimientos"
+      "open": "Abrir base de conocimientos",
+      "openFull": "Base de conocimiento completa",
+      "expand": "Ampliar panel",
+      "collapse": "Reducir panel"
     }
   },
   "placeholder": {
