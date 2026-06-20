@@ -362,7 +362,7 @@ export default memo(function CatalogListCard({
 
           {/* Shelf location */}
           {!quietMode && (item.call_number || item.location) && (
-            <div className="flex items-center gap-1 mt-1.5 text-xs text-earth-500 dark:text-earth-400">
+            <div className="flex items-center gap-1 mt-1.5 text-xs text-earth-600 dark:text-earth-400">
               <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
               <span>{[item.call_number, item.location].filter(Boolean).join(" \u2022 ")}</span>
             </div>

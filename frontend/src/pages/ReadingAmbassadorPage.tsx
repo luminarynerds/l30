@@ -318,7 +318,7 @@ export default function ReadingAmbassadorPage() {
                       {cert.teacher_name}
                     </h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{cert.school_name}</p>
-                    <p className="text-xs text-earth-500 dark:text-earth-400 italic">{cert.certification_name}</p>
+                    <p className="text-xs text-earth-600 dark:text-earth-400 italic">{cert.certification_name}</p>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[cert.certification_level.toLowerCase()] || 'bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'}`}

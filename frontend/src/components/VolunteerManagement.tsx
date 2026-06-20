@@ -169,7 +169,7 @@ export const VolunteerDashboard: React.FC = () => {
         </p>
         <a
           href="/volunteer/apply"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-lsc-accent text-white hover:opacity-90"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-accent text-white hover:opacity-90"
         >
           Apply to volunteer
         </a>

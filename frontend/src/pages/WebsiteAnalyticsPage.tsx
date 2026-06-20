@@ -312,7 +312,7 @@ export default function WebsiteAnalyticsPage(): React.ReactElement {
         <button
           key={d}
           onClick={() => setDays(d)}
-          className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
+          className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
             days === d
               ? 'bg-lsc-rose text-white'
               : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'

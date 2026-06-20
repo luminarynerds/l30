@@ -261,7 +261,7 @@ function QueryParamsForm({ kind, params, maxItems, onChange }: ParamsFormProps) 
 
   if (kind === 'staff_picks') {
     return (
-      <p className="text-xs text-earth-500 dark:text-earth-400">
+      <p className="text-xs text-earth-600 dark:text-earth-400">
         {t('admin.adminHomePage.shelves.kindHelp.staff_picks', 'No parameters — shows the newest additions across all active staff-picks lists (managed under Staff Picks).')}
       </p>
     )
@@ -303,7 +303,7 @@ function QueryParamsForm({ kind, params, maxItems, onChange }: ParamsFormProps) 
           }
           className="w-full sm:w-48 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm"
         />
-        <p className="text-xs text-earth-500 dark:text-earth-400">
+        <p className="text-xs text-earth-600 dark:text-earth-400">
           {t(
             'admin.adminHomePage.shelves.kindHelp.circulation_top',
             'Backend resolver is a stub in PR #670; will populate when circulation data is wired.'
@@ -327,7 +327,7 @@ function QueryParamsForm({ kind, params, maxItems, onChange }: ParamsFormProps) 
           placeholder="Cooking"
           className="w-full sm:w-96 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm"
         />
-        <p className="text-xs text-earth-500 dark:text-earth-400">
+        <p className="text-xs text-earth-600 dark:text-earth-400">
           {t(
             'admin.adminHomePage.shelves.kindHelp.subject',
             'Matches catalog_items.subjects (comma- and semicolon-delimited subjects both supported by the backend).'
@@ -351,7 +351,7 @@ function QueryParamsForm({ kind, params, maxItems, onChange }: ParamsFormProps) 
           placeholder="audiobook"
           className="w-full sm:w-96 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-sm"
         />
-        <p className="text-xs text-earth-500 dark:text-earth-400">
+        <p className="text-xs text-earth-600 dark:text-earth-400">
           {t(
             'admin.adminHomePage.shelves.kindHelp.format',
             'Matches catalog_items.media_format enum (lowercase).'
@@ -418,7 +418,7 @@ function ManualListPicker({ params, maxItems, onChange }: ManualPickerProps) {
     <div className="space-y-2">
       <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
         {t('admin.adminHomePage.shelves.fields.manualList', 'Items')}{' '}
-        <span className="text-xs text-earth-500">
+        <span className="text-xs text-earth-600">
           ({itemIds.length} / {maxItems})
         </span>
       </div>
@@ -449,7 +449,7 @@ function ManualListPicker({ params, maxItems, onChange }: ManualPickerProps) {
       )}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-earth-400" aria-hidden="true" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-earth-600" aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -479,7 +479,7 @@ function ManualListPicker({ params, maxItems, onChange }: ManualPickerProps) {
             <li key={r.id} className="flex items-center gap-2 px-3 py-2 hover:bg-earth-50 dark:hover:bg-earth-700/50">
               <div className="flex-1 min-w-0">
                 <div className="text-sm truncate">{r.title}</div>
-                <div className="text-xs text-earth-500 truncate">
+                <div className="text-xs text-earth-600 truncate">
                   {r.author || t('admin.adminHomePage.unknownAuthor', 'Unknown author')}
                 </div>
               </div>

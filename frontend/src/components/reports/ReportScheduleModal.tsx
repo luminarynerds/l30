@@ -161,7 +161,7 @@ export default function ReportScheduleModal({ isOpen, onClose }: ReportScheduleM
     <Modal isOpen={isOpen} onClose={onClose} title="Report Schedules" size="lg">
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-400" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-earth-600" />
         </div>
       ) : showForm ? (
         <ScheduleForm

@@ -70,7 +70,7 @@ export default function MoodLegend() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex-shrink-0 p-1.5 text-lsc-dark/60 dark:text-lsc-cream/50 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-md min-w-[32px] min-h-[32px] flex items-center justify-center"
+              className="flex-shrink-0 p-1.5 text-lsc-dark/60 dark:text-lsc-cream/50 hover:text-lsc-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded-lg min-w-[32px] min-h-[32px] flex items-center justify-center"
               aria-label={t('catalog.mood.legend.close', 'Close mood tag explainer')}
             >
               <X className="w-4 h-4" aria-hidden="true" />

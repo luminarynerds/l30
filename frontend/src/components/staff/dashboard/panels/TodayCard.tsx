@@ -34,7 +34,7 @@ export default function TodayCard(): React.ReactElement {
         <CalendarDays className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-earth-500 dark:text-earth-400 uppercase tracking-wider">
+        <p className="text-xs font-medium text-earth-600 dark:text-earth-400 uppercase tracking-wider">
           Today
         </p>
         <p className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream truncate">

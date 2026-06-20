@@ -38,7 +38,7 @@ function StatusBadge({ status }: { status: string | null | undefined }) {
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-earth-500 dark:text-earth-400">{label}</dt>
+      <dt className="text-xs font-medium uppercase tracking-wide text-earth-600 dark:text-earth-400">{label}</dt>
       <dd className="mt-0.5 text-sm text-earth-900 dark:text-earth-100">{value === null || value === undefined || value === '' ? '—' : value}</dd>
     </div>
   )
@@ -91,7 +91,7 @@ export default function StaffCopyLifecyclePage() {
             <section className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <Barcode className="h-5 w-5 text-earth-400" />
+                  <Barcode className="h-5 w-5 text-earth-600" />
                   <h2 className="font-mono text-base font-semibold text-earth-900 dark:text-earth-100">{copy.barcode}</h2>
                 </div>
                 <StatusBadge status={copy.status} />
@@ -116,7 +116,7 @@ export default function StaffCopyLifecyclePage() {
               </dl>
               {copy.notes && (
                 <div className="mt-4">
-                  <dt className="text-xs font-medium uppercase tracking-wide text-earth-500 dark:text-earth-400">Notes</dt>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-earth-600 dark:text-earth-400">Notes</dt>
                   <dd className="mt-0.5 text-sm text-earth-700 dark:text-earth-300">{copy.notes}</dd>
                 </div>
               )}
@@ -124,15 +124,15 @@ export default function StaffCopyLifecyclePage() {
 
             <section className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 p-5">
               <div className="flex items-center gap-2">
-                <History className="h-5 w-5 text-earth-400" />
+                <History className="h-5 w-5 text-earth-600" />
                 <h2 className="text-base font-semibold text-earth-900 dark:text-earth-100">
-                  Condition history <span className="text-earth-400 font-normal">({history.length})</span>
+                  Condition history <span className="text-earth-600 font-normal">({history.length})</span>
                 </h2>
               </div>
               {historyQ.isLoading ? (
-                <p className="mt-3 text-sm text-earth-500">Loading history…</p>
+                <p className="mt-3 text-sm text-earth-600">Loading history…</p>
               ) : history.length === 0 ? (
-                <p className="mt-3 text-sm text-earth-500">No condition changes recorded.</p>
+                <p className="mt-3 text-sm text-earth-600">No condition changes recorded.</p>
               ) : (
                 <ul className="mt-4 space-y-3">
                   {history.map((h) => (
@@ -142,7 +142,7 @@ export default function StaffCopyLifecyclePage() {
                         <p className="text-earth-900 dark:text-earth-100">
                           <span className="capitalize">{h.old_condition}</span> → <span className="capitalize font-medium">{h.new_condition}</span>
                         </p>
-                        <p className="text-xs text-earth-500 dark:text-earth-400">
+                        <p className="text-xs text-earth-600 dark:text-earth-400">
                           {fmtDate(h.changed_at)}{h.changed_by_name ? ` · ${h.changed_by_name}` : ''}
                         </p>
                         {h.notes && <p className="mt-0.5 text-earth-600 dark:text-earth-300">{h.notes}</p>}

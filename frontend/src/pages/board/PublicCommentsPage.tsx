@@ -132,7 +132,7 @@ function PublicCommentsLanding() {
 
       {meetings.length === 0 ? (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
-          <Calendar className="h-12 w-12 text-earth-400 mx-auto mb-3" />
+          <Calendar className="h-12 w-12 text-earth-600 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">No upcoming meetings with public comments enabled.</p>
           <Link to="/board/meetings" className="text-sm text-lsc-rose hover:underline">
             View all board meetings

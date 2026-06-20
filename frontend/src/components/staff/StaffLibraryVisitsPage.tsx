@@ -322,7 +322,7 @@ export const StaffLibraryVisitsPage: React.FC = () => {
       {modal.kind === 'approve' && (
         <ModalBackdrop onClose={modal.submitting ? undefined : closeModal}>
           <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl p-6 max-w-md w-full"
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-md w-full"
             role="dialog"
             aria-labelledby="approve-modal-title"
           >
@@ -379,7 +379,7 @@ export const StaffLibraryVisitsPage: React.FC = () => {
       {modal.kind === 'reject' && (
         <ModalBackdrop onClose={modal.submitting ? undefined : closeModal}>
           <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl p-6 max-w-md w-full"
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-md w-full"
             role="dialog"
             aria-labelledby="reject-modal-title"
           >

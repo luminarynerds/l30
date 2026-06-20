@@ -83,7 +83,7 @@ function DashboardSpinner() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] gap-3" role="status" aria-live="polite">
       <BookOpen className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light motion-safe:animate-breathe" aria-hidden="true" />
-      <span className="text-sm text-earth-500 dark:text-earth-400">Loading dashboard...</span>
+      <span className="text-sm text-earth-600 dark:text-earth-400">Loading dashboard...</span>
     </div>
   )
 }
@@ -136,10 +136,10 @@ function DashboardSkeleton({ role }: { role?: string }) {
   if (role === 'kids_services') {
     return (
       <div className="min-h-[400px] space-y-6" role="status" aria-live="polite">
-        <div className={`${pulse} h-24 w-full rounded-2xl`} />
+        <div className={`${pulse} h-24 w-full rounded-xl`} />
         <div className="grid grid-cols-2 gap-6">
-          <div className={`${pulse} h-40 rounded-2xl`} />
-          <div className={`${pulse} h-40 rounded-2xl`} />
+          <div className={`${pulse} h-40 rounded-xl`} />
+          <div className={`${pulse} h-40 rounded-xl`} />
         </div>
         <span className="sr-only">Loading dashboard...</span>
       </div>
@@ -221,7 +221,7 @@ export default function DashboardShell() {
               <TodayCard />
               {currentFunction !== 'front_desk' && (
                 <>
-                  <h3 className="text-sm font-semibold text-earth-500 dark:text-earth-400 uppercase tracking-wider px-1">Personal</h3>
+                  <h3 className="text-sm font-semibold text-earth-600 dark:text-earth-400 uppercase tracking-wider px-1">Personal</h3>
                   <StaffMessages />
                   <MyCourses />
                 </>

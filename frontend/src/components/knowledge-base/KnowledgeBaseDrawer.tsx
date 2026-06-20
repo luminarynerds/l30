@@ -47,7 +47,7 @@ export function KnowledgeBaseDrawer({ open, onClose }: KnowledgeBaseDrawerProps)
           role="dialog"
           aria-modal="true"
           aria-label={drawerLabel}
-          className="absolute right-0 top-0 h-full w-full max-w-md bg-lsc-white dark:bg-earth-900 shadow-xl overflow-y-auto motion-reduce:transition-none"
+          className="absolute right-0 top-0 h-full w-full max-w-md bg-lsc-white dark:bg-earth-900 shadow-lg overflow-y-auto motion-reduce:transition-none"
         >
           <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-inherit z-10">
             <h2 className="font-serif text-lg">{drawerLabel}</h2>

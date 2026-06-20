@@ -26,12 +26,12 @@ export default function InstallPage() {
         <section className="mt-8 space-y-4">
           <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50">Quick Start</h2>
           <div className="rounded-lg bg-earth-900 dark:bg-earth-950 p-4 text-sm font-mono text-status-success-400 overflow-x-auto">
-            <p className="text-earth-500">{'# Download and start'}</p>
+            <p className="text-earth-600">{'# Download and start'}</p>
             <p>git clone https://github.com/luminarynerds/l30-dist.git my-library</p>
             <p>cd my-library</p>
             <p>cp .env.example .env</p>
             <p>docker compose up -d</p>
-            <p className="mt-2 text-earth-500">{'# Open http://localhost in your browser'}</p>
+            <p className="mt-2 text-earth-600">{'# Open http://localhost in your browser'}</p>
           </div>
         </section>
 
@@ -41,7 +41,7 @@ export default function InstallPage() {
           <div className="rounded-lg bg-earth-900 dark:bg-earth-950 p-4 text-sm font-mono text-status-success-400 overflow-x-auto">
             <p>DOMAIN=library.yourtown.org</p>
             <p>ADMIN_EMAIL=admin@yourtown.org</p>
-            <p className="mt-2 text-earth-500">{'# Make sure DNS points to your server, then:'}</p>
+            <p className="mt-2 text-earth-600">{'# Make sure DNS points to your server, then:'}</p>
             <p>docker compose up -d</p>
           </div>
         </section>
@@ -57,9 +57,9 @@ export default function InstallPage() {
         <section className="mt-8 space-y-4">
           <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-50">Backup</h2>
           <div className="rounded-lg bg-earth-900 dark:bg-earth-950 p-4 text-sm font-mono text-status-success-400 overflow-x-auto">
-            <p className="text-earth-500">{'# Database backup'}</p>
+            <p className="text-earth-600">{'# Database backup'}</p>
             <p>{'docker compose exec database pg_dump -U l30 l30 > backup.sql'}</p>
-            <p className="mt-2 text-earth-500">{'# Restore'}</p>
+            <p className="mt-2 text-earth-600">{'# Restore'}</p>
             <p>{'docker compose exec -T database psql -U l30 l30 < backup.sql'}</p>
           </div>
         </section>

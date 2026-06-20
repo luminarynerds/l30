@@ -82,7 +82,7 @@ export default function VotingDetailModal({
             >
               <div className="flex items-center gap-2 mb-1">
                 {noVotes ? (
-                  <MinusCircle className="w-5 h-5 text-earth-500 dark:text-earth-400" />
+                  <MinusCircle className="w-5 h-5 text-earth-600 dark:text-earth-400" />
                 ) : isTie ? (
                   <MinusCircle className="w-5 h-5 text-status-warning-700 dark:text-status-warning-300" />
                 ) : passed ? (
@@ -107,7 +107,7 @@ export default function VotingDetailModal({
               <p
                 className={`text-sm ${
                   noVotes
-                    ? 'text-earth-500 dark:text-earth-400'
+                    ? 'text-earth-600 dark:text-earth-400'
                     : isTie
                     ? 'text-status-warning-700 dark:text-status-warning-300'
                     : passed

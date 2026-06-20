@@ -32,7 +32,7 @@ export function NudgeToast({ nudge }: Props) {
     >
       <button
         onClick={() => dismissNudge(nudge.id)}
-        className="absolute top-2 right-2 p-1 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300"
+        className="absolute top-2 right-2 p-1 text-earth-600 hover:text-earth-600 dark:hover:text-earth-300"
         aria-label="Dismiss"
       >
         <X className="w-4 h-4" />

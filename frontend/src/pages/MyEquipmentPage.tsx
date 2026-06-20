@@ -223,7 +223,7 @@ export default function MyEquipmentPage() {
                       end.setDate(end.getDate() + item.loan_period_days)
                       setReserveEnd(end.toISOString().slice(0, 10))
                     }}
-                    className="w-full text-sm font-medium px-3 py-2 rounded-md bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
+                    className="w-full text-sm font-medium px-3 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors"
                   >
                     Reserve
                   </button>
@@ -392,14 +392,14 @@ export default function MyEquipmentPage() {
       {/* Reserve Modal */}
       {reserveTarget && (
         <ModalBackdrop onClose={() => setReserveTarget(null)} title={`Reserve ${reserveTarget.name}`}>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-xl w-full max-w-md mx-4 p-6">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg w-full max-w-md mx-4 p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Reserve {reserveTarget.name}
               </h2>
               <button
                 onClick={() => setReserveTarget(null)}
-                className="text-earth-500 hover:text-earth-700 dark:hover:text-earth-300"
+                className="text-earth-600 hover:text-earth-700 dark:hover:text-earth-300"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -413,7 +413,7 @@ export default function MyEquipmentPage() {
                   type="date"
                   value={reserveStart}
                   onChange={e => setReserveStart(e.target.value)}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -424,7 +424,7 @@ export default function MyEquipmentPage() {
                   type="date"
                   value={reserveEnd}
                   onChange={e => setReserveEnd(e.target.value)}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
                 />
               </div>
               <div>
@@ -436,13 +436,13 @@ export default function MyEquipmentPage() {
                   value={reservePurpose}
                   onChange={e => setReservePurpose(e.target.value)}
                   placeholder="e.g., Class project, job search"
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400"
+                  className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400"
                 />
               </div>
               <button
                 onClick={handleReserveSubmit}
                 disabled={reserveSubmitting}
-                className="w-full text-sm font-medium px-3 py-2 rounded-md bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
+                className="w-full text-sm font-medium px-3 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
               >
                 {reserveSubmitting ? 'Reserving...' : 'Confirm Reservation'}
               </button>

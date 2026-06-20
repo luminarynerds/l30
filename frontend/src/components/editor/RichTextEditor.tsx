@@ -232,7 +232,7 @@ const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorProps>(fun
           aria-hidden="true"
         />
       )}
-      <div className="border border-lsc-border dark:border-earth-700 rounded-2xl overflow-hidden">
+      <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
         {/* Toolbar */}
         <div className="flex flex-wrap gap-1 p-2 bg-lsc-cream dark:bg-lsc-brown/50 border-b border-lsc-border dark:border-earth-700">
           <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editor.isActive("bold")} label="Bold">

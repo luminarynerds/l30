@@ -400,7 +400,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl rounded-xl bg-lsc-white dark:bg-earth-800 shadow-xl border border-lsc-border dark:border-earth-700">
+          <div className="w-full max-w-2xl rounded-xl bg-lsc-white dark:bg-earth-800 shadow-lg border border-lsc-border dark:border-earth-700">
             <div className="flex items-start justify-between p-5 border-b border-lsc-border dark:border-earth-700">
               <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editing ? "Edit local authority" : "New local authority"}

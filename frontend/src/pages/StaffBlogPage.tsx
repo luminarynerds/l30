@@ -317,7 +317,7 @@ export default function StaffBlogPage(): React.ReactElement {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowAnalytics(!showAnalytics)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-2xl border text-sm font-medium transition-colors ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-medium transition-colors ${
               showAnalytics
                 ? "border-lsc-rose text-lsc-rose bg-lsc-rose/5"
                 : "border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60"
@@ -329,7 +329,7 @@ export default function StaffBlogPage(): React.ReactElement {
           </button>
           <button
             onClick={() => navigate("/staff/blog/new")}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-2xl font-medium hover:bg-lsc-rose/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium hover:bg-lsc-rose/90 transition-colors"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New Post
@@ -356,18 +356,18 @@ export default function StaffBlogPage(): React.ReactElement {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search posts..."
-              className="w-full pl-9 pr-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               aria-label="Search posts"
             />
           </div>
-          <button type="submit" className="px-4 py-2 bg-lsc-rose text-white rounded-2xl font-medium">
+          <button type="submit" className="px-4 py-2 bg-lsc-rose text-white rounded-xl font-medium">
             Search
           </button>
         </form>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
           aria-label="Filter by status"
         >
           <option value="">All statuses</option>
@@ -586,7 +586,7 @@ export default function StaffBlogPage(): React.ReactElement {
       {/* Schedule dialog */}
       {scheduleConfirm && (
         <ModalBackdrop onClose={() => { setScheduleConfirm(null); setScheduleDate("") }} title="Schedule post">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-sm mx-4 space-y-4">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Schedule post</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Choose when to publish &ldquo;{scheduleConfirm.title}&rdquo;.
@@ -595,7 +595,7 @@ export default function StaffBlogPage(): React.ReactElement {
               type="datetime-local"
               value={scheduleDate}
               onChange={(e) => setScheduleDate(e.target.value)}
-              className="w-full px-4 py-2 rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               min={new Date().toISOString().slice(0, 16)}
             />
             <div className="flex justify-end gap-3">
@@ -620,7 +620,7 @@ export default function StaffBlogPage(): React.ReactElement {
       {/* Delete confirmation dialog */}
       {deleteConfirm && (
         <ModalBackdrop onClose={() => setDeleteConfirm(null)} title="Move post to Trash?">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-sm mx-4 space-y-4">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Move post to Trash?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               &ldquo;{deleteConfirm.title}&rdquo; will be moved to Trash. You can restore it from the Trash view.
@@ -645,7 +645,7 @@ export default function StaffBlogPage(): React.ReactElement {
       {/* Bulk delete confirmation */}
       {bulkDeleteConfirm && (
         <ModalBackdrop onClose={() => setBulkDeleteConfirm(false)} title="Move posts to Trash?">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl p-6 max-w-sm mx-4 space-y-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-sm mx-4 space-y-4">
             <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Move {selectedIds.size} post(s) to Trash?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               The selected posts will be moved to Trash. You can restore them from the Trash view.

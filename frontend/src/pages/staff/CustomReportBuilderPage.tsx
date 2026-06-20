@@ -147,8 +147,8 @@ function Section({
           {number}
         </span>
         {expanded
-          ? <ChevronDown className="w-4 h-4 text-earth-500" aria-hidden="true" />
-          : <ChevronRight className="w-4 h-4 text-earth-500" aria-hidden="true" />}
+          ? <ChevronDown className="w-4 h-4 text-earth-600" aria-hidden="true" />
+          : <ChevronRight className="w-4 h-4 text-earth-600" aria-hidden="true" />}
         <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{title}</span>
       </button>
       {expanded && <div className="px-5 pb-5">{children}</div>}
@@ -250,7 +250,7 @@ function ResultsTable({ data }: { data: unknown }) {
                   className="inline-flex w-full items-center gap-1 select-none rounded px-1 py-0.5 text-left hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
                 >
                   {col.replace(/_/g, " ")}
-                  <ArrowUpDown className="w-3 h-3 text-earth-400" aria-hidden="true" />
+                  <ArrowUpDown className="w-3 h-3 text-earth-600" aria-hidden="true" />
                 </button>
               </th>
             ))}
@@ -269,7 +269,7 @@ function ResultsTable({ data }: { data: unknown }) {
         </tbody>
       </table>
       {sorted.length > 500 && (
-        <p className="px-4 py-2 text-xs text-earth-500 text-center bg-earth-50 dark:bg-earth-900">
+        <p className="px-4 py-2 text-xs text-earth-600 text-center bg-earth-50 dark:bg-earth-900">
           Showing first 500 of {sorted.length} rows
         </p>
       )}
@@ -419,7 +419,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
       <div className="flex flex-wrap items-center gap-3 mb-6">
         {templates.length > 0 && (
           <div className="flex items-center gap-2">
-            <FolderOpen className="w-4 h-4 text-earth-500" aria-hidden="true" />
+            <FolderOpen className="w-4 h-4 text-earth-600" aria-hidden="true" />
             <select
               aria-label="Load saved template"
               className="rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-900 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream"
@@ -457,7 +457,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
             </button>
             <button
               onClick={() => { setShowSaveInput(false); setTemplateName("") }}
-              className="px-2 py-1.5 text-sm text-earth-500 hover:text-earth-700 dark:hover:text-earth-300"
+              className="px-2 py-1.5 text-sm text-earth-600 hover:text-earth-700 dark:hover:text-earth-300"
             >
               Cancel
             </button>
@@ -515,7 +515,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
                 }`}>
                   {src.label}
                 </p>
-                <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{src.description}</p>
+                <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">{src.description}</p>
               </button>
             ))}
           </div>
@@ -523,7 +523,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
 
         {/* Step 2: Metrics */}
         <Section number={2} title="Metrics" expanded={!!expanded[2]} onToggle={() => toggle(2)}>
-          <p className="text-xs text-earth-500 dark:text-earth-400 mb-3">
+          <p className="text-xs text-earth-600 dark:text-earth-400 mb-3">
             Select one or more metrics to include in the report.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
@@ -550,7 +550,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
 
         {/* Step 3: Dimensions */}
         <Section number={3} title="Dimensions / Grouping" expanded={!!expanded[3]} onToggle={() => toggle(3)}>
-          <p className="text-xs text-earth-500 dark:text-earth-400 mb-3">
+          <p className="text-xs text-earth-600 dark:text-earth-400 mb-3">
             Choose how to group your data. Leave empty for totals only.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -680,7 +680,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
           {isLoading ? "Generating..." : "Generate Report"}
         </button>
         {metrics.length === 0 && (
-          <span className="text-sm text-earth-500">Select at least one metric to generate.</span>
+          <span className="text-sm text-earth-600">Select at least one metric to generate.</span>
         )}
       </div>
 

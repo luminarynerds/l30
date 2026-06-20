@@ -321,7 +321,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* Featured image */}
         {post.featured_image && (
-          <div className="rounded-2xl overflow-hidden border border-lsc-border dark:border-earth-700">
+          <div className="rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
             <img
               src={post.featured_image}
               alt={`Featured image for ${post.title}`}

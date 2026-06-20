@@ -151,7 +151,7 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
         <FocusTrap active={state==="menu"} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
         <div
           ref={panelRef}
-          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-xl p-4 z-50"
+          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 shadow-lg p-4 z-50"
           role="dialog"
           aria-label={t('aria.headerSOSButton.emergencyAlert')}
         >

@@ -40,7 +40,7 @@ export function OverrideHoldModal({
       describedBy="override-hold-desc"
       role="alertdialog"
     >
-      <div className="w-full max-w-md rounded-xl bg-lsc-white dark:bg-earth-800 p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-xl bg-lsc-white dark:bg-earth-800 p-6 shadow-lg">
         <h2
           id="override-hold-title"
           className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream"

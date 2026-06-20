@@ -782,7 +782,7 @@ export function MeetingsDrawer({ group, isOpen, onClose }: MeetingsProps) {
           fallbackFocus: () => document.body,
         }}
       >
-      <div className="w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-xl flex flex-col">
+      <div className="w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-lg flex flex-col">
         <div className="flex items-start justify-between px-6 py-4 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             {t('parentOnboarding.connectionGroups.admin.meetings.drawerTitle', {
@@ -1217,7 +1217,7 @@ export function RescheduleMeetingDialog({
 // ============================================================================
 
 const inputCls =
-  'mt-1 block w-full rounded-md border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose'
+  'mt-1 block w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

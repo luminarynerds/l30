@@ -268,7 +268,7 @@ export default function BoardDashboardPage() {
               </div>
             ) : (
               <div className="text-center py-4">
-                <Calendar className="h-8 w-8 text-earth-400 mx-auto mb-2" />
+                <Calendar className="h-8 w-8 text-earth-600 mx-auto mb-2" />
                 <p className="text-earth-600 dark:text-earth-200">
                   No upcoming meetings scheduled.
                 </p>
@@ -316,7 +316,7 @@ export default function BoardDashboardPage() {
                             <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-rose truncate">
                               {motion.title}
                             </p>
-                            <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
+                            <p className="text-xs text-earth-600 dark:text-earth-400 mt-0.5">
                               {motion.motion_number}
                             </p>
                           </div>
@@ -363,7 +363,7 @@ export default function BoardDashboardPage() {
                           Open
                         </span>
                       </div>
-                      <p className="text-xs text-earth-500 dark:text-earth-400">
+                      <p className="text-xs text-earth-600 dark:text-earth-400">
                         Closes {formatDateTime(period.closes_at)}
                       </p>
                       {period.description && (
@@ -397,7 +397,7 @@ export default function BoardDashboardPage() {
                 to={to}
                 className="flex flex-col items-center gap-2 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-sm hover:shadow-md hover:border-lsc-rose/50 transition-all text-center group"
               >
-                <Icon className="h-6 w-6 text-earth-500 dark:text-earth-300 group-hover:text-lsc-rose transition-colors" />
+                <Icon className="h-6 w-6 text-earth-600 dark:text-earth-300 group-hover:text-lsc-rose transition-colors" />
                 <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                   {label}
                 </span>

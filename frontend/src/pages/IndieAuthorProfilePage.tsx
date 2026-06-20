@@ -349,7 +349,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   id="author-sort"
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="rounded-md border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1"
+                  className="rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-2 py-1"
                 >
                   <option value="title">Title (A-Z)</option>
                   <option value="newest">Newest</option>

@@ -207,7 +207,7 @@ function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps
         className="flex items-center gap-2 flex-1 p-2 rounded-lg text-left text-sm transition-colors hover:bg-status-warning-50 dark:hover:bg-status-warning-900/20 text-lsc-dark/70 dark:text-lsc-cream/70 border border-earth-200 dark:border-earth-700"
         aria-label={`Apply ${profile.name} profile`}
       >
-        <div className="p-1.5 rounded-md bg-earth-100 dark:bg-earth-800">
+        <div className="p-1.5 rounded-lg bg-earth-100 dark:bg-earth-800">
           {getProfileIcon(profile.icon)}
         </div>
         <span className="font-medium truncate text-lsc-dark dark:text-lsc-cream">{profile.name}</span>
@@ -215,7 +215,7 @@ function ProfileCard({ profile, isBuiltIn, onApply, onDelete }: ProfileCardProps
       {!isBuiltIn && onDelete && (
         <button
           onClick={onDelete}
-          className="p-1.5 text-earth-400 hover:text-status-danger-500 dark:text-earth-500 dark:hover:text-status-danger-400 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
+          className="p-1.5 text-earth-600 hover:text-status-danger-500 dark:text-earth-500 dark:hover:text-status-danger-400 rounded-lg hover:bg-status-danger-50 dark:hover:bg-status-danger-900/20 transition-colors"
           aria-label={`Delete ${profile.name} profile`}
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -643,7 +643,7 @@ export function QuickAccessibilityWidget({
                 {allProfiles.length > 0 && (
                   <div className="pb-2 mb-1 border-b border-earth-200 dark:border-earth-700">
                     <div className="px-1 pb-1.5 flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-earth-500 dark:text-earth-400">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-earth-600 dark:text-earth-400">
                         Profiles
                       </span>
                       <button
@@ -662,13 +662,13 @@ export function QuickAccessibilityWidget({
                           onChange={(e) => setNewProfileName(e.target.value)}
                           onKeyDown={(e) => { if (e.key === 'Enter') saveCurrentProfile(); if (e.key === 'Escape') setShowSavePrompt(false); }}
                           placeholder="Profile name..."
-                          className="flex-1 px-2 py-1 text-sm rounded-md border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-1 focus:ring-status-warning-500"
+                          className="flex-1 px-2 py-1 text-sm rounded-lg border border-earth-300 dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 focus:outline-none focus:ring-1 focus:ring-status-warning-500"
                           autoFocus
                         />
                         <button
                           onClick={saveCurrentProfile}
                           disabled={!newProfileName.trim()}
-                          className="px-2 py-1 text-sm font-medium rounded-md bg-status-warning-500 text-white hover:bg-status-warning-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="px-2 py-1 text-sm font-medium rounded-lg bg-status-warning-500 text-white hover:bg-status-warning-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           Save
                         </button>
@@ -815,14 +815,14 @@ export function QuickAccessibilityWidget({
                             handleReset();
                             announce('Accessibility settings reset to defaults');
                           }}
-                          className="flex-1 px-3 py-2 text-sm font-medium rounded-md bg-status-danger-600 text-white hover:bg-status-danger-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-500 focus-visible:ring-offset-2"
+                          className="flex-1 px-3 py-2 text-sm font-medium rounded-lg bg-status-danger-600 text-white hover:bg-status-danger-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-500 focus-visible:ring-offset-2"
                         >
                           Reset
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowResetConfirm(false)}
-                          className="flex-1 px-3 py-2 text-sm font-medium rounded-md border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                          className="flex-1 px-3 py-2 text-sm font-medium rounded-lg border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
                         >
                           Cancel
                         </button>
