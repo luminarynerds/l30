@@ -25,7 +25,7 @@ import CourseOutlineRail from '../components/training/CourseOutlineRail'
 import { groupIssuesByTarget, getDismissedIssueKeys, type AuthoringIssue } from '@/lib/authoring-checks'
 import CourseSaveStatusBar, { type CourseSaveStatus } from '../components/training/CourseSaveStatusBar'
 import WhatsMissingPanel from '@/components/training/WhatsMissingPanel'
-import LessonEditorPanel from '@/components/LessonEditorPanel'
+import LessonEditorPanel, { type LessonEditorPanelHandle } from '@/components/LessonEditorPanel'
 
 export default function AdminCourseFormPage() {
   const { t } = useTranslation()
@@ -37,6 +37,7 @@ export default function AdminCourseFormPage() {
   // ---- Lesson selection (master/detail) -----------------------------------
   const selectedLessonId = searchParams.get('lesson');
   const lessonPanelRef = useRef<HTMLHeadingElement>(null);
+  const lessonEditorRef = useRef<LessonEditorPanelHandle | null>(null);
   const courseSettingsPanelRef = useRef<HTMLHeadingElement>(null);
   const didSelectRef = useRef(false);
 
@@ -824,11 +825,13 @@ export default function AdminCourseFormPage() {
                 ? {
                     lessonTitle: pendingLessonSwitch.lessonTitle,
                     onSave: async () => {
+                      await lessonEditorRef.current?.forceSave()
                       lessonIsDirtyRef.current = false
                       setPendingLessonSwitch(null)
                       selectLesson(pendingLessonSwitch.lessonId)
                     },
                     onDiscard: () => {
+                      lessonEditorRef.current?.cancelEdits()
                       lessonIsDirtyRef.current = false
                       setPendingLessonSwitch(null)
                       selectLesson(pendingLessonSwitch.lessonId)
@@ -872,6 +875,7 @@ export default function AdminCourseFormPage() {
                 ← Back to outline
               </a>
               <LessonEditorPanel
+                ref={lessonEditorRef}
                 lessonId={Number(selectedLessonId)}
                 onClose={clearLesson}
                 onSaved={() => { void fetchCourse(); }}

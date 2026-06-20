@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import * as Sentry from "@/lib/sentry-lazy"
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useImperativeHandle, useRef, useState, forwardRef } from "react";
 import toast from "react-hot-toast";
 import api from "../api/api";
 import { API_BASE } from '@/api/types';
 import {
   Save, X as CloseIcon, Plus, Trash2, Eye, EyeOff,
   FileText, Video, HelpCircle, Beaker, FlaskConical,
-  GripVertical, Check, X, AlertTriangle,
+  ChevronUp, ChevronDown, Check, X, AlertTriangle,
 } from "lucide-react";
 import { useTranslation } from '@/i18n'
 import MediaUploadField from './training/MediaUploadField';
@@ -20,6 +20,7 @@ import RichTextEditor, { type RichTextEditorHandle } from '@/components/editor/R
 import { MarkdownContent } from '@/components/learning/MarkdownContent';
 import { toEditorHtml } from '@/lib/rich-text';
 import type { AuthoringIssue } from '@/lib/authoring-checks';
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -96,12 +97,20 @@ interface LessonEditorPanelProps {
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, onDirtyChange }: LessonEditorPanelProps) {
+export interface LessonEditorPanelHandle {
+  forceSave: () => Promise<void>;
+  cancelEdits: () => void;
+}
+
+const LessonEditorPanel = forwardRef<LessonEditorPanelHandle, LessonEditorPanelProps>(
+  function LessonEditorPanel({ lessonId, onClose, onSaved, issues, onDirtyChange }, ref) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
+  const [pendingLessonType, setPendingLessonType] = useState<LessonType | null>(null);
   const rteRef = useRef<RichTextEditorHandle>(null);
+  const labRteRef = useRef<RichTextEditorHandle>(null);
 
   const [lesson, setLesson] = useState<LessonData>({
     module_id: 0,
@@ -124,6 +133,7 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
     // Clear stale quiz data immediately so a previous lesson's questions
     // don't remain visible while the new fetch is in flight.
     setQuizQuestions([]);
+    discardedRef.current = false;
 
     (async () => {
       try {
@@ -134,8 +144,10 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
         const data = response.data || response;
 
         const isArticle = (data.lesson_type as LessonType) === 'article';
+        const isLabOrSandbox = (data.lesson_type as LessonType) === 'lab' || (data.lesson_type as LessonType) === 'sandbox';
         const rawBody = (data.content?.body as string) || "";
-        const loadedContent = isArticle
+        const needsHtmlConversion = isArticle || isLabOrSandbox;
+        const loadedContent = needsHtmlConversion
           ? { ...(data.content || {}), body: toEditorHtml(rawBody) }
           : (data.content || { body: "" });
 
@@ -156,6 +168,8 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
 
         if (isArticle) {
           rteRef.current?.setContent(toEditorHtml(rawBody));
+        } else if (isLabOrSandbox) {
+          labRteRef.current?.setContent(toEditorHtml(rawBody));
         }
 
         if (data.quiz_questions) {
@@ -240,6 +254,7 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
   const autoSaveEnabledRef = useRef(autoSaveEnabled);
   autoSaveEnabledRef.current = autoSaveEnabled;
   const baselineRef = useRef<string>('');
+  const discardedRef = useRef(false);
   useEffect(() => {
     // Re-baseline only when a different lesson finishes loading, not on edits.
     if (!loading) {
@@ -255,9 +270,30 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoSaveEnabled, autoSaveSnapshot])
 
+  useImperativeHandle(ref, () => ({
+    forceSave: async () => {
+      if (!autoSaveEnabledRef.current) return;
+      discardedRef.current = false;
+      await putLessonSnapshot(lessonId, snapshotRef.current);
+      baselineRef.current = JSON.stringify(snapshotRef.current);
+    },
+    cancelEdits: () => {
+      if (!baselineRef.current) return;
+      discardedRef.current = true;
+      try {
+        const baseline = JSON.parse(baselineRef.current) as AutoSaveSnapshot;
+        setLesson(baseline.lesson);
+        setQuizQuestions(baseline.quizQuestions);
+      } catch {
+        // baseline corrupt - no-op; unmount flush will still be skipped via discardedRef
+      }
+    },
+  }), [lessonId, putLessonSnapshot]);
+
   useEffect(() => {
     const outgoingLessonId = lessonId;
     return () => {
+      if (discardedRef.current) return; // Discard was chosen; don't flush
       if (!autoSaveEnabledRef.current) return;
       const snapshot = snapshotRef.current;
       if (JSON.stringify(snapshot) === baselineRef.current) return;
@@ -283,8 +319,8 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
           const created = await api.post(`/learning/admin/lessons/${id}/quiz-questions`, payload);
           const createdData = created.data || created;
           // Fix 1 (cont.) + Fix 2: After this setState, autoSaveSnapshot changes
-          // (isNew→false, id set). This triggers exactly one more autosave debounce
-          // which will PUT (update). It stabilizes there — no infinite loop.
+          // (isNew->false, id set). This triggers exactly one more autosave debounce
+          // which will PUT (update). It stabilizes there -- no infinite loop.
           setQuizQuestions(prev => prev.map(q =>
             q === question ? { ...question, id: createdData.id, isNew: false } : q
           ));
@@ -415,8 +451,22 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
     ));
   };
 
+  const moveQuizQuestion = (index: number, direction: 'up' | 'down') => {
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= quizQuestions.length) return;
+    setQuizQuestions((prev) => {
+      const updated = [...prev];
+      const a = updated[index];
+      const b = updated[newIndex];
+      if (!a || !b) return prev;
+      [updated[index], updated[newIndex]] = [b, a];
+      updated.forEach((q, i) => { q.sort_order = i; });
+      return updated;
+    });
+  };
+
   if (loading) {
-    return <div className="p-8 text-lsc-dark/70 dark:text-lsc-cream/70">Loading lesson…</div>;
+    return <div className="p-8 text-lsc-dark/70 dark:text-lsc-cream/70">Loading lesson...</div>;
   }
 
   return (
@@ -436,6 +486,7 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
             status={autoSaveStatus}
             lastSaved={autoSaveLastSaved}
             error={autoSaveError}
+            disabled={!autoSaveEnabled}
           />
           <button
             type="button"
@@ -509,7 +560,7 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
               <select
                 id="panel-lesson-type"
                 value={lesson.lesson_type}
-                onChange={(e) => setLesson({ ...lesson, lesson_type: e.target.value as LessonType })}
+                onChange={(e) => setPendingLessonType(e.target.value as LessonType)}
                 className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
               >
                 {Object.entries(LESSON_TYPE_CONFIG).map(([value, config]) => (
@@ -561,7 +612,7 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
             </div>
           </div>
 
-          {/* Facilitator Notes — rendered exactly once */}
+          {/* Facilitator Notes -- rendered exactly once */}
           <div>
             <label htmlFor="panel-lesson-facilitator-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
               Facilitator Notes <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(staff-only, not visible to patrons)</span>
@@ -678,7 +729,26 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
                       className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
                     >
                       <div className="flex items-start gap-3 mb-4">
-                        <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/60 cursor-grab mt-2" />
+                        <div className="flex flex-col gap-0.5 mt-1">
+                          <button
+                            type="button"
+                            onClick={() => moveQuizQuestion(qIndex, 'up')}
+                            disabled={qIndex === 0}
+                            aria-label="Move question up"
+                            className="p-0.5 rounded text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                          >
+                            <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveQuizQuestion(qIndex, 'down')}
+                            disabled={qIndex === quizQuestions.length - 1}
+                            aria-label="Move question down"
+                            className="p-0.5 rounded text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                          >
+                            <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
                         <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
                           Q{qIndex + 1}
                         </span>
@@ -769,21 +839,26 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
             </div>
           )}
 
-          {/* Sandbox/Lab Content -- edits content.body, which LabBody renders */}
+          {/* Sandbox/Lab Content -- WYSIWYG editor; edits content.body, which LabBody renders */}
           {(lesson.lesson_type === 'sandbox' || lesson.lesson_type === 'lab') && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="panel-lesson-lab-body" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  Content <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(Markdown -- shown to patrons)</span>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  Content <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">(shown to patrons)</span>
                 </label>
-                <textarea
-                  id="panel-lesson-lab-body"
-                  rows={18}
-                  value={(lesson.content.body as string) || ''}
-                  onChange={(e) => updateContent('body', e.target.value)}
-                  placeholder={t('admin.adminLessonEditor.stepByStepInstructionsFor')}
-                  className="w-full border border-lsc-border dark:border-earth-700 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent font-mono text-sm"
-                />
+                {previewMode ? (
+                  <MarkdownContent
+                    content={(lesson.content.body as string) || ''}
+                    className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]"
+                  />
+                ) : (
+                  <RichTextEditor
+                    ref={labRteRef}
+                    defaultValue={(lesson.content.body as string) || ''}
+                    onChange={(html) => updateContent('body', html)}
+                    ariaLabel="Lab content"
+                  />
+                )}
               </div>
             </div>
           )}
@@ -857,6 +932,23 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
           </a>
         </div>
       </form>
+
+      <ConfirmDialog
+        isOpen={pendingLessonType !== null}
+        title={t('admin.adminLessonEditor.changeLessonTypeTitle')}
+        message={t('admin.adminLessonEditor.changeLessonTypeMessage')}
+        confirmText={t('admin.adminLessonEditor.changeLessonTypeConfirm')}
+        confirmVariant="warning"
+        onConfirm={() => {
+          if (pendingLessonType) {
+            setLesson((prev) => ({ ...prev, lesson_type: pendingLessonType }));
+          }
+          setPendingLessonType(null);
+        }}
+        onCancel={() => setPendingLessonType(null)}
+      />
     </div>
   );
-}
+});
+
+export default LessonEditorPanel;

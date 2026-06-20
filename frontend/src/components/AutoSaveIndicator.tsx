@@ -10,13 +10,15 @@ interface AutoSaveIndicatorProps {
   lastSaved: Date | null
   error?: Error | null
   className?: string
+  disabled?: boolean
 }
 
 export default function AutoSaveIndicator({
   status,
   lastSaved,
   error,
-  className = ''
+  className = '',
+  disabled = false,
 }: AutoSaveIndicatorProps): React.ReactElement {
   const formatTime = (date: Date): string => {
     const now = new Date()
@@ -30,6 +32,18 @@ export default function AutoSaveIndicator({
     if (diffMins < 60) return `${diffMins} minutes ago`
 
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  }
+
+  if (disabled) {
+    return (
+      <div
+        className={`flex items-center gap-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/50 ${className}`}
+        role="status"
+        aria-live="polite"
+      >
+        <span>Enter a title to save</span>
+      </div>
+    )
   }
 
   if (status === 'idle' && !lastSaved) {
