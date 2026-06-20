@@ -51,6 +51,7 @@ export default function WiFiPage() {
             <code className="font-mono text-lg text-lsc-dark dark:text-lsc-cream">{networkName}</code>
             <button
               onClick={() => copyToClipboard(networkName, 'Network Name')}
+              aria-label="Copy network name"
               className="p-2 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition"
             >
               {copied === 'Network Name' ? (
@@ -72,6 +73,7 @@ export default function WiFiPage() {
             <div className="flex gap-2">
               <button
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="p-2 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition"
               >
                 {showPassword ? (
@@ -82,6 +84,7 @@ export default function WiFiPage() {
               </button>
               <button
                 onClick={() => copyToClipboard(password, 'Password')}
+                aria-label="Copy password"
                 className="p-2 hover:bg-lsc-border dark:hover:bg-earth-600 rounded-lg transition"
               >
                 {copied === 'Password' ? (
