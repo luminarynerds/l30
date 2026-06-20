@@ -5,6 +5,7 @@
 import { Suspense, useState } from 'react'
 import { Calendar, Clock, List, Loader2, Map as MapIcon, MapPin, Phone } from 'lucide-react'
 import type { LegalClinicSummary } from '@/api/legal-api'
+import { fetchApi } from '@/api/fetchApi'
 import { useTranslation } from '@/i18n'
 import EligibilityChecker from '../EligibilityChecker'
 import { lazyWithRetry } from '../../../utils/lazyWithRetry'
@@ -42,12 +43,10 @@ function ClinicNotifyForm(): React.ReactElement {
     if (!email || !consented) return
     setStatus('submitting')
     try {
-      const res = await fetch('/api/v1/legal/clinic-notify', {
+      await fetchApi('/legal/clinic-notify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       })
-      if (!res.ok) throw new Error('Request failed')
       setStatus('done')
     } catch {
       setStatus('error')

@@ -4,6 +4,7 @@
  */
 import * as Sentry from '@/lib/sentry-lazy'
 import { useState } from 'react'
+import { fetchApi } from '@/api/fetchApi'
 import { AdminShell } from '@/components/shells'
 
 export default function AlternateFormatsRequestPage() {
@@ -19,18 +20,14 @@ export default function AlternateFormatsRequestPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const res = await fetch('/api/v1/feature-requests', {
+      await fetchApi('/feature-requests', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           feature: 'lesson_variant_authoring',
           lesson,
           email,
         }),
       })
-      if (!res.ok) {
-        throw new Error(`Submit failed: ${res.status}`)
-      }
       setSubmitted(true)
     } catch (err) {
       Sentry.captureException(err)

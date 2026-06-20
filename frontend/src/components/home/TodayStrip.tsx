@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Clock, Monitor, Calendar, HandHelping } from 'lucide-react'
 import { getLabMap, type LabMapStation } from '@/api/computer-lab-map-api'
-import type { Event } from '@/api/domains/services/events-api'
+import type { Event } from '@/api/events-api'
 import type { IsOpenResponse } from '@/api/domains/content/homepage-content-api'
 import { useTranslation } from '@/i18n/I18nContext'
 

@@ -44,6 +44,7 @@ function SharedResourcesTab({
     if (!token || !selectedConsortium) return
     setIsSubmitting(true)
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- id/consortium_id/updated_at intentionally omitted from payload
       const { id: _id, consortium_id: _cid, updated_at: _ua, ...payload } = formData as ConsortiumSettings
       const updated = await updateConsortiumSettings(token, selectedConsortium.id, payload)
       setSettings(updated)

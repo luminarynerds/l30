@@ -64,7 +64,7 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
       const res = await fairSchedulingApi.getTeamFatigue(branchId)
       const data = Array.isArray(res) ? res : res.data ?? res.items ?? []
       setTeamRecords(data)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to load team fatigue data')
     } finally {
       setLoading(false)
@@ -83,7 +83,7 @@ export default function FairSchedulingFatiguePage(): React.ReactElement {
       const history = Array.isArray(historyRes) ? historyRes : historyRes.data ?? historyRes.items ?? []
       setStaffDetail(Array.isArray(current) ? current[0] ?? null : current)
       setStaffHistory(history)
-    } catch (err) {
+    } catch (_err) {
       toast.error('Failed to load staff fatigue details')
     } finally {
       setDetailLoading(false)

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useState } from 'react'
+import { fetchApi } from '@/api/fetchApi'
 import { Key, Globe, Send, Save, RefreshCw, AlertTriangle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
@@ -52,9 +53,7 @@ function EmailSafeguardStatusBanner() {
     let cancelled = false
     const load = async () => {
       try {
-        const res = await fetch('/api/v1/health/detailed', { credentials: 'include' })
-        if (!res.ok) return
-        const data = await res.json()
+        const data = await fetchApi('/health/detailed', { credentials: 'include' })
         if (!cancelled && data?.checks?.email) {
           setStats(data.checks.email as EmailStats)
         }

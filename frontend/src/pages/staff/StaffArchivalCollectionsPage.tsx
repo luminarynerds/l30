@@ -334,7 +334,7 @@ export default function StaffArchivalCollectionsPage() {
     for (const id of rootIds) {
       try {
         next[id] = await getCollectionTree(id)
-      } catch (e) {
+      } catch {
         // skip
       }
     }

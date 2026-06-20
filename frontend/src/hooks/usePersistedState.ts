@@ -36,7 +36,7 @@ export function usePersistedState<T>(
     try {
       const stored = localStorage.getItem(key)
       if (stored !== null) return JSON.parse(stored) as T
-    } catch {}
+    } catch { /* ignore: localStorage may be unavailable */ }
     return defaultValue
   })
 
@@ -50,7 +50,7 @@ export function usePersistedState<T>(
         setValueRaw(apiValue)
         try {
           localStorage.setItem(key, JSON.stringify(apiValue))
-        } catch {}
+        } catch { /* ignore: localStorage may be unavailable */ }
       }
     })
   }, [isAuthenticated, key])
@@ -69,7 +69,7 @@ export function usePersistedState<T>(
         // Write to localStorage (sync cache)
         try {
           localStorage.setItem(key, JSON.stringify(next))
-        } catch {}
+        } catch { /* ignore: localStorage may be unavailable */ }
         // Queue API write if authenticated
         if (isAuthenticated) {
           if (uiStateCache) uiStateCache[key] = next

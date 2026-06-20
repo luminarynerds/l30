@@ -34,6 +34,7 @@ export default function StaffLexileBulkImportPage(): JSX.Element {
     fd.append('file', file)
     try {
       const token = getAccessToken()
+      // eslint-disable-next-line no-restricted-syntax -- multipart FormData upload; fetchApi forces application/json
       const r = await fetch(`${API_BASE}/catalog/lexile/bulk-import`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
