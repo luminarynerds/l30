@@ -6661,7 +6661,7 @@
       "stepByStepInstructionsFor": "Step-by-step instructions for this exercise...",
       "briefSummaryOfThisLesson": "Brief summary of this lesson...",
       "changeLessonTypeTitle": "Change lesson type?",
-      "changeLessonTypeMessage": "Switching the lesson type may clear the current content. This cannot be undone.",
+      "changeLessonTypeMessage": "Switching the lesson type may change how the content is displayed.",
       "changeLessonTypeConfirm": "Yes, switch type"
     },
     "adminLibraryAgents": {

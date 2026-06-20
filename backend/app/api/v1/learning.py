@@ -1629,6 +1629,62 @@ async def create_stub_lesson(
     return lesson
 
 
+
+@router.post(
+    "/admin/lessons/{lesson_id}/duplicate",
+    response_model=LessonResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def duplicate_lesson(
+    lesson_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    result = await db.execute(
+        select(Lesson)
+        .options(selectinload(Lesson.variants), selectinload(Lesson.quiz_questions))
+        .where(Lesson.id == lesson_id)
+    )
+    original = result.scalar_one_or_none()
+    if not original:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
+
+    next_sort = await db.scalar(
+        select(func.coalesce(func.max(Lesson.sort_order), -1) + 1).where(
+            Lesson.module_id == original.module_id
+        )
+    )
+    copy = Lesson(
+        module_id=original.module_id,
+        title=f"{original.title} (copy)",
+        lesson_type=original.lesson_type,
+        content=dict(original.content),
+        estimated_minutes=original.estimated_minutes,
+        sensory_notes=original.sensory_notes,
+        xp_reward=original.xp_reward,
+        sort_order=int(next_sort or 0),
+        summary=original.summary,
+        visual_aid_url=original.visual_aid_url,
+        audio_narration_url=original.audio_narration_url,
+        facilitator_notes=original.facilitator_notes,
+    )
+    db.add(copy)
+    await db.flush()
+
+    for q in original.quiz_questions:
+        db.add(QuizQuestion(
+            lesson_id=copy.id,
+            question_text=q.question_text,
+            question_type=q.question_type,
+            options=list(q.options) if q.options else None,
+            explanation=q.explanation,
+            sort_order=q.sort_order,
+        ))
+
+    await db.commit()
+    await db.refresh(copy, attribute_names=["variants"])
+    return copy
+
 @router.put("/lessons/{lesson_id}", response_model=LessonResponse)
 async def update_lesson(
     lesson_id: int,
