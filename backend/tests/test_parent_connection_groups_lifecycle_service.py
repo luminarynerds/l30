@@ -24,7 +24,7 @@ from app.models.parent_onboarding import (
     ParentConnectionGroupMeeting,
     ParentConnectionGroupMember,
 )
-from app.services.parent_onboarding_service import ConnectionGroupService
+from app.services.parent_onboarding import ConnectionGroupService
 
 
 # ---------------------------------------------------------------------------
