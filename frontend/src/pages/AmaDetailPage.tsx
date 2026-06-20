@@ -470,10 +470,6 @@ export default function AmaDetailPage(): React.ReactElement {
   const { sessionId } = useParams<{ sessionId: string }>()
   const id = Number(sessionId)
 
-  // Guard against invalid route params
-  if (!sessionId || isNaN(id)) {
-    return <Navigate to="/amas" replace />
-  }
   const { user } = useAuth()
   // No live SSE endpoint exists on the backend; live updates use the polling
   // fallback below. This stays false so the polling branch is always taken.
@@ -561,6 +557,12 @@ export default function AmaDetailPage(): React.ReactElement {
       document.title = branding.library_name
     }
   }, [session])
+
+  // Guard against invalid route params (kept below the hooks so hook order
+  // stays stable; the query above is enabled:!isNaN(id) so it never fetches).
+  if (!sessionId || isNaN(id)) {
+    return <Navigate to="/amas" replace />
+  }
 
   // ------- Loading state -------
   if (isLoading) {

@@ -48,12 +48,13 @@ function detectSourceType(url: string): VideoSourceType {
 }
 
 export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordingPlayerProps) {
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+
   if (!recordingUrl) {
     return null;
   }
 
   const sourceType = detectSourceType(recordingUrl);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
