@@ -92,7 +92,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <li aria-hidden="true">·</li>
               <li>Reports</li>
             </ul>
-            <p className="text-earth-600 dark:text-earth-500 text-sm italic">
+            <p className="text-earth-600 dark:text-earth-400 text-sm italic">
               This is the library. It doesn&rsquo;t toggle off.
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function DemoLandingPage(): React.ReactElement {
       {/* Attribute strip */}
       <section className="py-12 bg-earth-50 dark:bg-[#1E1A24]">
         <PageContainer>
-          <p className="text-center text-sm text-earth-600 dark:text-earth-500">
+          <p className="text-center text-sm text-earth-600 dark:text-earth-400">
             Open-source · Self-hosted · Multi-language · WCAG AA
           </p>
         </PageContainer>
