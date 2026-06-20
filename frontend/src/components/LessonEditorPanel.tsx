@@ -250,10 +250,9 @@ export default function LessonEditorPanel({ lessonId, onClose, onSaved, issues, 
   const onDirtyChangeRef = useRef(onDirtyChange)
   onDirtyChangeRef.current = onDirtyChange
   useEffect(() => {
-    const isDirty = autoSaveEnabled && JSON.stringify(autoSaveSnapshot) !== baselineRef.current
+    const isDirty = autoSaveEnabled && JSON.stringify(snapshotRef.current) !== baselineRef.current
     onDirtyChangeRef.current?.(isDirty)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoSaveEnabled, autoSaveSnapshot])
+  }, [autoSaveEnabled])
 
   useEffect(() => {
     const outgoingLessonId = lessonId;
