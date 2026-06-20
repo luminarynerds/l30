@@ -12,7 +12,6 @@ Public endpoints for patrons to:
 
 from app.core.logging import get_logger
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from sqlalchemy import select
@@ -26,7 +25,7 @@ from ...models.makerspace import (
     ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus,
     CertificationStatus, PaymentStatus, MakerspaceWaitlistStatus, WorkshopStatus,
     MakerspaceRegistrationStatus, MakerspaceWaitlist, MakerspaceWorkshop, WorkshopRegistration,
-    MakerspaceResource, MakerspaceCertificationType, MakerspaceCertification, ConsumableItem,
+    MakerspaceResource, MakerspaceCertificationType, MakerspaceCertification,
     MakerspaceJob
 )
 from ...models.user import User, UserRole
@@ -1426,144 +1425,6 @@ async def cancel_workshop_registration(
 
     logger.info(f"User {current_user.id} cancelled registration for workshop {workshop_id}")
     return None
-
-
-@router.post("/calculate-cost", response_model=CostEstimate)
-@limiter.limit("60/minute")
-async def calculate_cost(
-    request: Request,
-    cost_request: CostCalculationRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Calculate estimated cost for a makerspace job.
-
-    Includes machine time, consumables, and setup fees.
-    """
-    # Get the resource
-    resource = await MakerspaceResourceService.get_by_id(db, cost_request.resource_id)
-    if not resource:
-        raise HTTPException(status_code=404, detail="Resource not found")
-
-    # Calculate machine time cost
-    machine_time_cost = resource.hourly_cost * cost_request.duration_hours
-
-    # Calculate consumables cost
-    consumables_cost = Decimal("0.00")
-    consumable_details = []
-
-    if cost_request.consumables:
-        for consumable_use in cost_request.consumables:
-            consumable = await db.execute(
-                select(ConsumableItem).where(ConsumableItem.id == consumable_use.consumable_id)
-            )
-            consumable = consumable.scalar_one_or_none()
-
-            if consumable:
-                cost = consumable.price_per_unit * consumable_use.quantity_used
-                consumables_cost += cost
-                consumable_details.append({
-                    "consumable_id": consumable.id,
-                    "name": consumable.name,
-                    "quantity": float(consumable_use.quantity_used),
-                    "unit": consumable.unit,
-                    "price_per_unit": float(consumable.price_per_unit),
-                    "total": float(cost)
-                })
-
-    # Calculate total
-    total_cost = machine_time_cost + consumables_cost + resource.setup_fee
-
-    logger.info(f"Cost calculation for user {current_user.id}: ${total_cost:.2f}")
-
-    return CostEstimate(
-        machine_time_hours=cost_request.duration_hours,
-        machine_time_cost=machine_time_cost,
-        consumables_cost=consumables_cost,
-        setup_fee=resource.setup_fee,
-        total_cost=total_cost,
-        breakdown=consumable_details
-    )
-
-
-
-@router.post("/certifications/enroll/{type_id}", response_model=CertificationResponse)
-@limiter.limit("30/minute")
-async def enroll_certification(
-    request: Request,
-    type_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Enroll in a certification training program.
-
-    Creates a pending certification record for the patron.
-    User will need to complete training and pass quiz to become certified.
-    """
-    # Check if certification type exists
-    cert_type = await db.execute(
-        select(MakerspaceCertificationType).where(
-            MakerspaceCertificationType.id == type_id
-        )
-    )
-    cert_type = cert_type.scalar_one_or_none()
-
-    if not cert_type:
-        raise HTTPException(status_code=404, detail="Certification type not found")
-
-    # Check if user is already certified or enrolled
-    existing_cert = await db.execute(
-        select(MakerspaceCertification).where(
-            MakerspaceCertification.user_id == current_user.id,
-            MakerspaceCertification.certification_type_id == type_id,
-            MakerspaceCertification.status.in_([
-                CertificationStatus.pending,
-                CertificationStatus.active
-            ])
-        )
-    )
-    if existing_cert.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400,
-            detail="User is already enrolled or certified"
-        )
-
-    # Check prerequisites if any
-    if cert_type.prerequisites:
-        import json
-        try:
-            prerequisites = json.loads(cert_type.prerequisites)
-            for prereq_id in prerequisites:
-                prereq = await db.execute(
-                    select(MakerspaceCertification).where(
-                        MakerspaceCertification.user_id == current_user.id,
-                        MakerspaceCertification.certification_type_id == prereq_id,
-                        MakerspaceCertification.status == CertificationStatus.active
-                    )
-                )
-                if not prereq.scalar_one_or_none():
-                    raise HTTPException(
-                        status_code=400,
-                        detail=f"User does not meet prerequisites for certification {type_id}"
-                    )
-        except (json.JSONDecodeError, ValueError) as e:
-            logger.warning("Failed to parse certification prerequisites for type %s: %s", type_id, e)
-
-    # Create certification record
-    certification = MakerspaceCertification(
-        user_id=current_user.id,
-        certification_type_id=type_id,
-        status=CertificationStatus.pending,
-        quiz_attempts=0
-    )
-    db.add(certification)
-    await db.commit()
-    await db.refresh(certification)
-
-    logger.info(f"User {current_user.id} enrolled in certification {type_id}")
-
-    return CertificationResponse.model_validate(certification)
-
 
 
 @router.post("/certifications/{certification_id}/complete-training", response_model=CertificationResponse)
