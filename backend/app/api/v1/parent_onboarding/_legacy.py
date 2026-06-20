@@ -22,8 +22,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...core.database import get_db
-from ...models.parent_onboarding import (
+from ....core.database import get_db
+from ....models.parent_onboarding import (
     CareCoordinatorAssignment, CareCoordinatorCheckIn,
     ChildcareRegistration, ChildcareRegistrationStatus, ChildcareSession,
     HomeVisitAccessNotes,
@@ -34,8 +34,8 @@ from ...models.parent_onboarding import (
     ResourceGuideFlagReason, ResourceGuideFlagStatus,
     ServiceEnrollmentFacilitation,
 )
-from ...models.user import User, UserRole
-from ...schemas.parent_onboarding import (
+from ....models.user import User, UserRole
+from ....schemas.parent_onboarding import (
     ArchiveGroupRequest, ArchiveGroupResponse,
     CancelMeetingRequest, CapacityConflictDetail,
     CareCheckInCreate, CareCheckInListResponse, CareCheckInResponse,
@@ -78,19 +78,19 @@ from ...schemas.parent_onboarding import (
     ServiceEnrollmentCreate, ServiceEnrollmentListResponse,
     ServiceEnrollmentResponse, ServiceEnrollmentUpdate,
 )
-from ...services.organization_features_service import OrganizationFeaturesService
-from ...services.parent_onboarding_service import (
+from ....services.organization_features_service import OrganizationFeaturesService
+from ....services.parent_onboarding import (
     CareCoordinatorService, ChildcareService, ConnectionGroupService,
     HomeVisitSafetyService, HomeVisitService, InvalidHomeVisitTransitionError,
     ParentOnboardingDashboardService,
     ParentOnboardingSessionService, PickupNotAuthorized,
     ResourceGuideService, ServiceEnrollmentService,
 )
-from ...services.organization_features_service import OrganizationFeaturesService
-from ...services import home_visit_day_plan_service as day_plan_service
-from ...services import pii_access_log_service
-from ...services import family_snapshot_service
-from ...schemas.family_snapshot import (
+from ....services.organization_features_service import OrganizationFeaturesService
+from ....services import home_visit_day_plan_service as day_plan_service
+from ....services import pii_access_log_service
+from ....services import family_snapshot_service
+from ....schemas.family_snapshot import (
     FamilySnapshotResponse,
     PatronConsentDecision,
     PatronConsentRead,
@@ -98,18 +98,18 @@ from ...schemas.family_snapshot import (
 )
 # pii_audit imported *after* models to avoid a known circular when this
 # module is loaded before app.models.__init__ finishes resolving.
-from ...core.pii_audit import log_pii_access
-from .auth import get_current_user
-from .dependencies import require_authenticated, require_library_admin, require_staff
+from ....core.pii_audit import log_pii_access
+from ..auth import get_current_user
+from ..dependencies import require_authenticated, require_library_admin, require_staff
 
-router = APIRouter(prefix="/parent-onboarding", tags=["parent-onboarding"])
+legacy_router = APIRouter()
 
 
 # ============================================================================
 # Component 1: Welcome Onboarding Sessions
 # ============================================================================
 
-@router.post("/sessions", response_model=ParentOnboardingSessionResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/sessions", response_model=ParentOnboardingSessionResponse, status_code=status.HTTP_201_CREATED)
 async def create_session(
     data: ParentOnboardingSessionCreate,
     current_user: User = Depends(require_staff),
@@ -120,7 +120,7 @@ async def create_session(
     return ParentOnboardingSessionResponse.model_validate(session)
 
 
-@router.get("/sessions", response_model=ParentOnboardingSessionListResponse)
+@legacy_router.get("/sessions", response_model=ParentOnboardingSessionListResponse)
 async def list_sessions(
     status_filter: Optional[str] = Query(None, alias="status"),
     branch_id: Optional[int] = None,
@@ -142,7 +142,7 @@ async def list_sessions(
     )
 
 
-@router.get("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
+@legacy_router.get("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
 async def get_session(
     session_id: int,
     current_user: User = Depends(require_authenticated),
@@ -155,7 +155,7 @@ async def get_session(
     return ParentOnboardingSessionResponse.model_validate(session)
 
 
-@router.patch("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
+@legacy_router.patch("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
 async def update_session(
     session_id: int,
     data: ParentOnboardingSessionUpdate,
@@ -173,7 +173,7 @@ async def update_session(
     return ParentOnboardingSessionResponse.model_validate(session)
 
 
-@router.post("/sessions/{session_id}/complete", response_model=ParentOnboardingSessionResponse)
+@legacy_router.post("/sessions/{session_id}/complete", response_model=ParentOnboardingSessionResponse)
 async def complete_session(
     session_id: int,
     data: ParentOnboardingSessionComplete,
@@ -192,7 +192,7 @@ async def complete_session(
 # Component 2: Care Coordinator
 # ============================================================================
 
-@router.post("/care-assignments", response_model=CareCoordinatorAssignmentResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/care-assignments", response_model=CareCoordinatorAssignmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_care_assignment(
     data: CareCoordinatorAssignmentCreate,
     current_user: User = Depends(require_staff),
@@ -203,7 +203,7 @@ async def create_care_assignment(
     return CareCoordinatorAssignmentResponse.model_validate(assignment)
 
 
-@router.get("/care-assignments", response_model=CareCoordinatorAssignmentListResponse)
+@legacy_router.get("/care-assignments", response_model=CareCoordinatorAssignmentListResponse)
 async def list_care_assignments(
     status_filter: Optional[str] = Query(None, alias="status"),
     coordinator_id: Optional[int] = None,
@@ -224,7 +224,7 @@ async def list_care_assignments(
     )
 
 
-@router.get("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
+@legacy_router.get("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
 async def get_care_assignment(
     assignment_id: int,
     current_user: User = Depends(require_staff),
@@ -237,7 +237,7 @@ async def get_care_assignment(
     return CareCoordinatorAssignmentResponse.model_validate(assignment)
 
 
-@router.patch("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
+@legacy_router.patch("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
 async def update_care_assignment(
     assignment_id: int,
     data: CareCoordinatorAssignmentUpdate,
@@ -255,7 +255,7 @@ async def update_care_assignment(
     return CareCoordinatorAssignmentResponse.model_validate(assignment)
 
 
-@router.post("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInResponse, status_code=status.HTTP_201_CREATED)
 async def create_check_in(
     assignment_id: int,
     data: CareCheckInCreate,
@@ -270,7 +270,7 @@ async def create_check_in(
     return CareCheckInResponse.model_validate(check_in)
 
 
-@router.get("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInListResponse)
+@legacy_router.get("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInListResponse)
 async def list_check_ins(
     assignment_id: int,
     limit: int = Query(50, ge=1, le=100),
@@ -419,7 +419,7 @@ def _build_flag_response(flag: ParentResourceGuideFlag) -> ResourceGuideFlagResp
     )
 
 
-@router.get("/resource-guide/sections", response_model=list[ResourceGuideSectionResponse])
+@legacy_router.get("/resource-guide/sections", response_model=list[ResourceGuideSectionResponse])
 async def list_resource_guide_sections(
     branch_id: Optional[int] = None,
     lang: Optional[str] = Query(
@@ -452,7 +452,7 @@ async def list_resource_guide_sections(
     ]
 
 
-@router.post("/resource-guide/sections", response_model=ResourceGuideSectionResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/resource-guide/sections", response_model=ResourceGuideSectionResponse, status_code=status.HTTP_201_CREATED)
 async def create_resource_guide_section(
     data: ResourceGuideSectionCreate,
     current_user: User = Depends(require_staff),
@@ -463,7 +463,7 @@ async def create_resource_guide_section(
     return ResourceGuideSectionResponse.model_validate(section)
 
 
-@router.patch("/resource-guide/sections/{section_id}", response_model=ResourceGuideSectionResponse)
+@legacy_router.patch("/resource-guide/sections/{section_id}", response_model=ResourceGuideSectionResponse)
 async def update_resource_guide_section(
     section_id: int,
     data: ResourceGuideSectionUpdate,
@@ -484,7 +484,7 @@ async def update_resource_guide_section(
     return ResourceGuideSectionResponse.model_validate(section)
 
 
-@router.post("/resource-guide/sections/{section_id}/items", response_model=ResourceGuideItemResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/resource-guide/sections/{section_id}/items", response_model=ResourceGuideItemResponse, status_code=status.HTTP_201_CREATED)
 async def create_resource_guide_item(
     section_id: int,
     data: ResourceGuideItemCreate,
@@ -496,7 +496,7 @@ async def create_resource_guide_item(
     return ResourceGuideItemResponse.model_validate(item)
 
 
-@router.patch("/resource-guide/items/{item_id}", response_model=ResourceGuideItemResponse)
+@legacy_router.patch("/resource-guide/items/{item_id}", response_model=ResourceGuideItemResponse)
 async def update_resource_guide_item(
     item_id: int,
     data: ResourceGuideItemUpdate,
@@ -548,7 +548,7 @@ async def update_resource_guide_item(
     return ResourceGuideItemResponse.model_validate(item)
 
 
-@router.delete("/resource-guide/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+@legacy_router.delete("/resource-guide/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_resource_guide_item(
     item_id: int,
     current_user: User = Depends(require_staff),
@@ -569,7 +569,7 @@ async def delete_resource_guide_item(
 # Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
 # ----------------------------------------------------------------------------
 
-@router.post(
+@legacy_router.post(
     "/resource-guide/items/{item_id}/verify",
     response_model=ResourceGuideItemResponse,
 )
@@ -593,7 +593,7 @@ async def verify_resource_guide_item(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/resource-guide/items/{item_id}/flags",
     response_model=ResourceGuideFlagResponse,
     status_code=status.HTTP_201_CREATED,
@@ -653,7 +653,7 @@ async def flag_resource_guide_item(
     return _build_flag_response(flag_full)
 
 
-@router.get(
+@legacy_router.get(
     "/resource-guide/flags",
     response_model=list[ResourceGuideFlagResponse],
 )
@@ -670,7 +670,7 @@ async def list_resource_guide_flags(
     return [_build_flag_response(f) for f in flags]
 
 
-@router.patch(
+@legacy_router.patch(
     "/resource-guide/flags/{flag_id}",
     response_model=ResourceGuideFlagResponse,
 )
@@ -704,7 +704,7 @@ async def patch_resource_guide_flag(
 # Component 4: Emergency Childcare
 # ============================================================================
 
-@router.post("/childcare/sessions", response_model=ChildcareSessionResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/childcare/sessions", response_model=ChildcareSessionResponse, status_code=status.HTTP_201_CREATED)
 async def create_childcare_session(
     data: ChildcareSessionCreate,
     current_user: User = Depends(require_staff),
@@ -718,7 +718,7 @@ async def create_childcare_session(
     )
 
 
-@router.get("/childcare/sessions", response_model=ChildcareSessionListResponse)
+@legacy_router.get("/childcare/sessions", response_model=ChildcareSessionListResponse)
 async def list_childcare_sessions(
     branch_id: Optional[int] = None,
     from_date: Optional[date] = None,
@@ -751,7 +751,7 @@ async def list_childcare_sessions(
     )
 
 
-@router.patch(
+@legacy_router.patch(
     "/childcare/sessions/{session_id}",
     response_model=ChildcareSessionResponse,
 )
@@ -796,7 +796,7 @@ async def update_childcare_session(
     )
 
 
-@router.post("/childcare/sessions/{session_id}/register", response_model=ChildcareRegistrationResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/childcare/sessions/{session_id}/register", response_model=ChildcareRegistrationResponse, status_code=status.HTTP_201_CREATED)
 async def register_for_childcare(
     session_id: int,
     data: ChildcareRegistrationCreate,
@@ -813,7 +813,7 @@ async def register_for_childcare(
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
-@router.patch("/childcare/registrations/{registration_id}", response_model=ChildcareRegistrationResponse)
+@legacy_router.patch("/childcare/registrations/{registration_id}", response_model=ChildcareRegistrationResponse)
 async def update_childcare_registration(
     registration_id: int,
     data: ChildcareRegistrationUpdate,
@@ -925,7 +925,7 @@ async def update_childcare_registration(
     return ChildcareRegistrationResponse.model_validate(registration)
 
 
-@router.post(
+@legacy_router.post(
     "/childcare/registrations/{registration_id}/checkout",
     response_model=ChildcareRegistrationResponse,
 )
@@ -999,7 +999,7 @@ async def checkout_childcare_registration(
     return ChildcareRegistrationResponse.model_validate(registration)
 
 
-@router.get(
+@legacy_router.get(
     "/childcare/sessions/{session_id}/roster",
     response_model=ChildcareRosterResponse,
 )
@@ -1189,7 +1189,7 @@ async def _caller_can_approve(
     return False
 
 
-@router.post("/connection-groups", response_model=ParentConnectionGroupResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/connection-groups", response_model=ParentConnectionGroupResponse, status_code=status.HTTP_201_CREATED)
 async def create_connection_group(
     data: ParentConnectionGroupCreate,
     current_user: User = Depends(require_library_admin),
@@ -1204,7 +1204,7 @@ async def create_connection_group(
     )
 
 
-@router.get(
+@legacy_router.get(
     "/connection-groups",
     # response_model intentionally omitted so we can return a dict with
     # confidentiality-stripped keys; Pydantic would re-add them as null.
@@ -1238,7 +1238,7 @@ async def list_connection_groups(
     })
 
 
-@router.get("/connection-groups/{group_id}", response_model=None)
+@legacy_router.get("/connection-groups/{group_id}", response_model=None)
 async def get_connection_group(
     group_id: int,
     current_user: User = Depends(require_authenticated),
@@ -1251,7 +1251,7 @@ async def get_connection_group(
     return JSONResponse(content=_serialize_group(group, is_staff_caller=_is_staff(current_user)))
 
 
-@router.patch("/connection-groups/{group_id}", response_model=ParentConnectionGroupResponse)
+@legacy_router.patch("/connection-groups/{group_id}", response_model=ParentConnectionGroupResponse)
 async def update_connection_group(
     group_id: int,
     data: ParentConnectionGroupUpdate,
@@ -1300,7 +1300,7 @@ _REMOVAL_REASONS = {"patron_request", "attendance_lapse", "safety", "program_end
 _ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/enroll",
     # response_model omitted: confidential general-staff path returns 202 +
     # pending_approval row; non-confidential path returns 201 + EnrollMember.
@@ -1366,7 +1366,7 @@ async def staff_enroll_connection_group(
         raise HTTPException(status_code=400, detail=msg) from e
 
 
-@router.get(
+@legacy_router.get(
     "/connection-groups/{group_id}/members",
     response_model=GroupMembersListResponse,
 )
@@ -1490,7 +1490,7 @@ async def _notify_decision(
     return not ok  # email_partial = True iff send was suppressed
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/request",
     response_model=None,
     status_code=status.HTTP_201_CREATED,
@@ -1543,7 +1543,7 @@ async def request_to_join_confidential_group(
     return JSONResponse(status_code=status.HTTP_201_CREATED, content=content)
 
 
-@router.get(
+@legacy_router.get(
     "/connection-groups/{group_id}/approval-queue",
     response_model=ApprovalQueueResponse,
 )
@@ -1574,7 +1574,7 @@ async def get_approval_queue(
     return ApprovalQueueResponse.model_validate(result)
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/approval-queue/{member_id}/decide",
     response_model=DecideRequestResponse,
 )
@@ -1641,7 +1641,7 @@ async def decide_request(
     )
 
 
-@router.delete("/connection-groups/{group_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@legacy_router.delete("/connection-groups/{group_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_connection_group_member(
     group_id: int,
     user_id: int,
@@ -1773,7 +1773,7 @@ async def _dispatch_meeting_emails(
     return dispatched, dispatched > 0, partial
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/archive",
     response_model=ArchiveGroupResponse,
 )
@@ -1856,7 +1856,7 @@ async def archive_connection_group(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/unarchive",
     response_model=ArchiveGroupResponse,
 )
@@ -1881,7 +1881,7 @@ async def unarchive_connection_group(
     )
 
 
-@router.get(
+@legacy_router.get(
     "/connection-groups/{group_id}/meetings",
     response_model=GroupMeetingsListResponse,
 )
@@ -1906,7 +1906,7 @@ async def list_connection_group_meetings(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/meetings/{meeting_id}/cancel",
     response_model=MeetingDispatchResponse,
 )
@@ -1966,7 +1966,7 @@ async def cancel_connection_group_meeting(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/connection-groups/{group_id}/meetings/{meeting_id}/reschedule",
     response_model=MeetingDispatchResponse,
 )
@@ -2053,7 +2053,7 @@ async def reschedule_connection_group_meeting(
 # Component 6: Service Enrollments
 # ============================================================================
 
-@router.post("/service-enrollments", response_model=ServiceEnrollmentResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/service-enrollments", response_model=ServiceEnrollmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_service_enrollment(
     data: ServiceEnrollmentCreate,
     current_user: User = Depends(require_staff),
@@ -2064,7 +2064,7 @@ async def create_service_enrollment(
     return ServiceEnrollmentResponse.model_validate(enrollment)
 
 
-@router.get("/service-enrollments", response_model=ServiceEnrollmentListResponse)
+@legacy_router.get("/service-enrollments", response_model=ServiceEnrollmentListResponse)
 async def list_service_enrollments(
     patron_id: Optional[int] = None,
     status_filter: Optional[str] = Query(None, alias="status"),
@@ -2084,7 +2084,7 @@ async def list_service_enrollments(
     )
 
 
-@router.patch("/service-enrollments/{enrollment_id}", response_model=ServiceEnrollmentResponse)
+@legacy_router.patch("/service-enrollments/{enrollment_id}", response_model=ServiceEnrollmentResponse)
 async def update_service_enrollment(
     enrollment_id: int,
     data: ServiceEnrollmentUpdate,
@@ -2109,7 +2109,7 @@ async def update_service_enrollment(
 # Component 7: Home Visits
 # ============================================================================
 
-@router.post("/home-visits", response_model=ParentHomeVisitResponse, status_code=status.HTTP_201_CREATED)
+@legacy_router.post("/home-visits", response_model=ParentHomeVisitResponse, status_code=status.HTTP_201_CREATED)
 async def create_home_visit(
     data: ParentHomeVisitCreate,
     current_user: User = Depends(require_staff),
@@ -2120,7 +2120,7 @@ async def create_home_visit(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.get("/home-visits", response_model=ParentHomeVisitListResponse)
+@legacy_router.get("/home-visits", response_model=ParentHomeVisitListResponse)
 async def list_home_visits(
     patron_id: Optional[int] = None,
     visitor_id: Optional[int] = None,
@@ -2146,7 +2146,7 @@ async def list_home_visits(
 # NOTE: This literal path MUST be registered before "/home-visits/{visit_id}"
 # below - FastAPI matches routes in declaration order, so a param route declared
 # first would swallow "/home-visits/my" and 422 ("my" can't coerce to int).
-@router.get("/home-visits/my", response_model=ParentHomeVisitListResponse)
+@legacy_router.get("/home-visits/my", response_model=ParentHomeVisitListResponse)
 async def list_my_home_visits(
     status_filter: Optional[str] = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=100),
@@ -2200,7 +2200,7 @@ async def require_home_visit_safety_enabled(
         )
 
 
-@router.get(
+@legacy_router.get(
     "/home-visits/eligible-buddies",
     dependencies=[Depends(require_home_visit_safety_enabled)],
 )
@@ -2231,7 +2231,7 @@ async def list_eligible_safety_buddies(
     ]
 
 
-@router.get(
+@legacy_router.get(
     "/home-visits/overdue",
     response_model=OverdueHomeVisitListResponse,
     dependencies=[Depends(require_home_visit_safety_enabled)],
@@ -2277,7 +2277,7 @@ async def list_overdue_home_visits(
     return OverdueHomeVisitListResponse(visits=rows, total=len(rows))
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/safety-checkin",
     response_model=HomeVisitSafetyResponse,
     dependencies=[Depends(require_home_visit_safety_enabled)],
@@ -2329,7 +2329,7 @@ async def home_visit_safety_checkin(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/safety-checkout",
     response_model=HomeVisitSafetyResponse,
     dependencies=[Depends(require_home_visit_safety_enabled)],
@@ -2365,7 +2365,7 @@ async def home_visit_safety_checkout(
 # NOTE: /home-visits/conflicts is a literal-suffix sibling of /home-visits/
 # and MUST register before /home-visits/{visit_id}. See the route-shadowing
 # comments at the top of the home-visits block; same trap, different word.
-@router.get(
+@legacy_router.get(
     "/home-visits/conflicts",
     response_model=HomeVisitConflictResponse,
 )
@@ -2431,7 +2431,7 @@ async def require_home_visit_day_plan_enabled(
         )
 
 
-@router.get(
+@legacy_router.get(
     "/home-visits/day-plan",
     response_model=DayPlanResponse,
     dependencies=[Depends(require_home_visit_day_plan_enabled)],
@@ -2471,7 +2471,7 @@ async def get_home_visit_day_plan(
     return plan
 
 
-@router.patch(
+@legacy_router.patch(
     "/home-visits/{visit_id}/day-plan-sort",
     response_model=DayPlanResponse,
     dependencies=[Depends(require_home_visit_day_plan_enabled)],
@@ -2511,7 +2511,7 @@ async def patch_home_visit_day_plan_sort(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/geocode",
     response_model=ParentHomeVisitResponse,
     dependencies=[Depends(require_home_visit_day_plan_enabled)],
@@ -2556,7 +2556,7 @@ async def post_home_visit_geocode(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.get(
+@legacy_router.get(
     "/home-visit-access-notes/{patron_id}",
     response_model=HomeVisitAccessNotesRead,
     dependencies=[Depends(require_home_visit_day_plan_enabled)],
@@ -2602,7 +2602,7 @@ async def get_home_visit_access_notes(
     return HomeVisitAccessNotesRead.model_validate(row)
 
 
-@router.put(
+@legacy_router.put(
     "/home-visit-access-notes/{patron_id}",
     response_model=HomeVisitAccessNotesRead,
     dependencies=[Depends(require_home_visit_day_plan_enabled)],
@@ -2643,7 +2643,7 @@ async def put_home_visit_access_notes(
     return HomeVisitAccessNotesRead.model_validate(row)
 
 
-@router.get("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)
+@legacy_router.get("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)
 async def get_home_visit(
     visit_id: int,
     current_user: User = Depends(require_authenticated),
@@ -2656,7 +2656,7 @@ async def get_home_visit(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.patch("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)
+@legacy_router.patch("/home-visits/{visit_id}", response_model=ParentHomeVisitResponse)
 async def update_home_visit(
     visit_id: int,
     data: ParentHomeVisitUpdate,
@@ -2674,7 +2674,7 @@ async def update_home_visit(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.post("/home-visits/{visit_id}/complete", response_model=ParentHomeVisitResponse)
+@legacy_router.post("/home-visits/{visit_id}/complete", response_model=ParentHomeVisitResponse)
 async def complete_home_visit(
     visit_id: int,
     data: ParentHomeVisitComplete,
@@ -2722,7 +2722,7 @@ def _map_transition_error(exc: InvalidHomeVisitTransitionError) -> HTTPException
     )
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/confirm",
     response_model=ParentHomeVisitResponse,
 )
@@ -2748,7 +2748,7 @@ async def confirm_home_visit(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/complete-with-outcomes",
     response_model=ParentHomeVisitResponse,
 )
@@ -2779,7 +2779,7 @@ async def complete_home_visit_with_outcomes(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/cancel",
     response_model=ParentHomeVisitResponse,
 )
@@ -2806,7 +2806,7 @@ async def cancel_home_visit(
     return ParentHomeVisitResponse.model_validate(visit)
 
 
-@router.post(
+@legacy_router.post(
     "/home-visits/{visit_id}/reschedule",
     response_model=HomeVisitRescheduleResponse,
 )
@@ -2843,7 +2843,7 @@ async def reschedule_home_visit(
     )
 
 
-@router.get(
+@legacy_router.get(
     "/home-visits/{visit_id}/history",
     response_model=HomeVisitStatusHistoryResponse,
 )
@@ -2879,7 +2879,7 @@ async def list_home_visit_status_history(
 # Dashboard
 # ============================================================================
 
-@router.get("/dashboard", response_model=ParentOnboardingDashboard)
+@legacy_router.get("/dashboard", response_model=ParentOnboardingDashboard)
 async def get_dashboard(
     current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
@@ -2904,16 +2904,16 @@ async def get_dashboard(
 #   refactors don't accidentally interleave a "/sessions/{session_id}/x"
 #   under a "/sessions/{any}" handler.
 
-from ...models.parent_onboarding import (  # noqa: E402
+from ....models.parent_onboarding import (  # noqa: E402
     FollowupPriority, FollowupStatus, ParentOnboardingFollowup,
     ParentOnboardingReferral, PartnerAgency, ReferralStatus,
 )
-from ...schemas.parent_onboarding import (  # noqa: E402
+from ....schemas.parent_onboarding import (  # noqa: E402
     FollowupComplete, FollowupCreate, FollowupListResponse, FollowupResponse,
     FollowupUpdate, PartnerAgencyListResponse, PartnerAgencyResponse,
     ReferralCreate, ReferralListResponse, ReferralResponse, ReferralUpdate,
 )
-from ...services.parent_onboarding_service import (  # noqa: E402
+from ....services.parent_onboarding import (  # noqa: E402
     FollowupService, PartnerAgencyService, ReferralService,
 )
 
@@ -2972,7 +2972,7 @@ def _compose_referral_response(
 
 # ----- Partner-agency autocomplete -----------------------------------------
 
-@router.get(
+@legacy_router.get(
     "/partner-agencies",
     response_model=PartnerAgencyListResponse,
 )
@@ -2997,7 +2997,7 @@ async def list_partner_agencies(
 
 # ----- Followups -----------------------------------------------------------
 
-@router.get(
+@legacy_router.get(
     "/sessions/{session_id}/followups",
     response_model=FollowupListResponse,
 )
@@ -3019,7 +3019,7 @@ async def list_session_followups(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/sessions/{session_id}/followups",
     response_model=FollowupResponse,
     status_code=status.HTTP_201_CREATED,
@@ -3047,7 +3047,7 @@ async def create_session_followup(
     return _compose_followup_response(followup)
 
 
-@router.patch(
+@legacy_router.patch(
     "/followups/{followup_id}",
     response_model=FollowupResponse,
 )
@@ -3074,7 +3074,7 @@ async def update_followup(
     return _compose_followup_response(followup)
 
 
-@router.post(
+@legacy_router.post(
     "/followups/{followup_id}/complete",
     response_model=FollowupResponse,
 )
@@ -3099,7 +3099,7 @@ async def complete_followup(
     return _compose_followup_response(followup)
 
 
-@router.delete(
+@legacy_router.delete(
     "/followups/{followup_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -3118,7 +3118,7 @@ async def delete_followup(
 
 # ----- Referrals -----------------------------------------------------------
 
-@router.get(
+@legacy_router.get(
     "/sessions/{session_id}/referrals",
     response_model=ReferralListResponse,
 )
@@ -3138,7 +3138,7 @@ async def list_session_referrals(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/sessions/{session_id}/referrals",
     response_model=ReferralResponse,
     status_code=status.HTTP_201_CREATED,
@@ -3175,7 +3175,7 @@ async def create_session_referral(
     return _compose_referral_response(referral)
 
 
-@router.patch(
+@legacy_router.patch(
     "/referrals/{referral_id}",
     response_model=ReferralResponse,
 )
@@ -3196,7 +3196,7 @@ async def update_referral(
     return _compose_referral_response(referral)
 
 
-@router.delete(
+@legacy_router.delete(
     "/referrals/{referral_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -3223,14 +3223,14 @@ async def delete_referral(
 # kept contiguous below so future refactors don't interleave a more-general
 # "/sessions/{any}" handler in between.
 
-from ...models.parent_onboarding import (  # noqa: E402
+from ....models.parent_onboarding import (  # noqa: E402
     ParentOnboardingSessionHandout, ResourceHandout,
 )
-from ...schemas.parent_onboarding import (  # noqa: E402
+from ....schemas.parent_onboarding import (  # noqa: E402
     ResourceHandoutListResponse, ResourceHandoutResponse,
     SessionHandoutCreate, SessionHandoutListResponse, SessionHandoutResponse,
 )
-from ...services.parent_onboarding_service import (  # noqa: E402
+from ....services.parent_onboarding import (  # noqa: E402
     ResourceHandoutService, SessionHandoutService,
 )
 
@@ -3307,7 +3307,7 @@ def _compose_session_handout_response(
 # ----- Catalog (staff-readable, admin CRUD deferred) ------------------------
 
 
-@router.get(
+@legacy_router.get(
     "/handouts",
     response_model=ResourceHandoutListResponse,
 )
@@ -3347,7 +3347,7 @@ async def list_resource_handouts(
 # ----- Session assignments --------------------------------------------------
 
 
-@router.get(
+@legacy_router.get(
     "/sessions/{session_id}/handouts",
     response_model=SessionHandoutListResponse,
 )
@@ -3385,7 +3385,7 @@ async def list_session_handouts(
     )
 
 
-@router.post(
+@legacy_router.post(
     "/sessions/{session_id}/handouts",
     response_model=SessionHandoutResponse,
     status_code=status.HTTP_201_CREATED,
@@ -3437,7 +3437,7 @@ async def create_session_handout(
     return _compose_session_handout_response(assignment)
 
 
-@router.delete(
+@legacy_router.delete(
     "/sessions/{session_id}/handouts/{assignment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -3466,7 +3466,7 @@ async def delete_session_handout(
 # ----- Print packet (501 stub, behind the Resources print-handout-mode dep) -
 
 
-@router.post(
+@legacy_router.post(
     "/sessions/{session_id}/handouts/print-packet",
     status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
@@ -3517,10 +3517,10 @@ from datetime import timedelta  # noqa: E402
 
 from fastapi.responses import StreamingResponse  # noqa: E402
 
-from ...services import parent_onboarding_report_service  # noqa: E402
+from ....services import parent_onboarding_report_service  # noqa: E402
 
 
-@router.get(
+@legacy_router.get(
     "/reports/weekly-summary",
     summary="Anonymized 7-day rollup of parent-onboarding activity (CSV)",
 )
@@ -3645,7 +3645,7 @@ async def get_weekly_summary_report(
 # GET so a future refactor that adds a path param converter can't shadow
 # it. See ``feedback_l30_fastapi_literal_before_param_route``.
 
-@router.post(
+@legacy_router.post(
     "/sessions/{session_id}/family-snapshot/reveal",
     response_model=FamilySnapshotResponse,
 )
@@ -3698,7 +3698,7 @@ async def reveal_session_family_snapshot(
     return payload
 
 
-@router.get(
+@legacy_router.get(
     "/sessions/{session_id}/family-snapshot",
     response_model=FamilySnapshotResponse,
 )
@@ -3741,7 +3741,7 @@ async def get_session_family_snapshot(
     return payload
 
 
-@router.get(
+@legacy_router.get(
     "/patrons/{patron_id}/consent/family-snapshot",
     response_model=PatronConsentStatusResponse,
 )
@@ -3758,7 +3758,7 @@ async def get_patron_family_snapshot_consent(
     return await family_snapshot_service.get_consent_status(db, patron_id)
 
 
-@router.post(
+@legacy_router.post(
     "/patrons/{patron_id}/consent/family-snapshot",
     response_model=PatronConsentRead,
     status_code=status.HTTP_201_CREATED,

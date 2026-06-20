@@ -26,7 +26,7 @@ from app.models.parent_onboarding import (
     ChildcareSession,
     ChildcareSessionStatus,
 )
-from app.services.parent_onboarding_service import (
+from app.services.parent_onboarding import (
     ChildcareService,
     PickupNotAuthorized,
 )
