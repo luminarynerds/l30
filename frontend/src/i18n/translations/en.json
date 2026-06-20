@@ -1620,7 +1620,9 @@
       "confirmHold": "Confirm Hold",
       "holdPlacedAnnouncement": "Hold placed successfully",
       "holdFailedAnnouncement": "Failed to place hold"
-    }
+    },
+    "partnerSearchCta": "Can't find it?",
+    "partnerSearchCtaLink": "Search partner libraries"
   },
   "catalogItem": {
     "backToCatalog": "Back to Catalog",
@@ -2477,7 +2479,8 @@
     "registerForSeries": "Register for all sessions",
     "whatToExpect": {
       "summary": "What to expect",
-      "title": "Accessibility & what to expect"
+      "title": "Accessibility & what to expect",
+      "provisionsLabel": "Accessibility provisions"
     },
     "sensory": {
       "lighting": {
@@ -3918,7 +3921,9 @@
     "curatedPicks": "Curated picks",
     "curatedPicksDesc": "The newest staff-curated reading recommendations",
     "comingSoon": "Coming Soon",
-    "comingSoonDesc": "Forthcoming titles arriving at the library"
+    "comingSoonDesc": "Forthcoming titles arriving at the library",
+    "partnerSearch": "Partner libraries",
+    "partnerSearchDesc": "Search Library of Congress and partner collections when our catalog comes up short"
   },
   "notFound": {
     "backToHome": "Back to Home",
@@ -4832,7 +4837,8 @@
       "bookmarkRemovedSuccessfully": "Bookmark removed successfully",
       "failedToRemoveBookmark": "Failed to remove bookmark",
       "flagResolved": "Flag resolved",
-      "questionPostedSuccessfully": "Question posted successfully"
+      "questionPostedSuccessfully": "Question posted successfully",
+      "contentFlaggedForReview": "Content flagged for review. Thank you!"
     },
     "learning": {
       "youAreNowEnrolledIn": "You are now enrolled in {courseTitle}",
@@ -8575,7 +8581,9 @@
     "min": "min",
     "unstartedNudgeHeading": "Saved for you",
     "unstartedNudgeBody": "You enrolled in these but have not started yet. No pressure to finish, just here when you are ready.",
-    "pickUpWhereYouStarted": "Pick up where you started"
+    "pickUpWhereYouStarted": "Pick up where you started",
+    "courseLabel": "course",
+    "hrs": "hrs"
   },
   "courseCompletion": {
     "headline": "🎉 You finished {courseTitle}",
@@ -8735,7 +8743,12 @@
     "mapSourceColumnsToLsc": "Map source columns to {{libraryShortName}} fields:",
     "yourDataHasBeenSuccessfully": "Your data has been successfully imported.",
     "importDataFromYourPrevious": "Import data from your previous library system",
-    "dragYourFileHereOr": "Drag your file here or click to select"
+    "dragYourFileHereOr": "Drag your file here or click to select",
+    "fileColumnsUnmapped": "In this file with no plan mapping:",
+    "importMappingFromPlan": "Import mapping from a saved setup plan",
+    "importMappingHint": "Upload your l30-setup-plan.json to reuse the field mapping you confirmed during setup.",
+    "planColumnsMissingFromFile": "In the plan but not in this file:",
+    "planDriftHeading": "Plan does not fully match this file"
   },
   "mobileInventoryScan": {
     "allItemsAccountedFor": "All items accounted for!",
@@ -10737,7 +10750,8 @@
         "filterByDateRange": "Filter by date range",
         "noUpcomingReleasesFound": "No upcoming releases found",
         "selectAllNewReleases": "Select all new releases",
-        "selectAllNewReleases2": "Select all new releases"
+        "selectAllNewReleases2": "Select all new releases",
+        "filterBySource": "Filter by source"
       },
       "eDIInvoicesTab": {
         "describeTheDiscrepancyOrIssue": "Describe the discrepancy or issue..."
@@ -10952,30 +10966,134 @@
         "flagOutdated": "Flag as outdated",
         "outdatedReason": "Flagged as outdated from the article list.",
         "flaggedSuccess": "Article flagged for review",
-        "flaggedError": "Failed to flag article"
+        "flaggedError": "Failed to flag article",
+        "allCategories": "All Categories",
+        "allTypes": "All Types",
+        "article": "article",
+        "articleListHeading": "Articles",
+        "articles": "articles",
+        "backToArticleList": "Back to article list",
+        "bookmarks": "bookmarks",
+        "category": "Category",
+        "contentType": "Content Type",
+        "errorLoadingArticles": "Error loading articles. Please try again.",
+        "filterByCategory": "Filter by category",
+        "filterByType": "Filter by type",
+        "filters": "Filters",
+        "for": "for",
+        "found": "found",
+        "helpful": "helpful",
+        "loadingArticles": "Loading articles...",
+        "noArticlesFound": "No articles found",
+        "openArticle": "Open article",
+        "views": "views"
       },
       "articleViewer": {
-        "pleaseDescribeTheIssue": "Please describe the issue..."
+        "pleaseDescribeTheIssue": "Please describe the issue...",
+        "articleNotFound": "Article not found.",
+        "backToArticles": "Back to articles",
+        "bookmark": "Bookmark",
+        "bookmarked": "Bookmarked",
+        "cancel": "Cancel",
+        "category": "Category",
+        "description": "Description",
+        "flag": "Flag",
+        "flagForReview": "Flag for Review",
+        "foundThisHelpful": "Found this helpful?",
+        "lastUpdated": "Last Updated",
+        "listen": "Listen to this article",
+        "listenShort": "Listen",
+        "loadingArticle": "Loading article...",
+        "minRead": "min read",
+        "no": "No",
+        "openedArticle": "Opened article",
+        "reason": "Reason",
+        "reasonIncomplete": "Incomplete",
+        "reasonIncorrect": "Incorrect Information",
+        "reasonOther": "Other",
+        "reasonOutdated": "Outdated Information",
+        "reasonUnclear": "Unclear or Confusing",
+        "selectAReason": "Select a reason...",
+        "stop": "Stop",
+        "stopReading": "Stop reading aloud",
+        "submitFlag": "Submit Flag",
+        "summary": "In short",
+        "type": "Type",
+        "version": "Version",
+        "versionHistory": "Version History",
+        "yes": "Yes"
       },
       "bookmarkedArticles": {
-        "noBookmarkedArticlesYet": "No bookmarked articles yet."
+        "noBookmarkedArticlesYet": "No bookmarked articles yet.",
+        "addedOn": "Added on",
+        "backToBookmarks": "Back to bookmarks",
+        "emptyHint": "Visit the Articles section and click the bookmark icon on any article to save it here.",
+        "heading": "Bookmarked Articles",
+        "helpful": "helpful",
+        "loading": "Loading bookmarks...",
+        "openArticle": "Open article",
+        "removeBookmark": "Remove bookmark",
+        "views": "views"
       },
       "contentFlagsReview": {
         "failedToResolveFlag": "Failed to resolve flag",
         "contentFlagsForReview": "Content Flags for Review",
         "dismissedNoActionNeeded": "Dismissed - No Action Needed",
         "underReviewNeedsMoreInvestigation": "Under Review - Needs More Investigation",
-        "describeWhatActionWasTaken": "Describe what action was taken..."
+        "describeWhatActionWasTaken": "Describe what action was taken...",
+        "cancel": "Cancel",
+        "flaggedArticle": "Flagged article",
+        "noFlagsMatchingFilter": "No flags matching this filter.",
+        "noPendingFlags": "No pending flags. Content is up to date!",
+        "notes": "Notes",
+        "reasonIncomplete": "Incomplete",
+        "reasonIncorrect": "Incorrect Information",
+        "reasonOther": "Other",
+        "reasonOutdated": "Outdated Information",
+        "reasonUnclear": "Unclear or Confusing",
+        "resolution": "Resolution",
+        "resolvedContentUpdated": "Resolved - Content Updated",
+        "reviewAndResolve": "Review and Resolve",
+        "reviewedOn": "Reviewed on",
+        "reviewerNotes": "Reviewer Notes:",
+        "statusAll": "All",
+        "statusDismissed": "Dismissed",
+        "statusPending": "Pending",
+        "statusResolved": "Resolved",
+        "statusUnderReview": "Under Review",
+        "submitResolution": "Submit Resolution"
       },
       "decisionTreeBrowser": {
-        "noDecisionTreesAvailableYet": "No decision trees available yet."
+        "noDecisionTreesAvailableYet": "No decision trees available yet.",
+        "answerNo": "Answer No",
+        "answerYes": "Answer Yes",
+        "backOneStep": "Back one step",
+        "backToTrees": "Back to Trees",
+        "complete": "Decision process complete",
+        "decisionProcessComplete": "Decision process complete!",
+        "loading": "Loading decision trees...",
+        "no": "No",
+        "question": "Question",
+        "resultNoPath": "Result (No path):",
+        "resultYesPath": "Result (Yes path):",
+        "step": "Step",
+        "yes": "Yes"
       },
       "knowledgeBaseSearch": {
         "searchPoliciesProceduresHowTo": "Search policies, procedures, how-to guides...",
-        "searchPoliciesProceduresHowTo2": "Search policies, procedures, how-to guides"
+        "searchPoliciesProceduresHowTo2": "Search policies, procedures, how-to guides",
+        "clearSearch": "Clear search"
       },
       "onboardingChecklist": {
-        "noOnboardingChecklistsAssignedYet": "No onboarding checklists assigned yet."
+        "noOnboardingChecklistsAssignedYet": "No onboarding checklists assigned yet.",
+        "complete": "complete",
+        "completed": "Completed",
+        "days": "days",
+        "dueIn": "Due in",
+        "loading": "Loading checklists...",
+        "of": "of",
+        "overdue": "Overdue",
+        "progress": "Progress"
       },
       "quickAnswers": {
         "patronLostTheirCard": "Patron lost their card",
@@ -10985,7 +11103,19 @@
         "bookAMeetingRoom": "Book a meeting room",
         "handleADamagedItem": "Handle a damaged item",
         "handleAPatronComplaint": "Handle a patron complaint",
-        "searchForQuickAnswers": "Search for quick answers"
+        "searchForQuickAnswers": "Search for quick answers",
+        "answerNotFound": "Answer not found.",
+        "backToResults": "Back to results",
+        "clear": "Clear",
+        "commonQuestions": "Common Questions",
+        "findAnswer": "Find Answer",
+        "foundHelpful": "found helpful",
+        "noQuickAnswersFound": "No quick answers found. Try the Articles tab for a broader search, or ask a colleague in the Q&A tab.",
+        "opened": "Opened answer",
+        "questionPlaceholder": "Type your question... e.g. \"How do I waive a fine?\"",
+        "resultsFor": "Results for",
+        "searching": "Searching...",
+        "views": "views"
       },
       "staffQA": {
         "failedToPostQuestion": "Failed to post question",
@@ -10993,10 +11123,34 @@
         "searchQuestionsAndAnswers": "Search questions and answers...",
         "whatDoYouNeedHelp": "What do you need help with? Be specific so colleagues can give the best answer...",
         "shareYourKnowledgeWithYour": "Share your knowledge with your colleague...",
-        "awaitingAnswerFromAColleague": "Awaiting answer from a colleague..."
+        "awaitingAnswerFromAColleague": "Awaiting answer from a colleague...",
+        "answerLabel": "Answer:",
+        "answerThisQuestion": "Answer This Question",
+        "answered": "Answered",
+        "answeredOn": "Answered on",
+        "askAQuestion": "Ask a Question",
+        "cancel": "Cancel",
+        "category": "Category",
+        "closeForm": "Close form",
+        "filterAll": "All",
+        "filterAnswered": "Answered",
+        "helpful": "Helpful",
+        "minLengthHelp": "Please enter at least 10 characters before posting.",
+        "noAnsweredQuestionsYet": "No answered questions yet.",
+        "noQuestionsMatchingSearch": "No questions matching your search.",
+        "noQuestionsYet": "No questions yet. Be the first to ask!",
+        "postQuestion": "Post Question",
+        "question": "Question",
+        "submitAnswer": "Submit Answer",
+        "writeYourAnswer": "Write Your Answer"
       },
       "videoTutorials": {
-        "noVideoTutorialsAvailableYet": "No video tutorials available yet."
+        "noVideoTutorialsAvailableYet": "No video tutorials available yet.",
+        "loading": "Loading video tutorials...",
+        "opensInNewTab": "opens in new tab",
+        "transcriptAvailable": "Transcript available",
+        "videoThumbnailPlaceholder": "video thumbnail",
+        "views": "views"
       },
       "staffKnowledgeBase": {
         "title": "Staff Knowledge Base",
@@ -13607,6 +13761,9 @@
     "knowledgeBaseDrawer": {
       "title": "Knowledge Base",
       "open": "Open Knowledge Base"
+    },
+    "staffSidebar": {
+      "pendingFlags": "{count} flagged articles pending review"
     }
   },
   "placeholder": {
@@ -15261,7 +15418,13 @@
       "saveAndAddAnother": "Save & add another",
       "searchingByIsbn": "Searching by ISBN",
       "searchingByTitle": "Searching by title",
-      "yearHint": "4-digit year"
+      "yearHint": "4-digit year",
+      "workNext": "Work next",
+      "z3950": {
+        "differs": "Differs",
+        "empty": "Not in record",
+        "matches": "Matches"
+      }
     }
   },
   "section": {
@@ -15630,7 +15793,9 @@
     "noResults": "No results for \"{{query}}\"",
     "placeholder": "Search hubs, settings, or actions...",
     "quickAccess": "Quick access",
-    "recent": "Recent"
+    "recent": "Recent",
+    "stopListening": "Stop listening",
+    "voiceSearch": "Voice search"
   },
   "error": {
     "generic": "Failed to load dashboard data"

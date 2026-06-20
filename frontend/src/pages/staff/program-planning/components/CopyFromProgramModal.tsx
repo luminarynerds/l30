@@ -123,6 +123,7 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
     >
       <div className="fixed inset-0 bg-black/50" aria-hidden="true" onClick={onClose} />
       <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         role="dialog"
         aria-modal="true"
@@ -191,7 +192,9 @@ function CopyFromProgramModal({ onClose }: { onClose: () => void }) {
                           key={ev.id}
                           role="option"
                           aria-selected={false}
+                          tabIndex={0}
                           onClick={() => handleSelectProgram(ev)}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectProgram(ev) } }}
                           className="px-3 py-2 cursor-pointer hover:bg-earth-100 dark:hover:bg-earth-700 border-b last:border-b-0 border-earth-100 dark:border-earth-800"
                         >
                           <span className="font-medium text-sm text-lsc-dark dark:text-lsc-cream block truncate">{ev.title}</span>

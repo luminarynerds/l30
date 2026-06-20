@@ -115,12 +115,12 @@ export default function AdminProgramBooklistManager({
   }
 
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
       onClick={onClose}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
+      role="presentation"
     >
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <FocusTrap
         focusTrapOptions={{
           escapeDeactivates: false,
@@ -129,6 +129,7 @@ export default function AdminProgramBooklistManager({
           fallbackFocus: () => document.body,
         }}
       >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         role="dialog"
         aria-modal="true"
