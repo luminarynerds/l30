@@ -63,7 +63,9 @@ export function SessionTimeAwareness({
   onBreakEnded,
 }: SessionTimeAwarenessProps) {
   const { settings } = useUnifiedAccessibility();
-  const enabled = enabledProp ?? settings.breakReminders;
+  const remindersEnabled = enabledProp ?? settings.breakReminders;
+  const showTimer = settings.showSessionTime;
+  const visible = remindersEnabled || showTimer;
   const breakInterval = (intervalProp ?? settings.breakIntervalMinutes ?? 25) * 60 * 1000;
 
   const [session, setSession] = useState<SessionState>(() => {
@@ -109,18 +111,18 @@ export function SessionTimeAwareness({
 
   // Check if break reminder should show
   const checkBreakTime = useCallback(() => {
-    if (!enabled || session.isOnBreak) return;
+    if (!remindersEnabled || session.isOnBreak) return;
 
     const timeSinceLastBreak = Date.now() - session.lastBreakTime;
     if (timeSinceLastBreak >= breakInterval) {
       getRandomContent();
       setShowReminder(true);
     }
-  }, [enabled, session.isOnBreak, session.lastBreakTime, breakInterval, getRandomContent]);
+  }, [remindersEnabled, session.isOnBreak, session.lastBreakTime, breakInterval, getRandomContent]);
 
   // Track active time
   useEffect(() => {
-    if (!enabled || session.isOnBreak) return;
+    if (!visible || session.isOnBreak) return;
 
     activeTimeRef.current = setInterval(() => {
       setNow(Date.now());
@@ -135,11 +137,11 @@ export function SessionTimeAwareness({
         clearInterval(activeTimeRef.current);
       }
     };
-  }, [enabled, session.isOnBreak]);
+  }, [visible, session.isOnBreak]);
 
   // Set up break check interval
   useEffect(() => {
-    if (!enabled) return;
+    if (!remindersEnabled) return;
 
     // Check every minute
     timerRef.current = setInterval(checkBreakTime, 60000);
@@ -151,7 +153,7 @@ export function SessionTimeAwareness({
         clearInterval(timerRef.current);
       }
     };
-  }, [enabled, checkBreakTime]);
+  }, [remindersEnabled, checkBreakTime]);
 
   // Handle starting a break
   const startBreak = useCallback(() => {
@@ -187,14 +189,14 @@ export function SessionTimeAwareness({
     }));
   }, []);
 
-  if (!enabled) return null;
+  if (!visible) return null;
 
   return (
     <>
       {/* Session info toggle button */}
       <button
         onClick={() => setShowSessionInfo(!showSessionInfo)}
-        className="fixed bottom-4 left-4 z-[9990] p-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
+        className="fixed bottom-4 left-4 z-[9990] p-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
         aria-label={`Session time: ${formatTime(session.totalActiveTime)}. Click for details.`}
         aria-expanded={showSessionInfo}
       >
@@ -233,10 +235,12 @@ export function SessionTimeAwareness({
                 {formatTime(now - session.lastBreakTime)}
               </span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Break interval:</span>
-              <span className="font-medium">{breakInterval / 60000}m</span>
-            </div>
+            {remindersEnabled && (
+              <div className="flex justify-between">
+                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Break interval:</span>
+                <span className="font-medium">{breakInterval / 60000}m</span>
+              </div>
+            )}
           </div>
 
           {!session.isOnBreak ? (
