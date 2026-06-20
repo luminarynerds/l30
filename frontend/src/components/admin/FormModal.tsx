@@ -49,7 +49,6 @@ export function FormModal({
 
   if (!open) return null
   return (
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <FocusTrap active={open} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
     <div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
@@ -59,6 +58,7 @@ export function FormModal({
       onClick={(e) => {
         if (e.target === e.currentTarget && !saving) onClose()
       }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && !saving) onClose() }}
     >
       <div
         className={clsx(

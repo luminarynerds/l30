@@ -8,7 +8,7 @@
  * Provides translation functionality throughout the app
  */
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react'
 import {
   Language,
   getTranslation,
@@ -115,20 +115,33 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   // Inject branding values as default interpolation params for all translations
   const { branding } = useBrandingContext()
-  const brandingDefaults: Record<string, unknown> = {
-    libraryName: branding.library_name,
-    libraryShortName: branding.library_short_name,
-    contactEmail: branding.contact_email,
-    privacyEmail: branding.privacy_email,
-    givingEmail: branding.giving_email,
-    phone: branding.phone,
-    addressLine1: branding.address_line1,
-    cityState: branding.address_line2,
-    cityStateZip: branding.address_line2,
-    cityName: branding.address_line2.split(',')[0]?.trim() || '',
-    streetName: branding.address_line1,
-    cardPrefix: branding.card_prefix,
-  }
+  const brandingDefaults = useMemo<Record<string, unknown>>(
+    () => ({
+      libraryName: branding.library_name,
+      libraryShortName: branding.library_short_name,
+      contactEmail: branding.contact_email,
+      privacyEmail: branding.privacy_email,
+      givingEmail: branding.giving_email,
+      phone: branding.phone,
+      addressLine1: branding.address_line1,
+      cityState: branding.address_line2,
+      cityStateZip: branding.address_line2,
+      cityName: branding.address_line2.split(',')[0]?.trim() || '',
+      streetName: branding.address_line1,
+      cardPrefix: branding.card_prefix,
+    }),
+    [
+      branding.library_name,
+      branding.library_short_name,
+      branding.contact_email,
+      branding.privacy_email,
+      branding.giving_email,
+      branding.phone,
+      branding.address_line1,
+      branding.address_line2,
+      branding.card_prefix,
+    ]
+  )
 
   // Translation function - supports params object or string fallback.
   // String form passes the fallback as defaultValue so getTranslation can

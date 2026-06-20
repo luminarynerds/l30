@@ -26,8 +26,14 @@ export function NudgeModalLite({ nudge }: Props) {
   }, [nudge.id, markShown, dismissNudge])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => dismissNudge(nudge.id)}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      onClick={() => dismissNudge(nudge.id)}
+      onKeyDown={(e) => { if (e.key === 'Escape') dismissNudge(nudge.id) }}
+      role="presentation"
+    >
       <div className="absolute inset-0 bg-black/20" />
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-md w-full"
         onClick={e => e.stopPropagation()}

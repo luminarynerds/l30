@@ -72,6 +72,7 @@ function TemplateDetailModal({
     >
       <div className="fixed inset-0 bg-black/50" aria-hidden="true" onClick={onClose} />
       <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         role="dialog"
         aria-modal="true"

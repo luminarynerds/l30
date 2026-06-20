@@ -566,7 +566,12 @@ export function QuickAccessibilityWidget({
         <FocusTrap active={true} focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, returnFocusOnDeactivate: true, fallbackFocus: () => document.body }}>
         <div>
           {/* Mobile backdrop */}
-          <div className="fixed inset-0 bg-black/30 z-[9979] lg:hidden" onClick={() => setIsOpen(false)} />
+          <div
+            className="fixed inset-0 bg-black/30 z-[9979] lg:hidden"
+            onClick={() => setIsOpen(false)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setIsOpen(false) }}
+            role="presentation"
+          />
 
           <div
             className={`
