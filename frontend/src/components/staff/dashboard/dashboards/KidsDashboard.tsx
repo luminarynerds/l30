@@ -25,6 +25,7 @@ export default function KidsDashboard() {
   return (
     <div className="space-y-6">
       <div className="motion-safe:animate-dashboard-enter-0">
+        {/* eslint-disable-next-line jsx-a11y/aria-role -- role here is a custom component prop, not a DOM ARIA role */}
         <DutyHero role="kids_services" />
       </div>
       <div className="motion-safe:animate-dashboard-enter-1">

@@ -335,6 +335,8 @@ export function BatchCheckinSection({
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseSummary()
           }}
+          onKeyDown={(e) => { if (e.key === 'Escape') handleCloseSummary() }}
+          role="presentation"
         >
           <div
             className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"

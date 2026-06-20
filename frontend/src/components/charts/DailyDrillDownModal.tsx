@@ -79,6 +79,7 @@ export default function DailyDrillDownModal({
   return (
      
     <ModalBackdrop onClose={onClose} title="Daily Activity Details">
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}

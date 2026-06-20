@@ -10,7 +10,6 @@ import { UserStatsCard } from "@/components/training";
 interface LearnSidebarProps {
   isAuthenticated: boolean;
   hideGamification: boolean;
-  hasEnrolledCourses: boolean;
 }
 
 export function LearnSidebar({ isAuthenticated, hideGamification }: LearnSidebarProps) {
