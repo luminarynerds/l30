@@ -223,7 +223,7 @@ export default function CatalogPage(): React.ReactElement {
   const toggleHideCovers = () => {
     setHideCovers((prev) => {
       const next = !prev
-      try { localStorage.setItem('catalog-hide-covers', String(next)) } catch {}
+      try { localStorage.setItem('catalog-hide-covers', String(next)) } catch { /* ignore: localStorage may be unavailable */ }
       return next
     })
     // Explicit toggle is now the patron's choice; banner is no longer relevant.
@@ -232,12 +232,12 @@ export default function CatalogPage(): React.ReactElement {
   const showDataSaverNotice = hideCoversInit.autoApplied && hideCovers && !dataSaverNoticeDismissed
   const handleShowCoversFromNotice = () => {
     setHideCovers(false)
-    try { localStorage.setItem('catalog-hide-covers', 'false') } catch {}
+    try { localStorage.setItem('catalog-hide-covers', 'false') } catch { /* ignore: localStorage may be unavailable */ }
     setDataSaverNoticeDismissed(true)
   }
   const resetCoversToDefault = () => {
     setHideCovers(false)
-    try { localStorage.setItem('catalog-hide-covers', 'false') } catch {}
+    try { localStorage.setItem('catalog-hide-covers', 'false') } catch { /* ignore: localStorage may be unavailable */ }
   }
   const resolvedShowImages = effectiveShowImages && !hideCovers
   const resolvedViewMode = hideCovers ? 'list' as const : viewMode

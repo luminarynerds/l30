@@ -13,7 +13,7 @@ interface LearnSidebarProps {
   hasEnrolledCourses: boolean;
 }
 
-export function LearnSidebar({ isAuthenticated, hideGamification, hasEnrolledCourses }: LearnSidebarProps) {
+export function LearnSidebar({ isAuthenticated, hideGamification }: LearnSidebarProps) {
   const { t } = useTranslation();
 
   return (

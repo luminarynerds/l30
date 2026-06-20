@@ -78,6 +78,7 @@ async function loadDyslexiaFontFace(): Promise<string> {
     const faces = await Promise.all(
       weights.map(async ([weight, url]) => {
         try {
+          // eslint-disable-next-line no-restricted-syntax -- binary asset fetch (arrayBuffer); fetchApi's JSON contract does not fit
           const res = await fetch(url)
           if (!res.ok) return ''
           const buf = await res.arrayBuffer()
@@ -135,6 +136,7 @@ export function useEpubReader({ ebookId, settings }: UseEpubReaderArgs): UseEpub
         if (cancelled) return
 
         const token = getAccessToken()
+        // eslint-disable-next-line no-restricted-syntax -- binary epub content fetch (arrayBuffer); fetchApi's JSON contract does not fit
         const res = await fetch(`${API_BASE}/indie/lending/read/${ebookId}/content`, {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           credentials: 'include',

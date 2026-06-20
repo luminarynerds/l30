@@ -9,7 +9,7 @@ import toast from "react-hot-toast"
 import { fetchApi } from "@/lib/api-client"
 import { useAuth } from "@/contexts/AuthContext"
 import { getAccessToken } from "@/utils/tokenStore"
-import { hideEventReview } from "@/api/domains/services/events-api"
+import { hideEventReview } from "@/api/events-api"
 
 interface QueueItem {
   id: number

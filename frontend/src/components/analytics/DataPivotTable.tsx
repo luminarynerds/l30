@@ -63,7 +63,7 @@ export function DataPivotTable({ data, columns, groupBy, title, isLoading = fals
   }, [])
 
   const toggle = useCallback((g: string) => {
-    setCollapsed((s) => { const n = new Set(s); n.has(g) ? n.delete(g) : n.add(g); return n })
+    setCollapsed((s) => { const n = new Set(s); if (n.has(g)) n.delete(g); else n.add(g); return n })
   }, [])
 
   const sorted = useMemo(() => {
