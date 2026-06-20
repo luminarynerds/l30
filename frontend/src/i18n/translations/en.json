@@ -7093,12 +7093,9 @@
       }
     },
     "courseOutlineRail": {
-      "moduleCount_one": "{{count}} module",
-      "moduleCount_other": "{{count}} modules",
-      "lessonCount_one": "{{count}} lesson",
-      "lessonCount_other": "{{count}} lessons",
-      "issueCount_one": "{{count}} with issues",
-      "issueCount_other": "{{count}} with issues",
+      "moduleCount": "{count, plural, =1 {1 module} other {# modules}}",
+      "lessonCount": "{count, plural, =1 {1 lesson} other {# lessons}}",
+      "issueCount": "{count, plural, =1 {1 with issues} other {# with issues}}",
       "courseSettings": "Course settings"
     }
   },
