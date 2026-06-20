@@ -11,7 +11,7 @@ Provides endpoints for:
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -37,6 +37,7 @@ router = APIRouter(prefix="/learning", tags=["learning-lessons"])
 @router.get("/lessons/{lesson_id}", response_model=LessonWithQuiz)
 async def get_lesson(
     lesson_id: int,
+    preview: bool = Query(False),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional),
 ):
@@ -48,7 +49,24 @@ async def get_lesson(
         is recorded for them.
       - Authenticated users need course access + enrollment (or staff/admin),
         except preview lessons which are open to any authenticated user.
+      - Staff/admin may pass ``preview=true`` to view any lesson as a patron
+        would see it, bypassing the enrollment requirement. Non-staff callers
+        with ``preview=true`` are rejected the same as without it.
     """
+    # preview=true is a staff-only affordance; gate it immediately so the rest
+    # of the function can assume normal patron rules for non-staff callers.
+    if preview:
+        if current_user is None:
+            raise HTTPException(
+                status_code=401,
+                detail="Sign in with a staff account to use preview mode",
+            )
+        if not is_staff_or_admin(current_user):
+            raise HTTPException(
+                status_code=403,
+                detail="Staff or admin role required for preview mode",
+            )
+
     result = await db.execute(
         select(Lesson)
         .options(
@@ -79,7 +97,9 @@ async def get_lesson(
             raise HTTPException(
                 status_code=403, detail="You don't have access to this lesson"
             )
-        if not is_staff and not is_preview:
+        # preview=true (already staff-gated above) skips the enrollment check
+        # so staff can see unenrolled lessons exactly as patrons would.
+        if not is_staff and not is_preview and not preview:
             enrollment = await db.execute(
                 select(Enrollment).where(
                     Enrollment.user_id == current_user.id,
