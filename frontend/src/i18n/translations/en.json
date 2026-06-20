@@ -7085,6 +7085,15 @@
         "save": "Save",
         "empty": "No items on this booklist yet."
       }
+    },
+    "courseOutlineRail": {
+      "moduleCount_one": "{{count}} module",
+      "moduleCount_other": "{{count}} modules",
+      "lessonCount_one": "{{count}} lesson",
+      "lessonCount_other": "{{count}} lessons",
+      "issueCount_one": "{{count}} with issues",
+      "issueCount_other": "{{count}} with issues",
+      "courseSettings": "Course settings"
     }
   },
   "advocacy": {

@@ -5652,6 +5652,15 @@
         "notePlaceholder": "Add a curator note...",
         "save": "Save"
       }
+    },
+    "courseOutlineRail": {
+      "moduleCount_one": "{{count}} modulo",
+      "moduleCount_other": "{{count}} modulos",
+      "lessonCount_one": "{{count}} leccion",
+      "lessonCount_other": "{{count}} lecciones",
+      "issueCount_one": "{{count}} con problemas",
+      "issueCount_other": "{{count}} con problemas",
+      "courseSettings": "Ajustes del curso"
     }
   },
   "advocacy": {
