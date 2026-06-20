@@ -5318,7 +5318,7 @@
       "stepByStepInstructionsFor": "Step-by-step instructions for this exercise...",
       "briefSummaryOfThisLesson": "Brief summary of this lesson...",
       "changeLessonTypeTitle": "¿Cambiar tipo de lección?",
-      "changeLessonTypeMessage": "Cambiar el tipo puede borrar el contenido actual. Esto no se puede deshacer.",
+      "changeLessonTypeMessage": "Cambiar el tipo puede cambiar como se muestra el contenido.",
       "changeLessonTypeConfirm": "Sí, cambiar tipo"
     },
     "adminLibraryAgents": {

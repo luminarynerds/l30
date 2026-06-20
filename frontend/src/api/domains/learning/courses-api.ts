@@ -527,6 +527,12 @@ export async function createStubLesson(moduleId: number): Promise<Lesson> {
   })
 }
 
+export async function duplicateLesson(lessonId: number): Promise<Lesson> {
+  return authFetch(`${API_BASE}/learning/admin/lessons/${lessonId}/duplicate`, {
+    method: 'POST',
+  })
+}
+
 export async function updateLesson(id: number, data: LessonUpdateData): Promise<Lesson> {
   return authFetch(`${API_BASE}/learning/lessons/${id}`, {
     method: 'PUT',
