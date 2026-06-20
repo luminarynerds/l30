@@ -196,7 +196,7 @@ export function SessionTimeAwareness({
       {/* Session info toggle button */}
       <button
         onClick={() => setShowSessionInfo(!showSessionInfo)}
-        className="fixed bottom-4 left-4 z-[9990] p-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow"
+        className="fixed bottom-4 left-4 z-[9990] p-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg hover:shadow-lg transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
         aria-label={`Session time: ${formatTime(session.totalActiveTime)}. Click for details.`}
         aria-expanded={showSessionInfo}
       >
