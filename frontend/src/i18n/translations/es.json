@@ -12843,5 +12843,10 @@
     "meeting": {
       "requestRecord": "Request a record from this meeting"
     }
+  },
+  "lessonEditor": {
+    "previewAsPatron": "Preview as patron",
+    "previewAsPatronAriaLabel": "Preview this lesson as a patron (opens in a new tab)",
+    "opensInNewTab": "(opens in a new tab)"
   }
 }

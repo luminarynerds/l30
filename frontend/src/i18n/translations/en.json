@@ -15966,5 +15966,10 @@
     "emptyFiltered": "No series match that name. Try a shorter search, or search the full catalog.",
     "emptyNone": "No items in the catalog have series information yet.",
     "browseCatalog": "Browse the full catalog"
+  },
+  "lessonEditor": {
+    "previewAsPatron": "Preview as patron",
+    "previewAsPatronAriaLabel": "Preview this lesson as a patron (opens in a new tab)",
+    "opensInNewTab": "(opens in a new tab)"
   }
 }
