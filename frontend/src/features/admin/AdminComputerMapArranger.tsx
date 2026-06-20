@@ -67,7 +67,7 @@ export default function AdminComputerMapArranger(): React.ReactElement {
         ))}
       </div>
       <div data-testid="tray" className="flex flex-wrap gap-2 p-3 rounded border border-earth-200">
-        {tray.length === 0 && <span className="text-xs text-earth-500">{t('admin.computerMap.trayEmpty')}</span>}
+        {tray.length === 0 && <span className="text-xs text-earth-600">{t('admin.computerMap.trayEmpty')}</span>}
         {tray.map(c => (
           <button
             key={c.id}

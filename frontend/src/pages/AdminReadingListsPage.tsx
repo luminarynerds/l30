@@ -102,7 +102,7 @@ export default function AdminReadingListsPage() {
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" />
             <input
               type="text"
               placeholder="Search lists..."
@@ -124,9 +124,9 @@ export default function AdminReadingListsPage() {
 
         {/* Table */}
         {isLoading ? (
-          <div className="text-center py-12 text-earth-500">Loading...</div>
+          <div className="text-center py-12 text-earth-600">Loading...</div>
         ) : lists.length === 0 ? (
-          <div className="text-center py-12 text-earth-500">No reading lists found</div>
+          <div className="text-center py-12 text-earth-600">No reading lists found</div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-lsc-border dark:border-earth-700">
             <table className="w-full text-sm">
@@ -163,17 +163,17 @@ export default function AdminReadingListsPage() {
                         <div>
                           <div className="font-medium text-lsc-dark dark:text-lsc-cream">{list.name}</div>
                           {list.description && (
-                            <div className="text-xs text-earth-500 dark:text-earth-400 mt-0.5 line-clamp-1">{list.description}</div>
+                            <div className="text-xs text-earth-600 dark:text-earth-400 mt-0.5 line-clamp-1">{list.description}</div>
                           )}
                         </div>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-earth-400" />
+                        <User className="w-3.5 h-3.5 text-earth-600" />
                         <span className="text-lsc-dark dark:text-lsc-cream">{list.owner_name || 'Unknown'}</span>
                       </div>
-                      <div className="text-xs text-earth-500 dark:text-earth-400">{list.owner_email}</div>
+                      <div className="text-xs text-earth-600 dark:text-earth-400">{list.owner_email}</div>
                     </td>
                     <td className="px-4 py-3 text-center text-lsc-dark dark:text-lsc-cream">{list.item_count}</td>
                     <td className="px-4 py-3 text-center">
@@ -182,7 +182,7 @@ export default function AdminReadingListsPage() {
                         className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-colors ${
                           list.is_public
                             ? 'bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-400 hover:bg-status-success-200 dark:hover:bg-status-success-900/50'
-                            : 'bg-earth-100 text-earth-500 dark:bg-earth-800 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-700'
+                            : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-700'
                         }`}
                         title={list.is_public ? 'Click to make private' : 'Click to make public'}
                       >
@@ -190,7 +190,7 @@ export default function AdminReadingListsPage() {
                         {list.is_public ? 'Public' : 'Private'}
                       </button>
                     </td>
-                    <td className="px-4 py-3 text-earth-500 dark:text-earth-400 whitespace-nowrap">{formatDate(list.created_at)}</td>
+                    <td className="px-4 py-3 text-earth-600 dark:text-earth-400 whitespace-nowrap">{formatDate(list.created_at)}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         {editingId === list.id ? (
@@ -198,13 +198,13 @@ export default function AdminReadingListsPage() {
                             <button onClick={() => saveEdit(list.id)} className="p-1.5 rounded hover:bg-status-success-100 dark:hover:bg-status-success-900/30 text-status-success-600" title="Save">
                               <Check className="w-4 h-4" />
                             </button>
-                            <button onClick={() => setEditingId(null)} className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-500" title="Cancel">
+                            <button onClick={() => setEditingId(null)} className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-600" title="Cancel">
                               <X className="w-4 h-4" />
                             </button>
                           </>
                         ) : (
                           <>
-                            <button onClick={() => startEdit(list)} className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-500 dark:text-earth-400" title="Edit">
+                            <button onClick={() => startEdit(list)} className="p-1.5 rounded hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-600 dark:text-earth-400" title="Edit">
                               <Pencil className="w-4 h-4" />
                             </button>
                             {confirmDelete === list.id ? (

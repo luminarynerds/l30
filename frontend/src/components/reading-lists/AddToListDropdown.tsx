@@ -208,7 +208,7 @@ export function AddToListDropdown({ catalogItemId, className }: AddToListDropdow
                   onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
                   placeholder="List name"
                   className={clsx(
-                    'flex-1 min-w-0 text-sm px-2 py-1 rounded-md',
+                    'flex-1 min-w-0 text-sm px-2 py-1 rounded-lg',
                     'bg-lsc-cream/30 dark:bg-lsc-cream/5',
                     'text-lsc-dark dark:text-lsc-cream',
                     'border border-lsc-dark/10 dark:border-lsc-cream/10',

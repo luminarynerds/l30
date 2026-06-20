@@ -29,12 +29,12 @@ export function NudgeModalLite({ nudge }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => dismissNudge(nudge.id)}>
       <div className="absolute inset-0 bg-black/20" />
       <div
-        className="relative bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl p-6 max-w-md w-full"
+        className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-md w-full"
         onClick={e => e.stopPropagation()}
       >
         <button
           onClick={() => dismissNudge(nudge.id)}
-          className="absolute top-3 right-3 p-1 text-earth-400 hover:text-earth-600"
+          className="absolute top-3 right-3 p-1 text-earth-600 hover:text-earth-600"
           aria-label="Close"
         >
           <X className="w-5 h-5" />

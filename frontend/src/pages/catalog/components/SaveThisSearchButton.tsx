@@ -96,7 +96,7 @@ export default function SaveThisSearchButton({
       <button
         type="button"
         onClick={handleOpen}
-        className="inline-flex items-center gap-1 rounded-md border border-lsc-rose px-2 py-1 text-sm font-medium text-lsc-rose hover:bg-lsc-rose hover:text-white focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+        className="inline-flex items-center gap-1 rounded-lg border border-lsc-rose px-2 py-1 text-sm font-medium text-lsc-rose hover:bg-lsc-rose hover:text-white focus:outline-none focus:ring-2 focus:ring-lsc-rose"
         data-testid="save-this-search-button"
       >
         <Bookmark className="h-3.5 w-3.5" aria-hidden />
@@ -107,7 +107,7 @@ export default function SaveThisSearchButton({
         <ModalBackdrop onClose={handleClose} title={dialogTitle}>
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-md rounded-lg bg-lsc-white dark:bg-earth-800 p-6 shadow-xl"
+            className="w-full max-w-md rounded-lg bg-lsc-white dark:bg-earth-800 p-6 shadow-lg"
             data-testid="save-this-search-dialog"
           >
             <h2 className="mb-4 text-lg font-semibold text-lsc-dark dark:text-lsc-cream">

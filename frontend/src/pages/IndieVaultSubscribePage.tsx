@@ -203,25 +203,25 @@ export default function IndieVaultSubscribePage() {
 
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-6 text-sm">
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400 flex items-center gap-1">
+                  <dt className="text-earth-600 dark:text-earth-400 flex items-center gap-1">
                     <CalendarClock className="h-4 w-4" aria-hidden="true" /> Expires
                   </dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium mt-0.5">{formatDate(card.expires_at)}</dd>
                 </div>
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Borrows this month</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Borrows this month</dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium mt-0.5">{card.borrows_this_month}</dd>
                 </div>
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Total borrows</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Total borrows</dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium mt-0.5">{card.total_borrows}</dd>
                 </div>
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Concurrent limit</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Concurrent limit</dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium mt-0.5">{card.max_concurrent_borrows}</dd>
                 </div>
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Borrowing</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Borrowing</dt>
                   <dd className="mt-0.5">
                     {card.can_borrow ? (
                       <span className="text-status-success-600 dark:text-status-success-400 font-medium flex items-center gap-1">
@@ -235,7 +235,7 @@ export default function IndieVaultSubscribePage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-earth-500 dark:text-earth-400">Auto-renew</dt>
+                  <dt className="text-earth-600 dark:text-earth-400">Auto-renew</dt>
                   <dd className="text-lsc-dark dark:text-lsc-cream font-medium mt-0.5">{card.auto_renew ? 'On' : 'Off'}</dd>
                 </div>
               </dl>
@@ -292,7 +292,7 @@ export default function IndieVaultSubscribePage() {
                 )}
               </div>
               {confirmCancel && (
-                <p className="text-xs text-earth-500 dark:text-earth-400 mt-3">
+                <p className="text-xs text-earth-600 dark:text-earth-400 mt-3">
                   Cancelling turns off auto-renew. Your card stays usable until it expires.
                 </p>
               )}

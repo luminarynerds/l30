@@ -245,7 +245,7 @@ export default function FaqChatbotPage(): React.ReactElement {
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="bg-earth-100 dark:bg-earth-700 rounded-xl px-4 py-3 text-sm text-earth-500 dark:text-earth-400 flex items-center gap-2">
+              <div className="bg-earth-100 dark:bg-earth-700 rounded-xl px-4 py-3 text-sm text-earth-600 dark:text-earth-400 flex items-center gap-2">
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                 Thinking...
               </div>

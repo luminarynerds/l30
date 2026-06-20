@@ -239,7 +239,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   className={`px-6 py-2.5 font-bold rounded-full transition-all duration-300 ${
                     activeTab === tab 
                       ? 'bg-lsc-rose text-white shadow-md shadow-lsc-rose/20' 
-                      : 'text-earth-500 hover:text-lsc-rose hover:bg-white dark:hover:bg-earth-800'
+                      : 'text-earth-600 hover:text-lsc-rose hover:bg-white dark:hover:bg-earth-800'
                   }`}
                 >
                   {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -260,10 +260,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               <Loader2 className="w-10 h-10 text-lsc-rose motion-safe:animate-spin" />
             </div>
           ) : activeTab === 'vendors' ? (
-            <div className="bg-lsc-white dark:bg-earth-900 rounded-3xl border border-earth-200 dark:border-earth-800 overflow-hidden shadow-soft-sm">
+            <div className="bg-lsc-white dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-800 overflow-hidden shadow-soft-sm">
               <div className="p-6 border-b border-earth-100 dark:border-earth-800 bg-earth-50/50 dark:bg-earth-900/50">
                 <div className="relative max-w-md">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" />
                   <input 
                     type="text" 
                     placeholder={t('placeholder.acquisitionManagement.searchVendors')} 
@@ -277,11 +277,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 <table className="w-full">
                   <thead>
                     <tr className="bg-earth-50/50 dark:bg-earth-900/50 border-b border-earth-100 dark:border-earth-800">
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Name</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Email</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Phone</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Status</th>
-                      <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Actions</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Name</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Email</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Phone</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Status</th>
+                      <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-earth-50 dark:divide-earth-800">
@@ -302,10 +302,10 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                         </td>
                         <td className="px-6 py-5 text-right">
                           <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button onClick={() => openVendorForm(v)} className="p-2 text-earth-400 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit vendor ${v.name}`}>
+                            <button onClick={() => openVendorForm(v)} className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit vendor ${v.name}`}>
                               <Edit2 className="w-4 h-4" />
                             </button>
-                            <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-earth-400 hover:text-status-danger-600 hover:bg-status-danger-50 rounded-lg transition-all" aria-label={`Delete vendor ${v.name}`}>
+                            <button onClick={() => setDeleteVendorConfirm({ id: v.id, name: v.name })} className="p-2 text-earth-600 hover:text-status-danger-600 hover:bg-status-danger-50 rounded-lg transition-all" aria-label={`Delete vendor ${v.name}`}>
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
@@ -317,17 +317,17 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               </div>
             </div>
           ) : activeTab === 'orders' ? (
-            <div className="bg-lsc-white dark:bg-earth-900 rounded-3xl border border-earth-200 dark:border-earth-800 overflow-hidden shadow-soft-sm">
+            <div className="bg-lsc-white dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-800 overflow-hidden shadow-soft-sm">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="bg-earth-50/50 dark:bg-earth-900/50 border-b border-earth-100 dark:border-earth-800">
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">PO Number</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Vendor</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Amount</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Status</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Date</th>
-                      <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-[0.15em] text-earth-500">Actions</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">PO Number</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Vendor</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Amount</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Status</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Date</th>
+                      <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-[0.15em] text-earth-600">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-earth-50 dark:divide-earth-800">
@@ -341,13 +341,13 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                             {o.status}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-earth-500 dark:text-earth-500">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
+                        <td className="px-6 py-5 text-sm text-earth-600 dark:text-earth-500">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
                         <td className="px-6 py-5 text-right">
                           <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button onClick={() => openOrderForm(o)} className="p-2 text-earth-400 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit order ${o.po_number}`}>
+                            <button onClick={() => openOrderForm(o)} className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit order ${o.po_number}`}>
                               <Edit2 className="w-4 h-4" />
                             </button>
-                            <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-earth-400 hover:text-status-danger-600 hover:bg-status-danger-50 rounded-lg transition-all" aria-label={`Delete order ${o.po_number}`}>
+                            <button onClick={() => setDeleteOrderConfirm({ id: o.id, name: o.po_number })} className="p-2 text-earth-600 hover:text-status-danger-600 hover:bg-status-danger-50 rounded-lg transition-all" aria-label={`Delete order ${o.po_number}`}>
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
@@ -361,21 +361,21 @@ export default function AcquisitionManagementPage(): React.ReactElement {
           ) : activeTab === 'funds' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {funds.map((f) => (
-                <div key={f.id} className="group bg-lsc-white dark:bg-earth-900 rounded-3xl p-8 border border-earth-200 dark:border-earth-800 shadow-soft-sm hover:shadow-soft-md hover:scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+                <div key={f.id} className="group bg-lsc-white dark:bg-earth-900 rounded-xl p-8 border border-earth-200 dark:border-earth-800 shadow-soft-sm hover:shadow-soft-md hover:scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
                   <div className="flex justify-between items-start mb-8">
                     <h3 className="font-serif font-bold text-2xl text-lsc-dark dark:text-lsc-cream leading-tight">{f.name}</h3>
-                    <button onClick={() => openFundForm(f)} className="p-2 text-earth-400 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all opacity-0 group-hover:opacity-100" aria-label={`Edit fund ${f.name}`}>
+                    <button onClick={() => openFundForm(f)} className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all opacity-0 group-hover:opacity-100" aria-label={`Edit fund ${f.name}`}>
                       <Edit2 className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="space-y-6">
                     <div className="flex items-end justify-between">
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-400 dark:text-earth-500 mb-1">Available Balance</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-500 mb-1">Available Balance</p>
                         <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream tracking-tight">${(f.available_amount ?? 0).toLocaleString()}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-400 dark:text-earth-500 mb-1">Allocated</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-500 mb-1">Allocated</p>
                         <p className="text-xl font-bold text-lsc-rose tracking-tight">${(f.allocated_amount ?? 0).toLocaleString()}</p>
                       </div>
                     </div>
@@ -396,13 +396,13 @@ export default function AcquisitionManagementPage(): React.ReactElement {
 
         {showForm && (
           <ModalBackdrop onClose={() => setShowForm(false)} title="Dialog">
-            <div className="bg-lsc-white dark:bg-earth-900 rounded-3xl shadow-soft-lg w-full max-w-md border border-earth-200 dark:border-earth-800 motion-safe:animate-hero-fade-up-1">
+            <div className="bg-lsc-white dark:bg-earth-900 rounded-xl shadow-soft-lg w-full max-w-md border border-earth-200 dark:border-earth-800 motion-safe:animate-hero-fade-up-1">
               <div className="flex items-center justify-between p-6 border-b border-earth-100 dark:border-earth-800">
                 <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                   {activeTab === 'vendors' ? `${editingVendor ? 'Edit' : 'Add'} Vendor` : activeTab === 'orders' ? `${editingOrder ? 'Edit' : 'Create'} Order` : `${editingFund ? 'Edit' : 'Create'} Fund`}
                 </h2>
                 <button onClick={() => setShowForm(false)} className="p-2 hover:bg-earth-50 dark:hover:bg-earth-800 rounded-full transition-colors" aria-label={t('aria.authModals.close')}>
-                  <X className="w-5 h-5 text-earth-400" />
+                  <X className="w-5 h-5 text-earth-600" />
                 </button>
               </div>
               <form onSubmit={(e) => { e.preventDefault(); activeTab === 'vendors' ? saveVendor() : activeTab === 'orders' ? saveOrder() : saveFund(); }} className="p-8 space-y-6">
@@ -444,7 +444,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   </div>
                 )}
                 <div className="flex justify-end gap-3 pt-6 border-t border-earth-100 dark:border-earth-800">
-                  <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-6 py-2.5 text-earth-500 font-bold hover:bg-earth-50 dark:hover:bg-earth-800 rounded-xl transition-all disabled:opacity-50">
+                  <button type="button" onClick={() => setShowForm(false)} disabled={isSubmitting} className="px-6 py-2.5 text-earth-600 font-bold hover:bg-earth-50 dark:hover:bg-earth-800 rounded-xl transition-all disabled:opacity-50">
                     Cancel
                   </button>
                   <button type="submit" disabled={isSubmitting} className="px-8 py-2.5 bg-lsc-rose text-white font-bold rounded-xl flex items-center gap-2 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 shadow-md shadow-lsc-rose/20">

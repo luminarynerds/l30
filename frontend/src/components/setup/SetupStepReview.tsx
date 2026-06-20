@@ -151,7 +151,7 @@ export default function SetupStepReview({ config, onBack, onSubmit }: Props): Re
         {/* Footer tagline */}
         {config.tagline && (
           <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900 text-center border-t border-lsc-border dark:border-earth-700">
-            <p className="text-xs text-earth-500 italic">{config.tagline}</p>
+            <p className="text-xs text-earth-600 italic">{config.tagline}</p>
           </div>
         )}
       </div>

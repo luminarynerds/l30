@@ -670,7 +670,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
 
         {!reportData && !errorDetail && !isLoading && asyncState.kind === 'idle' && (
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-dashed border-lsc-border dark:border-earth-600 p-10 text-center">
-            <FileText className="w-10 h-10 mx-auto text-earth-400 mb-3" aria-hidden="true" />
+            <FileText className="w-10 h-10 mx-auto text-earth-600 mb-3" aria-hidden="true" />
             <p className="text-sm text-earth-600 dark:text-earth-400">
               {t('unifiedReports.emptyState')}
             </p>

@@ -32,14 +32,14 @@ export function NudgePanel({ nudge }: Props) {
   }
 
   return (
-    <div className="fixed bottom-0 right-0 z-50 w-80 max-h-[60vh] bg-lsc-white dark:bg-earth-800 shadow-xl border-l border-t border-lsc-border dark:border-earth-700 rounded-tl-xl p-5">
+    <div className="fixed bottom-0 right-0 z-50 w-80 max-h-[60vh] bg-lsc-white dark:bg-earth-800 shadow-lg border-l border-t border-lsc-border dark:border-earth-700 rounded-tl-xl p-5">
       <div className="flex items-start justify-between mb-3">
         <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           {nudge.content.title || 'Tip'}
         </h3>
         <button
           onClick={() => dismissNudge(nudge.id)}
-          className="p-1 text-earth-400 hover:text-earth-600"
+          className="p-1 text-earth-600 hover:text-earth-600"
           aria-label="Close"
         >
           <X className="w-4 h-4" />

@@ -191,7 +191,7 @@ export function CommunityResourcesSection({ onBack }: CommunityResourcesSectionP
                                     }}
                                     className={`px-2 py-0.5 text-xs rounded-full border ${(resource.page_contexts || []).includes(ctx.value)
                                       ? 'bg-lsc-rose/10 border-lsc-rose text-lsc-rose'
-                                      : 'border-lsc-border dark:border-earth-600 text-earth-500 dark:text-earth-400'}`}>
+                                      : 'border-lsc-border dark:border-earth-600 text-earth-600 dark:text-earth-400'}`}>
                                     {ctx.label}
                                   </button>
                                 ))}

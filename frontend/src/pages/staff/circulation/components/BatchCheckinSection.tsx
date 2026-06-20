@@ -337,7 +337,7 @@ export function BatchCheckinSection({
           }}
         >
           <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-lg w-full max-h-[80vh] overflow-y-auto"
+            className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[80vh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-label="Batch check-in summary"

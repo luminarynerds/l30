@@ -106,7 +106,7 @@ function RatingDialog({
         <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
           Returning <strong className="text-lsc-dark dark:text-lsc-cream">{title}</strong>
         </p>
-        <p className="text-xs text-earth-500 dark:text-earth-500 mb-4">
+        <p className="text-xs text-earth-600 dark:text-earth-500 mb-4">
           This will remove the book from your library. You can borrow it again later if available.
         </p>
 

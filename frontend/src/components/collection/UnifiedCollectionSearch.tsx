@@ -176,7 +176,7 @@ export default function UnifiedCollectionSearch() {
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
+            className={`px-3 py-1 text-xs rounded-lg font-medium transition-colors ${
               mode === m
                 ? "bg-lsc-rose text-white"
                 : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/60 hover:bg-lsc-rose/10"

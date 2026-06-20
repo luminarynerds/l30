@@ -111,7 +111,7 @@ export default function AdminPatronCategoriesPage(): React.ReactElement {
           </label>
           <button
             onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-1 px-3 py-2 bg-lsc-rose text-white text-sm font-medium rounded-md hover:bg-lsc-rose/90"
+            className="inline-flex items-center gap-1 px-3 py-2 bg-lsc-rose text-white text-sm font-medium rounded-lg hover:bg-lsc-rose/90"
           >
             <Plus className="w-4 h-4" aria-hidden="true" /> Add patron category
           </button>
@@ -243,7 +243,7 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
       className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
       onKeyDown={handleKeyDown}
     >
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-xl w-full max-w-md">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg w-full max-w-md">
         <div className="flex items-center justify-between px-5 py-3 border-b border-lsc-border dark:border-earth-700">
           <h2
             id="patron-cat-modal-title"

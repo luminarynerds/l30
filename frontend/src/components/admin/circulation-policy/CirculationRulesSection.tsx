@@ -243,7 +243,7 @@ export function CirculationRulesSection({ onBack }: CirculationRulesSectionProps
                                     onChange={(e) => setEditValues({ ...editValues, renewalLimit: safeInt(e.target.value, 0) })}
                                     className="w-12 px-1 py-0.5 border rounded text-xs bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream" />
                                   <button onClick={handleCellSave} className="text-status-success-600 hover:text-status-success-700" aria-label="Save cell"><Save className="w-3 h-3" /></button>
-                                  <button onClick={() => setEditingCell(null)} className="text-earth-500 hover:text-earth-700" aria-label="Cancel"><X className="w-3 h-3" /></button>
+                                  <button onClick={() => setEditingCell(null)} className="text-earth-600 hover:text-earth-700" aria-label="Cancel"><X className="w-3 h-3" /></button>
                                 </div>
                               ) : (
                                 <button onClick={() => handleCellClick(mat, pat)}

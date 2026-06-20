@@ -273,11 +273,11 @@ function BookCard({ item }: { item: CatalogItem }) {
           </Link>
         </h3>
         {item.author && (
-          <p className="text-sm text-earth-500 dark:text-cream-400 mt-1 truncate">{item.author}</p>
+          <p className="text-sm text-earth-600 dark:text-cream-400 mt-1 truncate">{item.author}</p>
         )}
 
         {item.description && (
-          <p className="text-sm text-earth-500 dark:text-cream-400 mt-2 line-clamp-2 leading-relaxed">
+          <p className="text-sm text-earth-600 dark:text-cream-400 mt-2 line-clamp-2 leading-relaxed">
             {item.description}
           </p>
         )}
@@ -328,7 +328,7 @@ function SidebarItem({ item, note }: {
           {item.title}
         </p>
         {item.author && (
-          <p className="text-xs text-earth-500 dark:text-cream-400 truncate">{item.author}</p>
+          <p className="text-xs text-earth-600 dark:text-cream-400 truncate">{item.author}</p>
         )}
         {status.kind !== 'unknown' && (
           <div className="mt-1">
@@ -336,7 +336,7 @@ function SidebarItem({ item, note }: {
           </div>
         )}
         {note && (
-          <p className="text-xs text-earth-400 dark:text-cream-500 italic truncate mt-0.5">{note}</p>
+          <p className="text-xs text-earth-600 dark:text-cream-500 italic truncate mt-0.5">{note}</p>
         )}
       </div>
     </Link>
@@ -465,7 +465,7 @@ export default function DiscoverPage(): React.ReactElement {
         <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           Discover
         </h1>
-        <p className="text-earth-500 dark:text-cream-400 mt-1">
+        <p className="text-earth-600 dark:text-cream-400 mt-1">
           Staff picks, new arrivals, and what neighbors are borrowing this month.
         </p>
       </div>
@@ -498,7 +498,7 @@ export default function DiscoverPage(): React.ReactElement {
         </div>
 
         {featuredLoading ? (
-          <div className="flex items-center justify-center h-64 text-earth-400">
+          <div className="flex items-center justify-center h-64 text-earth-600">
             <Loader2 className="w-8 h-8 animate-spin" aria-label="Loading featured items" />
           </div>
         ) : featuredItems.length > 0 ? (
@@ -518,7 +518,7 @@ export default function DiscoverPage(): React.ReactElement {
             </div>
           </div>
         ) : (
-          <div className="h-64 flex items-center justify-center text-earth-400 dark:text-cream-500 bg-lsc-cream dark:bg-earth-900 rounded-xl">
+          <div className="h-64 flex items-center justify-center text-earth-600 dark:text-cream-500 bg-lsc-cream dark:bg-earth-900 rounded-xl">
             <p>Check back soon for new arrivals</p>
           </div>
         )}
@@ -584,7 +584,7 @@ export default function DiscoverPage(): React.ReactElement {
           </div>
 
           {browseLoading ? (
-            <div className="flex items-center justify-center h-48 text-earth-400">
+            <div className="flex items-center justify-center h-48 text-earth-600">
               <Loader2 className="w-8 h-8 animate-spin" aria-label="Loading catalog" />
             </div>
           ) : browseItems.length > 0 ? (
@@ -594,7 +594,7 @@ export default function DiscoverPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 text-earth-400 dark:text-cream-500" role="tabpanel">
+            <div className="text-center py-12 text-earth-600 dark:text-cream-500" role="tabpanel">
               <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
               <p>No items found in this category</p>
             </div>
@@ -616,7 +616,7 @@ export default function DiscoverPage(): React.ReactElement {
         {/* Sidebar */}
         <aside className="hidden lg:block w-72 shrink-0 space-y-8">
           <section aria-label="Staff picks">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-earth-500 dark:text-cream-400 mb-4 flex items-center gap-2">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-earth-600 dark:text-cream-400 mb-4 flex items-center gap-2">
               <Star className="w-4 h-4 text-lsc-rose" aria-hidden="true" />
               {staffPicksDetail?.title || 'Staff Picks'}
             </h3>
@@ -637,7 +637,7 @@ export default function DiscoverPage(): React.ReactElement {
                   />
                 ))
               ) : (
-                <p className="text-sm text-earth-400 dark:text-cream-500 italic">
+                <p className="text-sm text-earth-600 dark:text-cream-500 italic">
                   Our librarians are curating picks — check back soon
                 </p>
               )}

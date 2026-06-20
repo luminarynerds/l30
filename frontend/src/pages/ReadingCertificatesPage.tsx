@@ -69,7 +69,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
             {cert.status}
           </span>
         </div>
-        <div className="mt-4 flex items-center gap-4 text-sm text-earth-500 dark:text-earth-400">
+        <div className="mt-4 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-400">
           <span className="flex items-center gap-1.5">
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             {cert.issued_to}
@@ -80,7 +80,7 @@ function CertificateCard({ cert }: { cert: ReadingCertificate }) {
           </span>
         </div>
         <div className="mt-3 pt-3 border-t border-earth-100 dark:border-earth-700 flex items-center justify-between">
-          <span className="text-xs font-mono text-earth-400 dark:text-earth-500">
+          <span className="text-xs font-mono text-earth-600 dark:text-earth-500">
             #{cert.certificate_code}
           </span>
           <button

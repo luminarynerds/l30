@@ -30,7 +30,7 @@ import {
 
 function RankChange({ change }: { change: number | null }) {
   if (change === null || change === 0) {
-    return <Minus className="w-4 h-4 text-earth-400 dark:text-earth-500" aria-hidden="true" />
+    return <Minus className="w-4 h-4 text-earth-600 dark:text-earth-500" aria-hidden="true" />
   }
   if (change > 0) {
     return (
@@ -107,7 +107,7 @@ function LeaderboardCard({
       <div className="flex items-start gap-3">
         <Trophy
           className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
-            isSelected ? 'text-lsc-rose' : 'text-earth-400 dark:text-earth-500'
+            isSelected ? 'text-lsc-rose' : 'text-earth-600 dark:text-earth-500'
           }`}
           aria-hidden="true"
         />
@@ -124,7 +124,7 @@ function LeaderboardCard({
               {leaderboard.description}
             </p>
           )}
-          <div className="flex items-center gap-3 mt-2 text-xs text-earth-500 dark:text-earth-400">
+          <div className="flex items-center gap-3 mt-2 text-xs text-earth-600 dark:text-earth-400">
             <span>{leaderboard.participant_count} participants</span>
             <span>{leaderboard.leaderboard_type.replace(/_/g, ' ')}</span>
           </div>
@@ -170,7 +170,7 @@ function EntriesTable({ data }: { data: LeaderboardWithEntries }) {
               <p className="text-lg font-bold text-lsc-rose dark:text-lsc-rose-light">
                 {entry.score.toLocaleString()}
               </p>
-              <p className="text-xs text-earth-500 dark:text-earth-400">
+              <p className="text-xs text-earth-600 dark:text-earth-400">
                 {metricLabel(data.leaderboard_type)}
               </p>
             </div>

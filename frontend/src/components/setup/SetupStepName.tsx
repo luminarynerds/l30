@@ -169,7 +169,7 @@ export default function SetupStepName({ config, onChange, onNext, embedded, hide
                   update('library_short_name', e.target.value)
                 }}
               />
-              <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">Auto-derived from name</p>
+              <p className="text-xs text-earth-600 dark:text-earth-400 mt-1">Auto-derived from name</p>
             </div>
             <div>
               <label htmlFor="contact_email" className={labelClass}>

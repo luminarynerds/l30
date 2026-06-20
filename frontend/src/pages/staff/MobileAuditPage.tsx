@@ -268,7 +268,7 @@ export default function MobileAuditPage(): React.ReactElement {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-500 pointer-events-none" />
+              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600 pointer-events-none" />
             </div>
           )}
         </div>
@@ -313,30 +313,30 @@ export default function MobileAuditPage(): React.ReactElement {
                     : `Duplicate: ${lastTitle}`}
           </span>
           {lastStatus === 'idle' ? (
-            <div className="rounded-2xl bg-lsc-white dark:bg-earth-800 border-2 border-lsc-border dark:border-earth-700 p-6 text-center">
+            <div className="rounded-xl bg-lsc-white dark:bg-earth-800 border-2 border-lsc-border dark:border-earth-700 p-6 text-center">
               <p className="text-lg text-lsc-dark/50 dark:text-lsc-cream/50">
                 {selectedAuditId ? 'Ready to scan' : 'Select an audit session above'}
               </p>
             </div>
           ) : lastStatus === 'in_order' ? (
-            <div className="rounded-2xl bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-400 dark:border-status-success-700 p-6 text-center">
+            <div className="rounded-xl bg-status-success-50 dark:bg-status-success-900/20 border-2 border-status-success-400 dark:border-status-success-700 p-6 text-center">
               <p className="text-3xl font-bold text-status-success-600 dark:text-status-success-400">IN ORDER</p>
               <p className="text-sm text-status-success-700/70 dark:text-status-success-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : lastStatus === 'out_of_order' ? (
-            <div className="rounded-2xl bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-400 dark:border-status-danger-700 p-6 text-center">
+            <div className="rounded-xl bg-status-danger-50 dark:bg-status-danger-900/20 border-2 border-status-danger-400 dark:border-status-danger-700 p-6 text-center">
               <p className="text-3xl font-bold text-status-danger-600 dark:text-status-danger-400">MISPLACED</p>
               <p className="text-sm text-status-danger-700/70 dark:text-status-danger-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : lastStatus === 'not_found' ? (
-            <div className="rounded-2xl bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-400 dark:border-status-warning-700 p-6 text-center">
+            <div className="rounded-xl bg-status-warning-50 dark:bg-status-warning-900/20 border-2 border-status-warning-400 dark:border-status-warning-700 p-6 text-center">
               <p className="text-3xl font-bold text-status-warning-600 dark:text-status-warning-400">NOT FOUND</p>
               <p className="text-sm text-status-warning-700/70 dark:text-status-warning-300/70 mt-1 truncate">{lastTitle}</p>
             </div>
           ) : (
-            <div className="rounded-2xl bg-earth-100 dark:bg-earth-700/50 border-2 border-earth-300 dark:border-earth-600 p-6 text-center">
-              <p className="text-3xl font-bold text-earth-500 dark:text-earth-400">DUPLICATE</p>
-              <p className="text-sm text-earth-500/70 dark:text-earth-400/70 mt-1 truncate">{lastTitle}</p>
+            <div className="rounded-xl bg-earth-100 dark:bg-earth-700/50 border-2 border-earth-300 dark:border-earth-600 p-6 text-center">
+              <p className="text-3xl font-bold text-earth-600 dark:text-earth-400">DUPLICATE</p>
+              <p className="text-sm text-earth-600/70 dark:text-earth-400/70 mt-1 truncate">{lastTitle}</p>
             </div>
           )}
         </div>

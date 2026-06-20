@@ -95,7 +95,7 @@ export default function ReaderSettingsDrawer({ open, onClose }: ReaderSettingsDr
       >
       <div
         ref={panelRef}
-        className="absolute right-0 top-0 h-full w-full max-w-sm bg-lsc-cream dark:bg-earth-900 shadow-xl flex flex-col"
+        className="absolute right-0 top-0 h-full w-full max-w-sm bg-lsc-cream dark:bg-earth-900 shadow-lg flex flex-col"
       >
         <div className="flex items-center justify-between px-4 h-14 border-b border-black/10 dark:border-white/10">
           <h2 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream">Reading settings</h2>

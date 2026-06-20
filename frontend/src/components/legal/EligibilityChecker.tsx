@@ -103,7 +103,7 @@ export default function EligibilityChecker(): React.ReactElement {
               ) : r.status === 'may_be_eligible' ? (
                 <AlertCircle className="w-5 h-5 text-status-warning-600 dark:text-status-warning-400 flex-shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="w-5 h-5 text-earth-400 dark:text-earth-500 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-earth-600 dark:text-earth-500 flex-shrink-0 mt-0.5" />
               )}
               <div className="flex-1">
                 <p className="font-medium text-sm text-lsc-dark dark:text-earth-50">{r.provider_name}</p>

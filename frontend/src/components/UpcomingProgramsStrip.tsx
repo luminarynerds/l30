@@ -67,18 +67,18 @@ export default function UpcomingProgramsStrip({
           return (
             <article
               key={event.id}
-              className="group rounded-2xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 hover:border-lsc-rose/40 motion-safe:hover:scale-[1.01] motion-safe:transition-transform transition-colors overflow-hidden"
+              className="group rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800/40 hover:border-lsc-rose/40 motion-safe:hover:scale-[1.01] motion-safe:transition-transform transition-colors overflow-hidden"
             >
               <Link
                 to={`/events/${event.id}`}
-                className="flex flex-col p-5 gap-3 min-h-[13rem] h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-2xl"
+                className="flex flex-col p-5 gap-3 min-h-[13rem] h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 rounded-xl"
               >
                 {/* Slot 1: date + time */}
                 <div className="flex items-baseline gap-2 font-mono text-xs uppercase tracking-[0.2em] text-lsc-rose">
                   <Calendar className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
                   <time dateTime={event.start_time}>
                     {day} {date}
-                    <span className="text-earth-500 dark:text-earth-500 mx-1.5" aria-hidden="true">
+                    <span className="text-earth-600 dark:text-earth-500 mx-1.5" aria-hidden="true">
                       &middot;
                     </span>
                     {time}

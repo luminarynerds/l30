@@ -183,7 +183,7 @@ export default function AdminMoodCategoriesPage(): React.ReactElement {
       actions={
         <button
           onClick={() => setCreating(true)}
-          className="inline-flex items-center gap-1 px-3 py-2 bg-lsc-rose text-white text-sm font-medium rounded-md hover:bg-lsc-rose/90"
+          className="inline-flex items-center gap-1 px-3 py-2 bg-lsc-rose text-white text-sm font-medium rounded-lg hover:bg-lsc-rose/90"
         >
           <Plus className="w-4 h-4" /> Add bucket
         </button>
@@ -332,7 +332,7 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-3 border-b border-lsc-border dark:border-earth-700">
           <h2 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">

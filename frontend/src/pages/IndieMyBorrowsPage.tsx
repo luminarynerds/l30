@@ -308,7 +308,7 @@ export default function IndieMyBorrowsPage() {
                           className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-earth-400 resize-none focus:outline-none focus:ring-1 focus:ring-lsc-blue"
                         />
                         <div className="flex items-center justify-between mt-2">
-                          <span className="text-xs text-earth-500">{returnReviewText.length}/2000</span>
+                          <span className="text-xs text-earth-600">{returnReviewText.length}/2000</span>
                           <div className="flex gap-2">
                             <button
                               onClick={() => { setReturningId(null); setReturnRating(0); setReturnReviewText('') }}

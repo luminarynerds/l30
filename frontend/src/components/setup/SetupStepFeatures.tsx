@@ -253,9 +253,9 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext, em
         >
           <span className="font-medium text-lsc-dark dark:text-lsc-cream">Customize</span>
           {customizeOpen ? (
-            <ChevronUp aria-hidden="true" className="w-5 h-5 text-earth-500" />
+            <ChevronUp aria-hidden="true" className="w-5 h-5 text-earth-600" />
           ) : (
-            <ChevronDown aria-hidden="true" className="w-5 h-5 text-earth-500" />
+            <ChevronDown aria-hidden="true" className="w-5 h-5 text-earth-600" />
           )}
         </button>
 
@@ -263,7 +263,7 @@ export default function SetupStepFeatures({ config, onChange, onBack, onNext, em
           <div className="px-6 pb-6 space-y-6">
             {FEATURE_GROUPS.map((group) => (
               <div key={group.label}>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-earth-500 dark:text-earth-400 mb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-3">
                   {group.label}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

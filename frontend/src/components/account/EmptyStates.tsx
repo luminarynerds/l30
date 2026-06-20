@@ -115,8 +115,8 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {/* Library tip */}
       {showTip && (
         <div className="flex items-center justify-center gap-1.5 max-w-sm mx-auto mt-4 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
-          <Lightbulb className="w-3.5 h-3.5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
-          <p className="text-xs text-earth-400 dark:text-earth-500 italic">{tip}</p>
+          <Lightbulb className="w-3.5 h-3.5 text-earth-600 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
+          <p className="text-xs text-earth-600 dark:text-earth-500 italic">{tip}</p>
         </div>
       )}
     </div>

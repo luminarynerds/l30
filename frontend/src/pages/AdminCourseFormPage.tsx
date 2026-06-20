@@ -937,7 +937,7 @@ export default function AdminCourseFormPage() {
             fixed inset-y-0 right-0 z-50 w-80 max-w-full
             bg-lsc-white dark:bg-earth-800
             border-l border-lsc-border dark:border-earth-700
-            shadow-xl flex flex-col
+            shadow-lg flex flex-col
           "
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-lsc-border dark:border-earth-700">

@@ -327,7 +327,7 @@ export default function MinutesSection({
         <div className="flex items-center gap-1 bg-lsc-cream dark:bg-earth-700 rounded-lg p-1">
           <button
             onClick={() => setViewMode('list')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               viewMode === 'list'
                 ? 'bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
@@ -339,7 +339,7 @@ export default function MinutesSection({
           </button>
           <button
             onClick={() => setViewMode('timeline')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
               viewMode === 'timeline'
                 ? 'bg-lsc-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm'
                 : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'

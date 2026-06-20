@@ -51,8 +51,8 @@ function DetailRow({ icon: Icon, label, value }: { icon: React.ElementType; labe
   if (!value) return null
   return (
     <div className="flex items-start gap-2 text-sm">
-      <Icon className="w-4 h-4 mt-0.5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
-      <span className="text-earth-500 dark:text-earth-400 min-w-[100px]">{label}:</span>
+      <Icon className="w-4 h-4 mt-0.5 text-earth-600 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
+      <span className="text-earth-600 dark:text-earth-400 min-w-[100px]">{label}:</span>
       <span className="text-lsc-dark dark:text-lsc-cream">{value}</span>
     </div>
   )
@@ -68,23 +68,23 @@ function FoundItemRow({ item }: { item: FoundItem }) {
         className="w-full text-left px-4 py-3 flex items-center gap-4 hover:bg-earth-50 dark:hover:bg-earth-800/50 transition-colors min-h-[44px]"
         aria-expanded={expanded}
       >
-        <Package className="w-5 h-5 text-earth-400 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
+        <Package className="w-5 h-5 text-earth-600 dark:text-earth-500 flex-shrink-0" aria-hidden="true" />
         <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-x-4 gap-y-1 items-center">
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
             {item.description}
           </span>
-          <span className="text-xs text-earth-500 dark:text-earth-400 capitalize hidden sm:block">
+          <span className="text-xs text-earth-600 dark:text-earth-400 capitalize hidden sm:block">
             {item.category}
           </span>
-          <span className="text-xs text-earth-500 dark:text-earth-400 hidden sm:block">
+          <span className="text-xs text-earth-600 dark:text-earth-400 hidden sm:block">
             {formatDate(item.date_found)}
           </span>
           <StatusBadge status={item.status} />
         </div>
         {expanded ? (
-          <ChevronUp className="w-4 h-4 text-earth-400 flex-shrink-0" aria-hidden="true" />
+          <ChevronUp className="w-4 h-4 text-earth-600 flex-shrink-0" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-earth-400 flex-shrink-0" aria-hidden="true" />
+          <ChevronDown className="w-4 h-4 text-earth-600 flex-shrink-0" aria-hidden="true" />
         )}
       </button>
 
@@ -179,7 +179,7 @@ const StaffFoundItemsPage: React.FC = () => {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-600" aria-hidden="true" />
           <input
             type="text"
             placeholder="Search items..."
@@ -206,7 +206,7 @@ const StaffFoundItemsPage: React.FC = () => {
       {filtered.length === 0 && !loading ? (
         <div className="text-center py-12">
           <Package className="w-12 h-12 mx-auto text-earth-300 dark:text-earth-600 mb-3" aria-hidden="true" />
-          <p className="text-earth-500 dark:text-earth-400">
+          <p className="text-earth-600 dark:text-earth-400">
             {searchQuery || statusFilter ? "No items match your filters." : "No found items recorded yet."}
           </p>
         </div>
