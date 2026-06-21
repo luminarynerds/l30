@@ -5,8 +5,10 @@ from fastapi import APIRouter
 from ._legacy import legacy_router
 from .connection_groups import router as connection_groups_router
 from .home_visits import router as home_visits_router
+from .resource_guide import router as resource_guide_router
 
 router = APIRouter(prefix="/parent-onboarding", tags=["parent-onboarding"])
 router.include_router(legacy_router)
 router.include_router(connection_groups_router)
 router.include_router(home_visits_router)
+router.include_router(resource_guide_router)

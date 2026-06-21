@@ -4,11 +4,12 @@
 from ._legacy import (
     ParentOnboardingSessionService,
     CareCoordinatorService, ChildcareService, PickupNotAuthorized,
-    ServiceEnrollmentService, ResourceGuideService,
+    ServiceEnrollmentService,
     ParentOnboardingDashboardService, PartnerAgencyService,
     FollowupService, ReferralService, ResourceHandoutService,
     SessionHandoutService,
 )
+from .resource_guide import ResourceGuideService
 from .home_visits import (
     InvalidHomeVisitTransitionError, HomeVisitService, HomeVisitSafetyService,
 )
