@@ -15,7 +15,7 @@ from ...models.parent_onboarding import (
     ServiceEnrollmentFacilitation,
 )
 from ...models.user import User
-from ._legacy import CareCoordinatorService
+from .sessions import CareCoordinatorService
 
 
 class ParentOnboardingDashboardService:

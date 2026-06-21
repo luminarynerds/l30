@@ -10,7 +10,15 @@
  */
 import api from '@/lib/api-client';
 import { API_BASE } from '@/api/types'
-import type { EnrollmentFacilitationStatus } from './parent-onboarding-api';
+// EnrollmentFacilitationStatus moved here from parent-onboarding-api.ts barrel
+export type EnrollmentFacilitationStatus =
+  | 'identified'
+  | 'contacted'
+  | 'application_started'
+  | 'application_submitted'
+  | 'enrolled'
+  | 'denied'
+  | 'withdrawn';
 
 // ============================================================================
 // Helper Functions (local copy — identical to parent-onboarding-api.ts)

@@ -10,20 +10,145 @@
  */
 import api from '@/lib/api-client';
 import { API_BASE } from '@/api/types'
-import type {
-  HomeVisitPurpose,
-  HomeVisitStatus,
-  ParentHomeVisit,
-  HomeVisitConfirmRequest,
-  HomeVisitCompleteRequest,
-  HomeVisitCancelRequest,
-  HomeVisitRescheduleRequest,
-  HomeVisitRescheduleResult,
-  HomeVisitConflictCheck,
-  HomeVisitStatusHistoryResult,
-  HomeVisitSafetyResponse,
-  OverdueHomeVisitSummary,
-} from './parent-onboarding-api';
+// ============================================================================
+// Home Visit core types
+// (moved here from parent-onboarding-api.ts; re-exported via the barrel)
+// ============================================================================
+
+export type HomeVisitPurpose =
+  | 'intake'
+  | 'resource_delivery'
+  | 'check_in'
+  | 'service_enrollment'
+  | 'follow_up';
+
+export type HomeVisitStatus =
+  | 'scheduled'
+  | 'confirmed'
+  | 'completed'
+  | 'cancelled'
+  | 'rescheduled';
+
+export interface ParentHomeVisit {
+  id: number;
+  patron_id: number;
+  patron_name?: string;
+  visitor_id: number;
+  visitor_name?: string;
+  purpose: HomeVisitPurpose;
+  status: HomeVisitStatus;
+  scheduled_date: string;
+  scheduled_time?: string;
+  address?: string;
+  duration_minutes?: number;
+  notes?: string;
+  outcomes?: string;
+  resources_delivered?: string[];
+  follow_up_needed: boolean;
+  follow_up_date?: string;
+  completed_at?: string;
+  cancelled_reason?: string;
+  // Reschedule back-link id added by home_visit_mutations_001. The
+  // older `rescheduled_to` string field is kept for back-compat (it was
+  // a date) but new code should reach for `rescheduled_to_id` and look
+  // up the replacement visit in the list.
+  rescheduled_to?: string;
+  rescheduled_to_id?: number | null;
+  created_at: string;
+  // Lone-worker safety check-in fields (feature flag: home_visit_safety_enabled).
+  // All five are optional/nullable so old visits load without changes.
+  safety_checkin_at?: string | null;
+  safety_checkout_at?: string | null;
+  safety_checkout_due_at?: string | null;
+  safety_buddy_user_id?: number | null;
+  safety_overdue_flagged_at?: string | null;
+}
+
+// ---- Status-mutation request/response types (home_visit_mutations_001) ----
+
+export interface HomeVisitConfirmRequest {
+  reason?: string;
+}
+
+export interface HomeVisitCompleteRequest {
+  outcomes: string;
+  resources_delivered: string[];
+  follow_up_needed?: boolean;
+  follow_up_date?: string;
+  follow_up_notes?: string;
+  referrals?: string[];
+}
+
+export interface HomeVisitCancelRequest {
+  cancelled_reason: string;
+  notify_acknowledged?: boolean;
+}
+
+export interface HomeVisitRescheduleRequest {
+  new_scheduled_date: string;
+  new_scheduled_time?: string;
+  duration_minutes?: number;
+  reason: string;
+}
+
+export interface HomeVisitRescheduleResult {
+  visit: ParentHomeVisit;
+  replacement_visit: ParentHomeVisit;
+}
+
+export interface HomeVisitConflictItem {
+  id: number;
+  scheduled_date: string;
+  scheduled_time?: string;
+  patron_id: number;
+  patron_name?: string;
+  status: HomeVisitStatus;
+}
+
+export interface HomeVisitConflictCheck {
+  has_conflict: boolean;
+  conflicting_visits: HomeVisitConflictItem[];
+}
+
+export interface HomeVisitStatusHistoryItem {
+  id: number;
+  visit_id: number;
+  from_status?: HomeVisitStatus;
+  to_status: HomeVisitStatus;
+  changed_by_id?: number;
+  changed_by_name?: string;
+  changed_at: string;
+  reason?: string;
+  metadata_json?: Record<string, unknown> | null;
+}
+
+export interface HomeVisitStatusHistoryResult {
+  history: HomeVisitStatusHistoryItem[];
+  total: number;
+}
+
+export interface HomeVisitSafetyResponse {
+  visit_id: number;
+  safety_checkin_at?: string | null;
+  safety_checkout_at?: string | null;
+  safety_checkout_due_at?: string | null;
+  safety_buddy_user_id?: number | null;
+  buddy_warning?: string | null;
+}
+
+export interface OverdueHomeVisitSummary {
+  visit_id: number;
+  visitor_id?: number | null;
+  visitor_name?: string | null;
+  safety_buddy_user_id?: number | null;
+  safety_buddy_name?: string | null;
+  safety_checkin_at: string;
+  safety_checkout_due_at: string;
+  safety_overdue_flagged_at?: string | null;
+  address?: string | null;
+  scheduled_date: string;
+  minutes_overdue: number;
+}
 
 // ============================================================================
 // Home Visit Access Notes types
