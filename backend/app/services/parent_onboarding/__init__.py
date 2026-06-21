@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Parent-onboarding service package."""
 from ._legacy import (
-    InvalidHomeVisitTransitionError, ParentOnboardingSessionService,
+    ParentOnboardingSessionService,
     CareCoordinatorService, ChildcareService, PickupNotAuthorized,
-    ServiceEnrollmentService, HomeVisitService,
-    HomeVisitSafetyService, ResourceGuideService,
+    ServiceEnrollmentService, ResourceGuideService,
     ParentOnboardingDashboardService, PartnerAgencyService,
     FollowupService, ReferralService, ResourceHandoutService,
     SessionHandoutService,
+)
+from .home_visits import (
+    InvalidHomeVisitTransitionError, HomeVisitService, HomeVisitSafetyService,
 )
 from .connection_groups import ConnectionGroupService
 __all__ = [
