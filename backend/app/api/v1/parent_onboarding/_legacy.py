@@ -29,7 +29,6 @@ from ....models.parent_onboarding import (
     HomeVisitAccessNotes,
     ParentConnectionGroup, ParentConnectionGroupMeeting, ParentConnectionGroupMember,
     ParentHomeVisit, ParentOnboardingSession,
-    ServiceEnrollmentFacilitation,
 )
 from ....models.user import User, UserRole
 from ....schemas.parent_onboarding import (
@@ -67,8 +66,6 @@ from ....schemas.parent_onboarding import (
     ParentOnboardingSessionComplete, ParentOnboardingSessionCreate,
     ParentOnboardingSessionListResponse, ParentOnboardingSessionResponse,
     ParentOnboardingSessionUpdate,
-    ServiceEnrollmentCreate, ServiceEnrollmentListResponse,
-    ServiceEnrollmentResponse, ServiceEnrollmentUpdate,
 )
 from ....services.organization_features_service import OrganizationFeaturesService
 from ....services.parent_onboarding import (
@@ -76,7 +73,6 @@ from ....services.parent_onboarding import (
     HomeVisitSafetyService, HomeVisitService, InvalidHomeVisitTransitionError,
     ParentOnboardingDashboardService,
     ParentOnboardingSessionService, PickupNotAuthorized,
-    ServiceEnrollmentService,
 )
 from ....services.organization_features_service import OrganizationFeaturesService
 from ....services import home_visit_day_plan_service as day_plan_service
@@ -714,60 +710,8 @@ async def get_childcare_roster(
 
 
 # ============================================================================
-# Component 6: Service Enrollments
+# Component 6: Service Enrollments  →  service_enrollments.py
 # ============================================================================
-
-@legacy_router.post("/service-enrollments", response_model=ServiceEnrollmentResponse, status_code=status.HTTP_201_CREATED)
-async def create_service_enrollment(
-    data: ServiceEnrollmentCreate,
-    current_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Start a service enrollment facilitation (staff-only)."""
-    enrollment = await ServiceEnrollmentService.create_enrollment(db, data.model_dump())
-    return ServiceEnrollmentResponse.model_validate(enrollment)
-
-
-@legacy_router.get("/service-enrollments", response_model=ServiceEnrollmentListResponse)
-async def list_service_enrollments(
-    patron_id: Optional[int] = None,
-    status_filter: Optional[str] = Query(None, alias="status"),
-    limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0),
-    current_user: User = Depends(require_authenticated),
-    db: AsyncSession = Depends(get_db),
-):
-    """List service enrollments."""
-    enrollments, total = await ServiceEnrollmentService.list_enrollments(
-        db, patron_id=patron_id, status=status_filter,
-        limit=limit, offset=offset,
-    )
-    return ServiceEnrollmentListResponse(
-        enrollments=[ServiceEnrollmentResponse.model_validate(e) for e in enrollments],
-        total=total, limit=limit, offset=offset,
-    )
-
-
-@legacy_router.patch("/service-enrollments/{enrollment_id}", response_model=ServiceEnrollmentResponse)
-async def update_service_enrollment(
-    enrollment_id: int,
-    data: ServiceEnrollmentUpdate,
-    current_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Update a service enrollment (staff-only)."""
-    result = await db.execute(
-        select(ServiceEnrollmentFacilitation).where(ServiceEnrollmentFacilitation.id == enrollment_id)
-    )
-    enrollment = result.scalar_one_or_none()
-    if not enrollment:
-        raise HTTPException(status_code=404, detail="Enrollment not found")
-    for key, value in data.model_dump(exclude_unset=True).items():
-        setattr(enrollment, key, value)
-    await db.flush()
-    await db.refresh(enrollment)
-    return ServiceEnrollmentResponse.model_validate(enrollment)
-
 
 # ============================================================================
 # Component 7: Home Visits
