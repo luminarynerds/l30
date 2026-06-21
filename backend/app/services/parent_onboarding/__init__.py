@@ -4,10 +4,10 @@
 from ._legacy import (
     ParentOnboardingSessionService,
     CareCoordinatorService,
-    ParentOnboardingDashboardService,
     FollowupService, ReferralService, ResourceHandoutService,
     SessionHandoutService,
 )
+from .reports import ParentOnboardingDashboardService
 from .childcare import ChildcareService, PickupNotAuthorized
 from .resource_guide import ResourceGuideService
 from .home_visits import (
