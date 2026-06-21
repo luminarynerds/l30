@@ -3,11 +3,12 @@
 """Parent-onboarding service package."""
 from ._legacy import (
     ParentOnboardingSessionService,
-    CareCoordinatorService, ChildcareService, PickupNotAuthorized,
+    CareCoordinatorService,
     ParentOnboardingDashboardService,
     FollowupService, ReferralService, ResourceHandoutService,
     SessionHandoutService,
 )
+from .childcare import ChildcareService, PickupNotAuthorized
 from .resource_guide import ResourceGuideService
 from .home_visits import (
     InvalidHomeVisitTransitionError, HomeVisitService, HomeVisitSafetyService,

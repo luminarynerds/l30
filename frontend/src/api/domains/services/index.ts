@@ -68,3 +68,5 @@ export * from './pii-access-log-api'
 // ==================== Conflict Resolutions ====================
 // createTemplate, listTemplates: law-enforcement-api vs program-planning-api → prefer program-planning-api
 export { createTemplate, listTemplates } from './program-planning-api'
+
+export * from './parent-onboarding-childcare-api'
