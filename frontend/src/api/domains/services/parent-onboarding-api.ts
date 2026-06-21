@@ -27,6 +27,7 @@ function buildQueryString(params?: Record<string, unknown>): string {
 export * from './parent-onboarding-connection-groups-api';
 export * from './parent-onboarding-home-visits-api';
 export * from './parent-onboarding-resource-guide-api';
+export * from './parent-onboarding-service-enrollments-api';
 
 // ============================================================================
 // Types
@@ -253,26 +254,6 @@ export interface ChildcareRosterResponse {
 
 
 
-export interface ServiceEnrollment {
-  id: number;
-  patron_id: number;
-  patron_name?: string;
-  service_name: string;
-  service_provider?: string;
-  status: EnrollmentFacilitationStatus;
-  coordinator_id?: number;
-  coordinator_name?: string;
-  identified_date: string;
-  contacted_date?: string;
-  application_date?: string;
-  enrollment_date?: string;
-  denial_reason?: string;
-  withdrawal_reason?: string;
-  notes?: string;
-  follow_up_date?: string;
-  created_at: string;
-  updated_at?: string;
-}
 
 export interface ParentHomeVisit {
   id: number;
@@ -612,40 +593,6 @@ export async function checkoutChildcareRegistration(
     `${API_BASE}/parent-onboarding/childcare/registrations/${registrationId}/checkout`,
     data,
   );
-}
-
-// ============================================================================
-// Service Enrollments API
-// ============================================================================
-
-export async function createServiceEnrollment(data: {
-  patron_id: number;
-  service_name: string;
-  service_provider?: string;
-  coordinator_id?: number;
-  notes?: string;
-}): Promise<ServiceEnrollment> {
-  return api.post<ServiceEnrollment>(`${API_BASE}/parent-onboarding/service-enrollments`, data);
-}
-
-export async function listServiceEnrollments(params?: {
-  status?: EnrollmentFacilitationStatus;
-  patron_id?: number;
-  coordinator_id?: number;
-  search?: string;
-  limit?: number;
-  offset?: number;
-}): Promise<{ enrollments: ServiceEnrollment[]; total: number }> {
-  return api.get(`${API_BASE}/parent-onboarding/service-enrollments${buildQueryString(params)}`);
-}
-
-export async function updateServiceEnrollmentStatus(id: number, data: {
-  status: EnrollmentFacilitationStatus;
-  denial_reason?: string;
-  withdrawal_reason?: string;
-  notes?: string;
-}): Promise<ServiceEnrollment> {
-  return api.post<ServiceEnrollment>(`${API_BASE}/parent-onboarding/service-enrollments/${id}/status`, data);
 }
 
 // ============================================================================

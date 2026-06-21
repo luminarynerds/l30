@@ -4,8 +4,7 @@
 from ._legacy import (
     ParentOnboardingSessionService,
     CareCoordinatorService, ChildcareService, PickupNotAuthorized,
-    ServiceEnrollmentService,
-    ParentOnboardingDashboardService, PartnerAgencyService,
+    ParentOnboardingDashboardService,
     FollowupService, ReferralService, ResourceHandoutService,
     SessionHandoutService,
 )
@@ -14,6 +13,7 @@ from .home_visits import (
     InvalidHomeVisitTransitionError, HomeVisitService, HomeVisitSafetyService,
 )
 from .connection_groups import ConnectionGroupService
+from .service_enrollments import ServiceEnrollmentService, PartnerAgencyService
 __all__ = [
     "InvalidHomeVisitTransitionError", "ParentOnboardingSessionService",
     "CareCoordinatorService", "ChildcareService", "PickupNotAuthorized",
