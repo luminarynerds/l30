@@ -80,14 +80,14 @@ from ....services import pii_access_log_service
 from ..auth import get_current_user
 from ..dependencies import require_authenticated, require_library_admin, require_staff
 
-legacy_router = APIRouter()
+router = APIRouter()
 
 
 # ============================================================================
 # Component 1: Welcome Onboarding Sessions
 # ============================================================================
 
-@legacy_router.post("/sessions", response_model=ParentOnboardingSessionResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/sessions", response_model=ParentOnboardingSessionResponse, status_code=status.HTTP_201_CREATED)
 async def create_session(
     data: ParentOnboardingSessionCreate,
     current_user: User = Depends(require_staff),
@@ -98,7 +98,7 @@ async def create_session(
     return ParentOnboardingSessionResponse.model_validate(session)
 
 
-@legacy_router.get("/sessions", response_model=ParentOnboardingSessionListResponse)
+@router.get("/sessions", response_model=ParentOnboardingSessionListResponse)
 async def list_sessions(
     status_filter: Optional[str] = Query(None, alias="status"),
     branch_id: Optional[int] = None,
@@ -120,7 +120,7 @@ async def list_sessions(
     )
 
 
-@legacy_router.get("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
+@router.get("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
 async def get_session(
     session_id: int,
     current_user: User = Depends(require_authenticated),
@@ -133,7 +133,7 @@ async def get_session(
     return ParentOnboardingSessionResponse.model_validate(session)
 
 
-@legacy_router.patch("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
+@router.patch("/sessions/{session_id}", response_model=ParentOnboardingSessionResponse)
 async def update_session(
     session_id: int,
     data: ParentOnboardingSessionUpdate,
@@ -151,7 +151,7 @@ async def update_session(
     return ParentOnboardingSessionResponse.model_validate(session)
 
 
-@legacy_router.post("/sessions/{session_id}/complete", response_model=ParentOnboardingSessionResponse)
+@router.post("/sessions/{session_id}/complete", response_model=ParentOnboardingSessionResponse)
 async def complete_session(
     session_id: int,
     data: ParentOnboardingSessionComplete,
@@ -170,7 +170,7 @@ async def complete_session(
 # Component 2: Care Coordinator
 # ============================================================================
 
-@legacy_router.post("/care-assignments", response_model=CareCoordinatorAssignmentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/care-assignments", response_model=CareCoordinatorAssignmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_care_assignment(
     data: CareCoordinatorAssignmentCreate,
     current_user: User = Depends(require_staff),
@@ -181,7 +181,7 @@ async def create_care_assignment(
     return CareCoordinatorAssignmentResponse.model_validate(assignment)
 
 
-@legacy_router.get("/care-assignments", response_model=CareCoordinatorAssignmentListResponse)
+@router.get("/care-assignments", response_model=CareCoordinatorAssignmentListResponse)
 async def list_care_assignments(
     status_filter: Optional[str] = Query(None, alias="status"),
     coordinator_id: Optional[int] = None,
@@ -202,7 +202,7 @@ async def list_care_assignments(
     )
 
 
-@legacy_router.get("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
+@router.get("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
 async def get_care_assignment(
     assignment_id: int,
     current_user: User = Depends(require_staff),
@@ -215,7 +215,7 @@ async def get_care_assignment(
     return CareCoordinatorAssignmentResponse.model_validate(assignment)
 
 
-@legacy_router.patch("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
+@router.patch("/care-assignments/{assignment_id}", response_model=CareCoordinatorAssignmentResponse)
 async def update_care_assignment(
     assignment_id: int,
     data: CareCoordinatorAssignmentUpdate,
@@ -233,7 +233,7 @@ async def update_care_assignment(
     return CareCoordinatorAssignmentResponse.model_validate(assignment)
 
 
-@legacy_router.post("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInResponse, status_code=status.HTTP_201_CREATED)
 async def create_check_in(
     assignment_id: int,
     data: CareCheckInCreate,
@@ -248,7 +248,7 @@ async def create_check_in(
     return CareCheckInResponse.model_validate(check_in)
 
 
-@legacy_router.get("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInListResponse)
+@router.get("/care-assignments/{assignment_id}/check-ins", response_model=CareCheckInListResponse)
 async def list_check_ins(
     assignment_id: int,
     limit: int = Query(50, ge=1, le=100),
@@ -371,7 +371,7 @@ def _compose_referral_response(
 
 # ----- Partner-agency autocomplete -----------------------------------------
 
-@legacy_router.get(
+@router.get(
     "/partner-agencies",
     response_model=PartnerAgencyListResponse,
 )
@@ -396,7 +396,7 @@ async def list_partner_agencies(
 
 # ----- Followups -----------------------------------------------------------
 
-@legacy_router.get(
+@router.get(
     "/sessions/{session_id}/followups",
     response_model=FollowupListResponse,
 )
@@ -418,7 +418,7 @@ async def list_session_followups(
     )
 
 
-@legacy_router.post(
+@router.post(
     "/sessions/{session_id}/followups",
     response_model=FollowupResponse,
     status_code=status.HTTP_201_CREATED,
@@ -446,7 +446,7 @@ async def create_session_followup(
     return _compose_followup_response(followup)
 
 
-@legacy_router.patch(
+@router.patch(
     "/followups/{followup_id}",
     response_model=FollowupResponse,
 )
@@ -473,7 +473,7 @@ async def update_followup(
     return _compose_followup_response(followup)
 
 
-@legacy_router.post(
+@router.post(
     "/followups/{followup_id}/complete",
     response_model=FollowupResponse,
 )
@@ -498,7 +498,7 @@ async def complete_followup(
     return _compose_followup_response(followup)
 
 
-@legacy_router.delete(
+@router.delete(
     "/followups/{followup_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -517,7 +517,7 @@ async def delete_followup(
 
 # ----- Referrals -----------------------------------------------------------
 
-@legacy_router.get(
+@router.get(
     "/sessions/{session_id}/referrals",
     response_model=ReferralListResponse,
 )
@@ -537,7 +537,7 @@ async def list_session_referrals(
     )
 
 
-@legacy_router.post(
+@router.post(
     "/sessions/{session_id}/referrals",
     response_model=ReferralResponse,
     status_code=status.HTTP_201_CREATED,
@@ -574,7 +574,7 @@ async def create_session_referral(
     return _compose_referral_response(referral)
 
 
-@legacy_router.patch(
+@router.patch(
     "/referrals/{referral_id}",
     response_model=ReferralResponse,
 )
@@ -595,7 +595,7 @@ async def update_referral(
     return _compose_referral_response(referral)
 
 
-@legacy_router.delete(
+@router.delete(
     "/referrals/{referral_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -706,7 +706,7 @@ def _compose_session_handout_response(
 # ----- Catalog (staff-readable, admin CRUD deferred) ------------------------
 
 
-@legacy_router.get(
+@router.get(
     "/handouts",
     response_model=ResourceHandoutListResponse,
 )
@@ -746,7 +746,7 @@ async def list_resource_handouts(
 # ----- Session assignments --------------------------------------------------
 
 
-@legacy_router.get(
+@router.get(
     "/sessions/{session_id}/handouts",
     response_model=SessionHandoutListResponse,
 )
@@ -784,7 +784,7 @@ async def list_session_handouts(
     )
 
 
-@legacy_router.post(
+@router.post(
     "/sessions/{session_id}/handouts",
     response_model=SessionHandoutResponse,
     status_code=status.HTTP_201_CREATED,
@@ -836,7 +836,7 @@ async def create_session_handout(
     return _compose_session_handout_response(assignment)
 
 
-@legacy_router.delete(
+@router.delete(
     "/sessions/{session_id}/handouts/{assignment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
 )
@@ -865,7 +865,7 @@ async def delete_session_handout(
 # ----- Print packet (501 stub, behind the Resources print-handout-mode dep) -
 
 
-@legacy_router.post(
+@router.post(
     "/sessions/{session_id}/handouts/print-packet",
     status_code=status.HTTP_501_NOT_IMPLEMENTED,
 )
