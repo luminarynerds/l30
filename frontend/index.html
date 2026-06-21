@@ -74,6 +74,38 @@
     <meta name="twitter:title" content="L30. A complete library system. Free, open-source, yours.">
     <meta name="twitter:description" content="Tour a full working demo library. The community is fictional. The software is real.">
     <meta name="twitter:image" content="https://l30.org/og-image.png">
+    <!-- Structured data: Organization + WebSite (JSON-LD) for search engines / AI agents -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://l30.org/#organization",
+          "name": "L30 Library",
+          "url": "https://l30.org/",
+          "logo": "https://l30.org/favicon.svg",
+          "description": "L30 is a free, open-source library management system. This site is a live demo serving a fictional community."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://l30.org/#website",
+          "url": "https://l30.org/",
+          "name": "L30 Library",
+          "inLanguage": "en",
+          "publisher": { "@id": "https://l30.org/#organization" },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://l30.org/catalog?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root">
