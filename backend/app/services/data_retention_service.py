@@ -17,6 +17,8 @@ from ..models.audit_log import AuditAction, AuditLog
 from ..models.cipa_compliance import ComputerSession
 from ..models.circulation import Checkout, Hold
 from ..models.journey_instrumentation import JourneyEvent
+from ..models.ai_agents import AgentConversation
+from ..models.ai_guardrails import AIUsageLog
 from ..models.computer import ComputerReservation
 from ..models.equipment import EquipmentCheckout
 from ..models.event import Event
@@ -46,6 +48,9 @@ CHECKOUT_ANONYMIZE_YEARS = 7  # Anonymize checkout records after 7 years
 EMAIL_BLOCK_PERIOD_DAYS = 90  # Re-registration block period
 ACCESS_LOG_RETENTION_DAYS = int(os.getenv("DATABASE_ACCESS_LOG_RETENTION_DAYS", "365"))
 JOURNEY_EVENT_RETENTION_DAYS = 90
+AI_CONVERSATION_RETENTION_DAYS = 90  # Delete patron chatbot transcripts after 90 days
+AI_USAGE_LOG_RETENTION_DAYS = 90  # Delete AI tool usage logs after 90 days
+AI_USAGE_LOG_TEXT_SCRUB_DAYS = 30  # Null prompt/response text after 30 days; keep metadata
 DEFAULT_MINOR_RETENTION_MONTHS = 12  # under-18 minor-retention default if no COPPACompliance record exists
 
 
@@ -198,6 +203,40 @@ async def cleanup_old_journey_events(db: AsyncSession) -> int:
     if deleted_count > 0:
         logger.info(f"Deleted {deleted_count} journey events older than {JOURNEY_EVENT_RETENTION_DAYS} days")
 
+    return deleted_count
+
+
+async def cleanup_old_agent_conversations(db: AsyncSession) -> int:
+    cutoff = datetime.now(timezone.utc) - timedelta(days=AI_CONVERSATION_RETENTION_DAYS)
+    result = await db.execute(
+        delete(AgentConversation).where(AgentConversation.created_at < cutoff)
+    )
+    deleted_count = result.rowcount
+    if deleted_count > 0:
+        logger.info(f"Deleted {deleted_count} agent conversations older than {AI_CONVERSATION_RETENTION_DAYS} days")
+    return deleted_count
+
+
+async def cleanup_ai_usage_logs(db: AsyncSession) -> int:
+    now = datetime.now(timezone.utc)
+    # Scrub the sensitive prompt/response text early but keep the metadata row
+    # (tokens, timing, guardrails) for the audit trail.
+    scrub_cutoff = now - timedelta(days=AI_USAGE_LOG_TEXT_SCRUB_DAYS)
+    scrub_result = await db.execute(
+        update(AIUsageLog)
+        .where(and_(AIUsageLog.created_at < scrub_cutoff, AIUsageLog.prompt_preview.is_not(None)))
+        .values(prompt_preview=None, response_preview=None, system_prompt_used=None)
+    )
+    if scrub_result.rowcount > 0:
+        logger.info(f"Scrubbed text from {scrub_result.rowcount} AI usage logs older than {AI_USAGE_LOG_TEXT_SCRUB_DAYS} days")
+
+    delete_cutoff = now - timedelta(days=AI_USAGE_LOG_RETENTION_DAYS)
+    result = await db.execute(
+        delete(AIUsageLog).where(AIUsageLog.created_at < delete_cutoff)
+    )
+    deleted_count = result.rowcount
+    if deleted_count > 0:
+        logger.info(f"Deleted {deleted_count} AI usage logs older than {AI_USAGE_LOG_RETENTION_DAYS} days")
     return deleted_count
 
 
@@ -1071,6 +1110,8 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "consent_tokens_cleared": 0,
         "email_blocks_cleaned": 0,
         "journey_events_deleted": 0,
+        "ai_conversations_deleted": 0,
+        "ai_usage_logs_deleted": 0,
         "scheduled_deletions_processed": 0,
         "checkouts_anonymized": 0,
         "inactive_accounts_flagged": 0,
@@ -1097,6 +1138,8 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         ("consent_tokens_cleared", cleanup_expired_consent_tokens),
         ("email_blocks_cleaned", cleanup_expired_email_blocks),
         ("journey_events_deleted", cleanup_old_journey_events),
+        ("ai_conversations_deleted", cleanup_old_agent_conversations),
+        ("ai_usage_logs_deleted", cleanup_ai_usage_logs),
         ("scheduled_deletions_processed", process_scheduled_deletions),
         ("checkouts_anonymized", anonymize_old_checkouts),
         ("inactive_accounts_flagged", flag_inactive_accounts),
