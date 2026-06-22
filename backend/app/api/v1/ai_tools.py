@@ -20,7 +20,7 @@ from ...core.database import get_db
 from ...models.ai_tools import AITool
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
-from .dependencies import require_admin
+from .dependencies import require_admin, require_staff
 
 router = APIRouter(prefix="/ai-tools", tags=["ai-tools"])
 
@@ -260,11 +260,11 @@ async def get_ai_tool(
 
 
 @router.post("/{tool_id}/chat", response_model=ChatResponse)
-async def chat_with_ai_tool(  # noqa: role-check -- public chat with AI tool, optional auth
+async def chat_with_ai_tool(  # staff-only while AI tools are in pilot
     tool_id: str,
     request: ChatRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_optional_user),
+    current_user: User = Depends(require_staff),
 ) -> ChatResponse:
     """
     Chat with an AI tool.
