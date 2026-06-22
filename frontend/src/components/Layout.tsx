@@ -5,13 +5,14 @@
 import * as Sentry from "@/lib/sentry-lazy"
 import { useState, useMemo, useCallback, useEffect, useRef, useId, memo, Component, type ReactNode, type ErrorInfo } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Settings, ArrowUpRight } from 'lucide-react'
+import { BookOpen, Calendar, User, Briefcase, MessageCircle, Compass, CreditCard, Sparkles, Search, MapPin, HelpCircle, Settings } from 'lucide-react'
 import { useBranding } from '../contexts/BrandingContext'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useEssentialsMode } from '../contexts/EssentialsModeContext'
 import { useTranslation } from '../i18n/I18nContext'
 import { useAccessibility } from '../features/accessibility/hooks/useAccessibility'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { useStickyHeader } from '../hooks/useStickyHeader'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import AuthModals from './AuthModals'
@@ -158,6 +159,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
   const { isSticky, isVisible } = useStickyHeader(80)
   const { isEssentialsMode, toggleMode: toggleEssentialsMode, isLoading: isEssentialsLoading } = useEssentialsMode()
   const { settings: accessibilitySettings, updateSetting: updateAccessibilitySetting } = useAccessibility()
+  const quietMode = useUnifiedAccessibility().settings.quietMode || false
   const [widgetOpen, setWidgetOpen] = useState(false)
   const [fabSeen, setFabSeen] = useState(() => {
     try { return !!localStorage.getItem('l30.a11yFabSeen') } catch { return true }
@@ -448,23 +450,18 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
                     otherwise empty here after #1616 hid all marketing links. */}
                 {isStaffRoute ? (
                   <>
-                    {isFeatureEnabled('collection_management_enabled') && (
+                    {/* Quiet mode hides these quick links for a calmer header;
+                        the staff left rail remains the primary navigation. */}
+                    {!quietMode && isFeatureEnabled('collection_management_enabled') && (
                       <NavLink to="/catalog" isActive={isActive('/catalog')} icon={BookOpen}>
                         {t('navigation.catalog')}
                       </NavLink>
                     )}
-                    {isFeatureEnabled('events_enabled') && (
+                    {!quietMode && isFeatureEnabled('events_enabled') && (
                       <NavLink to="/events" isActive={isActive('/events')} icon={Calendar}>
                         {t('navigation.events')}
                       </NavLink>
                     )}
-                    <Link
-                      to="/"
-                      className="ml-auto inline-flex items-center gap-1.5 shrink-0 px-2.5 py-2 rounded-xl text-sm font-medium text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-rose/10 dark:hover:bg-lsc-rose-light/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose motion-safe:transition-colors"
-                    >
-                      <span>{t('navigation.viewPublicSite', 'View public site')}</span>
-                      <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-                    </Link>
                   </>
                 ) : (isEssentialsMode ? (
                   <>
