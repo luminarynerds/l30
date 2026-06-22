@@ -228,6 +228,39 @@ export default function PrivacyPage(): React.ReactElement {
         </ul>
       </section>
 
+      {/* AI chat assistant */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
+          </div>
+          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            Our Chat Assistant
+          </h3>
+        </div>
+        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          When you use the library&apos;s chat assistant (for example, &ldquo;Ask a Librarian&rdquo;), here&apos;s what happens to what you type:
+        </p>
+        <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            What you type and the assistant&apos;s replies stay on the library&apos;s <strong>own servers</strong>. They are not sent to OpenAI, Anthropic, Google, or any outside AI company.
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            We keep the conversation so a staff member can follow up if you ask, and so we can fix problems. If you leave an email for follow-up, it is stored with that conversation and used only to reply to you.
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            Your questions are <strong>never used to train an AI model</strong> &mdash; ours or anyone else&apos;s.
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-lsc-rose dark:text-lsc-rose-light mt-1">&bull;</span>
+            We delete chat conversations within <strong>90 days</strong>.
+          </li>
+        </ul>
+      </section>
+
       {/* Sub-Processors */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-4">
@@ -311,6 +344,10 @@ export default function PrivacyPage(): React.ReactElement {
         <h4 className="font-serif text-base font-semibold text-lsc-dark dark:text-lsc-cream mt-6 mb-2">Retention</h4>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Borrowing history retention is patron-controlled (opt-in). Request/IP metadata is retained for 30 days for security investigation, then purged. Backup snapshots roll off within 90 days. On account deletion, personally-identifying records are removed from the primary database within 7 days; remaining backup snapshots roll off within the standard backup window.
+        </p>
+
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+          Chat assistant conversations are deleted within 90 days. For staff-only AI tools, the text you type is removed after 30 days and the log is deleted within 90.
         </p>
 
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
