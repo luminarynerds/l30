@@ -23,31 +23,32 @@ import {
   Phone,
   Globe,
   Eye,
-  DollarSign,
+  ClipboardCheck,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useRequireRole } from '@/hooks/useRequireRole'
 import toast from 'react-hot-toast'
 import {
-  getLegalClinics,
-  createLegalClinic,
-  getLegalProviders,
-  getLegalForms,
-  getLegalGuides,
-  createLegalGuide,
-  publishLegalGuide,
-  getLegalCourts,
+  getLegalClinics, createLegalClinic, updateLegalClinic,
+  getLegalProviders, createLegalProvider, updateLegalProvider,
+  getLegalForms, createLegalForm, updateLegalForm,
+  getLegalGuides, createLegalGuide, updateLegalGuide, publishLegalGuide,
+  getLegalCourts, createCourt, updateCourt,
   getDeadlineRules,
   getLegalGlossaryTerms,
   getLegalReviewCycles,
   getLegalTopics,
 } from '@/api/legal-api'
+import type { LegalClinic, LegalProvider, LegalForm, LegalGuideSummary, CourtLocation } from '@/api/legal-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
 import { parseDate } from '@/utils/format-utils'
 import { ClinicFormModal } from '../components/legal/ClinicFormModal'
 import { GuideFormModal } from '../components/legal/GuideFormModal'
+import { ProviderFormModal } from '../components/legal/ProviderFormModal'
+import { CourtFormModal } from '../components/legal/CourtFormModal'
+import { FormFormModal } from '../components/legal/FormFormModal'
 import { LegalCalculatorsTab } from '../components/legal/LegalCalculatorsTab'
 import { LegalEligibilityTab } from '../components/legal/LegalEligibilityTab'
 import { LegalReviewsTab } from '../components/legal/LegalReviewsTab'
@@ -69,7 +70,7 @@ const TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
   { id: 'overview', label: 'Overview', icon: <BarChart3 className="w-4 h-4" /> },
   { id: 'clinics', label: 'Clinics', icon: <Calendar className="w-4 h-4" /> },
   { id: 'providers', label: 'Providers', icon: <Users className="w-4 h-4" /> },
-  { id: 'eligibility', label: 'Eligibility', icon: <DollarSign className="w-4 h-4" /> },
+  { id: 'eligibility', label: 'Eligibility', icon: <ClipboardCheck className="w-4 h-4" /> },
   { id: 'forms', label: 'Forms', icon: <FileText className="w-4 h-4" /> },
   { id: 'guides', label: 'Guides', icon: <BookOpen className="w-4 h-4" /> },
   { id: 'courts', label: 'Courts', icon: <MapPin className="w-4 h-4" /> },
@@ -85,8 +86,18 @@ export default function AdminLegalPage(): React.ReactElement {
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<AdminTab>('overview')
   const [searchQuery, setSearchQuery] = useState('')
+
+  // Modal open/close state
   const [showClinicModal, setShowClinicModal] = useState(false)
+  const [editClinic, setEditClinic] = useState<LegalClinic | undefined>()
   const [showGuideModal, setShowGuideModal] = useState(false)
+  const [editGuide, setEditGuide] = useState<LegalGuideSummary | undefined>()
+  const [showProviderModal, setShowProviderModal] = useState(false)
+  const [editProvider, setEditProvider] = useState<LegalProvider | undefined>()
+  const [showCourtModal, setShowCourtModal] = useState(false)
+  const [editCourt, setEditCourt] = useState<CourtLocation | undefined>()
+  const [showFormModal, setShowFormModal] = useState(false)
+  const [editForm, setEditForm] = useState<LegalForm | undefined>()
 
   useEffect(() => {
     if (!authLoading && !isAuthorized) {
@@ -150,6 +161,7 @@ export default function AdminLegalPage(): React.ReactElement {
     enabled: activeTab === 'reviews',
   })
 
+  // ---- Clinic mutations ----
   const createClinicMutation = useMutation({
     mutationFn: (data: Parameters<typeof createLegalClinic>[0]) => createLegalClinic(data),
     onSuccess: () => {
@@ -160,6 +172,19 @@ export default function AdminLegalPage(): React.ReactElement {
     onError: () => toast.error(t('admin.adminLegal.failedToScheduleClinic')),
   })
 
+  const updateClinicMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateLegalClinic>[1] }) =>
+      updateLegalClinic(id, data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.clinicUpdated'))
+      queryClient.invalidateQueries({ queryKey: ['legal-clinics-admin'] })
+      setEditClinic(undefined)
+      setShowClinicModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToUpdateClinic')),
+  })
+
+  // ---- Guide mutations ----
   const createGuideMutation = useMutation({
     mutationFn: (data: Parameters<typeof createLegalGuide>[0]) => createLegalGuide(data),
     onSuccess: () => {
@@ -170,6 +195,18 @@ export default function AdminLegalPage(): React.ReactElement {
     onError: () => toast.error(t('admin.adminLegal.failedToCreateGuide')),
   })
 
+  const updateGuideMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateLegalGuide>[1] }) =>
+      updateLegalGuide(id, data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.guideUpdated'))
+      queryClient.invalidateQueries({ queryKey: ['legal-guides-admin'] })
+      setEditGuide(undefined)
+      setShowGuideModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToUpdateGuide')),
+  })
+
   const publishGuideMutation = useMutation({
     mutationFn: (guideId: number) => publishLegalGuide(guideId),
     onSuccess: () => {
@@ -177,6 +214,75 @@ export default function AdminLegalPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['legal-guides-admin'] })
     },
     onError: () => toast.error(t('admin.adminLegal.failedToPublishGuide')),
+  })
+
+  // ---- Provider mutations ----
+  const createProviderMutation = useMutation({
+    mutationFn: (data: Parameters<typeof createLegalProvider>[0]) => createLegalProvider(data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.providerAdded'))
+      queryClient.invalidateQueries({ queryKey: ['legal-providers-admin'] })
+      setShowProviderModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToAddProvider')),
+  })
+
+  const updateProviderMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateLegalProvider>[1] }) =>
+      updateLegalProvider(id, data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.providerUpdated'))
+      queryClient.invalidateQueries({ queryKey: ['legal-providers-admin'] })
+      setEditProvider(undefined)
+      setShowProviderModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToUpdateProvider')),
+  })
+
+  // ---- Court mutations ----
+  const createCourtMutation = useMutation({
+    mutationFn: (data: Parameters<typeof createCourt>[0]) => createCourt(data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.courtAdded'))
+      queryClient.invalidateQueries({ queryKey: ['legal-courts-admin'] })
+      setShowCourtModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToAddCourt')),
+  })
+
+  const updateCourtMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateCourt>[1] }) =>
+      updateCourt(id, data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.courtUpdated'))
+      queryClient.invalidateQueries({ queryKey: ['legal-courts-admin'] })
+      setEditCourt(undefined)
+      setShowCourtModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToUpdateCourt')),
+  })
+
+  // ---- Form mutations ----
+  const createFormMutation = useMutation({
+    mutationFn: (data: Parameters<typeof createLegalForm>[0]) => createLegalForm(data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.formAdded'))
+      queryClient.invalidateQueries({ queryKey: ['legal-forms-admin'] })
+      setShowFormModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToAddForm')),
+  })
+
+  const updateFormMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Parameters<typeof updateLegalForm>[1] }) =>
+      updateLegalForm(id, data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.formUpdated'))
+      queryClient.invalidateQueries({ queryKey: ['legal-forms-admin'] })
+      setEditForm(undefined)
+      setShowFormModal(false)
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToUpdateForm')),
   })
 
   if (!authLoading && !isAuthorized) {
@@ -193,6 +299,13 @@ export default function AdminLegalPage(): React.ReactElement {
 
   const formatDate = (dateStr: string) => {
     return parseDate(dateStr)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) ?? '-'
+  }
+
+  // Helper to open clinic modal for edit (summary only has subset of fields)
+  const openClinicEdit = (clinic: (typeof clinics)[number]) => {
+    // LegalClinicSummary is a subset; cast to get id/title/date/times/is_virtual/location_name
+    setEditClinic(clinic as unknown as LegalClinic)
+    setShowClinicModal(true)
   }
 
   const renderOverview = () => (
@@ -249,10 +362,16 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
-          <button onClick={() => setActiveTab('clinics')} className="text-sm text-lsc-rose hover:underline">View all</button>
+          <button
+            onClick={() => setActiveTab('clinics')}
+            aria-label={t('aria.adminLegal.viewAllClinics')}
+            className="text-sm text-lsc-rose hover:underline"
+          >
+            View all
+          </button>
         </div>
         {clinicsLoading ? (
-          <div className="flex items-center justify-center py-6">
+          <div role="status" aria-label={t('aria.adminLegal.loadingClinics')} className="flex items-center justify-center py-6">
             <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
           </div>
         ) : clinics.length > 0 ? (
@@ -294,7 +413,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
         <button
-          onClick={() => setShowClinicModal(true)}
+          onClick={() => { setEditClinic(undefined); setShowClinicModal(true) }}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -302,7 +421,7 @@ export default function AdminLegalPage(): React.ReactElement {
         </button>
       </div>
       {clinicsLoading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-label={t('aria.adminLegal.loadingClinics')} className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : clinics.length > 0 ? (
@@ -331,7 +450,11 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => navigate(`/staff/admin/legal/clinics/${clinic.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <button
+                    onClick={() => openClinicEdit(clinic)}
+                    aria-label={t('aria.adminLegal.editClinicNamed', { name: clinic.title })}
+                    className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
+                  >
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -354,7 +477,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
         <button
-          onClick={() => navigate('/staff/admin/legal/providers/new')}
+          onClick={() => { setEditProvider(undefined); setShowProviderModal(true) }}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -373,7 +496,7 @@ export default function AdminLegalPage(): React.ReactElement {
         />
       </div>
       {providersLoading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-label={t('aria.adminLegal.loadingProviders')} className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : providers.length > 0 ? (
@@ -401,7 +524,11 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => navigate(`/staff/admin/legal/providers/${provider.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <button
+                    onClick={() => { setEditProvider(provider as unknown as LegalProvider); setShowProviderModal(true) }}
+                    aria-label={t('aria.adminLegal.editProviderNamed', { name: provider.name })}
+                    className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
+                  >
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -424,7 +551,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
         <button
-          onClick={() => navigate('/staff/admin/legal/forms/new')}
+          onClick={() => { setEditForm(undefined); setShowFormModal(true) }}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -443,7 +570,7 @@ export default function AdminLegalPage(): React.ReactElement {
         />
       </div>
       {formsLoading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-label={t('aria.adminLegal.loadingForms')} className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : forms.length > 0 ? (
@@ -479,7 +606,11 @@ export default function AdminLegalPage(): React.ReactElement {
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editForm')}>
+                    <button
+                      onClick={() => { setEditForm(form); setShowFormModal(true) }}
+                      aria-label={t('aria.adminLegal.editForm')}
+                      className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70"
+                    >
                       <Edit className="w-4 h-4" />
                     </button>
                   </td>
@@ -503,7 +634,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
         <button
-          onClick={() => setShowGuideModal(true)}
+          onClick={() => { setEditGuide(undefined); setShowGuideModal(true) }}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -511,7 +642,7 @@ export default function AdminLegalPage(): React.ReactElement {
         </button>
       </div>
       {guidesLoading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-label={t('aria.adminLegal.loadingGuides')} className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : guides.length > 0 ? (
@@ -542,12 +673,17 @@ export default function AdminLegalPage(): React.ReactElement {
                     <button
                       onClick={() => publishGuideMutation.mutate(guide.id)}
                       disabled={publishGuideMutation.isPending}
+                      aria-label={t('aria.adminLegal.publishGuideNamed', { name: guide.title })}
                       className="px-3 py-1.5 bg-status-success-600 text-white rounded-lg hover:bg-status-success-700 text-xs font-medium"
                     >
                       Publish
                     </button>
                   )}
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editGuide')}>
+                  <button
+                    onClick={() => { setEditGuide(guide); setShowGuideModal(true) }}
+                    aria-label={t('aria.adminLegal.editGuide')}
+                    className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
+                  >
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -570,7 +706,7 @@ export default function AdminLegalPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
         <button
-          onClick={() => navigate('/staff/admin/legal/courts/new')}
+          onClick={() => { setEditCourt(undefined); setShowCourtModal(true) }}
           className="flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
@@ -578,7 +714,7 @@ export default function AdminLegalPage(): React.ReactElement {
         </button>
       </div>
       {courtsLoading ? (
-        <div className="flex items-center justify-center py-12">
+        <div role="status" aria-label={t('aria.adminLegal.loadingCourts')} className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : courts.length > 0 ? (
@@ -603,7 +739,11 @@ export default function AdminLegalPage(): React.ReactElement {
                     {court.e_filing_available && <span className="text-status-success-600 dark:text-status-success-400">E-Filing</span>}
                   </div>
                 </div>
-                <button onClick={() => navigate(`/staff/admin/legal/courts/${court.id}/edit`)} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={t('aria.adminLegal.editCourt')}>
+                <button
+                  onClick={() => { setEditCourt(court); setShowCourtModal(true) }}
+                  aria-label={t('aria.adminLegal.editCourt')}
+                  className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
+                >
                   <Edit className="w-4 h-4" />
                 </button>
               </div>
@@ -640,11 +780,12 @@ export default function AdminLegalPage(): React.ReactElement {
       icon={<Scale className="w-8 h-8 text-lsc-rose dark:text-lsc-rose-light" />}
     >
         <div className="flex gap-6">
-          <nav className="hidden md:flex flex-col w-48 flex-shrink-0 gap-1">
+          <nav className="hidden md:flex flex-col w-48 flex-shrink-0 gap-1" aria-label={t('aria.adminLegal.legalAdminNavigation')}>
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
+                aria-current={activeTab === tab.id ? 'page' : undefined}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
                   activeTab === tab.id
                     ? 'bg-lsc-rose text-white'
@@ -658,11 +799,13 @@ export default function AdminLegalPage(): React.ReactElement {
           </nav>
 
           <div className="md:hidden w-full mb-4 -mx-4 px-4">
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1" role="tablist" aria-label={t('aria.adminLegal.legalAdminNavigation')}>
               {TABS.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 transition-colors ${
                     activeTab === tab.id
                       ? 'bg-lsc-rose text-white'
@@ -683,18 +826,79 @@ export default function AdminLegalPage(): React.ReactElement {
 
       {showClinicModal && (
         <ClinicFormModal
-          onClose={() => setShowClinicModal(false)}
-          onSave={(data) => createClinicMutation.mutate(data as unknown as Parameters<typeof createLegalClinic>[0])}
+          onClose={() => { setShowClinicModal(false); setEditClinic(undefined) }}
+          onSave={(data) => {
+            if (editClinic) {
+              updateClinicMutation.mutate({ id: editClinic.id, data: data as Parameters<typeof updateLegalClinic>[1] })
+            } else {
+              createClinicMutation.mutate(data as unknown as Parameters<typeof createLegalClinic>[0])
+            }
+          }}
           topics={topics}
-          saving={createClinicMutation.isPending}
+          saving={editClinic ? updateClinicMutation.isPending : createClinicMutation.isPending}
+          initial={editClinic}
         />
       )}
+
       {showGuideModal && (
         <GuideFormModal
-          onClose={() => setShowGuideModal(false)}
-          onSave={(data) => createGuideMutation.mutate(data as unknown as Parameters<typeof createLegalGuide>[0])}
+          onClose={() => { setShowGuideModal(false); setEditGuide(undefined) }}
+          onSave={(data) => {
+            if (editGuide) {
+              updateGuideMutation.mutate({ id: editGuide.id, data: data as Parameters<typeof updateLegalGuide>[1] })
+            } else {
+              createGuideMutation.mutate(data as unknown as Parameters<typeof createLegalGuide>[0])
+            }
+          }}
           topics={topics}
-          saving={createGuideMutation.isPending}
+          saving={editGuide ? updateGuideMutation.isPending : createGuideMutation.isPending}
+          initial={editGuide}
+        />
+      )}
+
+      {showProviderModal && (
+        <ProviderFormModal
+          onClose={() => { setShowProviderModal(false); setEditProvider(undefined) }}
+          onSave={(data) => {
+            if (editProvider) {
+              updateProviderMutation.mutate({ id: editProvider.id, data: data as Parameters<typeof updateLegalProvider>[1] })
+            } else {
+              createProviderMutation.mutate(data as unknown as Parameters<typeof createLegalProvider>[0])
+            }
+          }}
+          saving={editProvider ? updateProviderMutation.isPending : createProviderMutation.isPending}
+          initial={editProvider}
+        />
+      )}
+
+      {showCourtModal && (
+        <CourtFormModal
+          onClose={() => { setShowCourtModal(false); setEditCourt(undefined) }}
+          onSave={(data) => {
+            if (editCourt) {
+              updateCourtMutation.mutate({ id: editCourt.id, data: data as Parameters<typeof updateCourt>[1] })
+            } else {
+              createCourtMutation.mutate(data as unknown as Parameters<typeof createCourt>[0])
+            }
+          }}
+          saving={editCourt ? updateCourtMutation.isPending : createCourtMutation.isPending}
+          initial={editCourt}
+        />
+      )}
+
+      {showFormModal && (
+        <FormFormModal
+          onClose={() => { setShowFormModal(false); setEditForm(undefined) }}
+          onSave={(data) => {
+            if (editForm) {
+              updateFormMutation.mutate({ id: editForm.id, data: data as Parameters<typeof updateLegalForm>[1] })
+            } else {
+              createFormMutation.mutate(data as unknown as Parameters<typeof createLegalForm>[0])
+            }
+          }}
+          topics={topics}
+          saving={editForm ? updateFormMutation.isPending : createFormMutation.isPending}
+          initial={editForm}
         />
       )}
     </AdminShell>

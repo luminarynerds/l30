@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { XCircle, Loader2, MapPin } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import type { LegalTopic } from '@/api/legal-api'
+import type { LegalTopic, LegalClinic } from '@/api/legal-api'
 import { geocodePreview } from '@/api/legal-api'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
@@ -14,23 +14,25 @@ interface ClinicFormModalProps {
   onSave: (data: Record<string, unknown>) => void
   topics: LegalTopic[]
   saving: boolean
+  initial?: LegalClinic
 }
 
-export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalProps) {
+export function ClinicFormModal({ onClose, onSave, topics, saving, initial }: ClinicFormModalProps) {
   const { t } = useTranslation()
+  const isEdit = Boolean(initial)
   const [form, setForm] = useState({
-    title: '',
-    topic_id: '',
-    description: '',
-    date: '',
-    start_time: '',
-    end_time: '',
-    is_virtual: false,
-    location_name: '',
-    location_address: '',
-    capacity: 20,
+    title: initial?.title ?? '',
+    topic_id: initial?.topic_id ? String(initial.topic_id) : '',
+    description: initial?.description ?? '',
+    date: initial?.date ?? '',
+    start_time: initial?.start_time ?? '',
+    end_time: initial?.end_time ?? '',
+    is_virtual: initial?.is_virtual ?? false,
+    location_name: initial?.location_name ?? '',
+    location_address: initial?.location_address ?? '',
+    capacity: initial?.capacity ?? 20,
     registration_required: true,
-    eligibility_notes: '',
+    eligibility_notes: initial?.eligibility_notes ?? '',
     public_notes: '',
   })
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
@@ -54,12 +56,20 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
     }
   }
 
+  const titleText = isEdit
+    ? t('admin.adminLegal.editClinic')
+    : t('admin.adminLegal.scheduleClinic')
+
   return (
-    <ModalBackdrop onClose={onClose} title="Schedule Legal Clinic">
+    <ModalBackdrop onClose={onClose} title={titleText}>
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">Schedule Legal Clinic</h2>
-          <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">{titleText}</h2>
+          <button
+            onClick={onClose}
+            aria-label={t('aria.adminLegal.closeClinicModal')}
+            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+          >
             <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>
@@ -275,7 +285,7 @@ export function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormM
             className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
-            Schedule Clinic
+            {isEdit ? t('admin.adminLegal.saveChanges') : t('admin.adminLegal.scheduleClinic')}
           </button>
         </div>
       </div>
