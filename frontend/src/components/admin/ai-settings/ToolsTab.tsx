@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useRef } from "react"
 import { Bot, Save, Loader2, ToggleLeft, ToggleRight, Edit3 } from "lucide-react"
 import { useTranslation } from "@/i18n"
 import { SectionCard, Label, InputField, TextArea, PrimaryButton } from "./ai-settings-primitives"
@@ -25,6 +26,14 @@ export function ToolsTab({
   onSaveToolPrompt,
 }: ToolsTabProps) {
   const { t } = useTranslation()
+  const editHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  // When the edit form opens (or switches to a different tool), move focus into
+  // it. Keyed on tool_id so editing a field doesn't re-fire on every keystroke.
+  const editingId = editingTool?.tool_id
+  useEffect(() => {
+    if (editingId) editHeadingRef.current?.focus()
+  }, [editingId])
 
   return (
     <div className="space-y-4">
@@ -34,8 +43,18 @@ export function ToolsTab({
       </div>
 
       {editingTool && (
-        <SectionCard className="border-2 border-lsc-rose">
-          <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Editing: {editingTool.name}</h4>
+        <div
+          onKeyDown={(e) => {
+            // Escape cancels the edit before SectionShell's Escape (which exits
+            // the whole AI settings section) can fire. Not while a save is in flight.
+            if (e.key === "Escape" && !saving) {
+              e.stopPropagation()
+              setEditingTool(null)
+            }
+          }}
+        >
+          <SectionCard className="border-2 border-lsc-rose">
+            <h4 ref={editHeadingRef} tabIndex={-1} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 outline-none">Editing: {editingTool.name}</h4>
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
@@ -64,6 +83,7 @@ export function ToolsTab({
               <div>
                 <Label>Temperature ({editingTool.temperature})</Label>
                 <input type="range" min="0" max="2" step="0.1" value={editingTool.temperature}
+                  aria-label={`Temperature: ${editingTool.temperature}`}
                   onChange={(e) => setEditingTool({ ...editingTool, temperature: parseFloat(e.target.value) })}
                   className="w-full" />
               </div>
@@ -144,14 +164,15 @@ export function ToolsTab({
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Tool
               </PrimaryButton>
-              <button onClick={() => setEditingTool(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingTool(null)} disabled={saving} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark disabled:opacity-50">Cancel</button>
             </div>
           </div>
-        </SectionCard>
+          </SectionCard>
+        </div>
       )}
 
-      {aiTools.map((tool) => (
-        <SectionCard key={tool.tool_id}>
+      {!editingTool && aiTools.map((tool) => (
+        <SectionCard key={tool.tool_id} className={tool.enabled ? undefined : "opacity-70"}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Bot className="h-5 w-5 text-lsc-rose" />
@@ -182,16 +203,18 @@ export function ToolsTab({
               <button
                 onClick={() => onToggleTool(tool.tool_id, !tool.enabled)}
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                aria-label={tool.enabled ? `Disable ${tool.name}` : `Enable ${tool.name}`}
                 title={tool.enabled ? "Disable" : "Enable"}
               >
-                {tool.enabled ? <ToggleRight className="h-5 w-5 text-status-success-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/60" />}
+                {tool.enabled ? <ToggleRight aria-hidden="true" className="h-5 w-5 text-status-success-600" /> : <ToggleLeft aria-hidden="true" className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/60" />}
               </button>
               <button
                 onClick={() => setEditingTool(tool)}
                 className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                aria-label={`Edit ${tool.name}`}
                 title="Edit"
               >
-                <Edit3 className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <Edit3 aria-hidden="true" className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
               </button>
             </div>
           </div>
@@ -207,7 +230,7 @@ export function ToolsTab({
         </SectionCard>
       ))}
 
-      {aiTools.length === 0 && (
+      {!editingTool && aiTools.length === 0 && (
         <SectionCard>
           <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/60 py-8">
             No AI tools configured yet. Create tools using the AI Tools API.
