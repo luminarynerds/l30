@@ -137,7 +137,7 @@ export function FormFormModal({ onClose, onSave, topics, saving, initial }: Form
               <select
                 id="form-difficulty"
                 value={form.difficulty_level}
-                onChange={e => setForm(f => ({ ...f, difficulty_level: e.target.value }))}
+                onChange={e => setForm(f => ({ ...f, difficulty_level: e.target.value as 'simple' | 'moderate' | 'complex' }))}
                 className={INPUT_CLS}
               >
                 <option value="simple">{t('admin.adminLegal.simple')}</option>
