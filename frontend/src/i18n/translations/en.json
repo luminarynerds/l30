@@ -7099,7 +7099,9 @@
       "moduleCount": "{count, plural, =1 {1 module} other {# modules}}",
       "lessonCount": "{count, plural, =1 {1 lesson} other {# lessons}}",
       "issueCount": "{count, plural, =1 {1 with issues} other {# with issues}}",
-      "courseSettings": "Course settings"
+      "courseSettings": "Course settings",
+      "noModules": "No modules yet — add one to get started.",
+      "noLessons": "No lessons yet — add one to this module."
     }
   },
   "advocacy": {
