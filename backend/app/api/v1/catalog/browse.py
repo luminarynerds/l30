@@ -5,7 +5,7 @@ from typing import List
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import case, func, literal_column, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -773,8 +773,8 @@ async def get_item_branch_availability(
             ItemCopy.location.isnot(None),
             ItemCopy.location != "",
         )
-        .group_by(func.split_part(ItemCopy.location, sep, 1))
-        .order_by(func.split_part(ItemCopy.location, sep, 1))
+        .group_by(literal_column("branch_name"))
+        .order_by(literal_column("branch_name"))
     )
 
     loc_rows = (await db.execute(loc_query)).all()
