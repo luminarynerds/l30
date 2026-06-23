@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { XCircle, Loader2 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import type { LegalTopic, LegalGuideSummary } from '@/api/legal-api'
+import type { LegalTopic, LegalGuide } from '@/api/legal-api'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface GuideFormModalProps {
@@ -13,7 +13,7 @@ interface GuideFormModalProps {
   onSave: (data: Record<string, unknown>) => void
   topics: LegalTopic[]
   saving: boolean
-  initial?: LegalGuideSummary
+  initial?: LegalGuide
 }
 
 export function GuideFormModal({ onClose, onSave, topics, saving, initial }: GuideFormModalProps) {

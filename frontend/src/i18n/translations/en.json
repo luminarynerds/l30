@@ -6640,6 +6640,7 @@
       "failedToUpdateCourt": "Failed to update court",
       "failedToAddForm": "Failed to add form",
       "failedToUpdateForm": "Failed to update form",
+      "failedToLoadRecord": "Could not load record for editing",
       "editClinic": "Edit Legal Clinic",
       "scheduleClinic": "Schedule Legal Clinic",
       "editGuide2": "Edit Legal Guide",

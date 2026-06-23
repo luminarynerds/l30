@@ -29,17 +29,17 @@ import { useNavigate } from 'react-router-dom'
 import { useRequireRole } from '@/hooks/useRequireRole'
 import toast from 'react-hot-toast'
 import {
-  getLegalClinics, createLegalClinic, updateLegalClinic,
-  getLegalProviders, createLegalProvider, updateLegalProvider,
-  getLegalForms, createLegalForm, updateLegalForm,
-  getLegalGuides, createLegalGuide, updateLegalGuide, publishLegalGuide,
-  getLegalCourts, createCourt, updateCourt,
+  getLegalClinics, createLegalClinic, updateLegalClinic, getLegalClinic,
+  getLegalProviders, createLegalProvider, updateLegalProvider, getLegalProvider,
+  getLegalForms, createLegalForm, updateLegalForm, getLegalForm,
+  getLegalGuides, createLegalGuide, updateLegalGuide, publishLegalGuide, getLegalGuide,
+  getLegalCourts, createCourt, updateCourt, getLegalCourt,
   getDeadlineRules,
   getLegalGlossaryTerms,
   getLegalReviewCycles,
   getLegalTopics,
 } from '@/api/legal-api'
-import type { LegalClinic, LegalProvider, LegalForm, LegalGuideSummary, CourtLocation } from '@/api/legal-api'
+import type { LegalClinic, LegalProvider, LegalForm, LegalGuide, CourtLocation } from '@/api/legal-api'
 import { useTranslation} from '@/i18n'
 import { clean } from '@/lib/utils'
 import { AdminShell } from '../components/shells'
@@ -91,7 +91,7 @@ export default function AdminLegalPage(): React.ReactElement {
   const [showClinicModal, setShowClinicModal] = useState(false)
   const [editClinic, setEditClinic] = useState<LegalClinic | undefined>()
   const [showGuideModal, setShowGuideModal] = useState(false)
-  const [editGuide, setEditGuide] = useState<LegalGuideSummary | undefined>()
+  const [editGuide, setEditGuide] = useState<LegalGuide | undefined>()
   const [showProviderModal, setShowProviderModal] = useState(false)
   const [editProvider, setEditProvider] = useState<LegalProvider | undefined>()
   const [showCourtModal, setShowCourtModal] = useState(false)
@@ -301,11 +301,26 @@ export default function AdminLegalPage(): React.ReactElement {
     return parseDate(dateStr)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) ?? '-'
   }
 
-  // Helper to open clinic modal for edit (summary only has subset of fields)
-  const openClinicEdit = (clinic: (typeof clinics)[number]) => {
-    // LegalClinicSummary is a subset; cast to get id/title/date/times/is_virtual/location_name
-    setEditClinic(clinic as unknown as LegalClinic)
-    setShowClinicModal(true)
+  // Fetch full record before opening edit modal to avoid blanking summary-absent fields
+  const openEditClinic = async (id: number) => {
+    try { setEditClinic(await getLegalClinic(id)); setShowClinicModal(true) }
+    catch { toast.error(t('admin.adminLegal.failedToLoadRecord')) }
+  }
+  const openEditProvider = async (id: number) => {
+    try { setEditProvider(await getLegalProvider(id)); setShowProviderModal(true) }
+    catch { toast.error(t('admin.adminLegal.failedToLoadRecord')) }
+  }
+  const openEditCourt = async (id: number) => {
+    try { setEditCourt(await getLegalCourt(id)); setShowCourtModal(true) }
+    catch { toast.error(t('admin.adminLegal.failedToLoadRecord')) }
+  }
+  const openEditForm = async (id: number) => {
+    try { setEditForm(await getLegalForm(id)); setShowFormModal(true) }
+    catch { toast.error(t('admin.adminLegal.failedToLoadRecord')) }
+  }
+  const openEditGuide = async (id: number) => {
+    try { setEditGuide(await getLegalGuide(id)); setShowGuideModal(true) }
+    catch { toast.error(t('admin.adminLegal.failedToLoadRecord')) }
   }
 
   const renderOverview = () => (
@@ -451,7 +466,7 @@ export default function AdminLegalPage(): React.ReactElement {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => openClinicEdit(clinic)}
+                    onClick={() => openEditClinic(clinic.id)}
                     aria-label={t('aria.adminLegal.editClinicNamed', { name: clinic.title })}
                     className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
@@ -525,7 +540,7 @@ export default function AdminLegalPage(): React.ReactElement {
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => { setEditProvider(provider as unknown as LegalProvider); setShowProviderModal(true) }}
+                    onClick={() => openEditProvider(provider.id)}
                     aria-label={t('aria.adminLegal.editProviderNamed', { name: provider.name })}
                     className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
@@ -607,7 +622,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </td>
                   <td className="py-3 px-3 text-right">
                     <button
-                      onClick={() => { setEditForm(form); setShowFormModal(true) }}
+                      onClick={() => openEditForm(form.id)}
                       aria-label={t('aria.adminLegal.editForm')}
                       className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/70"
                     >
@@ -680,7 +695,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     </button>
                   )}
                   <button
-                    onClick={() => { setEditGuide(guide); setShowGuideModal(true) }}
+                    onClick={() => openEditGuide(guide.id)}
                     aria-label={t('aria.adminLegal.editGuide')}
                     className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
                   >
@@ -740,7 +755,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <button
-                  onClick={() => { setEditCourt(court); setShowCourtModal(true) }}
+                  onClick={() => openEditCourt(court.id)}
                   aria-label={t('aria.adminLegal.editCourt')}
                   className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
                 >
