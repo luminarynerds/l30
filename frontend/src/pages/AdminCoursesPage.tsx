@@ -916,7 +916,7 @@ export default function AdminCoursesPage() {
                               </p>
                               {course.description && (
                                 <p
-                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 max-w-xs mt-1"
+                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xs mt-1" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
                                   title={course.description}
                                 >
                                   {course.description}
@@ -1068,7 +1068,7 @@ export default function AdminCoursesPage() {
                         </p>
                         {course.description && (
                           <p
-                            className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2"
+                            className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
                             title={course.description}
                           >
                             {course.description}
