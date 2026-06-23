@@ -4,14 +4,36 @@
  */
 import { Settings, Trash2 } from "lucide-react"
 import type { LinkHealthConfig } from "@/api/link-health-api"
+import { ErrorAlert } from "@/components/ui/ErrorAlert"
+import { useTranslation } from "@/i18n"
 
 interface Props {
-  config: LinkHealthConfig
+  config: LinkHealthConfig | null
+  hasError: boolean
   onEditConfig: () => void
   onCleanup: () => void
+  onRetry: () => void
 }
 
-export function ConfigView({ config, onEditConfig, onCleanup }: Props) {
+export function ConfigView({ config, hasError, onEditConfig, onCleanup, onRetry }: Props) {
+  const { t } = useTranslation()
+
+  if (hasError || !config) {
+    return (
+      <div className="space-y-4">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          {/* Enhancement 1: inline error banner with retry */}
+          <ErrorAlert
+            title={t("admin.adminLinkHealth.errorLoadingConfig")}
+            message={t("admin.adminLinkHealth.errorLoadingConfigMessage")}
+            variant="error"
+            onRetry={onRetry}
+            retryText={t("admin.adminLinkHealth.retry")}
+          />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-4">
