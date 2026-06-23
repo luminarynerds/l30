@@ -51,7 +51,7 @@ jobs:
             tests: tests/test_hold_expiration_scheduler.py tests/test_workflow_hold_lifecycle.py
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v6
