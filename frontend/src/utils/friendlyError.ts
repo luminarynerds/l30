@@ -11,7 +11,7 @@ export function friendlyErrorMessage(error: unknown): string {
       return 'Something went wrong on our end. Please try again in a moment.'
     }
     if (s === 404) return 'This content could not be found.'
-    if (s === 429) return 'Too many requests. Please wait a moment and try again.'
+    if (s === 429) return "You're moving fast — give it a few seconds and try again."
     if (s === 401) return 'Please sign in to access this content.'
     if (s === 403) return 'You do not have permission to access this content.'
     if (s === 408) return 'The request timed out. Please try again.'
@@ -29,7 +29,7 @@ export function friendlyErrorMessage(error: unknown): string {
       return 'This content could not be found.'
     }
     if (msg.includes('429') || msg.includes('too many')) {
-      return 'Too many requests. Please wait a moment and try again.'
+      return "You're moving fast — give it a few seconds and try again."
     }
     if (msg.includes('401') || msg.includes('unauthorized')) {
       return 'Please sign in to access this content.'

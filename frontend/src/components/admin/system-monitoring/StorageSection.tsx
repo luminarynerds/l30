@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { HardDrive, FolderOpen, Cloud } from 'lucide-react'
+import { HardDrive, FolderOpen, Cloud, Lock } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import {
   SettingsFormPage,
@@ -14,6 +14,7 @@ import {
 } from '@/components/admin'
 import { useConfigurationSection } from '@/hooks/useConfigurationSection'
 import { SectionShell } from '../ai-settings/SectionShell'
+import { useAuth } from '@/contexts/AuthContext'
 
 interface StorageConfig extends Record<string, unknown> {
   storage_backend: string
@@ -53,8 +54,12 @@ interface StorageSectionProps {
   onBack: () => void
 }
 
+const ADMIN_ROLES: ReadonlyArray<string> = ['super_admin', 'admin', 'director']
+
 export function StorageSection({ onBack }: StorageSectionProps) {
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const canEdit = user != null && ADMIN_ROLES.includes(user.role)
   const { value: config, setField, loading, saving, save } = useConfigurationSection<StorageConfig>(
     'storage',
     DEFAULT_STORAGE_CONFIG,
@@ -79,20 +84,30 @@ export function StorageSection({ onBack }: StorageSectionProps) {
           icon={HardDrive}
           loading={loading}
           saving={saving}
-          onSave={() => save()}
+          disabled={!canEdit}
+          onSave={() => canEdit ? save() : undefined}
           banner={
-            <InfoBanner tone="info">
-              Configure where uploaded files (patron documents, cover images, digital assets) are stored.
-              Local storage works for single-server deployments. S3 is required for horizontal scaling.
-            </InfoBanner>
+            <>
+              <InfoBanner tone="info">
+                Configure where uploaded files (patron documents, cover images, digital assets) are stored.
+                Local storage works for single-server deployments. S3 is required for horizontal scaling.
+              </InfoBanner>
+              {!canEdit && (
+                <div className="flex items-center gap-2 p-3 bg-status-warning-50 dark:bg-status-warning-900/20 border border-status-warning-200 dark:border-status-warning-700 rounded-lg text-sm text-status-warning-800 dark:text-status-warning-200">
+                  <Lock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                  Admin access required to change storage settings.
+                </div>
+              )}
+            </>
           }
         >
           <SettingsCard title="Storage Backend" icon={FolderOpen}>
             <SelectField
               label="Backend Type"
               value={config.storage_backend}
-              onChange={(v) => setField('storage_backend', v)}
+              onChange={(v) => canEdit && setField('storage_backend', v)}
               options={BACKEND_OPTIONS}
+              disabled={!canEdit}
             />
           </SettingsCard>
 
@@ -101,8 +116,9 @@ export function StorageSection({ onBack }: StorageSectionProps) {
               <TextField
                 label="Upload Directory"
                 value={config.storage_local_path}
-                onChange={(v) => setField('storage_local_path', v)}
+                onChange={(v) => canEdit && setField('storage_local_path', v)}
                 help={t('admin.adminStorageSettings.absolutePathWhereUploadedFiles')}
+                disabled={!canEdit}
               />
               <div className="bg-earth-50 dark:bg-earth-700/50 rounded-lg p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Local storage is suitable for single-server deployments. For multi-server or
@@ -118,22 +134,25 @@ export function StorageSection({ onBack }: StorageSectionProps) {
                 <TextField
                   label="Bucket Name"
                   value={config.s3_bucket}
-                  onChange={(v) => setField('s3_bucket', v)}
+                  onChange={(v) => canEdit && setField('s3_bucket', v)}
                   placeholder={t('placeholder.adminStorageSettings.bucketNameExample')}
+                  disabled={!canEdit}
                 />
                 <SelectField
                   label="Region"
                   value={config.s3_region}
-                  onChange={(v) => setField('s3_region', v)}
+                  onChange={(v) => canEdit && setField('s3_region', v)}
                   options={S3_REGION_OPTIONS}
+                  disabled={!canEdit}
                 />
               </SettingsGrid>
               <TextField
                 label="Custom Endpoint URL (optional)"
                 value={config.s3_endpoint_url}
-                onChange={(v) => setField('s3_endpoint_url', v)}
+                onChange={(v) => canEdit && setField('s3_endpoint_url', v)}
                 placeholder={t('placeholder.adminStorageSettings.httpss3customprovidercom')}
                 help={t('admin.adminStorageSettings.forSCompatibleServicesMinio')}
+                disabled={!canEdit}
               />
             </SettingsCard>
           )}

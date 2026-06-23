@@ -33,6 +33,7 @@ export function ReadAlikes({ items }: ReadAlikesProps): React.ReactElement {
           <Link
             key={rec.id}
             to={`/catalog/${rec.id}`}
+            state={{ fromCatalog: true }}
             className={clsx(
               "flex gap-3 p-4 rounded-lg border transition-all border-l-4",
               rec.available

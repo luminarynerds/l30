@@ -181,7 +181,7 @@ export const toastError = {
    */
   rateLimited: (message?: string) => {
     return toast.error(
-      message || t(BRAND_ERROR_MESSAGE_KEYS.auth.rateLimited),
+      message || "You're moving fast — give it a few seconds and try again.",
       errorOptions
     )
   },
@@ -289,7 +289,7 @@ export const toastError = {
           message = t(BRAND_ERROR_MESSAGE_KEYS.access.notFound)
           break
         case 429:
-          message = t(BRAND_ERROR_MESSAGE_KEYS.auth.rateLimited)
+          message = "You're moving fast — give it a few seconds and try again."
           break
         case 500:
         case 502:

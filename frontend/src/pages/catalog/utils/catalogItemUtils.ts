@@ -216,7 +216,7 @@ export function getMoodTags(itemId: number, subjects: string | null): string[] {
 
   if (s.includes('thriller') || s.includes('suspense') || s.includes('mystery') || s.includes('noir') || s.includes('psychological') || s.includes('crime') || s.includes('police') || s.includes('courtroom') || s.includes('cyberattack') || s.includes('domestic suspense')) moods.push('Intense')
   if (s.includes('poetry') || s.includes('nature') || s.includes('gardening') || s.includes('watercolor') || s.includes('birds') || s.includes('relaxation') || s.includes('literary fiction') || s.includes('art')) moods.push('Calm')
-  if (s.includes('humor') || s.includes('comedy') || s.includes('funny') || s.includes('cozy mystery')) moods.push('Funny')
+  if ((s.includes('humor') && !s.includes('dark')) || (s.includes('comedy') && !s.includes('dark')) || s.includes('funny') || s.includes('cozy mystery')) moods.push('Funny')
   if (s.includes('coming-of-age') || s.includes('romance') || s.includes('community') || s.includes('friendship') || s.includes('family') || s.includes('recovery') || s.includes('hopeful')) moods.push('Hopeful')
   if (s.includes('dystopian') || s.includes('horror') || s.includes('post-apocalyptic') || s.includes('dark')) moods.push('Dark')
   if (s.includes('science fiction') || s.includes('time travel') || s.includes('cyberpunk') || s.includes('solarpunk') || s.includes('space') || s.includes('genetics') || s.includes('climate fiction') || s.includes('fantasy')) moods.push('Mind-bending')
@@ -235,7 +235,7 @@ export function getContentTones(subjects: string | null): { label: string; emoji
   if (s.includes('thriller') || s.includes('suspense')) tones.push({ label: 'Intense / suspenseful', emoji: '\u26A1' })
   if (s.includes('poetry') || s.includes('nature')) tones.push({ label: 'Calm & reflective', emoji: '\uD83C\uDF3F' })
   if (s.includes('coming-of-age') || s.includes('memoir')) tones.push({ label: 'Personal stories', emoji: '\uD83D\uDCAC' })
-  if (s.includes('humor') || s.includes('funny') || s.includes('comedy')) tones.push({ label: 'Funny & light', emoji: '\uD83D\uDE04' })
+  if ((s.includes('humor') && !s.includes('dark')) || s.includes('funny') || (s.includes('comedy') && !s.includes('dark'))) tones.push({ label: 'Funny & light', emoji: '\uD83D\uDE04' })
   if (s.includes('dystopian') || s.includes('science fiction')) tones.push({ label: 'Speculative / imaginative', emoji: '\uD83C\uDF00' })
   if (s.includes('history') || s.includes('historical')) tones.push({ label: 'Historical', emoji: '\uD83D\uDCDC' })
   if (s.includes('self-help') || s.includes('mental health')) tones.push({ label: 'Supportive & practical', emoji: '\uD83E\uDD1D' })

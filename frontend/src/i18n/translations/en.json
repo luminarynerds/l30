@@ -7743,7 +7743,8 @@
     "tryItNow": "Try It Now",
     "closePreview": "Close Preview",
     "loadingPreview": "Loading preview...",
-    "inLibraryOnlyNote": "This resource is only available on library computers. Visit us to try it."
+    "inLibraryOnlyNote": "This resource is only available on library computers. Visit us to try it.",
+    "visitInLibrary": "Visit {name} (in-library only)"
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",

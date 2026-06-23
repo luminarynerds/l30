@@ -34,7 +34,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
       ? `${Math.floor(item.runtime_minutes / 60)}h ${item.runtime_minutes % 60}m`
       : null
   const tones = getContentTones(item.subjects)
-  const subjects = item.subjects?.split(',').map((s) => s.trim()).filter(Boolean) || []
+  const subjects = [...new Set((item.subjects ?? '').split(',').flatMap((s: string) => s.split(' -- ')).map((s: string) => s.trim()).filter(Boolean))]
   const sensoryWarnings = SENSORY_WARNINGS[item.item_type]
 
   const SHORT_DESC_LEN = 200
