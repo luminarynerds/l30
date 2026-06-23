@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { MapPin, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +20,6 @@ interface FormatTabsProps {
   formats: FormatVariant[]
   holdPosition: HoldPositionInfo
   onPlaceHold: () => void
-  onBorrowEbook: () => void
   onOpenWayfinding: () => void
   reduceMotion: boolean
   isLoggedIn: boolean
@@ -42,11 +41,6 @@ function getAvailabilityBadge(status: string): { label: string; className: strin
 function getPrimaryAction(_item: CatalogItem, format: FormatVariant, hasHold: boolean): { label: string; variant: 'primary' | 'secondary'; disabled: boolean } {
   if (hasHold) {
     return { label: 'Hold placed', variant: 'primary', disabled: true }
-  }
-  if (format.item_type === 'ebook') {
-    return format.status === 'available'
-      ? { label: 'Borrow eBook Now', variant: 'primary', disabled: false }
-      : { label: 'Join Waitlist', variant: 'primary', disabled: false }
   }
   // Physical items: label reflects on-shelf vs checked-out.
   const label = format.status === 'available' ? 'Request for pickup' : 'Join waitlist'
@@ -71,7 +65,6 @@ export function FormatTabs({
   formats,
   holdPosition,
   onPlaceHold,
-  onBorrowEbook,
   onOpenWayfinding,
   reduceMotion,
   isLoggedIn,
@@ -112,15 +105,6 @@ export function FormatTabs({
     }
     onPlaceHold()
   }, [isLoggedIn, onPlaceHold, navigate, currentItem.id])
-
-  const handleBorrowEbook = useCallback(() => {
-    if (!isLoggedIn) {
-      const { pathname, state } = catalogSignInPath(currentItem.id)
-      navigate(pathname, { state })
-      return
-    }
-    onBorrowEbook()
-  }, [isLoggedIn, onBorrowEbook, navigate, currentItem.id])
 
   const activeFormat = formats[activeTab] ?? formats[0]
   if (!activeFormat) return <></>
@@ -204,34 +188,46 @@ export function FormatTabs({
 
         {/* Action buttons */}
         {isCurrentItem ? (
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant={action.variant}
-              size="lg"
-              disabled={action.disabled}
-              onClick={action.disabled ? undefined : (activeFormat.item_type === 'ebook' && activeFormat.status === 'available' ? handleBorrowEbook : handlePlaceHoldOrWaitlist)}
-            >
-              {action.disabled
-                ? action.label
-                : isLoggedIn
-                  ? action.label
-                  : activeFormat.item_type === 'ebook' && activeFormat.status === 'available'
-                    ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
-                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
-            </Button>
-
-            {isPhysical && (
-              <Button
-                variant="secondary"
-                onClick={onOpenWayfinding}
-                title="Shows the item's location and how to find it in the building"
-                aria-label={`Find ${currentItem.title} in the library building`}
+          activeFormat.item_type === 'ebook' ? (
+            <div className="space-y-2">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
+                {t('catalog.item.ebookNotBorrowableNote', 'This is an open-access catalog edition. Borrowable eBooks are in our indie collection.')}
+              </p>
+              <Link
+                to="/indie"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-lsc-rose text-white hover:bg-lsc-rose/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2"
               >
-                <MapPin className="w-5 h-5" aria-hidden="true" />
-                Find in Library
+                {t('catalog.item.browseEbooksToBorrow', 'Browse eBooks to borrow')}
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              <Button
+                variant={action.variant}
+                size="lg"
+                disabled={action.disabled}
+                onClick={action.disabled ? undefined : handlePlaceHoldOrWaitlist}
+              >
+                {action.disabled
+                  ? action.label
+                  : isLoggedIn
+                    ? action.label
+                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
               </Button>
-            )}
-          </div>
+
+              {isPhysical && (
+                <Button
+                  variant="secondary"
+                  onClick={onOpenWayfinding}
+                  title="Shows the item's location and how to find it in the building"
+                  aria-label={`Find ${currentItem.title} in the library building`}
+                >
+                  <MapPin className="w-5 h-5" aria-hidden="true" />
+                  Find in Library
+                </Button>
+              )}
+            </div>
+          )
         ) : (
           <Button
             variant="secondary"
@@ -247,7 +243,7 @@ export function FormatTabs({
           </p>
         )}
 
-        {!isLoggedIn && isCurrentItem && (
+        {!isLoggedIn && isCurrentItem && isPhysical && (
           <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
             Sign in to place a hold or join the waitlist.
           </p>

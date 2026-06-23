@@ -6,14 +6,11 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, AlertTriangle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown, Library, Shield } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
-import { borrowEbookByCatalogItem } from '@/api/indie-catalog-api'
 import { fetchApi } from '@/api/fetchApi'
-import { friendlyErrorMessage } from '@/utils/friendlyError'
 
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { useReviews } from '@/hooks/useReviews'
@@ -328,25 +325,6 @@ export default function CatalogItemPage(): React.ReactElement {
     }
   }, [item, announceToScreenReader])
 
-  // Ebook borrow handler — routes to indie lending instead of physical holds
-  const [isBorrowing, setIsBorrowing] = useState(false)
-  const handleBorrowEbook = useCallback(async () => {
-    if (!token || !item) return
-    setIsBorrowing(true)
-    try {
-      const result = await borrowEbookByCatalogItem(item.id)
-      toast.success(t('toast.catalogItem.borrowedEbooktitleCheckMyBooks', { ebooktitle: result.ebook_title }))
-      announceToScreenReader(`Ebook borrowed successfully`)
-      refetch()
-    } catch (error: unknown) {
-      const message = friendlyErrorMessage(error)
-      toast.error(message)
-      announceToScreenReader(message)
-    } finally {
-      setIsBorrowing(false)
-    }
-  }, [token, item, announceToScreenReader, refetch])
-
   // Handle dropdown keyboard navigation
   const handleListMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     if (event.key === 'Escape') {
@@ -582,7 +560,6 @@ export default function CatalogItemPage(): React.ReactElement {
             formats={formats}
             holdPosition={holdPosition}
             onPlaceHold={() => itemActions.setShowHoldModal(true)}
-            onBorrowEbook={handleBorrowEbook}
             onOpenWayfinding={() => setShowWayfinding(true)}
             reduceMotion={reduceMotion}
             isLoggedIn={!!user && !!token}
@@ -933,32 +910,30 @@ export default function CatalogItemPage(): React.ReactElement {
               </span>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <button
-                onClick={() => {
-                  const isEbookBorrow = item.item_type === 'ebook' && item.status === 'available'
-                  if (!user || !token) {
-                    // Sign-in-and-return: LoginPage honors location.state.from,
-                    // and the ?action=hold deeplink re-opens the hold modal
-                    // after auth (auth-guarded above).
-                    const { pathname, state } = catalogSignInPath(item.id, isEbookBorrow ? undefined : { action: 'hold' })
-                    navigate(pathname, { state })
-                    return
-                  }
-                  if (isEbookBorrow) {
-                    handleBorrowEbook()
-                  } else {
+              {item.item_type === 'ebook' ? (
+                <Link
+                  to="/indie"
+                  className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
+                >
+                  {t('catalog.item.browseEbooksToBorrow', 'Browse eBooks to borrow')}
+                </Link>
+              ) : (
+                <button
+                  onClick={() => {
+                    if (!user || !token) {
+                      const { pathname, state } = catalogSignInPath(item.id, { action: 'hold' })
+                      navigate(pathname, { state })
+                      return
+                    }
                     itemActions.setShowHoldModal(true)
-                  }
-                }}
-                disabled={isBorrowing}
-                className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors disabled:opacity-50"
-              >
-                {!user || !token
-                  ? item.item_type === 'ebook' && item.status === 'available'
-                    ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
-                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')
-                  : item.item_type === 'ebook' && item.status === 'available' ? 'Borrow eBook' : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
-              </button>
+                  }}
+                  className="px-4 py-2 bg-lsc-rose text-white rounded-xl text-sm font-medium hover:bg-lsc-rose/90 transition-colors"
+                >
+                  {!user || !token
+                    ? t('catalog.item.signInToPlaceHold', 'Sign in to place hold')
+                    : item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
+                </button>
+              )}
               <button
                 onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' })}
                 className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
