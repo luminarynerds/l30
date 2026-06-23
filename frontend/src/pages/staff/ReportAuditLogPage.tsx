@@ -5,10 +5,12 @@
 import { useState } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { ClipboardList, ChevronLeft, ChevronRight, ArrowUpDown, Zap, Clock } from 'lucide-react'
+import { ClipboardList, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowUpDown, Zap, Clock, Download } from 'lucide-react'
 import { AdminShell } from '@/components/shells/AdminShell'
 import { fetchApi } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
+
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -55,10 +57,15 @@ const PAGE_SIZE = 25
 // API
 // ---------------------------------------------------------------------------
 
+type SortBy = 'generated_at' | 'duration_ms' | 'record_count'
+type SortOrder = 'asc' | 'desc'
+
 async function fetchAuditLog(params: {
   report_type?: string
   start_date?: string
   end_date?: string
+  sort_by: SortBy
+  sort_order: SortOrder
   limit: number
   offset: number
 }): Promise<AuditLogResponse> {
@@ -66,6 +73,8 @@ async function fetchAuditLog(params: {
   const sp = new URLSearchParams()
   sp.set('limit', String(params.limit))
   sp.set('offset', String(params.offset))
+  sp.set('sort_by', params.sort_by)
+  sp.set('sort_order', params.sort_order)
   if (params.report_type) sp.set('report_type', params.report_type)
   if (params.start_date) sp.set('start_date', params.start_date)
   if (params.end_date) sp.set('end_date', params.end_date)
@@ -112,14 +121,20 @@ export default function ReportAuditLogPage() {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [offset, setOffset] = useState(0)
+  const [sortBy, setSortBy] = useState<SortBy>('generated_at')
+  const [sortOrder, setSortOrder] = useState<SortOrder>('desc')
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ['report-audit-log', typeFilter, startDate, endDate, offset],
+    queryKey: ['report-audit-log', typeFilter, startDate, endDate, sortBy, sortOrder, offset],
     queryFn: () =>
       fetchAuditLog({
         report_type: typeFilter || undefined,
         start_date: startDate || undefined,
         end_date: endDate || undefined,
+        sort_by: sortBy,
+        sort_order: sortOrder,
         limit: PAGE_SIZE,
         offset,
       }),
@@ -128,6 +143,75 @@ export default function ReportAuditLogPage() {
 
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 0
   const currentPage = Math.floor(offset / PAGE_SIZE) + 1
+
+  const toggleSort = (col: SortBy) => {
+    if (sortBy === col) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortBy(col)
+      setSortOrder('desc')
+    }
+    setOffset(0)
+  }
+
+  const ariaSortFor = (col: SortBy): 'ascending' | 'descending' | 'none' =>
+    sortBy === col ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'
+
+  const renderSortHeader = (col: SortBy, label: string, align: 'left' | 'right' = 'left') => (
+    <th
+      scope="col"
+      aria-sort={ariaSortFor(col)}
+      className={`px-4 py-3 font-medium text-earth-600 dark:text-earth-300 ${align === 'right' ? 'text-right' : ''}`}
+    >
+      <button
+        type="button"
+        onClick={() => toggleSort(col)}
+        className={`inline-flex items-center gap-1 hover:text-lsc-rose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose rounded ${align === 'right' ? 'flex-row-reverse' : ''}`}
+      >
+        {label}
+        {sortBy === col ? (
+          sortOrder === 'asc'
+            ? <ArrowUp className="h-3 w-3" aria-hidden="true" />
+            : <ArrowDown className="h-3 w-3" aria-hidden="true" />
+        ) : (
+          <ArrowUpDown className="h-3 w-3 opacity-40" aria-hidden="true" />
+        )}
+      </button>
+    </th>
+  )
+
+  const handleExport = async () => {
+    setExporting(true)
+    setExportError(null)
+    try {
+      const token = getAccessToken()
+      const sp = new URLSearchParams()
+      sp.set('sort_by', sortBy)
+      sp.set('sort_order', sortOrder)
+      if (typeFilter) sp.set('report_type', typeFilter)
+      if (startDate) sp.set('start_date', startDate)
+      if (endDate) sp.set('end_date', endDate)
+      // eslint-disable-next-line no-restricted-syntax -- binary CSV download needs raw fetch + blob, not fetchApi
+      const res = await fetch(`${API_BASE}/unified-reports/audit-log/export?${sp}`, {
+        credentials: 'include',
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      })
+      if (!res.ok) throw new Error(`Export failed: ${res.status}`)
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'report-audit-log.csv'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setExportError('Could not download the CSV. Please try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const clearFilters = () => {
     setTypeFilter('')
@@ -144,12 +228,29 @@ export default function ReportAuditLogPage() {
       loading={isLoading}
       error={isError ? (error instanceof Error ? error.message : 'Failed to load audit log') : null}
       actions={
-        <Link
-          to="/staff/reports/unified"
-          className="text-sm text-lsc-rose hover:text-lsc-rose/80 underline"
-        >
-          Back to Reports
-        </Link>
+        <>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={exporting || !data || data.total === 0}
+            className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:text-lsc-rose/80 underline disabled:opacity-40 min-h-[44px]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            {exporting ? 'Preparing...' : 'Download CSV'}
+          </button>
+          <Link
+            to="/staff/audit-logs"
+            className="text-sm text-lsc-rose hover:text-lsc-rose/80 underline"
+          >
+            Staff Activity Audit
+          </Link>
+          <Link
+            to="/staff/reports/unified"
+            className="text-sm text-lsc-rose hover:text-lsc-rose/80 underline"
+          >
+            Back to Reports
+          </Link>
+        </>
       }
     >
       {/* Filters */}
@@ -204,6 +305,16 @@ export default function ReportAuditLogPage() {
         )}
       </div>
 
+      {/* Result count, announced to assistive tech */}
+      <p role="status" aria-live="polite" className="mb-3 text-sm text-earth-600 dark:text-earth-400">
+        {data ? `Showing ${data.items.length} of ${data.total} report ${data.total === 1 ? 'entry' : 'entries'}` : ''}
+      </p>
+      {exportError && (
+        <p role="alert" className="mb-3 text-sm text-status-error-600 dark:text-status-error-400">
+          {exportError}
+        </p>
+      )}
+
       {/* Table */}
       <div className="overflow-x-auto rounded-xl border border-lsc-border dark:border-earth-700">
         <table className="w-full text-sm">
@@ -213,14 +324,9 @@ export default function ReportAuditLogPage() {
               <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300">Format</th>
               <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300">Date Range</th>
               <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300">Generated By</th>
-              <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300">
-                <span className="inline-flex items-center gap-1">
-                  Generated At
-                  <ArrowUpDown className="h-3 w-3" />
-                </span>
-              </th>
-              <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300 text-right">Duration</th>
-              <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300 text-right">Records</th>
+              {renderSortHeader('generated_at', 'Generated At')}
+              {renderSortHeader('duration_ms', 'Duration', 'right')}
+              {renderSortHeader('record_count', 'Records', 'right')}
               <th scope="col" className="px-4 py-3 font-medium text-earth-600 dark:text-earth-300 text-center">Cache</th>
             </tr>
           </thead>

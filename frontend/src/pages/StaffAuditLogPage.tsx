@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import {
@@ -21,6 +21,7 @@ import {
   Filter,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   User,
   Globe,
   Clock,
@@ -47,6 +48,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
   // Data state
   const [logs, setLogs] = useState<StaffAuditLog[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
 
@@ -77,6 +79,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
   const fetchLogs = useCallback(async () => {
     if (!token) return
     setIsLoading(true)
+    setLoadError(null)
     try {
       const response = await getStaffAuditLogs(token, {
         ...(staffEmail && { admin_email: staffEmail }),
@@ -90,7 +93,9 @@ export default function StaffAuditLogPage(): React.ReactElement {
       setTotal(response.total)
       setTotalPages(response.total_pages)
     } catch (error: unknown) {
-      toast.error(error instanceof Error ? error.message : t('toast.staffAuditLog.failedToLoadAuditLogs'))
+      const message = error instanceof Error ? error.message : t('toast.staffAuditLog.failedToLoadAuditLogs')
+      setLoadError(message)
+      toast.error(message)
     } finally {
       setIsLoading(false)
     }
@@ -171,6 +176,13 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </p>
             </div>
             <div className="flex items-center gap-3">
+              <Link
+                to="/staff/reports/audit-log"
+                className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              >
+                <ClipboardList className="w-4 h-4" />
+                Report Audit Log
+              </Link>
               <button
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
@@ -272,7 +284,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
           {/* Results summary */}
           <div className="flex items-center justify-between">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p role="status" aria-live="polite" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               Showing {logs.length} of {total} audit log entries
             </p>
           </div>
@@ -282,6 +294,21 @@ export default function StaffAuditLogPage(): React.ReactElement {
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
+              </div>
+            ) : loadError ? (
+              <div className="p-8 text-center" role="alert">
+                <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/60 mb-4" aria-hidden="true" />
+                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  Couldn&apos;t load audit logs
+                </h3>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{loadError}</p>
+                <button
+                  onClick={fetchLogs}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                  Try again
+                </button>
               </div>
             ) : logs.length === 0 ? (
               <div className="p-8 text-center">
@@ -294,75 +321,86 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 </p>
               </div>
             ) : shouldVirtualizeAudit ? (
-              /* Virtualized table for large datasets */
+              /* Virtualized table for large datasets (ARIA grid) */
               <div className="overflow-x-auto">
-                {/* Fixed header */}
-                <div className="grid grid-cols-5 bg-lsc-cream dark:bg-earth-700 sticky top-0 z-10">
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Time</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Staff Member</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Action</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Target User</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">IP Address</div>
-                </div>
-                {/* Virtualized rows */}
                 <div
-                  ref={auditTableRef}
-                  className="h-[400px] overflow-auto"
-                  role="table"
+                  role="grid"
                   aria-label={t('aria.staffAuditLog.auditLogs')}
+                  aria-rowcount={logs.length + 1}
                 >
+                  {/* Fixed header */}
+                  <div role="row" aria-rowindex={1} className="grid grid-cols-5 bg-lsc-cream dark:bg-earth-700 sticky top-0 z-10">
+                    <div role="columnheader" className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Time</div>
+                    <div role="columnheader" className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Staff Member</div>
+                    <div role="columnheader" className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Action</div>
+                    <div role="columnheader" className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Target User</div>
+                    <div role="columnheader" className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">IP Address</div>
+                  </div>
+                  {/* Virtualized rows */}
                   <div
-                    style={{
-                      height: `${auditVirtualizer.getTotalSize()}px`,
-                      width: '100%',
-                      position: 'relative',
-                    }}
+                    ref={auditTableRef}
+                    role="rowgroup"
+                    className="h-[400px] overflow-auto"
                   >
-                    {auditVirtualizer.getVirtualItems().map((virtualRow) => {
-                      const log = logs[virtualRow.index]
-                      if (!log) return null
-                      return (
-                        <div
-                          key={log.id}
-                          role="button"
-                          onClick={() => handleSelectLog(log)} tabIndex={0} onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => handleSelectLog(log))(); } }}
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '100%',
-                            height: `${virtualRow.size}px`,
-                            transform: `translateY(${virtualRow.start}px)`,
-                          }}
-                          className="grid grid-cols-5 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700"
-                        >
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                            {formatDate(log.created_at)}
+                    <div
+                      style={{
+                        height: `${auditVirtualizer.getTotalSize()}px`,
+                        width: '100%',
+                        position: 'relative',
+                      }}
+                    >
+                      {auditVirtualizer.getVirtualItems().map((virtualRow) => {
+                        const log = logs[virtualRow.index]
+                        if (!log) return null
+                        const staffLabel = log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`
+                        const targetLabel = log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")
+                        return (
+                          <div
+                            key={log.id}
+                            role="row"
+                            aria-rowindex={virtualRow.index + 2}
+                            aria-label={`${getStaffActionLabel(log.action)} by ${staffLabel} on ${formatDate(log.created_at)}. Activate for details.`}
+                            tabIndex={0}
+                            onClick={() => handleSelectLog(log)}
+                            onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectLog(log) } }}
+                            style={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              width: '100%',
+                              height: `${virtualRow.size}px`,
+                              transform: `translateY(${virtualRow.start}px)`,
+                            }}
+                            className="grid grid-cols-5 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lsc-rose"
+                          >
+                            <div role="gridcell" className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                              <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                              {formatDate(log.created_at)}
+                            </div>
+                            <div role="gridcell" className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
+                              <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                              <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={staffLabel}>
+                                {staffLabel}
+                              </span>
+                            </div>
+                            <div role="gridcell" className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
+                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light">
+                                {getStaffActionLabel(log.action)}
+                              </span>
+                            </div>
+                            <div role="gridcell" className="px-4 py-3 whitespace-nowrap flex items-center">
+                              <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={targetLabel}>
+                                {targetLabel}
+                              </span>
+                            </div>
+                            <div role="gridcell" className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                              <Globe className="w-4 h-4" aria-hidden="true" />
+                              {log.ip_address || "Unknown"}
+                            </div>
                           </div>
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
-                            <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}>
-                              {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
-                            </span>
-                          </div>
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-rose dark:text-lsc-rose-light">
-                              {getStaffActionLabel(log.action)}
-                            </span>
-                          </div>
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center">
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate" title={log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}>
-                              {log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}
-                            </span>
-                          </div>
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                            <Globe className="w-4 h-4" />
-                            {log.ip_address || "Unknown"}
-                          </div>
-                        </div>
-                      )
-                    })}
+                        )
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -394,7 +432,10 @@ export default function StaffAuditLogPage(): React.ReactElement {
                       <tr
                         key={log.id}
                         onClick={() => handleSelectLog(log)}
-                        className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors"
+                        tabIndex={0}
+                        onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectLog(log) } }}
+                        aria-label={`${getStaffActionLabel(log.action)} by ${log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}. Activate for details.`}
+                        className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lsc-rose"
                       >
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">

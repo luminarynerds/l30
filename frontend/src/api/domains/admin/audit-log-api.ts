@@ -322,9 +322,9 @@ export const AUDIT_ACTIONS = [
  * Staff audit actions for filtering
  */
 export const STAFF_AUDIT_ACTIONS = [
-  { value: 'create_user', label: 'Create user' },
-  { value: 'update_user', label: 'Update user' },
-  { value: 'delete_user', label: 'Delete user' },
+  { value: 'CREATE_USER', label: 'Create user' },
+  { value: 'UPDATE_USER', label: 'Update user' },
+  { value: 'DELETE_USER', label: 'Delete user' },
   { value: 'LOCK_USER', label: 'Lock user' },
   { value: 'UNLOCK_USER', label: 'Unlock user' },
   { value: 'ACTIVATE_USER', label: 'Activate user' },
