@@ -10,6 +10,8 @@ import { AdminShell } from '../components/shells/AdminShell'
 import {
   getStaffAuditLogs,
   getStaffActionLabel,
+  getPrivacyLabel,
+  getResourceTypeLabel,
   STAFF_AUDIT_ACTIONS,
   StaffAuditLog,
 } from "../api/audit-log-api"
@@ -22,6 +24,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Download,
   User,
   Globe,
   Clock,
@@ -30,6 +33,8 @@ import {
 import toast from "react-hot-toast"
 import { useTranslation} from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+
+const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
 
 export default function StaffAuditLogPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -49,6 +54,8 @@ export default function StaffAuditLogPage(): React.ReactElement {
   const [logs, setLogs] = useState<StaffAuditLog[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
 
@@ -118,6 +125,38 @@ export default function StaffAuditLogPage(): React.ReactElement {
     setStartDate(defaultDateRange.start)
     setEndDate(defaultDateRange.end)
     setPage(1)
+  }
+
+  const handleExport = async () => {
+    if (!token) return
+    setExporting(true)
+    setExportError(null)
+    try {
+      const sp = new URLSearchParams()
+      if (staffEmail) sp.set('admin_email', staffEmail)
+      if (action) sp.set('action', action)
+      if (startDate) sp.set('start_date', startDate)
+      if (endDate) sp.set('end_date', endDate)
+      // eslint-disable-next-line no-restricted-syntax -- binary CSV download needs raw fetch + blob, not fetchApi
+      const res = await fetch(`${API_BASE}/admin/audit/staff-activity/export?${sp}`, {
+        credentials: 'include',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) throw new Error(`Export failed: ${res.status}`)
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'staff-activity-audit.csv'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setExportError('Could not download the CSV. Please try again.')
+    } finally {
+      setExporting(false)
+    }
   }
 
   // Virtualization for audit log table when more than 20 rows
@@ -200,6 +239,14 @@ export default function StaffAuditLogPage(): React.ReactElement {
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
+              </button>
+              <button
+                onClick={handleExport}
+                disabled={exporting || logs.length === 0}
+                className="flex items-center gap-2 px-4 py-2 text-lsc-rose dark:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors disabled:opacity-40"
+              >
+                <Download className="w-4 h-4" />
+                {exporting ? 'Preparing...' : 'Download CSV'}
               </button>
             </div>
           </div>
@@ -288,6 +335,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
               Showing {logs.length} of {total} audit log entries
             </p>
           </div>
+          {exportError && (
+            <p role="alert" className="text-sm text-status-error-600 dark:text-status-error-400">
+              {exportError}
+            </p>
+          )}
 
           {/* Logs table */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
@@ -574,6 +626,41 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   </span>
                 </div>
               </div>
+
+              {(selectedLog.resource_type || selectedLog.resource_id || selectedLog.old_privacy || selectedLog.new_privacy) && (
+                <div>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Change Details</p>
+                  <div className="mt-1 space-y-1 text-sm text-lsc-dark dark:text-lsc-cream">
+                    {selectedLog.resource_type && (
+                      <p>
+                        Resource: {getResourceTypeLabel(selectedLog.resource_type)}
+                        {selectedLog.resource_id ? ` (#${selectedLog.resource_id})` : ''}
+                      </p>
+                    )}
+                    {(selectedLog.old_privacy || selectedLog.new_privacy) && (
+                      <p className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded bg-earth-100 dark:bg-earth-800/40 text-xs">
+                          {getPrivacyLabel(selectedLog.old_privacy ?? null)}
+                        </span>
+                        <span aria-hidden="true">&rarr;</span>
+                        <span className="px-2 py-0.5 rounded bg-earth-100 dark:bg-earth-800/40 text-xs">
+                          {getPrivacyLabel(selectedLog.new_privacy ?? null)}
+                        </span>
+                        <span className="sr-only">
+                          privacy changed from {getPrivacyLabel(selectedLog.old_privacy ?? null)} to {getPrivacyLabel(selectedLog.new_privacy ?? null)}
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {selectedLog.user_agent && (
+                <div>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Device / User Agent</p>
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1 break-all">{selectedLog.user_agent}</p>
+                </div>
+              )}
             </div>
             <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
               <div />
