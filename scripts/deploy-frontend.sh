@@ -58,3 +58,8 @@ fi
 release_deploy_lock
 trap - EXIT
 echo "deploy-frontend: done (tree=$TREE${DRY_RUN:+ [dry-run]})"
+
+# Non-blocking: warn (never fail the deploy) if live host nginx vhosts have
+# drifted from the copies tracked in nginx/host/. An unsaved /etc/nginx edit
+# silently reverted l30.org Umami analytics on 2026-05-12; this surfaces it.
+sh "$SCRIPT_DIR/../nginx/host/check-drift.sh" || echo ">> host nginx drift detected (non-blocking) -- reconcile nginx/host/ vs /etc/nginx; see above"
