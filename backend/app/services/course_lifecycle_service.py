@@ -17,28 +17,16 @@ from app.models.user import User
 # VALUE. Anything not in the set raises ValueError.
 #
 # Notes:
-#   - ARCHIVED is a one-way terminal-ish stage; only DRAFT can come back out
-#     of it (intentionally — re-publishing an archived course must re-enter
-#     the review flow).
-#   - PUBLISHED cannot go directly back to DRAFT/IN_REVIEW; it must first
-#     transition to NEEDS_REVISION so the audit trail records the reason.
+#   - ARCHIVED is a one-way terminal-ish stage; only DRAFT can come back out.
+#   - PUBLISHED can go directly to DRAFT ("Unpublish") — no intermediate
+#     review stage exists any more. The audit log captures the transition.
 #   - Every stage has at least one outbound transition (verified by test).
 ALLOWED_TRANSITIONS: dict[CourseLifecycleStage, set[CourseLifecycleStage]] = {
     CourseLifecycleStage.DRAFT: {
-        CourseLifecycleStage.IN_REVIEW,
-        CourseLifecycleStage.ARCHIVED,
-    },
-    CourseLifecycleStage.IN_REVIEW: {
         CourseLifecycleStage.PUBLISHED,
-        CourseLifecycleStage.DRAFT,
         CourseLifecycleStage.ARCHIVED,
     },
     CourseLifecycleStage.PUBLISHED: {
-        CourseLifecycleStage.NEEDS_REVISION,
-        CourseLifecycleStage.ARCHIVED,
-    },
-    CourseLifecycleStage.NEEDS_REVISION: {
-        CourseLifecycleStage.IN_REVIEW,
         CourseLifecycleStage.DRAFT,
         CourseLifecycleStage.ARCHIVED,
     },

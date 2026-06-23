@@ -714,7 +714,7 @@ async def list_all_courses_admin(
         None,
         description=(
             "Comma-separated lifecycle stages to include (e.g. "
-            "'draft,in_review'). Empty or missing returns all stages."
+            "'draft,published'). Empty or missing returns all stages."
         ),
     ),
     review_due: bool = Query(
@@ -1014,14 +1014,11 @@ async def toggle_course_publish(
 
     The mapping is intentionally lossy:
       * ``is_published: true``  -> transition to ``published``.
-        Requires the course to currently be in ``IN_REVIEW``
-        (per ALLOWED_TRANSITIONS); a draft course returns 400 with
-        ``allowed_targets`` so the FE can guide the user to /transition.
+        Requires the course to currently be a draft; returns 400 with
+        ``allowed_targets`` if not. FE should use /transition.
       * ``is_published: false`` -> transition to ``draft``.
-        Allowed only from IN_REVIEW, NEEDS_REVISION, or ARCHIVED today
-        — published-to-draft is intentionally blocked (must go through
-        NEEDS_REVISION first); the FE should switch to the
-        /transition endpoint for that path.
+        Allowed only from PUBLISHED or ARCHIVED;
+        the FE should switch to the /transition endpoint for that path.
 
     Emits a ``Deprecation: true`` header and a ``Link`` pointing to the
     replacement endpoint.

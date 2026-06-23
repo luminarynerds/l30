@@ -37,7 +37,7 @@ import {
   type CourseListItemAdmin,
   type CourseLifecycleStage,
 } from '@/api/domains/learning/courses-api';
-import { LifecycleStageBadge } from '../components/admin/LifecycleStageBadge';
+import { LifecycleStageBadge, CourseStatusActions } from '../components/admin/LifecycleStageBadge';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { AdminShell } from '../components/shells';
 import { useTranslation } from '@/i18n';
@@ -916,7 +916,7 @@ export default function AdminCoursesPage() {
                               </p>
                               {course.description && (
                                 <p
-                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1"
+                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 max-w-xs mt-1" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
                                   title={course.description}
                                 >
                                   {course.description}
@@ -928,11 +928,10 @@ export default function AdminCoursesPage() {
 
                         {/* Stage */}
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <LifecycleStageBadge
-                            course={course}
-                            t={t}
-                            onTransitioned={handleTransitioned}
-                          />
+                          <div className="flex flex-col items-start gap-1.5">
+                            <LifecycleStageBadge stage={course.lifecycle_stage} t={t} />
+                            <CourseStatusActions course={course} t={t} onTransitioned={handleTransitioned} />
+                          </div>
                         </td>
 
                         {/* Difficulty */}
@@ -1069,7 +1068,7 @@ export default function AdminCoursesPage() {
                         </p>
                         {course.description && (
                           <p
-                            className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2"
+                            className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
                             title={course.description}
                           >
                             {course.description}
@@ -1080,11 +1079,7 @@ export default function AdminCoursesPage() {
 
                     {/* Row 2: three badges */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <LifecycleStageBadge
-                        course={course}
-                        t={t}
-                        onTransitioned={handleTransitioned}
-                      />
+                      <LifecycleStageBadge stage={course.lifecycle_stage} t={t} />
                       <DifficultyBadge
                         {...(course.difficulty ? { difficulty: course.difficulty } : {})}
                         t={t}
@@ -1109,8 +1104,9 @@ export default function AdminCoursesPage() {
                       <EnrollmentMobileLine course={course} t={t} />
                     </div>
 
-                    {/* Row 4: actions */}
-                    <div className="flex items-center justify-end gap-2">
+                    {/* Row 4: status action + other actions */}
+                    <div className="flex items-center justify-end gap-2 flex-wrap">
+                      <CourseStatusActions course={course} t={t} onTransitioned={handleTransitioned} />
                       <Link
                         to="/staff/admin/sessions"
                         className="
