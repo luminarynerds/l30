@@ -4,6 +4,7 @@
  */
 import { Bell } from "lucide-react"
 import { getSeverityColor, ALERT_SEVERITIES, type LinkHealthAlert, type AlertSeverity } from "@/api/link-health-api"
+import { useTranslation } from "@/i18n"
 
 interface Props {
   alerts: LinkHealthAlert[]
@@ -13,6 +14,8 @@ interface Props {
 }
 
 export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageAlert }: Props) {
+  const { t } = useTranslation()
+
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       <div className="p-4 border-b border-lsc-border dark:border-earth-700">
@@ -20,6 +23,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
           <select
             value={severityFilter}
             onChange={(e) => onSeverityFilter(e.target.value as AlertSeverity | "")}
+            aria-label={t("admin.adminLinkHealth.filterBySeverity")}
             className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Severities</option>
@@ -50,7 +54,7 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
                       {alert.severity.toUpperCase()}
                     </span>
                     <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                      alert.status === "active"
+                      alert.status === "open"
                         ? "bg-status-danger-100 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-400"
                         : "bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-400"
                     }`}>

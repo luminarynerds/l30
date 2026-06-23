@@ -21,21 +21,22 @@ export function HistoryView({ searchUrl, selectedUrl, urlHistory, onSearchChange
   return (
     <div className="space-y-4">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-        <div className="flex items-center gap-3">
+        <form onSubmit={(e) => { e.preventDefault(); onSearch() }} className="flex items-center gap-3">
           <input
             type="text"
             value={searchUrl}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('admin.adminLinkHealth.enterUrlToViewHistory')}
+            aria-label={t('admin.adminLinkHealth.searchLinks')}
             className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           />
           <button
-            onClick={onSearch}
+            type="submit"
             className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90"
           >
             Search
           </button>
-        </div>
+        </form>
       </div>
 
       {selectedUrl && (
