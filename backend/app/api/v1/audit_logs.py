@@ -13,11 +13,15 @@ The /staff-activity endpoint remains accessible to STAFF, ADMIN, and
 SUPER_ADMIN as a staff-action audit for circulation/cataloging operations.
 """
 
+import csv
+import io
+
 from app.core.logging import get_logger
 from datetime import date, datetime, time, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, desc, func, select
 from sqlalchemy.orm import selectinload
@@ -74,6 +78,11 @@ class StaffAuditLogResponse(BaseModel):
     target_user_id: Optional[int] = None
     target_user_email: Optional[str] = None
     ip_address: Optional[str] = None
+    resource_type: Optional[str] = None
+    resource_id: Optional[int] = None
+    old_privacy: Optional[str] = None
+    new_privacy: Optional[str] = None
+    user_agent: Optional[str] = None
     created_at: datetime
 
     class Config:
@@ -97,7 +106,7 @@ class StaffAuditLogsResponse(BaseModel):
 async def verify_staff_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
-    if current_user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN):
+    if current_user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
         logger.warning(
             "Unauthorized staff audit access attempt",
             extra={
@@ -563,19 +572,26 @@ async def get_staff_activity_audit_logs(
     result = await db.execute(query)
     logs = result.scalars().all()
 
-    log_items = [
-        StaffAuditLogResponse(
-            id=log.id,
-            admin_id=log.admin_id,
-            admin_email=log.admin.email if log.admin else None,
-            action=str(log.action),
-            target_user_id=log.target_user_id,
-            target_user_email=log.target_user.email if log.target_user else None,
-            ip_address=log.ip_address,
-            created_at=log.created_at,
+    log_items = []
+    for log in logs:
+        res_type, resource_id, old_privacy, new_privacy = _extract_details(log)
+        log_items.append(
+            StaffAuditLogResponse(
+                id=log.id,
+                admin_id=log.admin_id,
+                admin_email=log.admin.email if log.admin else None,
+                action=str(log.action),
+                target_user_id=log.target_user_id,
+                target_user_email=log.target_user.email if log.target_user else None,
+                ip_address=log.ip_address,
+                resource_type=res_type,
+                resource_id=resource_id,
+                old_privacy=old_privacy,
+                new_privacy=new_privacy,
+                user_agent=log.user_agent,
+                created_at=log.created_at,
+            )
         )
-        for log in logs
-    ]
 
     total_pages = calculate_total_pages(total, pagination.page_size)
 
@@ -585,4 +601,77 @@ async def get_staff_activity_audit_logs(
         page_size=pagination.page_size,
         total_pages=total_pages,
         logs=log_items,
+    )
+
+
+@router.get(
+    "/staff-activity/export",
+    summary="Export staff activity audit logs as CSV",
+    description="Export staff activity audit logs (max 5000 rows). Requires staff access.",
+)
+async def export_staff_activity_audit_logs(
+    admin_id: Optional[int] = Query(None),
+    admin_email: Optional[str] = Query(None),
+    action: Optional[str] = Query(None),
+    start_date: Optional[date] = Query(None),
+    end_date: Optional[date] = Query(None),
+    current_user: User = Depends(verify_staff_access),
+    db: AsyncSession = Depends(get_db),
+) -> StreamingResponse:
+    """Export staff activity audit logs as CSV (newest first, max 5000 rows)."""
+    start_dt, end_dt = _normalize_date_range(start_date, end_date)
+
+    query = select(AuditLog).where(
+        AuditLog.created_at >= start_dt,
+        AuditLog.created_at <= end_dt,
+    ).options(selectinload(AuditLog.admin), selectinload(AuditLog.target_user))
+
+    if admin_id is not None:
+        query = query.where(AuditLog.admin_id == admin_id)
+    if admin_email is not None:
+        query = query.where(
+            AuditLog.admin.has(User.email_hash == email_blind_hash(admin_email))  # type: ignore
+        )
+    if action is not None:
+        try:
+            audit_action = AuditAction[action]
+        except KeyError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid action: {action}",
+            ) from None
+        query = query.where(AuditLog.action == audit_action)
+
+    query = query.order_by(desc(AuditLog.created_at)).limit(5000)
+    result = await db.execute(query)
+    logs = result.scalars().all()
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow([
+        "Time", "Staff Member", "Staff ID", "Action", "Target User",
+        "Target User ID", "IP Address", "Resource Type", "Resource ID",
+        "Old Privacy", "New Privacy", "User Agent",
+    ])
+    for log in logs:
+        res_type, resource_id, old_privacy, new_privacy = _extract_details(log)
+        writer.writerow([
+            log.created_at.isoformat(),
+            log.admin.email if log.admin else "",
+            log.admin_id if log.admin_id is not None else "",
+            str(log.action),
+            log.target_user.email if log.target_user else "",
+            log.target_user_id if log.target_user_id is not None else "",
+            log.ip_address or "",
+            res_type or "",
+            resource_id if resource_id is not None else "",
+            old_privacy or "",
+            new_privacy or "",
+            log.user_agent or "",
+        ])
+
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=staff-activity-audit.csv"},
     )
