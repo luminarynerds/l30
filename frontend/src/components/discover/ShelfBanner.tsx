@@ -2,6 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, Sparkles, X } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -10,6 +11,30 @@ import { getDiscoverShelf } from '@/api/discover-shelves-api'
 interface Props {
   slug: string
   onClear: () => void
+}
+
+function ShelfItemCover({ src }: { src: string | null }): React.ReactElement {
+  const [failed, setFailed] = useState(false)
+  if (!src || failed) {
+    return (
+      <div
+        className="w-full h-full flex items-center justify-center"
+        style={{ backgroundColor: 'rgb(var(--accent-rose-rgb))', color: 'rgb(var(--accent-rose-text-rgb))' }}
+        aria-hidden="true"
+      >
+        <BookOpen className="w-10 h-10 opacity-90" aria-hidden="true" />
+      </div>
+    )
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover"
+    />
+  )
 }
 
 export default function ShelfBanner({ slug, onClear }: Props): React.ReactElement | null {
@@ -71,18 +96,7 @@ export default function ShelfBanner({ slug, onClear }: Props): React.ReactElemen
                 className="block bg-lsc-white dark:bg-earth-800 rounded-lg overflow-hidden focus-ring hover:shadow-soft-md transition-shadow"
               >
                 <div className="aspect-[2/3] bg-lsc-cream dark:bg-earth-900 overflow-hidden">
-                  {item.cover_url ? (
-                    <img
-                      src={item.cover_url}
-                      alt=""
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <BookOpen className="w-10 h-10 text-lsc-rose/30" aria-hidden="true" />
-                    </div>
-                  )}
+                  <ShelfItemCover src={item.cover_url} />
                 </div>
                 <div className="p-2">
                   <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">

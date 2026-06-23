@@ -117,6 +117,7 @@ function ClinicNotifyForm(): React.ReactElement {
 export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): React.ReactElement {
   const { t } = useTranslation()
   const [view, setView] = useState<'list' | 'map'>('list')
+  const hasGeoData = clinics.some((c) => c.latitude)
 
   return (
     <div className="space-y-6">
@@ -132,6 +133,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
         >
           <List aria-hidden="true" className="w-4 h-4" /> List
         </button>
+        {hasGeoData && (
         <button
           onClick={() => setView('map')}
           className={`flex items-center gap-1 px-3 min-h-[44px] rounded-lg text-sm font-medium transition-colors ${
@@ -143,6 +145,7 @@ export default function ClinicsTab({ clinics, isLoading }: ClinicsTabProps): Rea
         >
           <MapIcon aria-hidden="true" className="w-4 h-4" /> Map
         </button>
+        )}
       </div>
       {view === 'map' && (
         <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>}>

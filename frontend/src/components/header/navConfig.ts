@@ -25,7 +25,6 @@ import {
   Laptop,
   Gavel,
   MapPin,
-  Wrench,
   FileText,
   BookOpen,
   Compass,
@@ -124,7 +123,6 @@ export function getNavConfig({
       items: [
         ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
         { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
-        ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
       ],
     },
   ]

@@ -390,7 +390,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* Sticky reading progress bar */}
         <div
-          className="sticky top-0 z-10 bg-lsc-cream/90 dark:bg-lsc-dark/90 backdrop-blur-sm border-b border-lsc-border dark:border-earth-700 px-4 py-2 -mx-4 flex items-center justify-between text-sm text-lsc-dark/60 dark:text-lsc-cream/60"
+          className="sticky top-0 z-10 bg-lsc-cream dark:bg-lsc-dark border-b border-lsc-border dark:border-earth-700 px-4 py-2 -mx-4 flex items-center justify-between text-sm text-lsc-dark/60 dark:text-lsc-cream/60"
           data-print-hide
         >
           <span className="font-serif text-xs truncate max-w-[60%]">{post.title}</span>

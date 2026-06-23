@@ -13,6 +13,7 @@ export interface SettingsFormPageProps {
   icon?: React.ElementType
   loading?: boolean
   saving?: boolean
+  disabled?: boolean
   onSave: () => void | Promise<void>
   saveLabel?: string
   banner?: React.ReactNode
@@ -28,6 +29,7 @@ export function SettingsFormPage({
   icon: Icon,
   loading = false,
   saving = false,
+  disabled = false,
   onSave,
   saveLabel,
   banner,
@@ -70,7 +72,7 @@ export function SettingsFormPage({
           <button
             type="button"
             onClick={() => void onSave()}
-            disabled={saving}
+            disabled={saving || disabled}
             className={clsx(
               'w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors',
               'bg-lsc-rose hover:bg-lsc-rose/90 text-white disabled:opacity-50',

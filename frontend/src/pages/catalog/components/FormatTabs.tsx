@@ -39,14 +39,18 @@ function getAvailabilityBadge(status: string): { label: string; className: strin
   }
 }
 
-function getPrimaryAction(_item: CatalogItem, format: FormatVariant): { label: string; variant: 'primary' | 'secondary' } {
+function getPrimaryAction(_item: CatalogItem, format: FormatVariant, hasHold: boolean): { label: string; variant: 'primary' | 'secondary'; disabled: boolean } {
+  if (hasHold) {
+    return { label: 'Hold placed', variant: 'primary', disabled: true }
+  }
   if (format.item_type === 'ebook') {
     return format.status === 'available'
-      ? { label: 'Borrow eBook Now', variant: 'primary' }
-      : { label: 'Join Waitlist', variant: 'primary' }
+      ? { label: 'Borrow eBook Now', variant: 'primary', disabled: false }
+      : { label: 'Join Waitlist', variant: 'primary', disabled: false }
   }
-  // Physical items: one consistent label regardless of on-shelf vs checked-out.
-  return { label: 'Place a hold', variant: 'primary' }
+  // Physical items: label reflects on-shelf vs checked-out.
+  const label = format.status === 'available' ? 'Request for pickup' : 'Join waitlist'
+  return { label, variant: 'primary', disabled: false }
 }
 
 function getHoldHelperText(status: string): string | null {
@@ -123,7 +127,7 @@ export function FormatTabs({
 
   const isCurrentItem = activeFormat.isCurrent
   const badge = getAvailabilityBadge(activeFormat.status)
-  const action = getPrimaryAction(currentItem, activeFormat)
+  const action = getPrimaryAction(currentItem, activeFormat, isCurrentItem && holdPosition.hasHold)
   const isPhysical = !['ebook', 'audiobook'].includes(activeFormat.item_type)
   const holdHelperText = isPhysical ? getHoldHelperText(activeFormat.status) : null
   const showWaitlist = !['available'].includes(activeFormat.status) && holdPosition.hasHold && isCurrentItem
@@ -204,13 +208,16 @@ export function FormatTabs({
             <Button
               variant={action.variant}
               size="lg"
-              onClick={activeFormat.item_type === 'ebook' && activeFormat.status === 'available' ? handleBorrowEbook : handlePlaceHoldOrWaitlist}
+              disabled={action.disabled}
+              onClick={action.disabled ? undefined : (activeFormat.item_type === 'ebook' && activeFormat.status === 'available' ? handleBorrowEbook : handlePlaceHoldOrWaitlist)}
             >
-              {isLoggedIn
+              {action.disabled
                 ? action.label
-                : activeFormat.item_type === 'ebook' && activeFormat.status === 'available'
-                  ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
-                  : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
+                : isLoggedIn
+                  ? action.label
+                  : activeFormat.item_type === 'ebook' && activeFormat.status === 'available'
+                    ? t('catalog.item.signInToBorrow', 'Sign in to borrow')
+                    : t('catalog.item.signInToPlaceHold', 'Sign in to place hold')}
             </Button>
 
             {isPhysical && (
@@ -228,7 +235,7 @@ export function FormatTabs({
         ) : (
           <Button
             variant="secondary"
-            onClick={() => navigate(`/catalog/${activeFormat.id}`)}
+            onClick={() => navigate(`/catalog/${activeFormat.id}`, { state: { fromCatalog: true } })}
           >
             View this edition
           </Button>
@@ -272,7 +279,7 @@ export function FormatTabs({
                     <tr key={format.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 last:border-0">
                       <td className="py-2.5 pr-4">
                         <button
-                          onClick={() => format.isCurrent ? undefined : navigate(`/catalog/${format.id}`)}
+                          onClick={() => format.isCurrent ? undefined : navigate(`/catalog/${format.id}`, { state: { fromCatalog: true } })}
                           className={clsx(
                             'font-medium',
                             format.isCurrent

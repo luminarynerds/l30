@@ -23,6 +23,7 @@ import { patronCapacityBadge } from '@/utils/bookClubCapacity'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useTranslation } from '@/i18n'
 import { friendlyErrorMessage } from '@/utils/friendlyError'
+import { isApiError } from '@/lib/api-client'
 
 type DetailTab = 'about' | 'discussions' | 'meetings'
 
@@ -81,7 +82,8 @@ export default function BookClubDetailPage(): React.ReactElement {
           await refresh()
         }
       }
-    } catch {
+    } catch (err) {
+      if (isApiError(err) && err.status === 401) return
       toast.error("Failed to update membership. Please try again.")
     } finally {
       setJoining(false)
@@ -104,7 +106,8 @@ export default function BookClubDetailPage(): React.ReactElement {
           t('bookClubs.waitlist.joinedToast', { position: res.position ?? 0 }),
         )
       }
-    } catch {
+    } catch (err) {
+      if (isApiError(err) && err.status === 401) return
       toast.error(t('bookClubs.waitlist.joinError'))
     } finally {
       setWaitlistBusy(false)
@@ -118,7 +121,8 @@ export default function BookClubDetailPage(): React.ReactElement {
       await leaveBookClubWaitlist(Number(id))
       await refresh()
       toast.success(t('bookClubs.waitlist.leftToast'))
-    } catch {
+    } catch (err) {
+      if (isApiError(err) && err.status === 401) return
       toast.error(t('bookClubs.waitlist.leaveError'))
     } finally {
       setWaitlistBusy(false)
@@ -364,7 +368,14 @@ export default function BookClubDetailPage(): React.ReactElement {
         {activeTab === 'about' && (
           <div className="space-y-6">
             {/* Members — hidden from anonymous callers (API returns null) */}
-            {club.members !== null && club.members !== undefined && (
+            {club.members === null || club.members === undefined ? (
+              <EmptyState
+                icon={Users}
+                title="Sign in to see members"
+                description="Sign in to see members and club details."
+                size="md"
+              />
+            ) : (
               <div>
                 <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
                   Members ({club.members.length})
