@@ -83,7 +83,7 @@ async def test_lexile_filter_drops_indie_source(db_session, monkeypatch):
 
     async def _fake_indie(self, query, formats, limit, **kw):
         called["indie"] = True
-        return [], 0
+        return []
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_indie_ebooks",
@@ -99,23 +99,27 @@ async def test_lexile_filter_drops_indie_source(db_session, monkeypatch):
 async def test_indie_post_filtered_by_year(db_session, monkeypatch):
     """Indie items outside the year window (incl. null year) are dropped.
 
-    Phase 2: indie search reads the L30-owned table, so seed local rows and let
-    the post-filter run. _search_local_catalog is stubbed to [] so no physical
-    catalog dependency is introduced.
+    Uses approach (A): monkeypatch get_metislib_client so the real
+    _search_indie_ebooks (and its post-filter) executes against fake raw
+    MetisLib dicts.  _search_local_catalog is also monkeypatched to return []
+    so no Postgres/ICU dependency is introduced.
     """
-    import json
-    from app.models.indie_ebook_borrow import IndieEbook
-    for mid, title, year in [(701, "In Range", 2010), (702, "Too Old", 1800), (703, "No Year", None)]:
-        db_session.add(IndieEbook(
-            metislib_ebook_id=mid, title=title, author_pen_name="A",
-            genre="Fiction", language="en", file_format="epub",
-            content_warnings=json.dumps([]), subjects=json.dumps([]),
-            publication_year=year, copies_owned=1, copies_available=1,
-        ))
-    await db_session.flush()
+    raw_items = [
+        {"id": "1", "title": "In Range",  "publication_year": 2010, "language": "en"},
+        {"id": "2", "title": "Too Old",   "publication_year": 1800, "language": "en"},
+        {"id": "3", "title": "No Year",   "publication_year": None,  "language": "en"},
+    ]
 
+    class _FakeClient:
+        async def search_catalog(self, **kw):
+            return {"items": raw_items}
+
+    monkeypatch.setattr(
+        "app.services.metislib_client.get_metislib_client",
+        lambda: _FakeClient(),
+    )
     async def _no_local(self, query, formats, limit, **kw):
-        return [], 0
+        return []
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_local_catalog",
@@ -136,7 +140,7 @@ async def test_language_filter_drops_indie_source(db_session, monkeypatch):
 
     async def _fake_indie(self, query, formats, limit, **kw):
         called["indie"] = True
-        return [], 0
+        return []
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_indie_ebooks",
