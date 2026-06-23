@@ -111,13 +111,17 @@ export function applyThemeClasses(settings: AccessibilitySettings): void {
   root.classList.remove(...ALL_LETTER_SPACING_CLASSES);
   root.classList.add(LETTER_SPACING_CLASSES[settings.letterSpacing]);
 
-  // Letter Spacing - Body
+  // Letter Spacing - Body (only emit when non-default; otherwise it shadows the global Letter Spacing control on p/li/td)
   root.classList.remove(...ALL_BODY_LETTER_SPACING_CLASSES);
-  root.classList.add(BODY_LETTER_SPACING_CLASSES[settings.letterSpacingBody]);
+  if (settings.letterSpacingBody !== 'normal') {
+    root.classList.add(BODY_LETTER_SPACING_CLASSES[settings.letterSpacingBody]);
+  }
 
-  // Letter Spacing - Headers
+  // Letter Spacing - Headers (only emit when non-default; otherwise it shadows the global control on h1-h6)
   root.classList.remove(...ALL_HEADER_LETTER_SPACING_CLASSES);
-  root.classList.add(HEADER_LETTER_SPACING_CLASSES[settings.letterSpacingHeaders]);
+  if (settings.letterSpacingHeaders !== 'normal') {
+    root.classList.add(HEADER_LETTER_SPACING_CLASSES[settings.letterSpacingHeaders]);
+  }
 
   // Font Weight
   root.style.setProperty('--font-weight-base', settings.fontWeight.toString());
