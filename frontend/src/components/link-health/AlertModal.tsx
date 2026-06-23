@@ -24,8 +24,12 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Manage Alert</h3>
-          <button onClick={onClose} className="p-1">
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <button
+            onClick={onClose}
+            className="p-1"
+            aria-label={t("admin.adminLinkHealth.close")}
+          >
+            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           </button>
         </div>
         <div className="p-4 space-y-4">
@@ -63,7 +67,7 @@ export function AlertModal({ alert, alertNotes, onNotesChange, onAcknowledge, on
           >
             Cancel
           </button>
-          {alert.status === "active" && (
+          {alert.status === "open" && (
             <button
               onClick={onAcknowledge}
               className="flex items-center gap-2 px-4 py-2 bg-status-warning-500 text-white rounded-lg hover:bg-status-warning-600"

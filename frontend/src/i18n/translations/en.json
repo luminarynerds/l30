@@ -6687,7 +6687,14 @@
       "enterUrlToViewHistory": "Enter URL to view history...",
       "noHistoryFoundForThis": "No history found for this URL",
       "addNotesAboutThisAlert": "Add notes about this alert...",
-      "notifyOnBrokenLinks": "Notify on Broken Links"
+      "notifyOnBrokenLinks": "Notify on Broken Links",
+      "close": "Close",
+      "filterBySource": "Filter by source",
+      "filterBySeverity": "Filter by severity",
+      "searchLinks": "Search links",
+      "loadingLinks": "Loading links...",
+      "validationRunning": "Validation running",
+      "opensInNewTab": "(opens in new tab)"
     },
     "adminMailchimpSettings": {
       "emailMarketingSettingsUpdatedSuccessfully": "Email marketing settings updated successfully",
@@ -7099,7 +7106,9 @@
       "moduleCount": "{count, plural, =1 {1 module} other {# modules}}",
       "lessonCount": "{count, plural, =1 {1 lesson} other {# lessons}}",
       "issueCount": "{count, plural, =1 {1 with issues} other {# with issues}}",
-      "courseSettings": "Course settings"
+      "courseSettings": "Course settings",
+      "noModules": "No modules yet — add one to get started.",
+      "noLessons": "No lessons yet — add one to this module."
     }
   },
   "advocacy": {

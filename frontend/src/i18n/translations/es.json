@@ -5344,7 +5344,14 @@
       "enterUrlToViewHistory": "Enter URL to view history...",
       "noHistoryFoundForThis": "No history found for this URL",
       "addNotesAboutThisAlert": "Add notes about this alert...",
-      "notifyOnBrokenLinks": "Notify on Broken Links"
+      "notifyOnBrokenLinks": "Notify on Broken Links",
+      "close": "Cerrar",
+      "filterBySource": "Filtrar por fuente",
+      "filterBySeverity": "Filtrar por severidad",
+      "searchLinks": "Buscar enlaces",
+      "loadingLinks": "Cargando enlaces...",
+      "validationRunning": "Validación en curso",
+      "opensInNewTab": "(se abre en una nueva pestaña)"
     },
     "adminMailchimpSettings": {
       "emailMarketingSettingsUpdatedSuccessfully": "Email marketing settings updated successfully",

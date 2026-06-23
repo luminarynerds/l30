@@ -17,12 +17,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.link_health import LinkSource, LinkStatus
-from ...models.user import User
-from ...services.link_health_service import LinkHealthService, get_link_health_service
-from .auth import get_current_user
+from ...models.link_health import LinkSource
+from ...services.link_health_service import get_link_health_service
 from .dependencies import require_admin, require_staff
-from .auth import get_current_user
 
 router = APIRouter(prefix="/link-health", tags=["link-health"])
 
@@ -244,48 +241,40 @@ async def get_url_history(
 # ==================== Bulk Operations ====================
 
 
-@router.post("/check/external-resources", response_model=BulkCheckResponse)
+@router.post("/check/external-resources", status_code=status.HTTP_202_ACCEPTED)
 async def check_all_external_resources(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(require_admin),
 ):
-    """
-    Start checking all external resource URLs.
-
-    This runs in the background due to potentially large number of links.
-    """
+    """Start checking all external resource URLs in the background."""
     service = get_link_health_service(db)
-
-    # Run synchronously for immediate feedback (could be moved to background)
-    stats = await service.check_all_external_resources()
-    return stats
+    background_tasks.add_task(service.check_all_external_resources)
+    return {"status": "started", "message": "External resource check running in background"}
 
 
-@router.post("/check/lesson-resources", response_model=BulkCheckResponse)
+@router.post("/check/lesson-resources", status_code=status.HTTP_202_ACCEPTED)
 async def check_all_lesson_resources(
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(require_admin),
 ):
-    """Check all lesson resource URLs."""
+    """Start checking all lesson resource URLs in the background."""
     service = get_link_health_service(db)
-    stats = await service.check_all_lesson_resources()
-    return stats
+    background_tasks.add_task(service.check_all_lesson_resources)
+    return {"status": "started", "message": "Lesson resource check running in background"}
 
 
-@router.post("/check/platforms", response_model=PlatformStatusResponse)
+@router.post("/check/platforms", status_code=status.HTTP_202_ACCEPTED)
 async def check_digital_platforms(
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(require_staff),
 ):
-    """
-    Check health of digital platform endpoints (Palace Project).
-
-    Returns status of critical third-party service endpoints.
-    """
+    """Start checking digital platform endpoints (Palace Project) in the background."""
     service = get_link_health_service(db)
-    results = await service.check_digital_platform_endpoints()
-    return {"platforms": results}
+    background_tasks.add_task(service.check_digital_platform_endpoints)
+    return {"status": "started", "message": "Platform check running in background"}
 
 
 # ==================== Alerts ====================
@@ -402,51 +391,4 @@ async def cleanup_old_data(
     }
 
 
-@router.get("/check")
-async def check_check(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /check."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/check/external-resources")
-async def check_check_external_resources(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /check/external-resources."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/check/lesson-resources")
-async def check_check_lesson_resources(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /check/lesson-resources."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/check/platforms")
-async def check_check_platforms(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Check status for /check/platforms."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
-
-
-
-@router.get("/cleanup")
-async def get_cleanup(
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Get /cleanup information."""
-    raise HTTPException(status_code=status.HTTP_501_NOT_IMPLEMENTED, detail="Not implemented")
 

@@ -42,7 +42,8 @@ export function DegradedLinksView({ degradedLinks, onViewHistory, getStatusIcon 
                       className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose truncate block"
                     >
                       {link.url}
-                      <ExternalLink className="w-3 h-3 inline ml-1" />
+                      <ExternalLink className="w-3 h-3 inline ml-1" aria-hidden="true" />
+                      <span className="sr-only">{t("admin.adminLinkHealth.opensInNewTab")}</span>
                     </a>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
