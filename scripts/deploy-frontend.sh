@@ -8,6 +8,7 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lib/deploy-freshness.sh"
 . "$SCRIPT_DIR/lib/deploy-lock.sh"
+. "$SCRIPT_DIR/lib/load-guard.sh"
 
 TREE=/opt/l30
 ALLOW_STALE=
@@ -35,6 +36,7 @@ fi
 if [ -n "$DRY_RUN" ]; then
     echo "[dry-run] would: rm -rf $TREE/frontend/dist && npm --prefix $TREE/frontend run build"
 else
+    guard_build_load
     rm -rf "$TREE/frontend/dist"
     npm --prefix "$TREE/frontend" run build
 fi
