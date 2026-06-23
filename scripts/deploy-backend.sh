@@ -9,6 +9,7 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$SCRIPT_DIR/lib/deploy-freshness.sh"
 . "$SCRIPT_DIR/lib/deploy-lock.sh"
+. "$SCRIPT_DIR/lib/load-guard.sh"
 
 TREE=/opt/l30
 ALLOW_STALE=
@@ -33,6 +34,7 @@ assert_fresh "$TREE" "$ALLOW_STALE"
 if [ -n "$DRY_RUN" ]; then
     echo "[dry-run] would: $COMPOSE build l30-backend"
 else
+    guard_build_load
     $COMPOSE build l30-backend
 fi
 

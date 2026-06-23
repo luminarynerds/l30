@@ -67,7 +67,7 @@ export default function BoardMembersPage() {
   const [members, setMembers] = useState<BoardMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("gallery");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [memberCommittees, setMemberCommittees] = useState<Record<number, CommitteeSummary[]>>({});
 
   useEffect(() => {
