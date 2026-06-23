@@ -18,7 +18,7 @@ class ReviewUpsert(BaseModel):
 class ReviewResponse(BaseModel):
     id: int
     catalog_item_id: int
-    catalog_item: CatalogItemSummary
+    catalog_item: Optional[CatalogItemSummary] = None
     rating: Optional[int] = None
     title: Optional[str] = None
     body: Optional[str] = None
