@@ -49,17 +49,13 @@ const LESSON_TYPE_META: Record<
 
 // ── Sub-components ─────────────────────────────────────────────────────────
 
-/**
- * Lesson-type glyph with an accessible name. Uses role="img" so the span
- * can carry aria-label (plain span cannot per ARIA spec).
- */
 function LessonTypeGlyph({ type }: { type: Lesson['lesson_type'] }) {
   const meta = LESSON_TYPE_META[type] ?? LESSON_TYPE_META.article
   const { Icon, label } = meta
   return (
     // role="img" is required for aria-label on a span (axe aria-prohibited-attr)
     <span role="img" aria-label={label} className="inline-flex items-center shrink-0">
-      <Icon className="w-3.5 h-3.5 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+      <Icon className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
     </span>
   )
 }
@@ -78,7 +74,7 @@ function StatusGlyph({
         aria-label="needs attention"
         className="inline-flex items-center gap-0.5 text-status-warning-600 dark:text-status-warning-400 shrink-0"
       >
-        <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
       </span>
     )
   }
@@ -89,12 +85,12 @@ function StatusGlyph({
         aria-label="published"
         className="inline-flex items-center shrink-0 text-status-success-600 dark:text-status-success-400"
       >
-        <Check className="w-3 h-3" aria-hidden="true" />
+        <Check className="w-3.5 h-3.5" aria-hidden="true" />
       </span>
     )
   }
   return (
-    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 shrink-0">
+    <span className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 shrink-0 uppercase tracking-wide">
       draft
     </span>
   )
@@ -325,8 +321,11 @@ export default function CourseOutlineRail({
       className="
         bg-lsc-white dark:bg-earth-800
         border border-lsc-border dark:border-earth-700
+        rounded-xl
         flex flex-col
         text-sm
+        lg:sticky lg:top-6 lg:self-start
+        lg:max-h-[calc(100vh-3rem)]
       "
     >
       {/* ── Narrow-screen disclosure: visible below lg, hides rail body ── */}
@@ -336,11 +335,12 @@ export default function CourseOutlineRail({
         aria-expanded={railOpen}
         aria-controls="course-outline-body"
         className="
-          lg:hidden flex items-center gap-2 px-3 py-2.5 w-full text-left
+          lg:hidden flex items-center gap-2 px-4 py-3 w-full text-left
           text-sm font-medium text-lsc-dark dark:text-lsc-cream
           border-b border-lsc-border dark:border-earth-700
           hover:bg-lsc-cream dark:hover:bg-earth-700
-          focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-inset
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-inset
+          rounded-t-xl
         "
       >
         <Menu className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -354,27 +354,27 @@ export default function CourseOutlineRail({
       {/* ── Outline body: always visible on lg+, toggled on narrow ── */}
       <div
         id="course-outline-body"
-        className={["flex flex-col flex-1", railOpen ? "" : "hidden lg:flex"].join(" ")}
+        className={["flex flex-col lg:overflow-y-auto", railOpen ? "" : "hidden lg:flex"].join(" ")}
       >
         {/* ── Unsaved-changes banner ── */}
         {pendingSwitch && (
           <div
             role="alert"
-            className="mx-3 mt-2 mb-1 p-2 rounded bg-status-warning-100 dark:bg-status-warning-900/30 border border-status-warning-300 dark:border-status-warning-700 text-xs text-status-warning-900 dark:text-status-warning-100"
+            className="mx-3 mt-3 mb-1 p-3 rounded-lg bg-status-warning-100 dark:bg-status-warning-900/30 border border-status-warning-300 dark:border-status-warning-700 text-xs text-status-warning-900 dark:text-status-warning-100"
           >
-            <p className="font-medium mb-1">Unsaved changes in &quot;{pendingSwitch.lessonTitle}&quot;</p>
+            <p className="font-medium mb-2">Unsaved changes in &quot;{pendingSwitch.lessonTitle}&quot;</p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => void pendingSwitch.onSave()}
-                className="px-2 py-1 rounded text-xs font-medium bg-status-warning-600 text-white hover:bg-status-warning-700 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-status-warning-600 text-white hover:bg-status-warning-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose min-h-[36px]"
               >
                 Save
               </button>
               <button
                 type="button"
                 onClick={pendingSwitch.onDiscard}
-                className="px-2 py-1 rounded text-xs font-medium text-status-warning-700 dark:text-status-warning-300 hover:bg-status-warning-200 dark:hover:bg-status-warning-800/30 focus:outline-none focus:ring-2 focus:ring-lsc-rose"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-status-warning-700 dark:text-status-warning-300 hover:bg-status-warning-200 dark:hover:bg-status-warning-800/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose min-h-[36px]"
               >
                 Discard
               </button>
@@ -386,12 +386,12 @@ export default function CourseOutlineRail({
         <div aria-live="assertive" aria-atomic="true" className="sr-only">{dndAnnounce}</div>
 
         {/* ── Course title row (root selection) ── */}
-        <div className="px-3 pt-3 pb-2">
+        <div className="px-4 pt-4 pb-3">
           <h2
             className="
               text-xs font-semibold uppercase tracking-wider
-              text-lsc-dark/70 dark:text-lsc-cream/70
-              mb-1
+              text-lsc-dark/60 dark:text-lsc-cream/60
+              mb-2
             "
           >
             Course outline
@@ -400,7 +400,7 @@ export default function CourseOutlineRail({
           {/* Stats strip */}
           <div
             aria-label="Course stats"
-            className="flex flex-wrap gap-x-3 gap-y-0.5 mb-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60"
+            className="flex flex-wrap gap-x-3 gap-y-0.5 mb-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/60"
           >
             <span>{t('admin.courseOutlineRail.moduleCount', { count: visibleModules.length })}</span>
             <span>{t('admin.courseOutlineRail.lessonCount', { count: totalLessons })}</span>
@@ -416,357 +416,362 @@ export default function CourseOutlineRail({
             onClick={onSelectCourse}
             aria-current={selectedLessonId === null ? 'true' : undefined}
             className={[
-              'w-full flex items-center gap-2 px-2 py-2 text-left rounded',
-              'focus:outline-none focus:ring-2 focus:ring-lsc-rose',
+              'w-full flex items-center gap-2.5 px-3 py-2.5 text-left rounded-lg min-h-[44px]',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
               'hover:bg-lsc-cream dark:hover:bg-earth-700 motion-safe:transition-colors',
               selectedLessonId === null
-                ? 'border-l-2 border-lsc-rose bg-lsc-cream/60 dark:bg-earth-700/60 font-medium text-lsc-dark dark:text-lsc-cream'
-                : 'border-l-2 border-transparent text-lsc-dark/80 dark:text-lsc-cream/80',
+                ? 'border-l-4 border-lsc-rose bg-lsc-cream/60 dark:bg-earth-700/60 font-semibold text-lsc-dark dark:text-lsc-cream'
+                : 'border-l-4 border-transparent text-lsc-dark/75 dark:text-lsc-cream/75',
             ].join(' ')}
           >
-            <BookOpen className="w-3.5 h-3.5 shrink-0 text-lsc-rose" aria-hidden="true" />
-            <span className="truncate text-xs">{courseTitle}</span>
+            <BookOpen className="w-4 h-4 shrink-0 text-lsc-rose" aria-hidden="true" />
+            <span className="truncate text-sm">{courseTitle}</span>
             <span className="sr-only"> — {t('admin.courseOutlineRail.courseSettings')}</span>
           </button>
         </div>
 
         {/* ── Module + lesson list ── */}
-        <div className="flex-1 overflow-y-auto flex flex-col px-3 pb-3 gap-3">
-        <div
-          role="tree"
-          aria-label="Course modules and lessons"
-          className="flex flex-col gap-3"
-          onKeyDown={handleTreeKeyDown}
-        >
-          {visibleModules.length === 0 ? (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 py-2 px-2">
-              No modules yet.
-            </p>
-          ) : (
-            visibleModules.map((module, mIndex) => {
-              const actualModuleIndex = modules.findIndex((m) => m === module)
-              const visibleLessons = module.lessons.filter((l) => !l.isDeleted)
-              const moduleLabel = module.title || `Module ${mIndex + 1}`
-              const moduleKey = module.id ?? `new-${mIndex}`
-              const isExpanded = !collapsedModules.has(moduleKey)
-              const lessonListId = `module-lessons-${moduleKey}`
+        <div className="flex flex-col px-3 pb-4 gap-3">
+          <div
+            role="tree"
+            aria-label="Course modules and lessons"
+            className="flex flex-col gap-2"
+            onKeyDown={handleTreeKeyDown}
+          >
+            {visibleModules.length === 0 ? (
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 py-3 px-2 text-center">
+                {t('admin.courseOutlineRail.noModules')}
+              </p>
+            ) : (
+              visibleModules.map((module, mIndex) => {
+                const actualModuleIndex = modules.findIndex((m) => m === module)
+                const visibleLessons = module.lessons.filter((l) => !l.isDeleted)
+                const moduleLabel = module.title || `Module ${mIndex + 1}`
+                const moduleKey = module.id ?? `new-${mIndex}`
+                const isExpanded = !collapsedModules.has(moduleKey)
+                const lessonListId = `module-lessons-${moduleKey}`
 
-              return (
-                <div
-                  role="treeitem"
-                  aria-expanded={isExpanded}
-                  aria-level={1}
-                  aria-selected={false}
-                  id={`treeitem-${String(moduleKey)}`}
-                  tabIndex={focusedKey === String(moduleKey) ? 0 : -1}
-                  onFocus={() => setFocusedKey(String(moduleKey))}
-                  key={module.id ?? `new-${mIndex}`}
-                  draggable={true}
-                  onDragStart={(e) => {
-                    setDraggingKey(`module-${module.id}`)
-                    e.dataTransfer.effectAllowed = 'move'
-                    e.dataTransfer.setData('text/plain', `module-${module.id}`)
-                  }}
-                  onDragOver={(e) => handleDragOver(e, `module-${module.id ?? mIndex}`)}
-                  onDrop={(e) => handleModuleDrop(e, actualModuleIndex)}
-                  onDragEnd={handleDragEnd}
-                  className={
-                    dragOverKey === `module-${module.id ?? mIndex}` && draggingKey !== `module-${module.id}`
-                      ? 'ring-1 ring-lsc-rose rounded'
-                      : undefined
-                  }
-                >
-                  {/* Module header */}
-                  <div className="flex items-center gap-1 mb-1">
-                    {/* Module toggle / inline edit */}
-                    {editingModuleKey === moduleKey ? (
-                      <form
-                        className="flex-1 flex items-center gap-1"
-                        onSubmit={async (e) => {
-                          e.preventDefault()
-                          const trimmed = editingTitle.trim()
-                          if (trimmed && onUpdateModuleTitle) await onUpdateModuleTitle(actualModuleIndex, trimmed)
-                          setEditingModuleKey(null)
-                        }}
-                      >
-                        <input
-                          ref={editInputRef}
-                          type="text"
-                          value={editingTitle}
-                          onChange={(e) => setEditingTitle(e.target.value)}
-                          onKeyDown={(e) => { if (e.key === 'Escape') setEditingModuleKey(null) }}
-                          onBlur={async () => {
+                return (
+                  <div
+                    role="treeitem"
+                    aria-expanded={isExpanded}
+                    aria-level={1}
+                    aria-selected={false}
+                    id={`treeitem-${String(moduleKey)}`}
+                    tabIndex={focusedKey === String(moduleKey) ? 0 : -1}
+                    onFocus={() => setFocusedKey(String(moduleKey))}
+                    key={module.id ?? `new-${mIndex}`}
+                    draggable={true}
+                    onDragStart={(e) => {
+                      setDraggingKey(`module-${module.id}`)
+                      e.dataTransfer.effectAllowed = 'move'
+                      e.dataTransfer.setData('text/plain', `module-${module.id}`)
+                    }}
+                    onDragOver={(e) => handleDragOver(e, `module-${module.id ?? mIndex}`)}
+                    onDrop={(e) => handleModuleDrop(e, actualModuleIndex)}
+                    onDragEnd={handleDragEnd}
+                    className={
+                      dragOverKey === `module-${module.id ?? mIndex}` && draggingKey !== `module-${module.id}`
+                        ? 'ring-2 ring-lsc-rose rounded-lg'
+                        : undefined
+                    }
+                  >
+                    {/* Module header */}
+                    <div className="flex items-center gap-1 mb-1 px-1">
+                      {/* Module toggle / inline edit */}
+                      {editingModuleKey === moduleKey ? (
+                        <form
+                          className="flex-1 flex items-center gap-1"
+                          onSubmit={async (e) => {
+                            e.preventDefault()
                             const trimmed = editingTitle.trim()
-                            if (trimmed && trimmed !== moduleLabel && onUpdateModuleTitle) {
-                              await onUpdateModuleTitle(actualModuleIndex, trimmed)
-                            }
+                            if (trimmed && onUpdateModuleTitle) await onUpdateModuleTitle(actualModuleIndex, trimmed)
                             setEditingModuleKey(null)
                           }}
-                          aria-label={`Module ${mIndex + 1} title`}
-                          className="flex-1 text-xs font-semibold px-1 py-0.5 rounded border border-lsc-rose bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-rose"
-                        />
-                      </form>
-                    ) : (
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => toggleModule(moduleKey)}
-                        onDoubleClick={() => { setEditingModuleKey(moduleKey); setEditingTitle(moduleLabel) }}
-                        className="flex-1 flex items-center gap-1 px-1 py-0.5 text-left rounded text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-1 focus:ring-lsc-rose motion-safe:transition-colors"
-                      >
-                        <ChevronDown
-                          className={["w-3 h-3 shrink-0 motion-safe:transition-transform", isExpanded ? "" : "-rotate-90"].join(" ")}
-                          aria-hidden="true"
-                        />
-                        {mIndex + 1}. {moduleLabel}
-                      </button>
-                    )}
-
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      {/* Edit title button */}
-                      {onUpdateModuleTitle && (
+                        >
+                          <input
+                            ref={editInputRef}
+                            type="text"
+                            value={editingTitle}
+                            onChange={(e) => setEditingTitle(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Escape') setEditingModuleKey(null) }}
+                            onBlur={async () => {
+                              const trimmed = editingTitle.trim()
+                              if (trimmed && trimmed !== moduleLabel && onUpdateModuleTitle) {
+                                await onUpdateModuleTitle(actualModuleIndex, trimmed)
+                              }
+                              setEditingModuleKey(null)
+                            }}
+                            aria-label={`Module ${mIndex + 1} title`}
+                            className="flex-1 text-sm font-semibold px-2 py-1 rounded-lg border border-lsc-rose bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose"
+                          />
+                        </form>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => { setEditingModuleKey(moduleKey); setEditingTitle(moduleLabel) }}
-                          aria-label={`Edit title of module ${mIndex + 1}: ${moduleLabel}`}
-                          className="p-1 rounded text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus:ring-1 focus:ring-lsc-rose min-w-[28px] min-h-[28px] flex items-center justify-center"
+                          tabIndex={-1}
+                          onClick={() => toggleModule(moduleKey)}
+                          onDoubleClick={() => { setEditingModuleKey(moduleKey); setEditingTitle(moduleLabel) }}
+                          className="flex-1 flex items-center gap-1.5 px-1.5 py-1 text-left rounded-lg text-xs font-semibold uppercase tracking-wider text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose motion-safe:transition-colors"
                         >
-                          <Pencil className="w-3 h-3" aria-hidden="true" />
+                          <ChevronDown
+                            className={["w-3.5 h-3.5 shrink-0 motion-safe:transition-transform", isExpanded ? "" : "-rotate-90"].join(" ")}
+                            aria-hidden="true"
+                          />
+                          {mIndex + 1}. {moduleLabel}
                         </button>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => onMoveModule(actualModuleIndex, 'up')}
-                        disabled={mIndex === 0}
-                        aria-label={`Move module ${mIndex + 1} up`}
-                        className="
-                          p-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70
-                          hover:bg-lsc-cream dark:hover:bg-earth-700
-                          disabled:opacity-30 disabled:cursor-not-allowed
-                          focus:outline-none focus:ring-1 focus:ring-lsc-rose
-                          min-w-[28px] min-h-[28px] flex items-center justify-center
-                        "
-                      >
-                        <ChevronUp className="w-3 h-3" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onMoveModule(actualModuleIndex, 'down')}
-                        disabled={mIndex === visibleModules.length - 1}
-                        aria-label={`Move module ${mIndex + 1} down`}
-                        className="
-                          p-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70
-                          hover:bg-lsc-cream dark:hover:bg-earth-700
-                          disabled:opacity-30 disabled:cursor-not-allowed
-                          focus:outline-none focus:ring-1 focus:ring-lsc-rose
-                          min-w-[28px] min-h-[28px] flex items-center justify-center
-                        "
-                      >
-                        <ChevronDown className="w-3 h-3" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteModule(actualModuleIndex)}
-                        aria-label={`Delete module: ${moduleLabel}`}
-                        className="
-                          p-1 rounded text-status-danger-600 dark:text-status-danger-400
-                          hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30
-                          focus:outline-none focus:ring-1 focus:ring-status-danger-600
-                          min-w-[28px] min-h-[28px] flex items-center justify-center
-                        "
-                      >
-                        <Trash2 className="w-3 h-3" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
 
-                  {/* Lesson rows — collapsed when module is collapsed */}
-                  {isExpanded && (
-                    <>
-                      {visibleLessons.length > 0 && (
-                        <ul
-                          id={lessonListId}
-                          role="group"
-                          className="space-y-0.5 ml-3"
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        {/* Edit title button */}
+                        {onUpdateModuleTitle && (
+                          <button
+                            type="button"
+                            onClick={() => { setEditingModuleKey(moduleKey); setEditingTitle(moduleLabel) }}
+                            aria-label={`Edit title of module ${mIndex + 1}: ${moduleLabel}`}
+                            className="p-1.5 rounded-lg text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-700 focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose min-w-[32px] min-h-[32px] flex items-center justify-center"
+                          >
+                            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onMoveModule(actualModuleIndex, 'up')}
+                          disabled={mIndex === 0}
+                          aria-label={`Move module ${mIndex + 1} up`}
+                          className="
+                            p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
+                            hover:bg-lsc-cream dark:hover:bg-earth-700
+                            disabled:opacity-30 disabled:cursor-not-allowed
+                            focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose
+                            min-w-[32px] min-h-[32px] flex items-center justify-center
+                          "
                         >
-                          {visibleLessons.map((lesson, lIndex) => {
-                            const actualLessonIndex = module.lessons.findIndex((l) => l === lesson)
-                            const isSelected = lesson.id !== undefined && lesson.id === selectedLessonId
-                            const issueCount = lesson.id !== undefined ? (issuesByLesson[lesson.id] ?? 0) : 0
-                            const lessonLabel = lesson.title || 'Untitled lesson'
-                            const lessonKey = `lesson-${lesson.id ?? lIndex}`
+                          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onMoveModule(actualModuleIndex, 'down')}
+                          disabled={mIndex === visibleModules.length - 1}
+                          aria-label={`Move module ${mIndex + 1} down`}
+                          className="
+                            p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
+                            hover:bg-lsc-cream dark:hover:bg-earth-700
+                            disabled:opacity-30 disabled:cursor-not-allowed
+                            focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose
+                            min-w-[32px] min-h-[32px] flex items-center justify-center
+                          "
+                        >
+                          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteModule(actualModuleIndex)}
+                          aria-label={`Delete module: ${moduleLabel}`}
+                          className="
+                            p-1.5 rounded-lg text-status-danger-600 dark:text-status-danger-400
+                            hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30
+                            focus:outline-none focus-visible:ring-1 focus-visible:ring-status-danger-600
+                            min-w-[32px] min-h-[32px] flex items-center justify-center
+                          "
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
 
-                            return (
-                              <li
-                                role="none"
-                                key={lesson.id ?? `new-lesson-${lIndex}`}
-                                draggable={true}
-                                onDragStart={(e) => handleLessonDragStart(e, `lesson-${lesson.id}`)}
-                                onDragOver={(e) => handleDragOver(e, lessonKey)}
-                                onDrop={(e) => handleLessonDrop(e, actualModuleIndex, actualLessonIndex)}
-                                onDragEnd={handleDragEnd}
-                                className={
-                                  dragOverKey === lessonKey && draggingKey !== `lesson-${lesson.id}`
-                                    ? 'ring-1 ring-lsc-rose rounded'
-                                    : undefined
-                                }
-                              >
-                                <div className="flex items-center gap-1">
-                                  {/* Grip handle */}
-                                  <button
-                                    type="button"
-                                    aria-label={`Drag to reorder: ${lessonLabel}`}
-                                    className="shrink-0 p-0.5 cursor-grab text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-dark/60 dark:hover:text-lsc-cream/60 focus:outline-none focus:ring-1 focus:ring-lsc-rose rounded min-w-[20px] min-h-[32px] flex items-center justify-center"
-                                    tabIndex={-1}
-                                  >
-                                    <GripVertical className="w-3 h-3" aria-hidden="true" />
-                                  </button>
+                    {/* Lesson rows — collapsed when module is collapsed */}
+                    {isExpanded && (
+                      <>
+                        {visibleLessons.length > 0 ? (
+                          <ul
+                            id={lessonListId}
+                            role="group"
+                            className="space-y-0.5 ml-2 border-l-2 border-lsc-border/60 dark:border-earth-600/60 pl-2"
+                          >
+                            {visibleLessons.map((lesson, lIndex) => {
+                              const actualLessonIndex = module.lessons.findIndex((l) => l === lesson)
+                              const isSelected = lesson.id !== undefined && lesson.id === selectedLessonId
+                              const issueCount = lesson.id !== undefined ? (issuesByLesson[lesson.id] ?? 0) : 0
+                              const lessonLabel = lesson.title || 'Untitled lesson'
+                              const lessonKey = `lesson-${lesson.id ?? lIndex}`
 
-                                  {/* Lesson select button — accessible name comes from children */}
-                                  <button
-                                    type="button"
-                                    role="treeitem"
-                                    aria-selected={isSelected}
-                                    id={`treeitem-${lessonKey}`}
-                                    tabIndex={focusedKey === lessonKey ? 0 : -1}
-                                    onClick={() => {
-                                      if (lesson.id !== undefined) onSelectLesson(lesson.id)
-                                    }}
-                                    onFocus={() => setFocusedKey(lessonKey)}
-                                    aria-current={isSelected ? 'true' : undefined}
-                                    className={[
-                                      'flex-1 flex items-center gap-1.5 px-2 py-1.5 text-left rounded min-h-[32px]',
-                                      'focus:outline-none focus:ring-2 focus:ring-lsc-rose',
-                                      'hover:bg-lsc-cream dark:hover:bg-earth-700 motion-safe:transition-colors',
-                                      isSelected
-                                        ? 'border-l-2 border-lsc-rose bg-lsc-cream/60 dark:bg-earth-700/60 font-medium text-lsc-dark dark:text-lsc-cream'
-                                        : 'border-l-2 border-transparent text-lsc-dark/80 dark:text-lsc-cream/80',
-                                    ].join(' ')}
-                                  >
-                                    <LessonTypeGlyph type={lesson.lesson_type} />
-                                    <span className="truncate text-xs flex-1">{lessonLabel}</span>
-                                    {lesson.estimated_minutes != null && (
-                                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 shrink-0">
-                                        {lesson.estimated_minutes}m
-                                      </span>
-                                    )}
-                                    <StatusGlyph issueCount={issueCount} isDraft={lesson.is_published !== true} />
-                                  </button>
-
-                                  {/* Reorder controls */}
-                                  <div className="flex flex-col shrink-0">
+                              return (
+                                <li
+                                  role="none"
+                                  key={lesson.id ?? `new-lesson-${lIndex}`}
+                                  draggable={true}
+                                  onDragStart={(e) => handleLessonDragStart(e, `lesson-${lesson.id}`)}
+                                  onDragOver={(e) => handleDragOver(e, lessonKey)}
+                                  onDrop={(e) => handleLessonDrop(e, actualModuleIndex, actualLessonIndex)}
+                                  onDragEnd={handleDragEnd}
+                                  className={
+                                    dragOverKey === lessonKey && draggingKey !== `lesson-${lesson.id}`
+                                      ? 'ring-2 ring-lsc-rose rounded-lg'
+                                      : undefined
+                                  }
+                                >
+                                  <div className="flex items-center gap-1">
+                                    {/* Grip handle */}
                                     <button
                                       type="button"
-                                      onClick={() => onMoveLesson(actualModuleIndex, actualLessonIndex, 'up')}
-                                      disabled={lIndex === 0}
-                                      aria-label={`Move lesson ${lIndex + 1} up`}
-                                      className="
-                                        p-0.5 rounded text-lsc-dark/40 dark:text-lsc-cream/40
-                                        hover:bg-lsc-cream dark:hover:bg-earth-700
-                                        disabled:opacity-20 disabled:cursor-not-allowed
-                                        focus:outline-none focus:ring-1 focus:ring-lsc-rose
-                                        min-w-[20px] min-h-[16px] flex items-center justify-center
-                                      "
+                                      aria-label={`Drag to reorder: ${lessonLabel}`}
+                                      className="shrink-0 p-1 cursor-grab text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-dark/60 dark:hover:text-lsc-cream/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose rounded-lg min-w-[28px] min-h-[44px] flex items-center justify-center"
+                                      tabIndex={-1}
                                     >
-                                      <ChevronUp className="w-2.5 h-2.5" aria-hidden="true" />
+                                      <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
                                     </button>
+
+                                    {/* Lesson select button */}
                                     <button
                                       type="button"
-                                      onClick={() => onMoveLesson(actualModuleIndex, actualLessonIndex, 'down')}
-                                      disabled={lIndex === visibleLessons.length - 1}
-                                      aria-label={`Move lesson ${lIndex + 1} down`}
+                                      role="treeitem"
+                                      aria-selected={isSelected}
+                                      id={`treeitem-${lessonKey}`}
+                                      tabIndex={focusedKey === lessonKey ? 0 : -1}
+                                      onClick={() => {
+                                        if (lesson.id !== undefined) onSelectLesson(lesson.id)
+                                      }}
+                                      onFocus={() => setFocusedKey(lessonKey)}
+                                      aria-current={isSelected ? 'true' : undefined}
+                                      className={[
+                                        'flex-1 flex items-center gap-2 px-2.5 py-2 text-left rounded-lg min-h-[44px]',
+                                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose',
+                                        'hover:bg-lsc-cream dark:hover:bg-earth-700 motion-safe:transition-colors',
+                                        isSelected
+                                          ? 'border-l-4 border-lsc-rose bg-lsc-cream/60 dark:bg-earth-700/60 font-semibold text-lsc-dark dark:text-lsc-cream'
+                                          : 'border-l-4 border-transparent text-lsc-dark/75 dark:text-lsc-cream/75',
+                                      ].join(' ')}
+                                    >
+                                      <LessonTypeGlyph type={lesson.lesson_type} />
+                                      <span className="truncate text-sm flex-1">{lessonLabel}</span>
+                                      {lesson.estimated_minutes != null && (
+                                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 shrink-0">
+                                          {lesson.estimated_minutes}m
+                                        </span>
+                                      )}
+                                      <StatusGlyph issueCount={issueCount} isDraft={lesson.is_published !== true} />
+                                    </button>
+
+                                    {/* Reorder controls */}
+                                    <div className="flex flex-col shrink-0 gap-0.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => onMoveLesson(actualModuleIndex, actualLessonIndex, 'up')}
+                                        disabled={lIndex === 0}
+                                        aria-label={`Move lesson ${lIndex + 1} up`}
+                                        className="
+                                          p-0.5 rounded text-lsc-dark/40 dark:text-lsc-cream/40
+                                          hover:bg-lsc-cream dark:hover:bg-earth-700
+                                          disabled:opacity-20 disabled:cursor-not-allowed
+                                          focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose
+                                          min-w-[20px] min-h-[20px] flex items-center justify-center
+                                        "
+                                      >
+                                        <ChevronUp className="w-3 h-3" aria-hidden="true" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => onMoveLesson(actualModuleIndex, actualLessonIndex, 'down')}
+                                        disabled={lIndex === visibleLessons.length - 1}
+                                        aria-label={`Move lesson ${lIndex + 1} down`}
+                                        className="
+                                          p-0.5 rounded text-lsc-dark/40 dark:text-lsc-cream/40
+                                          hover:bg-lsc-cream dark:hover:bg-earth-700
+                                          disabled:opacity-20 disabled:cursor-not-allowed
+                                          focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose
+                                          min-w-[20px] min-h-[20px] flex items-center justify-center
+                                        "
+                                      >
+                                        <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                                      </button>
+                                    </div>
+
+                                    {/* Duplicate lesson */}
+                                    {onDuplicateLesson && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onDuplicateLesson(actualModuleIndex, actualLessonIndex)}
+                                        aria-label={`Duplicate lesson: ${lessonLabel}`}
+                                        className="
+                                          shrink-0 p-1 rounded-lg text-lsc-dark/50 dark:text-lsc-cream/50
+                                          hover:bg-lsc-cream dark:hover:bg-earth-700
+                                          focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose
+                                          min-w-[28px] min-h-[44px] flex items-center justify-center
+                                        "
+                                      >
+                                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                                      </button>
+                                    )}
+                                    {/* Delete lesson control */}
+                                    <button
+                                      type="button"
+                                      onClick={() => onDeleteLesson(actualModuleIndex, actualLessonIndex)}
+                                      aria-label={`Delete lesson: ${lessonLabel}`}
                                       className="
-                                        p-0.5 rounded text-lsc-dark/40 dark:text-lsc-cream/40
-                                        hover:bg-lsc-cream dark:hover:bg-earth-700
-                                        disabled:opacity-20 disabled:cursor-not-allowed
-                                        focus:outline-none focus:ring-1 focus:ring-lsc-rose
-                                        min-w-[20px] min-h-[16px] flex items-center justify-center
+                                        shrink-0 p-1 rounded-lg text-status-danger-600 dark:text-status-danger-400
+                                        hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30
+                                        focus:outline-none focus-visible:ring-1 focus-visible:ring-status-danger-600
+                                        min-w-[28px] min-h-[44px] flex items-center justify-center
                                       "
                                     >
-                                      <ChevronDown className="w-2.5 h-2.5" aria-hidden="true" />
+                                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     </button>
                                   </div>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        ) : (
+                          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-2 px-3 ml-2 italic">
+                            {t('admin.courseOutlineRail.noLessons')}
+                          </p>
+                        )}
 
-                                  {/* Duplicate lesson */}
-                                  {onDuplicateLesson && (
-                                    <button
-                                      type="button"
-                                      onClick={() => onDuplicateLesson(actualModuleIndex, actualLessonIndex)}
-                                      aria-label={`Duplicate lesson: ${lessonLabel}`}
-                                      className="
-                                        shrink-0 p-0.5 rounded text-lsc-dark/50 dark:text-lsc-cream/50
-                                        hover:bg-lsc-cream dark:hover:bg-earth-700
-                                        focus:outline-none focus:ring-1 focus:ring-lsc-rose
-                                        min-w-[20px] min-h-[32px] flex items-center justify-center
-                                      "
-                                    >
-                                      <Copy className="w-3 h-3" aria-hidden="true" />
-                                    </button>
-                                  )}
-                                  {/* Delete lesson control */}
-                                  <button
-                                    type="button"
-                                    onClick={() => onDeleteLesson(actualModuleIndex, actualLessonIndex)}
-                                    aria-label={`Delete lesson: ${lessonLabel}`}
-                                    className="
-                                      shrink-0 p-0.5 rounded text-status-danger-600 dark:text-status-danger-400
-                                      hover:bg-status-danger-100 dark:hover:bg-status-danger-900/30
-                                      focus:outline-none focus:ring-1 focus:ring-status-danger-600
-                                      min-w-[20px] min-h-[32px] flex items-center justify-center
-                                    "
-                                  >
-                                    <Trash2 className="w-3 h-3" aria-hidden="true" />
-                                  </button>
-                                </div>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      )}
+                        {/* Add lesson button */}
+                        {module.id !== undefined && (
+                          <button
+                            type="button"
+                            onClick={() => onAddLesson(module.id as number)}
+                            className="
+                              w-full flex items-center gap-1.5 px-3 py-2 ml-2 mt-1 text-left rounded-lg
+                              text-sm text-lsc-dark/60 dark:text-lsc-cream/60
+                              hover:bg-lsc-cream dark:hover:bg-earth-700
+                              hover:text-lsc-rose dark:hover:text-lsc-rose
+                              focus:outline-none focus-visible:ring-1 focus-visible:ring-lsc-rose
+                              motion-safe:transition-colors
+                              min-h-[44px]
+                            "
+                            aria-label={`Add lesson to ${moduleLabel}`}
+                          >
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            Add lesson
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )
+              })
+            )}
 
-                      {/* Add lesson button */}
-                      {module.id !== undefined && (
-                        <button
-                          type="button"
-                          onClick={() => onAddLesson(module.id as number)}
-                          className="
-                            w-full flex items-center gap-1 px-2 py-1 ml-3 mt-1 text-left rounded
-                            text-xs text-lsc-dark/70 dark:text-lsc-cream/70
-                            hover:bg-lsc-cream dark:hover:bg-earth-700
-                            hover:text-lsc-rose dark:hover:text-lsc-rose
-                            focus:outline-none focus:ring-1 focus:ring-lsc-rose
-                            motion-safe:transition-colors
-                            min-h-[28px]
-                          "
-                          aria-label={`Add lesson to ${moduleLabel}`}
-                        >
-                          <Plus className="w-3 h-3" aria-hidden="true" />
-                          Add lesson
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              )
-            })
-          )}
+          </div>{/* end role=tree */}
 
-        </div>{/* end role=tree */}
           {/* Add module button */}
           <button
             type="button"
             onClick={onAddModule}
             className="
-              w-full flex items-center gap-1.5 px-2 py-2 rounded
-              text-xs text-lsc-dark/60 dark:text-lsc-cream/60
+              w-full flex items-center gap-2 px-3 py-2.5 rounded-lg
+              text-sm text-lsc-dark/60 dark:text-lsc-cream/60
               border border-dashed border-lsc-border dark:border-earth-600
               hover:border-lsc-rose hover:text-lsc-rose
-              focus:outline-none focus:ring-2 focus:ring-lsc-rose
+              focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose
               motion-safe:transition-colors
-              min-h-[36px]
+              min-h-[44px]
             "
           >
-            <Plus className="w-3 h-3" aria-hidden="true" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             Add module
           </button>
         </div>{/* end scroll wrapper */}
