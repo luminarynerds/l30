@@ -51,7 +51,7 @@ function StaffBoardLayout() {
           aria-hidden="true"
         />
       )}
-      <div className={`hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto transition-all duration-200 ${sidebarCollapsed ? 'lg:w-20' : 'lg:w-68'}`}>
+      <div className={`hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto lg:overflow-x-hidden transition-all duration-200 ${sidebarCollapsed ? 'lg:w-24' : 'lg:w-[18rem]'}`}>
         <UnifiedStaffSidebar collapsed={sidebarCollapsed} onToggleCollapse={toggleSidebarCollapse} />
       </div>
       <UnifiedStaffSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} isMobile={true} />

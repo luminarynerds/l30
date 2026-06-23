@@ -38,6 +38,7 @@ export default function Footer() {
     ...(isFeatureEnabled('collection_management_enabled') ? [{ to: '/digital', label: t('navigation.digitalResources') }] : []),
     ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.rooms') }] : []),
     { to: '/ask-librarian', label: t('navigation.askALibrarian') },
+    ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/blog', label: t('navigation.blog', 'Blog') }] : []),
   ]
 
   const aboutLinks = [
