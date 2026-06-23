@@ -3316,6 +3316,7 @@
       "alertResolved": "[ES] Alert resolved",
       "checkedTotalExternalResources": "[ES] Checked {total} external resources",
       "checkedTotalLessonResources": "[ES] Checked {total} lesson resources",
+      "checkedTotalCatalogLinks": "[ES] Checked {total} catalog links",
       "cleanedUpDeletedchecksChecksAnd": "[ES] Cleaned up {deletedchecks} checks and {deletedsummaries} summaries",
       "configurationUpdated": "[ES] Configuration updated",
       "urlCheckCompleted": "[ES] URL check completed"

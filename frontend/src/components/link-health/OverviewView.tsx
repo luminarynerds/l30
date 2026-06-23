@@ -15,7 +15,7 @@ interface Props {
   alerts: LinkHealthAlert[]
   platformStatus: PlatformStatus | null
   hasError: boolean
-  onBulkCheck: (type: "external" | "lesson" | "platforms") => void
+  onBulkCheck: (type: "external" | "lesson" | "platforms" | "catalog") => void
   onViewBroken: () => void
   onViewAlerts: () => void
   onViewHistory: (url: string) => void
@@ -103,6 +103,14 @@ export function OverviewView({
             >
               <Server className="w-4 h-4" />
               Check Digital Platforms
+            </button>
+            <button
+              onClick={() => onBulkCheck("catalog")}
+              disabled={isRunningCheck}
+              className="flex items-center gap-2 px-4 py-2 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400 rounded-lg hover:bg-category-200 dark:hover:bg-category-900/50 transition-colors disabled:opacity-50"
+            >
+              <Play className="w-4 h-4" />
+              Check Catalog Links
             </button>
           </div>
           {isRunningCheck && (

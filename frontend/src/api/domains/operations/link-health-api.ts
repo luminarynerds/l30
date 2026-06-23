@@ -274,6 +274,20 @@ export async function checkAllLessonResources(token: string): Promise<BulkCheckR
   }
 }
 
+export async function checkAllCatalogLinks(token: string): Promise<BulkCheckResponse> {
+  try {
+    return await fetchApi<BulkCheckResponse>('/link-health/check/catalog-links', {
+      method: 'POST',
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to check catalog links')
+    }
+    throw error
+  }
+}
+
 export async function checkDigitalPlatforms(token: string): Promise<PlatformStatus> {
   try {
     return await fetchApi<PlatformStatus>('/link-health/check/platforms', {

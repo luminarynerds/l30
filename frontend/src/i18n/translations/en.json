@@ -4380,6 +4380,7 @@
       "alertResolved": "Alert resolved",
       "checkedTotalExternalResources": "Checked {total} external resources",
       "checkedTotalLessonResources": "Checked {total} lesson resources",
+      "checkedTotalCatalogLinks": "Checked {total} catalog links",
       "cleanedUpDeletedchecksChecksAnd": "Cleaned up {deletedchecks} checks and {deletedsummaries} summaries",
       "configurationUpdated": "Configuration updated",
       "urlCheckCompleted": "URL check completed"

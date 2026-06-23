@@ -31,6 +31,7 @@ import {
   getUrlHistory,
   checkAllExternalResources,
   checkAllLessonResources,
+  checkAllCatalogLinks,
   checkDigitalPlatforms,
   getOpenAlerts,
   acknowledgeAlert,
@@ -245,7 +246,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     }
   }
 
-  const handleBulkCheck = async (type: "external" | "lesson" | "platforms") => {
+  const handleBulkCheck = async (type: "external" | "lesson" | "platforms" | "catalog") => {
     if (!token) return
     setIsRunningCheck(true)
     try {
@@ -258,6 +259,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         case "lesson":
           result = await checkAllLessonResources(token)
           toast.success(t('toast.adminLinkHealth.checkedTotalLessonResources', { total: (result as BulkCheckResponse).total }))
+          break
+        case "catalog":
+          result = await checkAllCatalogLinks(token)
+          toast.success(t('toast.adminLinkHealth.checkedTotalCatalogLinks', { total: (result as BulkCheckResponse).total }))
           break
         case "platforms":
           result = await checkDigitalPlatforms(token)
