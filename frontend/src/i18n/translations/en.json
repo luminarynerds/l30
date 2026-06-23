@@ -4377,7 +4377,8 @@
       "courtAdded": "Court added",
       "courtUpdated": "Court updated",
       "formAdded": "Form added",
-      "formUpdated": "Form updated"
+      "formUpdated": "Form updated",
+      "glossaryTermAdded": "Glossary term added"
     },
     "adminLessonEditor": {
       "failedToSaveLesson": "Failed to save lesson",
@@ -6641,6 +6642,11 @@
       "failedToAddForm": "Failed to add form",
       "failedToUpdateForm": "Failed to update form",
       "failedToLoadRecord": "Could not load record for editing",
+      "failedToAddGlossaryTerm": "Failed to add glossary term",
+      "addGlossaryTerm": "Add Glossary Term",
+      "term": "Term",
+      "definition": "Definition",
+      "addTerm": "Add Term",
       "editClinic": "Edit Legal Clinic",
       "scheduleClinic": "Schedule Legal Clinic",
       "editGuide2": "Edit Legal Guide",

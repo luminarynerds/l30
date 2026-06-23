@@ -38,6 +38,7 @@ import {
   getLegalGlossaryTerms,
   getLegalReviewCycles,
   getLegalTopics,
+  createGlossaryTerm,
 } from '@/api/legal-api'
 import type { LegalClinic, LegalProvider, LegalForm, LegalGuide, CourtLocation } from '@/api/legal-api'
 import { useTranslation} from '@/i18n'
@@ -81,7 +82,7 @@ const TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
 
 export default function AdminLegalPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { authLoading, isAuthorized } = useRequireRole('adminStaffOrDirector')
+  const { authLoading, isAuthorized } = useRequireRole('staffKnowledge')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<AdminTab>('overview')
@@ -283,6 +284,16 @@ export default function AdminLegalPage(): React.ReactElement {
       setShowFormModal(false)
     },
     onError: () => toast.error(t('admin.adminLegal.failedToUpdateForm')),
+  })
+
+  // ---- Glossary mutation ----
+  const createGlossaryTermMutation = useMutation({
+    mutationFn: (data: Parameters<typeof createGlossaryTerm>[0]) => createGlossaryTerm(data),
+    onSuccess: () => {
+      toast.success(t('toast.adminLegal.glossaryTermAdded'))
+      queryClient.invalidateQueries({ queryKey: ['legal-glossary-admin'] })
+    },
+    onError: () => toast.error(t('admin.adminLegal.failedToAddGlossaryTerm')),
   })
 
   if (!authLoading && !isAuthorized) {
@@ -784,7 +795,7 @@ export default function AdminLegalPage(): React.ReactElement {
     guides: renderGuides(),
     courts: renderCourts(),
     calculators: <LegalCalculatorsTab deadlineRules={deadlineRules} rulesLoading={rulesLoading} />,
-    reviews: <LegalReviewsTab reviewCycles={reviewCycles} reviewsLoading={reviewsLoading} glossaryData={glossaryData} formatDate={formatDate} />,
+    reviews: <LegalReviewsTab reviewCycles={reviewCycles} reviewsLoading={reviewsLoading} glossaryData={glossaryData} formatDate={formatDate} onAddGlossaryTerm={data => createGlossaryTermMutation.mutate(data)} savingGlossaryTerm={createGlossaryTermMutation.isPending} />,
     reporting: <LegalReportingTab formsTotal={formsData?.total ?? 0} clinicsTotal={clinicsData?.total ?? 0} providersTotal={providersData?.total ?? 0} guidesTotal={guidesData?.total ?? 0} courtsTotal={courtsData?.total ?? 0} />,
   }
 

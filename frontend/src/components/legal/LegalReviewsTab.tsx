@@ -2,19 +2,25 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Clock, Star, Plus, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { Clock, Star, Plus, Loader2, XCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
-import type { LegalReviewCycle, LegalGlossaryTerm } from '@/api/legal-api'
+import type { LegalReviewCycle, LegalGlossaryTerm, LegalGlossaryTermCreateRequest } from '@/api/legal-api'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface LegalReviewsTabProps {
   reviewCycles: LegalReviewCycle[]
   reviewsLoading: boolean
   glossaryData: { total: number; terms: LegalGlossaryTerm[] } | undefined
   formatDate: (dateStr: string) => string
+  onAddGlossaryTerm: (data: LegalGlossaryTermCreateRequest) => void
+  savingGlossaryTerm?: boolean
 }
 
-export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, formatDate }: LegalReviewsTabProps) {
+export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, formatDate, onAddGlossaryTerm, savingGlossaryTerm }: LegalReviewsTabProps) {
   const { t } = useTranslation()
+  const [showGlossaryModal, setShowGlossaryModal] = useState(false)
+  const [glossaryForm, setGlossaryForm] = useState({ term: '', slug: '', definition_standard: '' })
 
   return (
     <div className="space-y-6">
@@ -32,10 +38,10 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
               <div key={cycle.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{cycle.document_title || 'Untitled Document'}</p>
+                    <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{cycle.document?.title || 'Untitled Document'}</p>
                     <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                       {cycle.due_date && <span className="flex items-center gap-1"><Clock className="w-3 h-3" />Due: {formatDate(cycle.due_date)}</span>}
-                      {cycle.assigned_to_name && <span>Assigned to: {cycle.assigned_to_name}</span>}
+                      {cycle.assigned_to?.name && <span>Assigned to: {cycle.assigned_to.name}</span>}
                       <span>{cycle.review_count} reviews</span>
                     </div>
                   </div>
@@ -57,7 +63,10 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
       <div>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50">Legal Glossary Terms ({glossaryData?.total ?? 0})</h3>
-          <button className="flex items-center gap-1 px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-xs font-medium">
+          <button
+            onClick={() => { setGlossaryForm({ term: '', slug: '', definition_standard: '' }); setShowGlossaryModal(true) }}
+            className="flex items-center gap-1 px-3 py-1.5 bg-lsc-rose text-white rounded-lg text-xs font-medium"
+          >
             <Plus className="w-3 h-3" />
             Add Term
           </button>
@@ -80,6 +89,71 @@ export function LegalReviewsTab({ reviewCycles, reviewsLoading, glossaryData, fo
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">No glossary terms.</p>
         )}
       </div>
+
+      {showGlossaryModal && (
+        <ModalBackdrop onClose={() => setShowGlossaryModal(false)} title={t('admin.adminLegal.addGlossaryTerm')}>
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-lg">
+            <div className="flex items-center justify-between p-5 border-b border-lsc-border dark:border-earth-700">
+              <h2 className="font-serif text-base font-semibold text-lsc-dark dark:text-earth-50">{t('admin.adminLegal.addGlossaryTerm')}</h2>
+              <button
+                onClick={() => setShowGlossaryModal(false)}
+                aria-label={t('aria.adminLegal.closeModal')}
+                className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+              >
+                <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div>
+                <label htmlFor="glossary-term" className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">{t('admin.adminLegal.term')} *</label>
+                <input
+                  id="glossary-term"
+                  type="text"
+                  value={glossaryForm.term}
+                  onChange={e => {
+                    const term = e.target.value
+                    setGlossaryForm(f => ({ ...f, term, slug: f.slug || term.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') }))
+                  }}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="glossary-slug" className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Slug</label>
+                <input
+                  id="glossary-slug"
+                  type="text"
+                  value={glossaryForm.slug}
+                  onChange={e => setGlossaryForm(f => ({ ...f, slug: e.target.value }))}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm font-mono"
+                />
+              </div>
+              <div>
+                <label htmlFor="glossary-definition" className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">{t('admin.adminLegal.definition')} *</label>
+                <textarea
+                  id="glossary-definition"
+                  value={glossaryForm.definition_standard}
+                  onChange={e => setGlossaryForm(f => ({ ...f, definition_standard: e.target.value }))}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 p-5 border-t border-lsc-border dark:border-earth-700">
+              <button onClick={() => setShowGlossaryModal(false)} className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm">
+                Cancel
+              </button>
+              <button
+                onClick={() => { onAddGlossaryTerm({ term: glossaryForm.term, slug: glossaryForm.slug, definition_standard: glossaryForm.definition_standard }); setShowGlossaryModal(false) }}
+                disabled={savingGlossaryTerm || !glossaryForm.term || !glossaryForm.slug || !glossaryForm.definition_standard}
+                className="px-4 py-2 bg-lsc-rose text-white rounded-lg hover:bg-lsc-rose/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
+              >
+                {savingGlossaryTerm && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
+                {t('admin.adminLegal.addTerm')}
+              </button>
+            </div>
+          </div>
+        </ModalBackdrop>
+      )}
     </div>
   )
 }
