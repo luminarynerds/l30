@@ -24,6 +24,7 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
           <select
             value={sourceFilter}
             onChange={(e) => onSourceFilter(e.target.value)}
+            aria-label={t("admin.adminLinkHealth.filterBySource")}
             className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Sources</option>
@@ -58,7 +59,8 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
                       className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-rose truncate block"
                     >
                       {link.url}
-                      <ExternalLink className="w-3 h-3 inline ml-1" />
+                      <ExternalLink className="w-3 h-3 inline ml-1" aria-hidden="true" />
+                      <span className="sr-only">{t("admin.adminLinkHealth.opensInNewTab")}</span>
                     </a>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

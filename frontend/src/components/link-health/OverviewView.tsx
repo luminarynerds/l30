@@ -68,8 +68,13 @@ export function OverviewView({
             </button>
           </div>
           {isRunningCheck && (
-            <div className="mt-4 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label={t("admin.adminLinkHealth.validationRunning")}
+              className="mt-4 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+            >
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               Running validation...
             </div>
           )}
