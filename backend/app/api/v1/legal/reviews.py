@@ -393,8 +393,8 @@ async def get_reviews_dashboard(
 
     # Average completion time
     completed_with_times = [
-        (c.completed_at - c.created_at).total_seconds() / 3600
-        for c in cycles if c.completed_at
+        (c.completed_date - c.created_at.date()).days * 24
+        for c in cycles if c.completed_date and c.created_at
     ]
     avg_hours_to_complete = (
         sum(completed_with_times) / len(completed_with_times)

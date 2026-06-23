@@ -1426,12 +1426,11 @@ export async function downloadPacketPdf(packetId: number): Promise<Blob> {
 
 export interface LegalReviewCycle {
   id: number
-  document_id: number | null
-  document_title: string | null
+  document: { id: number; title: string; document_number?: string | null } | null
   status: string
   due_date: string | null
   scheduled_date: string | null
-  assigned_to_name: string | null
+  assigned_to: { id: number; name: string } | null
   review_count: number
 }
 
