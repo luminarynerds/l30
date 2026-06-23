@@ -128,8 +128,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                         "error": {
                             "code": "RATE_LIMIT_EXCEEDED",
                             "message": (
-                                f"Rate limit exceeded for {category.value} endpoints. "
-                                f"Limit: {limit} requests per minute."
+                                "You're moving quickly — please slow down a moment and try again."
                             ),
                             "category": category.value,
                             "limit": limit,
@@ -223,9 +222,7 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
                     "error": {
                         "code": "RATE_LIMIT_EXCEEDED",
                         "message": (
-                            f"Rate limit exceeded for {category.value} endpoints. "
-                            f"Limit: {int(limit * _in_memory_fallback.fallback_multiplier)} "
-                            f"requests per minute (fallback mode)."
+                            "You're moving quickly — please slow down a moment and try again."
                         ),
                         "category": category.value,
                         "limit": int(limit * _in_memory_fallback.fallback_multiplier),

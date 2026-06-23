@@ -69,7 +69,7 @@ CATEGORY_LIMITS: Dict[EndpointCategory, CategoryRateLimit] = {
         read_per_minute=120, write_per_minute=60,
     ),
     EndpointCategory.INDIE: CategoryRateLimit(
-        read_per_minute=60, write_per_minute=30,
+        read_per_minute=120, write_per_minute=30,
     ),
     EndpointCategory.ACQUISITION: CategoryRateLimit(
         read_per_minute=60, write_per_minute=30,

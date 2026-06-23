@@ -397,28 +397,127 @@ class SystemHealthService:
         )
         share_events_last_24h = share_day_result.scalar() or 0
 
-        # Create health snapshot
-        health = SystemHealth(
-            status="healthy",
-            status_reason="All systems operational",
-            share_events_last_hour=share_events_last_hour,
-            share_events_last_24h=share_events_last_24h,
-            db_connection_active=0,
-            db_connection_idle=0,
-            db_slow_queries=0,
-            db_query_avg_time_ms=0.0,
-            error_count_last_hour=0,
-            error_count_last_24h=0,
-            error_rate_percent=0.0,
-            api_response_p50_ms=0.0,
-            api_response_p95_ms=0.0,
-            api_response_p99_ms=0.0,
-            cache_hit_rate_percent=100.0,
+        # --- DB connection pool counts (SQLAlchemy NullPool has no pool attr) ---
+        db_connection_active: Optional[int] = None
+        db_connection_idle: Optional[int] = None
+        try:
+            from ..core.database import engine
+            pool = engine.pool
+            # QueuePool / AsyncAdaptedQueuePool expose these attributes.
+            # NullPool and StaticPool do not, so guard with hasattr.
+            if hasattr(pool, "checkedout"):
+                db_connection_active = pool.checkedout()
+            if hasattr(pool, "checkedin"):
+                db_connection_idle = pool.checkedin()
+        except Exception:
+            pass  # Pool stats unavailable; leave as None
+
+        # --- Slow query count and average query time from the perf monitor ---
+        db_slow_queries: Optional[int] = None
+        db_query_avg_time_ms: Optional[float] = None
+        api_response_p50_ms: Optional[float] = None
+        api_response_p95_ms: Optional[float] = None
+        api_response_p99_ms: Optional[float] = None
+        error_count_last_hour: Optional[int] = None
+        error_count_last_24h: Optional[int] = None
+        error_rate_percent: Optional[float] = None
+        try:
+            from ..core.performance_monitoring import get_monitor
+            monitor = get_monitor()
+
+            slow_qs = monitor.get_slow_queries(hours=24)
+            db_slow_queries = len(slow_qs)
+
+            # Average query duration across all recorded slow queries (best
+            # proxy without a separate all-query latency store).
+            if slow_qs:
+                db_query_avg_time_ms = round(
+                    sum(q["duration_ms"] for q in slow_qs) / len(slow_qs), 2
+                )
+
+            endpoint_metrics = monitor.get_endpoint_metrics()
+            if endpoint_metrics:
+                all_durations: list[float] = []
+                total_errors = 0
+                total_requests = 0
+                for em in endpoint_metrics.values():
+                    count = em.get("count", 0)
+                    avg = em.get("avg_duration_ms", 0.0)
+                    if count:
+                        all_durations.extend([avg] * min(count, 100))
+                    total_errors += em.get("error_count", 0)
+                    total_requests += count
+
+                if all_durations:
+                    sorted_d = sorted(all_durations)
+                    n = len(sorted_d)
+                    api_response_p50_ms = round(sorted_d[int(n * 0.50)], 2)
+                    api_response_p95_ms = round(sorted_d[int(n * 0.95)], 2)
+                    api_response_p99_ms = round(sorted_d[min(int(n * 0.99), n - 1)], 2)
+
+                error_count_last_24h = total_errors
+                # error_count_last_hour not available without per-request
+                # timestamps in the monitor — leave as None rather than 0.
+                error_rate_percent = (
+                    round(total_errors / total_requests * 100, 2)
+                    if total_requests
+                    else 0.0
+                )
+        except Exception:
+            pass  # Perf monitor unavailable; leave fields as None
+
+        # --- Cache hit rate from the cache metrics singleton ---
+        cache_hit_rate_percent: Optional[float] = None
+        try:
+            from ..core.cache import get_cache_metrics
+            cache_snap = get_cache_metrics()
+            per_prefix = cache_snap.get("per_prefix", {})
+            if per_prefix:
+                total_hits = sum(v.get("hits", 0) for v in per_prefix.values())
+                total_misses = sum(v.get("misses", 0) for v in per_prefix.values())
+                total_ops = total_hits + total_misses
+                if total_ops:
+                    cache_hit_rate_percent = round(total_hits / total_ops * 100, 2)
+        except Exception:
+            pass  # Cache metrics unavailable; leave as None
+
+        # Derive overall status from what we could measure.
+        status = "healthy"
+        status_reason = "All systems operational"
+        if db_connection_active is None and api_response_p50_ms is None:
+            status_reason = "Metrics partially unavailable — system appears operational"
+
+        # Only persist the row if we have at least some real measurements.
+        has_real_metrics = any(
+            v is not None
+            for v in (
+                db_connection_active, db_slow_queries, api_response_p50_ms,
+                cache_hit_rate_percent, error_rate_percent,
+            )
         )
 
-        self.db.add(health)
-        await self.db.commit()
-        await self.db.refresh(health)
+        health = SystemHealth(
+            status=status,
+            status_reason=status_reason,
+            share_events_last_hour=share_events_last_hour,
+            share_events_last_24h=share_events_last_24h,
+            db_connection_active=db_connection_active if db_connection_active is not None else 0,
+            db_connection_idle=db_connection_idle if db_connection_idle is not None else 0,
+            db_slow_queries=db_slow_queries if db_slow_queries is not None else 0,
+            db_query_avg_time_ms=db_query_avg_time_ms if db_query_avg_time_ms is not None else 0.0,
+            error_count_last_hour=error_count_last_hour if error_count_last_hour is not None else 0,
+            error_count_last_24h=error_count_last_24h if error_count_last_24h is not None else 0,
+            error_rate_percent=error_rate_percent if error_rate_percent is not None else 0.0,
+            api_response_p50_ms=api_response_p50_ms if api_response_p50_ms is not None else 0.0,
+            api_response_p95_ms=api_response_p95_ms if api_response_p95_ms is not None else 0.0,
+            api_response_p99_ms=api_response_p99_ms if api_response_p99_ms is not None else 0.0,
+            cache_hit_rate_percent=cache_hit_rate_percent if cache_hit_rate_percent is not None else 0.0,
+        )
+
+        if has_real_metrics:
+            self.db.add(health)
+            await self.db.commit()
+            await self.db.refresh(health)
 
         return health
 
