@@ -169,6 +169,19 @@ async def get_current_status(
     }
 
 
+@router.get("/system-status/live", tags=["system-status"])
+async def get_live_status():
+    """
+    Live service status from the uptime monitor (public endpoint).
+
+    Real automated checks (every 60s) drive the per-service indicators and
+    uptime shown on /status. If the monitor is unreachable, "available" is
+    false and the frontend falls back to the staff-reported incident board.
+    """
+    from ...services.kuma_status_service import get_live_status as _get_live_status
+    return await _get_live_status()
+
+
 @router.get("/system-status/status-page", tags=["system-status"])
 async def get_status_page(
     db: AsyncSession = Depends(get_db),
