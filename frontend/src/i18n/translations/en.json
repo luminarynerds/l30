@@ -6730,7 +6730,15 @@
       "announceCouldntLoadAlerts": "Couldn't load alerts",
       "announceOverviewClean": "No broken links and no open alerts",
       "announceOverviewSummary": "{broken} broken links, {alerts} open alerts",
-      "announceCouldntLoadOverview": "Couldn't load overview data"
+      "announceCouldntLoadOverview": "Couldn't load overview data",
+      "stopMonitoring": "Stop monitoring",
+      "resumeMonitoring": "Resume monitoring",
+      "notMonitoredBadge": "Not monitored",
+      "showUnmonitored": "Show not-monitored",
+      "monitoringStoppedSuccess": "Monitoring stopped",
+      "monitoringResumedSuccess": "Monitoring resumed",
+      "monitoringUpdateError": "Failed to update monitoring",
+      "viewRecord": "View record"
     },
     "adminMailchimpSettings": {
       "emailMarketingSettingsUpdatedSuccessfully": "Email marketing settings updated successfully",
