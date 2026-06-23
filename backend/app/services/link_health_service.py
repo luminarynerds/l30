@@ -12,6 +12,7 @@ import httpx
 from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.database import AsyncSessionLocal
 from ..models.learning import ExternalResource, LessonResource
 from ..models.link_health import (
     LinkHealthAlert,
@@ -405,73 +406,97 @@ class LinkHealthService:
     # Bulk Operations
     # =========================================================================
 
-    async def check_all_external_resources(self) -> dict[str, int]:
-        result = await self.db.execute(
-            select(ExternalResource).where(ExternalResource.source_url.isnot(None))
-        )
-        resources = result.scalars().all()
-
-        stats = {"total": 0, "healthy": 0, "degraded": 0, "broken": 0, "errors": 0}
-        config = await self.get_config()
-
-        for resource in resources:
+    async def _check_one_url_background(
+        self,
+        db: AsyncSession,
+        semaphore: asyncio.Semaphore,
+        stats: dict[str, int],
+        url: str,
+        source: LinkSource,
+        source_id: int | None,
+        source_name: str | None,
+        resource_label: str,
+    ) -> None:
+        async with semaphore:
             stats["total"] += 1
             try:
-                check = await self.check_url(
+                svc = LinkHealthService(db)
+                check = await svc.check_url(
+                    url=url,
+                    source=source,
+                    source_id=source_id,
+                    source_name=source_name,
+                )
+                if check.status == LinkStatus.healthy:
+                    stats["healthy"] += 1
+                elif check.status == LinkStatus.degraded:
+                    stats["degraded"] += 1
+                else:
+                    stats["broken"] += 1
+            except Exception as e:  # noqa: BLE001 - per-item boundary: sweep must not abort batch
+                logger.error(f"Error checking {resource_label}: {e}")
+                stats["errors"] += 1
+
+    async def check_all_external_resources(self) -> dict[str, int]:
+        async with AsyncSessionLocal() as db:
+            result = await db.execute(
+                select(ExternalResource).where(ExternalResource.source_url.isnot(None))
+            )
+            resources = result.scalars().all()
+
+            stats = {"total": 0, "healthy": 0, "degraded": 0, "broken": 0, "errors": 0}
+            config_result = await db.execute(select(LinkHealthConfig).limit(1))
+            config = config_result.scalar_one_or_none()
+            max_concurrent = config.max_concurrent_checks if config else 10
+
+            semaphore = asyncio.Semaphore(max_concurrent)
+            tasks = [
+                self._check_one_url_background(
+                    db=db,
+                    semaphore=semaphore,
+                    stats=stats,
                     url=resource.source_url,
                     source=LinkSource.external_resource,
                     source_id=resource.id,
                     source_name=resource.title,
+                    resource_label=f"external_resource/{resource.id}",
                 )
-                if check.status == LinkStatus.healthy:
-                    stats["healthy"] += 1
-                elif check.status == LinkStatus.degraded:
-                    stats["degraded"] += 1
-                else:
-                    stats["broken"] += 1
-
-                # Rate limiting
-                await asyncio.sleep(config.delay_between_checks_ms / 1000)
-
-            except Exception as e:  # noqa: BLE001 - per-item boundary: link sweep must continue past individual failures
-                logger.error(f"Error checking resource {resource.id}: {e}")
-                stats["errors"] += 1
+                for resource in resources
+            ]
+            await asyncio.gather(*tasks)
 
         return stats
 
     async def check_all_lesson_resources(self) -> dict[str, int]:
-        result = await self.db.execute(
-            select(LessonResource).where(
-                LessonResource.resource_type == "link",
-                LessonResource.url.isnot(None),
+        async with AsyncSessionLocal() as db:
+            result = await db.execute(
+                select(LessonResource).where(
+                    LessonResource.resource_type == "link",
+                    LessonResource.url.isnot(None),
+                )
             )
-        )
-        resources = result.scalars().all()
+            resources = result.scalars().all()
 
-        stats = {"total": 0, "healthy": 0, "degraded": 0, "broken": 0, "errors": 0}
-        config = await self.get_config()
+            stats = {"total": 0, "healthy": 0, "degraded": 0, "broken": 0, "errors": 0}
+            config_result = await db.execute(select(LinkHealthConfig).limit(1))
+            config = config_result.scalar_one_or_none()
+            max_concurrent = config.max_concurrent_checks if config else 10
 
-        for resource in resources:
-            stats["total"] += 1
-            try:
-                check = await self.check_url(
+            semaphore = asyncio.Semaphore(max_concurrent)
+            tasks = [
+                self._check_one_url_background(
+                    db=db,
+                    semaphore=semaphore,
+                    stats=stats,
                     url=resource.url,
                     source=LinkSource.lesson_resource,
                     source_id=resource.id,
                     source_name=resource.title,
+                    resource_label=f"lesson_resource/{resource.id}",
                 )
-                if check.status == LinkStatus.healthy:
-                    stats["healthy"] += 1
-                elif check.status == LinkStatus.degraded:
-                    stats["degraded"] += 1
-                else:
-                    stats["broken"] += 1
-
-                await asyncio.sleep(config.delay_between_checks_ms / 1000)
-
-            except Exception as e:  # noqa: BLE001 - per-item boundary: lesson-resource sweep must continue past individual failures
-                logger.error(f"Error checking lesson resource {resource.id}: {e}")
-                stats["errors"] += 1
+                for resource in resources
+            ]
+            await asyncio.gather(*tasks)
 
         return stats
 
@@ -668,10 +693,7 @@ class LinkHealthService:
 
         result = await self.db.execute(
             delete(LinkHealthSummary).where(
-                or_(
-                    LinkHealthSummary.last_checked_at < cutoff,
-                    LinkHealthSummary.last_checked_at.is_(None),
-                )
+                LinkHealthSummary.last_checked_at < cutoff,
             )
         )
         await self.db.commit()
