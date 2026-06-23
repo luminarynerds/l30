@@ -79,6 +79,7 @@ export interface LinkHealthStats {
   by_source: Record<string, number>
   open_alerts: number
   avg_uptime_percentage: number
+  last_checked_at?: string | null
 }
 
 export interface BulkCheckResponse {
@@ -273,6 +274,20 @@ export async function checkAllLessonResources(token: string): Promise<BulkCheckR
   }
 }
 
+export async function checkAllCatalogLinks(token: string): Promise<BulkCheckResponse> {
+  try {
+    return await fetchApi<BulkCheckResponse>('/link-health/check/catalog-links', {
+      method: 'POST',
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to check catalog links')
+    }
+    throw error
+  }
+}
+
 export async function checkDigitalPlatforms(token: string): Promise<PlatformStatus> {
   try {
     return await fetchApi<PlatformStatus>('/link-health/check/platforms', {
@@ -421,16 +436,21 @@ export function getStatusColor(status: string): string {
   }
 }
 
+/**
+ * Returns Tailwind class pairs for alert severity badges.
+ * - info    → blue (neutral informational)
+ * - warning → amber (caution)
+ * - critical → red (immediate attention)
+ * All combinations pass WCAG AA contrast on their respective backgrounds.
+ */
 export function getSeverityColor(severity: AlertSeverity): string {
   switch (severity) {
     case 'critical':
-      return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
+      return 'text-status-danger-700 dark:text-status-danger-300 bg-status-danger-100 dark:bg-status-danger-900/40'
     case 'warning':
-      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
+      return 'text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/40'
     case 'info':
-      return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
-    default:
-      return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
+      return 'text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/40'
   }
 }
 

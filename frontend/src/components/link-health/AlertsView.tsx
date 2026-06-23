@@ -2,22 +2,47 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useRef, useState } from "react"
 import { Bell } from "lucide-react"
 import { getSeverityColor, ALERT_SEVERITIES, type LinkHealthAlert, type AlertSeverity } from "@/api/link-health-api"
+import { ErrorAlert } from "@/components/ui/ErrorAlert"
 import { useTranslation } from "@/i18n"
 
 interface Props {
   alerts: LinkHealthAlert[]
   severityFilter: AlertSeverity | ""
+  hasError: boolean
   onSeverityFilter: (value: AlertSeverity | "") => void
   onManageAlert: (alert: LinkHealthAlert) => void
+  onRetry: () => void
 }
 
-export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageAlert }: Props) {
+export function AlertsView({ alerts, severityFilter, hasError, onSeverityFilter, onManageAlert, onRetry }: Props) {
   const { t } = useTranslation()
+
+  // Enhancement 5: polite live region — announce on transition
+  const prevStateRef = useRef<"loading" | "error" | "empty" | "data">("loading")
+  const [announcement, setAnnouncement] = useState("")
+
+  useEffect(() => {
+    const next = hasError ? "error" : alerts.length === 0 ? "empty" : "data"
+    if (next !== prevStateRef.current) {
+      prevStateRef.current = next
+      const msg = next === "error"
+        ? t("admin.adminLinkHealth.announceCouldntLoadAlerts")
+        : next === "empty"
+          ? t("admin.adminLinkHealth.announceNoAlerts")
+          : t("admin.adminLinkHealth.announceAlertCount", { count: alerts.length })
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+      setAnnouncement(msg)
+    }
+  }, [hasError, alerts.length, t])
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      {/* Enhancement 5: visually-hidden polite live region */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
+
       <div className="p-4 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-3">
           <select
@@ -33,12 +58,26 @@ export function AlertsView({ alerts, severityFilter, onSeverityFilter, onManageA
               </option>
             ))}
           </select>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {alerts.length} open alerts
-          </span>
+          {!hasError && (
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {alerts.length} open alerts
+            </span>
+          )}
         </div>
       </div>
-      {alerts.length === 0 ? (
+
+      {/* Enhancement 1: inline error banner with retry */}
+      {hasError ? (
+        <div className="p-4">
+          <ErrorAlert
+            title={t("admin.adminLinkHealth.errorLoadingAlerts")}
+            message={t("admin.adminLinkHealth.errorLoadingAlertsMessage")}
+            variant="error"
+            onRetry={onRetry}
+            retryText={t("admin.adminLinkHealth.retry")}
+          />
+        </div>
+      ) : alerts.length === 0 ? (
         <div className="p-8 text-center">
           <Bell className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No open alerts</p>

@@ -31,6 +31,7 @@ import {
   getUrlHistory,
   checkAllExternalResources,
   checkAllLessonResources,
+  checkAllCatalogLinks,
   checkDigitalPlatforms,
   getOpenAlerts,
   acknowledgeAlert,
@@ -48,7 +49,7 @@ import {
   type PlatformStatus,
   type AlertSeverity,
 } from "@/api/link-health-api"
-import { useTranslation } from "@/i18n"
+import { useTranslation, useLanguage, formatRelativeTime } from "@/i18n"
 import ConfirmDialog from "@/components/ConfirmDialog"
 import { OverviewView } from "../components/link-health/OverviewView"
 import { BrokenLinksView } from "../components/link-health/BrokenLinksView"
@@ -64,12 +65,20 @@ type ViewMode = "overview" | "broken" | "degraded" | "alerts" | "history" | "con
 
 export default function AdminLinkHealthPage(): React.ReactElement {
   const { t } = useTranslation()
+  const { language } = useLanguage()
   const { token, isAuthenticated } = useAuth()
   const { user, authLoading, isAuthorized } = useRequireRole('adminOrStaff')
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
   const [isRunningCheck, setIsRunningCheck] = useState(false)
+
+  // Per-slice error flags (Enhancement 1)
+  const [statsError, setStatsError] = useState(false)
+  const [brokenLinksError, setBrokenLinksError] = useState(false)
+  const [degradedLinksError, setDegradedLinksError] = useState(false)
+  const [alertsError, setAlertsError] = useState(false)
+  const [configError, setConfigError] = useState(false)
 
   const [stats, setStats] = useState<LinkHealthStats | null>(null)
   const [brokenLinks, setBrokenLinks] = useState<LinkHealthSummary[]>([])
@@ -113,7 +122,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const data = await getLinkHealthStats(token)
       setStats(data)
+      setStatsError(false)
     } catch (error: unknown) {
+      setStatsError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
@@ -126,7 +137,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         limit: 100,
       })
       setBrokenLinks(data)
+      setBrokenLinksError(false)
     } catch (error: unknown) {
+      setBrokenLinksError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token, sourceFilter])
@@ -136,7 +149,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     try {
       const data = await getDegradedLinks(token, { limit: 100 })
       setDegradedLinks(data)
+      setDegradedLinksError(false)
     } catch (error: unknown) {
+      setDegradedLinksError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
@@ -149,7 +164,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         limit: 100,
       })
       setAlerts(data)
+      setAlertsError(false)
     } catch (error: unknown) {
+      setAlertsError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token, severityFilter])
@@ -160,7 +177,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const data = await getLinkHealthConfig(token)
       setConfig(data)
       setConfigForm(data)
+      setConfigError(false)
     } catch (error: unknown) {
+      setConfigError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
   }, [token])
@@ -227,7 +246,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
     }
   }
 
-  const handleBulkCheck = async (type: "external" | "lesson" | "platforms") => {
+  const handleBulkCheck = async (type: "external" | "lesson" | "platforms" | "catalog") => {
     if (!token) return
     setIsRunningCheck(true)
     try {
@@ -240,6 +259,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
         case "lesson":
           result = await checkAllLessonResources(token)
           toast.success(t('toast.adminLinkHealth.checkedTotalLessonResources', { total: (result as BulkCheckResponse).total }))
+          break
+        case "catalog":
+          result = await checkAllCatalogLinks(token)
+          toast.success(t('toast.adminLinkHealth.checkedTotalCatalogLinks', { total: (result as BulkCheckResponse).total }))
           break
         case "platforms":
           result = await checkDigitalPlatforms(token)
@@ -321,6 +344,12 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       default:
         return <Clock className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-label={status} />
     }
+  }
+
+  /** Format last_checked_at from stats or a summary row — null-safe (Enhancement 4) */
+  const formatLastChecked = (iso: string | null | undefined): string => {
+    if (!iso) return t('admin.adminLinkHealth.neverChecked')
+    return formatRelativeTime(iso, language)
   }
 
   const isAdmin = !authLoading && isAuthorized && hasRole(user, 'systemAdmin')
@@ -484,6 +513,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                      stats.avg_uptime_percentage >= 80 ? "Some links have issues" :
                      "Multiple links require attention"}
                   </p>
+                  {/* Enhancement 4: last checked freshness on overview stats */}
+                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                    <Clock className="w-3 h-3 inline mr-1" aria-hidden="true" />
+                    {t('admin.adminLinkHealth.lastCheckedLabel', { time: formatLastChecked(stats.last_checked_at) })}
+                  </p>
                 </div>
               </div>
             </div>
@@ -559,11 +593,13 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   brokenLinks={brokenLinks}
                   alerts={alerts}
                   platformStatus={platformStatus}
+                  hasError={brokenLinksError || alertsError || statsError}
                   onBulkCheck={handleBulkCheck}
                   onViewBroken={() => setViewMode("broken")}
                   onViewAlerts={() => setViewMode("alerts")}
                   onViewHistory={(url) => { fetchUrlHistory(url); setViewMode("history") }}
                   onManageAlert={(alert) => { setSelectedAlert(alert); setShowAlertModal(true) }}
+                  onRetry={fetchAllData}
                   getStatusIcon={getStatusIcon}
                 />
               )}
@@ -578,9 +614,12 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 <BrokenLinksView
                   brokenLinks={brokenLinks}
                   sourceFilter={sourceFilter}
+                  hasError={brokenLinksError}
                   onSourceFilter={setSourceFilter}
                   onViewHistory={(url) => { fetchUrlHistory(url); setViewMode("history") }}
+                  onRetry={fetchBrokenLinks}
                   getStatusIcon={getStatusIcon}
+                  formatLastChecked={formatLastChecked}
                 />
               )}
             </div>
@@ -593,7 +632,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
               {viewMode === "degraded" && (
                 <DegradedLinksView
                   degradedLinks={degradedLinks}
+                  hasError={degradedLinksError}
                   onViewHistory={(url) => { fetchUrlHistory(url); setViewMode("history") }}
+                  onRetry={fetchDegradedLinks}
                   getStatusIcon={getStatusIcon}
                 />
               )}
@@ -608,8 +649,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 <AlertsView
                   alerts={alerts}
                   severityFilter={severityFilter}
+                  hasError={alertsError}
                   onSeverityFilter={setSeverityFilter}
                   onManageAlert={(alert) => { setSelectedAlert(alert); setAlertNotes(""); setShowAlertModal(true) }}
+                  onRetry={fetchAlerts}
                 />
               )}
             </div>
@@ -637,11 +680,13 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 aria-labelledby="tab-config"
                 hidden={viewMode !== "config"}
               >
-                {viewMode === "config" && config && (
+                {viewMode === "config" && (
                   <ConfigView
                     config={config}
+                    hasError={configError}
                     onEditConfig={() => setShowConfigModal(true)}
                     onCleanup={handleCleanup}
+                    onRetry={fetchConfig}
                   />
                 )}
               </div>

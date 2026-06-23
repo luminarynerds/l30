@@ -265,6 +265,18 @@ async def check_all_lesson_resources(
     return {"status": "started", "message": "Lesson resource check running in background"}
 
 
+@router.post("/check/catalog-links", status_code=status.HTTP_202_ACCEPTED)
+async def check_all_catalog_links(
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_admin),
+):
+    """Start checking all catalog 856 electronic-resource URLs in the background."""
+    service = get_link_health_service(db)
+    background_tasks.add_task(service.check_all_catalog_links)
+    return {"status": "started", "message": "Catalog link check running in background"}
+
+
 @router.post("/check/platforms", status_code=status.HTTP_202_ACCEPTED)
 async def check_digital_platforms(
     background_tasks: BackgroundTasks,
