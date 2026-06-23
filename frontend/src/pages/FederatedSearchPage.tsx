@@ -15,7 +15,6 @@ import { Search, Library, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { FederatedSearchBox } from '@/features/federated-search/components/FederatedSearchBox'
 import { ResultCard } from '@/features/federated-search/components/ResultCard'
-import { SearchFilters } from '@/features/federated-search/components/SearchFilters'
 import { SearchLoadingState } from '@/features/federated-search/components/SearchLoadingState'
 import { useFederatedSearch } from '@/features/federated-search/hooks/useFederatedSearch'
 import type { FederatedSearchResult } from '@/features/federated-search/types/federated-search.types'
@@ -33,8 +32,6 @@ export default function FederatedSearchPage() {
     search,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     clear: _clear,
-    updateFilters,
-    setPage,
     isLoading,
     isError,
   } = useFederatedSearch()
@@ -108,16 +105,7 @@ export default function FederatedSearchPage() {
         />
       </div>
 
-      {/* Filters */}
-      {state.results.length > 0 && (
-        <div className="mb-6">
-          <SearchFilters
-            onFiltersChange={updateFilters}
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            sources={['local-catalog', 'open-library', 'worldcat'] as any}
-          />
-        </div>
-      )}
+      {/* Filters — hidden: backend federated search does not support server-side filtering yet */}
 
       {/* Loading State */}
       {isLoading && <SearchLoadingState sourceStatus={state.sourceStatus} status="searching" />}
@@ -175,28 +163,7 @@ export default function FederatedSearchPage() {
             </div>
           ))}
 
-          {/* Pagination */}
-          {state.total > 20 && (
-            <div className="flex justify-center gap-2 pt-6">
-              <button
-                onClick={() => setPage(state.page - 1)}
-                disabled={state.page <= 1}
-                className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-sm disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Page {state.page}
-              </span>
-              <button
-                onClick={() => setPage(state.page + 1)}
-                disabled={state.results.length < 20}
-                className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-sm disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          {/* Pagination hidden — backend federated search does not support server-side pagination yet */}
         </div>
       )}
 

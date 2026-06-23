@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Tests for ``app.services.course_lifecycle_service``.
 
-PR-C1 of the admin-courses lifecycle-stages spec. Endpoints land in
-PR-C2; these tests exercise the service helpers + audit behavior
-directly against the test DB.
+Three-stage lifecycle (draft / published / archived). These tests exercise
+the service helpers + audit behavior directly against the test DB.
 """
 from datetime import datetime, timedelta, timezone
 
@@ -112,23 +111,25 @@ def test_allowed_transitions_table_is_consistent_and_exhaustive():
             )
 
 
-def test_is_transition_allowed_rejects_unknown_pair():
-    # draft -> published is two-step (draft -> in_review -> published);
-    # direct jump must be rejected.
-    assert not is_transition_allowed(
+def test_is_transition_allowed_matches_three_stage_model():
+    # draft <-> published is now a direct, one-step edge (Publish / Unpublish).
+    assert is_transition_allowed(
         CourseLifecycleStage.DRAFT, CourseLifecycleStage.PUBLISHED
     )
-    # published -> draft must go through needs_revision first.
-    assert not is_transition_allowed(
+    assert is_transition_allowed(
         CourseLifecycleStage.PUBLISHED, CourseLifecycleStage.DRAFT
     )
-    # archived can only come back as draft.
+    # archived only comes back out as draft (Restore).
+    assert is_transition_allowed(
+        CourseLifecycleStage.ARCHIVED, CourseLifecycleStage.DRAFT
+    )
+    # archived -> published is NOT a legal edge (must restore to draft first).
     assert not is_transition_allowed(
         CourseLifecycleStage.ARCHIVED, CourseLifecycleStage.PUBLISHED
     )
-    # Sanity: a known-good pair is still True.
-    assert is_transition_allowed(
-        CourseLifecycleStage.DRAFT, CourseLifecycleStage.IN_REVIEW
+    # self-transitions are never allowed.
+    assert not is_transition_allowed(
+        CourseLifecycleStage.PUBLISHED, CourseLifecycleStage.PUBLISHED
     )
 
 
@@ -153,9 +154,9 @@ async def test_transition_logs_audit_row(test_db):
     await transition_course_stage(
         test_db,
         course,
-        CourseLifecycleStage.IN_REVIEW,
+        CourseLifecycleStage.PUBLISHED,
         actor=actor,
-        note="ready for review",
+        note="publishing it",
     )
     await test_db.commit()
 
@@ -170,9 +171,9 @@ async def test_transition_logs_audit_row(test_db):
     assert len(rows) == 1
     row = rows[0]
     assert row.from_stage == CourseLifecycleStage.DRAFT
-    assert row.to_stage == CourseLifecycleStage.IN_REVIEW
+    assert row.to_stage == CourseLifecycleStage.PUBLISHED
     assert row.actor_id == actor.id
-    assert row.note == "ready for review"
+    assert row.note == "publishing it"
     assert row.created_at is not None
 
 
@@ -184,7 +185,7 @@ async def test_publish_sets_review_due_at(test_db):
     course = await _make_course(
         test_db,
         title="Publish Course",
-        stage=CourseLifecycleStage.IN_REVIEW,
+        stage=CourseLifecycleStage.DRAFT,
     )
 
     before = datetime.now(timezone.utc)
@@ -205,7 +206,7 @@ async def test_publish_sets_review_due_at(test_db):
     # SQLite strips tzinfo on roundtrip even though we declared
     # ``DateTime(timezone=True)``. Normalize both sides to naive UTC so
     # the assertion is portable across Postgres (tz-aware) and SQLite
-    # (tz-naive). See feedback_staff_triage_validation_gotchas.
+    # (tz-naive).
     def _naive_utc(dt):
         return dt.astimezone(timezone.utc).replace(tzinfo=None) if dt.tzinfo else dt
 
@@ -223,15 +224,14 @@ async def test_publish_sets_review_due_at(test_db):
 
 @pytest.mark.asyncio
 async def test_publish_blocked_when_course_empty(test_db):
-    """Mirrors the existing publish-toggle endpoint gate: a course with no
-    lessons cannot be published, even if the stage transition itself is
-    allowed."""
+    """A course with no lessons cannot be published, even though the
+    draft -> published transition itself is allowed."""
     actor = await _make_admin(test_db, email="empty-publisher@example.com")
     course = await _make_course(
         test_db,
         title="Empty Course",
         with_lesson=False,
-        stage=CourseLifecycleStage.IN_REVIEW,
+        stage=CourseLifecycleStage.DRAFT,
     )
 
     with pytest.raises(EmptyCourseError):
@@ -245,7 +245,7 @@ async def test_publish_blocked_when_course_empty(test_db):
     # The flushed change must NOT have landed.
     await test_db.rollback()
     await test_db.refresh(course)
-    assert course.lifecycle_stage == CourseLifecycleStage.IN_REVIEW
+    assert course.lifecycle_stage == CourseLifecycleStage.DRAFT
 
     # And no audit row was written.
     rows = (
@@ -264,21 +264,21 @@ async def test_disallowed_transition_raises(test_db):
     ValueError and NOT write an audit row."""
     actor = await _make_admin(test_db, email="bad-actor@example.com")
     course = await _make_course(
-        test_db, title="Bad Transition Course", stage=CourseLifecycleStage.DRAFT
+        test_db, title="Bad Transition Course", stage=CourseLifecycleStage.ARCHIVED
     )
 
     with pytest.raises(ValueError):
         await transition_course_stage(
             test_db,
             course,
-            CourseLifecycleStage.PUBLISHED,  # draft -> published is disallowed
+            CourseLifecycleStage.PUBLISHED,  # archived -> published is disallowed
             actor=actor,
         )
 
     # Stage unchanged, no audit row.
     await test_db.rollback()
     await test_db.refresh(course)
-    assert course.lifecycle_stage == CourseLifecycleStage.DRAFT
+    assert course.lifecycle_stage == CourseLifecycleStage.ARCHIVED
     rows = (
         await test_db.execute(
             select(CourseStageTransition).where(

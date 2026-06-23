@@ -218,7 +218,7 @@ export default function BannedBooksPage() {
                 {stats.pending_challenges}
               </div>
               <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                Under Review
+                Open
               </div>
             </div>
             <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">

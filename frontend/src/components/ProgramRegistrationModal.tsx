@@ -40,6 +40,11 @@ export default function ProgramRegistrationModal({
   const [accessibilityNeeds, setAccessibilityNeeds] = useState('')
   const [wellnessCheckIns, setWellnessCheckIns] = useState(false)
 
+  const isSeniorProgram = (() => {
+    const ag = program.age_group?.toLowerCase() ?? ''
+    return ag.includes('senior') || ag.includes('65') || ag.includes('older adult')
+  })()
+
   // Capture trigger element, lock body scroll, restore focus on close
   useEffect(() => {
     previousActiveElement.current = document.activeElement as HTMLElement
@@ -205,6 +210,7 @@ export default function ProgramRegistrationModal({
                     </div>
                   </div>
 
+                  {isSeniorProgram && (
                   <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800/60 space-y-3">
                     <div>
                       <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.programRegistration.seniorSupportOptionsOptional')}</p>
@@ -312,6 +318,7 @@ export default function ProgramRegistrationModal({
                       Wellness check-in programs
                     </label>
                   </div>
+                  )}
 
                   {mutation.isError && (
                     <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 rounded-xl text-sm">

@@ -169,7 +169,7 @@ async def _semantic_search_articles(
     """
     try:
         svc = SemanticSearchService(db)
-        vector = await svc.generate_embedding(query)
+        vector = await svc.generate_embedding(query, input_type="query")
         if vector is None:
             return None
 

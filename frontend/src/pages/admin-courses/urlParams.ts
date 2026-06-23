@@ -7,9 +7,7 @@ import type { AccessTab, DifficultyFilter, SortKey } from './types';
 
 export const ALL_STAGES: CourseLifecycleStage[] = [
   'draft',
-  'in_review',
   'published',
-  'needs_revision',
   'archived',
 ];
 
@@ -30,6 +28,7 @@ export function parseAccessTab(raw: string | null, fallback: AccessTab): AccessT
 // Stage filter is a set (multi-select chips). Default = all stages.
 // Old `?status=published|draft` links map forward to the new `?stage=`
 // param so existing bookmarks / deep links keep working.
+// Legacy in_review/needs_revision values are silently treated as 'draft'.
 export function isStage(v: string): v is CourseLifecycleStage {
   return (ALL_STAGES as string[]).includes(v);
 }

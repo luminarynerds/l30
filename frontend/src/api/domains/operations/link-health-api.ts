@@ -18,10 +18,10 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 
 // ==================== Types ====================
 
-export type LinkStatus = 'healthy' | 'degraded' | 'broken' | 'unknown' | 'unchecked'
-export type LinkSource = 'external_resource' | 'lesson_resource' | 'digital_platform' | 'catalog' | 'other'
-export type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
-export type AlertStatus = 'active' | 'dismissed' | 'resolved';
+export type LinkStatus = 'healthy' | 'degraded' | 'broken' | 'timeout' | 'dns_error' | 'ssl_error' | 'redirect_loop' | 'unknown'
+export type LinkSource = 'palace' | 'external_resource' | 'catalog_link' | 'lesson_resource' | 'digital_collection' | 'vendor' | 'other'
+export type AlertSeverity = 'info' | 'warning' | 'critical';
+export type AlertStatus = 'open' | 'acknowledged' | 'resolved';
 export interface LinkHealthCheck {
   id: number
   url: string
@@ -79,6 +79,7 @@ export interface LinkHealthStats {
   by_source: Record<string, number>
   open_alerts: number
   avg_uptime_percentage: number
+  last_checked_at?: string | null
 }
 
 export interface BulkCheckResponse {
@@ -273,6 +274,20 @@ export async function checkAllLessonResources(token: string): Promise<BulkCheckR
   }
 }
 
+export async function checkAllCatalogLinks(token: string): Promise<BulkCheckResponse> {
+  try {
+    return await fetchApi<BulkCheckResponse>('/link-health/check/catalog-links', {
+      method: 'POST',
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to check catalog links')
+    }
+    throw error
+  }
+}
+
 export async function checkDigitalPlatforms(token: string): Promise<PlatformStatus> {
   try {
     return await fetchApi<PlatformStatus>('/link-health/check/platforms', {
@@ -411,25 +426,31 @@ export function getStatusColor(status: string): string {
     case 'broken':
       return 'text-status-danger-600 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
     case 'unknown':
-    case 'unchecked':
+    case 'timeout':
+    case 'dns_error':
+    case 'ssl_error':
+    case 'redirect_loop':
       return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
     default:
       return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
   }
 }
 
+/**
+ * Returns Tailwind class pairs for alert severity badges.
+ * - info    → blue (neutral informational)
+ * - warning → amber (caution)
+ * - critical → red (immediate attention)
+ * All combinations pass WCAG AA contrast on their respective backgrounds.
+ */
 export function getSeverityColor(severity: AlertSeverity): string {
   switch (severity) {
     case 'critical':
-      return 'text-status-danger-700 dark:text-status-danger-400 bg-status-danger-100 dark:bg-status-danger-900/30'
-    case 'high':
-      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
-    case 'medium':
-      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
-    case 'low':
-      return 'text-status-warning-700 dark:text-status-warning-400 bg-status-warning-100 dark:bg-status-warning-900/30'
-    default:
-      return 'text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700'
+      return 'text-status-danger-700 dark:text-status-danger-300 bg-status-danger-100 dark:bg-status-danger-900/40'
+    case 'warning':
+      return 'text-status-warning-700 dark:text-status-warning-300 bg-status-warning-100 dark:bg-status-warning-900/40'
+    case 'info':
+      return 'text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/40'
   }
 }
 
@@ -441,27 +462,31 @@ export function formatResponseTime(ms: number | null): string {
 
 export function getSourceLabel(source: string): string {
   const labels: Record<string, string> = {
+    palace: 'Palace',
     external_resource: 'External Resource',
+    catalog_link: 'Catalog Link',
     lesson_resource: 'Lesson Resource',
-    digital_platform: 'Digital Platform',
-    catalog: 'Catalog',
+    digital_collection: 'Digital Collection',
+    vendor: 'Vendor',
     other: 'Other',
   }
   return labels[source] || source.replace(/_/g, ' ')
 }
 
 /**
- * Available link sources for filtering
+ * Available link sources for filtering — aligned to backend LinkSource enum
  */
 export const LINK_SOURCES = [
-  { value: 'external_resource', label: 'External Resources' },
-  { value: 'lesson_resource', label: 'Lesson Resources' },
-  { value: 'digital_platform', label: 'Digital Platforms' },
-  { value: 'catalog', label: 'Catalog' },
+  { value: 'palace', label: 'Palace' },
+  { value: 'external_resource', label: 'External Resource' },
+  { value: 'catalog_link', label: 'Catalog Link' },
+  { value: 'lesson_resource', label: 'Lesson Resource' },
+  { value: 'digital_collection', label: 'Digital Collection' },
+  { value: 'vendor', label: 'Vendor' },
   { value: 'other', label: 'Other' },
 ]
 
 /**
- * Alert severity options
+ * Alert severity options — aligned to backend LinkHealthAlert severity values
  */
-export const ALERT_SEVERITIES: AlertSeverity[] = ['critical', 'high', 'medium', 'low']
+export const ALERT_SEVERITIES: AlertSeverity[] = ['critical', 'warning', 'info']

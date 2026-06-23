@@ -433,7 +433,21 @@ function ResourceCard({ resource, expanded, onToggle, isFavorite, onToggleFavori
                     </p>
                   </div>
                 )}
-                {!showPreview ? (
+                {resource.inLibraryOnly ? (
+                  <a
+                    href={resource.tryItUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={clsx(
+                      'inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                      'bg-lsc-rose text-lsc-white hover:bg-lsc-rose/90',
+                      'focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+                    )}
+                  >
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    {t('digitalResources.visitInLibrary', { name: resource.name })}
+                  </a>
+                ) : !showPreview ? (
                   <button
                     type="button"
                     onClick={handleTryIt}

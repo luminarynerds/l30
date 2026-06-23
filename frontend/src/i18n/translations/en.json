@@ -4389,6 +4389,7 @@
       "alertResolved": "Alert resolved",
       "checkedTotalExternalResources": "Checked {total} external resources",
       "checkedTotalLessonResources": "Checked {total} lesson resources",
+      "checkedTotalCatalogLinks": "Checked {total} catalog links",
       "cleanedUpDeletedchecksChecksAnd": "Cleaned up {deletedchecks} checks and {deletedsummaries} summaries",
       "configurationUpdated": "Configuration updated",
       "urlCheckCompleted": "URL check completed"
@@ -6444,9 +6445,7 @@
       "manageCourses": "Manage Courses",
       "manageCoursesSubtitle": "Create, edit, and organize learning content for your patrons.",
       "stage_draft": "Draft",
-      "stage_in_review": "In review",
       "stage_published": "Published",
-      "stage_needs_revision": "Needs revision",
       "stage_archived": "Archived",
       "stageMenuHeading": "Move to",
       "stageMenuEnrolledHint": "{count, plural, =1 {1 enrolled} other {# enrolled}}",
@@ -6527,7 +6526,19 @@
       "duplicateTitleExistsError": "A course with that title already exists.",
       "duplicateOpenLink": "Open",
       "importAction": "Import",
-      "scheduleSession": "Schedule session"
+      "scheduleSession": "Schedule session",
+      "actionPublish": "Publish",
+      "actionUnpublish": "Unpublish",
+      "actionArchive": "Archive",
+      "actionRestore": "Restore to draft",
+      "changeStatusButton": "Change status",
+      "stageTooltip_draft": "Draft — only staff can see this",
+      "stageTooltip_published": "Published — live for patrons",
+      "stageTooltip_archived": "Archived — retired, hidden from patrons",
+      "actionConsequencePublish": "Makes this course visible to patrons.",
+      "actionConsequenceRestore": "Returns this course to draft so you can edit and republish it.",
+      "actionConsequenceUnpublish": "{count, plural, =0 {Hides this course from patrons.} =1 {Hides this course from patrons. 1 patron is enrolled.} other {Hides this course from patrons. # patrons are enrolled.}}",
+      "actionConsequenceArchive": "{count, plural, =0 {Retires this course permanently.} =1 {Retires this course. 1 patron is enrolled and will lose access.} other {Retires this course. # patrons are enrolled and will lose access.}}"
     },
     "adminDashboard": {
       "enableDisableSystemFeatures": "Enable/disable system features",
@@ -6756,7 +6767,39 @@
       "enterUrlToViewHistory": "Enter URL to view history...",
       "noHistoryFoundForThis": "No history found for this URL",
       "addNotesAboutThisAlert": "Add notes about this alert...",
-      "notifyOnBrokenLinks": "Notify on Broken Links"
+      "notifyOnBrokenLinks": "Notify on Broken Links",
+      "close": "Close",
+      "filterBySource": "Filter by source",
+      "filterBySeverity": "Filter by severity",
+      "searchLinks": "Search links",
+      "loadingLinks": "Loading links...",
+      "validationRunning": "Validation running",
+      "opensInNewTab": "(opens in new tab)",
+      "retry": "Retry",
+      "neverChecked": "Never checked",
+      "lastCheckedLabel": "Last checked: {time}",
+      "errorLoadingBrokenLinks": "Couldn't load broken links",
+      "errorLoadingBrokenLinksMessage": "There was a problem fetching broken link data. Your network may be temporarily unavailable.",
+      "errorLoadingDegradedLinks": "Couldn't load degraded links",
+      "errorLoadingDegradedLinksMessage": "There was a problem fetching degraded link data. Your network may be temporarily unavailable.",
+      "errorLoadingAlerts": "Couldn't load alerts",
+      "errorLoadingAlertsMessage": "There was a problem fetching alert data. Your network may be temporarily unavailable.",
+      "errorLoadingOverview": "Couldn't load overview",
+      "errorLoadingOverviewMessage": "Some link health data failed to load. You can retry below.",
+      "errorLoadingConfig": "Couldn't load configuration",
+      "errorLoadingConfigMessage": "There was a problem fetching the monitoring configuration.",
+      "announceNoBrokenLinks": "No broken links",
+      "announceBrokenLinkCount": "{count} broken links",
+      "announceCouldntLoadBrokenLinks": "Couldn't load broken links",
+      "announceNoDegradedLinks": "No degraded links",
+      "announceDegradedLinkCount": "{count} degraded links",
+      "announceCouldntLoadDegradedLinks": "Couldn't load degraded links",
+      "announceNoAlerts": "No open alerts",
+      "announceAlertCount": "{count} open alerts",
+      "announceCouldntLoadAlerts": "Couldn't load alerts",
+      "announceOverviewClean": "No broken links and no open alerts",
+      "announceOverviewSummary": "{broken} broken links, {alerts} open alerts",
+      "announceCouldntLoadOverview": "Couldn't load overview data"
     },
     "adminMailchimpSettings": {
       "emailMarketingSettingsUpdatedSuccessfully": "Email marketing settings updated successfully",
@@ -7168,7 +7211,9 @@
       "moduleCount": "{count, plural, =1 {1 module} other {# modules}}",
       "lessonCount": "{count, plural, =1 {1 lesson} other {# lessons}}",
       "issueCount": "{count, plural, =1 {1 with issues} other {# with issues}}",
-      "courseSettings": "Course settings"
+      "courseSettings": "Course settings",
+      "noModules": "No modules yet — add one to get started.",
+      "noLessons": "No lessons yet — add one to this module."
     }
   },
   "advocacy": {
@@ -7777,7 +7822,8 @@
     "tryItNow": "Try It Now",
     "closePreview": "Close Preview",
     "loadingPreview": "Loading preview...",
-    "inLibraryOnlyNote": "This resource is only available on library computers. Visit us to try it."
+    "inLibraryOnlyNote": "This resource is only available on library computers. Visit us to try it.",
+    "visitInLibrary": "Visit {name} (in-library only)"
   },
   "ebookDetail": {
     "yourDownloadIsReady": "Your download is ready",

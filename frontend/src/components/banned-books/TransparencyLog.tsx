@@ -103,7 +103,8 @@ export default function TransparencyLog() {
   const availableYears: number[] = stats?.available_years ?? []
   // Stats dicts are keyed by lowercase enum value. The UI dropdown values
   // need to match those keys exactly to round-trip back to the API.
-  const outcomeKeys = Object.keys(stats?.outcomes ?? {}) as ChallengeOutcome[]
+  // 'pending' challenges are never made public, so exclude it from the filter.
+  const outcomeKeys = (Object.keys(stats?.outcomes ?? {}) as ChallengeOutcome[]).filter(o => o !== 'pending')
   const reasonKeys = Object.keys(stats?.reasons ?? {}) as ChallengeReason[]
 
   const reset = () => setFilters({ ...INITIAL_FILTERS })

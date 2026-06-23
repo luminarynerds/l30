@@ -149,7 +149,9 @@
   [role="menu"],
   [role="listbox"],
   .toast,
-  .notification {
+  .notification,
+  [aria-label="Notifications"],
+  #__react-hot-toast {
     display: none !important;
   }
 

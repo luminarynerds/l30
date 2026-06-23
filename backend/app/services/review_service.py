@@ -81,9 +81,7 @@ class ReviewService:
     @staticmethod
     async def publish_review(db: AsyncSession, review_id: int, user_id: int) -> Review:
         result = await db.execute(
-            select(Review)
-            .options(selectinload(Review.catalog_item))
-            .where(
+            select(Review).where(
                 Review.id == review_id,
                 Review.user_id == user_id,
                 Review.is_staff_review == True,
@@ -94,15 +92,17 @@ class ReviewService:
             raise ValueError("Staff review not found")
         review.is_published = True
         await db.commit()
-        await db.refresh(review)
-        return review
+        refreshed = await db.execute(
+            select(Review)
+            .options(selectinload(Review.catalog_item))
+            .where(Review.id == review_id)
+        )
+        return refreshed.scalar_one()
 
     @staticmethod
     async def unpublish_review(db: AsyncSession, review_id: int, user_id: int) -> Review:
         result = await db.execute(
-            select(Review)
-            .options(selectinload(Review.catalog_item))
-            .where(
+            select(Review).where(
                 Review.id == review_id,
                 Review.user_id == user_id,
                 Review.is_staff_review == True,
@@ -113,8 +113,12 @@ class ReviewService:
             raise ValueError("Staff review not found")
         review.is_published = False
         await db.commit()
-        await db.refresh(review)
-        return review
+        refreshed = await db.execute(
+            select(Review)
+            .options(selectinload(Review.catalog_item))
+            .where(Review.id == review_id)
+        )
+        return refreshed.scalar_one()
 
     @staticmethod
     async def delete_review(db: AsyncSession, user_id: int, catalog_item_id: int) -> bool:

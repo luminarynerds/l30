@@ -290,7 +290,7 @@ async def test_patron_list_includes_only_published_excludes_all_other_stages(
 ):
     """Patron GET /learning/courses returns ONLY published courses.
 
-    draft / in_review / needs_revision / archived MUST all be invisible.
+    draft / archived MUST all be invisible.
     Anonymous request (no auth) — the most exposed path.
     """
     published = await _make_patron_course(
@@ -300,8 +300,6 @@ async def test_patron_list_includes_only_published_excludes_all_other_stages(
         s.name: await _make_patron_course(test_db, title=s.name, stage=s)
         for s in (
             CourseLifecycleStage.DRAFT,
-            CourseLifecycleStage.IN_REVIEW,
-            CourseLifecycleStage.NEEDS_REVISION,
             CourseLifecycleStage.ARCHIVED,
         )
     }
@@ -323,11 +321,11 @@ async def test_patron_list_includes_only_published_excludes_all_other_stages(
 
 
 @pytest.mark.integration
-async def test_patron_list_drops_course_when_published_to_needs_revision(
+async def test_patron_list_drops_course_when_unpublished(
     client, test_db, test_admin
 ):
-    """A published course transitioned to needs_revision disappears from
-    the patron listing (matches the new-enrollment/listing gate)."""
+    """A published course transitioned back to draft (unpublished) disappears
+    from the patron listing (matches the new-enrollment/listing gate)."""
     from app.services.course_lifecycle_service import transition_course_stage
 
     course = await _make_patron_course(
@@ -337,13 +335,13 @@ async def test_patron_list_drops_course_when_published_to_needs_revision(
     assert course.id in {r["id"] for r in resp.json()}
 
     await transition_course_stage(
-        test_db, course, CourseLifecycleStage.NEEDS_REVISION, actor=test_admin
+        test_db, course, CourseLifecycleStage.DRAFT, actor=test_admin
     )
     await test_db.commit()
 
     resp = await client.get("/api/v1/learning/courses")
     assert course.id not in {r["id"] for r in resp.json()}, (
-        "needs_revision course must NOT remain in the patron listing"
+        "unpublished course must NOT remain in the patron listing"
     )
 
 
@@ -351,11 +349,11 @@ async def test_patron_list_drops_course_when_published_to_needs_revision(
 async def test_patron_list_adds_course_when_transitioned_to_published(
     client, test_db, test_admin
 ):
-    """An in_review course becomes patron-visible once published."""
+    """A draft course becomes patron-visible once published."""
     from app.services.course_lifecycle_service import transition_course_stage
 
     course = await _make_patron_course(
-        test_db, title="WillPublish", stage=CourseLifecycleStage.IN_REVIEW
+        test_db, title="WillPublish", stage=CourseLifecycleStage.DRAFT
     )
     module = Module(course_id=course.id, title="M", sort_order=0)
     test_db.add(module)

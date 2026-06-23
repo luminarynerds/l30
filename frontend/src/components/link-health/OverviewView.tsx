@@ -2,8 +2,10 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useRef, useState } from "react"
 import { Loader2, CheckCircle, Bell, History, Play, Server } from "lucide-react"
 import { getSeverityColor, getStatusColor, formatResponseTime, type LinkHealthSummary, type LinkHealthAlert, type PlatformStatus } from "@/api/link-health-api"
+import { ErrorAlert } from "@/components/ui/ErrorAlert"
 import { useTranslation } from "@/i18n"
 
 interface Props {
@@ -12,11 +14,13 @@ interface Props {
   brokenLinks: LinkHealthSummary[]
   alerts: LinkHealthAlert[]
   platformStatus: PlatformStatus | null
-  onBulkCheck: (type: "external" | "lesson" | "platforms") => void
+  hasError: boolean
+  onBulkCheck: (type: "external" | "lesson" | "platforms" | "catalog") => void
   onViewBroken: () => void
   onViewAlerts: () => void
   onViewHistory: (url: string) => void
   onManageAlert: (alert: LinkHealthAlert) => void
+  onRetry: () => void
   getStatusIcon: (status: string) => React.ReactElement
 }
 
@@ -26,17 +30,51 @@ export function OverviewView({
   brokenLinks,
   alerts,
   platformStatus,
+  hasError,
   onBulkCheck,
   onViewBroken,
   onViewAlerts,
   onViewHistory,
   onManageAlert,
+  onRetry,
   getStatusIcon,
 }: Props) {
   const { t } = useTranslation()
 
+  // Enhancement 5: polite live region — announce on transition
+  const prevStateRef = useRef<"loading" | "error" | "empty" | "data">("loading")
+  const [announcement, setAnnouncement] = useState("")
+
+  useEffect(() => {
+    const next = hasError ? "error" : (brokenLinks.length === 0 && alerts.length === 0) ? "empty" : "data"
+    if (next !== prevStateRef.current) {
+      prevStateRef.current = next
+      const msg = next === "error"
+        ? t("admin.adminLinkHealth.announceCouldntLoadOverview")
+        : next === "empty"
+          ? t("admin.adminLinkHealth.announceOverviewClean")
+          : t("admin.adminLinkHealth.announceOverviewSummary", { broken: brokenLinks.length, alerts: alerts.length })
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+      setAnnouncement(msg)
+    }
+  }, [hasError, brokenLinks.length, alerts.length, t])
+
   return (
     <div className="space-y-6">
+      {/* Enhancement 5: visually-hidden polite live region */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
+
+      {/* Enhancement 1: overview-level error banner when any slice failed */}
+      {hasError && (
+        <ErrorAlert
+          title={t("admin.adminLinkHealth.errorLoadingOverview")}
+          message={t("admin.adminLinkHealth.errorLoadingOverviewMessage")}
+          variant="error"
+          onRetry={onRetry}
+          retryText={t("admin.adminLinkHealth.retry")}
+        />
+      )}
+
       {/* Quick Actions */}
       {isAdmin && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
@@ -66,10 +104,23 @@ export function OverviewView({
               <Server className="w-4 h-4" />
               Check Digital Platforms
             </button>
+            <button
+              onClick={() => onBulkCheck("catalog")}
+              disabled={isRunningCheck}
+              className="flex items-center gap-2 px-4 py-2 bg-category-100 dark:bg-category-900/30 text-category-700 dark:text-category-400 rounded-lg hover:bg-category-200 dark:hover:bg-category-900/50 transition-colors disabled:opacity-50"
+            >
+              <Play className="w-4 h-4" />
+              Check Catalog Links
+            </button>
           </div>
           {isRunningCheck && (
-            <div className="mt-4 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label={t("admin.adminLinkHealth.validationRunning")}
+              className="mt-4 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+            >
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
               Running validation...
             </div>
           )}
