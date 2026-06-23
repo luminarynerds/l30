@@ -30,9 +30,7 @@ export interface Course {
 // dropped the stored column + its compat shim).
 export type CourseLifecycleStage =
   | 'draft'
-  | 'in_review'
   | 'published'
-  | 'needs_revision'
   | 'archived'
 
 // Admin-only list item: GET /learning/admin/courses returns CourseListItemAdmin

@@ -56,9 +56,7 @@ class LearningResourceType(str, Enum):
 
 class CourseLifecycleStage(str, Enum):
     DRAFT = "draft"
-    IN_REVIEW = "in_review"
     PUBLISHED = "published"
-    NEEDS_REVISION = "needs_revision"
     ARCHIVED = "archived"
 
 
