@@ -5377,7 +5377,15 @@
       "announceCouldntLoadAlerts": "No se pudieron cargar las alertas",
       "announceOverviewClean": "Sin enlaces rotos y sin alertas abiertas",
       "announceOverviewSummary": "{broken} enlaces rotos, {alerts} alertas abiertas",
-      "announceCouldntLoadOverview": "No se pudieron cargar los datos de vista general"
+      "announceCouldntLoadOverview": "No se pudieron cargar los datos de vista general",
+      "stopMonitoring": "[ES] Stop monitoring",
+      "resumeMonitoring": "[ES] Resume monitoring",
+      "notMonitoredBadge": "[ES] Not monitored",
+      "showUnmonitored": "[ES] Show not-monitored",
+      "monitoringStoppedSuccess": "[ES] Monitoring stopped",
+      "monitoringResumedSuccess": "[ES] Monitoring resumed",
+      "monitoringUpdateError": "[ES] Failed to update monitoring",
+      "viewRecord": "[ES] View record"
     },
     "adminMailchimpSettings": {
       "emailMarketingSettingsUpdatedSuccessfully": "Email marketing settings updated successfully",

@@ -27,6 +27,7 @@ import {
   getLinkHealthStats,
   getBrokenLinks,
   getDegradedLinks,
+  setLinkMonitoring,
   checkSingleUrl,
   getUrlHistory,
   checkAllExternalResources,
@@ -94,6 +95,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
   const [searchUrl, setSearchUrl] = useState("")
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null)
 
+  const [showUnmonitoredBroken, setShowUnmonitoredBroken] = useState(false)
+  const [showUnmonitoredDegraded, setShowUnmonitoredDegraded] = useState(false)
+
   const [showConfigModal, setShowConfigModal] = useState(false)
   const [showUrlCheckModal, setShowUrlCheckModal] = useState(false)
   const [showAlertModal, setShowAlertModal] = useState(false)
@@ -135,6 +139,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       const data = await getBrokenLinks(token, {
         ...(sourceFilter ? { source: sourceFilter } : {}),
         limit: 100,
+        includeUnmonitored: showUnmonitoredBroken,
       })
       setBrokenLinks(data)
       setBrokenLinksError(false)
@@ -142,19 +147,22 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       setBrokenLinksError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
-  }, [token, sourceFilter])
+  }, [token, sourceFilter, showUnmonitoredBroken])
 
   const fetchDegradedLinks = useCallback(async () => {
     if (!token) return
     try {
-      const data = await getDegradedLinks(token, { limit: 100 })
+      const data = await getDegradedLinks(token, {
+        limit: 100,
+        includeUnmonitored: showUnmonitoredDegraded,
+      })
       setDegradedLinks(data)
       setDegradedLinksError(false)
     } catch (error: unknown) {
       setDegradedLinksError(true)
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
     }
-  }, [token])
+  }, [token, showUnmonitoredDegraded])
 
   const fetchAlerts = useCallback(async () => {
     if (!token) return
@@ -231,6 +239,21 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       fetchAlerts()
     }
   }, [token, severityFilter, fetchAlerts])
+
+  const handleMonitoringChange = useCallback(async (id: number, isMonitored: boolean) => {
+    if (!token) return
+    try {
+      await setLinkMonitoring(id, !isMonitored, token)
+      toast.success(isMonitored
+        ? t('admin.adminLinkHealth.monitoringStoppedSuccess')
+        : t('admin.adminLinkHealth.monitoringResumedSuccess')
+      )
+      await Promise.all([fetchBrokenLinks(), fetchDegradedLinks(), fetchStats()])
+    } catch (error: unknown) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error(t('admin.adminLinkHealth.monitoringUpdateError'))
+    }
+  }, [token, t, fetchBrokenLinks, fetchDegradedLinks, fetchStats])
 
   const handleCheckUrl = async () => {
     if (!token || !urlToCheck) return
@@ -618,6 +641,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   onSourceFilter={setSourceFilter}
                   onViewHistory={(url) => { fetchUrlHistory(url); setViewMode("history") }}
                   onRetry={fetchBrokenLinks}
+                  onMonitoringChange={handleMonitoringChange}
+                  showUnmonitored={showUnmonitoredBroken}
+                  onShowUnmonitoredChange={setShowUnmonitoredBroken}
                   getStatusIcon={getStatusIcon}
                   formatLastChecked={formatLastChecked}
                 />
@@ -635,6 +661,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   hasError={degradedLinksError}
                   onViewHistory={(url) => { fetchUrlHistory(url); setViewMode("history") }}
                   onRetry={fetchDegradedLinks}
+                  onMonitoringChange={handleMonitoringChange}
+                  showUnmonitored={showUnmonitoredDegraded}
+                  onShowUnmonitoredChange={setShowUnmonitoredDegraded}
                   getStatusIcon={getStatusIcon}
                 />
               )}

@@ -41,6 +41,7 @@ export interface LinkHealthSummary {
   url: string
   source: string
   source_name: string | null
+  source_id: number | null
   current_status: string
   last_http_status: number | null
   last_error_message: string | null
@@ -161,6 +162,7 @@ export async function getBrokenLinks(
     source?: string
     limit?: number
     offset?: number
+    includeUnmonitored?: boolean
   }
 ): Promise<LinkHealthSummary[]> {
   try {
@@ -168,6 +170,7 @@ export async function getBrokenLinks(
     if (options?.source) params.set('source', options.source)
     if (options?.limit) params.set('limit', options.limit.toString())
     if (options?.offset) params.set('offset', options.offset.toString())
+    if (options?.includeUnmonitored) params.set('include_unmonitored', 'true')
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LinkHealthSummary[]>(`/link-health/broken${queryString}`, { token })
@@ -184,12 +187,14 @@ export async function getDegradedLinks(
   options?: {
     min_response_time_ms?: number
     limit?: number
+    includeUnmonitored?: boolean
   }
 ): Promise<LinkHealthSummary[]> {
   try {
     const params = new URLSearchParams()
     if (options?.min_response_time_ms) params.set('min_response_time_ms', options.min_response_time_ms.toString())
     if (options?.limit) params.set('limit', options.limit.toString())
+    if (options?.includeUnmonitored) params.set('include_unmonitored', 'true')
 
     const queryString = params.toString() ? `?${params.toString()}` : ''
     return await fetchApi<LinkHealthSummary[]>(`/link-health/degraded${queryString}`, { token })
@@ -239,6 +244,27 @@ export async function getUrlHistory(
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch URL history')
+    }
+    throw error
+  }
+}
+
+// ==================== Monitoring Control ====================
+
+export async function setLinkMonitoring(
+  summaryId: number,
+  isMonitored: boolean,
+  token: string
+): Promise<LinkHealthSummary> {
+  try {
+    return await fetchApi<LinkHealthSummary>(`/link-health/links/${summaryId}`, {
+      method: 'PATCH',
+      body: { is_monitored: isMonitored },
+      token,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update monitoring')
     }
     throw error
   }

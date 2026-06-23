@@ -50,6 +50,7 @@ class LinkHealthSummaryResponse(BaseModel):
     id: int
     url: str
     source: str
+    source_id: int | None = None
     source_name: str | None
     current_status: str
     last_http_status: int | None
@@ -132,6 +133,11 @@ class UpdateConfigRequest(BaseModel):
     notification_emails: list[str] | None = None
 
 
+class UpdateMonitoringRequest(BaseModel):
+
+    is_monitored: bool
+
+
 class BulkCheckResponse(BaseModel):
 
     total: int
@@ -165,6 +171,7 @@ async def get_broken_links(
     source: str | None = Query(None, description="Filter by source"),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
+    include_unmonitored: bool = Query(False, description="Include links with monitoring disabled"),
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(require_staff),
 ):
@@ -179,7 +186,7 @@ async def get_broken_links(
             raise HTTPException(status_code=400, detail=f"Invalid source: {source}") from None
 
     links = await service.get_broken_links(
-        source=source_enum, limit=limit, offset=offset
+        source=source_enum, limit=limit, offset=offset, include_unmonitored=include_unmonitored
     )
     return links
 
@@ -188,13 +195,14 @@ async def get_broken_links(
 async def get_degraded_links(
     min_response_time_ms: float | None = Query(None),
     limit: int = Query(100, ge=1, le=500),
+    include_unmonitored: bool = Query(False, description="Include links with monitoring disabled"),
     db: AsyncSession = Depends(get_db),
     _current_user=Depends(require_staff),
 ):
     """Get links with degraded performance."""
     service = get_link_health_service(db)
     links = await service.get_degraded_links(
-        min_response_time_ms=min_response_time_ms, limit=limit
+        min_response_time_ms=min_response_time_ms, limit=limit, include_unmonitored=include_unmonitored
     )
     return links
 
@@ -339,6 +347,24 @@ async def resolve_alert(
     return alert
 
 
+# ==================== Link Monitoring Toggle ====================
+
+
+@router.patch("/links/{summary_id}", response_model=LinkHealthSummaryResponse)
+async def update_link_monitoring(
+    summary_id: int,
+    request: UpdateMonitoringRequest,
+    db: AsyncSession = Depends(get_db),
+    _current_user=Depends(require_staff),
+):
+    """Enable or disable monitoring for a specific link summary."""
+    service = get_link_health_service(db)
+    summary = await service.set_monitoring(summary_id=summary_id, is_monitored=request.is_monitored)
+    if not summary:
+        raise HTTPException(status_code=404, detail="Link summary not found")
+    return summary
+
+
 # ==================== Configuration ====================
 
 
@@ -401,6 +427,3 @@ async def cleanup_old_data(
         "deleted_checks": deleted_checks,
         "deleted_summaries": deleted_summaries,
     }
-
-
-
