@@ -24,6 +24,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from ..dependencies import require_staff
 from .helpers import paginated_response, require_resource
 
 from ....services.geocoding import geocode_address
@@ -235,13 +236,27 @@ async def create_clinic(
     clinic_data: LegalClinicCreate,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_staff)
 ):
     """Create a new legal clinic. Requires staff access."""
     clinic = await legal_service.create_clinic(
         db, clinic_data.model_dump(), created_by_id=current_user.id
     )
     background_tasks.add_task(_geocode_clinic, clinic.id)
+    return _clinic_to_response(clinic)
+
+
+@router.patch("/clinics/{clinic_id}", response_model=LegalClinicResponse)
+async def update_clinic(
+    clinic_id: int,
+    clinic_data: LegalClinicUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff)
+):
+    """Update a legal clinic. Requires staff access."""
+    clinic = await legal_service.update_clinic(
+        db, clinic_id, clinic_data.model_dump(exclude_unset=True)
+    )
     return _clinic_to_response(clinic)
 
 

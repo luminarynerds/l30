@@ -27,6 +27,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from ..dependencies import require_staff
 from .helpers import paginated_response, require_resource
 
 
@@ -120,11 +121,25 @@ async def get_provider(
 async def create_provider(
     provider_data: LegalServiceProviderCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_staff)
 ):
     """Create a new service provider. Requires staff access."""
     provider = await legal_service.create_provider(
         db, provider_data.model_dump(), created_by_id=current_user.id
+    )
+    return _provider_to_response(provider)
+
+
+@router.patch("/providers/{provider_id}", response_model=LegalServiceProviderResponse)
+async def update_provider(
+    provider_id: int,
+    provider_data: LegalServiceProviderUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff)
+):
+    """Update a legal service provider. Requires staff access."""
+    provider = await legal_service.update_provider(
+        db, provider_id, provider_data.model_dump(exclude_unset=True)
     )
     return _provider_to_response(provider)
 

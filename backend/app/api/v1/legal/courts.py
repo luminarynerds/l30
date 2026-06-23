@@ -20,6 +20,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
+from ..dependencies import require_staff
 from .helpers import paginated_response, require_resource
 
 router = APIRouter(prefix="/legal", tags=["legal-compliance"])
@@ -83,11 +84,25 @@ async def get_court(
 async def create_court(
     court_data: CourtLocationCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_staff)
 ):
     """Create a new court location. Requires staff access."""
     court = await legal_service.create_court(
         db, court_data.model_dump(), created_by_id=current_user.id
+    )
+    return _court_to_response(court)
+
+
+@router.patch("/courts/{court_id}", response_model=CourtLocationResponse)
+async def update_court(
+    court_id: int,
+    court_data: CourtLocationUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff)
+):
+    """Update a court location. Requires staff access."""
+    court = await legal_service.update_court(
+        db, court_id, court_data.model_dump(exclude_unset=True)
     )
     return _court_to_response(court)
 
