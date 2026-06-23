@@ -29,13 +29,21 @@ updates:
     labels:
       - "dependencies"
       - "frontend"
-    # react-dom must move in lockstep with react (PR #1297 bumped
-    # react-dom alone to 19 and broke prod). Ignore major bumps for the
-    # dom packages while react is pinned to 18; bump them together manually.
+    # React and React Router majors are deliberate migrations, not routine
+    # bumps, and major bumps here have broken prod before: PR #1297 bumped
+    # react-dom alone to 19; React Router 7 (PR #1705) and React 19 (PR #1704)
+    # are breaking rewrites. Ignore majors for the whole React family + router;
+    # upgrade them by hand, react/react-dom/types in lockstep.
     ignore:
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-router-dom"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
