@@ -26,7 +26,6 @@ from ...models.ebook_curation import (
 from ...models.user import User
 from ...models.indie_ebook_borrow import IndieEbook
 from ...services.metislib_client import get_metislib_client
-from ...services.indie_catalog_service import IndieCatalogService
 from ...services.metislib_errors import (
     MetisLibError, MetisLibUnavailable, MetisLibNotFound,
     MetisLibAuthError, MetisLibForbidden, MetisLibValidationError
@@ -78,18 +77,9 @@ async def browse_ebooks(
         None,
         description="Content warning categories to exclude. Books whose content_warnings intersect with this list are dropped before pagination so totals and page counts stay accurate.",
     ),
-    db: AsyncSession = Depends(get_db),
 ):
     """Browse the shared ebook catalog from MetisLib."""
     effective_limit = limit if limit is not None and per_page == 20 else per_page
-
-    # Phase 2: indie titles come from the L30-owned catalog, not the proxy.
-    if source_type == "indie":
-        return await IndieCatalogService(db).browse(
-            q=q, sort=sort, page=page, per_page=effective_limit,
-            exclude_warnings=exclude_warnings,
-        )
-
     client = _require_metislib()
     filters = {}
     if source_type:
@@ -178,24 +168,6 @@ async def browse_ebooks(
     return result
 
 
-async def _hydrate_items(db, ids):
-    """Hydrate ebook ids for the discovery rails: indie ids from the L30-owned
-    catalog, any non-indie (open-access) ids via MetisLib. Returns {id: item}."""
-    ids = [i for i in (ids or []) if i is not None]
-    if not ids:
-        return {}
-    out = {it["id"]: it for it in await IndieCatalogService(db).by_ids(ids)}
-    missing = [i for i in ids if i not in out]
-    if missing:
-        client = _require_metislib()
-        for mid in missing:
-            try:
-                out[mid] = await client.get_ebook(mid)
-            except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as exc:
-                logger.warning("hydrate skip %s: %s", mid, exc)
-    return out
-
-
 @router.get("/featured")
 async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
     """Get locally curated featured ebooks, hydrated from MetisLib."""
@@ -217,17 +189,34 @@ async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
     if not featured_rows:
         return {"items": [], "total": 0, "page": 1, "pages": 1}
 
-    feat_ids = [row.metislib_ebook_id for row in featured_rows]
-    hydrated = await _hydrate_items(db, feat_ids)
-    items = []
-    for row in featured_rows:
-        ebook = hydrated.get(row.metislib_ebook_id)
-        if ebook is None:
-            continue
-        ebook = dict(ebook)
-        if row.theme_title:
-            ebook["theme_title"] = row.theme_title
-        items.append(ebook)
+    client = _require_metislib()
+
+    # entry_type is stored per row, but fall back to l30's indie_ebooks registry
+    # when it's NULL so a featured row added without a type can't collide with an
+    # open-access ebook of the same id (see PR #1503/#1507/#1509).
+    feat_ids = {row.metislib_ebook_id for row in featured_rows}
+    indie_ids = set()
+    if feat_ids:
+        indie_rows = await db.execute(
+            select(IndieEbook.metislib_ebook_id).where(IndieEbook.metislib_ebook_id.in_(feat_ids))
+        )
+        indie_ids = set(indie_rows.scalars().all())
+
+    async def _fetch_one(row: EbookFeatured) -> Optional[dict]:
+        try:
+            entry_type = row.entry_type or (
+                "indie_ebook" if row.metislib_ebook_id in indie_ids else None
+            )
+            ebook = await client.get_ebook(row.metislib_ebook_id, entry_type=entry_type)
+            if row.theme_title:
+                ebook["theme_title"] = row.theme_title
+            return ebook
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+            logger.warning(f"Skipping featured ebook {row.metislib_ebook_id}: {e}")
+            return None
+
+    fetched = await asyncio.gather(*[_fetch_one(r) for r in featured_rows])
+    items = [e for e in fetched if e is not None]
 
     return {"items": items, "total": len(items), "page": 1, "pages": 1}
 
@@ -235,10 +224,16 @@ async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
 @router.get("/popular")
 async def get_popular_ebooks(
     limit: int = Query(20, ge=1, le=100),
-    db: AsyncSession = Depends(get_db),
 ):
-    """Get popular indie ebooks by borrow count (L30-owned catalog)."""
-    return await IndieCatalogService(db).browse(sort="popular", per_page=limit)
+    """Get popular ebooks by access count."""
+    client = _require_metislib()
+    try:
+        return await client.get_popular_ebooks(limit=limit)
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib popular error: {e}")
+        raise HTTPException(status_code=502, detail="Error fetching popular ebooks") from e
 
 
 @router.get("/collections")
@@ -257,12 +252,38 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
     if not collections:
         return {"items": [], "total": 0}
 
-    all_ids = [item.metislib_ebook_id for coll in collections for item in coll.items]
-    hydrated = await _hydrate_items(db, all_ids)
+    client = _require_metislib()
+
+    # Resolve indie-vs-open-access per item. MetisLib indie_ebooks and
+    # open-access ebooks share an id space, so a bare get_ebook() can return the
+    # wrong title. l30's indie_ebooks registry is authoritative for which ids
+    # are indie (see PR #1503/#1507).
+    coll_ids = {item.metislib_ebook_id for coll in collections for item in coll.items}
+    indie_ids = set()
+    if coll_ids:
+        indie_rows = await db.execute(
+            select(IndieEbook.metislib_ebook_id).where(IndieEbook.metislib_ebook_id.in_(coll_ids))
+        )
+        indie_ids = set(indie_rows.scalars().all())
+
+    async def _fetch_ebook(ebook_id: int) -> Optional[dict]:
+        try:
+            return await client.get_ebook(
+                ebook_id,
+                entry_type="indie_ebook" if ebook_id in indie_ids else None,
+            )
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+            logger.warning(f"Skipping collection ebook {ebook_id}: {e}")
+            return None
 
     output = []
     for coll in collections:
-        ebooks = [hydrated[item.metislib_ebook_id] for item in coll.items if item.metislib_ebook_id in hydrated]
+        item_ids = [item.metislib_ebook_id for item in coll.items]
+        if item_ids:
+            fetched = await asyncio.gather(*[_fetch_ebook(eid) for eid in item_ids])
+            ebooks = [e for e in fetched if e is not None]
+        else:
+            ebooks = []
         output.append({
             "id": coll.id,
             "title": coll.title,
@@ -280,18 +301,46 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
 # ============================================================================
 
 @router.get("/genres")
-async def get_genre_list(db: AsyncSession = Depends(get_db)):
-    """Aggregate genre counts from the L30-owned indie catalog."""
-    rows = await IndieCatalogService(db).genres()
-    return [
-        {
-            "name": r["genre"],
-            "slug": r["genre"].lower().replace(" ", "_").replace("/", "-"),
-            "count": r["count"],
-            "description": None,
-        }
-        for r in rows
-    ]
+async def get_genre_list():
+    """Aggregate genre counts from MetisLib catalog (indie ebooks only)."""
+    client = _require_metislib()
+    try:
+        genres: dict[str, int] = {}
+        page = 1
+        while True:
+            data = await client.search_catalog(
+                filters={"source_type": "indie"}, page=page, per_page=100,
+            )
+            items = data.get("items", [])
+            if not items:
+                break
+            for item in items:
+                g = item.get("genre")
+                if g:
+                    genres[g] = genres.get(g, 0) + 1
+            total = data.get("total", 0)
+            if page * 100 >= total:
+                break
+            page += 1
+
+        result = sorted(
+            [
+                {
+                    "name": name,
+                    "slug": name.lower().replace(" ", "_").replace("/", "-"),
+                    "count": count,
+                    "description": None,
+                }
+                for name, count in genres.items()
+            ],
+            key=lambda x: -x["count"],
+        )
+        return result
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib genre aggregation error: {e}")
+        raise HTTPException(status_code=502, detail="Error fetching genres") from e
 
 
 @router.get("/staff-picks")
@@ -313,9 +362,30 @@ async def get_staff_picks_ebooks(db: AsyncSession = Depends(get_db)):
     if not collection or not collection.items:
         return {"items": [], "total": 0}
 
-    sp_ids = [item.metislib_ebook_id for item in collection.items]
-    hydrated = await _hydrate_items(db, sp_ids)
-    items = [hydrated[i] for i in sp_ids if i in hydrated]
+    client = _require_metislib()
+
+    sp_ids = {item.metislib_ebook_id for item in collection.items}
+    indie_ids = set()
+    if sp_ids:
+        indie_rows = await db.execute(
+            select(IndieEbook.metislib_ebook_id).where(IndieEbook.metislib_ebook_id.in_(sp_ids))
+        )
+        indie_ids = set(indie_rows.scalars().all())
+
+    async def _fetch(ebook_id: int):
+        try:
+            return await client.get_ebook(
+                ebook_id,
+                entry_type="indie_ebook" if ebook_id in indie_ids else None,
+            )
+        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as exc:
+            logger.warning("Skipping staff pick ebook %s: %s", ebook_id, exc)
+            return None
+
+    fetched = await asyncio.gather(
+        *[_fetch(item.metislib_ebook_id) for item in collection.items]
+    )
+    items = [e for e in fetched if e is not None]
 
     return {"items": items, "total": len(items)}
 
@@ -358,16 +428,17 @@ async def get_featured_author(db: AsyncSession = Depends(get_db)):
 
     author = _random.choice(authors)
 
-    # Count this author's titles in the L30-owned catalog.
-    from sqlalchemy import func as _func
-    book_count = (
-        await db.execute(
-            select(_func.count(IndieEbook.id)).where(
-                IndieEbook.author_pen_name == author.pen_name,
-                IndieEbook.title.isnot(None),
-            )
+    # Count books from MetisLib for this author
+    book_count = 0
+    try:
+        client = _require_metislib()
+        catalog = await client.search_catalog(
+            query=author.pen_name,
+            filters={"source_type": "indie"}, per_page=1,
         )
-    ).scalar() or 0
+        book_count = catalog.get("total", 0)
+    except Exception:  # noqa: BLE001  # MetisLib catalog probe — book_count stays 0 on failure
+        pass
 
     return {
         "id": author.id,
@@ -396,13 +467,6 @@ async def get_ebook_detail(
     the indie lending endpoints (borrow / reader / review-eligibility) key on the
     IndieEbook PK, so the detail page needs both ids to drive lending actions.
     """
-    # Phase 2: indie detail comes from the L30-owned catalog.
-    if entry_type == "indie_ebook":
-        item = await IndieCatalogService(db).get_detail(ebook_id)
-        if item is None:
-            raise HTTPException(status_code=404, detail="Ebook not found")
-        return item
-
     client = _require_metislib()
     indie_row = (
         await db.execute(
