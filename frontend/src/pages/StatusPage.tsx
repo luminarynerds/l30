@@ -389,7 +389,7 @@ export default function StatusPage(): React.ReactElement {
                     </div>
                   </div>
                   <div className="flex items-center gap-4 flex-shrink-0">
-                    {service.ping_ms != null && service.status === 'operational' && (
+                    {service.ping_ms != null && service.ping_ms > 0 && service.status === 'operational' && (
                       <span className="hidden sm:inline text-xs font-mono text-lsc-dark/50 dark:text-lsc-cream/50">
                         {service.ping_ms} ms
                       </span>
