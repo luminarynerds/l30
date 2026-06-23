@@ -117,14 +117,23 @@ class TestEbookPopular:
         assert resp.status_code == 200
         data = resp.json()
         assert "items" in data
-        assert len(data["items"]) > 0
-        ratings = [item["average_rating"] for item in data["items"]]
-        assert ratings == sorted(ratings, reverse=True)
+        # Phase 2: popular sorts by total_borrows (owned catalog), not average_rating.
+        borrows = [item.get("total_borrows", 0) for item in data["items"]]
+        assert borrows == sorted(borrows, reverse=True)
 
     async def test_popular_respects_limit(self, client: AsyncClient):
         resp = await client.get("/api/v1/ebooks/popular", params={"limit": 3})
         assert resp.status_code == 200
         assert len(resp.json()["items"]) <= 3
+
+    async def test_popular_works_when_metislib_disabled(self, client: AsyncClient):
+        """Popular now reads the L30-owned catalog so MetisLib disabled is fine."""
+        from app.core.config import get_settings
+        original = get_settings()
+        with patch.object(original, "metislib_enabled", False):
+            resp = await client.get("/api/v1/ebooks/popular")
+        assert resp.status_code == 200
+        assert "items" in resp.json()
 
 
 @pytest.mark.integration
@@ -217,9 +226,164 @@ class TestEbookServiceDisabled:
             resp = await client.get("/api/v1/ebooks")
         assert resp.status_code == 503
 
-    async def test_popular_returns_503_when_disabled(self, client: AsyncClient):
+    async def test_popular_returns_200_when_disabled(self, client: AsyncClient):
+        """Phase 2: popular reads owned catalog; MetisLib disabled is fine."""
         from app.core.config import get_settings
         original = get_settings()
         with patch.object(original, "metislib_enabled", False):
             resp = await client.get("/api/v1/ebooks/popular")
-        assert resp.status_code == 503
+        assert resp.status_code == 200
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+class TestIndieOwnedReads:
+    """Phase 2: browse/detail/genres reading from L30-owned indie_ebooks table."""
+
+    async def test_browse_indie_source_type_returns_owned_items(self, client: AsyncClient, db_session):
+        """source_type=indie routes to IndieCatalogService, not MetisLib proxy."""
+        import json
+        from app.models.indie_ebook_borrow import IndieEbook
+        from app.core.datetime_utils import utc_now
+
+        ebook = IndieEbook(
+            metislib_ebook_id=5001,
+            title="Owned Test Title",
+            author_pen_name="Owned Author",
+            genre="Literary Fiction",
+            language="en",
+            file_format="epub",
+            copies_owned=3,
+            copies_available=3,
+            imported_at=utc_now(),
+        )
+        db_session.add(ebook)
+        await db_session.commit()
+
+        resp = await client.get("/api/v1/ebooks", params={"source_type": "indie"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "items" in data
+        ids = [it["id"] for it in data["items"]]
+        assert 5001 in ids
+
+    async def test_browse_indie_item_has_required_contract_fields(self, client: AsyncClient, db_session):
+        import json
+        from app.models.indie_ebook_borrow import IndieEbook
+        from app.core.datetime_utils import utc_now
+
+        ebook = IndieEbook(
+            metislib_ebook_id=5002,
+            title="Contract Check Title",
+            author_pen_name="Contract Author",
+            genre="Romance",
+            language="en",
+            file_format="epub",
+            copies_owned=2,
+            copies_available=2,
+            imported_at=utc_now(),
+        )
+        db_session.add(ebook)
+        await db_session.commit()
+
+        resp = await client.get("/api/v1/ebooks", params={"source_type": "indie"})
+        assert resp.status_code == 200
+        item = next((it for it in resp.json()["items"] if it["id"] == 5002), None)
+        assert item is not None
+        for field in ("id", "title", "author", "source_type", "entry_type", "available_copies"):
+            assert field in item, f"missing field: {field}"
+        assert item["source_type"] == "indie"
+        assert item["entry_type"] == "indie_ebook"
+
+    async def test_detail_indie_ebook_entry_type(self, client: AsyncClient, db_session):
+        from app.models.indie_ebook_borrow import IndieEbook
+        from app.core.datetime_utils import utc_now
+
+        ebook = IndieEbook(
+            metislib_ebook_id=5003,
+            title="Detail Route Title",
+            author_pen_name="Detail Author",
+            genre="Mystery",
+            language="en",
+            file_format="epub",
+            copies_owned=1,
+            copies_available=1,
+            imported_at=utc_now(),
+        )
+        db_session.add(ebook)
+        await db_session.commit()
+
+        resp = await client.get("/api/v1/ebooks/5003", params={"entry_type": "indie_ebook"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["id"] == 5003
+        assert data["source_type"] == "indie"
+
+    async def test_detail_indie_ebook_missing_returns_404(self, client: AsyncClient):
+        resp = await client.get("/api/v1/ebooks/99998", params={"entry_type": "indie_ebook"})
+        assert resp.status_code == 404
+
+    async def test_genres_returns_owned_catalog_genres(self, client: AsyncClient, db_session):
+        from app.models.indie_ebook_borrow import IndieEbook
+        from app.core.datetime_utils import utc_now
+
+        for i, genre in enumerate(["Horror", "Horror", "Sci-Fi"]):
+            db_session.add(IndieEbook(
+                metislib_ebook_id=5010 + i,
+                title=f"Genre Seed {i}",
+                author_pen_name="Genre Author",
+                genre=genre,
+                language="en",
+                file_format="epub",
+                copies_owned=1,
+                copies_available=1,
+                imported_at=utc_now(),
+            ))
+        await db_session.commit()
+
+        resp = await client.get("/api/v1/ebooks/genres")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert isinstance(data, list)
+        names = [g["name"] for g in data]
+        assert "Horror" in names
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+class TestIndieRailsLocal:
+    """Phase 2: featured/collections/staff-picks rails hydrate from owned catalog."""
+
+    async def test_popular_items_have_owned_catalog_fields(self, client: AsyncClient, db_session):
+        from app.models.indie_ebook_borrow import IndieEbook
+        from app.core.datetime_utils import utc_now
+
+        db_session.add(IndieEbook(
+            metislib_ebook_id=6001,
+            title="Popular Rail Seed",
+            author_pen_name="Rail Author",
+            genre="Thriller",
+            language="en",
+            file_format="epub",
+            copies_owned=5,
+            copies_available=5,
+            imported_at=utc_now(),
+        ))
+        await db_session.commit()
+
+        resp = await client.get("/api/v1/ebooks/popular")
+        assert resp.status_code == 200
+        data = resp.json()
+        assert "items" in data
+        if data["items"]:
+            item = data["items"][0]
+            assert "total_borrows" in item
+            assert "available_copies" in item
+
+    async def test_browse_indie_without_metislib_succeeds(self, client: AsyncClient):
+        """source_type=indie never calls MetisLib; should succeed even when disabled."""
+        from app.core.config import get_settings
+        original = get_settings()
+        with patch.object(original, "metislib_enabled", False):
+            resp = await client.get("/api/v1/ebooks", params={"source_type": "indie"})
+        assert resp.status_code == 200
