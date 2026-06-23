@@ -91,7 +91,7 @@ class FAQChatbotService:
             from app.core.datetime_utils import utc_now
 
             svc = SemanticSearchService(db)
-            embedding_vector = await svc.generate_embedding(question)
+            embedding_vector = await svc.generate_embedding(question, input_type="query")
             if embedding_vector is None:
                 return {"results": []}
 

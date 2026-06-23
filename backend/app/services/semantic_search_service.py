@@ -48,11 +48,20 @@ class SemanticSearchService:
             headers["Authorization"] = f"Bearer {self.settings.openai_api_key}"
         return headers
 
-    async def generate_embedding(self, text: str) -> Optional[list[float]]:
+    def _apply_task_prefix(self, text: str, input_type: str) -> str:
+        # nomic-embed-text is trained with task prefixes; without them retrieval
+        # quality degrades. Other providers (e.g. OpenAI) expect no prefix, so gate on model.
+        if "nomic" not in self.embedding_model.lower():
+            return text
+        prefix = "search_query: " if input_type == "query" else "search_document: "
+        return f"{prefix}{text}"
+
+    async def generate_embedding(self, text: str, input_type: str = "document") -> Optional[list[float]]:
         try:
             text = text[:32000].strip()
             if not text:
                 return None
+            text = self._apply_task_prefix(text, input_type)
 
             async with httpx.AsyncClient(timeout=30.0) as client:
                 response = await client.post(
@@ -72,10 +81,10 @@ class SemanticSearchService:
             return None
 
     async def generate_embeddings_batch_api(
-        self, texts: list[str]
+        self, texts: list[str], input_type: str = "document"
     ) -> list[Optional[list[float]]]:
         try:
-            cleaned = [t[:32000].strip() for t in texts]
+            cleaned = [self._apply_task_prefix(t[:32000].strip(), input_type) for t in texts]
             async with httpx.AsyncClient(timeout=60.0) as client:
                 response = await client.post(
                     self.embedding_api_url,
@@ -120,7 +129,7 @@ class SemanticSearchService:
             return cached
 
         # Generate query embedding
-        query_embedding = await self.generate_embedding(query)
+        query_embedding = await self.generate_embedding(query, input_type="query")
         if not query_embedding:
             return {
                 "query": query,
