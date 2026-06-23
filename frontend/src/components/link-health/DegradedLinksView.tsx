@@ -2,27 +2,66 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useRef, useState } from "react"
 import { Zap, ExternalLink, History } from "lucide-react"
 import { getSourceLabel, formatResponseTime, type LinkHealthSummary } from "@/api/link-health-api"
+import { ErrorAlert } from "@/components/ui/ErrorAlert"
 import { useTranslation } from "@/i18n"
 
 interface Props {
   degradedLinks: LinkHealthSummary[]
+  hasError: boolean
   onViewHistory: (url: string) => void
+  onRetry: () => void
   getStatusIcon: (status: string) => React.ReactElement
 }
 
-export function DegradedLinksView({ degradedLinks, onViewHistory, getStatusIcon }: Props) {
+export function DegradedLinksView({ degradedLinks, hasError, onViewHistory, onRetry, getStatusIcon }: Props) {
   const { t } = useTranslation()
+
+  // Enhancement 5: polite live region — announce on transition
+  const prevStateRef = useRef<"loading" | "error" | "empty" | "data">("loading")
+  const [announcement, setAnnouncement] = useState("")
+
+  useEffect(() => {
+    const next = hasError ? "error" : degradedLinks.length === 0 ? "empty" : "data"
+    if (next !== prevStateRef.current) {
+      prevStateRef.current = next
+      const msg = next === "error"
+        ? t("admin.adminLinkHealth.announceCouldntLoadDegradedLinks")
+        : next === "empty"
+          ? t("admin.adminLinkHealth.announceNoDegradedLinks")
+          : t("admin.adminLinkHealth.announceDegradedLinkCount", { count: degradedLinks.length })
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+      setAnnouncement(msg)
+    }
+  }, [hasError, degradedLinks.length, t])
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      {/* Enhancement 5: visually-hidden polite live region */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
+
       <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          {degradedLinks.length} links with slow response times
-        </span>
+        {!hasError && (
+          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            {degradedLinks.length} links with slow response times
+          </span>
+        )}
       </div>
-      {degradedLinks.length === 0 ? (
+
+      {/* Enhancement 1: inline error banner with retry */}
+      {hasError ? (
+        <div className="p-4">
+          <ErrorAlert
+            title={t("admin.adminLinkHealth.errorLoadingDegradedLinks")}
+            message={t("admin.adminLinkHealth.errorLoadingDegradedLinksMessage")}
+            variant="error"
+            onRetry={onRetry}
+            retryText={t("admin.adminLinkHealth.retry")}
+          />
+        </div>
+      ) : degradedLinks.length === 0 ? (
         <div className="p-8 text-center">
           <Zap className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>

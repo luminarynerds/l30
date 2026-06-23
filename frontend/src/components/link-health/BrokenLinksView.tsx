@@ -2,23 +2,49 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useEffect, useRef, useState } from "react"
 import { CheckCircle, ExternalLink, History } from "lucide-react"
 import { getSourceLabel, LINK_SOURCES, type LinkHealthSummary } from "@/api/link-health-api"
+import { ErrorAlert } from "@/components/ui/ErrorAlert"
 import { useTranslation } from "@/i18n"
 
 interface Props {
   brokenLinks: LinkHealthSummary[]
   sourceFilter: string
+  hasError: boolean
   onSourceFilter: (value: string) => void
   onViewHistory: (url: string) => void
+  onRetry: () => void
   getStatusIcon: (status: string) => React.ReactElement
+  formatLastChecked: (iso: string | null | undefined) => string
 }
 
-export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onViewHistory, getStatusIcon }: Props) {
+export function BrokenLinksView({ brokenLinks, sourceFilter, hasError, onSourceFilter, onViewHistory, onRetry, getStatusIcon, formatLastChecked }: Props) {
   const { t } = useTranslation()
+
+  // Enhancement 5: polite live region — announce on transition to loaded/empty/error only
+  const prevStateRef = useRef<"loading" | "error" | "empty" | "data">("loading")
+  const [announcement, setAnnouncement] = useState("")
+
+  useEffect(() => {
+    const next = hasError ? "error" : brokenLinks.length === 0 ? "empty" : "data"
+    if (next !== prevStateRef.current) {
+      prevStateRef.current = next
+      const msg = next === "error"
+        ? t("admin.adminLinkHealth.announceCouldntLoadBrokenLinks")
+        : next === "empty"
+          ? t("admin.adminLinkHealth.announceNoBrokenLinks")
+          : t("admin.adminLinkHealth.announceBrokenLinkCount", { count: brokenLinks.length })
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- AT live region is an external side effect; ref guard prevents cascading
+      setAnnouncement(msg)
+    }
+  }, [hasError, brokenLinks.length, t])
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      {/* Enhancement 5: visually-hidden polite live region */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
+
       <div className="p-4 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-center gap-3">
           <select
@@ -34,12 +60,26 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
               </option>
             ))}
           </select>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {brokenLinks.length} broken links
-          </span>
+          {!hasError && (
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              {brokenLinks.length} broken links
+            </span>
+          )}
         </div>
       </div>
-      {brokenLinks.length === 0 ? (
+
+      {/* Enhancement 1: inline error banner with retry */}
+      {hasError ? (
+        <div className="p-4">
+          <ErrorAlert
+            title={t("admin.adminLinkHealth.errorLoadingBrokenLinks")}
+            message={t("admin.adminLinkHealth.errorLoadingBrokenLinksMessage")}
+            variant="error"
+            onRetry={onRetry}
+            retryText={t("admin.adminLinkHealth.retry")}
+          />
+        </div>
+      ) : brokenLinks.length === 0 ? (
         <div className="p-8 text-center">
           <CheckCircle className="w-12 h-12 mx-auto text-status-success-500 mb-4" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLinkHealth.noBrokenLinksFound')}</p>
@@ -79,6 +119,10 @@ export function BrokenLinksView({ brokenLinks, sourceFilter, onSourceFilter, onV
                     )}
                     <span>
                       {link.consecutive_failures} consecutive failures
+                    </span>
+                    {/* Enhancement 4: per-row last checked */}
+                    <span className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                      {t('admin.adminLinkHealth.lastCheckedLabel', { time: formatLastChecked(link.last_checked_at) })}
                     </span>
                   </div>
                   {link.last_error_message && (

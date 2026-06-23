@@ -13,6 +13,7 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.database import AsyncSessionLocal
+from ..models.bibframe import BibframeInstance, InstanceType
 from ..models.learning import ExternalResource, LessonResource
 from ..models.link_health import (
     LinkHealthAlert,
@@ -495,6 +496,39 @@ class LinkHealthService:
                     resource_label=f"lesson_resource/{resource.id}",
                 )
                 for resource in resources
+            ]
+            await asyncio.gather(*tasks)
+
+        return stats
+
+    async def check_all_catalog_links(self) -> dict[str, int]:
+        async with AsyncSessionLocal() as db:
+            result = await db.execute(
+                select(BibframeInstance).where(
+                    BibframeInstance.access_url.isnot(None),
+                    BibframeInstance.instance_type == InstanceType.electronic,
+                )
+            )
+            instances = result.scalars().all()
+
+            stats = {"total": 0, "healthy": 0, "degraded": 0, "broken": 0, "errors": 0}
+            config_result = await db.execute(select(LinkHealthConfig).limit(1))
+            config = config_result.scalar_one_or_none()
+            max_concurrent = config.max_concurrent_checks if config else 10
+
+            semaphore = asyncio.Semaphore(max_concurrent)
+            tasks = [
+                self._check_one_url_background(
+                    db=db,
+                    semaphore=semaphore,
+                    stats=stats,
+                    url=instance.access_url,
+                    source=LinkSource.catalog_link,
+                    source_id=instance.id,
+                    source_name=instance.title,
+                    resource_label=f"bibframe_instance/{instance.id}",
+                )
+                for instance in instances
             ]
             await asyncio.gather(*tasks)
 
