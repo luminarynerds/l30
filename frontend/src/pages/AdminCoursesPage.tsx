@@ -916,7 +916,7 @@ export default function AdminCoursesPage() {
                               </p>
                               {course.description && (
                                 <p
-                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1"
+                                  className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 max-w-xs mt-1"
                                   title={course.description}
                                 >
                                   {course.description}
@@ -928,7 +928,7 @@ export default function AdminCoursesPage() {
 
                         {/* Stage */}
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex flex-col items-start gap-1.5">
                             <LifecycleStageBadge stage={course.lifecycle_stage} t={t} />
                             <CourseStatusActions course={course} t={t} onTransitioned={handleTransitioned} />
                           </div>

@@ -299,7 +299,7 @@ export function CourseStatusActions({
             title: course.title,
           })}
           className="
-            absolute right-0 top-full mt-1 w-72 z-50
+            absolute right-0 top-full mt-1 w-80 z-50 whitespace-normal
             bg-lsc-white dark:bg-earth-800
             rounded-xl shadow-lg border border-lsc-border dark:border-earth-700
             py-1
@@ -366,7 +366,7 @@ export function CourseStatusActions({
                   disabled={busy}
                   onClick={() => doTransition(target)}
                   className="
-                    w-full text-left px-4 py-3
+                    block w-full text-left px-4 py-3
                     hover:bg-lsc-cream dark:hover:bg-earth-700
                     motion-safe:transition-colors
                     disabled:opacity-50 disabled:cursor-not-allowed
