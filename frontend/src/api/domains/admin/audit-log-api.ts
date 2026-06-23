@@ -54,6 +54,11 @@ export interface StaffAuditLog {
   target_user_id: number | null
   target_user_email: string | null
   ip_address: string | null
+  resource_type?: string | null
+  resource_id?: number | null
+  old_privacy?: string | null
+  new_privacy?: string | null
+  user_agent?: string | null
   created_at: string
 }
 
