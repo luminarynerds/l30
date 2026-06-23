@@ -64,6 +64,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
             <Link
               key={candidate.id}
               to={`/catalog/${candidate.id}`}
+              state={{ fromCatalog: true }}
               className={clsx(
                 "flex gap-3 p-4 rounded-lg border transition-all border-l-4",
                 isAvailable

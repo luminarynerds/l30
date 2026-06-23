@@ -63,6 +63,7 @@ export function SeriesReadingOrder({ item, series }: SeriesReadingOrderProps): R
           {prev ? (
             <Link
               to={`/catalog/${prev.id}`}
+              state={{ fromCatalog: true }}
               className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors"
               aria-label={t('aria.seriesReadingOrder.previous', { title: prev.title })}
             >
@@ -86,6 +87,7 @@ export function SeriesReadingOrder({ item, series }: SeriesReadingOrderProps): R
           {next ? (
             <Link
               to={`/catalog/${next.id}`}
+              state={{ fromCatalog: true }}
               className="flex-1 flex items-center justify-end gap-2 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-rose hover:bg-lsc-rose/5 dark:hover:bg-lsc-rose/10 transition-colors text-right"
               aria-label={t('aria.seriesReadingOrder.next', { title: next.title })}
             >

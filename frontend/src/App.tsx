@@ -37,7 +37,7 @@ const queryClient = new QueryClient({
         // Don't retry auth errors or 404s
         if (error && typeof error === 'object' && 'status' in error) {
           const status = (error as { status: number }).status
-          if (status === 401 || status === 403 || status === 404) return false
+          if (status === 401 || status === 403 || status === 404 || status === 429) return false
         }
         return failureCount < 2
       },

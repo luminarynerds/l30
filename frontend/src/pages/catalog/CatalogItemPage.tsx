@@ -442,7 +442,7 @@ export default function CatalogItemPage(): React.ReactElement {
         )}
 
         {/* Keyboard hints */}
-        {!quietMode && (
+        {!quietMode && ['book', 'ebook', 'audiobook', 'magazine'].includes(item.item_type) && (
         <div className="hidden sm:flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           <Keyboard className="w-3 h-3" aria-hidden="true" />
           <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">r</kbd> to read aloud</span>
@@ -468,6 +468,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <Link
                   key={alt.id}
                   to={`/catalog/${alt.id}`}
+                  state={{ fromCatalog: true }}
                   className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-rose transition-colors"
                 >
                   {alt.label}
@@ -477,7 +478,8 @@ export default function CatalogItemPage(): React.ReactElement {
             </div>
           )}
 
-          {/* Promoted read aloud button */}
+          {/* Promoted read aloud button — text formats only */}
+          {['book', 'ebook', 'audiobook', 'magazine'].includes(item.item_type) && (
           <div className="mt-4">
             <button
               onClick={handleSpeak}
@@ -494,6 +496,7 @@ export default function CatalogItemPage(): React.ReactElement {
               {isSpeaking ? 'Stop' : 'Read aloud'}
             </button>
           </div>
+          )}
         </div>
 
         {/* Challenged/banned title notice */}

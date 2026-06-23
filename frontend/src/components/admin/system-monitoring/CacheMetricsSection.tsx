@@ -87,10 +87,8 @@ interface CacheMetricsResponse {
 }
 
 interface CacheClearResponse {
-  status: string
-  message: string
-  caches_cleared?: string[]
-  keys_deleted?: number
+  deleted: number
+  pattern: string
 }
 
 const TABS = [
@@ -149,12 +147,11 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
     setLastClearResult(null)
     try {
       const params = new URLSearchParams()
-      if (prefix) params.append('prefix', prefix)
       if (resetMetrics) params.append('reset_metrics', 'true')
       const url = `${API_BASE}/admin/cache/evict${params.toString() ? `?${params.toString()}` : ''}`
-      const result = await api.post<CacheClearResponse>(url)
+      const result = await api.post<CacheClearResponse>(url, { pattern: prefix || '*' })
       setLastClearResult(result)
-      toast.success(result.message || t('toast.adminCacheMetrics.cacheCleared'))
+      toast.success(`${result.deleted} key${result.deleted !== 1 ? 's' : ''} deleted (pattern: ${result.pattern})`)
       fetchStats()
     } catch (_error: unknown) {
       toast.error(t('admin.adminCacheMetrics.failedToClearCache'))
@@ -250,17 +247,12 @@ export function CacheMetricsSection({ onBack }: CacheMetricsSectionProps) {
               <div className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 text-status-success-600 dark:text-status-success-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-status-success-800 dark:text-status-success-200">{lastClearResult.message}</p>
-                  {lastClearResult.caches_cleared && lastClearResult.caches_cleared.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {lastClearResult.caches_cleared.map((cache) => (
-                        <span key={cache} className="px-2 py-1 text-xs bg-status-success-100 dark:bg-status-success-800 text-status-success-700 dark:text-status-success-300 rounded">{cache}</span>
-                      ))}
-                    </div>
-                  )}
-                  {lastClearResult.keys_deleted != null && lastClearResult.keys_deleted > 0 && (
-                    <p className="mt-2 text-sm text-status-success-700 dark:text-status-success-300">{lastClearResult.keys_deleted} Redis keys deleted</p>
-                  )}
+                  <p className="font-medium text-status-success-800 dark:text-status-success-200">
+                    Cache cleared — pattern: <span className="font-mono">{lastClearResult.pattern}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-status-success-700 dark:text-status-success-300">
+                    {lastClearResult.deleted} Redis key{lastClearResult.deleted !== 1 ? 's' : ''} deleted
+                  </p>
                 </div>
               </div>
             </div>

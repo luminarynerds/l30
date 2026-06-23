@@ -23,12 +23,39 @@ import type {
 const API_BASE_PATH = '/federated-search'
 const REQUEST_TIMEOUT = 30000 // 30 seconds
 
+let searchAbortController: AbortController | null = null
+
 // ==================== Types ====================
 
-/**
- * Request abort controller for cancelling searches
- */
-let searchAbortController: AbortController | null = null
+// Shape returned by backend to_dict()
+interface BackendSearchResponse {
+  ok: boolean
+  results: FederatedSearchResponse['results']
+  total_results: number
+  sources_queried: number
+  sources_succeeded: number
+  source_statuses: { source_id: string; source_name: string; status: string; result_count: number; elapsed_ms: number }[]
+  deduplicated_count: number
+  elapsed_ms: number
+}
+
+function normalizeResponse(raw: BackendSearchResponse, query: FederatedSearchQuery): FederatedSearchResponse {
+  // Pass through whatever source ids the backend actually returns — no hardcoded allowlist
+  const queriedSources = raw.source_statuses.map(s => s.source_id as SearchSource)
+
+  return {
+    results: raw.results,
+    total: raw.total_results,
+    page: query.page ?? 1,
+    perPage: query.perPage ?? 20,
+    pages: Math.ceil(raw.total_results / (query.perPage ?? 20)),
+    query: query.q,
+    queriedSources,
+    sourcesWithResults: raw.sources_succeeded,
+    searchedAt: new Date().toISOString(),
+    executionTimeMs: raw.elapsed_ms,
+  }
+}
 
 // ==================== API Methods ====================
 
@@ -46,31 +73,23 @@ export async function executeFederatedSearch(
     const { signal } = searchAbortController
     const timeout = query.timeout || REQUEST_TIMEOUT
 
-    // Build query parameters
-    const params = new URLSearchParams()
-    params.set('q', query.q)
-    params.set('page', (query.page ?? 1).toString())
-    params.set('per_page', (query.perPage ?? 20).toString())
-    params.set('sort_by', query.sortBy ?? 'relevance')
-    params.set('sort_direction', query.sortDirection ?? 'desc')
-
+    // Build query params for the POST — backend reads these from Query() not body
+    const params: Record<string, unknown> = {
+      q: query.q,
+      max_results: query.perPage ?? 20,
+      include_local: true,
+    }
     if (query.sources && query.sources.length > 0) {
-      params.set('sources', query.sources.join(','))
+      params.sources = query.sources.join(',')
     }
 
-    if (query.filters) {
-      if (query.filters.yearFrom) params.set('year_from', query.filters.yearFrom.toString())
-      if (query.filters.yearTo) params.set('year_to', query.filters.yearTo.toString())
-      if (query.filters.itemTypes) params.set('item_types', query.filters.itemTypes.join(','))
-      if (query.filters.languages) params.set('languages', query.filters.languages.join(','))
-      if (query.filters.availability) params.set('availability', query.filters.availability)
-      if (query.filters.minRating) params.set('min_rating', query.filters.minRating.toString())
-      if (query.filters.subjects) params.set('subjects', query.filters.subjects.join(','))
-      if (query.filters.authors) params.set('authors', query.filters.authors.join(','))
-    }
-
-    const response = await Promise.race([
-      fetchApi<FederatedSearchResponse>(`${API_BASE_PATH}/search?${params}`, { ...(token ? { token } : {}), signal }),
+    const raw = await Promise.race([
+      fetchApi<BackendSearchResponse>(`${API_BASE_PATH}/search`, {
+        method: 'POST',
+        params,
+        ...(token ? { token } : {}),
+        signal,
+      }),
       new Promise<never>((_, reject) =>
         setTimeout(
           () => reject(createFederatedSearchError('timeout', 'Search request timed out')),
@@ -79,7 +98,7 @@ export async function executeFederatedSearch(
       ),
     ])
 
-    return response
+    return normalizeResponse(raw, query)
   } catch (error: unknown) {
     if (error instanceof Error && error.message === 'AbortError') {
       throw createFederatedSearchError('timeout', 'Search was cancelled')
