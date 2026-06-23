@@ -296,6 +296,7 @@ class LinkHealthService:
             if (
                 summary.consecutive_failures >= config.alert_on_consecutive_failures
                 and not summary.alert_sent
+                and summary.is_monitored
             ):
                 await self._create_broken_alert(summary, check)
                 summary.alert_sent = True
@@ -573,6 +574,7 @@ class LinkHealthService:
         source: LinkSource | None = None,
         limit: int = 100,
         offset: int = 0,
+        include_unmonitored: bool = False,
     ) -> list[LinkHealthSummary]:
         query = select(LinkHealthSummary).where(
             LinkHealthSummary.current_status.in_([
@@ -582,6 +584,9 @@ class LinkHealthService:
                 LinkStatus.ssl_error,
             ])
         )
+
+        if not include_unmonitored:
+            query = query.where(LinkHealthSummary.is_monitored == True)
 
         if source:
             query = query.where(LinkHealthSummary.source == source)
@@ -597,6 +602,7 @@ class LinkHealthService:
         self,
         min_response_time_ms: float | None = None,
         limit: int = 100,
+        include_unmonitored: bool = False,
     ) -> list[LinkHealthSummary]:
         config = await self.get_config()
         threshold = min_response_time_ms or config.degraded_response_time_ms
@@ -606,7 +612,12 @@ class LinkHealthService:
                 LinkHealthSummary.current_status == LinkStatus.degraded,
                 LinkHealthSummary.avg_response_time_ms > threshold,
             )
-        ).order_by(
+        )
+
+        if not include_unmonitored:
+            query = query.where(LinkHealthSummary.is_monitored == True)
+
+        query = query.order_by(
             LinkHealthSummary.avg_response_time_ms.desc()
         ).limit(limit)
 
@@ -703,6 +714,21 @@ class LinkHealthService:
         )
 
         return list(result.scalars().all())
+
+    async def set_monitoring(
+        self, summary_id: int, is_monitored: bool
+    ) -> LinkHealthSummary | None:
+        result = await self.db.execute(
+            select(LinkHealthSummary).where(LinkHealthSummary.id == summary_id)
+        )
+        summary = result.scalar_one_or_none()
+
+        if summary:
+            summary.is_monitored = is_monitored
+            await self.db.commit()
+            await self.db.refresh(summary)
+
+        return summary
 
     # =========================================================================
     # Maintenance
