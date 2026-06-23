@@ -1290,14 +1290,8 @@ class TestFullCourseWorkflow:
         assert quiz_response.status_code == 201
 
         # 6. Publish the course via the lifecycle transition endpoint
-        #    (draft -> in_review -> published; is_published is no longer
-        #    a writable field — lifecycle_stage is the source of truth).
-        review_response = client.post(
-            f"/api/v1/learning/admin/courses/{course_id}/transition",
-            json={"to_stage": "in_review"},
-            headers={"Authorization": f"Bearer {token}"},
-        )
-        assert review_response.status_code == 200, review_response.text
+        #    (draft -> published directly; is_published is no longer a
+        #    writable field — lifecycle_stage is the source of truth).
         publish_response = client.post(
             f"/api/v1/learning/admin/courses/{course_id}/transition",
             json={"to_stage": "published"},

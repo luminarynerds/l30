@@ -1106,9 +1106,7 @@ type TFn = (key: string, paramsOrFallback?: Record<string, unknown> | string) =>
 
 const STAGE_HISTORY_KEY: Record<string, string> = {
   draft: 'admin.adminCourses.stage_draft',
-  in_review: 'admin.adminCourses.stage_in_review',
   published: 'admin.adminCourses.stage_published',
-  needs_revision: 'admin.adminCourses.stage_needs_revision',
   archived: 'admin.adminCourses.stage_archived',
 };
 

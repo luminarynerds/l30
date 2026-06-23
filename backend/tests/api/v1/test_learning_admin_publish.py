@@ -99,19 +99,12 @@ async def _add_module_with_lesson(test_db, course: Course) -> None:
 
 @pytest.mark.asyncio
 async def test_admin_can_publish_course_with_content(admin_client, test_db):
-    """in_review course with >=1 module and >=1 lesson -> legacy
-    publish endpoint succeeds and routes through the lifecycle service.
+    """A draft course with >=1 module and >=1 lesson -> legacy publish
+    endpoint succeeds and routes through the lifecycle service.
 
-    PR-C2 note: the legacy endpoint requires the course to be a legal
-    predecessor of PUBLISHED (i.e. IN_REVIEW); a DRAFT course returns
-    400 with allowed_targets and the FE should use /transition."""
-    from app.models.learning import CourseLifecycleStage
+    The legacy endpoint goes through ALLOWED_TRANSITIONS; draft -> published
+    is now a direct edge, so is_published=True publishes a draft directly."""
     course = await _make_course(test_db, title="Publishable", is_published=False)
-    # PR-C2: legacy endpoint goes through ALLOWED_TRANSITIONS; must be
-    # in_review before publishing. The legacy contract no longer admits
-    # raw draft -> published toggles.
-    course.lifecycle_stage = CourseLifecycleStage.IN_REVIEW
-    await test_db.commit()
     await _add_module_with_lesson(test_db, course)
 
     response = await admin_client.patch(
@@ -129,15 +122,11 @@ async def test_admin_can_publish_course_with_content(admin_client, test_db):
 
 @pytest.mark.asyncio
 async def test_admin_cannot_publish_empty_course(admin_client, test_db):
-    """Empty in_review course -> EmptyCourseError -> 400, state unchanged.
+    """Empty draft course -> EmptyCourseError -> 400, state unchanged.
 
-    PR-C2: must be in_review (legal predecessor of published) so the
-    service-level empty-course guard fires instead of the
-    transition-not-allowed guard. The error message stays a str."""
-    from app.models.learning import CourseLifecycleStage
+    draft -> published is allowed, so the service-level empty-course guard
+    fires (not the transition-not-allowed guard). The error stays a str."""
     course = await _make_course(test_db, title="Empty Shell", is_published=False)
-    course.lifecycle_stage = CourseLifecycleStage.IN_REVIEW
-    await test_db.commit()
 
     response = await admin_client.patch(
         f"/api/v1/learning/admin/courses/{course.id}/publish",
@@ -151,7 +140,7 @@ async def test_admin_cannot_publish_empty_course(admin_client, test_db):
 
     # Re-read directly: state must not have flipped.
     await test_db.refresh(course)
-    assert course.lifecycle_stage == CourseLifecycleStage.IN_REVIEW
+    assert course.lifecycle_stage == CourseLifecycleStage.DRAFT
 
 
 @pytest.mark.asyncio

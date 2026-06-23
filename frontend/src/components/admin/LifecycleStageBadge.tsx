@@ -1,11 +1,18 @@
 /**
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * LifecycleStageBadge — status indicator only (non-interactive).
+ * CourseStatusActions — "Change status" button + action menu with plain verbs.
+ *
+ * Design rationale: the old pill WAS the dropdown (one element, two jobs).
+ * Now the pill is a pure status indicator; actions live in a separate control.
+ * Per-verb consequence text appears inline before the user commits.
  */
 import * as Sentry from '@/lib/sentry-lazy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Circle, CheckCircle2, Clock, AlertTriangle, Archive } from 'lucide-react'
+import { Circle, CheckCircle2, Archive, ChevronDown } from 'lucide-react'
 import {
   transitionCourseStage,
   CourseStageTransitionError,
@@ -14,82 +21,125 @@ import {
 } from '@/api/domains/learning/courses-api'
 
 // Client-side mirror of backend ALLOWED_TRANSITIONS
-// (services/course_lifecycle_service.py). Kept in sync by hand — the
-// backend stays authoritative (it 400s with allowed_targets if this
-// drifts), so a stale row here degrades to a rejected toast, never a
-// silent wrong write.
+// (services/course_lifecycle_service.py). Backend is authoritative (it 400s
+// with allowed_targets if this drifts), so a stale entry degrades to a
+// rejected toast, never a silent wrong write.
 const ALLOWED_TRANSITIONS: Record<CourseLifecycleStage, CourseLifecycleStage[]> = {
-  draft: ['in_review', 'archived'],
-  in_review: ['published', 'draft', 'archived'],
-  published: ['needs_revision', 'archived'],
-  needs_revision: ['in_review', 'draft', 'archived'],
+  draft: ['published', 'archived'],
+  published: ['draft', 'archived'],
   archived: ['draft'],
 }
 
-const STAGE_ORDER: CourseLifecycleStage[] = [
-  'draft',
-  'in_review',
-  'published',
-  'needs_revision',
-  'archived',
-]
-
 type TFn = (key: string, paramsOrFallback?: Record<string, unknown> | string) => string
 
-function stageLabel(stage: CourseLifecycleStage, t: TFn): string {
-  return t(`admin.adminCourses.stage_${stage}`)
-}
-
-// Pill visuals. published is the ONLY solid variant — the actionable
-// signal stays anchored. Everything else is an outline pill so the eye
-// lands on "published" first.
+// Pill: non-interactive status indicator. Icon + text + color together (never color alone).
 const PILL_CLASSES: Record<CourseLifecycleStage, string> = {
   draft:
     'border border-earth-300 text-earth-700 dark:border-earth-600 dark:text-earth-200',
-  in_review:
-    'border border-status-warning-400 text-status-warning-800 dark:border-status-warning-500 dark:text-status-warning-300',
   published:
     'bg-status-success-100 text-status-success-800 dark:bg-status-success-900/30 dark:text-status-success-300',
-  needs_revision:
-    'border border-status-warning-400 text-status-warning-800 dark:border-status-warning-500 dark:text-status-warning-300',
   archived:
     'border border-earth-300 text-earth-500/80 dark:border-earth-700 dark:text-earth-400/80',
 }
 
 function StageGlyph({ stage }: { stage: CourseLifecycleStage }) {
-  const cls = 'w-3 h-3'
+  const cls = 'w-3 h-3 shrink-0'
   switch (stage) {
     case 'draft':
       return <Circle className={cls} aria-hidden="true" />
-    case 'in_review':
-      return <Clock className={cls} aria-hidden="true" />
     case 'published':
       return <CheckCircle2 className={cls} aria-hidden="true" />
-    case 'needs_revision':
-      return <AlertTriangle className={cls} aria-hidden="true" />
     case 'archived':
       return <Archive className={cls} aria-hidden="true" />
   }
 }
 
+// Plain label for each stage.
+function stageLabel(stage: CourseLifecycleStage, t: TFn): string {
+  return t(`admin.adminCourses.stage_${stage}`)
+}
+
+// Human-readable consequence of taking an action. Depends on the source
+// stage: archived->draft is "Restore", published->draft is "Unpublish".
+function consequenceText(
+  source: CourseLifecycleStage,
+  target: CourseLifecycleStage,
+  enrollmentCount: number,
+  t: TFn,
+): string {
+  switch (target) {
+    case 'published':
+      return t('admin.adminCourses.actionConsequencePublish')
+    case 'draft':
+      return source === 'archived'
+        ? t('admin.adminCourses.actionConsequenceRestore')
+        : t('admin.adminCourses.actionConsequenceUnpublish', { count: enrollmentCount })
+    case 'archived':
+      return t('admin.adminCourses.actionConsequenceArchive', { count: enrollmentCount })
+  }
+}
+
+// Plain verb label. archived->draft is "Restore", published->draft is "Unpublish".
+function verbLabel(
+  source: CourseLifecycleStage,
+  target: CourseLifecycleStage,
+  t: TFn,
+): string {
+  switch (target) {
+    case 'published':
+      return t('admin.adminCourses.actionPublish')
+    case 'draft':
+      return source === 'archived'
+        ? t('admin.adminCourses.actionRestore')
+        : t('admin.adminCourses.actionUnpublish')
+    case 'archived':
+      return t('admin.adminCourses.actionArchive')
+  }
+}
+
+// -------------------------------------------------------------------------
+// LifecycleStageBadge — pure status indicator, no interactivity
+// -------------------------------------------------------------------------
+
 export interface LifecycleStageBadgeProps {
+  stage: CourseLifecycleStage
+  t: TFn
+}
+
+export function LifecycleStageBadge({ stage, t }: LifecycleStageBadgeProps) {
+  return (
+    <span
+      className={`
+        inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
+        ${PILL_CLASSES[stage]}
+      `}
+      title={t(`admin.adminCourses.stageTooltip_${stage}`)}
+    >
+      <StageGlyph stage={stage} />
+      {stageLabel(stage, t)}
+    </span>
+  )
+}
+
+// -------------------------------------------------------------------------
+// CourseStatusActions — "Change status" button + action dropdown
+// -------------------------------------------------------------------------
+
+export interface CourseStatusActionsProps {
   course: CourseListItemAdmin
   t: TFn
-  // Called with the refreshed admin row on a successful transition so the
-  // parent can splice it into its grid in place.
   onTransitioned: (updated: CourseListItemAdmin) => void
 }
 
-export function LifecycleStageBadge({
+export function CourseStatusActions({
   course,
   t,
   onTransitioned,
-}: LifecycleStageBadgeProps) {
+}: CourseStatusActionsProps) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  // When the user picks "archived" on a course with enrollments, we hold
-  // the pending target and render an inline two-step confirm instead of
-  // an undo (the consequence is bigger — patrons lose access).
+  // When archive requires confirm (enrolled learners), hold pending target
+  // and render inline two-step confirm inside the menu.
   const [confirmArchive, setConfirmArchive] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -112,6 +162,15 @@ export function LifecycleStageBadge({
     return () => document.removeEventListener('mousedown', onDocClick)
   }, [open, close])
 
+  // Focus first menu item when menu opens.
+  useEffect(() => {
+    if (!open || confirmArchive) return
+    const first = menuRef.current?.querySelector<HTMLElement>(
+      '[role="menuitem"]:not([disabled])',
+    )
+    first?.focus()
+  }, [open, confirmArchive])
+
   const doTransition = useCallback(
     async (to: CourseLifecycleStage, confirm?: boolean) => {
       setBusy(true)
@@ -129,25 +188,16 @@ export function LifecycleStageBadge({
         close()
       } catch (err: unknown) {
         if (err instanceof CourseStageTransitionError) {
-          // Archive-with-enrollments: surface the inline confirm rather
-          // than a toast, keep the menu open so the action stays in
-          // context (no flashing, predictable — ND design value).
-          if (
-            to === 'archived' &&
-            err.requiresConfirm &&
-            !confirm
-          ) {
+          if (to === 'archived' && err.requiresConfirm && !confirm) {
             setConfirmArchive(true)
             setBusy(false)
             return
           }
-          // Empty-course publish gate.
           if (to === 'published' && /no lessons|empty course/i.test(err.message)) {
             toast.error(t('toast.adminCourses.stageCannotPublishEmpty'))
             close()
             return
           }
-          // Generic rejected transition — name the legal targets.
           if (err.allowedTargets && err.allowedTargets.length > 0) {
             const names = err.allowedTargets
               .map((s) => stageLabel(s, t))
@@ -176,9 +226,9 @@ export function LifecycleStageBadge({
 
   const handleMenuKeyDown = (e: React.KeyboardEvent) => {
     if (!open) return
-    const items = menuRef.current?.querySelectorAll(
+    const items = menuRef.current?.querySelectorAll<HTMLElement>(
       '[role="menuitem"]:not([disabled])',
-    ) as NodeListOf<HTMLElement> | undefined
+    )
     if (e.key === 'Escape') {
       e.preventDefault()
       close()
@@ -202,25 +252,19 @@ export function LifecycleStageBadge({
     }
   }
 
-  const pill = (
-    <span
-      className={`
-        inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-        ${PILL_CLASSES[stage]}
-      `}
-    >
-      <StageGlyph stage={stage} />
-      {stageLabel(stage, t)}
-    </span>
-  )
+  if (targets.length === 0) return null
 
   return (
-    <div className="relative inline-block" ref={wrapRef} onKeyDown={handleMenuKeyDown}>
+    <div
+      className="relative inline-block"
+      ref={wrapRef}
+      onKeyDown={handleMenuKeyDown}
+    >
       <button
         ref={buttonRef}
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
-        disabled={busy || targets.length === 0}
+        disabled={busy}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('aria.adminCourses.changeStage', {
@@ -228,14 +272,23 @@ export function LifecycleStageBadge({
           stage: stageLabel(stage, t),
         })}
         className="
-          inline-flex items-center justify-center min-h-[44px] rounded-lg
-          focus:outline-none focus:ring-2 focus:ring-lsc-rose focus:ring-offset-2
-          dark:focus:ring-offset-earth-800
+          inline-flex items-center gap-1.5 px-3 py-2 rounded-lg
+          min-h-[44px]
+          text-sm font-medium
+          border border-lsc-border dark:border-earth-700
+          text-lsc-dark dark:text-lsc-cream
+          hover:bg-lsc-cream/50 dark:hover:bg-earth-700
+          motion-safe:transition-colors
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2
+          dark:focus-visible:ring-offset-earth-800
           disabled:opacity-50 disabled:cursor-not-allowed
-          motion-safe:transition-opacity
         "
       >
-        {pill}
+        {t('admin.adminCourses.changeStatusButton')}
+        <ChevronDown
+          className={`w-3.5 h-3.5 motion-safe:transition-transform ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
       </button>
 
       {open && (
@@ -246,7 +299,7 @@ export function LifecycleStageBadge({
             title: course.title,
           })}
           className="
-            absolute left-0 top-full mt-1 w-60 z-50
+            absolute right-0 top-full mt-1 w-72 z-50
             bg-lsc-white dark:bg-earth-800
             rounded-xl shadow-lg border border-lsc-border dark:border-earth-700
             py-1
@@ -255,7 +308,10 @@ export function LifecycleStageBadge({
         >
           {confirmArchive ? (
             <div className="px-4 py-3 space-y-3">
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                {t('admin.adminCourses.actionArchive')}
+              </p>
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
                 {t('admin.adminCourses.archiveConfirmBody', {
                   count: course.enrollment_count,
                 })}
@@ -270,7 +326,7 @@ export function LifecycleStageBadge({
                     bg-status-danger-600 text-white hover:bg-status-danger-700
                     motion-safe:transition-colors
                     disabled:opacity-50 disabled:cursor-not-allowed
-                    focus:outline-none focus:ring-2 focus:ring-status-danger-500
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-danger-500
                   "
                 >
                   {t('admin.adminCourses.archiveConfirmButton')}
@@ -286,7 +342,7 @@ export function LifecycleStageBadge({
                     hover:bg-lsc-cream/50 dark:hover:bg-earth-700
                     motion-safe:transition-colors
                     disabled:opacity-50 disabled:cursor-not-allowed
-                    focus:outline-none focus:ring-2 focus:ring-lsc-rose
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose
                   "
                 >
                   {t('admin.adminCourses.archiveConfirmCancel')}
@@ -301,7 +357,7 @@ export function LifecycleStageBadge({
               >
                 {t('admin.adminCourses.stageMenuHeading')}
               </p>
-              {STAGE_ORDER.filter((s) => targets.includes(s)).map((target) => (
+              {targets.map((target) => (
                 <button
                   key={target}
                   type="button"
@@ -310,29 +366,55 @@ export function LifecycleStageBadge({
                   disabled={busy}
                   onClick={() => doTransition(target)}
                   className="
-                    w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm
-                    text-lsc-dark dark:text-lsc-cream
+                    w-full text-left px-4 py-3
                     hover:bg-lsc-cream dark:hover:bg-earth-700
                     motion-safe:transition-colors
                     disabled:opacity-50 disabled:cursor-not-allowed
                     focus-visible:outline-none focus-visible:bg-lsc-rose/10
+                    border-b border-lsc-border/50 dark:border-earth-700/50 last:border-b-0
                   "
                 >
-                  <StageGlyph stage={target} />
-                  <span>{stageLabel(target, t)}</span>
-                  {target === 'archived' && course.enrollment_count > 0 && (
-                    <span className="ml-auto text-xs text-status-warning-600 dark:text-status-warning-400">
-                      {t('admin.adminCourses.stageMenuEnrolledHint', {
-                        count: course.enrollment_count,
-                      })}
+                  <span className="flex items-center gap-2">
+                    <StageGlyph stage={target} />
+                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      {verbLabel(stage, target, t)}
                     </span>
-                  )}
+                  </span>
+                  <span className="block mt-0.5 pl-5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    {consequenceText(stage, target, course.enrollment_count, t)}
+                  </span>
                 </button>
               ))}
             </>
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+// -------------------------------------------------------------------------
+// Legacy combined export — wraps both components for callers that
+// previously used LifecycleStageBadge as both status + action in one.
+// AdminCoursesPage has been updated to use the split components directly,
+// but external callers can use this wrapper during the transition.
+// -------------------------------------------------------------------------
+
+export interface LifecycleStageBadgeWithActionsProps {
+  course: CourseListItemAdmin
+  t: TFn
+  onTransitioned: (updated: CourseListItemAdmin) => void
+}
+
+export function LifecycleStageBadgeWithActions({
+  course,
+  t,
+  onTransitioned,
+}: LifecycleStageBadgeWithActionsProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <LifecycleStageBadge stage={course.lifecycle_stage} t={t} />
+      <CourseStatusActions course={course} t={t} onTransitioned={onTransitioned} />
     </div>
   )
 }
