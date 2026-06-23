@@ -15,6 +15,7 @@ from .base_client import (
     ServerConfig,
 )
 from ..catalog_search_service import catalog_search_service
+from ..catalog_subjects import parse_subjects_field
 
 logger = get_logger(__name__)
 
@@ -96,6 +97,11 @@ class LocalCatalogClient(BaseSearchClient):
         return [self._to_normalized(item) for item in response]
 
     def _to_normalized(self, item) -> NormalizedSearchResult:
+        raw_subjects = getattr(item, "subjects", None)
+        subjects = (
+            raw_subjects if isinstance(raw_subjects, list)
+            else parse_subjects_field(raw_subjects)
+        )
         return NormalizedSearchResult(
             source_id="local_catalog",
             source_name=self.config.name,
@@ -106,7 +112,7 @@ class LocalCatalogClient(BaseSearchClient):
             publisher=getattr(item, "publisher", None),
             publication_year=getattr(item, "publication_year", None),
             description=getattr(item, "description", None) or getattr(item, "summary", None),
-            subjects=getattr(item, "subjects", []) or [],
+            subjects=subjects,
             lc_classification=getattr(item, "call_number", None),
             dewey_decimal=getattr(item, "dewey_decimal", None),
             edition=getattr(item, "edition", None),
