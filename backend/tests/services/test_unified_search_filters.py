@@ -83,7 +83,7 @@ async def test_lexile_filter_drops_indie_source(db_session, monkeypatch):
 
     async def _fake_indie(self, query, formats, limit, **kw):
         called["indie"] = True
-        return []
+        return [], 0
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_indie_ebooks",
@@ -119,7 +119,7 @@ async def test_indie_post_filtered_by_year(db_session, monkeypatch):
         lambda: _FakeClient(),
     )
     async def _no_local(self, query, formats, limit, **kw):
-        return []
+        return [], 0
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_local_catalog",
@@ -140,7 +140,7 @@ async def test_language_filter_drops_indie_source(db_session, monkeypatch):
 
     async def _fake_indie(self, query, formats, limit, **kw):
         called["indie"] = True
-        return []
+        return [], 0
 
     monkeypatch.setattr(
         "app.services.unified_search_service.UnifiedSearchService._search_indie_ebooks",
