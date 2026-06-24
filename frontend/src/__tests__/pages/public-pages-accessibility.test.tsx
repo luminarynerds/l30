@@ -47,6 +47,7 @@ import LegalResourcesPage from "../../pages/LegalResourcesPage"
 import AccessibilityPage from "../../pages/AccessibilityPage"
 import ContactPage from "../../pages/ContactPage"
 import PrivacyPage from "../../pages/PrivacyPage"
+import StatusPage from "../../pages/StatusPage"
 import TechSupportPage from "../../pages/TechSupportPage"
 import LearnPage from "../../pages/LearnPage"
 import LearnCatalogPage from "../../pages/LearnCatalogPage"
@@ -311,6 +312,14 @@ describe("Public Pages Accessibility", () => {
 
     it("PrivacyPage should have no accessibility violations", async () => {
       const { container } = renderPage(PrivacyPage, "/privacy")
+      await waitFor(() => {
+        expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
+      }, { timeout: 3000 })
+      await testAccessibility(container)
+    })
+
+    it("StatusPage should have no accessibility violations", async () => {
+      const { container } = renderPage(StatusPage, "/status")
       await waitFor(() => {
         expect(container.querySelector("main, [role='main'], h1")).toBeInTheDocument()
       }, { timeout: 3000 })

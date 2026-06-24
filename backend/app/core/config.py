@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
 
+    # Uptime monitor (Uptime Kuma) feeding the public /status page
+    kuma_base_url: str = Field(default="http://uptime-kuma:3001", alias="KUMA_BASE_URL")
+    kuma_status_slug: str = Field(default="l30", alias="KUMA_STATUS_SLUG")
+
     # Security
     trusted_hosts: str = Field(default="localhost", alias="TRUSTED_HOSTS")
     api_docs_enabled: bool = Field(default=False, alias="API_DOCS_ENABLED")
