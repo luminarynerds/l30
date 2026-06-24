@@ -18,11 +18,11 @@ dependencies = [
     "bcrypt>=4.0.1",
     "python-multipart>=0.0.31",  # Security: Fix CVE-2026-24486, DoS via large multipart preamble
     "pydantic[email]>=2.5.3",
-    "pydantic-settings>=2.1.0",
+    "pydantic-settings>=2.14.2",
     "redis>=5.0.1",
     "httpx>=0.26.0",
     "authlib>=1.6.12",
-    "aiohttp>=3.14.0",
+    "aiohttp>=3.14.1",
     # email-validator removed: transitive dep of pydantic[email], not imported directly
     "slowapi>=0.1.9",
     "rapidfuzz>=3.0.0",
@@ -32,7 +32,7 @@ dependencies = [
     "jinja2>=3.1.6",
     "sentry-sdk>=1.40.0",
     "python-json-logger>=2.0.7",
-    "cryptography>=46.0.7",  # Security: Fix CVE-2026-26007 (ECDH/ECDSA point validation)
+    "cryptography>=48.0.1",  # Security: Fix CVE-2026-26007 (ECDH/ECDSA point validation)
     # urllib3 removed: transitive dep of httpx/other packages, never imported directly
     # requests removed: not imported in app code; httpx is the HTTP client used throughout
     "apscheduler>=3.10.0",
@@ -43,7 +43,7 @@ dependencies = [
     "paramiko>=3.4.0",
     "python-pptx>=0.6.21",
     "pillow>=12.2.0",  # Security: Fix GZIP decompression bomb (CVE-2026-25990 also covered)
-    "pypdf>=6.12.0",  # Security: Fix XMP entity expansion + XRef/ObjStream size DoS (Dependabot #50, #53)
+    "pypdf>=6.13.3",  # Security: Fix XMP entity expansion + XRef/ObjStream size DoS (Dependabot #50, #53)
     "pikepdf>=10.0.0",  # PDF accessibility tagging (structure tags, MarkInfo, StructTreeRoot)
     # OpenTelemetry moved to [project.optional-dependencies] tracing group (25MB+ with grpc)
     # Install with: pip install ".[tracing]" when collector is configured
