@@ -125,10 +125,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
     setLoading(true);
     try {
-      const data = await api.get(`${API_BASE}/learning/preferences`).catch(() => ({}));
-      setPreferences(data);
+      const data = await api.get(`${API_BASE}/learning/preferences`);
+      // Merge over defaults so a partial (or disabled-feature) payload never
+      // leaves required fields undefined.
+      setPreferences({ ...defaultPreferences, ...(data as Partial<UserPreferences>) });
     } catch {
-      // Keep current preferences if API fails
+      // Feature disabled (404) or API unavailable: keep the current local
+      // preferences (loaded from localStorage) rather than wiping them.
     } finally {
       setLoading(false);
     }
@@ -205,9 +208,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (isAuthenticated) {
       try {
         const data = await api.put(`${API_BASE}/learning/preferences`, updates);
-        setPreferences(data);
+        setPreferences({ ...defaultPreferences, ...(data as Partial<UserPreferences>) });
       } catch (error: unknown) {
-        // Rollback on error
+        // A 404 means the learning-platform endpoint is disabled. The preference
+        // still works locally (persisted to localStorage), so keep the optimistic
+        // value and degrade quietly instead of rolling back and rejecting.
+        if ((error as { status?: number })?.status === 404) {
+          return;
+        }
+        // Rollback on real errors so the caller can surface the failure.
         setPreferences(previousPrefs);
         throw error;
       }
