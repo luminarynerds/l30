@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import '@testing-library/jest-dom'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { withAuthFeature } from '../routeGuards'
@@ -103,7 +104,7 @@ describe('withAuthFeature', () => {
     expect(screen.getByTestId('protected-content')).toBeInTheDocument()
   })
 
-  it('redirects to /404 when authenticated but the feature is disabled', () => {
+  it('shows the feature-disabled notice (not a 404) when authenticated but the feature is off', () => {
     mockUseAuth.mockReturnValue({
       user: { id: '1', email: 'teacher@example.com', role: 'teacher' },
       isLoading: false,
@@ -116,7 +117,12 @@ describe('withAuthFeature', () => {
 
     renderRoute(withAuthFeature('for_teachers_enabled', <Protected />))
 
-    expect(screen.getByTestId('not-found')).toBeInTheDocument()
+    // A switched-off feature now reads as "turned off" with a way to re-enable
+    // it, instead of a misleading "page not found".
+    expect(
+      screen.getByRole('heading', { name: /turned off/i }),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('not-found')).not.toBeInTheDocument()
     expect(screen.queryByTestId('protected-content')).not.toBeInTheDocument()
   })
 
