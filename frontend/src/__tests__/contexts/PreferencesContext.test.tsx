@@ -10,6 +10,7 @@
  * - Preference persistence
  * - Theme application
  */
+/// <reference types="@testing-library/jest-dom/vitest" />
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render } from "@testing-library/react"
@@ -20,6 +21,7 @@ import { PreferencesProvider, usePreferences, UserPreferences } from "../../cont
 import { BrowserRouter } from "react-router-dom"
 import { UnifiedAccessibilityProvider } from "../../features/accessibility/context/UnifiedAccessibilityContext"
 import { I18nProvider } from "../../i18n/I18nContext"
+import { BrandingProvider } from "../../contexts/BrandingContext"
 
 // Mock the API module
 const mockApiGet = vi.fn()
@@ -95,17 +97,43 @@ function TestConsumer({ onUpdate }: { onUpdate?: (prefs: UserPreferences) => voi
   )
 }
 
+// Consumer that does NOT swallow errors, so a rejected updatePreferences
+// surfaces as an unhandled rejection (the bug we are fixing). onSettled is
+// called with "resolved" or "rejected" so the test can assert which happened.
+function UnhandledRejectionConsumer({ onSettled }: { onSettled: (outcome: string) => void }) {
+  const { preferences, updatePreferences } = usePreferences()
+
+  return (
+    <div>
+      <div data-testid="theme">{preferences.theme}</div>
+      <button
+        data-testid="change-theme-nocatch"
+        onClick={() =>
+          updatePreferences({ theme: "dark" }).then(
+            () => onSettled("resolved"),
+            () => onSettled("rejected")
+          )
+        }
+      >
+        Set Dark Theme (no catch)
+      </button>
+    </div>
+  )
+}
+
 // Wrapper with all providers
 function AllProviders({ children }: { children: ReactNode }) {
   return (
     <BrowserRouter>
-      <I18nProvider>
-        <UnifiedAccessibilityProvider>
-          <PreferencesProvider>
-            {children}
-          </PreferencesProvider>
-        </UnifiedAccessibilityProvider>
-      </I18nProvider>
+      <BrandingProvider>
+        <I18nProvider>
+          <UnifiedAccessibilityProvider>
+            <PreferencesProvider>
+              {children}
+            </PreferencesProvider>
+          </UnifiedAccessibilityProvider>
+        </I18nProvider>
+      </BrandingProvider>
     </BrowserRouter>
   )
 }
@@ -281,6 +309,73 @@ describe("PreferencesContext", () => {
       // Should use localStorage values
       await waitFor(() => {
         expect(screen.getByTestId("theme")).toHaveTextContent("light")
+      })
+    })
+
+    it("should keep existing preferences when the endpoint 404s (feature disabled), not wipe them", async () => {
+      // Staff loads a page with the learning platform feature turned OFF.
+      vi.mocked(window.localStorage.getItem).mockReturnValue(
+        JSON.stringify({
+          theme: "dark",
+          font_size: "large",
+        })
+      )
+
+      // Endpoint returns 404 "feature not enabled"
+      const featureDisabled = Object.assign(
+        new Error("Learning platform feature is not enabled"),
+        { status: 404 }
+      )
+      mockApiGet.mockRejectedValue(featureDisabled)
+
+      render(
+        <AllProviders>
+          <TestConsumer />
+        </AllProviders>
+      )
+
+      // Wait for the refresh effect to settle...
+      await waitFor(() => {
+        expect(screen.getByTestId("loading")).toHaveTextContent("ready")
+      })
+
+      // ...and the stored prefs must NOT have been clobbered to empty.
+      expect(screen.getByTestId("theme")).toHaveTextContent("dark")
+      expect(screen.getByTestId("font-size")).toHaveTextContent("large")
+    })
+  })
+
+  describe("Feature-flag-disabled (404) degradation", () => {
+    it("should keep the optimistic value and not reject when the save 404s", async () => {
+      const user = userEvent.setup()
+
+      // PUT to a disabled feature endpoint returns 404
+      const featureDisabled = Object.assign(
+        new Error("Learning platform feature is not enabled"),
+        { status: 404 }
+      )
+      mockApiPut.mockRejectedValue(featureDisabled)
+
+      const onUpdate = vi.fn()
+      render(
+        <AllProviders>
+          <UnhandledRejectionConsumer onSettled={onUpdate} />
+        </AllProviders>
+      )
+
+      await waitFor(() => {
+        expect(screen.getByTestId("theme")).toHaveTextContent("system")
+      })
+
+      await user.click(screen.getByTestId("change-theme-nocatch"))
+
+      // The optimistic value sticks (works locally via localStorage); no rollback.
+      await waitFor(() => {
+        expect(screen.getByTestId("theme")).toHaveTextContent("dark")
+      })
+      // updatePreferences resolved rather than rejecting.
+      await waitFor(() => {
+        expect(onUpdate).toHaveBeenCalledWith("resolved")
       })
     })
   })
