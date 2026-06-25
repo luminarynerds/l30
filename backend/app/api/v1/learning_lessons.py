@@ -33,6 +33,14 @@ from .dependencies import can_access_course, is_staff_or_admin
 
 router = APIRouter(prefix="/learning", tags=["learning-lessons"])
 
+# User accessibility/UI preferences (theme, font size, high contrast, sidebar
+# collapse) are global per-user settings, NOT a learning-platform feature. They
+# live on their own router so registry.py can mount them WITHOUT the
+# require_learning_platform_enabled guard — otherwise turning the learning
+# platform off 404s every preference save and the staff sidebar can never be
+# collapsed (the save rolls back, causing a flicker).
+preferences_router = APIRouter(prefix="/learning", tags=["user-preferences"])
+
 
 @router.get("/lessons/{lesson_id}", response_model=LessonWithQuiz)
 async def get_lesson(
@@ -267,7 +275,7 @@ async def update_lesson_progress(
 # ============ PREFERENCES (ND Accessibility) ============
 
 
-@router.get("/preferences", response_model=UserPreferencesResponse)
+@preferences_router.get("/preferences", response_model=UserPreferencesResponse)
 async def get_preferences(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
@@ -286,7 +294,7 @@ async def get_preferences(
     return prefs
 
 
-@router.put("/preferences", response_model=UserPreferencesResponse)
+@preferences_router.put("/preferences", response_model=UserPreferencesResponse)
 async def update_preferences(
     prefs_update: UserPreferencesUpdate,
     db: AsyncSession = Depends(get_db),
