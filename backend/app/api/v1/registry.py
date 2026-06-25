@@ -1035,6 +1035,11 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
         dependencies=_learn_deps + [Depends(require_cohort_enabled)],
     )
     app.include_router(learning_lessons.router, prefix="/api/v1", dependencies=_learn_deps)
+    # User accessibility/UI preferences are global per-user settings, so they are
+    # mounted WITHOUT the learning-platform guard (auth-only). Keeps the same URL
+    # (/api/v1/learning/preferences) while staying available when the learning
+    # platform feature is disabled.
+    app.include_router(learning_lessons.preferences_router, prefix="/api/v1")
     app.include_router(learning_certificates.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_quizzes.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_gamification.router, prefix="/api/v1", dependencies=_learn_deps)
