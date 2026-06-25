@@ -6,15 +6,18 @@ import { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { isStreamingEnabled } from '@/utils/streamingFeature'
+import FeatureDisabledNotice from './FeatureDisabledNotice'
 
 interface RequireStreamingFeatureProps {
   children: ReactNode
+  // When streaming is off we render an in-place "turned off" notice instead of
+  // a bare 404. Pass an explicit `redirectTo` to keep the old redirect.
   redirectTo?: string
 }
 
 export default function RequireStreamingFeature({
   children,
-  redirectTo = '/404',
+  redirectTo,
 }: RequireStreamingFeatureProps) {
   const { features, loading } = useOrganizationFeatures()
 
@@ -23,7 +26,11 @@ export default function RequireStreamingFeature({
   }
 
   if (!isStreamingEnabled(features)) {
-    return <Navigate to={redirectTo} replace />
+    return redirectTo ? (
+      <Navigate to={redirectTo} replace />
+    ) : (
+      <FeatureDisabledNotice feature="streaming_enabled" />
+    )
   }
 
   return <>{children}</>
