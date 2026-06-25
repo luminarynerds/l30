@@ -16,14 +16,43 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/i18n";
 import NavigationHub, { type HubCategory, type HubItem } from "../components/navigation/NavigationHub";
+import { useOrganizationFeatures, type OrganizationFeatures } from "../contexts/OrganizationFeaturesContext";
 
 import HubShortcutsRail from "../components/navigation/HubShortcutsRail";
 import { logHubVisit } from "../components/navigation/hubVisits";
+
+// Admin settings whose route is gated behind an org feature flag (mirrors the
+// RequireFeature wrappers in StaffRoutes.tsx). When a feature is off its route
+// renders a "turned off" notice, so we hide the hub link to avoid sending staff
+// to a dead end. Keep in sync with StaffRoutes.tsx.
+const ADMIN_FEATURE_GATES: Record<string, keyof OrganizationFeatures> = {
+  "/staff/admin/ai": "ai_tools_enabled",
+  "/staff/admin/learning-paths": "learning_platform_enabled",
+  "/staff/admin/courses": "learning_platform_enabled",
+  "/staff/admin/sessions": "learning_platform_enabled",
+  "/staff/admin/events": "events_enabled",
+  "/staff/admin/reading-programs": "reading_programs_enabled",
+  "/staff/admin/edi": "acquisition_enabled",
+  "/staff/admin/acquisition": "acquisition_enabled",
+  "/staff/admin/legal": "legal_services_enabled",
+  "/staff/admin/compliance": "compliance_enabled",
+  "/staff/admin/financial": "board_features_enabled",
+  "/staff/admin/annual-reports": "board_features_enabled",
+  "/staff/admin/board": "board_features_enabled",
+  "/staff/admin/strategic": "board_features_enabled",
+  "/staff/admin/treasurer": "financial_reports_enabled",
+  "/staff/admin/home-delivery-settings": "home_delivery_enabled",
+  "/staff/admin/migration-project": "migration_enabled",
+  "/staff/admin/audiobooks": "streaming_enabled",
+};
+
 export default function AdminSettingsHubPage() {
   const { t } = useTranslation();
+  const { isFeatureEnabled } = useOrganizationFeatures();
 
   const categories = useMemo<HubCategory[]>(
-    () => [
+    () => {
+      const all: HubCategory[] = [
       {
         id: "library-operations",
         title: t("adminSettingsHub.categories.libraryOperations"),
@@ -139,8 +168,21 @@ export default function AdminSettingsHubPage() {
           { label: t("adminSettingsHub.items.dataExport.label"), to: "/staff/admin/data-export", description: t("adminSettingsHub.items.dataExport.description") },
         ],
       },
-    ],
-    [t],
+      ];
+      // Hide links whose feature flag is off so staff don't hit a dead end;
+      // drop any category left empty. isFeatureEnabled returns true while
+      // features are still loading, so nothing flickers out then back in.
+      return all
+        .map((category) => ({
+          ...category,
+          items: category.items.filter((item) => {
+            const gate = ADMIN_FEATURE_GATES[item.to];
+            return !gate || isFeatureEnabled(gate);
+          }),
+        }))
+        .filter((category) => category.items.length > 0);
+    },
+    [t, isFeatureEnabled],
   );
 
   return (

@@ -5,17 +5,20 @@
 import { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
+import FeatureDisabledNotice from './FeatureDisabledNotice'
 
 interface RequireFeatureProps {
   children: ReactNode
   feature: string
+  // When the feature is off we render an in-place "turned off" notice instead
+  // of a bare 404. Pass an explicit `redirectTo` to keep the old redirect.
   redirectTo?: string
 }
 
 export default function RequireFeature({
   children,
   feature,
-  redirectTo = '/404',
+  redirectTo,
 }: RequireFeatureProps) {
   const { features, loading } = useOrganizationFeatures()
 
@@ -32,7 +35,11 @@ export default function RequireFeature({
   const isEnabled = typeof featureValue === 'boolean' ? featureValue : false
 
   if (!isEnabled) {
-    return <Navigate to={redirectTo} replace />
+    return redirectTo ? (
+      <Navigate to={redirectTo} replace />
+    ) : (
+      <FeatureDisabledNotice feature={feature} />
+    )
   }
 
   return <>{children}</>
