@@ -463,7 +463,7 @@ export default function BlogDetailPage(): React.ReactElement {
 
         {/* Table of Contents */}
         {headings.length >= 3 && (
-          <nav className="px-5 py-4 bg-lsc-cream/30 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700" aria-label="Table of contents">
+          <nav className="px-5 py-4 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700" aria-label="Table of contents">
             <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">In this post</p>
             <ul className="space-y-1">
               {headings.map((h) => (
