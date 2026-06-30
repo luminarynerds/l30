@@ -127,7 +127,7 @@
     "globals": "^17.7.0",
     "happy-dom": "^20.9.0",
     "jest-axe": "^10.0.0",
-    "knip": "^6.18.0",
+    "knip": "^6.23.0",
     "linkinator": "^7.6.1",
     "msw": "^2.14.6",
     "openapi-typescript": "^7.13.0",
