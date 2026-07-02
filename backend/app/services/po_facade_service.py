@@ -8,6 +8,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -566,12 +567,22 @@ class POFacadeService:
                 message="Order must be approved first"
             )
 
-        # Validate fund exists and is active
+        # Validate fund exists and is active; re-fetch with row lock before
+        # checking availability and mutating encumbered_amount (TOCTOU guard).
         fund = po.fund
         if not fund:
             raise ValidationError(
                 code=ErrorCode.INVALID_STATE,
                 message="Cannot submit PO - no fund assigned"
+            )
+        result = await self.db.execute(
+            select(Fund).where(Fund.id == fund.id).with_for_update()
+        )
+        fund = result.scalar_one_or_none()
+        if not fund:
+            raise ValidationError(
+                code=ErrorCode.INVALID_STATE,
+                message="Cannot submit PO - fund not found"
             )
         if fund.status != FundStatus.ACTIVE:
             raise ValidationError(

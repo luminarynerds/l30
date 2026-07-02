@@ -372,6 +372,29 @@ class AuditReversalStrategy:
                 action_type=str(audit_log.action),
             )
 
+        # Guard: the fine's current status must still be what the audit action
+        # set it to. If the fine has been modified since (e.g. waived then paid),
+        # reverting would clobber subsequent state.
+        expected_status_after_action = {
+            AuditAction.FEE_WAIVED: FineStatus.waived,
+            AuditAction.FEE_PAID: FineStatus.paid,
+        }.get(audit_log.action)
+
+        if expected_status_after_action is not None and fine.status != expected_status_after_action:
+            return CanRevertResult(
+                can_revert=False,
+                reason=(
+                    f"Fine {fine_id} is currently '{fine.status}' — it has been modified "
+                    f"since the '{audit_log.action}' action and cannot be safely reverted"
+                ),
+                action_type=str(audit_log.action),
+                details={
+                    "fine_id": fine_id,
+                    "current_status": str(fine.status),
+                    "expected_status": str(expected_status_after_action),
+                },
+            )
+
         previous_status = details.get("previous_status")
         if not previous_status:
             return CanRevertResult(
@@ -618,7 +641,10 @@ class AuditReversalStrategy:
         ip_address: Optional[str],
         user_agent: Optional[str],
     ) -> ReversalResult:
-        user = await get_user(self.db, audit_log.target_user_id)
+        result = await self.db.execute(
+            select(User).where(User.id == audit_log.target_user_id).with_for_update()
+        )
+        user = result.scalar_one_or_none()
         if not user:
             return ReversalResult(
                 success=False,
@@ -934,8 +960,14 @@ class AuditReversalStrategy:
                 message="Missing source or target user ID in merge details",
             )
 
-        source_user = await get_user(self.db, source_user_id)
-        target_user = await get_user(self.db, target_user_id)
+        result = await self.db.execute(
+            select(User).where(User.id == source_user_id).with_for_update()
+        )
+        source_user = result.scalar_one_or_none()
+        result = await self.db.execute(
+            select(User).where(User.id == target_user_id).with_for_update()
+        )
+        target_user = result.scalar_one_or_none()
 
         if not target_user:
             return ReversalResult(
@@ -1016,7 +1048,7 @@ class AuditReversalStrategy:
             )
 
         result = await self.db.execute(
-            select(Fine).where(Fine.id == fine_id)
+            select(Fine).where(Fine.id == fine_id).with_for_update()
         )
         fine = result.scalar_one_or_none()
 
@@ -1106,7 +1138,7 @@ class AuditReversalStrategy:
             )
 
         result = await self.db.execute(
-            select(Checkout).where(Checkout.id == checkout_id)
+            select(Checkout).where(Checkout.id == checkout_id).with_for_update()
         )
         checkout = result.scalar_one_or_none()
 
