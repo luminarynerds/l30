@@ -254,6 +254,7 @@ class CatalogItemResponse(CatalogItemBase):
     created_at: datetime | None = None
     updated_at: datetime | None = None
     lexile_number: int | None = None
+    total_checkouts: int = 0
     # Numeric reading-order position derived from series_number; NULL when the
     # freeform enumeration is missing or unparseable. Drives the "Book N in
     # [series]" + prev/next block on the item page.
