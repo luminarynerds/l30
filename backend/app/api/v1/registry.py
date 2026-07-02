@@ -1026,8 +1026,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     learning_quizzes = _lazy_import('app.api.v1.learning_quizzes')
     learning_gamification = _lazy_import('app.api.v1.learning_gamification')
     learning_sessions = _lazy_import('app.api.v1.learning_sessions')
+    learning_external_resources = _lazy_import('app.api.v1.learning_external_resources')
     engagement_surveys = _lazy_import('app.api.v1.engagement_surveys')
     app.include_router(learning.router, prefix="/api/v1", dependencies=_learn_deps)
+    app.include_router(learning_external_resources.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(learning_paths.router, prefix="/api/v1", dependencies=_learn_deps)
     app.include_router(
         learning_path_cohorts.router,
