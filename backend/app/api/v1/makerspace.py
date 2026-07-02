@@ -754,7 +754,7 @@ async def get_queue_status(
         queue.append(QueueJobItem(
             position=i + 1,
             job_number=job.job_number,
-            status=str(job.status),
+            status=job.status.value,
             estimated_time_minutes=job.estimated_print_time_minutes,
             resource_name=job.resource.name if job.resource else None,
             submitted_at=job.created_at.isoformat() if job.created_at else None

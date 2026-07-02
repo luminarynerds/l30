@@ -140,7 +140,7 @@ def format_link_response(link: HouseholdLink) -> HouseholdLinkResponse:
         requester_name=link.requester.full_name,
         target_parent_id=link.target_parent_id,
         target_parent_name=link.target_parent.full_name,
-        status=str(link.status),
+        status=link.status.value,
         message=link.message,
         decline_reason=link.decline_reason,
         created_at=link.created_at,
