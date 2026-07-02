@@ -153,7 +153,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
 
       const totalUnpaidFines = fineHistory.fines
         .filter((f) => f.status === 'unpaid')
-        .reduce((sum, f) => sum + f.amount - f.amount_paid, 0);
+        .reduce((sum, f) => sum + (parseFloat(String(f.amount)) - parseFloat(String(f.amount_paid))), 0);
 
       playSound('success');
       setPatronInfo({
@@ -227,7 +227,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       const fineHistory = await getPatronFineHistory(token, patron.id);
       const totalUnpaidFines = fineHistory.fines
         .filter((f) => f.status === 'unpaid')
-        .reduce((sum, f) => sum + f.amount - f.amount_paid, 0);
+        .reduce((sum, f) => sum + (parseFloat(String(f.amount)) - parseFloat(String(f.amount_paid))), 0);
 
       playSound('success');
       setPatronInfo({
@@ -417,7 +417,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
           ` : ''}
 
           <div class="footer">
-            <p>{t('streamlinedCheckout.thankYouForUsingOur')}</p>
+            <p>${t('streamlinedCheckout.thankYouForUsingOur')}</p>
             <p>Questions? Contact staff.</p>
           </div>
         </div>

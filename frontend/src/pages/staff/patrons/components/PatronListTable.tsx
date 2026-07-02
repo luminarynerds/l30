@@ -398,9 +398,9 @@ export function PatronListTable({
                           {patron.current_holds || 0}
                         </span>
                       </div>
-                      {patron.fines_balance > 0 && (
+                      {(patron.fines_balance ?? 0) > 0 && (
                         <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
-                          {fmt(patron.fines_balance)}
+                          {fmt(patron.fines_balance ?? 0)}
                         </span>
                       )}
                     </div>
@@ -499,9 +499,9 @@ export function PatronListTable({
                       {patron.current_holds || 0}
                     </span>
                   </div>
-                  {patron.fines_balance > 0 && (
+                  {(patron.fines_balance ?? 0) > 0 && (
                     <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
-                      {fmt(patron.fines_balance)}
+                      {fmt(patron.fines_balance ?? 0)}
                     </span>
                   )}
                 </div>
