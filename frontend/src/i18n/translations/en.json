@@ -6324,6 +6324,7 @@
     "title": "Collection memory -- annual",
     "subtitle": "How our collection has accumulated over time, by year, use case, and weeding condition.",
     "loading": "Loading...",
+    "resultCount": "{{count}} rows loaded",
     "empty": "No rationale data yet. Items get represented here as staff catalog with rationale.",
     "colYear": "Year",
     "colUseCase": "Use case",
@@ -9772,6 +9773,7 @@
       "intro": "Events where staff or system accessed this patron's PII. Visible to super_admin, director, and legal roles only.",
       "authRequired": "Authentication required",
       "loading": "Loading PII access events…",
+      "resultCount": "{{count}} PII access events loaded",
       "empty": "No PII access events for this patron in the selected range.",
       "applyFilters": "Apply filters",
       "filters": {

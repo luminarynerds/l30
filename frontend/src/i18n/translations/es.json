@@ -5067,6 +5067,9 @@
     "failedToSaveFund": "Failed to save fund",
     "manageVendorsPurchaseOrdersAnd": "Manage vendors, purchase orders, and acquisition funds"
   },
+  "collectionMemory": {
+    "resultCount": "{{count}} filas cargadas"
+  },
   "acquisitionVendors": {
     "failedToCreateVendor": "Failed to create vendor",
     "failedToUpdateVendor": "Failed to update vendor",
@@ -7816,6 +7819,9 @@
       "fines": "Fines",
       "history": "History",
       "communication": "Communication"
+    },
+    "piiAccess": {
+      "resultCount": "{{count}} eventos de acceso a PII cargados"
     },
     "bulk": {
       "blockSelected": "Block Selected",

@@ -191,19 +191,20 @@ export default function CollectionAnalyticsPage() {
             />
           </div>
         )}
-        <button
-          type="button"
-          onClick={handleSaveView}
-          aria-label="Save current date range as the default view"
-          className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose transition-colors"
-        >
-          {viewSaved ? (
-            <Check className="w-4 h-4" aria-hidden="true" />
-          ) : (
-            <Save className="w-4 h-4" aria-hidden="true" />
-          )}
-          {viewSaved ? 'Saved' : 'Save this view'}
-        </button>
+        <span role="status" aria-live="polite" className="ml-auto">
+          <button
+            type="button"
+            onClick={handleSaveView}
+            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose transition-colors"
+          >
+            {viewSaved ? (
+              <Check className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Save className="w-4 h-4" aria-hidden="true" />
+            )}
+            {viewSaved ? 'Saved' : 'Save this view'}
+          </button>
+        </span>
       </div>
 
       {/* Stats Cards */}

@@ -76,7 +76,7 @@ describe('CollectionAnalyticsPage save-view', () => {
     // pick a non-default preset
     fireEvent.click(screen.getByRole('button', { name: '7 days' }))
     fireEvent.click(
-      screen.getByRole('button', { name: /save current date range/i })
+      screen.getByRole('button', { name: /save this view/i })
     )
     await waitFor(() => {
       const stored = JSON.parse(localStorage.getItem(SAVED_VIEW_KEY) || '{}')

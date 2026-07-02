@@ -83,8 +83,9 @@ export function TerminalList({
       {/* Terminals list */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
+          <div role="status" aria-live="polite" className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+            <span className="sr-only">Loading terminals…</span>
           </div>
         ) : terminals.length === 0 ? (
           <div className="p-8 text-center">

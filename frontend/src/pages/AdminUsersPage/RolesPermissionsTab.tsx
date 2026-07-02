@@ -51,9 +51,9 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
     <div className="space-y-8">
       {/* Loading State */}
       {rolesLoading ? (
-        <div className="flex justify-center items-center py-20">
+        <div role="status" aria-live="polite" className="flex justify-center items-center py-20">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 text-lsc-rose motion-safe:animate-spin mx-auto mb-4" />
+            <Loader2 className="w-12 h-12 text-lsc-rose motion-safe:animate-spin mx-auto mb-4" aria-hidden="true" />
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
               Loading roles and permissions...
             </p>

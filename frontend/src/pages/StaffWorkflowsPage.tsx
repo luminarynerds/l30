@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/api/fetchApi';
+import { useToast } from '@/hooks/useToast'
 import {
   Play, Pause, Trash2, Eye, CheckCircle2,
   XCircle, AlertTriangle, Zap, GitBranch, Timer, Bell,
@@ -443,6 +444,7 @@ function TemplatesPanel({ onInstantiate }: { onInstantiate: (key: string) => voi
 
 export default function StaffWorkflowsPage() {
   const queryClient = useQueryClient()
+  const { toast } = useToast()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [tab, setTab] = useState<'workflows' | 'templates'>('workflows')
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
@@ -467,6 +469,10 @@ export default function StaffWorkflowsPage() {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
       queryClient.invalidateQueries({ queryKey: ['workflow-executions', selectedId] })
       queryClient.invalidateQueries({ queryKey: ['workflow-detail', selectedId] })
+      toast({ message: 'Workflow run started', type: 'success' })
+    },
+    onError: () => {
+      toast({ message: 'Failed to run workflow', type: 'error' })
     },
   })
 
@@ -475,6 +481,10 @@ export default function StaffWorkflowsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
       queryClient.invalidateQueries({ queryKey: ['workflow-detail', selectedId] })
+      toast({ message: 'Workflow status updated', type: 'success' })
+    },
+    onError: () => {
+      toast({ message: 'Failed to update workflow status', type: 'error' })
     },
   })
 
@@ -494,11 +504,13 @@ export default function StaffWorkflowsPage() {
     },
     onSuccess: () => {
       setSelectedId(null)
+      toast({ message: 'Workflow deleted', type: 'success' })
     },
     onError: (_err, _id, context) => {
       if (context?.previous) {
         queryClient.setQueryData(context.queryKey, context.previous)
       }
+      toast({ message: 'Failed to delete workflow', type: 'error' })
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
@@ -511,6 +523,10 @@ export default function StaffWorkflowsPage() {
     onSuccess: () => {
       setTab('workflows')
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
+      toast({ message: 'Workflow created from template', type: 'success' })
+    },
+    onError: () => {
+      toast({ message: 'Failed to create workflow from template', type: 'error' })
     },
   })
 

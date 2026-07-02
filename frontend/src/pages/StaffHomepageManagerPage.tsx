@@ -85,11 +85,14 @@ type ToastType = 'success' | 'error'
 
 function Toast({ message, type, onDismiss }: { message: string; type: ToastType; onDismiss: () => void }) {
   return (
-    <div className={clsx(
-      'fixed top-4 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium animate-in slide-in-from-right',
-      type === 'success' ? 'bg-status-success-600 text-white' : 'bg-status-danger-600 text-white',
-    )}>
-      {type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+    <div
+      role={type === 'success' ? 'status' : 'alert'}
+      aria-live={type === 'success' ? 'polite' : 'assertive'}
+      className={clsx(
+        'fixed top-4 right-4 z-[60] flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium animate-in slide-in-from-right',
+        type === 'success' ? 'bg-status-success-600 text-white' : 'bg-status-danger-600 text-white',
+      )}>
+      {type === 'success' ? <Check className="w-4 h-4" aria-hidden="true" /> : <AlertCircle className="w-4 h-4" aria-hidden="true" />}
       {message}
       <button onClick={onDismiss} className="ml-2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] hover:bg-lsc-white/20 rounded-lg" aria-label={t('aria.account.dismiss')}>
         <X className="w-3.5 h-3.5" />

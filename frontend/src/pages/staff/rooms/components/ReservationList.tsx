@@ -141,13 +141,14 @@ export function ReservationList({
       </div>
 
       {/* Reservations Table */}
+      <div aria-live="polite">
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
         </div>
       ) : !reservations || reservations.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
+          <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" aria-hidden="true" />
           <p>No reservations found</p>
           {(reservationStatus || reservationDateFrom || reservationDateTo) && (
             <p className="text-sm mt-1">{t('reservationList.tryAdjustingYourFilters')}</p>
@@ -217,6 +218,7 @@ export function ReservationList({
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }

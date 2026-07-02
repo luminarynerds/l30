@@ -225,7 +225,10 @@ export default function BulkMessageModal({
       )}
 
       {step === 'result' && result && (
-        <div className="space-y-4">
+        <div className="space-y-4" role="status" aria-live="polite">
+          <p className="sr-only">
+            Message send complete: {result.sent} sent, {result.capped} capped, {result.failed} failed, {result.skipped} skipped.
+          </p>
           <div className="grid grid-cols-4 gap-2 text-center">
             <Stat label="Sent" value={result.sent} tone="ok" />
             <Stat label="Capped" value={result.capped} tone="warn" />

@@ -133,6 +133,14 @@ export function PatronPIIAccessTab({ patronId }: PatronPIIAccessTabProps) {
         </button>
       </div>
 
+      {/* Persistent live region: survives the loading/results swap below so
+          screen readers get one announcement instead of a torn-down node */}
+      <div role="status" aria-live="polite" className="sr-only">
+        {loading
+          ? t("staffPatrons.piiAccess.loading")
+          : t("staffPatrons.piiAccess.resultCount", { count: String(entries.length) })}
+      </div>
+
       {loading && (
         <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
           <Loader2 className="w-6 h-6 mx-auto motion-safe:animate-spin opacity-60" aria-hidden />
