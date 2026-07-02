@@ -5,6 +5,7 @@
 import { X, Loader2 } from 'lucide-react'
 import { type Equipment, type MaintenanceType } from '../../api/equipment-api'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { t } from '@/i18n'
 
 const MAINTENANCE_TYPES: MaintenanceType[] = [
   'routine_check', 'cleaning', 'software_update', 'hardware_repair', 'battery_replacement',
@@ -47,9 +48,10 @@ export function MaintenanceFormModal({
           </h2>
           <button
             onClick={onClose}
+            aria-label={t('aria.maintenanceFormModal.closeModal', 'Close')}
             className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         <form onSubmit={onSubmit} className="p-6 space-y-4">
