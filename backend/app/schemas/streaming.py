@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.streaming import (
     StreamingCheckoutStatus,
@@ -25,7 +25,7 @@ class StreamingServiceConfigBase(BaseModel):
     is_active: bool = True
     api_base_url: str
     library_id: str | None = None
-    cost_per_checkout: Decimal = Decimal("0.00")
+    cost_per_checkout: MoneyDecimal = Decimal("0.00")
     app_deep_link_template: str | None = None
     web_deep_link_template: str | None = None
 
@@ -41,7 +41,7 @@ class StreamingServiceConfigUpdate(StrictInputSchema):
     api_key: str | None = None
     api_secret: str | None = None
     library_id: str | None = None
-    cost_per_checkout: Decimal | None = None
+    cost_per_checkout: MoneyDecimal | None = None
     app_deep_link_template: str | None = None
     web_deep_link_template: str | None = None
 
@@ -63,12 +63,12 @@ class StreamingBudgetCreate(StrictInputSchema):
     service_config_id: int
     fiscal_year: int
     fiscal_month: int | None = None
-    allocated_amount: Decimal
+    allocated_amount: MoneyDecimal
     max_checkouts: int | None = None
 
 
 class StreamingBudgetUpdate(StrictInputSchema):
-    allocated_amount: Decimal | None = None
+    allocated_amount: MoneyDecimal | None = None
     max_checkouts: int | None = None
 
 
@@ -78,9 +78,9 @@ class StreamingBudgetResponse(BaseModel):
     service_name: str | None = None
     fiscal_year: int
     fiscal_month: int | None = None
-    allocated_amount: Decimal
-    spent_amount: Decimal
-    remaining_amount: Decimal
+    allocated_amount: MoneyDecimal
+    spent_amount: MoneyDecimal
+    remaining_amount: MoneyDecimal
     max_checkouts: int | None = None
     current_checkouts: int
     remaining_checkouts: int | None = None
@@ -204,7 +204,7 @@ class StreamingCheckoutResponse(BaseModel):
     checked_out_at: datetime
     expires_at: datetime | None = None
     returned_at: datetime | None = None
-    cost: Decimal
+    cost: MoneyDecimal
     item_title: str | None = None
     item_content_type: StreamingContentType | None = None
     cover_url: str | None = None
@@ -253,7 +253,7 @@ class StreamingUsageStatsCreate(StrictInputSchema):
     stat_date: datetime
     total_checkouts: int = 0
     unique_patrons: int = 0
-    total_cost: Decimal = Decimal("0.00")
+    total_cost: MoneyDecimal = Decimal("0.00")
     checkouts_by_type: str | None = None
     top_items: str | None = None
 
@@ -265,8 +265,8 @@ class StreamingUsageStatsResponse(BaseModel):
     stat_date: datetime
     total_checkouts: int
     unique_patrons: int
-    total_cost: Decimal
-    cost_per_checkout: Decimal = Decimal("0.00")
+    total_cost: MoneyDecimal
+    cost_per_checkout: MoneyDecimal = Decimal("0.00")
     checkouts_by_type: dict | None = None
     top_items: list[dict] | None = None
     created_at: datetime | None = None
@@ -277,16 +277,16 @@ class StreamingUsageStatsResponse(BaseModel):
 class StreamingDashboardStats(BaseModel):
     # Overall stats
     total_checkouts_this_month: int
-    total_cost_this_month: Decimal
+    total_cost_this_month: MoneyDecimal
     unique_patrons_this_month: int
-    average_cost_per_checkout: Decimal
+    average_cost_per_checkout: MoneyDecimal
 
     # Per-service breakdown
     service_stats: list[dict]
 
     # Budget utilization
-    total_budget_allocated: Decimal
-    total_budget_spent: Decimal
+    total_budget_allocated: MoneyDecimal
+    total_budget_spent: MoneyDecimal
     budget_utilization_percentage: float
 
     # Trending
@@ -305,7 +305,7 @@ class CollectionDevelopmentReport(BaseModel):
     most_active_content_types: list[dict]
 
     # Cost analysis
-    total_cost: Decimal
+    total_cost: MoneyDecimal
     cost_by_service: dict
     cost_by_content_type: dict
     cost_per_checkout_by_service: dict

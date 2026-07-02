@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # ============================================================================
@@ -160,7 +160,7 @@ class CollectionStatisticsBase(BaseModel):
     video_materials: int = 0
     other_materials: int = 0
     current_serial_subscriptions: int = 0
-    total_collection_value: Optional[Decimal] = None
+    total_collection_value: Optional[MoneyDecimal] = None
     notes: Optional[str] = None
 
 
@@ -491,7 +491,7 @@ class PeerLibraryBase(BaseModel):
     state: Optional[str] = Field(None, min_length=2, max_length=2)
     city: Optional[str] = Field(None, max_length=100)
     population_served: Optional[int] = Field(None, ge=0)
-    total_operating_expenditure: Optional[Decimal] = None
+    total_operating_expenditure: Optional[MoneyDecimal] = None
     total_staff_fte: Optional[float] = None
     collection_size: Optional[int] = Field(None, ge=0)
     service_area_sq_miles: Optional[float] = None
@@ -509,7 +509,7 @@ class PeerLibraryUpdate(StrictInputSchema):
     state: Optional[str] = Field(None, min_length=2, max_length=2)
     city: Optional[str] = Field(None, max_length=100)
     population_served: Optional[int] = Field(None, ge=0)
-    total_operating_expenditure: Optional[Decimal] = None
+    total_operating_expenditure: Optional[MoneyDecimal] = None
     total_staff_fte: Optional[float] = None
     collection_size: Optional[int] = Field(None, ge=0)
     service_area_sq_miles: Optional[float] = None
@@ -540,10 +540,10 @@ class PeerComparisonDataBase(BaseModel):
     electronic_collection: Optional[int] = None
     audio_collection: Optional[int] = None
     video_collection: Optional[int] = None
-    total_operating_revenue: Optional[Decimal] = None
-    total_operating_expenditure: Optional[Decimal] = None
-    collection_expenditure: Optional[Decimal] = None
-    staff_expenditure: Optional[Decimal] = None
+    total_operating_revenue: Optional[MoneyDecimal] = None
+    total_operating_expenditure: Optional[MoneyDecimal] = None
+    collection_expenditure: Optional[MoneyDecimal] = None
+    staff_expenditure: Optional[MoneyDecimal] = None
     total_staff_fte: Optional[float] = None
     librarian_fte: Optional[float] = None
     circulation_per_capita: Optional[float] = None

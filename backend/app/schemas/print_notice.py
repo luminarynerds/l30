@@ -7,7 +7,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.print_notice import (
     PrintNoticeBatchStatus, PrintNoticeStatus, PrintNoticeType
@@ -108,9 +108,9 @@ class PrintNoticeResponse(BaseModel):
     fine_id: Optional[int] = None
     pdf_file_path: Optional[str] = None
     pdf_generated_at: Optional[datetime] = None
-    print_cost: Decimal
-    postage_cost: Decimal
-    total_cost: Decimal
+    print_cost: MoneyDecimal
+    postage_cost: MoneyDecimal
+    total_cost: MoneyDecimal
     pages: int
     scheduled_for: Optional[datetime] = None
     printed_at: Optional[datetime] = None
@@ -155,9 +155,9 @@ class PrintNoticeBatchResponse(BaseModel):
     auto_close_at: Optional[datetime] = None
     notice_count: int
     page_count: int
-    total_print_cost: Decimal
-    total_postage_cost: Decimal
-    total_cost: Decimal
+    total_print_cost: MoneyDecimal
+    total_postage_cost: MoneyDecimal
+    total_cost: MoneyDecimal
     merged_pdf_path: Optional[str] = None
     manifest_pdf_path: Optional[str] = None
     opened_at: datetime
@@ -215,20 +215,20 @@ class ReturnedMailBulkRequest(StrictInputSchema):
 # ============================================================================
 
 class CostConfigUpdate(StrictInputSchema):
-    cost_per_page: Optional[Decimal] = Field(None, ge=0)
-    first_class_letter: Optional[Decimal] = Field(None, ge=0)
-    first_class_large_envelope: Optional[Decimal] = Field(None, ge=0)
-    presort_standard: Optional[Decimal] = Field(None, ge=0)
+    cost_per_page: Optional[MoneyDecimal] = Field(None, ge=0)
+    first_class_letter: Optional[MoneyDecimal] = Field(None, ge=0)
+    first_class_large_envelope: Optional[MoneyDecimal] = Field(None, ge=0)
+    presort_standard: Optional[MoneyDecimal] = Field(None, ge=0)
     large_envelope_page_threshold: Optional[int] = Field(None, ge=1)
     notes: Optional[str] = None
 
 
 class CostConfigResponse(BaseModel):
     id: int
-    cost_per_page: Decimal
-    first_class_letter: Decimal
-    first_class_large_envelope: Decimal
-    presort_standard: Decimal
+    cost_per_page: MoneyDecimal
+    first_class_letter: MoneyDecimal
+    first_class_large_envelope: MoneyDecimal
+    presort_standard: MoneyDecimal
     large_envelope_page_threshold: int
     is_active: bool
     effective_from: datetime
@@ -259,7 +259,7 @@ class PrintNoticeHistoryResponse(BaseModel):
     mailed_at: Optional[datetime] = None
     returned: bool
     return_reason: Optional[str] = None
-    total_cost: Decimal
+    total_cost: MoneyDecimal
     context_summary: Optional[str] = None
     created_at: datetime | None = None
     class Config:

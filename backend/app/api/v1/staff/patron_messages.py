@@ -104,11 +104,11 @@ async def list_print_queue(
             patron_city=patron.city,
             patron_state=patron.state,
             patron_zip_code=patron.zip_code,
-            message_type=str(msg.message_type),
+            message_type=msg.message_type.value,
             subject=msg.subject,
             body=msg.body,
             sent_at=msg.sent_at,
-            status=str(msg.status),
+            status=msg.status.value,
         )
         for msg, patron in rows_q.all()
     ]
