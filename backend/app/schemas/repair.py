@@ -6,14 +6,14 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 class RepairRecordCreate(StrictInputSchema):
     catalog_item_id: int
     repair_type: str
     damage_description: str | None = None
-    estimated_cost: Decimal | None = None
+    estimated_cost: MoneyDecimal | None = None
     fund_id: int | None = None
     vendor_id: int | None = None
     notes: str | None = None
@@ -23,8 +23,8 @@ class RepairRecordUpdate(StrictInputSchema):
     repair_type: str | None = None
     damage_description: str | None = None
     repair_notes: str | None = None
-    estimated_cost: Decimal | None = None
-    actual_cost: Decimal | None = None
+    estimated_cost: MoneyDecimal | None = None
+    actual_cost: MoneyDecimal | None = None
     fund_id: int | None = None
     vendor_id: int | None = None
     expected_return_date: date | None = None
@@ -35,7 +35,7 @@ class RepairStatusUpdate(StrictInputSchema):
     notes: str | None = None
     sent_date: date | None = None
     returned_date: date | None = None
-    actual_cost: Decimal | None = None
+    actual_cost: MoneyDecimal | None = None
 
 
 class RepairRecordResponse(BaseModel):
@@ -48,8 +48,8 @@ class RepairRecordResponse(BaseModel):
     status: str
     damage_description: str | None
     repair_notes: str | None
-    estimated_cost: Decimal | None
-    actual_cost: Decimal | None
+    estimated_cost: MoneyDecimal | None
+    actual_cost: MoneyDecimal | None
     fund_id: int | None
     vendor_id: int | None
     vendor_name: str | None = None
@@ -76,5 +76,5 @@ class RepairDashboardResponse(BaseModel):
     at_bindery_count: int
     completed_this_month: int
     avg_turnaround_days: float | None
-    total_cost_this_month: Decimal
-    total_cost_this_year: Decimal
+    total_cost_this_month: MoneyDecimal
+    total_cost_this_year: MoneyDecimal

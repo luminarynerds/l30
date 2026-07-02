@@ -7,7 +7,7 @@ from typing import Optional, List, Dict
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 class PrintJobCreateRequest(StrictInputSchema):
@@ -40,7 +40,7 @@ class PrintJobResponse(BaseModel):
     color_mode: str
     paper_size: str
     double_sided: bool
-    cost: Decimal
+    cost: MoneyDecimal
     cost_breakdown: Optional[Dict] = None
     printer_name: Optional[str] = None
     release_code: Optional[str] = None
@@ -65,10 +65,10 @@ class PrintCostEstimate(BaseModel):
     copies: int
     color_mode: str
     double_sided: bool
-    cost_per_page: Decimal
-    subtotal: Decimal
-    discount: Decimal = Decimal("0.00")
-    total: Decimal
+    cost_per_page: MoneyDecimal
+    subtotal: MoneyDecimal
+    discount: MoneyDecimal = Decimal("0.00")
+    total: MoneyDecimal
 
 
 class PrinterResponse(BaseModel):

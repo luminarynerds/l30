@@ -7,7 +7,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from ._base import StrictInputSchema
+from ._base import MoneyDecimal, StrictInputSchema
 
 
 # ============================================================================
@@ -30,7 +30,7 @@ class AttendanceSessionCreate(StrictInputSchema):
     session_name: str = Field(..., min_length=1, max_length=255)
     session_date: date
     head_count_mode: bool = Field(default=False, description="Enable head count mode for large events")
-    event_cost: Optional[Decimal] = Field(None, ge=0, description="Total event cost for ROI calculation")
+    event_cost: Optional[MoneyDecimal] = Field(None, ge=0, description="Total event cost for ROI calculation")
     cost_notes: Optional[str] = None
     survey_enabled: bool = Field(default=True)
     survey_link: Optional[str] = Field(None, max_length=500)
@@ -42,7 +42,7 @@ class AttendanceSessionUpdate(StrictInputSchema):
     head_count_mode: Optional[bool] = None
     head_count_total: Optional[int] = Field(None, ge=0)
     head_count_by_age: Optional[dict] = None
-    event_cost: Optional[Decimal] = Field(None, ge=0)
+    event_cost: Optional[MoneyDecimal] = Field(None, ge=0)
     cost_notes: Optional[str] = None
     survey_enabled: Optional[bool] = None
     survey_link: Optional[str] = Field(None, max_length=500)
@@ -65,7 +65,7 @@ class AttendanceSessionResponse(BaseModel):
     total_pre_registered: int
     total_card_scans: int
     total_qr_scans: int
-    event_cost: Optional[Decimal] = None
+    event_cost: Optional[MoneyDecimal] = None
     cost_notes: Optional[str] = None
     survey_enabled: bool
     survey_link: Optional[str] = None
@@ -78,7 +78,7 @@ class AttendanceSessionResponse(BaseModel):
     updated_at: datetime | None = None
     # Computed fields
     effective_total: Optional[int] = Field(None, description="Total attendance including head count")
-    cost_per_attendee: Optional[Decimal] = Field(None, description="ROI: cost per attendee")
+    cost_per_attendee: Optional[MoneyDecimal] = Field(None, description="ROI: cost per attendee")
 
     class Config:
         from_attributes = True
@@ -97,7 +97,7 @@ class AttendanceSessionSummary(BaseModel):
     total_checked_in: int
     head_count_total: int
     effective_total: int
-    cost_per_attendee: Optional[Decimal] = None
+    cost_per_attendee: Optional[MoneyDecimal] = None
 
     class Config:
         from_attributes = True
@@ -224,8 +224,8 @@ class AttendanceTrendResponse(BaseModel):
     total_walk_ins: int
     total_repeat_attendees: int
     total_new_attendees: int
-    total_cost: Decimal
-    cost_per_attendee: Decimal
+    total_cost: MoneyDecimal
+    cost_per_attendee: MoneyDecimal
     age_distribution: Optional[dict] = None
     method_distribution: Optional[dict] = None
 
@@ -237,8 +237,8 @@ class ROIReport(BaseModel):
     period_label: str
     total_events: int
     total_attendance: int
-    total_cost: Decimal
-    cost_per_attendee: Decimal
+    total_cost: MoneyDecimal
+    cost_per_attendee: MoneyDecimal
     repeat_rate: float = Field(description="Percentage of repeat attendees")
     top_programs: list[dict] = Field(description="Top programs by attendance")
     cost_breakdown: Optional[dict] = None

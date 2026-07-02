@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.acquisition import (FundStatus, PurchaseOrderStatus,
                                   SelectionPriority, SelectionSource)
@@ -55,7 +55,7 @@ class FundBase(BaseModel):
     name: str = Field(..., max_length=255)
     description: str | None = None
     fiscal_year: int
-    allocated_amount: Decimal = Field(Decimal("0.00"), ge=0)
+    allocated_amount: MoneyDecimal = Field(Decimal("0.00"), ge=0)
 
 
 class FundCreate(StrictInputSchema, FundBase):
@@ -67,15 +67,15 @@ class FundUpdate(StrictInputSchema):
     name: str | None = Field(None, max_length=255)
     description: str | None = None
     fiscal_year: int | None = None
-    allocated_amount: Decimal | None = Field(None, ge=0)
+    allocated_amount: MoneyDecimal | None = Field(None, ge=0)
     status: FundStatus | None = None
 
 
 class FundResponse(FundBase):
     id: int
-    encumbered_amount: Decimal
-    spent_amount: Decimal
-    available_amount: Decimal
+    encumbered_amount: MoneyDecimal
+    spent_amount: MoneyDecimal
+    available_amount: MoneyDecimal
     status: str
     created_at: datetime | None = None
     class Config:
@@ -101,7 +101,7 @@ class VendorBase(BaseModel):
     notes: str | None = None
     code: str | None = Field(None, max_length=50)
     website: str | None = Field(None, max_length=255)
-    discount_percentage: Decimal | None = Field(None, ge=0, le=100)
+    discount_percentage: MoneyDecimal | None = Field(None, ge=0, le=100)
 
 
 class VendorCreate(StrictInputSchema, VendorBase):
@@ -119,7 +119,7 @@ class VendorUpdate(StrictInputSchema):
     is_active: bool | None = None
     code: str | None = Field(None, max_length=50)
     website: str | None = Field(None, max_length=255)
-    discount_percentage: Decimal | None = Field(None, ge=0, le=100)
+    discount_percentage: MoneyDecimal | None = Field(None, ge=0, le=100)
 
 
 class VendorResponse(VendorBase):
@@ -138,7 +138,7 @@ class SelectionItemBase(BaseModel):
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=20)
     cover_url: str | None = None
-    estimated_price: Decimal | None = None
+    estimated_price: MoneyDecimal | None = None
     notes: str | None = None
     priority: SelectionPriority = SelectionPriority.MEDIUM
 
@@ -178,7 +178,7 @@ class POItemBase(BaseModel):
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
     quantity: int = Field(1, ge=1)
-    unit_price: Decimal = Field(Decimal("0.00"), ge=0)
+    unit_price: MoneyDecimal = Field(Decimal("0.00"), ge=0)
     notes: str | None = None
 
 
@@ -191,7 +191,7 @@ class POItemUpdate(StrictInputSchema):
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
     quantity: int | None = Field(None, ge=1)
-    unit_price: Decimal | None = Field(None, ge=0)
+    unit_price: MoneyDecimal | None = Field(None, ge=0)
     notes: str | None = None
 
 
@@ -199,7 +199,7 @@ class POItemResponse(POItemBase):
     id: int
     purchase_order_id: int
     received_quantity: int
-    line_total: Decimal
+    line_total: MoneyDecimal
     is_fully_received: bool
     catalog_item_id: int | None
     created_at: datetime | None = None
@@ -234,7 +234,7 @@ class PurchaseOrderResponse(PurchaseOrderBase):
     id: int
     po_number: str
     status: PurchaseOrderStatus
-    total_amount: Decimal
+    total_amount: MoneyDecimal
     total_items: int
     vendor_name: str | None
     fund_name: str | None
@@ -317,7 +317,7 @@ class FundSuggestion(BaseModel):
     id: int
     code: str
     name: str
-    available_amount: Decimal
+    available_amount: MoneyDecimal
 
 
 class BudgetValidationResponse(BaseModel):
@@ -325,13 +325,13 @@ class BudgetValidationResponse(BaseModel):
     fund_id: int | None
     fund_code: str | None
     fund_name: str | None
-    available_amount: Decimal
-    order_total: Decimal
-    remaining_after_order: Decimal
+    available_amount: MoneyDecimal
+    order_total: MoneyDecimal
+    remaining_after_order: MoneyDecimal
     usage_percentage: float  # How much of available would be used (0-100+)
     warning_level: str  # "none", "warning" (>75%), "danger" (>100%)
     message: str
-    exceeds_budget_by: Decimal | None = None  # Amount over budget if any
+    exceeds_budget_by: MoneyDecimal | None = None  # Amount over budget if any
     suggested_funds: list[FundSuggestion] = []  # Alternative funds with enough balance
 
 
@@ -347,14 +347,14 @@ class BatchApproveResult(BaseModel):
     po_number: str
     success: bool
     error: str | None = None
-    total_amount: Decimal | None = None
+    total_amount: MoneyDecimal | None = None
 
 
 class BatchApproveResponse(BaseModel):
     total_requested: int
     approved_count: int
     failed_count: int
-    total_amount_approved: Decimal
+    total_amount_approved: MoneyDecimal
     results: list[BatchApproveResult]
 
 
@@ -406,7 +406,7 @@ class TemplateItemBase(BaseModel):
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=50)
     quantity: int = Field(1, ge=1)
-    unit_price: Decimal | None = None
+    unit_price: MoneyDecimal | None = None
     notes: str | None = None
 
 
@@ -472,7 +472,7 @@ class AddInsightToSelectionRequest(StrictInputSchema):
     title: str = Field(..., max_length=500)
     author: str | None = Field(None, max_length=255)
     isbn: str | None = Field(None, max_length=20)
-    estimated_price: Decimal | None = None
+    estimated_price: MoneyDecimal | None = None
     notes: str | None = None
     priority: SelectionPriority = SelectionPriority.MEDIUM
     source: SelectionSource = SelectionSource.MANUAL

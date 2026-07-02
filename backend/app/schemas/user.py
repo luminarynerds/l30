@@ -17,7 +17,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, BeforeValidator
 
-from ._base import StrictInputSchema
+from ._base import MoneyDecimal, StrictInputSchema
 
 from ..models.user import UserRole
 
@@ -173,7 +173,7 @@ class UserResponse(BaseModel):
     # List-view aggregates (populated by staff patron list endpoint; 0 elsewhere)
     current_checkouts: int = 0
     current_holds: int = 0
-    fines_balance: Decimal = Decimal("0.00")
+    fines_balance: MoneyDecimal = Decimal("0.00")
 
     class Config:
         from_attributes = True

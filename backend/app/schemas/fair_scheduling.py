@@ -8,7 +8,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # =============================================================================
@@ -340,11 +340,11 @@ class PayrollPolicyResponse(BaseModel):
 
 class PayrollPolicyUpdate(StrictInputSchema):
     # Decimal (not float) so values bind cleanly to the NUMERIC columns.
-    overtime_multiplier: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
-    holiday_multiplier: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
-    weekend_differential: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
-    evening_differential: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
-    default_ot_threshold_hours: Optional[Decimal] = Field(default=None, ge=Decimal("20.0"), le=Decimal("60.0"))
+    overtime_multiplier: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
+    holiday_multiplier: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
+    weekend_differential: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
+    evening_differential: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
+    default_ot_threshold_hours: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("20.0"), le=Decimal("60.0"))
     evening_start_local: Optional[time] = None
 
     @field_validator("evening_start_local")
