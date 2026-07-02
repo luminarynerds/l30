@@ -181,8 +181,9 @@ export default function EbookDetailPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+      <div className="flex items-center justify-center min-h-[50vh]" role="status" aria-live="polite">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+        <span className="sr-only">{t('common.loading', 'Loading…')}</span>
       </div>
     )
   }

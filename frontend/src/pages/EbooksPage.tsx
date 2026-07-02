@@ -281,8 +281,9 @@ export default function EbooksPage(): React.ReactElement {
         </div>
 
         {isLoading && (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
+          <div className="flex items-center justify-center py-20" role="status" aria-live="polite">
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
+            <span className="sr-only">{t('common.loading', 'Loading…')}</span>
           </div>
         )}
 
