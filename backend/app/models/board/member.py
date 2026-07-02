@@ -4,11 +4,11 @@ from ..mixins import TimestampMixin
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class BoardPosition(str, Enum):
+class BoardPosition(StrEnum):
     PRESIDENT = "president"
     VICE_PRESIDENT = "vice_president"
     SECRETARY = "secretary"

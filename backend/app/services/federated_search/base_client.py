@@ -7,21 +7,21 @@ from app.core.logging import get_logger
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Dict, List, Optional
 from app.core.datetime_utils import utc_now
 
 logger = get_logger(__name__)
 
 
-class ProtocolType(str, Enum):
+class ProtocolType(StrEnum):
     Z3950 = "z3950"
     SRU = "sru"
     SRU_SOAP = "sru_soap"
     SRU_REST = "sru_rest"
 
 
-class SearchResultType(str, Enum):
+class SearchResultType(StrEnum):
     BIBLIOGRAPHIC = "bibliographic"
     AUTHORITY = "authority"
     HOLDINGS = "holdings"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String, Text, Boolean
 from sqlalchemy.orm import relationship
@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class HouseholdLinkStatus(str, Enum):
+class HouseholdLinkStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     DECLINED = "declined"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
@@ -13,7 +13,7 @@ from ..core.database import Base
 from ..core.branding import branding
 
 
-class ConfidentialityStrength(str, Enum):
+class ConfidentialityStrength(StrEnum):
     STRICT = "strict"
     STANDARD = "standard"
     LIMITED = "limited"
@@ -349,7 +349,7 @@ class LocalComplianceConfig(Base):
     last_reviewed_by_id = Column(Integer, nullable=True)
 
 
-class RegulationMonitoringSource(str, Enum):
+class RegulationMonitoringSource(StrEnum):
     STATE_LIBRARY = "state_library"
     STATE_LEGISLATURE = "state_legislature"
     FEDERAL = "federal"
@@ -359,7 +359,7 @@ class RegulationMonitoringSource(str, Enum):
     MANUAL = "manual"
 
 
-class RegulationChangeStatus(str, Enum):
+class RegulationChangeStatus(StrEnum):
     PROPOSED = "proposed"
     PENDING = "pending"
     ENACTED = "enacted"
@@ -458,7 +458,7 @@ class RegulationAlert(Base):
     notification_recipients = Column(JSON, nullable=True)  # List of user IDs, server_default=func.now())
 
 
-class VPATConformanceLevel(str, Enum):
+class VPATConformanceLevel(StrEnum):
     SUPPORTS = "supports"
     PARTIALLY_SUPPORTS = "partially_supports"
     DOES_NOT_SUPPORT = "does_not_support"
@@ -540,7 +540,7 @@ class VPATCriterion(Base):
     screenshots = Column(JSON, nullable=True)  # URLs to evidence screenshots, server_default=func.now())
 
 
-class ComplianceDashboardWidget(str, Enum):
+class ComplianceDashboardWidget(StrEnum):
     UPCOMING_DEADLINES = "upcoming_deadlines"
     REGULATION_ALERTS = "regulation_alerts"
     COMPLIANCE_SCORE = "compliance_score"

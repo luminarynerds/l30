@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -30,13 +30,13 @@ from ..core.database import Base
 # ============================================================================
 
 
-class PublisherType(str, Enum):
+class PublisherType(StrEnum):
     publisher = "publisher"           # Main publisher
     imprint = "imprint"              # Sub-label/imprint of a publisher
     independent = "independent"      # Self-published or independent
 
 
-class PublisherRegion(str, Enum):
+class PublisherRegion(StrEnum):
     north_america = "north_america"
     europe = "europe"
     asia = "asia"
@@ -46,7 +46,7 @@ class PublisherRegion(str, Enum):
     world = "world"
 
 
-class OutOfPrintStatus(str, Enum):
+class OutOfPrintStatus(StrEnum):
     in_print = "in_print"
     limited_availability = "limited_availability"
     out_of_print = "out_of_print"
@@ -54,7 +54,7 @@ class OutOfPrintStatus(str, Enum):
     reprinting = "reprinting"
 
 
-class ContentRatingSystem(str, Enum):
+class ContentRatingSystem(StrEnum):
     teen = "teen"                   # All ages (Shonen)
     young_adult = "young_adult"     # Young adult (Shojo)
     mature = "mature"               # Mature (Seinen)

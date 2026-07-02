@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from decimal import Decimal
 
 from sqlalchemy import (
@@ -19,7 +19,7 @@ from app.models.mixins import TimestampMixin
 
 # -- Enums ------------------------------------------------------------------
 
-class PublicationFrequency(str, Enum):
+class PublicationFrequency(StrEnum):
     daily = "daily"
     weekly = "weekly"
     biweekly = "biweekly"
@@ -32,7 +32,7 @@ class PublicationFrequency(str, Enum):
     irregular = "irregular"
 
 
-class SubscriptionRenewalStatus(str, Enum):
+class SubscriptionRenewalStatus(StrEnum):
     active = "active"
     pending_renewal = "pending_renewal"
     renewed = "renewed"
@@ -40,7 +40,7 @@ class SubscriptionRenewalStatus(str, Enum):
     expired = "expired"
 
 
-class SerialIssueStatus(str, Enum):
+class SerialIssueStatus(StrEnum):
     expected = "expected"
     received = "received"
     claimed = "claimed"
@@ -49,14 +49,14 @@ class SerialIssueStatus(str, Enum):
     bound = "bound"
 
 
-class ClaimType(str, Enum):
+class ClaimType(StrEnum):
     not_received = "not_received"
     damaged_in_shipping = "damaged_in_shipping"
     wrong_issue = "wrong_issue"
     duplicate = "duplicate"
 
 
-class ClaimResolution(str, Enum):
+class ClaimResolution(StrEnum):
     received_replacement = "received_replacement"
     credited = "credited"
     no_response = "no_response"

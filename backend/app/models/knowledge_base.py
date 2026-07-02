@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (JSON, Boolean, Column, DateTime, ForeignKey, Index,
                         Integer, String, Text)
 from sqlalchemy.orm import relationship
@@ -11,7 +11,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class ContentType(str, Enum):
+class ContentType(StrEnum):
     POLICY = "policy"
     PROCEDURE = "procedure"
     HOW_TO = "how_to"
@@ -21,7 +21,7 @@ class ContentType(str, Enum):
     FAQ = "faq"
 
 
-class KnowledgeFlagStatus(str, Enum):
+class KnowledgeFlagStatus(StrEnum):
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     RESOLVED = "resolved"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import (
@@ -20,7 +20,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class TeenVolunteerStatus(str, Enum):
+class TeenVolunteerStatus(StrEnum):
     pending_approval = "pending_approval"
     active = "active"
     inactive = "inactive"
@@ -29,20 +29,20 @@ class TeenVolunteerStatus(str, Enum):
     completed = "completed"
 
 
-class TeenConsentStatus(str, Enum):
+class TeenConsentStatus(StrEnum):
     pending = "pending"
     approved = "approved"
     declined = "declined"
     revoked = "revoked"
 
 
-class TaskDifficulty(str, Enum):
+class TaskDifficulty(StrEnum):
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
 
 
-class TaskType(str, Enum):
+class TaskType(StrEnum):
     reading_helper = "reading_helper"
     shelving = "shelving"
     tech_support = "tech_support"
@@ -55,7 +55,7 @@ class TaskType(str, Enum):
     administrative = "administrative"
 
 
-class MentorshipStatus(str, Enum):
+class MentorshipStatus(StrEnum):
     pending_match = "pending_match"
     active = "active"
     paused = "paused"
@@ -63,7 +63,7 @@ class MentorshipStatus(str, Enum):
     terminated = "terminated"
 
 
-class AchievementType(str, Enum):
+class AchievementType(StrEnum):
     hours_milestone = "hours_milestone"  # 10, 25, 50, 100 hours
     task_completion = "task_completion"
     leadership = "leadership"
@@ -75,7 +75,7 @@ class AchievementType(str, Enum):
     special_event = "special_event"
 
 
-class SchoolVerificationLetterStatus(str, Enum):
+class SchoolVerificationLetterStatus(StrEnum):
     pending = "pending"
     generated = "generated"
     sent = "sent"

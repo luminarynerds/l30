@@ -5,11 +5,11 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, Foreign
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class BoardMeetingType(str, Enum):
+class BoardMeetingType(StrEnum):
     REGULAR = "regular"
     SPECIAL = "special"
     EMERGENCY = "emergency"

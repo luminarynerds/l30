@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum as PyEnum
+from enum import StrEnum as PyEnum
 
 from sqlalchemy import (
     Boolean,
@@ -20,7 +20,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ResearchTopics(str, PyEnum):
+class ResearchTopics(PyEnum):
     GETTING_STARTED = "getting-started"
     VITAL_RECORDS = "vital-records"
     CENSUS = "census"
@@ -32,7 +32,7 @@ class ResearchTopics(str, PyEnum):
     OTHER = "other"
 
 
-class CourseLevel(str, PyEnum):
+class CourseLevel(PyEnum):
     BEGINNER = "beginner"
     INTERMEDIATE = "intermediate"
     ADVANCED = "advanced"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Index, Integer, String, Text, JSON
 from sqlalchemy import Enum as SQLEnum
@@ -11,7 +11,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NotificationType(str, Enum):
+class NotificationType(StrEnum):
 
     # Circulation notifications
     CHECKOUT_RECEIPT = "checkout_receipt"
@@ -80,7 +80,7 @@ class NotificationType(str, Enum):
     CLAIM_REJECTED = "claim_rejected"
 
 
-class NotificationStatus(str, Enum):
+class NotificationStatus(StrEnum):
 
     PENDING = "pending"
     SENT = "sent"
@@ -88,7 +88,7 @@ class NotificationStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class PatronNotificationCategory(str, Enum):
+class PatronNotificationCategory(StrEnum):
 
     # Hold-related
     HOLD_AVAILABLE = "hold_available"
@@ -412,7 +412,7 @@ class NotificationDigestQueue(Base):
     user = relationship("User")
 
 
-class TrainingAnnouncementType(str, Enum):
+class TrainingAnnouncementType(StrEnum):
 
     NEW_COURSE = "new_course"
     NEW_FEATURE = "new_feature"

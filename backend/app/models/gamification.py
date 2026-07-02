@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, Date, DateTime, ForeignKey, Integer,
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AchievementCategory(str, Enum):
+class AchievementCategory(StrEnum):
     COURSE = "course"
     EXPLORATION = "exploration"
     STREAK = "streak"
@@ -20,14 +20,14 @@ class AchievementCategory(str, Enum):
     SECRET = "secret"
 
 
-class LabType(str, Enum):
+class LabType(StrEnum):
     RAG = "rag"
     HALLUCINATION = "hallucination"
     PROMPT = "prompt"
     AGENT = "agent"
 
 
-class Difficulty(str, Enum):
+class Difficulty(StrEnum):
     BEGINNER = "beginner"
     INTERMEDIATE = "intermediate"
     ADVANCED = "advanced"

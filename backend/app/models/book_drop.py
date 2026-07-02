@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime, time
 from decimal import Decimal
 from typing import Optional
@@ -18,27 +19,27 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class BookDropStatus(str, enum.Enum):
+class BookDropStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     MAINTENANCE = "maintenance"
 
 
-class BackdateMode(str, enum.Enum):
+class BackdateMode(StrEnum):
     NONE = "none"  # No backdating
     FIXED_TIME = "fixed_time"  # Backdate to a specific time (e.g., closing time)
     PROCESSING_SCHEDULE = "processing_schedule"  # Backdate to last processing time
     CUSTOM_HOURS = "custom_hours"  # Backdate by a custom number of hours
 
 
-class CheckInSessionStatus(str, enum.Enum):
+class CheckInSessionStatus(StrEnum):
     ACTIVE = "active"
     PAUSED = "paused"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
 
-class CheckInResultStatus(str, enum.Enum):
+class CheckInResultStatus(StrEnum):
     SUCCESS = "success"
     HOLD_TRAPPED = "hold_trapped"
     TRANSIT_REQUIRED = "transit_required"
@@ -48,7 +49,7 @@ class CheckInResultStatus(str, enum.Enum):
     CONDITION_ISSUE = "condition_issue"
 
 
-class ExceptionType(str, enum.Enum):
+class ExceptionType(StrEnum):
     DAMAGED_ITEM = "damaged_item"
     ITEM_NOTE = "item_note"
     PATRON_BLOCKED = "patron_blocked"
@@ -61,14 +62,14 @@ class ExceptionType(str, enum.Enum):
     OTHER = "other"
 
 
-class SIP2DeviceStatus(str, enum.Enum):
+class SIP2DeviceStatus(StrEnum):
     ONLINE = "online"
     OFFLINE = "offline"
     ERROR = "error"
     MAINTENANCE = "maintenance"
 
 
-class SortDestination(str, enum.Enum):
+class SortDestination(StrEnum):
     HOLD_SHELF = "hold_shelf"
     TRANSIT = "transit"
     RESHELVE = "reshelve"

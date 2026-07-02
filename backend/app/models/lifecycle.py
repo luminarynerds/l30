@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from typing import Optional
 
@@ -17,7 +18,7 @@ from app.models.inventory import InventoryAudit  # noqa: F401 — needed for ORM
 from app.models.weeding import WeedingCandidate  # noqa: F401 — needed for ORM mapper
 
 
-class LifecycleEventType(str, enum.Enum):
+class LifecycleEventType(StrEnum):
 
     # Acquisition events
     ORDERED = "ordered"

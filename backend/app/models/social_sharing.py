@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, String,
                         Text)
@@ -12,7 +12,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class SharePlatform(str, Enum):
+class SharePlatform(StrEnum):
     facebook = "facebook"
     twitter = "twitter"
     linkedin = "linkedin"
@@ -23,7 +23,7 @@ class SharePlatform(str, Enum):
     telegram = "telegram"
 
 
-class ShareableResourceType(str, Enum):
+class ShareableResourceType(StrEnum):
     book = "book"
     event = "event"
     reading_list = "reading_list"

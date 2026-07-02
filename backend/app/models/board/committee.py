@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Index, Integer,
                         String, Text)
@@ -10,20 +10,20 @@ from sqlalchemy.sql import func
 from ...core.database import Base
 
 
-class CommitteeType(str, Enum):
+class CommitteeType(StrEnum):
     STANDING = "standing"  # Permanent committees (e.g., Finance, Policy)
     AD_HOC = "ad_hoc"  # Temporary committees for specific purposes
     ADVISORY = "advisory"  # Advisory committees
     SUBCOMMITTEE = "subcommittee"  # Subcommittee of another committee
 
 
-class CommitteeStatus(str, Enum):
+class CommitteeStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     DISSOLVED = "dissolved"
 
 
-class CommitteeMemberRole(str, Enum):
+class CommitteeMemberRole(StrEnum):
     CHAIR = "chair"
     VICE_CHAIR = "vice_chair"
     SECRETARY = "secretary"

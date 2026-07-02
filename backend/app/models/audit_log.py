@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text
@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AuditAction(str, Enum):
+class AuditAction(StrEnum):
     # User account management
     CREATE_USER = "create_user"
     UPDATE_USER = "update_user"

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Index, Integer,
                         String, Text, text)
@@ -15,14 +15,14 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class RoomType(str, Enum):
+class RoomType(StrEnum):
     study_room = "study_room"  # Auto-approved
     meeting_room = "meeting_room"  # Requires staff approval
     computer_lab = "computer_lab"  # Auto-approved
     event_space = "event_space"  # Requires staff approval
 
 
-class ReservationStatus(str, Enum):
+class ReservationStatus(StrEnum):
     pending = "pending"  # Awaiting approval (meeting rooms)
     confirmed = "confirmed"  # Approved and confirmed
     checked_in = "checked_in"  # Patron has checked in
@@ -32,7 +32,7 @@ class ReservationStatus(str, Enum):
     rejected = "rejected"  # Staff rejected the request
 
 
-class RejectionReason(str, Enum):
+class RejectionReason(StrEnum):
     schedule_conflict = "schedule_conflict"
     capacity_exceeded = "capacity_exceeded"
     incomplete_information = "incomplete_information"
@@ -42,7 +42,7 @@ class RejectionReason(str, Enum):
     other = "other"
 
 
-class RecurrencePattern(str, Enum):
+class RecurrencePattern(StrEnum):
     daily = "daily"
     weekly = "weekly"
     biweekly = "biweekly"
@@ -294,7 +294,7 @@ class RoomEquipment(Base):
     # Timestamps, server_default=func.now())
 
 
-class RoomWaitlistStatus(str, Enum):
+class RoomWaitlistStatus(StrEnum):
     pending = "pending"  # Waiting for a cancellation
     notified = "notified"  # Room became available, patron notified
     expired = "expired"  # Waitlist entry expired

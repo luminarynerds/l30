@@ -4,7 +4,7 @@
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 from xml.etree import ElementTree as ET
 
@@ -16,7 +16,7 @@ NCIP_NS = "http://www.niso.org/2008/ncip"
 NCIP_NS_PREFIX = "{" + NCIP_NS + "}"
 
 
-class NCIPMessageType(str, Enum):
+class NCIPMessageType(StrEnum):
 
     # Lookup Services
     LOOKUP_ITEM = "LookupItem"
@@ -49,14 +49,14 @@ class NCIPMessageType(str, Enum):
     UPDATE_REQUEST_ITEM_RESPONSE = "UpdateRequestItemResponse"
 
 
-class NCIPRequestType(str, Enum):
+class NCIPRequestType(StrEnum):
 
     LOAN = "Loan"
     COPY = "Copy"
     COPY_NON_RETURNABLE = "CopyNonReturnable"
 
 
-class NCIPProblemType(str, Enum):
+class NCIPProblemType(StrEnum):
 
     UNKNOWN_ITEM = "Unknown Item"
     UNKNOWN_USER = "Unknown User"

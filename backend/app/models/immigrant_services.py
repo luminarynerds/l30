@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from typing import List, Optional
 
 from sqlalchemy import (
@@ -21,7 +21,7 @@ from .mixins import TimestampMixin
 # Enums
 # ============================================================================
 
-class ResourceCategory(str, Enum):
+class ResourceCategory(StrEnum):
     citizenship = "citizenship"
     permanent_residence = "permanent_residence"
     family_immigration = "family_immigration"
@@ -34,7 +34,7 @@ class ResourceCategory(str, Enum):
     employment_authorization = "employment_authorization"
 
 
-class ESLLevel(str, Enum):
+class ESLLevel(StrEnum):
     beginner = "beginner"
     elementary = "elementary"
     intermediate = "intermediate"
@@ -43,7 +43,7 @@ class ESLLevel(str, Enum):
     proficiency = "proficiency"
 
 
-class ClassScheduleStatus(str, Enum):
+class ClassScheduleStatus(StrEnum):
     planned = "planned"
     active = "active"
     on_hold = "on_hold"
@@ -51,7 +51,7 @@ class ClassScheduleStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class CircleType(str, Enum):
+class CircleType(StrEnum):
     language_practice = "language_practice"
     cultural_exchange = "cultural_exchange"
     parenting_support = "parenting_support"
@@ -62,7 +62,7 @@ class CircleType(str, Enum):
     intergenerational = "intergenerational"
 
 
-class ProgramType(str, Enum):
+class ProgramType(StrEnum):
     festival = "festival"
     workshop = "workshop"
     performance = "performance"
@@ -72,7 +72,7 @@ class ProgramType(str, Enum):
     social_gathering = "social_gathering"
 
 
-class TranslationServiceType(str, Enum):
+class TranslationServiceType(StrEnum):
     interpretation = "interpretation"
     document_translation = "document_translation"
     phone_interpretation = "phone_interpretation"
@@ -81,7 +81,7 @@ class TranslationServiceType(str, Enum):
     localization = "localization"
 
 
-class TranslationStatus(str, Enum):
+class TranslationStatus(StrEnum):
     pending = "pending"
     assigned = "assigned"
     in_progress = "in_progress"
@@ -89,7 +89,7 @@ class TranslationStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class ContactRole(str, Enum):
+class ContactRole(StrEnum):
     director = "director"
     coordinator = "coordinator"
     community_outreach = "community_outreach"
@@ -99,7 +99,7 @@ class ContactRole(str, Enum):
     other = "other"
 
 
-class PacketType(str, Enum):
+class PacketType(StrEnum):
     new_resident = "new_resident"
     family = "family"
     senior = "senior"
@@ -109,7 +109,7 @@ class PacketType(str, Enum):
     new_parent = "new_parent"
 
 
-class ImpactStoryStatus(str, Enum):
+class ImpactStoryStatus(StrEnum):
     draft = "draft"
     submitted = "submitted"
     reviewed = "reviewed"
@@ -117,7 +117,7 @@ class ImpactStoryStatus(str, Enum):
     archived = "archived"
 
 
-class PartnerStatus(str, Enum):
+class PartnerStatus(StrEnum):
     active = "active"
     inactive = "inactive"
     under_review = "under_review"

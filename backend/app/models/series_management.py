@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -31,7 +31,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class SeriesType(str, Enum):
+class SeriesType(StrEnum):
     main_series = "main_series"  # Primary book series
     subseries = "subseries"      # Part of a larger series
     spin_off = "spin_off"        # Spin-off from main series
@@ -39,7 +39,7 @@ class SeriesType(str, Enum):
     graphic_novel_series = "graphic_novel_series"
 
 
-class NotificationTrigger(str, Enum):
+class NotificationTrigger(StrEnum):
     new_release = "new_release"           # New book in series arrives
     next_available = "next_available"     # Next unread book in series available
     series_complete = "series_complete"   # All books in series available
@@ -47,7 +47,7 @@ class NotificationTrigger(str, Enum):
     custom_date = "custom_date"           # Custom date-based trigger
 
 
-class WaitlistStatus(str, Enum):
+class WaitlistStatus(StrEnum):
     active = "waiting"          # Waiting for book (PG enum label is "waiting")
     notified = "notified"       # Notified, waiting for patron action
     fulfilled = "fulfilled"     # Patron obtained book
@@ -55,7 +55,7 @@ class WaitlistStatus(str, Enum):
     expired = "expired"         # Expired (book never released)
 
 
-class RecommendationReason(str, Enum):
+class RecommendationReason(StrEnum):
     similar_genre = "similar_genre"           # Similar genre to books read
     same_author = "same_author"               # Same author
     same_series = "same_series"               # Same series

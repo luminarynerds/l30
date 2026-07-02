@@ -3,6 +3,7 @@
 
 import enum
 
+from enum import StrEnum
 from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.models.mixins import TimestampMixin
@@ -11,7 +12,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class ShelfStatus(str, enum.Enum):
+class ShelfStatus(StrEnum):
     want_to_read = "want_to_read"
     currently_reading = "currently_reading"
     on_hold = "on_hold"

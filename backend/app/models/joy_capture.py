@@ -1,17 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
-class JoyVisibility(str, Enum):
+class JoyVisibility(StrEnum):
     TEAM = "team"
     ORGANIZATION = "organization"
     PUBLIC = "public"
 
-class MoodType(str, Enum):
+class MoodType(StrEnum):
     DELIGHTFUL = "delightful"
     GRATEFUL = "grateful"
     INSPIRING = "inspiring"
@@ -19,7 +19,7 @@ class MoodType(str, Enum):
     HEARTWARMING = "heartwarming"
 
 
-class JoyMomentType(str, Enum):
+class JoyMomentType(StrEnum):
     BRIGHT_SPOT = "bright_spot"
     FUNNY_MOMENT = "funny_moment"
     KID_DRAWING = "kid_drawing"

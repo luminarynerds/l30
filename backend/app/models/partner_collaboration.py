@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text,
     UniqueConstraint
@@ -18,7 +18,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class SharedEventType(str, Enum):
+class SharedEventType(StrEnum):
     program = "program"
     workshop = "workshop"
     meeting = "meeting"
@@ -29,7 +29,7 @@ class SharedEventType(str, Enum):
     virtual_event = "virtual_event"
 
 
-class SharedEventStatus(str, Enum):
+class SharedEventStatus(StrEnum):
     planned = "planned"
     confirmed = "confirmed"
     in_progress = "in_progress"
@@ -38,7 +38,7 @@ class SharedEventStatus(str, Enum):
     postponed = "postponed"
 
 
-class ResourceRequestType(str, Enum):
+class ResourceRequestType(StrEnum):
     materials = "materials"
     equipment = "equipment"
     space = "space"
@@ -48,7 +48,7 @@ class ResourceRequestType(str, Enum):
     marketing = "marketing"
 
 
-class ResourceRequestStatus(str, Enum):
+class ResourceRequestStatus(StrEnum):
     pending = "pending"
     approved = "approved"
     in_progress = "in_progress"
@@ -57,7 +57,7 @@ class ResourceRequestStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class CoSponsoredProgramStatus(str, Enum):
+class CoSponsoredProgramStatus(StrEnum):
     in_development = "in_development"
     active = "active"
     paused = "paused"
@@ -65,7 +65,7 @@ class CoSponsoredProgramStatus(str, Enum):
     archived = "archived"
 
 
-class MeetingType(str, Enum):
+class MeetingType(StrEnum):
     planning = "planning"
     strategy = "strategy"
     review = "review"
@@ -75,7 +75,7 @@ class MeetingType(str, Enum):
     annual = "annual"
 
 
-class MOUStatus(str, Enum):
+class MOUStatus(StrEnum):
     draft = "draft"
     under_review = "under_review"
     signed = "signed"
@@ -84,7 +84,7 @@ class MOUStatus(str, Enum):
     terminated = "terminated"
 
 
-class GrantOpportunityStatus(str, Enum):
+class GrantOpportunityStatus(StrEnum):
     identified = "identified"
     evaluating = "evaluating"
     applying = "applying"
@@ -94,7 +94,7 @@ class GrantOpportunityStatus(str, Enum):
     funded = "funded"
 
 
-class ImpactMetricType(str, Enum):
+class ImpactMetricType(StrEnum):
     participants_served = "participants_served"
     hours_contributed = "hours_contributed"
     resources_shared = "resources_shared"
@@ -105,7 +105,7 @@ class ImpactMetricType(str, Enum):
     awareness_raised = "awareness_raised"
 
 
-class RecognitionType(str, Enum):
+class RecognitionType(StrEnum):
     thank_you_letter = "thank_you_letter"
     award = "award"
     certificate = "certificate"

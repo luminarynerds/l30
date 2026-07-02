@@ -3,7 +3,7 @@
 
 from app.core.logging import get_logger
 import os
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from reportlab.lib.pagesizes import letter
@@ -16,7 +16,7 @@ _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 logger = get_logger(__name__)
 
 
-class CardDeliveryMethod(str, Enum):
+class CardDeliveryMethod(StrEnum):
     PRINT = "print"  # Print physical card at checkout
     TEXT = "text"    # Send digital card via SMS
 

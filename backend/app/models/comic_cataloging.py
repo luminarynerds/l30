@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -29,7 +29,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class ComicFormat(str, Enum):
+class ComicFormat(StrEnum):
     single_issue = "single_issue"        # Individual comic book issue
     trade_paperback = "trade_paperback"  # Collected trade paperback
     hardcover = "hardcover"              # Hardcover collection
@@ -40,7 +40,7 @@ class ComicFormat(str, Enum):
     one_shot = "one_shot"                # Single standalone issue
 
 
-class ComicContentWarning(str, Enum):
+class ComicContentWarning(StrEnum):
     violence = "violence"
     graphic_violence = "graphic_violence"
     sexual_content = "sexual_content"
@@ -57,7 +57,7 @@ class ComicContentWarning(str, Enum):
     other = "other"
 
 
-class VariantCoverType(str, Enum):
+class VariantCoverType(StrEnum):
     first_print = "first_print"              # Original print run
     second_print = "second_print"            # Later reprint
     virgin_cover = "virgin_cover"            # Cover art without text

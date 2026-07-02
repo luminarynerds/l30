@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -22,7 +22,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class HomeShelfQueryKind(str, Enum):
+class HomeShelfQueryKind(StrEnum):
 
     new_arrivals = "new_arrivals"
     staff_picks = "staff_picks"

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 
 from sqlalchemy import (
@@ -15,20 +16,20 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ShelfReadingStatus(str, enum.Enum):
+class ShelfReadingStatus(StrEnum):
     IN_PROGRESS = "in_progress"
     PAUSED = "paused"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
 
-class ScanResult(str, enum.Enum):
+class ScanResult(StrEnum):
     IN_ORDER = "in_order"
     OUT_OF_ORDER = "out_of_order"
     WRONG_SHELF = "wrong_shelf"
 
 
-class ScheduleFrequency(str, enum.Enum):
+class ScheduleFrequency(StrEnum):
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
     MONTHLY = "monthly"

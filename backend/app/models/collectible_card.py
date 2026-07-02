@@ -6,12 +6,12 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from enum import Enum
+from enum import Enum, StrEnum
 
 from ..core.database import Base
 
 
-class CardEdition(str, Enum):
+class CardEdition(StrEnum):
     STANDARD = "standard"
     LIMITED = "limited"
     SIGNED = "signed"

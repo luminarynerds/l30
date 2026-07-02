@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from decimal import Decimal
 
@@ -14,19 +15,19 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class EDIStandard(str, enum.Enum):
+class EDIStandard(StrEnum):
     EDIFACT = "edifact"  # UN/EDIFACT - most common for international
     X12 = "x12"  # ANSI X12 - common in North America
 
 
-class EDIMessageType(str, enum.Enum):
+class EDIMessageType(StrEnum):
     ORDERS = "orders"  # Purchase order
     ORDRSP = "ordrsp"  # Order response
     DESADV = "desadv"  # Despatch advice (shipping notice)
     INVOIC = "invoic"  # Invoice
 
 
-class TransportProtocol(str, enum.Enum):
+class TransportProtocol(StrEnum):
     FTP = "ftp"
     SFTP = "sftp"
     FTPS = "ftps"
@@ -34,7 +35,7 @@ class TransportProtocol(str, enum.Enum):
     EMAIL = "email"
 
 
-class EDITransactionStatus(str, enum.Enum):
+class EDITransactionStatus(StrEnum):
     PENDING = "pending"  # Waiting to be sent/processed
     SENT = "sent"  # Message sent, awaiting acknowledgement
     ACKNOWLEDGED = "acknowledged"  # Received ACK from vendor
@@ -43,7 +44,7 @@ class EDITransactionStatus(str, enum.Enum):
     RETRY = "retry"  # Scheduled for retry
 
 
-class EDIInvoiceStatus(str, enum.Enum):
+class EDIInvoiceStatus(StrEnum):
     PENDING = "pending"  # Not yet reconciled
     MATCHED = "matched"  # Fully matched to PO
     PARTIAL_MATCH = "partial_match"  # Some items matched

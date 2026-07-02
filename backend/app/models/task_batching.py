@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, func
@@ -9,7 +9,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class TaskBatchType(str, Enum):
+class TaskBatchType(StrEnum):
     PRINT_HOLD_SLIPS = "print_hold_slips"
     PROCESS_CARDS = "process_cards"
     BATCH_CHECKINS = "batch_checkins"
@@ -30,7 +30,7 @@ class TaskBatchType(str, Enum):
     BATCH_EMAIL_RESPONSES = "batch_email_responses"
 
 
-class BatchSuggestReason(str, Enum):
+class BatchSuggestReason(StrEnum):
     VOLUME_THRESHOLD = "volume_threshold"  # Enough tasks to batch
     TIME_EFFICIENCY = "time_efficiency"  # Time savings expected
     PROXIMITY = "proximity"  # Tasks in same location
@@ -43,7 +43,7 @@ class BatchSuggestReason(str, Enum):
     SKILL_MATCH = "skill_match"  # Matches staff skills
 
 
-class TaskPriorityLevel(str, Enum):
+class TaskPriorityLevel(StrEnum):
     CRITICAL = "critical"
     HIGH = "high"
     MEDIUM = "medium"

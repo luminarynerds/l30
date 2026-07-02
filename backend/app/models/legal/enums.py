@@ -1,31 +1,31 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 
 # ============================================================================
 # Enums
 # ============================================================================
 
-class FormDifficulty(str, Enum):
+class FormDifficulty(StrEnum):
     easy = "easy"
     moderate = "moderate"
     complex = "complex"
     requires_attorney = "requires_attorney"
 
-class FormStatus(str, Enum):
+class FormStatus(StrEnum):
     active = "active"
     superseded = "superseded"
     archived = "archived"
     draft = "draft"
 
-class GuideReadingLevel(str, Enum):
+class GuideReadingLevel(StrEnum):
     elementary = "elementary"  # 5th grade
     middle_school = "middle_school"  # 8th grade
     high_school = "high_school"  # 12th grade
     college = "college"
 
-class ProviderType(str, Enum):
+class ProviderType(StrEnum):
     legal_aid = "legal_aid"
     pro_bono = "pro_bono"
     law_school_clinic = "law_school_clinic"
@@ -36,7 +36,7 @@ class ProviderType(str, Enum):
     hotline = "hotline"
     online_service = "online_service"
 
-class ClinicStatus(str, Enum):
+class ClinicStatus(StrEnum):
     scheduled = "scheduled"
     registration_open = "registration_open"
     registration_closed = "registration_closed"
@@ -44,7 +44,7 @@ class ClinicStatus(str, Enum):
     completed = "completed"
     cancelled = "cancelled"
 
-class RegistrationStatus(str, Enum):
+class RegistrationStatus(StrEnum):
     pending = "pending"
     confirmed = "confirmed"
     waitlisted = "waitlisted"
@@ -52,7 +52,7 @@ class RegistrationStatus(str, Enum):
     no_show = "no_show"
     attended = "attended"
 
-class CourtType(str, Enum):
+class CourtType(StrEnum):
     superior = "superior"
     district = "district"
     municipal = "municipal"
@@ -65,18 +65,18 @@ class CourtType(str, Enum):
     federal_bankruptcy = "federal_bankruptcy"
     appeals = "appeals"
 
-class FormCompletionStatus(str, Enum):
+class FormCompletionStatus(StrEnum):
     in_progress = "in_progress"
     completed = "completed"
     abandoned = "abandoned"
 
-class WizardSessionStatus(str, Enum):
+class WizardSessionStatus(StrEnum):
     in_progress = "in_progress"
     completed = "completed"
     abandoned = "abandoned"
     referred_to_help = "referred_to_help"
 
-class LegalResourceType(str, Enum):
+class LegalResourceType(StrEnum):
     guide = "guide"
     form = "form"
     packet = "packet"
@@ -85,14 +85,14 @@ class LegalResourceType(str, Enum):
     book = "book"
     glossary = "glossary"
 
-class EmergencyResourceType(str, Enum):
+class EmergencyResourceType(StrEnum):
     hotline = "hotline"
     shelter = "shelter"
     crisis_center = "crisis_center"
     emergency_filing = "emergency_filing"
     police = "police"
 
-class LegalFeedbackType(str, Enum):
+class LegalFeedbackType(StrEnum):
     helpful = "helpful"
     not_helpful = "not_helpful"
     outdated = "outdated"
@@ -100,7 +100,7 @@ class LegalFeedbackType(str, Enum):
     suggestion = "suggestion"
     content_request = "content_request"
 
-class DeadlineType(str, Enum):
+class DeadlineType(StrEnum):
     response = "response"
     appeal = "appeal"
     filing = "filing"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, Index, Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class OperationCategory(str, Enum):
+class OperationCategory(StrEnum):
     CIRCULATION = "circulation"
     FINE = "fine"
     ACCOUNT = "account"
@@ -21,7 +21,7 @@ class OperationCategory(str, Enum):
     SYSTEM = "system"
 
 
-class OperationType(str, Enum):
+class OperationType(StrEnum):
     # Circulation operations
     CHECKOUT_CREATED = "checkout_created"
     CHECKOUT_RETURNED = "checkout_returned"

@@ -4,15 +4,15 @@
 import json
 import re
 from typing import Optional, Dict, List, Tuple, Any
-from enum import Enum
+from enum import StrEnum
 
 
-class NameOrder(str, Enum):
+class NameOrder(StrEnum):
     FAMILY_GIVEN = "family_given"  # Japanese standard: 手塚 治虫
     GIVEN_FAMILY = "given_family"  # Western standard: Osamu Tezuka
 
 
-class RomanizationSystem(str, Enum):
+class RomanizationSystem(StrEnum):
     HEPBURN = "hepburn"  # Modified Hepburn: Tezuka Osamu
     NIHON = "nihon"  # Nihon-shiki: Tezuka Osamu (similar for names)
     KUNREI = "kunrei"  # Kunrei-shiki: Tezuka Osamu (similar for names)

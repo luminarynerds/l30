@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, Index
 from sqlalchemy import Enum as SQLEnum
@@ -14,19 +14,19 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class BookClubRole(str, Enum):
+class BookClubRole(StrEnum):
     admin = "admin"  # Can manage members and meetings
     facilitator = "facilitator"  # Can lead discussions
     member = "member"  # Regular member
 
 
-class BookClubStatus(str, Enum):
+class BookClubStatus(StrEnum):
     active = "active"
     inactive = "inactive"
     archived = "archived"
 
 
-class DiscussionStatus(str, Enum):
+class DiscussionStatus(StrEnum):
     planned = "planned"
     in_progress = "in_progress"
     completed = "completed"

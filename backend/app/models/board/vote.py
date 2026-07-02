@@ -4,23 +4,23 @@ from ..mixins import TimestampMixin, AuditMixin
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class VoteType(str, Enum):
+class VoteType(StrEnum):
     SIMPLE_MAJORITY = "simple_majority"
     TWO_THIRDS = "two_thirds"
     UNANIMOUS = "unanimous"
 
 
-class VoteStatus(str, Enum):
+class VoteStatus(StrEnum):
     UPCOMING = "upcoming"
     OPEN = "open"
     CLOSED = "closed"
 
 
-class VoteChoice(str, Enum):
+class VoteChoice(StrEnum):
     YES = "yes"
     NO = "no"
     ABSTAIN = "abstain"

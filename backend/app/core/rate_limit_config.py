@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Dict, List, Tuple
 
 
-class EndpointCategory(str, Enum):
+class EndpointCategory(StrEnum):
 
     AUTH = "auth"
     CATALOG = "catalog"

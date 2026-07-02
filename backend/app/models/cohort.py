@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Column, DateTime
@@ -13,13 +13,13 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CohortMemberRole(str, Enum):
+class CohortMemberRole(StrEnum):
     MEMBER = "member"
     LEAD = "lead"
     ADMIN = "admin"
 
 
-class CohortMemberStatus(str, Enum):
+class CohortMemberStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     PENDING = "pending"

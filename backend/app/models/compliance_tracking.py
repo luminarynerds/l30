@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, date
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -19,7 +19,7 @@ from ..core.database import Base
 # Enums - Compliance Statuses
 # ============================================================================
 
-class TrackingComplianceStatus(str, Enum):
+class TrackingComplianceStatus(StrEnum):
     not_started = "not_started"
     in_progress = "in_progress"
     compliant = "compliant"
@@ -28,7 +28,7 @@ class TrackingComplianceStatus(str, Enum):
     expired = "expired"
 
 
-class ADAStatus(str, Enum):
+class ADAStatus(StrEnum):
     compliant = "compliant"
     partial = "partial"
     non_compliant = "non_compliant"
@@ -36,21 +36,21 @@ class ADAStatus(str, Enum):
     exemption_granted = "exemption_granted"
 
 
-class CIPAStatus(str, Enum):
+class CIPAStatus(StrEnum):
     compliant = "compliant"
     monitoring_required = "monitoring_required"
     non_compliant = "non_compliant"
     pending_implementation = "pending_implementation"
 
 
-class COPPAStatus(str, Enum):
+class COPPAStatus(StrEnum):
     compliant = "compliant"
     minor_collection_prohibited = "minor_collection_prohibited"
     parental_consent_required = "parental_consent_required"
     needs_audit = "needs_audit"
 
 
-class PCIStatus(str, Enum):
+class PCIStatus(StrEnum):
     not_applicable = "not_applicable"
     compliant = "compliant"
     non_compliant = "non_compliant"
@@ -58,7 +58,7 @@ class PCIStatus(str, Enum):
     assessment_pending = "assessment_pending"
 
 
-class StateComplianceStatus(str, Enum):
+class StateComplianceStatus(StrEnum):
     compliant = "compliant"
     non_compliant = "non_compliant"
     partial_compliance = "partial_compliance"
@@ -66,7 +66,7 @@ class StateComplianceStatus(str, Enum):
     waiver_obtained = "waiver_obtained"
 
 
-class InsuranceType(str, Enum):
+class InsuranceType(StrEnum):
     general_liability = "general_liability"
     property_insurance = "property_insurance"
     cyber_liability = "cyber_liability"
@@ -76,7 +76,7 @@ class InsuranceType(str, Enum):
     coverage_gap = "coverage_gap"
 
 
-class SafetyInspectionType(str, Enum):
+class SafetyInspectionType(StrEnum):
     fire_safety = "fire_safety"
     building_code = "building_code"
     emergency_preparedness = "emergency_preparedness"
@@ -87,7 +87,7 @@ class SafetyInspectionType(str, Enum):
     hazmat = "hazmat"
 
 
-class CertificationType(str, Enum):
+class CertificationType(StrEnum):
     cpr_first_aid = "cpr_first_aid"
     food_handler = "food_handler"
     mental_health_training = "mental_health_training"
@@ -99,7 +99,7 @@ class CertificationType(str, Enum):
     specialized_skill = "specialized_skill"
 
 
-class PolicyReviewStatus(str, Enum):
+class PolicyReviewStatus(StrEnum):
     current = "current"
     pending_review = "pending_review"
     under_revision = "under_revision"
@@ -107,7 +107,7 @@ class PolicyReviewStatus(str, Enum):
     archived = "archived"
 
 
-class AuditItemStatus(str, Enum):
+class AuditItemStatus(StrEnum):
     not_applicable = "not_applicable"
     ready = "ready"
     needs_work = "needs_work"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -20,14 +20,14 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class BanType(str, Enum):
+class BanType(StrEnum):
     CHALLENGED = "challenged"
     RESTRICTED = "restricted"
     BANNED = "banned"
     PENDING = "pending"
 
 
-class BanSource(str, Enum):
+class BanSource(StrEnum):
     PEN_AMERICA = "pen_america"
     ALA = "ala"
     STAFF_ENTRY = "staff_entry"
