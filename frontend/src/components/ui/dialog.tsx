@@ -2,13 +2,15 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import React, { createContext, useContext, useEffect, useId } from 'react'
+import React, { createContext, useContext, useEffect, useId, useState } from 'react'
 import FocusTrap from 'focus-trap-react'
 
 interface DialogContextValue {
   onOpenChange?: (open: boolean) => void
   titleId: string
   descriptionId: string
+  hasDescription: boolean
+  setHasDescription: (v: boolean) => void
 }
 const DialogContext = createContext<DialogContextValue | null>(null)
 
@@ -21,6 +23,7 @@ export interface DialogProps {
 export function Dialog({ open, onOpenChange, children }: DialogProps) {
   const titleId = useId()
   const descriptionId = useId()
+  const [hasDescription, setHasDescription] = useState(false)
   useEffect(() => {
     if (!open) return
     document.body.style.overflow = 'hidden'
@@ -28,7 +31,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
   }, [open])
   if (!open) return null
   return (
-    <DialogContext.Provider value={{ onOpenChange, titleId, descriptionId }}>
+    <DialogContext.Provider value={{ onOpenChange, titleId, descriptionId, hasDescription, setHasDescription }}>
       {children}
     </DialogContext.Provider>
   )
@@ -46,7 +49,7 @@ export function DialogContent({ children, className, ...props }: React.HTMLAttri
     return () => document.removeEventListener('keydown', onKey)
   }, [ctx])
   return (
-    <FocusTrap focusTrapOptions={{ allowOutsideClick: true, fallbackFocus: '[role="dialog"]' }}>
+    <FocusTrap focusTrapOptions={{ escapeDeactivates: false, allowOutsideClick: true, fallbackFocus: '[role="dialog"]' }}>
       <div
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         role="presentation"
@@ -56,7 +59,7 @@ export function DialogContent({ children, className, ...props }: React.HTMLAttri
           role="dialog"
           aria-modal="true"
           aria-labelledby={ctx?.titleId}
-          aria-describedby={ctx?.descriptionId}
+          aria-describedby={ctx?.hasDescription ? ctx.descriptionId : undefined}
           tabIndex={-1}
           className={`w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-lsc-white p-6 shadow-lg dark:bg-earth-900 ${className ?? ''}`}
           {...props}
@@ -79,6 +82,10 @@ export function DialogTitle({ children, className, ...props }: React.HTMLAttribu
 
 export function DialogDescription({ children, className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   const ctx = useContext(DialogContext)
+  useEffect(() => {
+    ctx?.setHasDescription(true)
+    return () => ctx?.setHasDescription(false)
+  }, [ctx])
   return <p id={ctx?.descriptionId} className={`text-sm opacity-80 ${className ?? ''}`} {...props}>{children}</p>
 }
 

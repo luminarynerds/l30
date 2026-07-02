@@ -17,6 +17,19 @@ function Harness({ open = true, onOpenChange = vi.fn() }) {
   )
 }
 
+function HarnessNoDescription({ open = true, onOpenChange = vi.fn() }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Session Booked!</DialogTitle>
+        </DialogHeader>
+        <button>OK</button>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 describe('ui/dialog', () => {
   it('renders role=dialog, aria-modal, named by its title', () => {
     render(<Harness />)
@@ -34,5 +47,18 @@ describe('ui/dialog', () => {
     render(<Harness onOpenChange={onOpenChange} />)
     await user.keyboard('{Escape}')
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('has no aria-describedby when DialogDescription is not rendered', () => {
+    render(<HarnessNoDescription />)
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('aria-describedby resolves to an element in the document when DialogDescription is rendered', () => {
+    render(<Harness />)
+    const dialog = screen.getByRole('dialog')
+    const describedbyId = dialog.getAttribute('aria-describedby')
+    expect(describedbyId).toBeTruthy()
+    expect(document.getElementById(describedbyId as string)).not.toBeNull()
   })
 })
