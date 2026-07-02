@@ -191,12 +191,12 @@ export default function AdminMoodCategoriesPage(): React.ReactElement {
       }
     >
       {notice && (
-        <div className="mb-4 text-sm text-status-success-700 dark:text-status-success-200 bg-status-success-100 dark:bg-status-success-900 px-3 py-2 rounded">
+        <div role="status" aria-live="polite" className="mb-4 text-sm text-status-success-700 dark:text-status-success-200 bg-status-success-100 dark:bg-status-success-900 px-3 py-2 rounded">
           {notice}
         </div>
       )}
       {mutationError && (
-        <div className="mb-4 text-sm text-status-danger-700 dark:text-status-danger-200 bg-status-danger-100 dark:bg-status-danger-900 px-3 py-2 rounded">
+        <div role="alert" className="mb-4 text-sm text-status-danger-700 dark:text-status-danger-200 bg-status-danger-100 dark:bg-status-danger-900 px-3 py-2 rounded">
           {mutationError}
         </div>
       )}

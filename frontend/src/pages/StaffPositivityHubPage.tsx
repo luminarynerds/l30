@@ -183,7 +183,7 @@ export default function StaffPositivityHubPage(): React.ReactElement {
                 <Megaphone aria-hidden="true" className="w-4 h-4" /> Advocacy
               </button>
             </div>
-            {error && <div className="rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 p-3"><p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p></div>}
+            {error && <div role="alert" className="rounded-lg bg-status-danger-50 dark:bg-status-danger-900/20 p-3"><p className="text-sm text-status-danger-800 dark:text-status-danger-200">{error}</p></div>}
 
             {activeTab === 'joy-board' && (<div
               role="tabpanel"

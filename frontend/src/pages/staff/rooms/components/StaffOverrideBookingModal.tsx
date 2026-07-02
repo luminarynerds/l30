@@ -275,7 +275,7 @@ export function StaffOverrideBookingModal({
           </div>
 
           {validationError && (
-            <p className="text-sm text-status-danger-600 dark:text-status-danger-400">
+            <p role="alert" className="text-sm text-status-danger-600 dark:text-status-danger-400">
               {validationError}
             </p>
           )}

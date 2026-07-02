@@ -202,6 +202,11 @@ const StaffFoundItemsPage: React.FC = () => {
         </select>
       </div>
 
+      {/* Result count, announced to assistive tech */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {!loading && `${filtered.length} item${filtered.length === 1 ? '' : 's'} match your filters`}
+      </p>
+
       {/* Results */}
       {filtered.length === 0 && !loading ? (
         <div className="text-center py-12">

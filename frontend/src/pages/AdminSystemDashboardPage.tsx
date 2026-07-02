@@ -45,8 +45,9 @@ function parseSectionFromHash(hash: string): SectionId | null {
 }
 
 const SectionFallback = () => (
-  <div className="flex items-center justify-center h-48">
-    <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" />
+  <div role="status" aria-live="polite" className="flex items-center justify-center h-48">
+    <Loader2 className="h-6 w-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+    <span className="sr-only">Loading section…</span>
   </div>
 )
 

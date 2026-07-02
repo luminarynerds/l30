@@ -98,7 +98,7 @@ export default function PendingFineWaiversPage() {
   return (
     <AdminShell title="Pending Fine Waivers">
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {isLoading
             ? 'Loading…'
             : total === 0

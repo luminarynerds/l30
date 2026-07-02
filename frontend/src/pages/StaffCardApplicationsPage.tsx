@@ -247,7 +247,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-center gap-3">
+        <div role="alert" className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
           <p className="text-status-danger-700 dark:text-status-danger-400">{error}</p>
         </div>
@@ -471,7 +471,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                   </div>
 
                   {reviewError && (
-                    <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+                    <div role="alert" className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
                       <p className="text-sm text-status-danger-700 dark:text-status-danger-400">{reviewError}</p>
                     </div>
                   )}

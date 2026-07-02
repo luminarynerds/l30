@@ -145,8 +145,9 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
             Prepaid Account
           </h3>
         </div>
-        <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
+        <div role="status" aria-live="polite" className="flex items-center justify-center py-4">
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+          <span className="sr-only">Loading account…</span>
         </div>
       </div>
     )
@@ -257,8 +258,9 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
           <ArrowUpDown className="w-3.5 h-3.5" /> Recent Transactions
         </h4>
         {isLoadingTx ? (
-          <div className="flex items-center justify-center py-3">
-            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
+          <div role="status" aria-live="polite" className="flex items-center justify-center py-3">
+            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+            <span className="sr-only">Loading transactions…</span>
           </div>
         ) : transactions && transactions.items.length > 0 ? (
           <div className="space-y-1">

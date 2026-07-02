@@ -283,7 +283,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
         <div className="space-y-6">
             {error && (
-              <div className="bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 p-3 rounded-lg text-sm">
+              <div role="alert" className="bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 p-3 rounded-lg text-sm">
                 {error}
                 <button onClick={() => setError(null)} className="ml-2 underline">dismiss</button>
               </div>
