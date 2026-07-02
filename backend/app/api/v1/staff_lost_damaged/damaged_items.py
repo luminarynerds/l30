@@ -105,7 +105,7 @@ async def report_damage(
     if result.assessment:
         assessment_response = DamageAssessmentResponse(
             is_repairable=result.assessment.is_repairable,
-            severity=str(result.assessment.severity),
+            severity=result.assessment.severity.value,
             estimated_repair_cost=result.assessment.estimated_repair_cost,
             recommended_action=result.assessment.recommended_action,
             patron_charge_amount=result.assessment.patron_charge_amount,
