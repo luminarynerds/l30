@@ -376,6 +376,24 @@ async def export_bundle(
     """Stream an AES-encrypted ZIP of the library's full data (whole-DB)."""
     system = await _resolve_system(db, current_user)
 
+    # The pull below (_all) is unscoped by design and is only correct on a
+    # single-system deployment. With multiple active systems it would hand one
+    # system's director every other system's patron PII, so refuse rather than
+    # silently over-export. Per-system scoping is a larger change deferred until
+    # L30 actually runs multi-tenant. See security-findings.md #5.
+    active_system_ids = (await db.execute(
+        select(LibrarySystem.id).where(LibrarySystem.is_active.is_(True))
+    )).scalars().all()
+    if len(active_system_ids) > 1:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Full-bundle export is only supported on single-system "
+                "deployments. Multiple active library systems are configured; "
+                "per-system export scoping is required before this can run."
+            ),
+        )
+
     async def _all(model):
         return (await db.execute(select(model))).scalars().all()
 
