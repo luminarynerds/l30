@@ -25,6 +25,7 @@ class GoalStatus(str, enum.Enum):
 
     NOT_STARTED = "not_started"
     ON_TRACK = "on_track"
+    IN_PROGRESS = "in_progress"
     AT_RISK = "at_risk"
     DELAYED = "delayed"
     COMPLETED = "completed"

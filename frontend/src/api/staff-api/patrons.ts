@@ -26,7 +26,7 @@ export interface Patron {
   phone: string | null
   address: string | null
   created_at: string
-  fines_balance: number
+  fines_balance?: number
   total_checkouts: number
   current_checkouts: number
   current_holds: number
