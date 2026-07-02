@@ -58,6 +58,26 @@ import { EnrollmentCell, EnrollmentMobileLine } from './admin-courses/Enrollment
 import { DuplicateCourseModal } from './admin-courses/DuplicateCourseModal';
 import { FilterChip } from './admin-courses/FilterChip';
 
+type SortableCol = 'title' | 'modules' | 'lessons' | 'enrollment';
+
+const sortForColumn: Record<SortableCol, SortKey> = {
+  title: 'title_asc',
+  modules: 'modules_desc',
+  lessons: 'lessons_desc',
+  enrollment: 'enrollees_desc',
+};
+
+function SortIcon({ col, sortKey }: { col: SortableCol; sortKey: SortKey }) {
+  if (sortKey !== sortForColumn[col]) {
+    return <ArrowUpDown className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />;
+  }
+  return col === 'title' ? (
+    <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+  ) : (
+    <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+  );
+}
+
 export default function AdminCoursesPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -361,26 +381,9 @@ export default function AdminCoursesPage() {
 
   // Sortable column header helpers: clicking cycles to that sort key, aria-sort
   // reflects current state. Only one column is "sorted" at a time.
-  type SortableCol = 'title' | 'modules' | 'lessons' | 'enrollment';
-  const sortForColumn: Record<SortableCol, SortKey> = {
-    title: 'title_asc',
-    modules: 'modules_desc',
-    lessons: 'lessons_desc',
-    enrollment: 'enrollees_desc',
-  };
   const ariaSortFor = (col: SortableCol): 'ascending' | 'descending' | 'none' => {
     if (sortKey !== sortForColumn[col]) return 'none';
     return col === 'title' ? 'ascending' : 'descending';
-  };
-  const SortIcon = ({ col }: { col: SortableCol }) => {
-    if (sortKey !== sortForColumn[col]) {
-      return <ArrowUpDown className="w-3.5 h-3.5 opacity-50" aria-hidden="true" />;
-    }
-    return col === 'title' ? (
-      <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-    ) : (
-      <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-    );
   };
 
   // Tablist keyboard handler (arrow keys + Home/End). Mirrors BookClubDetailPage.tsx:158.
@@ -813,7 +816,7 @@ export default function AdminCoursesPage() {
                           className="inline-flex items-center gap-1.5 hover:text-lsc-rose focus:outline-none focus:ring-2 focus:ring-lsc-rose rounded"
                         >
                           {t('admin.adminCourses.columnCourse')}
-                          <SortIcon col="title" />
+                          <SortIcon col="title" sortKey={sortKey} />
                         </button>
                       </th>
                       <th
@@ -846,7 +849,7 @@ export default function AdminCoursesPage() {
                         >
                           <Layers className="w-4 h-4" aria-hidden="true" />
                           {t('admin.adminCourses.columnModules')}
-                          <SortIcon col="modules" />
+                          <SortIcon col="modules" sortKey={sortKey} />
                         </button>
                       </th>
                       <th
@@ -861,7 +864,7 @@ export default function AdminCoursesPage() {
                         >
                           <FileText className="w-4 h-4" aria-hidden="true" />
                           {t('admin.adminCourses.columnLessons')}
-                          <SortIcon col="lessons" />
+                          <SortIcon col="lessons" sortKey={sortKey} />
                         </button>
                       </th>
                       <th
@@ -876,7 +879,7 @@ export default function AdminCoursesPage() {
                         >
                           <Users className="w-4 h-4" aria-hidden="true" />
                           {t('admin.adminCourses.columnEnrollment')}
-                          <SortIcon col="enrollment" />
+                          <SortIcon col="enrollment" sortKey={sortKey} />
                         </button>
                       </th>
                       <th
