@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     # Uptime monitor (Uptime Kuma) feeding the public /status page
     kuma_base_url: str = Field(default="http://uptime-kuma:3001", alias="KUMA_BASE_URL")
     kuma_status_slug: str = Field(default="l30", alias="KUMA_STATUS_SLUG")
+    # Push token for the scheduler heartbeat (Kuma "Push" monitor). When set, the
+    # heartbeat check pings Kuma on every run so Kuma alerts if the pings stop
+    # (a true dead man's switch that survives the backend dying). Empty = disabled.
+    kuma_heartbeat_push_token: str = Field(default="", alias="KUMA_HEARTBEAT_PUSH_TOKEN")
 
     # Security
     trusted_hosts: str = Field(default="localhost", alias="TRUSTED_HOSTS")
