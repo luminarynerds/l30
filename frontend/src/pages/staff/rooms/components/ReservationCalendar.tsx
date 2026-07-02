@@ -117,7 +117,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
             {DAY_NAMES.map((day) => (
               <div
                 key={day}
-                className="text-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/50 py-2"
+                className="text-center text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 py-2"
               >
                 {day}
               </div>
@@ -175,7 +175,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                         </div>
                       ))}
                       {dayReservations.length > 2 && (
-                        <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/50 px-1">
+                        <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 px-1">
                           +{dayReservations.length - 2} more
                         </p>
                       )}

@@ -180,7 +180,7 @@ export default function SendNotificationModal({
                   })}
                 </div>
                 {notificationType === 'sms' && !patron.phone && (
-                  <p className="mt-2 text-xs text-status-warning-600 dark:text-status-warning-400 flex items-center gap-1">
+                  <p className="mt-2 text-xs text-status-warning-700 dark:text-status-warning-400 flex items-center gap-1">
                     <AlertCircle className="w-3 h-3" aria-hidden="true" />
                     No phone number on file
                   </p>

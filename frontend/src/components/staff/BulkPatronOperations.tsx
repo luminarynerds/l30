@@ -517,7 +517,7 @@ export default function BulkPatronOperations({
                 </button>
                 <button
                   onClick={() => handleBulkWaiveFines(selectedIds)}
-                  className="flex-1 px-4 py-2.5 bg-status-warning-500 hover:bg-status-warning-600 text-white rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-status-warning-700 hover:bg-status-warning-800 text-white rounded-xl font-medium transition-colors"
                 >
                   Waive Fines
                 </button>

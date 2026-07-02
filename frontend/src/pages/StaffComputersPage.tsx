@@ -792,7 +792,7 @@ export default function StaffComputersPage() {
                         </button>
                         <div className="min-w-0">
                           <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">{comp.name}</h3>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate">{comp.location}</p>
+                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{comp.location}</p>
                         </div>
                       </div>
                       <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[comp.status] || 'bg-earth-100 dark:bg-earth-700'}`}>
@@ -976,7 +976,7 @@ export default function StaffComputersPage() {
                           <tr key={res.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
                             <td className="px-4 py-3 whitespace-nowrap">
                               <div>{formatTime(res.reserved_start_time)}</div>
-                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">to {formatTime(res.reserved_end_time)}</div>
+                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">to {formatTime(res.reserved_end_time)}</div>
                             </td>
                             <td className="px-4 py-3">
                               <div className="text-lsc-dark dark:text-lsc-cream">{res.patron_name || 'Unknown'}</div>

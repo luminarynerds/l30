@@ -291,7 +291,7 @@ export function StaffOverrideBookingModal({
             <button
               type="submit"
               disabled={isLoading || !!validationError}
-              className="flex items-center gap-2 px-4 py-2 bg-status-warning-600 hover:bg-status-warning-700 text-white rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-status-warning-700 hover:bg-status-warning-800 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               <ShieldAlert className="w-4 h-4" />

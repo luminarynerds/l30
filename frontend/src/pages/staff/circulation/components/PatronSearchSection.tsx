@@ -104,7 +104,7 @@ export function PatronSearchSection({
       </div>
       {showRecent && (
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1"><Clock aria-hidden="true" className="w-3 h-3" />{t('staffCirculation.recentLabel')}</p>
+          <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1"><Clock aria-hidden="true" className="w-3 h-3" />{t('staffCirculation.recentLabel')}</p>
           <div className="space-y-1" role="listbox" aria-label={t('staffCirculation.recentPatronsListLabel')}>
             {recentPatrons.map((patron) => (
               <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={false} className="w-full flex items-center gap-3 p-2.5 rounded-xl transition-colors text-left bg-lsc-cream/50 dark:bg-lsc-brown/30 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">

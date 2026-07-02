@@ -294,7 +294,7 @@ export function BatchCheckinSection({
                       )}
                     </div>
                     {item.author && (
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {item.author}
                       </span>
                     )}
@@ -314,7 +314,7 @@ export function BatchCheckinSection({
 
       {/* Empty state */}
       {items.length === 0 && (
-        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
           Scan items to begin batch check-in. Each barcode is processed immediately.
         </p>
       )}
@@ -355,7 +355,7 @@ export function BatchCheckinSection({
                   <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                     {items.length}
                   </div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     Total Scanned
                   </div>
                 </div>
@@ -363,13 +363,13 @@ export function BatchCheckinSection({
                   <div className="text-2xl font-bold text-status-success-600 dark:text-status-success-400">
                     {successCount}
                   </div>
-                  <div className="text-xs text-status-success-600/70 dark:text-status-success-400/70">Returned</div>
+                  <div className="text-xs text-status-success-600 dark:text-status-success-400/70">Returned</div>
                 </div>
                 <div className="text-center p-3 bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl">
                   <div className="text-2xl font-bold text-status-danger-600 dark:text-status-danger-400">
                     {errorCount}
                   </div>
-                  <div className="text-xs text-status-danger-600/70 dark:text-status-danger-400/70">Errors</div>
+                  <div className="text-xs text-status-danger-700 dark:text-status-danger-400/70">Errors</div>
                 </div>
               </div>
 

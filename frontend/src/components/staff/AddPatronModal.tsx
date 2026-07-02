@@ -112,7 +112,7 @@ export default function AddPatronModal({
                     {copied ? <Check className="w-4 h-4 text-status-success-600" /> : <Copy className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                   Give this to the patron. They will be asked to change it on first login.
                 </p>
               </div>

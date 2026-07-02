@@ -80,7 +80,7 @@ const EMPTY_FORM: FormState = {
 
 const STATUS_CLASSES: Record<AuthorityStatus, string> = {
   provisional: "bg-lsc-cream text-lsc-dark",
-  active: "bg-lsc-green text-white",
+  active: "bg-status-success-700 text-white",
   deprecated: "bg-status-danger-600 text-white",
 }
 

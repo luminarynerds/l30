@@ -112,7 +112,7 @@ function TrendIndicator({ value }: { value: number }) {
       </span>
     )
   return (
-    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50">
+    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
       <Minus className="w-3 h-3" />0
     </span>
   )
@@ -184,7 +184,7 @@ function StatCard({
         {diff !== undefined && <TrendIndicator value={diff} />}
       </div>
       {diff !== undefined && (
-        <p className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5">
+        <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
           vs last week
         </p>
       )}
@@ -305,7 +305,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
               <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : !popular.data?.items?.length ? (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
               No checkouts this week
             </p>
           ) : (
@@ -322,7 +322,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
                     <p className="truncate font-medium text-lsc-dark dark:text-lsc-cream">
                       {item.title}
                     </p>
-                    <p className="truncate text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="truncate text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {item.author}
                     </p>
                   </div>
@@ -343,7 +343,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
               Overdue Breakdown
             </h3>
             {overdue.data && (
-              <span className="ml-auto text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 {overdue.data.total} total
               </span>
             )}

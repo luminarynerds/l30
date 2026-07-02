@@ -613,7 +613,7 @@ export default function AdminCoursesPage() {
                   bg-lsc-cream/50 dark:bg-earth-900
                   border border-lsc-border dark:border-earth-700
                   text-sm text-lsc-dark dark:text-lsc-cream
-                  placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/40
+                  placeholder:text-lsc-dark/70 dark:placeholder:text-lsc-cream/60
                   focus:outline-none focus:ring-2 focus:ring-lsc-rose
                 "
               />

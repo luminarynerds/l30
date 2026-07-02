@@ -140,7 +140,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
         {isReady && !confirmDepart && (
           <button
             onClick={() => setConfirmDepart(true)}
-            className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-600 hover:bg-status-warning-700 text-white transition-colors"
+            className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-700 hover:bg-status-warning-800 text-white transition-colors"
           >
             Depart
           </button>

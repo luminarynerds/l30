@@ -122,7 +122,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
   if (!isOpen) return null
 
   const statusColors: Record<string, string> = {
-    active: "bg-lsc-green/10 text-lsc-green dark:bg-lsc-green/20",
+    active: "bg-lsc-green/10 text-forest-800 dark:bg-lsc-green/20 dark:text-status-success-300",
     suspended: "bg-lsc-rose/10 text-lsc-rose dark:bg-lsc-rose/20",
     expired: "bg-status-danger-100 text-status-danger-600 dark:bg-status-danger-900/30 dark:text-status-danger-400",
   }
@@ -164,7 +164,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
                 <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${statusColors[settings.account_status] || statusColors.active}`}>
                   {t(`patronAccountSettings.status.${settings.account_status}`)}
                 </span>
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/40">
+                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {t('patronAccountSettings.statusReadOnly')}
                 </span>
               </div>
@@ -231,7 +231,7 @@ export function PatronAccountSettingsModal({ isOpen, onClose, patronId, patronNa
           <button
             onClick={handleSave}
             disabled={isSaving || isLoading || !isDirty}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-forest-800 rounded-lg hover:bg-forest-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
             {t('patronAccountSettings.save')}

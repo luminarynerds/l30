@@ -294,7 +294,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                             v.status === 'active' 
                               ? 'bg-forest-50 text-forest-700 dark:bg-forest-900/20 dark:text-forest-400' 
-                              : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-500'
+                              : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
                           }`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${v.status === 'active' ? 'bg-forest-600' : 'bg-earth-400'}`} />
                             {v.status}
@@ -341,7 +341,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                             {o.status}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-earth-600 dark:text-earth-500">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
+                        <td className="px-6 py-5 text-sm text-earth-600 dark:text-earth-300">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
                         <td className="px-6 py-5 text-right">
                           <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
                             <button onClick={() => openOrderForm(o)} className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit order ${o.po_number}`}>
@@ -371,11 +371,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   <div className="space-y-6">
                     <div className="flex items-end justify-between">
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-500 mb-1">Available Balance</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-300 mb-1">Available Balance</p>
                         <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream tracking-tight">${(f.available_amount ?? 0).toLocaleString()}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-500 mb-1">Allocated</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-300 mb-1">Allocated</p>
                         <p className="text-xl font-bold text-lsc-rose tracking-tight">${(f.allocated_amount ?? 0).toLocaleString()}</p>
                       </div>
                     </div>

@@ -45,7 +45,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Name <span className="text-status-danger-500">*</span>
+                Name <span className="text-status-danger-600">*</span>
               </label>
               <input
                 type="text"
@@ -57,7 +57,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Code <span className="text-status-danger-500">*</span>
+                Code <span className="text-status-danger-600">*</span>
               </label>
               <input
                 type="text"
@@ -72,7 +72,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Branch Location <span className="text-status-danger-500">*</span>
+                Branch Location <span className="text-status-danger-600">*</span>
               </label>
               <input
                 type="text"

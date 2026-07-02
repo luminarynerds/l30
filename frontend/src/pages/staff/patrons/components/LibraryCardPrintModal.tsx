@@ -34,7 +34,7 @@ export function LibraryCardPrintModal({ isOpen, onClose, patronName, libraryCard
     style.textContent = [
       'body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: Georgia, serif; }',
       '.card { width: 3.375in; height: 2.125in; border: 2px solid #333; border-radius: 12px; padding: 16px; box-sizing: border-box; position: relative; }',
-      '.header { font-size: 14px; font-weight: bold; color: #e67e22; margin-bottom: 12px; }',
+      '.header { font-size: 14px; font-weight: bold; color: #92400e; margin-bottom: 12px; }',
       '.name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }',
       '.card-num { font-size: 13px; color: #555; font-family: monospace; letter-spacing: 1px; }',
       '.branch { font-size: 11px; color: #777; position: absolute; bottom: 12px; left: 16px; }',

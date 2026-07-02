@@ -375,7 +375,7 @@ export default function ReportAuditLogPage() {
                       <Zap className="h-3 w-3" /> Hit
                     </span>
                   ) : (
-                    <span className="text-earth-600 dark:text-earth-500 text-xs">Fresh</span>
+                    <span className="text-earth-600 dark:text-earth-400 text-xs">Fresh</span>
                   )}
                 </td>
               </tr>

@@ -118,8 +118,8 @@ export function ExpiringHoldsView({
                           ? "text-status-danger-600"
                           : hold.hours_until_expiry !== null &&
                               hold.hours_until_expiry <= 24
-                            ? "text-status-warning-600"
-                            : "text-status-warning-600"
+                            ? "text-status-warning-700"
+                            : "text-status-warning-700"
                       }`}
                     >
                       {hold.hours_until_expiry !== null

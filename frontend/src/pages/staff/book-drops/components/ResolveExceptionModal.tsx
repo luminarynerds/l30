@@ -53,7 +53,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Action Taken <span className="text-status-danger-500">*</span>
+              Action Taken <span className="text-status-danger-600">*</span>
             </label>
             <textarea
               value={resolveAction}

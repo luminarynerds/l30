@@ -135,7 +135,7 @@ export function RoomList({
                   </div>
                 )}
                 {room.building && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {room.building}{room.floor ? ` - ${room.floor}` : ""}
                   </p>
                 )}
@@ -165,7 +165,7 @@ export function RoomList({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+              <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 {room.requires_approval && (
                   <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-400 rounded">
                     Requires Approval
