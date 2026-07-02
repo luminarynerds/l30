@@ -13376,6 +13376,9 @@
       "resumeDeliveries": "Resume deliveries",
       "saveEnrollmentChanges": "Save enrollment changes"
     },
+    "endSessionModal": {
+      "closeModal": "Close"
+    },
     "equipmentFormModal": {
       "close": "Close"
     },
@@ -13632,6 +13635,9 @@
     "printableCalendar": {
       "closePrintPreview": "Close print preview"
     },
+    "programPlanning": {
+      "filterByCategory": "Filter by category"
+    },
     "publicBanTracker": {
       "clearStateFilter": "Clear state filter",
       "filterBySource": "Filter by source",
@@ -13832,6 +13838,9 @@
       "filterTerminalsByStatus": "Filter terminals by status",
       "previousPage": "Previous page",
       "nextPage": "Next page"
+    },
+    "staffTransit": {
+      "closeModal": "Close"
     },
     "staffTrainingDashboard": {
       "searchTrainings": "Search trainings"
@@ -14738,8 +14747,7 @@
       "egSummerReading2026": "e.g., Summer Reading 2026 Template",
       "enterProgramId": "Enter program ID",
       "searchTemplates": "Search templates...",
-      "unlimited": "Unlimited",
-      "filterByCategory": "Filter by category"
+      "unlimited": "Unlimited"
     },
     "programRegistrationModal": {
       "caregiverContactManagement": "Caregiver contact management"

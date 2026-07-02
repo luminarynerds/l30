@@ -10454,6 +10454,9 @@
       "resumeDeliveries": "[ES] Resume deliveries",
       "saveEnrollmentChanges": "[ES] Save enrollment changes"
     },
+    "endSessionModal": {
+      "closeModal": "Cerrar"
+    },
     "equipmentFormModal": {
       "close": "Cerrar"
     },
@@ -10702,6 +10705,9 @@
     "printableCalendar": {
       "closePrintPreview": "Cerrar print preview"
     },
+    "programPlanning": {
+      "filterByCategory": "Filtrar por categoría"
+    },
     "publicBanTracker": {
       "clearStateFilter": "[ES] Clear state filter",
       "filterBySource": "Filtrar por source",
@@ -10855,7 +10861,7 @@
       "edit": "Editar"
     },
     "staffEquipment": {
-      "searchEquipment": "Buscar equipment",
+      "searchEquipment": "Buscar equipo",
       "filterByType": "Filtrar por tipo de equipo",
       "filterByStatus": "Filtrar por estado",
       "filterByCondition": "Filtrar por condición"
@@ -10898,10 +10904,13 @@
       "closeReaderForm": "Cerrar reader form"
     },
     "staffSIP2": {
-      "searchTerminals": "Buscar terminals",
+      "searchTerminals": "Buscar terminales",
       "filterTerminalsByStatus": "Filtrar terminales por estado",
       "previousPage": "Página anterior",
       "nextPage": "Página siguiente"
+    },
+    "staffTransit": {
+      "closeModal": "Cerrar"
     },
     "staffTrainingDashboard": {
       "searchTrainings": "Buscar trainings"
@@ -11785,8 +11794,7 @@
       "egSummerReading2026": "[ES] e.g., Summer Reading 2026 Template",
       "enterProgramId": "Ingrese program ID",
       "searchTemplates": "Buscar templates...",
-      "unlimited": "[ES] Unlimited",
-      "filterByCategory": "Filtrar por categoría"
+      "unlimited": "[ES] Unlimited"
     },
     "programRegistrationModal": {
       "caregiverContactManagement": "[ES] Caregiver contact management"

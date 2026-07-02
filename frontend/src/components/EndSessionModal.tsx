@@ -4,6 +4,7 @@
  */
 import { XCircle, Loader2 } from 'lucide-react'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { t } from '@/i18n'
 
 export type EndReasonCategory = 'time_up' | 'patron_left' | 'policy_violation' | 'technical_issue' | 'other'
 
@@ -81,7 +82,7 @@ export function EndSessionModal({
           <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             End Session
           </h3>
-          <button onClick={onClose} disabled={endingSession}>
+          <button onClick={onClose} disabled={endingSession} aria-label={t('aria.endSessionModal.closeModal', 'Close')}>
             <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
           </button>
         </div>
