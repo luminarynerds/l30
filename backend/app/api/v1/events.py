@@ -60,6 +60,8 @@ from dateutil.rrule import rrulestr
 from ...services.event_recurrence import expand_event_instances
 from .auth import get_current_user, get_optional_user
 from .dependencies import require_staff
+from app.services.notifications.email_sender import EmailSenderService
+from app.services.notifications.types import NotificationType as NType
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -72,6 +74,25 @@ def _ensure_aware_start(dt: datetime) -> datetime:
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt
+
+
+async def _send_event_email(
+    notification_type: NType,
+    recipient_email: str | None,
+    context_data: dict,
+    db: AsyncSession,
+) -> None:
+    if not recipient_email:
+        return
+    try:
+        await EmailSenderService().send_templated(
+            notification_type=notification_type,
+            recipient_email=recipient_email,
+            context_data=context_data,
+            db=db,
+        )
+    except Exception as e:  # noqa: BLE001
+        logger.warning("Failed to send event email %s: %s", notification_type, e)
 
 
 async def _branch_names_by_id(
@@ -1496,27 +1517,19 @@ async def delete_event(
     # Notify affected patrons before tearing down the event row. Each send is
     # individually guarded so a single failure cannot block the deletion.
     for reg in affected_registrations:
-        if not reg.patron_email:
-            continue
-        try:
-            from app.services.notifications.email_sender import EmailSenderService
-            from app.services.notifications.types import NotificationType as NType
-            email_service = EmailSenderService()
-            await email_service.send_templated(
-                notification_type=NType.EVENT_CANCELLED,
-                recipient_email=reg.patron_email,
-                context_data={
-                    "patron_name": reg.patron_name,
-                    "event_title": event_title,
-                    "event_date": event_date_str,
-                    "event_time": event_time_str,
-                    "event_location": event_location_str,
-                    "cancellation_reason": cancellation_reason,
-                },
-                db=db,
-            )
-        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
-            logger.warning(f"Failed to send event cancellation email to {reg.patron_email}: {e}")
+        await _send_event_email(
+            NType.EVENT_CANCELLED,
+            reg.patron_email,
+            {
+                "patron_name": reg.patron_name,
+                "event_title": event_title,
+                "event_date": event_date_str,
+                "event_time": event_time_str,
+                "event_location": event_location_str,
+                "cancellation_reason": cancellation_reason,
+            },
+            db,
+        )
 
     # Mark registrations CANCELLED for audit clarity, then drop the event.
     for reg in affected_registrations:
@@ -1674,25 +1687,19 @@ async def register_for_event(  # noqa: role-check -- public event registration, 
             waitlist_position = len(waitlist_ids)
 
     # Send event registration confirmation email
-    if reg_status != EventRegistrationStatus.WAITLISTED.value and normalized_email:
-        try:
-            from app.services.notifications.email_sender import EmailSenderService
-            from app.services.notifications.types import NotificationType as NType
-            email_service = EmailSenderService()
-            await email_service.send_templated(
-                notification_type=NType.EVENT_REGISTRATION_CONFIRMATION,
-                recipient_email=normalized_email,
-                context_data={
-                    "patron_name": registration.patron_name,
-                    "event_title": event.title,
-                    "event_date": event.start_time.strftime("%B %d, %Y"),
-                    "event_time": event.start_time.strftime("%I:%M %p"),
-                    "event_location": event.location or "See event details",
-                },
-                db=db,
-            )
-        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
-            logger.warning(f"Failed to send event registration confirmation: {e}")
+    if reg_status != EventRegistrationStatus.WAITLISTED.value:
+        await _send_event_email(
+            NType.EVENT_REGISTRATION_CONFIRMATION,
+            normalized_email,
+            {
+                "patron_name": registration.patron_name,
+                "event_title": event.title,
+                "event_date": event.start_time.strftime("%B %d, %Y"),
+                "event_time": event.start_time.strftime("%I:%M %p"),
+                "event_location": event.location or "See event details",
+            },
+            db,
+        )
 
     # Build response with waitlist_position
     response_dict = RegistrationResponse.model_validate(new_registration).model_dump()
@@ -1827,25 +1834,19 @@ async def cancel_registration(
 
     # Send waitlist promotion email before commit, mirroring the
     # confirmation-email try/except pattern at the top of this module.
-    if promoted_registration and promoted_registration.patron_email:
-        try:
-            from app.services.notifications.email_sender import EmailSenderService
-            from app.services.notifications.types import NotificationType as NType
-            email_service = EmailSenderService()
-            await email_service.send_templated(
-                notification_type=NType.EVENT_WAITLIST_PROMOTED,
-                recipient_email=promoted_registration.patron_email,
-                context_data={
-                    "patron_name": promoted_registration.patron_name,
-                    "event_title": event.title,
-                    "event_date": event.start_time.strftime("%B %d, %Y"),
-                    "event_time": event.start_time.strftime("%I:%M %p"),
-                    "event_location": event.location or "See event details",
-                },
-                db=db,
-            )
-        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
-            logger.warning(f"Failed to send waitlist promotion email: {e}")
+    if promoted_registration:
+        await _send_event_email(
+            NType.EVENT_WAITLIST_PROMOTED,
+            promoted_registration.patron_email,
+            {
+                "patron_name": promoted_registration.patron_name,
+                "event_title": event.title,
+                "event_date": event.start_time.strftime("%B %d, %Y"),
+                "event_time": event.start_time.strftime("%I:%M %p"),
+                "event_location": event.location or "See event details",
+            },
+            db,
+        )
 
     # PR #999: also notify the first patron on the NEW waitlist table when a
     # confirmed seat is freed. We send a claim-token magic link (15 min TTL)
@@ -1873,33 +1874,27 @@ async def cancel_registration(
             )
             new_waitlist_notified = next_waitlister
 
-    if new_waitlist_notified and new_waitlist_notified.email:
-        try:
-            from app.services.notifications.email_sender import EmailSenderService
-            from app.services.notifications.types import NotificationType as NType
-            settings = get_settings()
-            site_url = settings.frontend_url.rstrip("/")
-            claim_url = (
-                f"{site_url}/events/detail/{event_id}?claim_token="
-                f"{new_waitlist_notified.claim_token}"
-            )
-            email_service = EmailSenderService()
-            await email_service.send_templated(
-                notification_type=NType.EVENT_WAITLIST_SPOT_AVAILABLE,
-                recipient_email=new_waitlist_notified.email,
-                context_data={
-                    "patron_name": new_waitlist_notified.name or "",
-                    "event_title": event.title,
-                    "event_date": event.start_time.strftime("%B %d, %Y"),
-                    "event_time": event.start_time.strftime("%I:%M %p"),
-                    "event_location": event.location or "See event details",
-                    "claim_url": claim_url,
-                    "claim_minutes": 15,
-                },
-                db=db,
-            )
-        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
-            logger.warning(f"Failed to send waitlist-spot-available email: {e}")
+    if new_waitlist_notified:
+        settings = get_settings()
+        site_url = settings.frontend_url.rstrip("/")
+        claim_url = (
+            f"{site_url}/events/detail/{event_id}?claim_token="
+            f"{new_waitlist_notified.claim_token}"
+        )
+        await _send_event_email(
+            NType.EVENT_WAITLIST_SPOT_AVAILABLE,
+            new_waitlist_notified.email,
+            {
+                "patron_name": new_waitlist_notified.name or "",
+                "event_title": event.title,
+                "event_date": event.start_time.strftime("%B %d, %Y"),
+                "event_time": event.start_time.strftime("%I:%M %p"),
+                "event_location": event.location or "See event details",
+                "claim_url": claim_url,
+                "claim_minutes": 15,
+            },
+            db,
+        )
 
     cancelled_email = registration.patron_email
     cancelled_name = registration.patron_name
@@ -1921,49 +1916,33 @@ async def cancel_registration(
 
 
 async def _send_event_cancellation_email(event, recipient_email, patron_name, db):
-    if not recipient_email:
-        return
-    try:
-        from app.services.notifications.email_sender import EmailSenderService
-        from app.services.notifications.types import NotificationType as NType
-        email_service = EmailSenderService()
-        await email_service.send_templated(
-            notification_type=NType.EVENT_REGISTRATION_CANCELLED,
-            recipient_email=recipient_email,
-            context_data={
-                "patron_name": patron_name or "",
-                "event_title": event.title,
-                "event_date": event.start_time.strftime("%B %d, %Y"),
-                "event_time": event.start_time.strftime("%I:%M %p"),
-                "event_location": event.location or "See event details",
-            },
-            db=db,
-        )
-    except Exception as e:  # noqa: BLE001 — best-effort transactional email
-        logger.warning("Failed to send event cancellation email: %s", e)
+    await _send_event_email(
+        NType.EVENT_REGISTRATION_CANCELLED,
+        recipient_email,
+        {
+            "patron_name": patron_name or "",
+            "event_title": event.title,
+            "event_date": event.start_time.strftime("%B %d, %Y"),
+            "event_time": event.start_time.strftime("%I:%M %p"),
+            "event_location": event.location or "See event details",
+        },
+        db,
+    )
 
 
 async def _send_event_waitlist_promoted_email(event, recipient_email, patron_name, db):
-    if not recipient_email:
-        return
-    try:
-        from app.services.notifications.email_sender import EmailSenderService
-        from app.services.notifications.types import NotificationType as NType
-        email_service = EmailSenderService()
-        await email_service.send_templated(
-            notification_type=NType.EVENT_WAITLIST_PROMOTED,
-            recipient_email=recipient_email,
-            context_data={
-                "patron_name": patron_name or "",
-                "event_title": event.title,
-                "event_date": event.start_time.strftime("%B %d, %Y"),
-                "event_time": event.start_time.strftime("%I:%M %p"),
-                "event_location": event.location or "See event details",
-            },
-            db=db,
-        )
-    except Exception as e:  # noqa: BLE001 — best-effort transactional email
-        logger.warning("Failed to send waitlist-promotion email: %s", e)
+    await _send_event_email(
+        NType.EVENT_WAITLIST_PROMOTED,
+        recipient_email,
+        {
+            "patron_name": patron_name or "",
+            "event_title": event.title,
+            "event_date": event.start_time.strftime("%B %d, %Y"),
+            "event_time": event.start_time.strftime("%I:%M %p"),
+            "event_location": event.location or "See event details",
+        },
+        db,
+    )
 
 
 @router.delete("/{event_id}/registrations/{registration_id}/admin", status_code=status.HTTP_204_NO_CONTENT)
@@ -2015,25 +1994,19 @@ async def staff_cancel_registration(
 
     # Send waitlist promotion email before commit, mirroring the
     # confirmation-email try/except pattern at the top of this module.
-    if promoted_registration and promoted_registration.patron_email:
-        try:
-            from app.services.notifications.email_sender import EmailSenderService
-            from app.services.notifications.types import NotificationType as NType
-            email_service = EmailSenderService()
-            await email_service.send_templated(
-                notification_type=NType.EVENT_WAITLIST_PROMOTED,
-                recipient_email=promoted_registration.patron_email,
-                context_data={
-                    "patron_name": promoted_registration.patron_name,
-                    "event_title": event.title,
-                    "event_date": event.start_time.strftime("%B %d, %Y"),
-                    "event_time": event.start_time.strftime("%I:%M %p"),
-                    "event_location": event.location or "See event details",
-                },
-                db=db,
-            )
-        except Exception as e:  # noqa: BLE001  # best-effort notification — must not fail the main operation
-            logger.warning(f"Failed to send waitlist promotion email: {e}")
+    if promoted_registration:
+        await _send_event_email(
+            NType.EVENT_WAITLIST_PROMOTED,
+            promoted_registration.patron_email,
+            {
+                "patron_name": promoted_registration.patron_name,
+                "event_title": event.title,
+                "event_date": event.start_time.strftime("%B %d, %Y"),
+                "event_time": event.start_time.strftime("%I:%M %p"),
+                "event_location": event.location or "See event details",
+            },
+            db,
+        )
 
     cancelled_email = registration.patron_email
     cancelled_name = registration.patron_name
@@ -2438,27 +2411,19 @@ async def join_waitlist(  # noqa: role-check -- public waitlist join, Turnstile-
     position = await _compute_waitlist_position(db, event_id, entry.id)
 
     # Confirmation email is best-effort, mirroring the registration path.
-    if normalized_email:
-        try:
-            from app.services.notifications.email_sender import EmailSenderService
-            from app.services.notifications.types import NotificationType as NType
-
-            email_service = EmailSenderService()
-            await email_service.send_templated(
-                notification_type=NType.EVENT_WAITLIST_JOINED,
-                recipient_email=normalized_email,
-                context_data={
-                    "patron_name": payload.name or "",
-                    "event_title": event.title,
-                    "event_date": event.start_time.strftime("%B %d, %Y"),
-                    "event_time": event.start_time.strftime("%I:%M %p"),
-                    "event_location": event.location or "See event details",
-                    "position": position,
-                },
-                db=db,
-            )
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"Failed to send waitlist-joined email: {e}")
+    await _send_event_email(
+        NType.EVENT_WAITLIST_JOINED,
+        normalized_email,
+        {
+            "patron_name": payload.name or "",
+            "event_title": event.title,
+            "event_date": event.start_time.strftime("%B %d, %Y"),
+            "event_time": event.start_time.strftime("%I:%M %p"),
+            "event_location": event.location or "See event details",
+            "position": position,
+        },
+        db,
+    )
 
     return WaitlistJoinResponse(
         id=entry.id,

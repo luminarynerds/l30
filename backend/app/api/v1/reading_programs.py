@@ -84,6 +84,48 @@ class SummerLaunchResponse(BaseModel):
     tasks: List[SummerLaunchTask]
 
 
+async def _validate_log_entry_context(
+    entry: "ReadingLogEntryCreate",
+    db: AsyncSession,
+    current_user: User,
+) -> tuple["ReadingRegistration", "ReadingProgram"]:
+    reg_result = await db.execute(
+        select(ReadingRegistration).where(
+            ReadingRegistration.id == entry.registration_id
+        )
+    )
+    registration = reg_result.scalar_one_or_none()
+
+    if not registration:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
+
+    is_staff = is_staff_or_admin(current_user)
+    if not is_staff and registration.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"
+        )
+
+    program = await get_or_404(db, ReadingProgram, registration.program_id, "Program not found")
+
+    if not program.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="This program is no longer active"
+        )
+
+    today = date.today()
+    if today < program.start_date:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
+        )
+    if today > program.end_date:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This program has ended and is no longer accepting reading logs",
+        )
+
+    return registration, program
+
 
 # ============================================================================
 # Reading Programs CRUD
@@ -769,44 +811,7 @@ async def create_log_entry(
     current_user: User = Depends(get_current_user),
 ):
     """Log reading activity for a program registration."""
-
-    # Check if registration exists and belongs to user
-    reg_result = await db.execute(
-        select(ReadingRegistration).where(
-            ReadingRegistration.id == entry.registration_id
-        )
-    )
-    registration = reg_result.scalar_one_or_none()
-
-    if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
-
-    # Staff can log for anyone, patrons can only log for themselves
-    is_staff = is_staff_or_admin(current_user)
-    if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"
-        )
-
-    # Get the program and validate it's still accepting entries
-    program = await get_or_404(db, ReadingProgram, registration.program_id, "Program not found")
-
-    if not program.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="This program is no longer active"
-        )
-
-    today = date.today()
-    if today < program.start_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
-        )
-    if today > program.end_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This program has ended and is no longer accepting reading logs",
-        )
+    await _validate_log_entry_context(entry, db, current_user)
 
     db_entry = ReadingLogEntry(**entry.model_dump())
 
@@ -1281,43 +1286,7 @@ async def create_log_entry_with_achievements(
     """
     from ...services.reading_achievement_service import ReadingAchievementService
 
-    # Check if registration exists and belongs to user
-    reg_result = await db.execute(
-        select(ReadingRegistration).where(
-            ReadingRegistration.id == entry.registration_id
-        )
-    )
-    registration = reg_result.scalar_one_or_none()
-
-    if not registration:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
-
-    # Staff can log for anyone, patrons can only log for themselves
-    is_staff = is_staff_or_admin(current_user)
-    if not is_staff and registration.user_id != current_user.id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Can only log for your own registrations"
-        )
-
-    # Get the program and validate it's still accepting entries
-    program = await get_or_404(db, ReadingProgram, registration.program_id, "Program not found")
-
-    if not program.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="This program is no longer active"
-        )
-
-    today = date.today()
-    if today < program.start_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"This program hasn't started yet. Logging opens on {program.start_date.isoformat()}",
-        )
-    if today > program.end_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This program has ended and is no longer accepting reading logs",
-        )
+    registration, _ = await _validate_log_entry_context(entry, db, current_user)
 
     # Create log entry
     db_entry = ReadingLogEntry(**entry.model_dump())
