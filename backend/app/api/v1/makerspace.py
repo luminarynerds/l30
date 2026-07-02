@@ -55,6 +55,7 @@ from ...services.makerspace_service import (
     MakerspaceResourceService, CertificationService,
     ReservationService, JobQueueService, MakerspacePaymentService
 )
+from ...services.makerspace.certification_service import QUIZ_MAX_ATTEMPTS
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import is_staff_or_admin
 
@@ -288,11 +289,25 @@ async def submit_quiz(
     )
     passing_score = cert_type.passing_score if cert_type else 80
 
+    if passed:
+        feedback = {"message": "Congratulations! Certification complete."}
+    elif certification.status == CertificationStatus.expired:
+        feedback = {
+            "message": "You have used all quiz attempts. Contact staff to re-enroll.",
+            "attempts_remaining": 0,
+        }
+    else:
+        attempts_remaining = max(0, QUIZ_MAX_ATTEMPTS - certification.quiz_attempts)
+        feedback = {
+            "message": f"Not quite — {attempts_remaining} attempt(s) remaining. Review the material and try again.",
+            "attempts_remaining": attempts_remaining,
+        }
+
     return QuizResult(
         score=score,
         passed=passed,
         passing_score=passing_score,
-        feedback={"message": "Congratulations!" if passed else "Please review and try again."}
+        feedback=feedback,
     )
 
 
@@ -1425,123 +1440,3 @@ async def cancel_workshop_registration(
 
     logger.info(f"User {current_user.id} cancelled registration for workshop {workshop_id}")
     return None
-
-
-@router.post("/certifications/{certification_id}/complete-training", response_model=CertificationResponse)
-@limiter.limit("30/minute")
-async def complete_training(
-    request: Request,
-    certification_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Mark training as completed.
-
-    User must complete training before attempting the certification quiz.
-    """
-    certification = await db.execute(
-        select(MakerspaceCertification).where(
-            MakerspaceCertification.id == certification_id,
-            MakerspaceCertification.user_id == current_user.id
-        )
-    )
-    certification = certification.scalar_one_or_none()
-
-    if not certification:
-        raise HTTPException(status_code=404, detail="Certification not found")
-
-    if certification.status != CertificationStatus.pending:
-        raise HTTPException(
-            status_code=400,
-            detail="Training can only be completed for pending certifications"
-        )
-
-    # Mark training as completed
-    certification.training_completed_at = datetime.now(timezone.utc)
-    await db.commit()
-    await db.refresh(certification)
-
-    logger.info(f"User {current_user.id} completed training for certification {certification_id}")
-
-    return CertificationResponse.model_validate(certification)
-
-
-
-@router.post("/certifications/{certification_id}/submit-quiz", response_model=QuizResult)
-@limiter.limit("30/minute")
-async def submit_quiz(
-    request: Request,
-    certification_id: int,
-    quiz_submission: QuizSubmission,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Submit certification quiz answers.
-
-    Scores the quiz and awards certification if passing grade achieved.
-    """
-    certification = await db.execute(
-        select(MakerspaceCertification).where(
-            MakerspaceCertification.id == certification_id,
-            MakerspaceCertification.user_id == current_user.id
-        )
-    )
-    certification = certification.scalar_one_or_none()
-
-    if not certification:
-        raise HTTPException(status_code=404, detail="Certification not found")
-
-    if not certification.training_completed_at:
-        raise HTTPException(
-            status_code=400,
-            detail="Training must be completed before attempting the quiz"
-        )
-
-    cert_type = await db.execute(
-        select(MakerspaceCertificationType).where(
-            MakerspaceCertificationType.id == certification.certification_type_id
-        )
-    )
-    cert_type = cert_type.scalar_one_or_none()
-
-    # For now, do a simple scoring - assume answers are checked server-side
-    # In production, this would integrate with actual quiz content in DB
-    # Score is percentage: count correct / total * 100
-    correct_answers = sum(1 for v in quiz_submission.answers.values() if v == 1)
-    total_questions = len(quiz_submission.answers)
-    score = int((correct_answers / total_questions * 100)) if total_questions > 0 else 0
-
-    certification.quiz_attempts += 1
-    certification.quiz_score = score
-
-    # Check if passing
-    passed = score >= cert_type.passing_score
-    max_attempts = 3  # Configurable
-
-    if passed:
-        # Award certification
-        now = datetime.now(timezone.utc)
-        certification.certified_at = now
-        certification.status = CertificationStatus.active
-
-        # Set expiration if not unlimited
-        if cert_type.validity_months > 0:
-            expiration = now + timedelta(days=cert_type.validity_months * 30)
-            certification.expires_at = expiration
-
-        logger.info(f"User {current_user.id} passed certification quiz: {score}%")
-
-    elif certification.quiz_attempts >= max_attempts:
-        # Failed after max attempts
-        certification.status = CertificationStatus.expired  # Or mark as failed
-        logger.warning(f"User {current_user.id} failed certification quiz (attempt {certification.quiz_attempts}): {score}%")
-
-    await db.commit()
-    await db.refresh(certification)
-
-    return QuizResult(
-        score=score,
-        passed=passed,
-        passing_score=cert_type.passing_score,
-        feedback={"status": "passed" if passed else "failed", "attempts_remaining": max(0, max_attempts - certification.quiz_attempts)}
-    )

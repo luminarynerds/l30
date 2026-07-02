@@ -16,6 +16,8 @@ from .base_service import BaseMakerspaceService
 
 logger = get_logger(__name__)
 
+QUIZ_MAX_ATTEMPTS = 3
+
 
 class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
 
@@ -168,6 +170,12 @@ class CertificationService(BaseMakerspaceService[MakerspaceCertification]):
                 certification.expires_at = datetime.now(timezone.utc) + timedelta(
                     days=cert_type.validity_months * 30
                 )
+        elif certification.quiz_attempts >= QUIZ_MAX_ATTEMPTS:
+            certification.status = CertificationStatus.expired
+            logger.warning(
+                "Patron exhausted quiz attempts",
+                extra={"certification_id": certification.id, "attempts": certification.quiz_attempts},
+            )
 
         await db.commit()
         await db.refresh(certification)
