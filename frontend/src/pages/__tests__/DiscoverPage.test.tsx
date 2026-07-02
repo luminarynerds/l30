@@ -11,6 +11,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 import { loadLanguage } from '@/i18n/translations'
+import { I18nProvider } from '@/i18n/I18nContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
 import { getNewArrivals } from '@/api/domains/catalog/catalog-api'
 import { getDiscoverShelves } from '@/api/discover-shelves-api'
 import DiscoverPage from '../DiscoverPage'
@@ -34,9 +36,13 @@ function renderPage() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter>
-        <DiscoverPage />
-      </MemoryRouter>
+      <BrandingProvider>
+        <I18nProvider>
+          <MemoryRouter>
+            <DiscoverPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </BrandingProvider>
     </QueryClientProvider>,
   )
 }
@@ -45,5 +51,28 @@ describe('DiscoverPage front door', () => {
   it('renders the page heading', async () => {
     renderPage()
     expect(await screen.findByRole('heading', { level: 1, name: 'Discover' })).toBeTruthy()
+  })
+
+  it('renders a New Arrivals rail with mapped items when the API returns some', async () => {
+    mockNewArrivals.mockResolvedValue({
+      items: [
+        { id: 11, title: 'The Berry Pickers', author: 'Amanda Peters', item_type: 'book', status: 'available', cover_url: null, page_count: 320 },
+        { id: 12, title: 'Pachinko', author: 'Min Jin Lee', item_type: 'book', status: 'checked_out', cover_url: null, page_count: 496 },
+      ] as never,
+      total: 2, days: 30, period: 'month',
+    })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'New Arrivals' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /The Berry Pickers/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Pachinko/ })).toBeTruthy()
+  })
+
+  it('hides the New Arrivals rail entirely when the API returns none (no dead band)', async () => {
+    mockNewArrivals.mockResolvedValue({ items: [], total: 0, days: 30, period: 'month' })
+    renderPage()
+    // Page still renders; the rail heading must be absent.
+    await screen.findByRole('heading', { level: 1, name: 'Discover' })
+    expect(screen.queryByRole('heading', { name: 'New Arrivals' })).toBeNull()
+    expect(screen.queryByText('Check back soon for new arrivals')).toBeNull()
   })
 })
