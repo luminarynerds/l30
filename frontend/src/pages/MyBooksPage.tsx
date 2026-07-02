@@ -223,7 +223,7 @@ function BookCard({
             <span className={clsx(
               'flex items-center gap-1 text-xs',
               overdue ? 'text-status-danger-600 dark:text-status-danger-400 font-medium'
-                : urgent ? 'text-status-warning-600 dark:text-status-warning-400 font-medium'
+                : urgent ? 'text-status-warning-700 dark:text-status-warning-400 font-medium'
                 : 'text-earth-600 dark:text-earth-400'
             )}>
               <Clock className="w-3 h-3" />
@@ -235,7 +235,7 @@ function BookCard({
           )}
 
           {book.source === 'indie' && (
-            <span className="text-xs text-earth-600">
+            <span className="text-xs text-earth-600 dark:text-earth-400">
               {book.data.download_count}/{book.data.max_downloads} downloads
             </span>
           )}

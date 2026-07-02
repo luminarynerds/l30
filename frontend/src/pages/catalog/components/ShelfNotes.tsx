@@ -160,7 +160,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
               placeholder="Share something helpful about this item..."
               className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-rose resize-none"
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-right mt-1">
+            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-right mt-1">
               {content.length}/280
             </p>
           </div>
@@ -198,7 +198,7 @@ export function ShelfNotes({ itemId }: ShelfNotesProps): React.ReactElement {
                     <span className={clsx("text-xs font-medium px-2 py-0.5 rounded-full", CATEGORY_COLORS[note.category])}>
                       {CATEGORY_LABELS[note.category]}
                     </span>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {note.user_first_name}
                     </span>
                   </div>

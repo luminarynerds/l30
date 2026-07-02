@@ -35,6 +35,7 @@ export default {
         'lsc-brown': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
         'lsc-rose': 'rgb(var(--accent-rose-rgb) / <alpha-value>)',         // Dusty rose brand accent (WCAG AA)
         'lsc-rose-light': 'rgb(var(--accent-rose-light-rgb) / <alpha-value>)', // Lighter dusty rose (WCAG AA)
+        'lsc-rose-dark': '#5C2E2E',                                        // Darkened rose hover/fill state (WCAG AA, ~11:1 with white text)
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
         'lsc-header': 'rgb(30 26 36 / <alpha-value>)',       // Deep plum heading text (#1E1A24)

@@ -145,7 +145,10 @@ export function FormatTabs({
             >
               {format.label}
               {format.status === 'available' && (
-                <span className="ml-1.5 inline-block w-2 h-2 bg-status-success-500 rounded-full" aria-label={t('aria.formatTabs.available')} />
+                <>
+                  <span className="ml-1.5 inline-block w-2 h-2 bg-status-success-700 rounded-full" aria-hidden="true" />
+                  <span className="sr-only">{t('aria.formatTabs.available', 'Available')}</span>
+                </>
               )}
             </button>
           ))}

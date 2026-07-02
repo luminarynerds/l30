@@ -169,7 +169,7 @@ export default function BookRequestPage() {
           )}
 
           {searching && (
-            <p className="mt-2 text-sm text-earth-600">Searching...</p>
+            <p className="mt-2 text-sm text-earth-600 dark:text-earth-400">Searching...</p>
           )}
         </div>
 
@@ -191,7 +191,7 @@ export default function BookRequestPage() {
         <button
           onClick={handleSubmit}
           disabled={!selected || loading}
-          className="w-full py-3 bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-300
+          className="w-full py-3 bg-status-warning-700 hover:bg-status-warning-800 disabled:bg-earth-300
             dark:disabled:bg-earth-700 text-white font-medium rounded-lg
             motion-safe:transition-colors disabled:cursor-not-allowed"
         >
@@ -243,13 +243,13 @@ export default function BookRequestPage() {
                 />
               </div>
               {addError && (
-                <p className="text-xs text-status-danger-500">{addError}</p>
+                <p className="text-xs text-status-danger-700">{addError}</p>
               )}
               <div className="flex gap-2">
                 <button
                   onClick={handleAddLibrary}
                   disabled={!newLibName.trim() || addingLib}
-                  className="flex-1 py-2 text-sm bg-status-warning-600 hover:bg-status-warning-700 disabled:bg-earth-300
+                  className="flex-1 py-2 text-sm bg-status-warning-700 hover:bg-status-warning-800 disabled:bg-earth-300
                     dark:disabled:bg-earth-700 text-white rounded-lg motion-safe:transition-colors
                     disabled:cursor-not-allowed"
                 >
