@@ -496,7 +496,7 @@ async def create_support_ticket(  # noqa: role-check -- public contact-page tick
 
     return SupportTicketResponseSchema(
         ticket_id=str(new_ticket.id),
-        status=str(new_ticket.status),
+        status=new_ticket.status.value,
         reference_number=new_ticket.ticket_number,
         message=(
             f"Your support request has been received. Reference number: "
