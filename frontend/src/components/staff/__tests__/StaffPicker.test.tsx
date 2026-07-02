@@ -99,4 +99,71 @@ describe('StaffPicker', () => {
     expect(typeof arg).toBe('number')
     expect(arg).toBe(42)
   })
+
+  it('selects the active option via ArrowDown + Enter (keyboard-only)', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+        {
+          id: 43,
+          email: 'sam@library.org',
+          first_name: 'Sam',
+          last_name: 'Reyes',
+          role: 'staff',
+        },
+      ],
+      total: 2,
+      page: 1,
+      limit: 10,
+    })
+    const onChange = vi.fn()
+    render(
+      <StaffPicker id='manager_id' label='Manager' value={null} onChange={onChange} />,
+    )
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    await screen.findByRole('option', { name: /Jo Lin/i })
+
+    await user.keyboard('{ArrowDown}')
+    await user.keyboard('{Enter}')
+
+    expect(onChange).toHaveBeenCalledWith(42)
+  })
+
+  it('Escape closes the listbox without selecting', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 10,
+    })
+    const onChange = vi.fn()
+    render(
+      <StaffPicker id='manager_id' label='Manager' value={null} onChange={onChange} />,
+    )
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    await screen.findByRole('option', { name: /Jo Lin/i })
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })

@@ -68,6 +68,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null)
+  const [activeIndex, setActiveIndex] = useState(-1)
   const debouncedQuery = useDebounce(query, 250)
 
   // The backend list endpoint only accepts a single `role` filter, so
@@ -111,6 +112,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
       }
       setResults(merged)
       setLoading(false)
+      setActiveIndex(-1)
     })
     // Flip loading=true on the next microtask so it lands inside a
     // callback (not the effect body) -- the user-visible delta is
@@ -129,6 +131,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
     setQuery('')
     setResults([])
     setOpen(false)
+    setActiveIndex(-1)
   }
 
   const handleClear = () => {
@@ -136,6 +139,29 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
     setSelectedLabel(null)
     setQuery('')
     setResults([])
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      if (results.length === 0) return
+      setActiveIndex((i) => (i + 1 >= results.length ? 0 : i + 1))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (results.length === 0) return
+      setActiveIndex((i) => (i - 1 < 0 ? results.length - 1 : i - 1))
+    } else if (e.key === 'Enter') {
+      // Guard against submitting an enclosing form while the listbox is open.
+      e.preventDefault()
+      const active = results[activeIndex]
+      if (!active) return
+      handleSelect(active)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      setOpen(false)
+      setActiveIndex(-1)
+    }
   }
 
   return (
@@ -174,10 +200,13 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
               setOpen(true)
             }}
             onFocus={() => setOpen(true)}
+            onKeyDown={handleKeyDown}
             required={required && value === null}
+            role="combobox"
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={`${id}-listbox`}
+            aria-activedescendant={open && activeIndex >= 0 ? `staff-opt-${activeIndex}` : undefined}
           />
           {open && debouncedQuery.trim().length >= 2 && (
             <ul
@@ -196,11 +225,12 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
                 </li>
               )}
               {!loading &&
-                results.map((user) => (
+                results.map((user, i) => (
                   <li
                     key={user.id}
+                    id={`staff-opt-${i}`}
                     role="option"
-                    aria-selected={false}
+                    aria-selected={i === activeIndex}
                     className="px-3 py-2 text-sm hover:bg-muted cursor-pointer"
                     onMouseDown={(e) => {
                       e.preventDefault()

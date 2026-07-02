@@ -283,10 +283,11 @@ export function EndOfShiftChecklist() {
              
              
             <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
-              {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-              <div
-                className="flex items-center justify-between p-6 cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
+              <button
+                type="button"
+                className="flex w-full items-center justify-between p-6 text-left cursor-pointer hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800"
                 onClick={() => toggleCategory(category)}
+                aria-expanded={expandedCategories.has(category)}
               >
                 <div className="flex items-center gap-3">
                   <div className={`p-2 rounded-lg ${config.color}`}>
@@ -307,7 +308,7 @@ export function EndOfShiftChecklist() {
                     <ChevronDown className="w-5 h-5" />
                   )}
                 </div>
-              </div>
+              </button>
 
               {expandedCategories.has(category) && (
                 <CardContent className="border-t space-y-4">
