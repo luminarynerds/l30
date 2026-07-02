@@ -423,6 +423,9 @@ async def get_goal_by_id(db: AsyncSession, goal_id: int) -> StrategicGoal:
     return goal
 
 
+_UPDATABLE_GOAL_FIELDS = {"title", "description", "category", "target_date", "progress", "status", "metrics", "owner", "priority"}
+
+
 async def update_goal(
     goal_id: int, goal_data: dict, db: AsyncSession
 ) -> StrategicGoal:
@@ -430,7 +433,8 @@ async def update_goal(
 
     new_status = goal_data.get("status")
     for key, value in goal_data.items():
-        setattr(goal, key, value)
+        if key in _UPDATABLE_GOAL_FIELDS:
+            setattr(goal, key, value)
 
     goal.updated_at = datetime.now(timezone.utc)
 
@@ -612,6 +616,8 @@ async def update_goal_status(
     goal_id: int, status: str, db: AsyncSession
 ) -> StrategicGoal:
     goal = await get_goal_by_id(db, goal_id)
+    if isinstance(status, str):
+        status = GoalStatus(status)
     goal.status = status
     goal.updated_at = datetime.now(timezone.utc)
 
