@@ -75,4 +75,25 @@ describe('DiscoverPage front door', () => {
     expect(screen.queryByRole('heading', { name: 'New Arrivals' })).toBeNull()
     expect(screen.queryByText('Check back soon for new arrivals')).toBeNull()
   })
+
+  it('renders reader-shelf doorways linking to /catalog?shelf= with accessible names', async () => {
+    mockShelves.mockResolvedValue([
+      { id: 1, slug: 'local-ohio-authors', title: 'Local Ohio authors', description: null, audience: 'all', display_order: 1, item_count: 8 },
+      { id: 2, slug: 'cozy-mysteries', title: 'Cozy mysteries', description: null, audience: 'adults', display_order: 2, item_count: 1 },
+    ])
+    renderPage()
+    const local = await screen.findByRole('link', { name: 'Local Ohio authors shelf, 8 titles' })
+    expect(local.getAttribute('href')).toBe('/catalog?shelf=local-ohio-authors')
+    // Singular pluralization for a 1-count shelf.
+    expect(screen.getByRole('link', { name: 'Cozy mysteries shelf, 1 title' })).toBeTruthy()
+  })
+
+  it('omits shelves with zero items and hides the section when none qualify', async () => {
+    mockShelves.mockResolvedValue([
+      { id: 3, slug: 'empty', title: 'Empty shelf', description: null, audience: 'all', display_order: 1, item_count: 0 },
+    ])
+    renderPage()
+    await screen.findByRole('heading', { level: 1, name: 'Discover' })
+    expect(screen.queryByRole('heading', { name: 'Reader shelves' })).toBeNull()
+  })
 })

@@ -7,9 +7,49 @@
  * (full browse) rather than duplicating either in-page.
  */
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import CatalogShelf from '@/pages/catalog/components/CatalogShelf'
 import { getNewArrivals } from '@/api/domains/catalog/catalog-api'
+import { getDiscoverShelves, type DiscoverShelfSummary } from '@/api/discover-shelves-api'
 import { t } from '@/i18n'
+
+function ShelfDoorways(): React.ReactElement | null {
+  const { data } = useQuery({
+    queryKey: ['discover-shelves'],
+    queryFn: () => getDiscoverShelves(),
+    staleTime: 5 * 60 * 1000,
+  })
+  const shelves = (data ?? []).filter((s: DiscoverShelfSummary) => s.item_count > 0)
+  if (shelves.length === 0) return null
+
+  return (
+    <section aria-labelledby="discover-shelves-heading" className="space-y-4">
+      <h2 id="discover-shelves-heading" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        {t('discover.shelves.heading', 'Reader shelves')}
+      </h2>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0">
+        {shelves.map((shelf) => {
+          const count = `${shelf.item_count} title${shelf.item_count === 1 ? '' : 's'}`
+          return (
+            <li key={shelf.id}>
+              <Link
+                to={`/catalog?shelf=${encodeURIComponent(shelf.slug)}`}
+                aria-label={`${shelf.title} shelf, ${count}`}
+                className="flex flex-col gap-1.5 h-full rounded-xl border border-sage/25 bg-sage/5 dark:bg-sage/10 p-4 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
+              >
+                <span className="font-serif font-bold text-sage">{shelf.title}</span>
+                <span className="text-sm text-earth-600 dark:text-cream-400">{count}</span>
+                <span aria-hidden="true" className="mt-1 text-sm font-semibold text-sage">
+                  {t('discover.shelves.open', 'Open shelf')} →
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
 
 export default function DiscoverPage(): React.ReactElement {
   const { data: arrivals } = useQuery({
@@ -41,6 +81,8 @@ export default function DiscoverPage(): React.ReactElement {
 
       {/* New Arrivals — CatalogShelf returns null when empty, so no dead band. */}
       <CatalogShelf title={t('discover.newArrivals', 'New Arrivals')} items={arrivalItems} />
+
+      <ShelfDoorways />
     </div>
   )
 }
