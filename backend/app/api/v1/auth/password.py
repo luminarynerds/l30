@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
 from ....core.email import send_password_reset_email, send_verification_email
-from ....core.rate_limit import limiter
+from ....core.rate_limit import client_ip, limiter
 from ....core.turnstile import verify_turnstile
 from ....core.security import (
     PASSWORD_HISTORY_COUNT,
@@ -64,9 +64,9 @@ async def forgot_password(
     db: AsyncSession = Depends(get_db),
 ):
     """Request a password reset email. Only works for verified email accounts."""
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
-    if not await verify_turnstile(forgot_request.turnstile_token, request.client.host if request.client else None):
+    if not await verify_turnstile(forgot_request.turnstile_token, client_ip(request)):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Captcha verification failed. Please retry."
@@ -374,7 +374,7 @@ async def resend_verification(
     db: AsyncSession = Depends(get_db),
 ):
     """Resend email verification link."""
-    if not await verify_turnstile(resend_request.turnstile_token, request.client.host if request.client else None):
+    if not await verify_turnstile(resend_request.turnstile_token, client_ip(request)):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Captcha verification failed. Please retry."
@@ -430,15 +430,10 @@ async def get_forgot_password(
 
 
 def _get_client_ip(request: Request) -> str | None:
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-    real_ip = request.headers.get("X-Real-IP")
-    if real_ip:
-        return real_ip
-    if request.client:
-        return request.client.host
-    return None
+    # Delegate to the shared helper (CF-Connecting-IP -> X-Real-IP -> peer).
+    # The previous body trusted the leftmost X-Forwarded-For entry first, which
+    # nginx appends to and is therefore client-spoofable.
+    return client_ip(request)
 
 
 async def _create_audit_log(

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.branding import branding
 from ....core.database import get_db
+from ....core.rate_limit import client_ip
 from ....models.user import User, UserRole
 from .helpers import get_current_user, log_security_event
 
@@ -38,7 +39,7 @@ async def upgrade_patron_card(
 
     Requires staff, admin, or director role.
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Authorization: staff+ only
     allowed_roles = {UserRole.STAFF, UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN}
