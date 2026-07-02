@@ -5,24 +5,8 @@
 /**
  * HomeDelivery Delivery Service API Client
  */
-import api from '@/lib/api-client';
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/lib/api-client'
 
-// ============================================================================
-// Helper Functions
-// ============================================================================
-
-function buildQueryString(params?: Record<string, unknown>): string {
-  if (!params) return '';
-  const searchParams = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) {
-      searchParams.append(key, String(value));
-    }
-  });
-  const queryString = searchParams.toString();
-  return queryString ? `?${queryString}` : '';
-}
 
 // ============================================================================
 // Types
@@ -317,15 +301,15 @@ export async function createHomeDeliveryApplication(data: {
   preferred_time_start?: string;
   preferred_time_end?: string;
 }): Promise<HomeDeliveryApplication> {
-  return api.post<HomeDeliveryApplication>(`${API_BASE}/home-delivery/applications`, data);
+  return fetchApi<HomeDeliveryApplication>(`/home-delivery/applications`, { method: 'POST', body: data });
 }
 
 export async function getMyApplications(): Promise<HomeDeliveryApplication[]> {
-  return api.get(`${API_BASE}/home-delivery/applications/my`);
+  return fetchApi(`/home-delivery/applications/my`);
 }
 
 export async function getMyEnrollment(): Promise<HomeDeliveryEnrollment | null> {
-  return api.get(`${API_BASE}/home-delivery/enrollment/my`);
+  return fetchApi(`/home-delivery/enrollment/my`);
 }
 
 export async function listApplications(params?: {
@@ -334,11 +318,11 @@ export async function listApplications(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ applications: HomeDeliveryApplication[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/staff/applications${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/staff/applications`, { params: params });
 }
 
 export async function getApplication(id: number): Promise<HomeDeliveryApplication> {
-  return api.get(`${API_BASE}/home-delivery/staff/applications/${id}`);
+  return fetchApi(`/home-delivery/staff/applications/${id}`);
 }
 
 export async function reviewApplication(id: number, data: {
@@ -346,7 +330,7 @@ export async function reviewApplication(id: number, data: {
   review_notes?: string;
   denial_reason?: string;
 }): Promise<HomeDeliveryApplication> {
-  return api.post<HomeDeliveryApplication>(`${API_BASE}/home-delivery/staff/applications/${id}/review`, data);
+  return fetchApi<HomeDeliveryApplication>(`/home-delivery/staff/applications/${id}/review`, { method: 'POST', body: data });
 }
 
 // ============================================================================
@@ -363,7 +347,7 @@ export async function createEnrollment(data: {
   assigned_volunteer_id?: number;
   next_scheduled_delivery?: string;
 }): Promise<HomeDeliveryEnrollment> {
-  return api.post<HomeDeliveryEnrollment>(`${API_BASE}/home-delivery/staff/enrollments`, data);
+  return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments`, { method: 'POST', body: data });
 }
 
 export async function listEnrollments(params?: {
@@ -374,15 +358,15 @@ export async function listEnrollments(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ enrollments: HomeDeliveryEnrollment[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/staff/enrollments${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/staff/enrollments`, { params: params });
 }
 
 export async function getEnrollment(id: number): Promise<HomeDeliveryEnrollment> {
-  return api.get(`${API_BASE}/home-delivery/staff/enrollments/${id}`);
+  return fetchApi(`/home-delivery/staff/enrollments/${id}`);
 }
 
 export async function updateEnrollment(id: number, data: Partial<HomeDeliveryEnrollment>): Promise<HomeDeliveryEnrollment> {
-  return api.patch<HomeDeliveryEnrollment>(`${API_BASE}/home-delivery/staff/enrollments/${id}`, data);
+  return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}`, { method: 'PATCH', body: data });
 }
 
 export async function updateEnrollmentStatus(id: number, data: {
@@ -391,14 +375,14 @@ export async function updateEnrollmentStatus(id: number, data: {
   pause_until?: string;
   termination_reason?: string;
 }): Promise<HomeDeliveryEnrollment> {
-  return api.post<HomeDeliveryEnrollment>(`${API_BASE}/home-delivery/staff/enrollments/${id}/status`, data);
+  return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/staff/enrollments/${id}/status`, { method: 'POST', body: data });
 }
 
 export async function updateReadingPreferences(
   enrollmentId: number,
   data: Partial<ReadingPreferenceProfile>
 ): Promise<ReadingPreferenceProfile> {
-  return api.patch<ReadingPreferenceProfile>(`${API_BASE}/home-delivery/staff/enrollments/${enrollmentId}/preferences`, data);
+  return fetchApi<ReadingPreferenceProfile>(`/home-delivery/staff/enrollments/${enrollmentId}/preferences`, { method: 'PATCH', body: data });
 }
 
 // ============================================================================
@@ -421,11 +405,11 @@ export async function registerAsVolunteer(data: {
   preferred_areas?: string[];
   max_driving_distance?: number;
 }): Promise<DeliveryVolunteer> {
-  return api.post<DeliveryVolunteer>(`${API_BASE}/home-delivery/volunteers/register`, data);
+  return fetchApi<DeliveryVolunteer>(`/home-delivery/volunteers/register`, { method: 'POST', body: data });
 }
 
 export async function getMyVolunteerProfile(): Promise<DeliveryVolunteer | null> {
-  return api.get(`${API_BASE}/home-delivery/volunteers/my-profile`);
+  return fetchApi(`/home-delivery/volunteers/my-profile`);
 }
 
 export async function listVolunteers(params?: {
@@ -435,11 +419,11 @@ export async function listVolunteers(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ volunteers: DeliveryVolunteer[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/volunteers${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/volunteers`, { params: params });
 }
 
 export async function getVolunteer(id: number): Promise<DeliveryVolunteer> {
-  return api.get(`${API_BASE}/home-delivery/volunteers/${id}`);
+  return fetchApi(`/home-delivery/volunteers/${id}`);
 }
 
 export async function updateVolunteerStatus(id: number, data: {
@@ -450,14 +434,14 @@ export async function updateVolunteerStatus(id: number, data: {
   training_completed?: boolean;
   training_date?: string;
 }): Promise<DeliveryVolunteer> {
-  return api.post<DeliveryVolunteer>(`${API_BASE}/home-delivery/volunteers/${id}/status`, data);
+  return fetchApi<DeliveryVolunteer>(`/home-delivery/volunteers/${id}/status`, { method: 'POST', body: data });
 }
 
 export async function getVolunteerHours(
   volunteerId: number,
   params?: { start_date?: string; end_date?: string; verified_only?: boolean }
 ): Promise<{ logs: VolunteerHourLog[]; total: number; total_hours: number }> {
-  return api.get(`${API_BASE}/home-delivery/volunteers/${volunteerId}/hours${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/volunteers/${volunteerId}/hours`, { params: params });
 }
 
 export async function logVolunteerHours(volunteerId: number, data: {
@@ -467,11 +451,11 @@ export async function logVolunteerHours(volunteerId: number, data: {
   delivery_route_id?: number;
   notes?: string;
 }): Promise<VolunteerHourLog> {
-  return api.post<VolunteerHourLog>(`${API_BASE}/home-delivery/volunteers/${volunteerId}/hours`, data);
+  return fetchApi<VolunteerHourLog>(`/home-delivery/volunteers/${volunteerId}/hours`, { method: 'POST', body: data });
 }
 
 export async function verifyVolunteerHours(logId: number): Promise<VolunteerHourLog> {
-  return api.post<VolunteerHourLog>(`${API_BASE}/home-delivery/volunteers/hours/${logId}/verify`, undefined);
+  return fetchApi<VolunteerHourLog>(`/home-delivery/volunteers/hours/${logId}/verify`, { method: 'POST' });
 }
 
 // ============================================================================
@@ -486,7 +470,7 @@ export async function createDelivery(data: {
   route_id?: number;
   staff_notes?: string;
 }): Promise<Delivery> {
-  return api.post<Delivery>(`${API_BASE}/home-delivery/staff/deliveries`, data);
+  return fetchApi<Delivery>(`/home-delivery/staff/deliveries`, { method: 'POST', body: data });
 }
 
 export async function listDeliveries(params?: {
@@ -501,11 +485,11 @@ export async function listDeliveries(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ deliveries: Delivery[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/staff/deliveries${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/staff/deliveries`, { params: params });
 }
 
 export async function getDelivery(id: number): Promise<Delivery> {
-  return api.get(`${API_BASE}/home-delivery/staff/deliveries/${id}`);
+  return fetchApi(`/home-delivery/staff/deliveries/${id}`);
 }
 
 export async function updateDeliveryStatus(id: number, data: {
@@ -516,7 +500,7 @@ export async function updateDeliveryStatus(id: number, data: {
   failure_reason?: string;
   reschedule_date?: string;
 }): Promise<Delivery> {
-  return api.post<Delivery>(`${API_BASE}/home-delivery/staff/deliveries/${id}/status`, data);
+  return fetchApi<Delivery>(`/home-delivery/staff/deliveries/${id}/status`, { method: 'POST', body: data });
 }
 
 export async function addItemToDelivery(deliveryId: number, data: {
@@ -525,11 +509,11 @@ export async function addItemToDelivery(deliveryId: number, data: {
   selection_reason?: string;
   patron_requested?: boolean;
 }): Promise<DeliveryItem> {
-  return api.post<DeliveryItem>(`${API_BASE}/home-delivery/staff/deliveries/${deliveryId}/items`, data);
+  return fetchApi<DeliveryItem>(`/home-delivery/staff/deliveries/${deliveryId}/items`, { method: 'POST', body: data });
 }
 
 export async function removeItemFromDelivery(deliveryId: number, itemId: number): Promise<void> {
-  await api.delete(`${API_BASE}/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`);
+  await fetchApi(`/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`, { method: 'DELETE' });
 }
 
 export async function updateDelivery(id: number, data: {
@@ -540,18 +524,18 @@ export async function updateDelivery(id: number, data: {
   staff_notes?: string;
   patron_notes?: string;
 }): Promise<Delivery> {
-  return api.patch<Delivery>(`${API_BASE}/home-delivery/staff/deliveries/${id}`, data);
+  return fetchApi<Delivery>(`/home-delivery/staff/deliveries/${id}`, { method: 'PATCH', body: data });
 }
 
 export async function getDeliveryItems(deliveryId: number): Promise<DeliveryItem[]> {
-  return api.get(`${API_BASE}/home-delivery/staff/deliveries/${deliveryId}/items`);
+  return fetchApi(`/home-delivery/staff/deliveries/${deliveryId}/items`);
 }
 
 export async function updateDeliveryItem(deliveryId: number, itemId: number, data: {
   status?: string;
   return_condition?: string;
 }): Promise<DeliveryItem> {
-  return api.patch<DeliveryItem>(`${API_BASE}/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`, data);
+  return fetchApi<DeliveryItem>(`/home-delivery/staff/deliveries/${deliveryId}/items/${itemId}`, { method: 'PATCH', body: data });
 }
 
 export async function getMyDeliveries(params?: {
@@ -559,7 +543,7 @@ export async function getMyDeliveries(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ deliveries: Delivery[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/deliveries/my${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/deliveries/my`, { params: params });
 }
 
 export async function submitDeliveryFeedback(deliveryId: number, data: {
@@ -572,7 +556,7 @@ export async function submitDeliveryFeedback(deliveryId: number, data: {
   suggestions_for_next_delivery?: string;
   would_recommend?: boolean;
 }): Promise<DeliveryFeedback> {
-  return api.post<DeliveryFeedback>(`${API_BASE}/home-delivery/deliveries/${deliveryId}/feedback`, data);
+  return fetchApi<DeliveryFeedback>(`/home-delivery/deliveries/${deliveryId}/feedback`, { method: 'POST', body: data });
 }
 
 // ============================================================================
@@ -587,7 +571,7 @@ export async function createRoute(data: {
   planned_end_time?: string;
   notes?: string;
 }): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes`, data);
+  return fetchApi<DeliveryRoute>(`/home-delivery/staff/routes`, { method: 'POST', body: data });
 }
 
 export async function listRoutes(params?: {
@@ -598,19 +582,19 @@ export async function listRoutes(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ routes: DeliveryRoute[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/staff/routes${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/staff/routes`, { params: params });
 }
 
 export async function getRoute(id: number): Promise<DeliveryRoute> {
-  return api.get(`${API_BASE}/home-delivery/staff/routes/${id}`);
+  return fetchApi(`/home-delivery/staff/routes/${id}`);
 }
 
 export async function assignDeliveriesToRoute(routeId: number, deliveryIds: number[]): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}/assign-deliveries`, deliveryIds);
+  return fetchApi<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/assign-deliveries`, { method: 'POST', body: deliveryIds });
 }
 
 export async function optimizeRoute(routeId: number, startLocation?: string): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}/optimize`, { start_location: startLocation });
+  return fetchApi<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/optimize`, { method: 'POST', body: { start_location: startLocation } });
 }
 
 export async function updateRouteStatus(routeId: number, data: {
@@ -618,7 +602,7 @@ export async function updateRouteStatus(routeId: number, data: {
   actual_start_time?: string;
   actual_end_time?: string;
 }): Promise<DeliveryRoute> {
-  return api.post<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}/status`, data);
+  return fetchApi<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/status`, { method: 'POST', body: data });
 }
 
 export async function updateRoute(routeId: number, data: {
@@ -628,15 +612,15 @@ export async function updateRoute(routeId: number, data: {
   planned_end_time?: string;
   notes?: string;
 }): Promise<DeliveryRoute> {
-  return api.patch<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}`, data);
+  return fetchApi<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}`, { method: 'PATCH', body: data });
 }
 export async function reorderRouteStops(routeId: number, deliveryIds: number[]): Promise<DeliveryRoute> {
-  return api.put<DeliveryRoute>(`${API_BASE}/home-delivery/staff/routes/${routeId}/order`, { optimized_order: deliveryIds });
+  return fetchApi<DeliveryRoute>(`/home-delivery/staff/routes/${routeId}/order`, { method: 'PUT', body: { optimized_order: deliveryIds } });
 }
 
 
 export async function getReadingPreferences(enrollmentId: number): Promise<ReadingPreferenceProfile> {
-  return api.get(`${API_BASE}/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
+  return fetchApi(`/home-delivery/staff/enrollments/${enrollmentId}/preferences`);
 }
 
 export interface HomeDeliveryItemRequest {
@@ -657,7 +641,7 @@ export async function getEnrollmentItemRequests(
   enrollmentId: number,
   params?: { fulfilled?: boolean; limit?: number; offset?: number }
 ): Promise<{ requests: HomeDeliveryItemRequest[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/staff/enrollments/${enrollmentId}/item-requests${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/staff/enrollments/${enrollmentId}/item-requests`, { params: params });
 }
 
 // ============================================================================
@@ -665,7 +649,7 @@ export async function getEnrollmentItemRequests(
 // ============================================================================
 
 export async function getHomeDeliverySummary(): Promise<HomeDeliveryReportSummary> {
-  return api.get(`${API_BASE}/home-delivery/reports/summary`);
+  return fetchApi(`/home-delivery/reports/summary`);
 }
 
 export async function getVolunteerRecognition(): Promise<{
@@ -674,7 +658,7 @@ export async function getVolunteerRecognition(): Promise<{
   recent_milestones: { volunteer_id: number; volunteer_name: string; milestone: string; total_hours: number }[];
   recognition_levels: Record<string, number>;
 }> {
-  return api.get(`${API_BASE}/home-delivery/reports/volunteer-recognition`);
+  return fetchApi(`/home-delivery/reports/volunteer-recognition`);
 }
 
 export async function getSatisfactionMetrics(): Promise<{
@@ -690,15 +674,15 @@ export async function getSatisfactionMetrics(): Promise<{
   monthly_trend: { period: string; average_rating?: number }[];
   follow_up_stats: { pending_follow_up: number; completed_follow_up: number };
 }> {
-  return api.get(`${API_BASE}/home-delivery/reports/satisfaction-metrics`);
+  return fetchApi(`/home-delivery/reports/satisfaction-metrics`);
 }
 
 export async function getFeedbackRequiringFollowup(): Promise<DeliveryFeedback[]> {
-  return api.get(`${API_BASE}/home-delivery/staff/feedback/requiring-followup`);
+  return fetchApi(`/home-delivery/staff/feedback/requiring-followup`);
 }
 
 export async function completeFeedbackFollowup(feedbackId: number, notes: string): Promise<DeliveryFeedback> {
-  return api.post<DeliveryFeedback>(`${API_BASE}/home-delivery/staff/feedback/${feedbackId}/follow-up`, { follow_up_notes: notes });
+  return fetchApi<DeliveryFeedback>(`/home-delivery/staff/feedback/${feedbackId}/follow-up`, { method: 'POST', body: { follow_up_notes: notes } });
 }
 
 // ============================================================================
@@ -712,7 +696,7 @@ export async function createItemRequest(data: {
   priority?: 'low' | 'medium' | 'high';
   notes?: string;
 }): Promise<HomeDeliveryItemRequest> {
-  return api.post<HomeDeliveryItemRequest>(`${API_BASE}/home-delivery/item-requests`, data);
+  return fetchApi<HomeDeliveryItemRequest>(`/home-delivery/item-requests`, { method: 'POST', body: data });
 }
 
 export async function getMyItemRequests(params?: {
@@ -720,7 +704,7 @@ export async function getMyItemRequests(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ requests: HomeDeliveryItemRequest[]; total: number }> {
-  return api.get(`${API_BASE}/home-delivery/item-requests/my${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/item-requests/my`, { params: params });
 }
 
 // ============================================================================
@@ -730,18 +714,18 @@ export async function getMyItemRequests(params?: {
 export async function updateMyReadingPreferences(
   data: Partial<ReadingPreferenceProfile>
 ): Promise<ReadingPreferenceProfile> {
-  return api.patch<ReadingPreferenceProfile>(`${API_BASE}/home-delivery/enrollment/my/preferences`, data);
+  return fetchApi<ReadingPreferenceProfile>(`/home-delivery/enrollment/my/preferences`, { method: 'PATCH', body: data });
 }
 
 export async function pauseMyEnrollment(params?: {
   pause_until?: string;
   reason?: string;
 }): Promise<HomeDeliveryEnrollment> {
-  return api.post<HomeDeliveryEnrollment>(`${API_BASE}/home-delivery/enrollment/my/pause${buildQueryString(params)}`, undefined);
+  return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/enrollment/my/pause`, { method: 'POST', params: params });
 }
 
 export async function resumeMyEnrollment(): Promise<HomeDeliveryEnrollment> {
-  return api.post<HomeDeliveryEnrollment>(`${API_BASE}/home-delivery/enrollment/my/resume`, undefined);
+  return fetchApi<HomeDeliveryEnrollment>(`/home-delivery/enrollment/my/resume`, { method: 'POST' });
 }
 
 export async function updateMyEnrollment(params: {
@@ -753,7 +737,7 @@ export async function updateMyEnrollment(params: {
   preferred_time_start?: string;
   preferred_time_end?: string;
 }): Promise<HomeDeliveryEnrollment> {
-  return api.patch<HomeDeliveryEnrollment>(`${API_BASE}/home-delivery/enrollment/my${buildQueryString(params)}`, undefined);
+  return fetchApi<HomeDeliveryEnrollment>('/home-delivery/enrollment/my', { method: 'PATCH', params });
 }
 
 // ============================================================================
@@ -761,14 +745,14 @@ export async function updateMyEnrollment(params: {
 // ============================================================================
 
 export async function getMyDelivery(deliveryId: number): Promise<Delivery> {
-  return api.get(`${API_BASE}/home-delivery/deliveries/my/${deliveryId}`);
+  return fetchApi(`/home-delivery/deliveries/my/${deliveryId}`);
 }
 
 export async function rescheduleMyDelivery(
   deliveryId: number,
   params: { new_date: string; reason?: string }
 ): Promise<Delivery> {
-  return api.post<Delivery>(`${API_BASE}/home-delivery/deliveries/my/${deliveryId}/reschedule${buildQueryString(params)}`, undefined);
+  return fetchApi<Delivery>(`/home-delivery/deliveries/my/${deliveryId}/reschedule`, { method: 'POST', params: params });
 }
 
 export interface DeliveryTrackingInfo {
@@ -792,7 +776,7 @@ export interface DeliveryTrackingInfo {
 }
 
 export async function trackMyDelivery(deliveryId: number): Promise<DeliveryTrackingInfo> {
-  return api.get(`${API_BASE}/home-delivery/deliveries/my/tracking/${deliveryId}`);
+  return fetchApi(`/home-delivery/deliveries/my/tracking/${deliveryId}`);
 }
 
 export interface UpcomingDeliveriesInfo {
@@ -817,7 +801,7 @@ export interface UpcomingDeliveriesInfo {
 }
 
 export async function getMyUpcomingDeliveries(): Promise<UpcomingDeliveriesInfo> {
-  return api.get(`${API_BASE}/home-delivery/deliveries/my/upcoming`);
+  return fetchApi(`/home-delivery/deliveries/my/upcoming`);
 }
 
 // ============================================================================
@@ -827,7 +811,7 @@ export async function getMyUpcomingDeliveries(): Promise<UpcomingDeliveriesInfo>
 export async function updateMyVolunteerProfile(
   data: Partial<DeliveryVolunteer>
 ): Promise<DeliveryVolunteer> {
-  return api.patch<DeliveryVolunteer>(`${API_BASE}/home-delivery/volunteers/my-profile`, data);
+  return fetchApi<DeliveryVolunteer>(`/home-delivery/volunteers/my-profile`, { method: 'PATCH', body: data });
 }
 
 export async function getMyVolunteerHours(params?: {
@@ -836,7 +820,7 @@ export async function getMyVolunteerHours(params?: {
   limit?: number;
   offset?: number;
 }): Promise<{ logs: VolunteerHourLog[]; total: number; total_hours: number }> {
-  return api.get(`${API_BASE}/home-delivery/volunteers/my-hours${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/volunteers/my-hours`, { params: params });
 }
 
 // ============================================================================
@@ -847,7 +831,7 @@ export async function updateVolunteer(
   id: number,
   data: Partial<DeliveryVolunteer>
 ): Promise<DeliveryVolunteer> {
-  return api.patch<DeliveryVolunteer>(`${API_BASE}/home-delivery/volunteers/${id}`, data);
+  return fetchApi<DeliveryVolunteer>(`/home-delivery/volunteers/${id}`, { method: 'PATCH', body: data });
 }
 
 export interface VolunteerSchedule {
@@ -865,7 +849,7 @@ export async function getVolunteerSchedule(
   volunteerId: number,
   params?: { start_date?: string; end_date?: string }
 ): Promise<VolunteerSchedule[]> {
-  return api.get(`${API_BASE}/home-delivery/volunteers/${volunteerId}/schedule${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/volunteers/${volunteerId}/schedule`, { params: params });
 }
 
 export async function createScheduleEntry(
@@ -879,14 +863,14 @@ export async function createScheduleEntry(
     notes?: string;
   }
 ): Promise<VolunteerSchedule> {
-  return api.post<VolunteerSchedule>(`${API_BASE}/home-delivery/volunteers/${volunteerId}/schedule`, data);
+  return fetchApi<VolunteerSchedule>(`/home-delivery/volunteers/${volunteerId}/schedule`, { method: 'POST', body: data });
 }
 
 export async function deleteScheduleEntry(
   volunteerId: number,
   scheduleDate: string
 ): Promise<void> {
-  await api.delete(`${API_BASE}/home-delivery/volunteers/${volunteerId}/schedule/${scheduleDate}`);
+  await fetchApi(`/home-delivery/volunteers/${volunteerId}/schedule/${scheduleDate}`, { method: 'DELETE' });
 }
 
 // ============================================================================
@@ -913,7 +897,7 @@ export async function getPatronReports(params?: {
   limit?: number;
   offset?: number;
 }): Promise<HomeDeliveryPatronReport[]> {
-  return api.get(`${API_BASE}/home-delivery/reports/patrons${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/patrons`, { params: params });
 }
 
 export interface HomeDeliveryVolunteerReport {
@@ -932,7 +916,7 @@ export async function getVolunteerReports(params?: {
   limit?: number;
   offset?: number;
 }): Promise<HomeDeliveryVolunteerReport[]> {
-  return api.get(`${API_BASE}/home-delivery/reports/volunteers${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/volunteers`, { params: params });
 }
 
 export interface HomeDeliveryDeliveryReport {
@@ -950,7 +934,7 @@ export async function getDeliveryReports(params?: {
   period_type?: 'week' | 'month';
   periods?: number;
 }): Promise<HomeDeliveryDeliveryReport[]> {
-  return api.get(`${API_BASE}/home-delivery/reports/deliveries${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/deliveries`, { params: params });
 }
 
 export interface HomeDeliveryFullReport {
@@ -964,7 +948,7 @@ export interface HomeDeliveryFullReport {
 export async function getFullReport(params?: {
   limit?: number;
 }): Promise<HomeDeliveryFullReport> {
-  return api.get(`${API_BASE}/home-delivery/reports/full${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/full`, { params: params });
 }
 
 // ============================================================================
@@ -982,7 +966,7 @@ export interface ApplicationPipelineStats {
 }
 
 export async function getApplicationPipeline(): Promise<ApplicationPipelineStats> {
-  return api.get(`${API_BASE}/home-delivery/reports/application-pipeline`);
+  return fetchApi(`/home-delivery/reports/application-pipeline`);
 }
 
 // ============================================================================
@@ -1010,7 +994,7 @@ export async function getDeliveryAnalytics(params?: {
   start_date?: string;
   end_date?: string;
 }): Promise<DeliveryAnalytics> {
-  return api.get(`${API_BASE}/home-delivery/reports/analytics/deliveries${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/analytics/deliveries`, { params: params });
 }
 
 export interface VolunteerAnalytics {
@@ -1034,7 +1018,7 @@ export async function getVolunteerAnalytics(params?: {
   start_date?: string;
   end_date?: string;
 }): Promise<VolunteerAnalytics> {
-  return api.get(`${API_BASE}/home-delivery/reports/analytics/volunteers${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/analytics/volunteers`, { params: params });
 }
 
 export interface ServiceAnalytics {
@@ -1058,7 +1042,7 @@ export async function getServiceAnalytics(params?: {
   start_date?: string;
   end_date?: string;
 }): Promise<ServiceAnalytics> {
-  return api.get(`${API_BASE}/home-delivery/reports/analytics/service${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/analytics/service`, { params: params });
 }
 
 // ============================================================================
@@ -1083,7 +1067,7 @@ export interface RouteSuggestionsResponse {
 export async function getRouteSuggestions(params: {
   target_date: string;
 }): Promise<RouteSuggestionsResponse> {
-  return api.get(`${API_BASE}/home-delivery/reports/route-suggestions${buildQueryString(params)}`);
+  return fetchApi(`/home-delivery/reports/route-suggestions`, { params: params });
 }
 
 // ============================================================================
@@ -1109,14 +1093,14 @@ export interface ExportResponse {
 }
 
 export async function requestExport(data: ExportRequest): Promise<ExportResponse> {
-  return api.post<ExportResponse>(`${API_BASE}/home-delivery/reports/export`, data);
+  return fetchApi<ExportResponse>(`/home-delivery/reports/export`, { method: 'POST', body: data });
 }
 
 export async function getExportStatus(exportId: string): Promise<ExportResponse> {
-  return api.get(`${API_BASE}/home-delivery/reports/export/${exportId}`);
+  return fetchApi(`/home-delivery/reports/export/${exportId}`);
 }
 
 export async function downloadExport(exportId: string): Promise<Blob> {
   // Note: The API client doesn't support responseType: 'blob', so this may need special handling
-  return api.get(`${API_BASE}/home-delivery/reports/export/${exportId}/download`);
+  return fetchApi(`/home-delivery/reports/export/${exportId}/download`);
 }
