@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.inventory import AcquisitionSource, DamageType, ItemCondition
 
@@ -20,7 +20,7 @@ class ItemCopyBase(BaseModel):
     acquisition_date: date | None = None
     acquisition_source: AcquisitionSource | None = AcquisitionSource.PURCHASE
     location: str | None = Field(None, max_length=100)
-    replacement_cost: Decimal | None = None
+    replacement_cost: MoneyDecimal | None = None
     volume_override: str | None = Field(None, max_length=50)
     notes: str | None = None
 
@@ -35,7 +35,7 @@ class ItemCopyUpdate(StrictInputSchema):
     copy_number: int | None = None
     condition: ItemCondition | None = None
     location: str | None = Field(None, max_length=100)
-    replacement_cost: Decimal | None = None
+    replacement_cost: MoneyDecimal | None = None
     volume_override: str | None = Field(None, max_length=50)
     notes: str | None = None
 
@@ -61,7 +61,7 @@ class ConditionChangeCreate(StrictInputSchema):
     damage_type: DamageType | None = None
     damage_description: str | None = None
     photo_url: str | None = None
-    repair_cost: Decimal | None = None
+    repair_cost: MoneyDecimal | None = None
     repair_notes: str | None = None
 
 
@@ -73,7 +73,7 @@ class ConditionChangeResponse(BaseModel):
     damage_type: DamageType | None
     damage_description: str | None
     photo_url: str | None
-    repair_cost: Decimal | None
+    repair_cost: MoneyDecimal | None
     repair_notes: str | None
     repaired_at: datetime | None
     reported_by_id: int | None
@@ -175,4 +175,4 @@ class RepairRequest(StrictInputSchema):
         ..., description="The condition after repair (must be better than current)"
     )
     repair_notes: str = Field(..., min_length=1, description="Description of repair work performed")
-    repair_cost: Decimal | None = Field(None, ge=0, description="Cost of repair if applicable")
+    repair_cost: MoneyDecimal | None = Field(None, ge=0, description="Cost of repair if applicable")

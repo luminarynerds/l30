@@ -7,7 +7,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.book_drop import (
     BackdateMode, BookDropStatus, CheckInResultStatus,
@@ -302,7 +302,7 @@ class CheckInResultResponse(BaseModel):
     # Overdue/fine
     was_overdue: bool
     overdue_days: int
-    fine_amount: Decimal
+    fine_amount: MoneyDecimal
     fine_waived_by_backdate: bool
 
     # Condition
@@ -393,8 +393,8 @@ class CheckInStatisticResponse(BaseModel):
     exceptions_count: int
 
     overdue_items_count: int
-    total_fines_amount: Decimal
-    fines_waived_amount: Decimal
+    total_fines_amount: MoneyDecimal
+    fines_waived_amount: MoneyDecimal
 
     avg_processing_time: float
 
@@ -424,8 +424,8 @@ class StatisticsSummary(BaseModel):
     transits_total: int
     exceptions_total: int
 
-    total_fines: Decimal
-    total_fines_waived: Decimal
+    total_fines: MoneyDecimal
+    total_fines_waived: MoneyDecimal
 
     # Breakdown by source
     staff_checkins_pct: float
@@ -468,7 +468,7 @@ class BookDropCheckInResponse(BaseModel):
 
     backdated_to: Optional[datetime]
     fines_waived_count: int
-    fines_waived_amount: Decimal
+    fines_waived_amount: MoneyDecimal
 
     processed_count: int
     successful_count: int

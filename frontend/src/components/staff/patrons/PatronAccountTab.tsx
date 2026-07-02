@@ -196,9 +196,9 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
     )
   }
 
-  const balance = account ? parseFloat(account.balance) : 0
-  const totalDeposited = account ? parseFloat(account.total_deposited) : 0
-  const totalSpent = account ? parseFloat(account.total_spent) : 0
+  const balance = account ? account.balance : 0
+  const totalDeposited = account ? account.total_deposited : 0
+  const totalSpent = account ? account.total_spent : 0
   const totalPages = transactions ? Math.ceil(transactions.total / transactions.per_page) : 0
 
   return (
@@ -213,7 +213,7 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
           <p className={`text-2xl font-bold ${balance > 0 ? "text-status-success-700 dark:text-status-success-400" : balance < 0 ? "text-status-danger-700 dark:text-status-danger-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
             {fmt(balance)}
           </p>
-          {account && balance <= parseFloat(account.low_balance_threshold) && balance >= 0 && (
+          {account && balance <= account.low_balance_threshold && balance >= 0 && (
             <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">Low balance</p>
           )}
         </div>
@@ -321,10 +321,10 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
                       : "text-status-danger-700 dark:text-status-danger-400"
                   }`}>
                     {tx.transaction_type === "deposit" || tx.transaction_type === "refund" ? "+" : "-"}
-                    {fmt(parseFloat(tx.amount))}
+                    {fmt(tx.amount)}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
-                    Bal: {fmt(parseFloat(tx.balance_after))}
+                    Bal: {fmt(tx.balance_after)}
                   </p>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     {new Date(tx.created_at).toLocaleDateString("en-US", {

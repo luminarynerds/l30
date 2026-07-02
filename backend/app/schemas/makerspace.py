@@ -7,7 +7,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.makerspace import (
     ResourceType, ResourceStatus, MakerspaceReservationStatus, JobStatus, JobPriority,
@@ -41,8 +41,8 @@ class MakerspaceResourceBase(BaseModel):
     requires_certification: bool = True
     certification_type_id: int | None = None
     minimum_age: int = Field(default=0, ge=0)
-    hourly_cost: Decimal = Field(default=Decimal("0.00"), ge=0)
-    setup_fee: Decimal = Field(default=Decimal("0.00"), ge=0)
+    hourly_cost: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
+    setup_fee: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
     max_reservation_hours: int = Field(default=4, ge=1, le=24)
     min_reservation_hours: int = Field(default=1, ge=1, le=24)
     advance_booking_days: int = Field(default=14, ge=1, le=90)
@@ -87,8 +87,8 @@ class MakerspaceResourceUpdate(StrictInputSchema):
     requires_certification: bool | None = None
     certification_type_id: int | None = None
     minimum_age: int | None = Field(None, ge=0)
-    hourly_cost: Decimal | None = Field(None, ge=0)
-    setup_fee: Decimal | None = Field(None, ge=0)
+    hourly_cost: MoneyDecimal | None = Field(None, ge=0)
+    setup_fee: MoneyDecimal | None = Field(None, ge=0)
     max_reservation_hours: int | None = Field(None, ge=1, le=24)
     min_reservation_hours: int | None = Field(None, ge=1, le=24)
     advance_booking_days: int | None = Field(None, ge=1, le=90)
@@ -113,8 +113,8 @@ class MakerspaceResourceResponse(MakerspaceResourceBase):
     id: int
     is_active: bool
     total_reservations: int
-    total_hours_used: Decimal
-    total_revenue: Decimal
+    total_hours_used: MoneyDecimal
+    total_revenue: MoneyDecimal
     last_maintenance_date: date | None
     next_maintenance_date: date | None
     created_at: datetime | None = None
@@ -130,7 +130,7 @@ class MakerspaceResourceSummary(BaseModel):
     resource_type: ResourceType
     status: ResourceStatus
     location: str | None
-    hourly_cost: Decimal
+    hourly_cost: MoneyDecimal
     requires_certification: bool
     certification_type_id: int | None = None
 
@@ -145,13 +145,13 @@ class MakerspaceResourceSummary(BaseModel):
 class CertificationTypeBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=200)
     description: str | None = None
-    training_duration_hours: Decimal = Field(default=Decimal("1.00"), ge=0)
+    training_duration_hours: MoneyDecimal = Field(default=Decimal("1.00"), ge=0)
     requires_safety_quiz: bool = True
     passing_score: int = Field(default=80, ge=0, le=100)
     validity_months: int = Field(default=12, ge=0)
-    renewal_training_hours: Decimal = Field(default=Decimal("0.50"), ge=0)
-    certification_fee: Decimal = Field(default=Decimal("0.00"), ge=0)
-    renewal_fee: Decimal = Field(default=Decimal("0.00"), ge=0)
+    renewal_training_hours: MoneyDecimal = Field(default=Decimal("0.50"), ge=0)
+    certification_fee: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
+    renewal_fee: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
     prerequisites: str | None = None
     training_materials_url: str | None = Field(None, max_length=500)
     safety_video_url: str | None = Field(None, max_length=500)
@@ -164,13 +164,13 @@ class CertificationTypeCreate(StrictInputSchema, CertificationTypeBase):
 class CertificationTypeUpdate(StrictInputSchema):
     name: str | None = Field(None, min_length=1, max_length=200)
     description: str | None = None
-    training_duration_hours: Decimal | None = Field(None, ge=0)
+    training_duration_hours: MoneyDecimal | None = Field(None, ge=0)
     requires_safety_quiz: bool | None = None
     passing_score: int | None = Field(None, ge=0, le=100)
     validity_months: int | None = Field(None, ge=0)
-    renewal_training_hours: Decimal | None = Field(None, ge=0)
-    certification_fee: Decimal | None = Field(None, ge=0)
-    renewal_fee: Decimal | None = Field(None, ge=0)
+    renewal_training_hours: MoneyDecimal | None = Field(None, ge=0)
+    certification_fee: MoneyDecimal | None = Field(None, ge=0)
+    renewal_fee: MoneyDecimal | None = Field(None, ge=0)
     prerequisites: str | None = None
     training_materials_url: str | None = None
     safety_video_url: str | None = None
@@ -299,9 +299,9 @@ class ReservationResponse(BaseModel):
     checked_out_at: datetime | None
     project_name: str | None
     project_description: str | None
-    estimated_cost: Decimal
-    actual_cost: Decimal | None
-    consumables_cost: Decimal
+    estimated_cost: MoneyDecimal
+    actual_cost: MoneyDecimal | None
+    consumables_cost: MoneyDecimal
     payment_status: PaymentStatus
     approved_by_id: int | None
     approved_at: datetime | None
@@ -356,7 +356,7 @@ class JobBase(BaseModel):
     material_type: str | None = Field(None, max_length=50)
     material_color: str | None = Field(None, max_length=50)
     infill_percentage: int | None = Field(None, ge=0, le=100)
-    layer_height: Decimal | None = Field(None, ge=Decimal("0.05"), le=Decimal("1.0"))
+    layer_height: MoneyDecimal | None = Field(None, ge=Decimal("0.05"), le=Decimal("1.0"))
     supports_needed: bool = False
     contact_email: str | None = Field(None, max_length=255)
     contact_phone: str | None = Field(None, max_length=20)
@@ -373,7 +373,7 @@ class JobUpdate(StrictInputSchema):
     material_type: str | None = None
     material_color: str | None = None
     infill_percentage: int | None = Field(None, ge=0, le=100)
-    layer_height: Decimal | None = None
+    layer_height: MoneyDecimal | None = None
     supports_needed: bool | None = None
     contact_email: str | None = None
     contact_phone: str | None = None
@@ -396,16 +396,16 @@ class JobResponse(BaseModel):
     material_type: str | None
     material_color: str | None
     infill_percentage: int | None
-    layer_height: Decimal | None
+    layer_height: MoneyDecimal | None
     supports_needed: bool
     estimated_print_time_minutes: int | None
-    estimated_material_grams: Decimal | None
+    estimated_material_grams: MoneyDecimal | None
     actual_print_time_minutes: int | None
-    actual_material_grams: Decimal | None
-    estimated_cost: Decimal
-    actual_cost: Decimal | None
-    material_cost: Decimal
-    machine_time_cost: Decimal
+    actual_material_grams: MoneyDecimal | None
+    estimated_cost: MoneyDecimal
+    actual_cost: MoneyDecimal | None
+    material_cost: MoneyDecimal
+    machine_time_cost: MoneyDecimal
     payment_status: PaymentStatus
     reviewed_by_id: int | None
     reviewed_at: datetime | None
@@ -441,8 +441,8 @@ class JobReview(BaseModel):
     notes: str | None = None
     rejection_reason: str | None = None
     estimated_print_time_minutes: int | None = Field(None, ge=0)
-    estimated_material_grams: Decimal | None = Field(None, ge=0)
-    estimated_cost: Decimal | None = Field(None, ge=0)
+    estimated_material_grams: MoneyDecimal | None = Field(None, ge=0)
+    estimated_cost: MoneyDecimal | None = Field(None, ge=0)
     priority: JobPriority | None = None
 
 
@@ -451,12 +451,12 @@ class JobStatusUpdate(StrictInputSchema):
     notes: str | None = None
     failure_reason: str | None = None
     actual_print_time_minutes: int | None = None
-    actual_material_grams: Decimal | None = None
+    actual_material_grams: MoneyDecimal | None = None
 
 
 class JobComplete(BaseModel):
     actual_print_time_minutes: int
-    actual_material_grams: Decimal
+    actual_material_grams: MoneyDecimal
     notes: str | None = None
     consumable_usage: list["ConsumableUsageCreate"] | None = None
 
@@ -470,7 +470,7 @@ class JobPickup(BaseModel):
 # =============================================================================
 
 class PaymentBase(BaseModel):
-    amount: Decimal = Field(..., ge=0)
+    amount: MoneyDecimal = Field(..., ge=0)
     payment_method: str = Field(..., max_length=50)
     notes: str | None = None
 
@@ -484,15 +484,15 @@ class PaymentCreate(StrictInputSchema, PaymentBase):
 class PaymentResponse(BaseModel):
     id: int
     user_id: int | None
-    amount: Decimal
+    amount: MoneyDecimal
     payment_method: str
     status: PaymentStatus
     payment_reference: str | None
     receipt_number: str | None
-    machine_time_fee: Decimal
-    consumables_fee: Decimal
-    setup_fee: Decimal
-    refund_amount: Decimal
+    machine_time_fee: MoneyDecimal
+    consumables_fee: MoneyDecimal
+    setup_fee: MoneyDecimal
+    refund_amount: MoneyDecimal
     refunded_at: datetime | None
     refund_reason: str | None
     processed_by_id: int | None
@@ -505,7 +505,7 @@ class PaymentResponse(BaseModel):
 
 
 class PaymentRefund(BaseModel):
-    amount: Decimal = Field(..., gt=0)
+    amount: MoneyDecimal = Field(..., gt=0)
     reason: str
 
 
@@ -520,13 +520,13 @@ class ConsumableBase(BaseModel):
     category: str | None = Field(None, max_length=100)
     material_type: str | None = Field(None, max_length=50)
     color: str | None = Field(None, max_length=50)
-    diameter_mm: Decimal | None = Field(None, ge=0)
+    diameter_mm: MoneyDecimal | None = Field(None, ge=0)
     unit: ConsumableUnit = ConsumableUnit.grams
-    quantity_in_stock: Decimal = Field(default=Decimal("0.00"), ge=0)
-    reorder_threshold: Decimal = Field(default=Decimal("100.00"), ge=0)
-    reorder_quantity: Decimal = Field(default=Decimal("1000.00"), ge=0)
-    cost_per_unit: Decimal = Field(default=Decimal("0.00"), ge=0)
-    price_per_unit: Decimal = Field(default=Decimal("0.00"), ge=0)
+    quantity_in_stock: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
+    reorder_threshold: MoneyDecimal = Field(default=Decimal("100.00"), ge=0)
+    reorder_quantity: MoneyDecimal = Field(default=Decimal("1000.00"), ge=0)
+    cost_per_unit: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
+    price_per_unit: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
     supplier_name: str | None = Field(None, max_length=200)
     supplier_sku: str | None = Field(None, max_length=100)
     compatible_resources: str | None = None
@@ -543,13 +543,13 @@ class ConsumableUpdate(StrictInputSchema):
     category: str | None = None
     material_type: str | None = None
     color: str | None = None
-    diameter_mm: Decimal | None = None
+    diameter_mm: MoneyDecimal | None = None
     unit: ConsumableUnit | None = None
-    quantity_in_stock: Decimal | None = Field(None, ge=0)
-    reorder_threshold: Decimal | None = Field(None, ge=0)
-    reorder_quantity: Decimal | None = Field(None, ge=0)
-    cost_per_unit: Decimal | None = Field(None, ge=0)
-    price_per_unit: Decimal | None = Field(None, ge=0)
+    quantity_in_stock: MoneyDecimal | None = Field(None, ge=0)
+    reorder_threshold: MoneyDecimal | None = Field(None, ge=0)
+    reorder_quantity: MoneyDecimal | None = Field(None, ge=0)
+    cost_per_unit: MoneyDecimal | None = Field(None, ge=0)
+    price_per_unit: MoneyDecimal | None = Field(None, ge=0)
     supplier_name: str | None = None
     supplier_sku: str | None = None
     compatible_resources: str | None = None
@@ -568,13 +568,13 @@ class ConsumableResponse(ConsumableBase):
 
 
 class ConsumableStockAdjustment(BaseModel):
-    quantity: Decimal = Field(...)  # Positive = add, negative = subtract
+    quantity: MoneyDecimal = Field(...)  # Positive = add, negative = subtract
     reason: str = Field(..., max_length=500)
 
 
 class ConsumableUsageCreate(StrictInputSchema):
     consumable_id: int
-    quantity_used: Decimal = Field(..., gt=0)
+    quantity_used: MoneyDecimal = Field(..., gt=0)
 
 
 class ConsumableUsageResponse(BaseModel):
@@ -583,8 +583,8 @@ class ConsumableUsageResponse(BaseModel):
     job_id: int | None
     reservation_id: int | None
     resource_id: int | None
-    quantity_used: Decimal
-    cost: Decimal
+    quantity_used: MoneyDecimal
+    cost: MoneyDecimal
     recorded_by_id: int | None
     created_at: datetime | None = None
 
@@ -735,8 +735,8 @@ class MaintenanceResponse(BaseModel):
     performed_by_id: int | None
     findings: str | None
     parts_replaced: str | None
-    parts_cost: Decimal
-    labor_hours: Decimal
+    parts_cost: MoneyDecimal
+    labor_hours: MoneyDecimal
     next_maintenance_date: date | None
     notes: str | None
     created_at: datetime | None = None
@@ -755,8 +755,8 @@ class MaintenanceWithDetails(MaintenanceResponse):
 class MaintenanceComplete(BaseModel):
     findings: str | None = None
     parts_replaced: str | None = None
-    parts_cost: Decimal = Field(default=Decimal("0.00"), ge=0)
-    labor_hours: Decimal = Field(default=Decimal("0.00"), ge=0)
+    parts_cost: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
+    labor_hours: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
     notes: str | None = None
     next_maintenance_date: date | None = None
 
@@ -770,10 +770,10 @@ class ResourceUtilizationReport(BaseModel):
     resource_name: str
     resource_type: ResourceType
     total_reservations: int
-    total_hours_reserved: Decimal
-    total_hours_used: Decimal
-    utilization_percentage: Decimal
-    total_revenue: Decimal
+    total_hours_reserved: MoneyDecimal
+    total_hours_used: MoneyDecimal
+    utilization_percentage: MoneyDecimal
+    total_revenue: MoneyDecimal
     period_start: date
     period_end: date
 
@@ -781,12 +781,12 @@ class ResourceUtilizationReport(BaseModel):
 class RevenueReport(BaseModel):
     period_start: date
     period_end: date
-    total_revenue: Decimal
-    machine_time_revenue: Decimal
-    consumables_revenue: Decimal
-    setup_fees_revenue: Decimal
-    certification_fees_revenue: Decimal
-    by_resource_type: dict[str, Decimal]
+    total_revenue: MoneyDecimal
+    machine_time_revenue: MoneyDecimal
+    consumables_revenue: MoneyDecimal
+    setup_fees_revenue: MoneyDecimal
+    certification_fees_revenue: MoneyDecimal
+    by_resource_type: dict[str, MoneyDecimal]
     by_resource: list[dict]
 
 
@@ -800,9 +800,9 @@ class PatronUsageReport(BaseModel):
     user_id: int
     user_name: str
     total_reservations: int
-    total_hours: Decimal
+    total_hours: MoneyDecimal
     total_jobs: int
-    total_spent: Decimal
+    total_spent: MoneyDecimal
     certifications: list[str]
     most_used_resources: list[str]
 
@@ -819,7 +819,7 @@ class IncidentSummaryReport(BaseModel):
 class ConsumableInventoryReport(BaseModel):
     low_stock_items: list[ConsumableResponse]
     out_of_stock_items: list[ConsumableResponse]
-    total_inventory_value: Decimal
+    total_inventory_value: MoneyDecimal
     usage_summary: list[dict]  # consumable_id, name, quantity_used, cost
 
 
@@ -828,17 +828,17 @@ class ConsumableInventoryReport(BaseModel):
 # =============================================================================
 
 class CostEstimate(BaseModel):
-    machine_time_hours: Decimal
-    machine_time_cost: Decimal
-    consumables_cost: Decimal
-    setup_fee: Decimal
-    total_cost: Decimal
+    machine_time_hours: MoneyDecimal
+    machine_time_cost: MoneyDecimal
+    consumables_cost: MoneyDecimal
+    setup_fee: MoneyDecimal
+    total_cost: MoneyDecimal
     breakdown: list[dict]
 
 
 class CostCalculationRequest(StrictInputSchema):
     resource_id: int
-    duration_hours: Decimal = Field(..., gt=0)
+    duration_hours: MoneyDecimal = Field(..., gt=0)
     consumables: list[ConsumableUsageCreate] | None = None
 
 
@@ -926,18 +926,18 @@ class ResourceRevenueItem(BaseModel):
     resource_id: int
     resource_name: str
     resource_type: str
-    revenue: Decimal
+    revenue: MoneyDecimal
 
 
 class StaffRevenueReportResponse(BaseModel):
     period_start: date
     period_end: date
-    total_revenue: Decimal
-    machine_time_revenue: Decimal
-    consumables_revenue: Decimal
-    setup_fees_revenue: Decimal
-    certification_fees_revenue: Decimal
-    by_resource_type: dict[str, Decimal]
+    total_revenue: MoneyDecimal
+    machine_time_revenue: MoneyDecimal
+    consumables_revenue: MoneyDecimal
+    setup_fees_revenue: MoneyDecimal
+    certification_fees_revenue: MoneyDecimal
+    by_resource_type: dict[str, MoneyDecimal]
     by_resource: list[ResourceRevenueItem]
 
 
@@ -1126,8 +1126,8 @@ class WorkshopBase(BaseModel):
     prerequisites: str | None = None
     age_requirement: int = Field(default=0, ge=0)
     required_materials: str | None = None
-    fee: Decimal = Field(default=Decimal("0.00"), ge=0)
-    materials_fee: Decimal = Field(default=Decimal("0.00"), ge=0)
+    fee: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
+    materials_fee: MoneyDecimal = Field(default=Decimal("0.00"), ge=0)
     materials_included: bool = True
     registration_opens_at: datetime | None = None
     registration_closes_at: datetime | None = None
@@ -1180,8 +1180,8 @@ class WorkshopUpdate(StrictInputSchema):
     prerequisites: str | None = None
     age_requirement: int | None = Field(None, ge=0)
     required_materials: str | None = None
-    fee: Decimal | None = Field(None, ge=0)
-    materials_fee: Decimal | None = Field(None, ge=0)
+    fee: MoneyDecimal | None = Field(None, ge=0)
+    materials_fee: MoneyDecimal | None = Field(None, ge=0)
     materials_included: bool | None = None
     registration_opens_at: datetime | None = None
     registration_closes_at: datetime | None = None
@@ -1222,8 +1222,8 @@ class WorkshopResponse(BaseModel):
     prerequisites: str | None
     age_requirement: int
     required_materials: str | None
-    fee: Decimal
-    materials_fee: Decimal
+    fee: MoneyDecimal
+    materials_fee: MoneyDecimal
     materials_included: bool
     registration_opens_at: datetime | None
     registration_closes_at: datetime | None
@@ -1252,7 +1252,7 @@ class WorkshopSummary(BaseModel):
     location: str | None
     is_virtual: bool
     skill_level: WorkshopLevel
-    fee: Decimal
+    fee: MoneyDecimal
     max_participants: int
     current_participants: int
     spots_remaining: int
@@ -1299,7 +1299,7 @@ class WorkshopRegistrationResponse(BaseModel):
     contact_email: str | None
     contact_phone: str | None
     payment_status: PaymentStatus
-    amount_paid: Decimal
+    amount_paid: MoneyDecimal
     checked_in_at: datetime | None
     certification_awarded_id: int | None
     cancelled_at: datetime | None

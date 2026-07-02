@@ -693,7 +693,7 @@ export interface CourtLocationCreateRequest {
   dress_code?: string | null
   prohibited_items?: string[]
   parking_info?: string | null
-  parking_cost?: string | null
+  parking_cost?: number | null
   wheelchair_accessible?: boolean
   accessibility_notes?: string | null
   remote_hearings_available?: boolean
@@ -959,7 +959,7 @@ export interface CourtLocation {
   dress_code: string | null
   prohibited_items: string[]
   parking_info: string | null
-  parking_cost: string | null
+  parking_cost: number | null
   wheelchair_accessible: boolean
   accessibility_notes: string | null
   remote_hearings_available: boolean

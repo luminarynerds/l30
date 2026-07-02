@@ -7,7 +7,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from ._base import StrictInputSchema
+from ._base import MoneyDecimal, StrictInputSchema
 
 
 # ============================================================================
@@ -17,7 +17,7 @@ from ._base import StrictInputSchema
 class TemplateBudgetItemBase(BaseModel):
     description: str = Field(..., min_length=1, max_length=255)
     category: str
-    estimated_amount: Decimal = Field(..., ge=0)
+    estimated_amount: MoneyDecimal = Field(..., ge=0)
     notes: str | None = None
 
 
@@ -36,7 +36,7 @@ class TemplateSupplyItemBase(BaseModel):
     item_name: str = Field(..., min_length=1, max_length=255)
     quantity: int = Field(default=1, ge=1)
     unit: str | None = Field(None, max_length=50)
-    estimated_cost: Decimal | None = Field(None, ge=0)
+    estimated_cost: MoneyDecimal | None = Field(None, ge=0)
     vendor_suggestion: str | None = Field(None, max_length=255)
     notes: str | None = None
 
@@ -81,7 +81,7 @@ class ProgramTemplateBase(BaseModel):
     registration_required: bool = False
     room_type_needed: str | None = Field(None, max_length=50)
     equipment_needed: list[str] | None = None
-    estimated_budget: Decimal | None = Field(None, ge=0)
+    estimated_budget: MoneyDecimal | None = Field(None, ge=0)
     marketing_lead_days: int | None = Field(default=14, ge=0)
     volunteers_needed: int = Field(default=0, ge=0)
     volunteer_roles_needed: list[str] | None = None
@@ -106,7 +106,7 @@ class ProgramTemplateUpdate(StrictInputSchema):
     registration_required: bool | None = None
     room_type_needed: str | None = Field(None, max_length=50)
     equipment_needed: list[str] | None = None
-    estimated_budget: Decimal | None = Field(None, ge=0)
+    estimated_budget: MoneyDecimal | None = Field(None, ge=0)
     marketing_lead_days: int | None = Field(None, ge=0)
     volunteers_needed: int | None = Field(None, ge=0)
     volunteer_roles_needed: list[str] | None = None
@@ -164,8 +164,8 @@ class ProgramPlanResponse(BaseModel):
     planning_notes: str | None = None
     planning_complete: bool
     planning_completed_at: datetime | None = None
-    total_budget: Decimal
-    total_spent: Decimal
+    total_budget: MoneyDecimal
+    total_spent: MoneyDecimal
     created_by_id: int | None = None
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -194,8 +194,8 @@ class ProgramBudgetItemCreate(StrictInputSchema):
     plan_id: int
     description: str = Field(..., min_length=1, max_length=255)
     category: str
-    estimated_amount: Decimal = Field(..., ge=0)
-    actual_amount: Decimal | None = Field(None, ge=0)
+    estimated_amount: MoneyDecimal = Field(..., ge=0)
+    actual_amount: MoneyDecimal | None = Field(None, ge=0)
     vendor: str | None = Field(None, max_length=255)
     notes: str | None = None
 
@@ -203,8 +203,8 @@ class ProgramBudgetItemCreate(StrictInputSchema):
 class ProgramBudgetItemUpdate(StrictInputSchema):
     description: str | None = Field(None, min_length=1, max_length=255)
     category: str | None = None
-    estimated_amount: Decimal | None = Field(None, ge=0)
-    actual_amount: Decimal | None = Field(None, ge=0)
+    estimated_amount: MoneyDecimal | None = Field(None, ge=0)
+    actual_amount: MoneyDecimal | None = Field(None, ge=0)
     is_paid: bool | None = None
     paid_date: date | None = None
     receipt_reference: str | None = Field(None, max_length=255)
@@ -217,8 +217,8 @@ class ProgramBudgetItemResponse(BaseModel):
     plan_id: int
     description: str
     category: str
-    estimated_amount: Decimal
-    actual_amount: Decimal | None = None
+    estimated_amount: MoneyDecimal
+    actual_amount: MoneyDecimal | None = None
     is_paid: bool
     paid_date: date | None = None
     receipt_reference: str | None = None
@@ -239,7 +239,7 @@ class ProgramSupplyItemCreate(StrictInputSchema):
     quantity_needed: int = Field(default=1, ge=1)
     quantity_on_hand: int = Field(default=0, ge=0)
     unit: str | None = Field(None, max_length=50)
-    estimated_cost: Decimal | None = Field(None, ge=0)
+    estimated_cost: MoneyDecimal | None = Field(None, ge=0)
     vendor: str | None = Field(None, max_length=255)
     notes: str | None = None
 
@@ -249,8 +249,8 @@ class ProgramSupplyItemUpdate(StrictInputSchema):
     quantity_needed: int | None = Field(None, ge=1)
     quantity_on_hand: int | None = Field(None, ge=0)
     unit: str | None = Field(None, max_length=50)
-    estimated_cost: Decimal | None = Field(None, ge=0)
-    actual_cost: Decimal | None = Field(None, ge=0)
+    estimated_cost: MoneyDecimal | None = Field(None, ge=0)
+    actual_cost: MoneyDecimal | None = Field(None, ge=0)
     status: str | None = None
     vendor: str | None = Field(None, max_length=255)
     order_date: date | None = None
@@ -266,8 +266,8 @@ class ProgramSupplyItemResponse(BaseModel):
     quantity_needed: int
     quantity_on_hand: int
     unit: str | None = None
-    estimated_cost: Decimal | None = None
-    actual_cost: Decimal | None = None
+    estimated_cost: MoneyDecimal | None = None
+    actual_cost: MoneyDecimal | None = None
     status: str
     vendor: str | None = None
     order_date: date | None = None
@@ -430,8 +430,8 @@ class ProgramEvaluationCreate(StrictInputSchema):
     actual_attendance: int | None = Field(None, ge=0)
     new_patron_count: int | None = Field(None, ge=0)
     repeat_attendee_count: int | None = Field(None, ge=0)
-    budget_variance: Decimal | None = None
-    cost_per_attendee: Decimal | None = Field(None, ge=0)
+    budget_variance: MoneyDecimal | None = None
+    cost_per_attendee: MoneyDecimal | None = Field(None, ge=0)
     staff_notes: str | None = None
     what_went_well: str | None = None
     what_to_improve: str | None = None
@@ -456,8 +456,8 @@ class ProgramEvaluationResponse(BaseModel):
     actual_attendance: int | None = None
     new_patron_count: int | None = None
     repeat_attendee_count: int | None = None
-    budget_variance: Decimal | None = None
-    cost_per_attendee: Decimal | None = None
+    budget_variance: MoneyDecimal | None = None
+    cost_per_attendee: MoneyDecimal | None = None
     staff_notes: str | None = None
     what_went_well: str | None = None
     what_to_improve: str | None = None
@@ -501,9 +501,9 @@ class SuccessMetricsComparison(BaseModel):
     attendance: int | None = None
     target_attendance: int | None = None
     attendance_rate: float | None = None
-    total_budget: Decimal | None = None
-    total_spent: Decimal | None = None
-    cost_per_attendee: Decimal | None = None
+    total_budget: MoneyDecimal | None = None
+    total_spent: MoneyDecimal | None = None
+    cost_per_attendee: MoneyDecimal | None = None
     overall_rating: str | None = None
     recommend_repeat: bool | None = None
 
