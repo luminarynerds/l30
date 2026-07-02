@@ -102,13 +102,20 @@ async def create_minutes(
 @router.get("/{meeting_id}/minutes", response_model=Optional[BoardMinutesResponse])
 async def get_meeting_minutes(
     meeting_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Get minutes for a specific meeting.
+    Get minutes for a specific meeting (staff/admin).
     Endpoint 8: GET /api/v1/board/meetings/{id}/minutes
-    Returns minutes if they exist for this meeting.
+    Returns full minutes (including draft, unapproved, and sealed
+    executive-session content) for this meeting. Public, approved,
+    non-sealed minutes are served separately as a PDF by
+    /api/v1/board/public/meetings/{id}/minutes.
     """
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=403, detail="Staff access required")
+
     # Verify meeting exists
     meeting = await get_or_404(db, BoardMeeting, meeting_id, "Meeting not found")
 
