@@ -191,7 +191,7 @@ export default function StaffTransitPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
-                <button onClick={() => setShowNewRequest(false)} aria-label={t('aria.addRoleModal.closeModal')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowNewRequest(false)} aria-label={t('aria.staffTransit.closeModal')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitRequest} className="p-4 space-y-4">
                 <div><label htmlFor="transit-item-copy-id" className={labelCls}>Item Copy ID *</label><input id="transit-item-copy-id" type="number" required value={reqForm.item_copy_id} onChange={e => setReqForm({...reqForm, item_copy_id: e.target.value})} className={inputCls} /></div>
@@ -218,7 +218,7 @@ export default function StaffTransitPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
-                <button onClick={() => setShowNewShipment(false)} aria-label={t('aria.addRoleModal.closeModal')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowNewShipment(false)} aria-label={t('aria.staffTransit.closeModal')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitShipment} className="p-4 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
