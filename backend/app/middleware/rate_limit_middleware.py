@@ -19,6 +19,7 @@ from ..core.rate_limit_config import (
 )
 from ..core.in_memory_rate_limiter import InMemoryRateLimiter
 from ..core.config import get_settings
+from ..core.rate_limit import client_ip
 
 logger = get_logger(__name__)
 
@@ -275,17 +276,12 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _get_client_ip(request: Request) -> str:
-        # Key on X-Real-IP: our nginx sets it to $remote_addr and overwrites
-        # any client-supplied value, so it cannot be spoofed. We do NOT key on
-        # X-Forwarded-For here: nginx appends to the client-supplied chain
-        # (proxy_add_x_forwarded_for), so its leftmost entry is attacker-
-        # controlled and would let a caller rotate or poison rate-limit keys.
-        real_ip = request.headers.get("x-real-ip")
-        if real_ip:
-            return real_ip.strip()
-        if request.client:
-            return request.client.host
-        return "unknown"
+        # Single source of truth: prefer CF-Connecting-IP (the real client),
+        # then X-Real-IP, then the socket peer -- never the spoofable
+        # X-Forwarded-For. In the two-nginx prod topology X-Real-IP resolves to
+        # the docker gateway (a constant), so keying on it alone lumped all
+        # traffic under one bucket; CF-Connecting-IP restores per-client keys.
+        return client_ip(request)
 
     @staticmethod
     def _compute_retry_after(
