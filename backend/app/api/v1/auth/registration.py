@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.email import send_verification_email
-from ....core.rate_limit import limiter
+from ....core.rate_limit import client_ip, limiter
 from ....core.turnstile import verify_turnstile
 from ....core.security import (
     PasswordValidationError,
@@ -40,7 +40,7 @@ async def register(
 ):
     """Register a new patron account."""
 
-    if not await verify_turnstile(user_in.turnstile_token, request.client.host if request.client else None):
+    if not await verify_turnstile(user_in.turnstile_token, client_ip(request)):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Captcha verification failed. Please retry."
