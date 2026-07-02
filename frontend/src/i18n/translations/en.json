@@ -10629,6 +10629,7 @@
       "cancelAlertFalseAlarm": "Cancel alert — false alarm",
       "alertWillBeSentSilently": "Alert will be sent silently",
       "oops": "Oops",
+      "cancelWithCountdown": "Oops — false alarm ({{count}}s)",
       "help": "Help",
       "needHelp": "Need help?",
       "sendingAlert": "Sending alert...",
