@@ -152,7 +152,7 @@ export default function StaffTransitPage(): React.ReactElement {
                     )}
                   </div>
                 </div>
-                <div className="mt-2 flex gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                <div className="mt-2 flex gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   <span>Reason: {req.reason.replace('_', ' ')}</span>
                   <span>Priority: {req.priority}</span>
                   <span>Requested: {new Date(req.requested_at).toLocaleDateString()}</span>
@@ -178,7 +178,7 @@ export default function StaffTransitPage(): React.ReactElement {
                     {ship.received_at && <CheckCircle className="w-4 h-4 text-status-success-500" />}
                   </div>
                 </div>
-                {ship.notes && <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{ship.notes}</p>}
+                {ship.notes && <p className="mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{ship.notes}</p>}
               </div>
             ))}
           </div>

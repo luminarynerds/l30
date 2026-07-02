@@ -71,22 +71,22 @@ export const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkB
 
 // Avatar background colors based on user ID
 export const AVATAR_COLORS = [
-  'bg-rose-500 dark:bg-rose-600',
-  'bg-pink-500 dark:bg-pink-600',
-  'bg-fuchsia-500 dark:bg-fuchsia-600',
-  'bg-category-500 dark:bg-category-600',
-  'bg-violet-500 dark:bg-violet-600',
-  'bg-indigo-500 dark:bg-indigo-600',
-  'bg-earth-500 dark:bg-earth-600',
-  'bg-sky-500 dark:bg-sky-600',
-  'bg-cyan-500 dark:bg-cyan-600',
-  'bg-teal-500 dark:bg-teal-600',
-  'bg-emerald-500 dark:bg-emerald-600',
-  'bg-status-success-500 dark:bg-status-success-600',
-  'bg-lime-500 dark:bg-lime-600',
-  'bg-status-warning-500 dark:bg-status-warning-600',
-  'bg-status-warning-500 dark:bg-status-warning-600',
-  'bg-status-danger-500 dark:bg-status-danger-600',
+  'bg-rose-700 dark:bg-rose-800',
+  'bg-pink-700 dark:bg-pink-800',
+  'bg-fuchsia-700 dark:bg-fuchsia-800',
+  'bg-category-700 dark:bg-category-800',
+  'bg-violet-700 dark:bg-violet-800',
+  'bg-indigo-700 dark:bg-indigo-800',
+  'bg-earth-700 dark:bg-earth-800',
+  'bg-sky-700 dark:bg-sky-800',
+  'bg-cyan-700 dark:bg-cyan-800',
+  'bg-teal-700 dark:bg-teal-800',
+  'bg-emerald-700 dark:bg-emerald-800',
+  'bg-status-success-700 dark:bg-status-success-800',
+  'bg-lime-700 dark:bg-lime-800',
+  'bg-status-warning-700 dark:bg-status-warning-800',
+  'bg-status-warning-700 dark:bg-status-warning-800',
+  'bg-status-danger-700 dark:bg-status-danger-800',
 ]
 
 // Get user initials
@@ -108,5 +108,5 @@ export const getUserInitials = (firstName: string | null | undefined, lastName: 
 
 // Get consistent avatar color based on user ID
 export const getAvatarColor = (userId: number): string => {
-  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-500 dark:bg-earth-600'
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-700 dark:bg-earth-800'
 }

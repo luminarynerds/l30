@@ -569,7 +569,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               <div>
                 <label htmlFor="edi-vendor" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Vendor <span className="text-status-danger-500" aria-hidden="true">*</span>
+                  Vendor <span className="text-status-danger-600" aria-hidden="true">*</span>
                 </label>
                 <select
                   id="edi-vendor"

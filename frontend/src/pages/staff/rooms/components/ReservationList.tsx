@@ -177,7 +177,7 @@ export function ReservationList({
                       <div>
                         {reservation.patron_name || reservation.contact_name || "Unknown"}
                         {reservation.attendee_count && (
-                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-1">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
                             ({reservation.attendee_count} attendees)
                           </span>
                         )}

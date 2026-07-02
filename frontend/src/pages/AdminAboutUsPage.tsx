@@ -232,7 +232,7 @@ export default function AdminAboutUsPage() {
                   </span>
                 </div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">{bio.bio}</p>
-                <div className="flex gap-4 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <div className="flex gap-4 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {bio.favorite_book && <span>Fav book: {bio.favorite_book}</span>}
                   {bio.years_of_service != null && <span>{bio.years_of_service} yrs</span>}
                   <span>Order: {bio.sort_order}</span>

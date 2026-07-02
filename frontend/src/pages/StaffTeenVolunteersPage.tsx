@@ -194,7 +194,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
               <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
             </div>
           ) : volunteers.length === 0 ? (
-            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
+            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
               <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No teen volunteers found.</p>
             </div>
@@ -251,7 +251,7 @@ export default function StaffTeenVolunteersPage(): React.ReactElement {
             </h2>
           </div>
           {board.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/50">No advisory board members.</div>
+            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No advisory board members.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

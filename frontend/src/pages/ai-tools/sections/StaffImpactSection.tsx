@@ -22,7 +22,7 @@ function TimeBar({ breakdown }: { breakdown: TimeBreakdown }): React.ReactElemen
             style={{ flex: breakdown.routinePct }}
             className={`${routineDominant ? 'bg-lsc-rose' : 'bg-lsc-rose/30'} rounded-l-lg flex items-center justify-center`}
           >
-            <span className={`text-xs font-semibold ${routineDominant ? 'text-lsc-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+            <span className={`text-xs font-semibold ${routineDominant ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
               {breakdown.routinePct}% routine
             </span>
           </div>
@@ -30,7 +30,7 @@ function TimeBar({ breakdown }: { breakdown: TimeBreakdown }): React.ReactElemen
             style={{ flex: breakdown.meaningfulPct }}
             className={`${!routineDominant ? 'bg-lsc-rose' : 'bg-lsc-rose/30'} rounded-r-lg flex items-center justify-center`}
           >
-            <span className={`text-xs font-semibold ${!routineDominant ? 'text-lsc-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+            <span className={`text-xs font-semibold ${!routineDominant ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
               {breakdown.meaningfulPct}% meaningful
             </span>
           </div>

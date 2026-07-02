@@ -68,7 +68,7 @@ export function HoldTrapCard({ nextHold, onDismiss, onPrint }: HoldTrapCardProps
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-sm font-medium transition-colors"
               data-testid="hold-trap-print"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />

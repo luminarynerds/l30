@@ -191,10 +191,10 @@ export default function AdminComputersPage(): React.ReactElement {
                   <div>
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       {comp.name}
-                      {!comp.is_active && <span className="ml-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/40">(inactive)</span>}
+                      {!comp.is_active && <span className="ml-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(inactive)</span>}
                     </h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location || '—'}</p>
-                    {comp.branch_name && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40">{comp.branch_name}</p>}
+                    {comp.branch_name && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{comp.branch_name}</p>}
                   </div>
                   <div className="flex items-center gap-1">
                     <StatusBadge variant={statusVariant(comp.status)}>{comp.status.replace('_', ' ')}</StatusBadge>

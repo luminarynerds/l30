@@ -291,8 +291,8 @@ function WatermarkTraceTab() {
 
 function scoreColor(score: number) {
   if (score < 50) return 'text-status-danger-500'
-  if (score < 80) return 'text-status-warning-500'
-  return 'text-status-success-500'
+  if (score < 80) return 'text-status-warning-700'
+  return 'text-status-success-600'
 }
 
 function scoreBg(score: number) {

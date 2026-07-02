@@ -103,7 +103,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
               </div>
               <div className="max-h-48 overflow-y-auto">
                 {availableTags.length === 0 ? (
-                  <div className="px-3 py-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <div className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                     {search ? 'No matching tags' : 'No tags available'}
                   </div>
                 ) : (
@@ -123,7 +123,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
               <div className="border-t border-sage/20 p-1">
                 <button
                   onClick={() => { setShowDropdown(false); setSearch('') }}
-                  className="w-full text-left px-3 py-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 rounded-lg"
+                  className="w-full text-left px-3 py-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 rounded-lg"
                 >
                   Close
                 </button>
@@ -138,7 +138,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
           <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
         </div>
       ) : currentTags.length === 0 ? (
-        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           No tags assigned to this patron.
         </p>
       ) : (

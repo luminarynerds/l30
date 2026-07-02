@@ -144,7 +144,7 @@ export default function AdminMigrationWizardPage() {
                             </>
                           )}
                           <br />
-                          <span className="text-xs text-lsc-dark/70">of {item.total_rows} total</span>
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">of {item.total_rows} total</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

@@ -440,7 +440,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             {(patron.date_of_birth || patron.preferred_contact_method || patron.language_preference || patron.accessibility_needs || patron.emergency_contact_name) && (
               <>
                 <div className="border-t border-sage/20 pt-3 mt-3">
-                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/40 mb-2">Additional Details</p>
+                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Additional Details</p>
                 </div>
                 {patron.date_of_birth && (
                   <p>

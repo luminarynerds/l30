@@ -139,7 +139,7 @@ function SuccessMetricsTab() {
             </ul>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] text-lsc-dark/70 dark:text-lsc-cream/40">
+        <div className="mt-3 grid grid-cols-2 gap-3 text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70">
           <p className="text-right">High Cost &larr;</p>
           <p>&rarr; Low Cost</p>
         </div>
@@ -265,7 +265,7 @@ function SuccessMetricsTab() {
                   <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">{p.target_attendance ?? '---'}</td>
                   <td className="p-3 text-right">
                     {p.attendance_rate != null ? (
-                      <span className={p.attendance_rate >= 80 ? 'text-status-success-600' : p.attendance_rate >= 50 ? 'text-status-warning-600' : 'text-status-danger-600'}>
+                      <span className={p.attendance_rate >= 80 ? 'text-status-success-700 dark:text-status-success-300' : p.attendance_rate >= 50 ? 'text-status-warning-700 dark:text-status-warning-300' : 'text-status-danger-700 dark:text-status-danger-300'}>
                         {p.attendance_rate}%
                       </span>
                     ) : '---'}

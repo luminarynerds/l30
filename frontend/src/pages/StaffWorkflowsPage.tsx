@@ -643,7 +643,7 @@ export default function StaffWorkflowsPage() {
                   ) : (
                     <button
                       onClick={() => setConfirmDeleteId(selectedWorkflow.id)}
-                      className="text-xs text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 dark:hover:text-status-danger-400 flex items-center gap-1"
+                      className="text-xs text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-300 dark:hover:text-status-danger-400 flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete workflow

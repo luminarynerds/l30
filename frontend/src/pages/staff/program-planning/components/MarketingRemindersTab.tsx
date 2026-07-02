@@ -115,7 +115,7 @@ function MarketingRemindersTab() {
                       {reminder.milestone_type.replace(/_/g, ' ')} &middot; Due: {new Date(reminder.due_date).toLocaleDateString()}
                     </p>
                     {!notesOpen && reminder.notes && (
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 truncate mt-0.5">{reminder.notes}</p>
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-0.5">{reminder.notes}</p>
                     )}
                   </div>
                   <button

@@ -171,7 +171,7 @@ function ProgramPlansTab() {
                         {item.quantity_on_hand}/{item.quantity_needed} {item.unit ?? 'units'}
                       </span>
                       {item.vendor && (
-                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
                           ({item.vendor})
                         </span>
                       )}
@@ -276,7 +276,7 @@ function ProgramPlansTab() {
                       <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 ml-2">
                         {m.milestone_type.replace(/_/g, ' ')}
                       </span>
-                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-2">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
                         Due: {new Date(m.due_date).toLocaleDateString()}
                       </span>
                     </div>
@@ -315,7 +315,7 @@ function ProgramPlansTab() {
                           'bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900 dark:text-status-danger-200'
                         }`}>{r.value}</span>
                       ) : (
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">---</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">---</span>
                       )}
                     </div>
                   ))}
@@ -334,8 +334,8 @@ function ProgramPlansTab() {
                   <div className="bg-earth-50 dark:bg-earth-700 rounded-lg p-3">
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Budget Variance</p>
                     <p className={`text-sm font-medium ${
-                      plan.evaluation.budget_variance > 0 ? 'text-status-danger-600' :
-                      plan.evaluation.budget_variance < 0 ? 'text-status-success-600' :
+                      plan.evaluation.budget_variance > 0 ? 'text-status-danger-700 dark:text-status-danger-300' :
+                      plan.evaluation.budget_variance < 0 ? 'text-status-success-700 dark:text-status-success-300' :
                       'text-lsc-dark dark:text-lsc-cream'
                     }`}>
                       {plan.evaluation.budget_variance > 0 ? '+' : ''}${plan.evaluation.budget_variance.toFixed(2)}

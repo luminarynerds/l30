@@ -61,7 +61,7 @@ function InlineSlotEditor({
             {currentSlot}
           </span>
         ) : (
-          <span className="text-earth-600 dark:text-earth-600 text-sm hover:text-lsc-rose transition-colors">
+          <span className="text-earth-600 dark:text-earth-200 text-sm hover:text-lsc-rose transition-colors">
             + slot
           </span>
         )}

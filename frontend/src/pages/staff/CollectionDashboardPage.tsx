@@ -139,7 +139,7 @@ function StatCard({
         </p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{label}</p>
         {sub && (
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40 mt-0.5">{sub}</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{sub}</p>
         )}
       </div>
     </div>
@@ -344,7 +344,7 @@ export default function CollectionDashboardPage() {
                 weedingPending === 0 &&
                 (processing?.total_in_processing ?? 0) === 0 &&
                 (weeding?.sections_over_capacity ?? 0) === 0 && (
-                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/40 px-4 py-3">
+                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 px-4 py-3">
                     No alerts at this time.
                   </p>
                 )}
@@ -376,12 +376,12 @@ export default function CollectionDashboardPage() {
                         </span>
                       </p>
                       {evt.description && (
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40 truncate">
+                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
                           {evt.description}
                         </p>
                       )}
                     </div>
-                    <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/30 flex-shrink-0">
+                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
                       {formatRelativeTime(evt.created_at)}
                     </span>
                   </Link>

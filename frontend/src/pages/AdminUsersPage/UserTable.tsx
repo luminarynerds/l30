@@ -213,7 +213,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         </span>
                       )}
                       {user.is_locked && (
-                        <span className="text-status-warning-600 dark:text-status-warning-400 text-xs">
+                        <span className="text-status-warning-700 dark:text-status-warning-400 text-xs">
                           (Locked)
                         </span>
                       )}

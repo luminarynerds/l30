@@ -44,7 +44,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
         <div className="p-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-              Branch Location <span className="text-status-danger-500">*</span>
+              Branch Location <span className="text-status-danger-600">*</span>
             </label>
             <input
               type="text"

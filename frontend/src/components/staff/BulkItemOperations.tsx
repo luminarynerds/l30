@@ -747,11 +747,11 @@ export default function BulkItemOperations({
                       className={`py-3 rounded-xl font-medium text-lg transition-colors ${
                         newPriority === p
                           ? p === 1
-                            ? 'bg-status-danger-500 text-white'
+                            ? 'bg-status-danger-600 text-white'
                             : p === 2
-                            ? 'bg-status-warning-500 text-white'
+                            ? 'bg-status-warning-700 text-white'
                             : p === 3
-                            ? 'bg-status-warning-500 text-white'
+                            ? 'bg-status-warning-700 text-white'
                             : p === 4
                             ? 'bg-earth-500 text-white'
                             : 'bg-earth-500 text-white'
