@@ -14,6 +14,21 @@ from ..api.v1.catalog.import_schemas import ImportPreviewRecord, ImportResult
 from ..models.subject import CatalogItemSubject, Subject
 from .catalog_subjects import parse_subjects_field
 
+_MAX_MARCXML_BYTES = 25 * 1024 * 1024
+
+
+def _reject_xml_bombs(content: bytes) -> None:
+    """Reject oversized or DTD/entity-bearing MARCXML.
+
+    MARCXML has no legitimate DTD or entity declarations, so their presence
+    signals an XXE or entity-expansion (billion-laughs) attack. Size is also
+    capped to bound expansion blast radius.
+    """
+    if len(content) > _MAX_MARCXML_BYTES:
+        raise ValueError("MARCXML input exceeds the size limit")
+    if b"<!DOCTYPE" in content or b"<!ENTITY" in content:
+        raise ValueError("MARCXML with DTD or entity declarations is not allowed")
+
 logger = get_logger(__name__)
 
 IMPORT_DIR = Path("/app/media/imports")
@@ -99,6 +114,7 @@ def parse_marc21_preview(content: bytes, limit: int = 20) -> tuple[int, list[Imp
 
 
 def parse_marcxml_preview(content: bytes, limit: int = 20) -> tuple[int, list[ImportPreviewRecord]]:
+    _reject_xml_bombs(content)
     all_records = pymarc.parse_xml_to_array(io.BytesIO(content))
     total = len(all_records)
     preview = [_record_to_preview(r) for r in all_records[:limit]]
@@ -311,6 +327,7 @@ def _marc21_to_dicts(content: bytes) -> list[dict]:
 
 
 def _marcxml_to_dicts(content: bytes) -> list[dict]:
+    _reject_xml_bombs(content)
     records = pymarc.parse_xml_to_array(io.BytesIO(content))
     return [
         {

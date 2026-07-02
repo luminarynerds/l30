@@ -118,9 +118,9 @@ async def login(
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
             detail=(
-                f"Your account is locked for {settings.LOCKOUT_DURATION_MINUTES} minutes "
+                f"Your account is locked for {settings.lockout_duration_minutes} minutes "
                 "due to multiple failed login attempts. "
-                f"You can try again after {settings.LOCKOUT_DURATION_MINUTES} minutes, "
+                f"You can try again after {settings.lockout_duration_minutes} minutes, "
                 "or call (613) 555-1234 for immediate help."
             ),
         )
@@ -129,8 +129,17 @@ async def login(
     # If the user doesn't exist, verify against a dummy hash so the response time is
     # consistent regardless of whether the email is valid.
     _dummy_hash = "$2b$12$LJ3m4ys3Lg2VBe6p0C5Yn.OhIMFnXHPBpckgVMH/SkYFRsFfTeNHi"
-    # Guard against null password_hash (users created without a password)
-    if user and not user.password_hash:
+    # Guard against null password_hash (users created without a password). Run the
+    # bcrypt compare regardless, so response timing does not distinguish this case
+    # from any other failed login (avoids a user-enumeration oracle).
+    no_password_account = bool(user and not user.password_hash)
+
+    password_valid = await verify_password_async(
+        login_data.password,
+        user.password_hash if (user and user.password_hash) else _dummy_hash,
+    )
+
+    if no_password_account:
         log_security_event(
             "LOGIN_FAILED",
             user_id=user.id,
@@ -143,11 +152,6 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="That email and password combination didn't work. Please check and try again.",
         )
-
-    password_valid = await verify_password_async(
-        login_data.password,
-        user.password_hash if user else _dummy_hash,
-    )
 
     if not user or not password_valid:
         # Increment failed login attempts
