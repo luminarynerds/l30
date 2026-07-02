@@ -713,7 +713,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                           </div>
                         </div>
                         <button onClick={() => handleDeleteTemplate(tmpl.id)}
-                          aria-label={t('aria.deleteTemplate', 'Delete template')}
+                          aria-label={t('aria.deleteTemplate', 'Delete template {{name}}').replace('{{name}}', tmpl.name)}
                           className="text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 p-1">
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -753,19 +753,22 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   </div>
                   {batchVolumes.map((vol, i) => (
                     <div key={i} className="grid grid-cols-12 gap-2">
-                      <input type="number" value={vol.volume_number}
+                      <input id={`batch-volume-${i}`} type="number" value={vol.volume_number}
                         onChange={e => updateBatchRow(i, "volume_number", Number(e.target.value))}
+                        aria-label={t('aria.staffMangaCataloging.batchVolumeRow', 'Volume number, row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-2 px-2 py-1 border rounded text-sm" />
-                      <input type="text" value={vol.title}
+                      <input id={`batch-title-${i}`} type="text" value={vol.title}
                         onChange={e => updateBatchRow(i, "title", e.target.value)}
                         placeholder={batchSeriesTitle ? `${batchSeriesTitle} Vol. ${vol.volume_number}` : "Title"}
+                        aria-label={t('aria.staffMangaCataloging.batchTitleRow', 'Title, row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-5 px-2 py-1 border rounded text-sm" />
-                      <input type="text" value={vol.isbn}
+                      <input id={`batch-isbn-${i}`} type="text" value={vol.isbn}
                         onChange={e => updateBatchRow(i, "isbn", e.target.value)}
                         placeholder={t('placeholder.acquisition.isbn')}
+                        aria-label={t('aria.staffMangaCataloging.batchIsbnRow', 'ISBN, row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-4 px-2 py-1 border rounded text-sm" />
                       <button onClick={() => removeBatchRow(i)}
-                        aria-label={t('aria.removeRow', 'Remove row')}
+                        aria-label={t('aria.removeRow', 'Remove row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-1 text-status-danger-400 hover:text-status-danger-600 flex items-center justify-center"
                         disabled={batchVolumes.length <= 1}>
                         <X className="w-4 h-4" />
