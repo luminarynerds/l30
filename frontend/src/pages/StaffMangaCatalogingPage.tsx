@@ -80,6 +80,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
 
   // Volume search state
   const [volumeSearchSeries, setVolumeSearchSeries] = useState("")
+  const [volumeLoadError, setVolumeLoadError] = useState<string | null>(null)
 
   const loadTemplates = useCallback(async () => {
     try {
@@ -91,11 +92,12 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
   }, [])
 
   const loadVolumes = useCallback(async (series?: string) => {
+    setVolumeLoadError(null)
     try {
       const data = await listMangaVolumes(series || undefined)
       setVolumes(data)
-    } catch {
-      // volumes load silently
+    } catch (err) {
+      setVolumeLoadError(err instanceof Error ? err.message : 'Failed to load volumes')
     }
   }, [])
 
@@ -804,7 +806,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     </tr>
                   </thead>
                   <tbody className="divide-y">
-                    {volumes.length === 0 ? (
+                    {volumeLoadError ? (
+                      <tr><td colSpan={7} className="px-4 py-8 text-center text-red-600 dark:text-red-400">{volumeLoadError}</td></tr>
+                    ) : volumes.length === 0 ? (
                       <tr><td colSpan={7} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">No volumes found</td></tr>
                     ) : (
                       volumes.map(v => (
@@ -822,7 +826,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                             )}
                           </td>
                           <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs">
-                            {new Date(v.created_at).toLocaleDateString()}
+                            {v.created_at ? new Date(v.created_at).toLocaleDateString() : '—'}
                           </td>
                         </tr>
                       ))

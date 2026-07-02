@@ -88,6 +88,7 @@ const BOTTLENECK_TAB_MAP: Record<string, string> = {
 
 const ACTIVITY_TAB_MAP: Record<string, string> = {
   order: "orders",
+  purchase_order: "orders",
   selection: "selection",
   fund: "funds",
   approval: "orders",
