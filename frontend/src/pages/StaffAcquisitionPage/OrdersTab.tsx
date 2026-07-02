@@ -517,7 +517,7 @@ export default function OrdersTab({ token, funds, vendors, orders, user, loadDat
       o.status ?? "",
       formatCreatedAt(o.created_at),
       o.total_items ?? 0,
-      (o.total_amount ?? 0).toFixed(2),
+      (Number(o.total_amount) || 0).toFixed(2),
     ])
     const csv = [headers, ...rows].map((r) => r.map(escape).join(",")).join("\r\n")
     // Prefix BOM so Excel detects UTF-8 correctly.

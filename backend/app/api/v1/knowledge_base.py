@@ -6,11 +6,12 @@ from datetime import datetime
 from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.sanitization import _sanitize_html
 from ...models.knowledge_base import DecisionTree, KnowledgeEntry
 from ...models.user import User
 from ...services.organization_features_service import OrganizationFeaturesService
@@ -136,6 +137,13 @@ class KnowledgeEntryCreate(BaseModel):
     then_try_author: Optional[str] = Field(default=None, max_length=200)
     reason: Optional[str] = None
 
+    # content is authored as rich-text HTML and served unauthenticated to
+    # patrons, so sanitize it the same way blog bodies are sanitized.
+    @field_validator("content", mode="before")
+    @classmethod
+    def _sanitize_content(cls, value):
+        return _sanitize_html(value)
+
 
 class KnowledgeEntryUpdate(BaseModel):
 
@@ -153,6 +161,11 @@ class KnowledgeEntryUpdate(BaseModel):
     then_try: Optional[str] = Field(default=None, max_length=200)
     then_try_author: Optional[str] = Field(default=None, max_length=200)
     reason: Optional[str] = None
+
+    @field_validator("content", mode="before")
+    @classmethod
+    def _sanitize_content(cls, value):
+        return _sanitize_html(value)
 
 
 # ============================================================================

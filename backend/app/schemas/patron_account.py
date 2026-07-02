@@ -7,7 +7,7 @@ from typing import Optional, List
 
 from pydantic import BaseModel, Field
 
-from ._base import StrictInputSchema
+from ._base import MoneyDecimal, StrictInputSchema
 
 from app.models.patron_account import TransactionType, TransactionStatus, AccountPaymentMethod
 
@@ -15,11 +15,11 @@ from app.models.patron_account import TransactionType, TransactionStatus, Accoun
 class AccountBalanceResponse(BaseModel):
     id: int
     patron_id: int
-    balance: Decimal
-    total_deposited: Decimal
-    total_spent: Decimal
+    balance: MoneyDecimal
+    total_deposited: MoneyDecimal
+    total_spent: MoneyDecimal
     is_active: bool
-    low_balance_threshold: Decimal
+    low_balance_threshold: MoneyDecimal
     auto_reload_enabled: bool
     last_deposit_at: Optional[datetime] = None
     last_charge_at: Optional[datetime] = None
@@ -29,19 +29,19 @@ class AccountBalanceResponse(BaseModel):
 
 
 class DepositRequest(StrictInputSchema):
-    amount: Decimal = Field(..., gt=0, le=500, description="Amount to deposit")
+    amount: MoneyDecimal = Field(..., gt=0, le=500, description="Amount to deposit")
     payment_method: AccountPaymentMethod
     notes: Optional[str] = Field(None, max_length=500)
 
 
 class StaffDepositRequest(StrictInputSchema):
-    amount: Decimal = Field(..., gt=0, le=1000)
+    amount: MoneyDecimal = Field(..., gt=0, le=1000)
     payment_method: AccountPaymentMethod
     notes: Optional[str] = Field(None, max_length=500)
 
 
 class RefundRequest(StrictInputSchema):
-    amount: Decimal = Field(..., gt=0, le=1000)
+    amount: MoneyDecimal = Field(..., gt=0, le=1000)
     reason: str = Field(..., min_length=1, max_length=500)
     notes: Optional[str] = Field(None, max_length=500)
 
@@ -51,9 +51,9 @@ class TransactionResponse(BaseModel):
     account_id: int
     transaction_type: TransactionType
     status: TransactionStatus
-    amount: Decimal
-    balance_before: Decimal
-    balance_after: Decimal
+    amount: MoneyDecimal
+    balance_before: MoneyDecimal
+    balance_after: MoneyDecimal
     payment_method: Optional[AccountPaymentMethod] = None
     description: str
     reference_type: Optional[str] = None

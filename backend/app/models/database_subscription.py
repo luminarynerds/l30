@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import date, datetime
 from decimal import Decimal
-from enum import Enum as PyEnum
+from enum import StrEnum as PyEnum
 
 from sqlalchemy import (
     Boolean,
@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ProxyType(str, PyEnum):
+class ProxyType(PyEnum):
     EZPROXY = "ezproxy"
     OPENATHENS = "openathens"
     DIRECT = "direct"  # No proxy needed (IP-authenticated or open access)
@@ -32,7 +32,7 @@ class ProxyType(str, PyEnum):
     SHIBBOLETH = "shibboleth"
 
 
-class SubscriptionStatus(str, PyEnum):
+class SubscriptionStatus(PyEnum):
     ACTIVE = "active"
     EXPIRING_SOON = "expiring_soon"  # Within renewal window
     EXPIRED = "expired"
@@ -41,7 +41,7 @@ class SubscriptionStatus(str, PyEnum):
     TRIAL = "trial"
 
 
-class DatabaseCategory(str, PyEnum):
+class DatabaseCategory(PyEnum):
     GENERAL_REFERENCE = "general_reference"
     ACADEMIC = "academic"
     NEWSPAPERS = "newspapers"

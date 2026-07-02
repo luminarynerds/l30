@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -19,7 +19,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class HomeDeliveryApplicationStatus(str, Enum):
+class HomeDeliveryApplicationStatus(StrEnum):
     pending = "pending"
     under_review = "under_review"
     approved = "approved"
@@ -28,21 +28,21 @@ class HomeDeliveryApplicationStatus(str, Enum):
     withdrawn = "withdrawn"
 
 
-class HomeDeliveryEnrollmentStatus(str, Enum):
+class HomeDeliveryEnrollmentStatus(StrEnum):
     active = "active"
     paused = "paused"
     suspended = "suspended"
     terminated = "terminated"
 
 
-class DeliveryFrequency(str, Enum):
+class DeliveryFrequency(StrEnum):
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
     on_demand = "on_demand"
 
 
-class DeliveryVolunteerStatus(str, Enum):
+class DeliveryVolunteerStatus(StrEnum):
     active = "active"
     inactive = "inactive"
     on_leave = "on_leave"
@@ -50,7 +50,7 @@ class DeliveryVolunteerStatus(str, Enum):
     terminated = "terminated"
 
 
-class DeliveryStatus(str, Enum):
+class DeliveryStatus(StrEnum):
     scheduled = "scheduled"
     items_selected = "items_selected"
     packed = "packed"
@@ -61,7 +61,7 @@ class DeliveryStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class DeliveryItemStatus(str, Enum):
+class DeliveryItemStatus(StrEnum):
     pending = "pending"
     selected = "selected"
     packed = "packed"
@@ -71,7 +71,7 @@ class DeliveryItemStatus(str, Enum):
     damaged = "damaged"
 
 
-class ReadingFormatPreference(str, Enum):
+class ReadingFormatPreference(StrEnum):
     standard_print = "standard_print"
     large_print = "large_print"
     audiobook = "audiobook"
@@ -79,7 +79,7 @@ class ReadingFormatPreference(str, Enum):
     braille = "braille"
 
 
-class RouteStatus(str, Enum):
+class RouteStatus(StrEnum):
     draft = "draft"
     planned = "planned"
     in_progress = "in_progress"
@@ -715,7 +715,7 @@ class HomeDeliveryItemRequest(Base):
 # One-Click Delivery Requests (for any patron, not just enrollees)
 # ============================================================================
 
-class DeliveryRequestStatus(str, Enum):
+class DeliveryRequestStatus(StrEnum):
     pending = "pending"  # Awaiting staff approval
     approved = "approved"  # Staff approved
     declined = "declined"  # Staff declined

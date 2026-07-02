@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from decimal import Decimal
-from enum import Enum as PyEnum
+from enum import StrEnum as PyEnum
 
 from sqlalchemy import (
     Boolean,
@@ -23,13 +23,13 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class StreamingService(str, PyEnum):
+class StreamingService(PyEnum):
     PALACE = "palace"
     KANOPY = "kanopy"
     HOOPLA = "hoopla"
 
 
-class StreamingContentType(str, PyEnum):
+class StreamingContentType(PyEnum):
     MOVIE = "movie"
     TV_SERIES = "tv_series"
     TV_EPISODE = "tv_episode"
@@ -40,7 +40,7 @@ class StreamingContentType(str, PyEnum):
     DOCUMENTARY = "documentary"
 
 
-class StreamingCheckoutStatus(str, PyEnum):
+class StreamingCheckoutStatus(PyEnum):
     ACTIVE = "active"
     EXPIRED = "expired"
     RETURNED = "returned"

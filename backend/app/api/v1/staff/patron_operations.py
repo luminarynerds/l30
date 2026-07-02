@@ -14,7 +14,7 @@ import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from difflib import SequenceMatcher
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -208,6 +208,8 @@ class PatronDetailResponse(UserResponse):
     holds: list[HoldResponse] = []
     fines: list[FineResponse] = []
     total_fines_owed: Decimal = Decimal("0.00")
+    patron_status: Optional[PatronStatus] = None
+    card_expires_at: Optional[datetime] = None
 
 
 class PatronListResponse(BaseModel):
@@ -215,19 +217,19 @@ class PatronListResponse(BaseModel):
     total_count: int
 
 
-class PatronSortField(str, Enum):
+class PatronSortField(StrEnum):
     name = "name"
     member_date = "member_date"
     fines_balance = "fines_balance"
     checkout_count = "checkout_count"
 
 
-class SortDirection(str, Enum):
+class SortDirection(StrEnum):
     asc = "asc"
     desc = "desc"
 
 
-class OverdueFilter(str, Enum):
+class OverdueFilter(StrEnum):
     all = "all"
     has_overdue = "has_overdue"
     no_overdue = "no_overdue"
@@ -562,10 +564,58 @@ async def list_patrons(
         total_count = len(fuzzy_patrons)
         patrons = fuzzy_patrons[offset:offset + limit]
 
+    # Fetch aggregated counts for the current page in three constant queries
+    # (one each for checkouts, holds, fines) keyed on the page patron ids.
+    # Mirrors the filter conditions in patron_context_service so list numbers
+    # agree with the detail page.
+    page_ids = [p.id for p in patrons]
+    checkout_counts: dict[int, int] = {}
+    hold_counts: dict[int, int] = {}
+    fines_balances: dict[int, Decimal] = {}
+
+    if page_ids:
+        co_rows = await db.execute(
+            select(Checkout.user_id, func.count(Checkout.id).label("n"))
+            .where(
+                Checkout.user_id.in_(page_ids),
+                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+            )
+            .group_by(Checkout.user_id)
+        )
+        checkout_counts = {uid: n for uid, n in co_rows.all()}
+
+        hold_rows = await db.execute(
+            select(Hold.user_id, func.count(Hold.id).label("n"))
+            .where(
+                Hold.user_id.in_(page_ids),
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            )
+            .group_by(Hold.user_id)
+        )
+        hold_counts = {uid: n for uid, n in hold_rows.all()}
+
+        fine_rows = await db.execute(
+            select(
+                Fine.user_id,
+                func.coalesce(
+                    func.sum(Fine.amount - Fine.amount_paid), Decimal("0.00")
+                ).label("balance"),
+            )
+            .where(
+                Fine.user_id.in_(page_ids),
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial]),
+            )
+            .group_by(Fine.user_id)
+        )
+        fines_balances = {uid: bal for uid, bal in fine_rows.all()}
+
     # Apply PII masking based on requesting user's role
     filtered_patrons = []
     for p in patrons:
         patron_dict = UserResponse.model_validate(p).model_dump(mode="json")
+        patron_dict["current_checkouts"] = checkout_counts.get(p.id, 0)
+        patron_dict["current_holds"] = hold_counts.get(p.id, 0)
+        patron_dict["fines_balance"] = float(fines_balances.get(p.id, Decimal("0.00")))
         filtered_patrons.append(filter_patron_data(patron_dict, current_user.role))
 
     return {"patrons": filtered_patrons, "total_count": total_count}
@@ -1067,6 +1117,8 @@ async def get_patron_detail(
         holds=holds,
         fines=fines,
         total_fines_owed=total_owed,
+        patron_status=patron.patron_status,
+        card_expires_at=patron.card_expires_at,
     )
 
 

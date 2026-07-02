@@ -44,8 +44,8 @@ export interface CapacityStatus {
   is_over_warning: boolean
   warning_threshold_percentage: number
   available_slots: number
-  expiring_today_count: number
-  expiring_tomorrow_count: number
+  expiring_today_count?: number
+  expiring_tomorrow_count?: number
 }
 
 export interface ExpiringHold {

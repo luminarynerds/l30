@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
 
+from enum import Enum, StrEnum
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, DateTime, Enum as SQLEnum,
     ForeignKey, Integer, Numeric, String, Text, func,
@@ -11,13 +12,13 @@ from sqlalchemy.orm import relationship
 from app.core.database import Base
 
 
-class BorrowStatus(str, enum.Enum):
+class BorrowStatus(StrEnum):
     active = "active"
     returned = "returned"
     expired = "expired"
 
 
-class MetisLibSyncState(str, enum.Enum):
+class MetisLibSyncState(StrEnum):
     not_required = "not_required"   # local-only title (no metislib_ebook_id)
     synced = "synced"               # MetisLib borrow created / return propagated
     borrow_failed = "borrow_failed" # MetisLib borrow call needed but failed

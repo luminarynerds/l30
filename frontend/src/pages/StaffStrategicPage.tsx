@@ -38,6 +38,7 @@ interface StaffGoalsData {
 const statusColors: Record<string, string> = {
   not_started: "bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300",
   on_track: "bg-status-success-100 text-status-success-700 dark:bg-status-success-900/30 dark:text-status-success-300",
+  in_progress: "bg-category-100 text-category-700 dark:bg-category-900/30 dark:text-category-300",
   at_risk: "bg-status-warning-100 text-status-warning-700 dark:bg-status-warning-900/30 dark:text-status-warning-300",
   delayed: "bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-300",
   completed: "bg-earth-100 text-lsc-rose dark:bg-earth-800/30 dark:text-lsc-rose-light",
@@ -46,6 +47,7 @@ const statusColors: Record<string, string> = {
 const statusLabels: Record<string, string> = {
   not_started: "Not Started",
   on_track: "On Track",
+  in_progress: "In Progress",
   at_risk: "At Risk",
   delayed: "Delayed",
   completed: "Completed",

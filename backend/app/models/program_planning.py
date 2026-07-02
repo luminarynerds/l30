@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import Enum, StrEnum
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Optional
@@ -21,7 +22,7 @@ from app.models.mixins import TimestampMixin
 # Enums
 # ============================================================================
 
-class TemplateCategory(str, enum.Enum):
+class TemplateCategory(StrEnum):
     SUMMER_READING = "summer_reading"
     STORYTIME = "storytime"
     WORKSHOP = "workshop"
@@ -37,7 +38,7 @@ class TemplateCategory(str, enum.Enum):
     OTHER = "other"
 
 
-class BudgetItemCategory(str, enum.Enum):
+class BudgetItemCategory(StrEnum):
     SUPPLIES = "supplies"
     FOOD_BEVERAGE = "food_beverage"
     SPEAKER_FEES = "speaker_fees"
@@ -52,7 +53,7 @@ class BudgetItemCategory(str, enum.Enum):
     MISCELLANEOUS = "miscellaneous"
 
 
-class SupplyItemStatus(str, enum.Enum):
+class SupplyItemStatus(StrEnum):
     NEEDED = "needed"
     ORDERED = "ordered"
     RECEIVED = "received"
@@ -60,14 +61,14 @@ class SupplyItemStatus(str, enum.Enum):
     UNAVAILABLE = "unavailable"
 
 
-class VenueBookingStatus(str, enum.Enum):
+class VenueBookingStatus(StrEnum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     DECLINED = "declined"
     CANCELLED = "cancelled"
 
 
-class MarketingMilestoneType(str, enum.Enum):
+class MarketingMilestoneType(StrEnum):
     SOCIAL_MEDIA_POST = "social_media_post"
     FLYER_DESIGN = "flyer_design"
     FLYER_DISTRIBUTION = "flyer_distribution"
@@ -82,7 +83,7 @@ class MarketingMilestoneType(str, enum.Enum):
     OTHER = "other"
 
 
-class VolunteerAssignmentStatus(str, enum.Enum):
+class VolunteerAssignmentStatus(StrEnum):
     REQUESTED = "requested"
     CONFIRMED = "confirmed"
     DECLINED = "declined"
@@ -90,7 +91,7 @@ class VolunteerAssignmentStatus(str, enum.Enum):
     NO_SHOW = "no_show"
 
 
-class EvaluationRating(str, enum.Enum):
+class EvaluationRating(StrEnum):
     EXCELLENT = "excellent"
     GOOD = "good"
     FAIR = "fair"

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
@@ -15,7 +15,7 @@ from ._base import StrictInputSchema
 # ============================================================================
 
 
-class PrizeType(str, Enum):
+class PrizeType(StrEnum):
     PHYSICAL = "physical"
     DIGITAL = "digital"
     EXPERIENCE = "experience"
@@ -23,14 +23,14 @@ class PrizeType(str, Enum):
     BADGE = "badge"
 
 
-class ThresholdType(str, Enum):
+class ThresholdType(StrEnum):
     BOOKS = "books"
     MINUTES = "minutes"
     PAGES = "pages"
     STREAK = "streak"
 
 
-class RedemptionStatus(str, Enum):
+class RedemptionStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     DELIVERED = "delivered"
@@ -38,7 +38,7 @@ class RedemptionStatus(str, Enum):
     EXPIRED = "expired"
 
 
-class LeaderboardType(str, Enum):
+class LeaderboardType(StrEnum):
     PROGRAM = "program"
     REGIONAL = "regional"
     AGE_GROUP = "age_group"
@@ -46,7 +46,7 @@ class LeaderboardType(str, Enum):
     SCHOOL = "school"
 
 
-class LeaderboardPeriod(str, Enum):
+class LeaderboardPeriod(StrEnum):
     WEEKLY = "weekly"
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"

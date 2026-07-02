@@ -3,6 +3,7 @@
 
 from datetime import datetime, timedelta, timezone
 
+import httpx
 from sqlalchemy import and_, func, select
 
 from ...core.config import get_settings
@@ -12,6 +13,29 @@ from ...models.job_failure import JobExecutionLog
 
 settings = get_settings()
 logger = get_logger(__name__)
+
+
+async def _push_to_kuma(up: bool, msg: str) -> None:
+    """Ping the Uptime Kuma push monitor with the current heartbeat status.
+
+    This is the positive side of the heartbeat: Kuma expects a ping every run
+    and raises its own alert when the pings stop, so a dead scheduler (or a
+    dead backend, which the failure email can't report on) still gets noticed.
+    A monitoring outage must never break the check, so failures are swallowed.
+    No-ops when no push token is configured.
+    """
+    token = settings.kuma_heartbeat_push_token
+    if not token:
+        return
+
+    url = f"{settings.kuma_base_url.rstrip('/')}/api/push/{token}"
+    params = {"status": "up" if up else "down", "msg": msg}
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(url, params=params)
+            resp.raise_for_status()
+    except Exception as exc:  # noqa: BLE001 - heartbeat push is best-effort
+        logger.warning("Heartbeat push to uptime monitor failed: %s", exc)
 
 # Critical jobs and the maximum time allowed since their last successful run.
 # If a job hasn't run within this window, it's considered missing.
@@ -113,8 +137,12 @@ async def check_job_heartbeats() -> None:
                 await send_email(admin_email, f"[CRITICAL] {len(missing_jobs)} scheduled job(s) overdue", html)
             except Exception as e:
                 logger.error(f"Failed to send heartbeat alert email: {e}", exc_info=True)
+
+        overdue = ", ".join(j["job_id"] for j in missing_jobs)
+        await _push_to_kuma(False, f"{len(missing_jobs)} job(s) overdue: {overdue}")
     else:
         logger.info(
             "Job heartbeat check passed: all critical jobs running on schedule",
             extra={"healthy_count": len(healthy_jobs)},
         )
+        await _push_to_kuma(True, f"all {len(healthy_jobs)} critical jobs healthy")

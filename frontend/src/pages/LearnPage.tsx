@@ -360,7 +360,7 @@ export default function LearnPage() {
               <LearningPathsSection paths={learningPaths} />
             )}
 
-            {enrolledCourses.length === 0 && (
+            {isAuthenticated && enrolledCourses.length === 0 && (
               <EmptyState
                 isAuthenticated={isAuthenticated}
                 searchTerm={searchTerm}

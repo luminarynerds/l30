@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
@@ -26,7 +26,7 @@ class BehaviorTag(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
-class SignalType(str, Enum):
+class SignalType(StrEnum):
     DESK_QUESTION = 'desk_question'
     PURCHASE_REQUEST = 'purchase_request'
     AGENT_CONVERSATION = 'agent_conversation'
@@ -40,7 +40,7 @@ class SignalType(str, Enum):
     OTHER = 'other'
 
 
-class WeedingCondition(str, Enum):
+class WeedingCondition(StrEnum):
     EPHEMERAL_2YR = 'ephemeral_2yr'
     CURRENT_5YR = 'current_5yr'
     FOUNDATIONAL_INDEFINITE = 'foundational_indefinite'

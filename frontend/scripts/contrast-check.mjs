@@ -43,11 +43,6 @@ const T = {
   lscRoseLight: '7a4040',   // .light --accent-rose-rgb: 122 64 64
   lscRoseDarkTheme: '8b5e5e', // :root (dark) --accent-rose-rgb: 139 94 94
   lscRoseDark: '5c2e2e',    // new token (tailwind.config.js)
-  // Fixed hex slide colors (DiscoverPage SLIDE_COLORS)
-  slideTeal: '4a6e66',
-  slidePurple: '7d5aaf',
-  slideSage: '4b7068', // darkened from #7BA098 (forest-500) -> forest-800; original failed at 2.87:1
-
   // ---- Task 9 additions (staff contrast pass) ----
   earth200: 'c0bcc8',
   success300: '86efac',
@@ -102,33 +97,25 @@ add('ShelfNotes counter/author /70 on lsc-dark (dark)', blend(T.lscCream, T.lscD
 // --- lsc-rose-dark: new token, white text on it (used as bg-lsc-rose hover fill and SLIDE_COLORS bg) ---
 add('white on lsc-rose-dark (new token)', T.white, T.lscRoseDark, 4.5)
 
-// --- DiscoverPage.tsx:129 forest-600 -> forest-800 badge, white text ---
-// (forest-700, the brief's suggested shade, only measures 4.37:1 and fails
-// the 4.5:1 floor; dropped one more shade to forest-800, which passes.)
-add('DiscoverPage forest-800 badge, white text', T.white, T.forest800, 4.5)
+// --- DiscoverPage.tsx forest-600 -> forest-800 badge, white text ---
+// Target code (BADGE_CLASSES in the old inline-carousel DiscoverPage) was
+// removed by the #1780 editorial front-door redesign -- availability badges
+// now live in CatalogShelf.tsx (pre-existing, separately audited). Pair
+// removed as dead; white-on-forest-800 stays covered by the
+// "PatronAccountSettingsModal Save button" pair below (same hex values).
 
-// --- DiscoverPage.tsx:207 author text-white/80 -> text-white (solid), per SLIDE_COLORS entry ---
+// --- DiscoverPage.tsx: FeaturedSlide hero-carousel author/description text
+// (text-white/80 -> text-white, text-white/70 -> text-white/90) targeted
+// SLIDE_COLORS backgrounds. The #1780 redesign removed the hero carousel
+// entirely (no FeaturedSlide, no SLIDE_COLORS) -- both loops and the
+// slideTeal/slidePurple/slideSage backgrounds they checked are gone as
+// dead code. lsc-rose (light/dark theme) resurfaces below for the
+// redesign's "Curated Picks" card, which reuses solid white-on-lsc-rose.
 for (const [label, bg] of [
   ['lsc-rose (light theme)', T.lscRoseLight],
   ['lsc-rose (dark theme)', T.lscRoseDarkTheme],
-  ['#4A6E66', T.slideTeal],
-  ['#7d5aaf', T.slidePurple],
-  ['lsc-rose-dark (new token)', T.lscRoseDark],
-  ['#4B7068 (forest-800, was #7BA098)', T.slideSage],
 ]) {
-  add(`DiscoverPage author text-white (solid) on ${label}`, T.white, bg, 4.5)
-}
-
-// --- DiscoverPage.tsx:215 description text-white/70 -> text-white/90, per SLIDE_COLORS entry ---
-for (const [label, bg] of [
-  ['lsc-rose (light theme)', T.lscRoseLight],
-  ['lsc-rose (dark theme)', T.lscRoseDarkTheme],
-  ['#4A6E66', T.slideTeal],
-  ['#7d5aaf', T.slidePurple],
-  ['lsc-rose-dark (new token)', T.lscRoseDark],
-  ['#4B7068 (forest-800, was #7BA098)', T.slideSage],
-]) {
-  add(`DiscoverPage description text-white/90 on ${label}`, blend(T.white, bg, 0.9), bg, 4.5)
+  add(`DiscoverPage "Curated Picks" card body text-white (solid) on ${label}`, T.white, bg, 4.5)
 }
 
 // --- BookRequestPage.tsx:172 "Searching..." add dark:text-earth-400 (on dark:bg-earth-900) ---

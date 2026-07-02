@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from app.models.mixins import TimestampMixin
@@ -22,47 +22,47 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OverrideCategory(str, Enum):
+class OverrideCategory(StrEnum):
     immediate = "immediate"          # Safety, accommodation, de-escalation
     documented = "documented"        # Fine adjustments, circulation exceptions
     reviewed = "reviewed"            # Multi-patron impact, financial threshold
 
 
-class OverrideStatus(str, Enum):
+class OverrideStatus(StrEnum):
     active = "active"
     resolved = "resolved"
     reviewed = "reviewed"
     led_to_policy_change = "led_to_policy_change"
 
 
-class ExceptionOutcome(str, Enum):
+class ExceptionOutcome(StrEnum):
     positive = "positive"
     neutral = "neutral"
     mixed = "mixed"
     learning_opportunity = "learning_opportunity"
 
 
-class CommitteeStatus(str, Enum):
+class CommitteeStatus(StrEnum):
     active = "active"
     on_hold = "on_hold"
     completed = "completed"         # For ad-hoc committees
     archived = "archived"
 
 
-class CommitteeMemberRole(str, Enum):
+class CommitteeMemberRole(StrEnum):
     member = "member"
     chair = "chair"
     secretary = "secretary"
     facilitator = "facilitator"
 
 
-class MembershipStatus(str, Enum):
+class MembershipStatus(StrEnum):
     active = "active"
     on_leave = "on_leave"
     departed = "departed"
 
 
-class ProjectStatus(str, Enum):
+class ProjectStatus(StrEnum):
     proposed = "proposed"
     approved = "approved"
     in_progress = "in_progress"
@@ -71,7 +71,7 @@ class ProjectStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class PolicyFeedbackType(str, Enum):
+class PolicyFeedbackType(StrEnum):
     comment = "comment"
     proposal = "proposal"
     concern = "concern"
@@ -79,7 +79,7 @@ class PolicyFeedbackType(str, Enum):
     amendment = "amendment"
 
 
-class PolicyFeedbackStatus(str, Enum):
+class PolicyFeedbackStatus(StrEnum):
     submitted = "submitted"
     under_review = "under_review"
     accepted = "accepted"
@@ -88,14 +88,14 @@ class PolicyFeedbackStatus(str, Enum):
     declined = "declined"
 
 
-class ExpertiseLevel(str, Enum):
+class ExpertiseLevel(StrEnum):
     developing = "developing"
     proficient = "proficient"
     advanced = "advanced"
     expert = "expert"
 
 
-class DevelopmentCategory(str, Enum):
+class DevelopmentCategory(StrEnum):
     technical_skills = "technical_skills"
     subject_expertise = "subject_expertise"
     leadership = "leadership"
@@ -104,7 +104,7 @@ class DevelopmentCategory(str, Enum):
     personal_growth = "personal_growth"
 
 
-class DevelopmentActivityType(str, Enum):
+class DevelopmentActivityType(StrEnum):
     conference = "conference"
     course = "course"
     workshop = "workshop"
@@ -117,7 +117,7 @@ class DevelopmentActivityType(str, Enum):
     project_based = "project_based"
 
 
-class ProfessionalRecognitionType(str, Enum):
+class ProfessionalRecognitionType(StrEnum):
     peer_recognition = "peer_recognition"
     conference_presentation = "conference_presentation"
     internal_training_led = "internal_training_led"

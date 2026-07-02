@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Index, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
@@ -10,7 +10,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class AlertType(str, Enum):
+class AlertType(StrEnum):
     LAST_COPY_CHECKOUT = "last_copy_checkout"  # Only 1 copy available
     HIGH_DEMAND_HOLD = "high_demand_hold"  # Placing hold on item with 3+ holds
     LOW_INVENTORY = "low_inventory"  # Less than 3 copies total or 0 in branch
@@ -18,13 +18,13 @@ class AlertType(str, Enum):
     LONG_HOLD_QUEUE = "long_hold_queue"  # 5+ items waiting
 
 
-class CollectionAlertSeverity(str, Enum):
+class CollectionAlertSeverity(StrEnum):
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
 
 
-class CollectionAlertStatus(str, Enum):
+class CollectionAlertStatus(StrEnum):
     ACTIVE = "active"
     DISMISSED = "dismissed"
     RESOLVED = "resolved"

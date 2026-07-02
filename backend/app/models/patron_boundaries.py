@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, Index, func
@@ -10,7 +10,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class BoundaryType(str, Enum):
+class BoundaryType(StrEnum):
     CIRCULATION_SUSPENSION = "circulation_suspension"
     LOCATION_RESTRICTION = "location_restriction"
     BEHAVIOR_CONTRACT = "behavior_contract"
@@ -23,7 +23,7 @@ class BoundaryType(str, Enum):
     SUPERVISED_ACCESS_ONLY = "supervised_access_only"
 
 
-class BoundaryStatus(str, Enum):
+class BoundaryStatus(StrEnum):
     PENDING_APPROVAL = "pending_approval"
     ACTIVE = "active"
     UNDER_REVIEW = "under_review"
@@ -33,7 +33,7 @@ class BoundaryStatus(str, Enum):
     ESCALATED = "escalated"
 
 
-class AppealStatus(str, Enum):
+class AppealStatus(StrEnum):
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -41,7 +41,7 @@ class AppealStatus(str, Enum):
     WITHDRAWN = "withdrawn"
 
 
-class EscalationLevel(str, Enum):
+class EscalationLevel(StrEnum):
     STAFF = "staff"
     MANAGER = "manager"
     DIRECTOR = "director"

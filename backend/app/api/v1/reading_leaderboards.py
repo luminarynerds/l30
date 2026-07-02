@@ -6,7 +6,7 @@ Manage reading competition leaderboards and ranking systems.
 """
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -27,7 +27,7 @@ from .dependencies import check_admin_access
 # ============================================================================
 
 
-class LeaderboardType(str, Enum):
+class LeaderboardType(StrEnum):
 
     minutes_read = "minutes_read"  # Most minutes read
     books_completed = "books_completed"  # Most books read
@@ -36,7 +36,7 @@ class LeaderboardType(str, Enum):
     points = "points"  # Gamification points
 
 
-class LeaderboardStatus(str, Enum):
+class LeaderboardStatus(StrEnum):
 
     draft = "draft"  # Not yet active
     active = "active"  # Currently running

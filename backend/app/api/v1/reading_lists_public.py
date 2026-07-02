@@ -8,7 +8,7 @@ and pagination functionality.
 """
 
 from typing import List, Optional
-from enum import Enum
+from enum import StrEnum
 from app.core.logging import get_logger
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -29,7 +29,7 @@ router = APIRouter(prefix="/reading-lists", tags=["reading-lists-public"])
 
 
 # Sort options for public reading lists
-class SortBy(str, Enum):
+class SortBy(StrEnum):
     newest = "newest"
     most_popular = "most_popular"
     alphabetical = "alphabetical"

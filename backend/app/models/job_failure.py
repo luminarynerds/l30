@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -22,14 +22,14 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FailedJobStatus(str, Enum):
+class FailedJobStatus(StrEnum):
     PENDING = "pending"  # Awaiting manual review
     RETRYING = "retrying"  # Being retried automatically
     RESOLVED = "resolved"  # Manually marked as resolved
     ABANDONED = "abandoned"  # Max retries exceeded, given up
 
 
-class JobSeverity(str, Enum):
+class JobSeverity(StrEnum):
     LOW = "low"  # Non-critical, can be ignored
     MEDIUM = "medium"  # Should be reviewed
     HIGH = "high"  # Requires attention

@@ -6,7 +6,7 @@ import hashlib
 import json
 from app.core.logging import get_logger
 import uuid
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Dict, Optional, Type
 
 import redis.asyncio as aioredis
@@ -36,7 +36,7 @@ logger = get_logger(__name__)
 # Report type registry
 # ---------------------------------------------------------------------------
 
-class ReportType(str, Enum):
+class ReportType(StrEnum):
     CIRCULATION = "circulation"
     FINANCIAL = "financial"
     PATRON_ACTIVITY = "patron_activity"

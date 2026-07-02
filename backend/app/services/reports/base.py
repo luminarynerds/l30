@@ -9,7 +9,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from decimal import Decimal
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,7 +21,7 @@ logger = get_logger(__name__)
 # Enums
 # ---------------------------------------------------------------------------
 
-class OutputFormat(str, Enum):
+class OutputFormat(StrEnum):
     PDF = "pdf"
     CSV = "csv"
     EXCEL = "excel"

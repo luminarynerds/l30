@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from ..mixins import TimestampMixin, AuditMixin
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text)
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ...core.database import Base
 
 
-class MotionType(str, Enum):
+class MotionType(StrEnum):
     MAIN = "main"  # Primary motion introducing new business
     AMENDMENT = "amendment"  # Modifies a pending motion
     SUBSIDIARY = "subsidiary"  # Applied to other motions (postpone, refer, etc.)
@@ -20,7 +20,7 @@ class MotionType(str, Enum):
     INCIDENTAL = "incidental"  # Procedural (point of order, appeal)
 
 
-class MotionStatus(str, Enum):
+class MotionStatus(StrEnum):
     DRAFT = "draft"  # Being prepared
     PENDING = "pending"  # Awaiting second
     SECONDED = "seconded"  # Has a second, ready for discussion
@@ -34,7 +34,7 @@ class MotionStatus(str, Enum):
     AMENDED = "amended"  # Motion was amended
 
 
-class ResolutionStatus(str, Enum):
+class ResolutionStatus(StrEnum):
     DRAFT = "draft"
     PROPOSED = "proposed"
     UNDER_REVIEW = "under_review"

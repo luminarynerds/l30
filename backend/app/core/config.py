@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     # Uptime monitor (Uptime Kuma) feeding the public /status page
     kuma_base_url: str = Field(default="http://uptime-kuma:3001", alias="KUMA_BASE_URL")
     kuma_status_slug: str = Field(default="l30", alias="KUMA_STATUS_SLUG")
+    # Push token for the scheduler heartbeat (Kuma "Push" monitor). When set, the
+    # heartbeat check pings Kuma on every run so Kuma alerts if the pings stop
+    # (a true dead man's switch that survives the backend dying). Empty = disabled.
+    kuma_heartbeat_push_token: str = Field(default="", alias="KUMA_HEARTBEAT_PUSH_TOKEN")
 
     # Security
     trusted_hosts: str = Field(default="localhost", alias="TRUSTED_HOSTS")
@@ -315,6 +319,10 @@ class Settings(BaseSettings):
     # valid. Set PII_HASH_KEY in .env.prod before deploy; rotating it
     # invalidates every blind index and requires a rehash backfill.
     pii_hash_key: str = Field(default="", alias="PII_HASH_KEY")
+    # Dedicated key for encrypting stored vendor API tokens (SUSHI credentials).
+    # Kept separate from SECRET_KEY so a session-signing key compromise does not
+    # also expose stored vendor credentials. Falls back to secret_key in dev/test.
+    token_encryption_key: str = Field(default="", alias="TOKEN_ENCRYPTION_KEY")
 
     # Audit Logging
     # Immutable audit log for security-critical events (logins, payments, permission changes)
@@ -415,6 +423,14 @@ class Settings(BaseSettings):
 
         # Validate security salts are not defaults in production
         if self.environment == "production":
+            if self.pii_encryption_enabled and not self.pii_hash_key:
+                raise ValueError(
+                    "PII_HASH_KEY must be set in production when PII encryption "
+                    "is enabled, so blind indexes (phone_hash, email_hash, name "
+                    "hashes) key on a dedicated secret instead of silently "
+                    "falling back to SECRET_KEY. Generate one with: "
+                    'python -c "import secrets; print(secrets.token_urlsafe(32))"'
+                )
             if self.watermark_secret_salt == "change-me-watermark-salt":
                 raise ValueError(
                     "WATERMARK_SECRET_SALT must be changed from default in production. "

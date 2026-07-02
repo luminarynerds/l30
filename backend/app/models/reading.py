@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime
@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReadingLogStatus(str, Enum):
+class ReadingLogStatus(StrEnum):
     pending = "pending"  # Awaiting staff approval
     approved = "approved"  # Approved and applied to balance
     rejected = "rejected"  # Rejected by staff
@@ -135,7 +135,7 @@ class ReadingExport(Base):
 # ============================================================================
 
 
-class ReadingProgramType(str, Enum):
+class ReadingProgramType(StrEnum):
 
     summer = "summer"  # Summer reading challenge
     winter = "winter"  # Winter reading challenge
@@ -230,7 +230,7 @@ class ReadingRegistration(Base):
     )
 
 
-class ReadingLogFormat(str, Enum):
+class ReadingLogFormat(StrEnum):
 
     print = "print"
     large_print = "large_print"
@@ -878,7 +878,7 @@ class ConsultationAttendee(Base):
 
 # Prize/Reward System Models
 
-class PrizeType(str, Enum):
+class PrizeType(StrEnum):
     PHYSICAL = "physical"      # Books, bookmarks, etc
     DIGITAL = "digital"        # eBook, audiobook credits
     EXPERIENCE = "experience"  # Library event, author visit
@@ -960,7 +960,7 @@ class ReadingPrize(Base, TimestampMixin):
                 self.available_from <= today <= self.available_until)
 
 
-class RedemptionStatus(str, Enum):
+class RedemptionStatus(StrEnum):
     PENDING = "pending"       # Claimed but not yet delivered
     APPROVED = "approved"     # Verified and approved
     DELIVERED = "delivered"   # Prize distributed
@@ -1186,7 +1186,7 @@ class CompletionCertificate(Base, TimestampMixin):
 # ============================================================================
 
 
-class LeaderboardType(str, Enum):
+class LeaderboardType(StrEnum):
     PROGRAM = "program"        # Specific reading program
     REGIONAL = "regional"      # By region/branch
     AGE_GROUP = "age_group"    # By age group
@@ -1194,7 +1194,7 @@ class LeaderboardType(str, Enum):
     SCHOOL = "school"          # School partnership
 
 
-class LeaderboardPeriod(str, Enum):
+class LeaderboardPeriod(StrEnum):
     WEEKLY = "weekly"
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"

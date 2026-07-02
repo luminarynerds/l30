@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -19,14 +19,14 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class DemandSignalType(str, Enum):
+class DemandSignalType(StrEnum):
     FAILED_SEARCH = "failed_search"
     ILL_REQUEST = "ill_request"
     PEAK_HOLD_DEPTH = "peak_hold_depth"
     AGENT_UNFOUND = "agent_unfound"
 
 
-class DemandSignalResolution(str, Enum):
+class DemandSignalResolution(StrEnum):
     ACQUIRED = "acquired"
     ILL = "ill"
     NO_ACTION = "no_action"

@@ -116,6 +116,7 @@ class BrandingSettings(BaseSettings):
     class Config:
         env_prefix = ""
         case_sensitive = False
+        extra = "ignore"
 
 
 @lru_cache

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import Enum, StrEnum
 from datetime import datetime, date
 from typing import Optional
 
@@ -16,7 +16,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class LiteracyLearnerStatus(str, Enum):
+class LiteracyLearnerStatus(StrEnum):
     PROSPECTIVE = "prospective"  # Inquiry stage
     INTAKE_SCHEDULED = "intake_scheduled"  # Scheduled for assessment
     ACTIVE = "active"  # Currently enrolled and attending
@@ -26,7 +26,7 @@ class LiteracyLearnerStatus(str, Enum):
     TRANSFERRED = "transferred"  # Moved to another program
 
 
-class AssessmentType(str, Enum):
+class AssessmentType(StrEnum):
     INITIAL_INTAKE = "initial_intake"  # Intake assessment
     PHONICS = "phonics"  # Phonics and decoding
     COMPREHENSION = "comprehension"  # Reading comprehension
@@ -37,7 +37,7 @@ class AssessmentType(str, Enum):
     GED_PREP = "ged_prep"  # GED readiness
 
 
-class LearnerAssessmentLevel(str, Enum):
+class LearnerAssessmentLevel(StrEnum):
     PRE_LITERACY = "pre_literacy"  # No reading skills (0-40 wpm)
     EMERGENT = "emergent"  # Beginning reader (40-60 wpm)
     BEGINNING = "beginning"  # Basic proficiency (60-80 wpm)
@@ -46,7 +46,7 @@ class LearnerAssessmentLevel(str, Enum):
     PROFICIENT = "proficient"  # Grade-level or above (160+ wpm)
 
 
-class GoalType(str, Enum):
+class GoalType(StrEnum):
     FLUENCY_IMPROVEMENT = "fluency_improvement"
     COMPREHENSION = "comprehension"
     DECODING = "decoding"
@@ -58,7 +58,7 @@ class GoalType(str, Enum):
     PERSONAL_FULFILLMENT = "personal_fulfillment"
 
 
-class GoalStatus(str, Enum):
+class GoalStatus(StrEnum):
     ACTIVE = "active"
     COMPLETED = "completed"
     ON_HOLD = "on_hold"

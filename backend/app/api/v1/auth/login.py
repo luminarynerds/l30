@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.email import send_magic_link_email
-from ....core.rate_limit import limiter
+from ....core.rate_limit import client_ip, limiter
 from ....core.turnstile import verify_turnstile
 from ....core.security import (
     create_access_token,
@@ -69,7 +69,7 @@ async def login(
     Accepts either 'email' or 'username' field for login credentials.
     If both are provided, 'email' takes precedence.
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Cloudflare Turnstile bot verification — fails open in dev when
     # CF_TURNSTILE_SECRET is unset; rejects bogus tokens when secret is set.
@@ -118,9 +118,9 @@ async def login(
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
             detail=(
-                f"Your account is locked for {settings.LOCKOUT_DURATION_MINUTES} minutes "
+                f"Your account is locked for {settings.lockout_duration_minutes} minutes "
                 "due to multiple failed login attempts. "
-                f"You can try again after {settings.LOCKOUT_DURATION_MINUTES} minutes, "
+                f"You can try again after {settings.lockout_duration_minutes} minutes, "
                 "or call (613) 555-1234 for immediate help."
             ),
         )
@@ -129,8 +129,17 @@ async def login(
     # If the user doesn't exist, verify against a dummy hash so the response time is
     # consistent regardless of whether the email is valid.
     _dummy_hash = "$2b$12$LJ3m4ys3Lg2VBe6p0C5Yn.OhIMFnXHPBpckgVMH/SkYFRsFfTeNHi"
-    # Guard against null password_hash (users created without a password)
-    if user and not user.password_hash:
+    # Guard against null password_hash (users created without a password). Run the
+    # bcrypt compare regardless, so response timing does not distinguish this case
+    # from any other failed login (avoids a user-enumeration oracle).
+    no_password_account = bool(user and not user.password_hash)
+
+    password_valid = await verify_password_async(
+        login_data.password,
+        user.password_hash if (user and user.password_hash) else _dummy_hash,
+    )
+
+    if no_password_account:
         log_security_event(
             "LOGIN_FAILED",
             user_id=user.id,
@@ -143,11 +152,6 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="That email and password combination didn't work. Please check and try again.",
         )
-
-    password_valid = await verify_password_async(
-        login_data.password,
-        user.password_hash if user else _dummy_hash,
-    )
 
     if not user or not password_valid:
         # Increment failed login attempts
@@ -242,7 +246,7 @@ async def login(
         from ....models.known_device import KnownDevice
 
         ua = request.headers.get("User-Agent", "")
-        ip = request.client.host if request.client else ""
+        ip = client_ip(request)
         device_hash = compute_device_hash(ua, ip)
 
         # Check Redis cache first for trusted device status
@@ -295,7 +299,7 @@ async def login(
     from ....models.audit_log import AuditLog, AuditAction
 
     ua = request.headers.get("User-Agent", "")
-    ip = request.client.host if request.client else ""
+    ip = client_ip(request)
     device_hash = compute_device_hash(ua, ip)
 
     # Check Redis cache first to avoid DB query on repeat logins
@@ -387,7 +391,7 @@ async def login(
         user_id=user.id,
         token=hash_refresh_token(refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
-        ip_address=request.client.host if request.client else None,
+        ip_address=client_ip(request),
         expires_at=get_refresh_token_expiry(),
     )
     db.add(refresh_token)
@@ -448,7 +452,7 @@ async def logout(
     1. httpOnly cookie (preferred, XSS-safe)
     2. Request body (backwards compatibility during migration)
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Revoke the access token used for this request
     # Extract from Authorization header
@@ -561,7 +565,7 @@ async def refresh_token(
         user_id=user.id,
         token=hash_refresh_token(new_refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
-        ip_address=request.client.host if request.client else None,
+        ip_address=client_ip(request),
         expires_at=get_refresh_token_expiry(),
     )
     db.add(new_refresh_token)
@@ -594,7 +598,7 @@ async def request_magic_link(
     Only works for active, verified email accounts.
     Always returns a generic success message to prevent email enumeration.
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Cloudflare Turnstile bot verification — fails open in dev when
     # CF_TURNSTILE_SECRET is unset; rejects bogus tokens when secret is set.
@@ -679,7 +683,7 @@ async def verify_magic_link(
     are single-use, expire in 15 minutes, and require possession of the
     user's email inbox. See spec §11 (rate-limiting-tiered-policy).
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Hash incoming token to compare against stored hash
     hashed_token = hash_magic_link_token(verify_request.token)

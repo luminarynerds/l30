@@ -4,11 +4,11 @@ from sqlalchemy import Column, Integer, String, DateTime, Text, ForeignKey
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class BriefStatus(str, Enum):
+class BriefStatus(StrEnum):
     PENDING = "pending"
     GENERATING = "generating"
     COMPLETED = "completed"

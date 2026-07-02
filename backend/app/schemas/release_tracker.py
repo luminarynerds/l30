@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 # ============ Enums (mirror model enums) ============
 
@@ -94,7 +94,7 @@ class BookBase(BaseModel):
     age_rating: str = "adult"
     publisher: str | None = None
     page_count: int | None = None
-    list_price: Decimal | None = None
+    list_price: MoneyDecimal | None = None
     cover_url: str | None = None
 
 
@@ -112,7 +112,7 @@ class BookUpdate(StrictInputSchema):
     status: str | None = None
     isbn_13: str | None = None
     age_rating: str | None = None
-    list_price: Decimal | None = None
+    list_price: MoneyDecimal | None = None
     cover_url: str | None = None
 
 

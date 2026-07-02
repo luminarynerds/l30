@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -31,7 +31,7 @@ from ..core.database import Base
 # ============================================================================
 
 
-class WorkType(str, Enum):
+class WorkType(StrEnum):
     text = "text"
     cartographic_dataset = "cartographic_dataset"
     cartographic_image = "cartographic_image"
@@ -58,7 +58,7 @@ class WorkType(str, Enum):
     other = "other"
 
 
-class InstanceType(str, Enum):
+class InstanceType(StrEnum):
     print = "print"
     electronic = "electronic"
     audio = "audio"
@@ -69,7 +69,7 @@ class InstanceType(str, Enum):
     archive = "archive"
 
 
-class CarrierType(str, Enum):
+class CarrierType(StrEnum):
     volume = "volume"
     audio_disc = "audio_disc"
     computer_disc = "computer_disc"
@@ -85,7 +85,7 @@ class CarrierType(str, Enum):
     other = "other"
 
 
-class MediaType(str, Enum):
+class MediaType(StrEnum):
     unmediated = "unmediated"  # Direct human use (print books)
     computer = "computer"      # Requires computer
     audio = "audio"            # Audio playback device
@@ -96,7 +96,7 @@ class MediaType(str, Enum):
     stereographic = "stereographic"
 
 
-class ContributorRole(str, Enum):
+class ContributorRole(StrEnum):
     author = "author"
     editor = "editor"
     illustrator = "illustrator"
@@ -114,7 +114,7 @@ class ContributorRole(str, Enum):
     other = "other"
 
 
-class AuthoritySource(str, Enum):
+class AuthoritySource(StrEnum):
     VIAF = "viaf"           # Virtual International Authority File
     LCNAF = "lcnaf"         # Library of Congress Name Authority File
     LCCN = "lccn"           # Library of Congress Control Number

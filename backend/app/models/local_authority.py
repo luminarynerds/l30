@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -21,7 +21,7 @@ from ..core.database import Base
 from ..core.enum_helpers import EnumColumn
 
 
-class LocalAuthorityType(str, Enum):
+class LocalAuthorityType(StrEnum):
     name_personal = "name_personal"
     name_corporate = "name_corporate"
     name_meeting = "name_meeting"
@@ -35,7 +35,7 @@ class LocalAuthorityType(str, Enum):
     other = "other"
 
 
-class LocalAuthorityStatus(str, Enum):
+class LocalAuthorityStatus(StrEnum):
     provisional = "provisional"  # awaiting cataloger review
     active = "active"
     deprecated = "deprecated"    # superseded by use_instead

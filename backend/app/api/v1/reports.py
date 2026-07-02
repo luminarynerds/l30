@@ -406,6 +406,7 @@ async def get_popular_items(
                         "catalog_item_id": item_id,
                         "title": cat_item.title,
                         "author": cat_item.author,
+                        "item_type": cat_item.item_type,
                         "checkout_count": counts[item_id],
                     }
                 )

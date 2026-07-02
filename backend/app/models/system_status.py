@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
@@ -9,7 +9,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class SystemStatus(str, Enum):
+class SystemStatus(StrEnum):
     OPERATIONAL = "operational"
     DEGRADED = "degraded"
     SLOW = "slow"
@@ -18,7 +18,7 @@ class SystemStatus(str, Enum):
     MAINTENANCE = "maintenance"
 
 
-class IssueComponent(str, Enum):
+class IssueComponent(StrEnum):
     DATABASE = "database"
     CACHE = "cache"
     SEARCH = "search"
@@ -36,7 +36,7 @@ class IssueComponent(str, Enum):
     SELF_CHECKOUT = "self_checkout"
 
 
-class StaffNotificationType(str, Enum):
+class StaffNotificationType(StrEnum):
     ISSUE_DETECTED = "issue_detected"
     ISSUE_UPDATED = "issue_updated"
     ISSUE_RESOLVED = "issue_resolved"
@@ -49,7 +49,7 @@ class StaffNotificationType(str, Enum):
     OFFLINE_MODE_DEACTIVATED = "offline_mode_deactivated"
 
 
-class PaperBackupType(str, Enum):
+class PaperBackupType(StrEnum):
     CHECKOUT_FORM = "checkout_form"
     RETURN_FORM = "return_form"
     PATRON_REGISTRATION = "patron_registration"

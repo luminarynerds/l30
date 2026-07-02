@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
@@ -490,7 +490,7 @@ class InitiativeCreate(StrictInputSchema):
     status: str = "planning"
     start_date: Optional[datetime] = None
     target_completion_date: Optional[datetime] = None
-    estimated_budget: Optional[Decimal] = None
+    estimated_budget: Optional[MoneyDecimal] = None
     assigned_leader_id: Optional[int] = None
     team_members: List[int] = []
     priority: int = Field(default=3, ge=1, le=5)
@@ -513,8 +513,8 @@ class InitiativeUpdate(StrictInputSchema):
     start_date: Optional[datetime] = None
     target_completion_date: Optional[datetime] = None
     actual_completion_date: Optional[datetime] = None
-    estimated_budget: Optional[Decimal] = None
-    actual_cost: Optional[Decimal] = None
+    estimated_budget: Optional[MoneyDecimal] = None
+    actual_cost: Optional[MoneyDecimal] = None
     assigned_leader_id: Optional[int] = None
     team_members: Optional[List[int]] = None
     priority: Optional[int] = Field(default=None, ge=1, le=5)
@@ -600,8 +600,8 @@ class InitiativeResponse(BaseModel):
     start_date: Optional[datetime] = None
     target_completion_date: Optional[datetime] = None
     actual_completion_date: Optional[datetime] = None
-    estimated_budget: Optional[Decimal] = None
-    actual_cost: Optional[Decimal] = None
+    estimated_budget: Optional[MoneyDecimal] = None
+    actual_cost: Optional[MoneyDecimal] = None
     assigned_leader_id: Optional[int] = None
     team_members: Optional[List[Union[int, Dict[str, Any]]]] = []  # seed rows store {id,name,role} objects
     priority: Optional[int] = None
@@ -622,11 +622,11 @@ class KPICreate(StrictInputSchema):
     description: Optional[str] = None
     category: Optional[str] = None
     unit_of_measure: Optional[str] = None
-    target_value: Optional[Decimal] = None
-    baseline_value: Optional[Decimal] = None
-    threshold_red: Optional[Decimal] = None
-    threshold_yellow: Optional[Decimal] = None
-    threshold_green: Optional[Decimal] = None
+    target_value: Optional[MoneyDecimal] = None
+    baseline_value: Optional[MoneyDecimal] = None
+    threshold_red: Optional[MoneyDecimal] = None
+    threshold_yellow: Optional[MoneyDecimal] = None
+    threshold_green: Optional[MoneyDecimal] = None
     frequency: str = "monthly"
     data_source: Optional[str] = None
     outcome_indicator_id: Optional[int] = None
@@ -637,11 +637,11 @@ class KPIUpdate(StrictInputSchema):
     description: Optional[str] = None
     category: Optional[str] = None
     unit_of_measure: Optional[str] = None
-    target_value: Optional[Decimal] = None
-    baseline_value: Optional[Decimal] = None
-    threshold_red: Optional[Decimal] = None
-    threshold_yellow: Optional[Decimal] = None
-    threshold_green: Optional[Decimal] = None
+    target_value: Optional[MoneyDecimal] = None
+    baseline_value: Optional[MoneyDecimal] = None
+    threshold_red: Optional[MoneyDecimal] = None
+    threshold_yellow: Optional[MoneyDecimal] = None
+    threshold_green: Optional[MoneyDecimal] = None
     frequency: Optional[str] = None
     data_source: Optional[str] = None
     outcome_indicator_id: Optional[int] = None
@@ -649,7 +649,7 @@ class KPIUpdate(StrictInputSchema):
 
 
 class KPIValueCreate(StrictInputSchema):
-    value: Decimal
+    value: MoneyDecimal
     notes: Optional[str] = None
     is_estimated: bool = False
 
@@ -663,7 +663,7 @@ class KPIValueResponse(BaseModel):
 
     id: int
     kpi_id: int
-    value: Decimal
+    value: MoneyDecimal
     recorded_date: Optional[datetime] = None
     notes: Optional[str] = None
     recorded_by_id: Optional[int] = None
@@ -680,8 +680,8 @@ class KPIAlertResponse(BaseModel):
     message: str
     triggered_at: datetime
     threshold_violated: Optional[str] = None
-    actual_value: Optional[Decimal] = None
-    expected_value: Optional[Decimal] = None
+    actual_value: Optional[MoneyDecimal] = None
+    expected_value: Optional[MoneyDecimal] = None
     acknowledged: bool = False
     acknowledged_by_id: Optional[int] = None
     acknowledged_at: Optional[datetime] = None
@@ -698,12 +698,12 @@ class KPIResponse(BaseModel):
     description: Optional[str] = None
     category: Optional[str] = None
     unit_of_measure: Optional[str] = None
-    target_value: Optional[Decimal] = None
-    baseline_value: Optional[Decimal] = None
-    current_value: Optional[Decimal] = None
-    threshold_red: Optional[Decimal] = None
-    threshold_yellow: Optional[Decimal] = None
-    threshold_green: Optional[Decimal] = None
+    target_value: Optional[MoneyDecimal] = None
+    baseline_value: Optional[MoneyDecimal] = None
+    current_value: Optional[MoneyDecimal] = None
+    threshold_red: Optional[MoneyDecimal] = None
+    threshold_yellow: Optional[MoneyDecimal] = None
+    threshold_green: Optional[MoneyDecimal] = None
     frequency: Optional[str] = None
     data_source: Optional[str] = None
     responsible_person_id: Optional[int] = None
@@ -711,6 +711,6 @@ class KPIResponse(BaseModel):
     is_active: bool = True
     last_updated: Optional[datetime] = None
     trend_direction: Optional[str] = None
-    variance_percentage: Optional[Decimal] = None
+    variance_percentage: Optional[MoneyDecimal] = None
     values: List[KPIValueResponse] = []
     alerts: List[KPIAlertResponse] = []

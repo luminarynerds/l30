@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import uuid
 import enum
+from enum import StrEnum
 from datetime import datetime, timedelta
 
 from sqlalchemy import Column, String, DateTime, JSON, Boolean, Enum as SQLEnum
@@ -10,7 +11,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from app.core.database import Base
 
 
-class LibrarySize(str, enum.Enum):
+class LibrarySize(StrEnum):
     SMALL = "small"
     MEDIUM = "medium"
     LARGE = "large"

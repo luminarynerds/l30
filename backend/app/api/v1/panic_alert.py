@@ -58,7 +58,7 @@ async def trigger_panic_alert(
 
     Security features:
     - Rate limiting: Max 10 alerts per user per hour
-    - CSRF protection: Requires valid CSRF token
+    - Requires an authenticated staff session (Bearer token)
     - Input validation: Validates situation notes and metadata
 
     - **activation_source**: How the alert was triggered (keyboard, button, etc.)

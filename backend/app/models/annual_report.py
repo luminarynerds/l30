@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Dict, Optional
@@ -16,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ReportStatus(str, enum.Enum):
+class ReportStatus(StrEnum):
     DRAFT = "draft"
     GENERATED = "generated"
     VALIDATED = "validated"

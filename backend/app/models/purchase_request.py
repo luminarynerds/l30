@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, Float, Index
@@ -14,7 +15,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class PurchaseRequestStatus(str, enum.Enum):
+class PurchaseRequestStatus(StrEnum):
     PENDING = "pending"           # Submitted by patron, awaiting review
     UNDER_REVIEW = "under_review" # Staff is reviewing
     APPROVED = "approved"         # Staff approved, will order
@@ -24,7 +25,7 @@ class PurchaseRequestStatus(str, enum.Enum):
     CANCELLED = "cancelled"       # Patron cancelled their request
 
 
-class RequestMaterialType(str, enum.Enum):
+class RequestMaterialType(StrEnum):
     BOOK = "book"
     AUDIOBOOK = "audiobook"
     EBOOK = "ebook"

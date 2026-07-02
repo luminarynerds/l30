@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Boolean, Column, DateTime, ForeignKey, Index, Integer, String, Text, Float,
     JSON, Numeric, UnicodeText
@@ -15,14 +15,14 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ComputerType(str, Enum):
+class ComputerType(StrEnum):
     kids = "kids"  # Ages 5-12
     teen = "teen"  # Ages 13-17
     adult = "adult"  # Ages 18+
     accessible = "accessible"  # ADA accessible workstations
 
 
-class ComputerStatus(str, Enum):
+class ComputerStatus(StrEnum):
     available = "available"  # Available for use
     in_use = "in_use"  # Currently in use
     maintenance = "maintenance"  # Under maintenance
@@ -30,7 +30,7 @@ class ComputerStatus(str, Enum):
     reserved = "reserved"  # Reserved but not yet in use
 
 
-class ComputerReservationStatus(str, Enum):
+class ComputerReservationStatus(StrEnum):
     pending = "pending"  # Pending approval (guest passes)
     confirmed = "confirmed"  # Confirmed and approved
     in_session = "in_session"  # Session is currently active
@@ -40,14 +40,14 @@ class ComputerReservationStatus(str, Enum):
     extended = "extended"  # Session was extended
 
 
-class ComputerWaitlistStatus(str, Enum):
+class ComputerWaitlistStatus(StrEnum):
     pending = "pending"  # Waiting for availability
     notified = "notified"  # Patron notified, awaiting confirmation
     expired = "expired"  # Waitlist entry expired
     fulfilled = "fulfilled"  # Patron got their slot
 
 
-class ExtensionStatus(str, Enum):
+class ExtensionStatus(StrEnum):
     pending = "pending"  # Awaiting approval
     approved = "approved"  # Approved and time extended
     denied = "denied"  # Request was denied

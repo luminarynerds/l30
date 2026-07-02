@@ -4,18 +4,18 @@
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Dict, List, Optional, Any
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # =============================================================================
 # Enums
 # =============================================================================
 
-class ScheduleGenerationStatus(str, Enum):
+class ScheduleGenerationStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     OPTIMAL = "optimal"
@@ -25,14 +25,14 @@ class ScheduleGenerationStatus(str, Enum):
     FAILED = "failed"
 
 
-class FatigueLevel(str, Enum):
+class FatigueLevel(StrEnum):
     LOW = "low"
     MODERATE = "moderate"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class CalloutStatus(str, Enum):
+class CalloutStatus(StrEnum):
     OPEN = "open"
     SEARCHING = "searching"
     COVERED = "covered"
@@ -41,21 +41,21 @@ class CalloutStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class CalloutUrgency(str, Enum):
+class CalloutUrgency(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     EMERGENCY = "emergency"
 
 
-class PayrollExportStatus(str, Enum):
+class PayrollExportStatus(StrEnum):
     PENDING = "pending"
     EXPORTED = "exported"
     CONFIRMED = "confirmed"
     ERROR = "error"
 
 
-class EmploymentType(str, Enum):
+class EmploymentType(StrEnum):
     FULL_TIME = "full_time"
     PART_TIME = "part_time"
     TEMPORARY = "temporary"
@@ -340,11 +340,11 @@ class PayrollPolicyResponse(BaseModel):
 
 class PayrollPolicyUpdate(StrictInputSchema):
     # Decimal (not float) so values bind cleanly to the NUMERIC columns.
-    overtime_multiplier: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
-    holiday_multiplier: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
-    weekend_differential: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
-    evening_differential: Optional[Decimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
-    default_ot_threshold_hours: Optional[Decimal] = Field(default=None, ge=Decimal("20.0"), le=Decimal("60.0"))
+    overtime_multiplier: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
+    holiday_multiplier: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("3.00"))
+    weekend_differential: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
+    evening_differential: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("1.00"), le=Decimal("2.00"))
+    default_ot_threshold_hours: Optional[MoneyDecimal] = Field(default=None, ge=Decimal("20.0"), le=Decimal("60.0"))
     evening_start_local: Optional[time] = None
 
     @field_validator("evening_start_local")

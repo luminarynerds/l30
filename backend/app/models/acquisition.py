@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -15,13 +16,13 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class FundStatus(str, enum.Enum):
+class FundStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     CLOSED = "closed"
 
 
-class PurchaseOrderStatus(str, enum.Enum):
+class PurchaseOrderStatus(StrEnum):
     DRAFT = "draft"
     PENDING_APPROVAL = "pending_approval"
     APPROVED = "approved"
@@ -34,13 +35,13 @@ class PurchaseOrderStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class SelectionPriority(str, enum.Enum):
+class SelectionPriority(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
 
 
-class SelectionSource(str, enum.Enum):
+class SelectionSource(StrEnum):
     MANUAL = "manual"
     OPEN_LIBRARY = "open_library"
     GOOGLE_BOOKS = "google_books"
@@ -135,7 +136,7 @@ class Vendor(Base, TimestampMixin):
     serial_subscriptions = relationship("SerialSubscription", back_populates="vendor")
 
 
-class SelectionListStatus(str, enum.Enum):
+class SelectionListStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     ORDERED = "ordered"

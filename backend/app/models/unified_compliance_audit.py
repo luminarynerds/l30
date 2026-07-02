@@ -3,7 +3,7 @@
 
 import hashlib
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
@@ -22,7 +22,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class RegulationType(str, Enum):
+class RegulationType(StrEnum):
     CIPA = "cipa"
     COPPA = "coppa"
     FERPA = "ferpa"
@@ -36,7 +36,7 @@ class RegulationType(str, Enum):
     CUSTOM = "custom"
 
 
-class RequirementStatus(str, Enum):
+class RequirementStatus(StrEnum):
     not_implemented = "not_implemented"
     in_progress = "in_progress"
     implemented = "implemented"
@@ -46,7 +46,7 @@ class RequirementStatus(str, Enum):
     not_applicable = "not_applicable"
 
 
-class VerificationMethod(str, Enum):
+class VerificationMethod(StrEnum):
     automated_scan = "automated_scan"
     manual_review = "manual_review"
     external_audit = "external_audit"
@@ -56,7 +56,7 @@ class VerificationMethod(str, Enum):
     penetration_test = "penetration_test"
 
 
-class ViolationSeverity(str, Enum):
+class ViolationSeverity(StrEnum):
     critical = "critical"
     high = "high"
     medium = "medium"
@@ -64,7 +64,7 @@ class ViolationSeverity(str, Enum):
     informational = "informational"
 
 
-class ViolationStatus(str, Enum):
+class ViolationStatus(StrEnum):
     detected = "detected"
     confirmed = "confirmed"
     investigating = "investigating"
@@ -74,21 +74,21 @@ class ViolationStatus(str, Enum):
     false_positive = "false_positive"
 
 
-class RetentionAction(str, Enum):
+class RetentionAction(StrEnum):
     delete = "delete"
     anonymize = "anonymize"
     archive = "archive"
     flag_for_review = "flag_for_review"
 
 
-class ComplianceIncidentSeverity(str, Enum):
+class ComplianceIncidentSeverity(StrEnum):
     critical = "critical"
     major = "major"
     minor = "minor"
     near_miss = "near_miss"
 
 
-class IncidentStatus(str, Enum):
+class IncidentStatus(StrEnum):
     reported = "reported"
     triaging = "triaging"
     investigating = "investigating"
@@ -98,7 +98,7 @@ class IncidentStatus(str, Enum):
     closed = "closed"
 
 
-class IncidentCategory(str, Enum):
+class IncidentCategory(StrEnum):
     data_breach = "data_breach"
     unauthorized_access = "unauthorized_access"
     policy_violation = "policy_violation"
@@ -112,7 +112,7 @@ class IncidentCategory(str, Enum):
     other = "other"
 
 
-class AccessType(str, Enum):
+class AccessType(StrEnum):
     view = "view"
     search = "search"
     export = "export"
@@ -122,7 +122,7 @@ class AccessType(str, Enum):
     bulk_access = "bulk_access"
 
 
-class DataCategory(str, Enum):
+class DataCategory(StrEnum):
     patron_pii = "patron_pii"
     minor_data = "minor_data"
     checkout_history = "checkout_history"
@@ -135,7 +135,7 @@ class DataCategory(str, Enum):
     system_config = "system_config"
 
 
-class ReportType(str, Enum):
+class ReportType(StrEnum):
     cipa_erate = "cipa_erate"
     coppa_annual = "coppa_annual"
     ferpa_audit = "ferpa_audit"
@@ -150,7 +150,7 @@ class ReportType(str, Enum):
     full_audit = "full_audit"
 
 
-class ReportStatus(str, Enum):
+class ReportStatus(StrEnum):
     generating = "generating"
     generated = "generated"
     reviewed = "reviewed"

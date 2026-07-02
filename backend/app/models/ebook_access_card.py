@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Float, Index, Integer, String, Text
@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class EbookCardStatus(str, Enum):
+class EbookCardStatus(StrEnum):
     ACTIVE = "active"
     EXPIRED = "expired"
     CANCELLED = "cancelled"
@@ -21,7 +21,7 @@ class EbookCardStatus(str, Enum):
     PENDING_PAYMENT = "pending_payment"
 
 
-class EbookCardTier(str, Enum):
+class EbookCardTier(StrEnum):
     BASIC = "basic"          # Limited borrows per month
     STANDARD = "standard"    # Standard access
     UNLIMITED = "unlimited"  # Unlimited borrows

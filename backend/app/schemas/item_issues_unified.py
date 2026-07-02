@@ -7,7 +7,7 @@ from typing import List, Optional, Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 class UnifiedItemIssueResponse(BaseModel):
@@ -25,7 +25,7 @@ class UnifiedItemIssueResponse(BaseModel):
 
     # Issue-specific fields
     lost_type: Optional[str] = None  # lost_by_patron, lost_in_transit, etc.
-    replacement_cost: Optional[Decimal] = None
+    replacement_cost: Optional[MoneyDecimal] = None
     severity: Optional[str] = None  # minor, moderate, severe, total_loss
     is_patron_responsible: Optional[bool] = None
     claimed_return_date: Optional[date] = None

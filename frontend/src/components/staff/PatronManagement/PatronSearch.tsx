@@ -394,9 +394,9 @@ const PatronRow: React.FC<PatronRowProps> = ({
               {patron.current_holds || 0}
             </span>
           </div>
-          {patron.fines_balance > 0 && (
+          {(patron.fines_balance ?? 0) > 0 && (
             <span className="text-xs font-medium text-lsc-rose dark:text-lsc-rose-light">
-              ${patron.fines_balance.toFixed(2)}
+              ${(patron.fines_balance ?? 0).toFixed(2)}
             </span>
           )}
         </div>

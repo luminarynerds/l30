@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, Index, Text
 from sqlalchemy import Enum as SQLEnum
@@ -12,7 +12,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class PatronActivityType(str, Enum):
+class PatronActivityType(StrEnum):
     checkout = "checkout"
     return_item = "return"
     fine_created = "fine_created"

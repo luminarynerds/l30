@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Optional
@@ -22,7 +23,7 @@ from app.models.mixins import TimestampMixin
 # ENUMS
 # =============================================================================
 
-class BranchType(str, enum.Enum):
+class BranchType(StrEnum):
     MAIN = "main"
     BRANCH = "branch"
     BOOKMOBILE = "bookmobile"
@@ -31,7 +32,7 @@ class BranchType(str, enum.Enum):
     OUTREACH = "outreach"
 
 
-class BranchStatus(str, enum.Enum):
+class BranchStatus(StrEnum):
     ACTIVE = "active"
     TEMPORARILY_CLOSED = "temporarily_closed"
     PERMANENTLY_CLOSED = "permanently_closed"
@@ -39,7 +40,7 @@ class BranchStatus(str, enum.Enum):
     PLANNED = "planned"
 
 
-class DayOfWeek(str, enum.Enum):
+class DayOfWeek(StrEnum):
     MONDAY = "monday"
     TUESDAY = "tuesday"
     WEDNESDAY = "wednesday"
@@ -49,7 +50,7 @@ class DayOfWeek(str, enum.Enum):
     SUNDAY = "sunday"
 
 
-class TransitStatus(str, enum.Enum):
+class TransitStatus(StrEnum):
     REQUESTED = "requested"
     APPROVED = "approved"
     PICKED_UP = "picked_up"
@@ -62,7 +63,7 @@ class TransitStatus(str, enum.Enum):
     COMPLETED = "completed"
 
 
-class TransitPriority(str, enum.Enum):
+class TransitPriority(StrEnum):
     LOW = "low"
     NORMAL = "normal"
     HIGH = "high"
@@ -71,7 +72,7 @@ class TransitPriority(str, enum.Enum):
     RUSH = "rush"
 
 
-class TransitReason(str, enum.Enum):
+class TransitReason(StrEnum):
     HOLD_FULFILLMENT = "hold_fulfillment"
     REBALANCING = "rebalancing"
     RETURN_TO_HOME = "return_to_home"
@@ -85,7 +86,7 @@ class TransitReason(str, enum.Enum):
     REBALANCE = "rebalance"
 
 
-class ConsortiumMemberType(str, enum.Enum):
+class ConsortiumMemberType(StrEnum):
     FOUNDING = "founding"
     FULL = "full"
     ASSOCIATE = "associate"
@@ -93,7 +94,7 @@ class ConsortiumMemberType(str, enum.Enum):
     TRIAL = "trial"
 
 
-class ConsortiumMemberStatus(str, enum.Enum):
+class ConsortiumMemberStatus(StrEnum):
     ACTIVE = "active"
     SUSPENDED = "suspended"
     WITHDRAWN = "withdrawn"
@@ -101,14 +102,14 @@ class ConsortiumMemberStatus(str, enum.Enum):
     EXPIRED = "expired"
 
 
-class BillingCycleType(str, enum.Enum):
+class BillingCycleType(StrEnum):
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
     SEMI_ANNUAL = "semi_annual"
     ANNUAL = "annual"
 
 
-class BillingItemType(str, enum.Enum):
+class BillingItemType(StrEnum):
     MEMBERSHIP_FEE = "membership_fee"
     ILL_FEE = "ill_fee"
     TRANSIT_FEE = "transit_fee"
@@ -119,7 +120,7 @@ class BillingItemType(str, enum.Enum):
     ADJUSTMENT = "adjustment"
 
 
-class BillingStatus(str, enum.Enum):
+class BillingStatus(StrEnum):
     PENDING = "pending"
     INVOICED = "invoiced"
     PAID = "paid"
@@ -128,14 +129,14 @@ class BillingStatus(str, enum.Enum):
     WRITTEN_OFF = "written_off"
 
 
-class SettingScopeLevel(str, enum.Enum):
+class SettingScopeLevel(StrEnum):
     CONSORTIUM = "consortium"
     SYSTEM = "system"
     REGION = "region"
     BRANCH = "branch"
 
 
-class FloatingCollectionType(str, enum.Enum):
+class FloatingCollectionType(StrEnum):
     NO_FLOAT = "no_float"  # Always returns to home branch
     SYSTEM_FLOAT = "system_float"  # Floats within the system
     REGION_FLOAT = "region_float"  # Floats within region only

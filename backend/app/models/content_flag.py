@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Column, DateTime, Integer, String, Text, CheckConstraint,
     ForeignKey, Float, Boolean, JSON
@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FlagType(str, Enum):
+class FlagType(StrEnum):
     SPAM = "spam"
     HATE_SPEECH = "hate_speech"
     EXCESSIVE_CAPS = "excessive_caps"
@@ -22,7 +22,7 @@ class FlagType(str, Enum):
     DUPLICATE = "duplicate"
 
 
-class FlagStatus(str, Enum):
+class FlagStatus(StrEnum):
     PENDING = "pending"  # Awaiting staff review
     RESOLVED = "resolved"  # Reviewed and appropriate
     FALSE_POSITIVE = "false_positive"  # Flag was incorrect

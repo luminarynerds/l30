@@ -73,7 +73,7 @@ class MangaCatalogingTemplateResponse(BaseModel):
     auto_populate_series_info: bool
     is_shared: bool
     created_at: datetime | None = None
-    updated_at: Optional[datetime]
+    updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -125,7 +125,7 @@ class MangaVolumeRecordResponse(BaseModel):
     is_color: Optional[bool]
     previous_volume_id: Optional[int]
     created_at: datetime | None = None
-    updated_at: Optional[datetime]
+    updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 

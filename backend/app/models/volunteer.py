@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
     UniqueConstraint, text
@@ -18,7 +18,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class VolunteerApplicationStatus(str, Enum):
+class VolunteerApplicationStatus(StrEnum):
     draft = "draft"
     submitted = "submitted"
     under_review = "under_review"
@@ -27,7 +27,7 @@ class VolunteerApplicationStatus(str, Enum):
     withdrawn = "withdrawn"
 
 
-class VolunteerRoleCategory(str, Enum):
+class VolunteerRoleCategory(StrEnum):
     delivery = "delivery"
     programming = "programming"
     tech_support = "tech_support"
@@ -41,7 +41,7 @@ class VolunteerRoleCategory(str, Enum):
     other = "other"
 
 
-class VolunteerStatus(str, Enum):
+class VolunteerStatus(StrEnum):
     pending_background = "pending_background"
     pending_training = "pending_training"
     active = "active"
@@ -52,7 +52,7 @@ class VolunteerStatus(str, Enum):
     pending_approval = "pending_approval"
 
 
-class BackgroundCheckStatus(str, Enum):
+class BackgroundCheckStatus(StrEnum):
     not_started = "not_started"
     in_progress = "in_progress"
     clear = "clear"
@@ -61,7 +61,7 @@ class BackgroundCheckStatus(str, Enum):
     denied = "denied"
 
 
-class TrainingStatus(str, Enum):
+class TrainingStatus(StrEnum):
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
@@ -69,7 +69,7 @@ class TrainingStatus(str, Enum):
     expired = "expired"
 
 
-class AvailabilityType(str, Enum):
+class AvailabilityType(StrEnum):
     specific_days = "specific_days"
     flexible = "flexible"
     weekend_only = "weekend_only"
@@ -77,7 +77,7 @@ class AvailabilityType(str, Enum):
     on_call = "on_call"
 
 
-class ShiftSignupStatus(str, Enum):
+class ShiftSignupStatus(StrEnum):
     confirmed = "confirmed"
     pending = "pending"
     cancelled = "cancelled"
@@ -85,14 +85,14 @@ class ShiftSignupStatus(str, Enum):
     no_show = "no_show"
 
 
-class HourLogStatus(str, Enum):
+class HourLogStatus(StrEnum):
     pending = "pending"
     submitted = "submitted"
     verified = "verified"
     rejected = "rejected"
 
 
-class MilestoneType(str, Enum):
+class MilestoneType(StrEnum):
     hours_25 = "hours_25"
     hours_50 = "hours_50"
     hours_100 = "hours_100"
@@ -105,7 +105,7 @@ class MilestoneType(str, Enum):
     years_5 = "years_5"
 
 
-class VolunteerCommunicationType(str, Enum):
+class VolunteerCommunicationType(StrEnum):
     email = "email"
     sms = "sms"
     phone = "phone"
@@ -113,7 +113,7 @@ class VolunteerCommunicationType(str, Enum):
     mail = "mail"
 
 
-class AppreciationType(str, Enum):
+class AppreciationType(StrEnum):
     thank_you_email = "thank_you_email"
     certificate = "certificate"
     badge = "badge"

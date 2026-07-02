@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from typing import Optional
 
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class RFIDReaderType(str, enum.Enum):
+class RFIDReaderType(StrEnum):
     CIRCULATION_DESK = "circulation_desk"      # Fixed reader at circulation desk
     SELF_CHECKOUT = "self_checkout"            # Self-checkout kiosk
     SECURITY_GATE = "security_gate"            # Security/exit gate
@@ -24,14 +25,14 @@ class RFIDReaderType(str, enum.Enum):
     BOOK_DROP = "book_drop"                    # Automated return station
 
 
-class RFIDReaderStatus(str, enum.Enum):
+class RFIDReaderStatus(StrEnum):
     ONLINE = "online"
     OFFLINE = "offline"
     ERROR = "error"
     MAINTENANCE = "maintenance"
 
 
-class RFIDProtocol(str, enum.Enum):
+class RFIDProtocol(StrEnum):
     SIP2 = "sip2"                              # Standard Interchange Protocol 2
     NCIP = "ncip"                              # NISO Circulation Interchange Protocol
     REST_API = "rest_api"                      # Modern REST API
@@ -39,7 +40,7 @@ class RFIDProtocol(str, enum.Enum):
     SERIAL = "serial"                          # Serial/RS-232 communication
 
 
-class RFIDSessionType(str, enum.Enum):
+class RFIDSessionType(StrEnum):
     BATCH_CHECKOUT = "batch_checkout"          # Multiple items checkout
     BATCH_CHECKIN = "batch_checkin"            # Multiple items return
     INVENTORY_SCAN = "inventory_scan"          # Inventory audit mode
@@ -48,7 +49,7 @@ class RFIDSessionType(str, enum.Enum):
     SECURITY_MONITOR = "security_monitor"      # Security gate monitoring
 
 
-class SecurityAlertType(str, enum.Enum):
+class SecurityAlertType(StrEnum):
     UNAUTHORIZED_EXIT = "unauthorized_exit"    # Non-desensitized item at gate
     MISSING_TAG = "missing_tag"                # Item without RFID tag
     INVALID_TAG = "invalid_tag"                # Unrecognized tag ID

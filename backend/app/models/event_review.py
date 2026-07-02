@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import Column, DateTime, Integer, String, Text, CheckConstraint, ForeignKey
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import relationship
@@ -11,7 +11,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class ReviewModerationStatus(str, Enum):
+class ReviewModerationStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"

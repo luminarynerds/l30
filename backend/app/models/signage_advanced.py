@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import Enum, StrEnum
 from datetime import datetime
 from typing import Optional
 from sqlalchemy import (
@@ -22,7 +22,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class WeatherCondition(str, Enum):
+class WeatherCondition(StrEnum):
 
     sunny = "sunny"
     cloudy = "cloudy"
@@ -34,7 +34,7 @@ class WeatherCondition(str, Enum):
     moderate = "moderate"  # 65-80°F
 
 
-class OccupancyLevel(str, Enum):
+class OccupancyLevel(StrEnum):
 
     empty = "empty"  # <10% occupancy
     low = "low"  # 10-30%
