@@ -338,6 +338,12 @@ export function FederatedSearchBox({
                         id={`suggestion-${index}`}
                         tabIndex={-1}
                         onClick={() => handleSuggestionSelect(search.query)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            handleSuggestionSelect(search.query)
+                          }
+                        }}
                         onMouseEnter={() => setSelectedSuggestionIndex(index)}
                         className={clsx(
                           'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group cursor-pointer',
