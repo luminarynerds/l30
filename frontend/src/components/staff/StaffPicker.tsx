@@ -118,7 +118,10 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
     // callback (not the effect body) -- the user-visible delta is
     // sub-frame.
     queueMicrotask(() => {
-      if (!cancelled) setLoading(true)
+      if (!cancelled) {
+        setLoading(true)
+        setActiveIndex(-1)
+      }
     })
     return () => {
       cancelled = true
@@ -206,7 +209,11 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={`${id}-listbox`}
-            aria-activedescendant={open && activeIndex >= 0 ? `staff-opt-${activeIndex}` : undefined}
+            aria-activedescendant={
+              open && !loading && activeIndex >= 0 && activeIndex < results.length
+                ? `${id}-opt-${activeIndex}`
+                : undefined
+            }
           />
           {open && debouncedQuery.trim().length >= 2 && (
             <ul
@@ -228,7 +235,7 @@ export const StaffPicker: React.FC<StaffPickerProps> = ({
                 results.map((user, i) => (
                   <li
                     key={user.id}
-                    id={`staff-opt-${i}`}
+                    id={`${id}-opt-${i}`}
                     role="option"
                     aria-selected={i === activeIndex}
                     className="px-3 py-2 text-sm hover:bg-muted cursor-pointer"
