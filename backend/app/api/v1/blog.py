@@ -1237,9 +1237,18 @@ async def upload_media(
     if not data:
         raise HTTPException(status_code=400, detail="Empty upload")
 
+    # Verify the actual bytes match an allowed image type, not just the
+    # client-supplied Content-Type header.
+    from app.core.file_validation import validate_file_type
+    ext = _BLOG_MEDIA_MIME_TO_EXT[mime]
+    if validate_file_type(data[:16], f"upload.{ext}") is None:
+        raise HTTPException(
+            status_code=415,
+            detail="File content does not match its declared image type",
+        )
+
     upload_dir = _blog_media_dir()
     os.makedirs(upload_dir, exist_ok=True)
-    ext = _BLOG_MEDIA_MIME_TO_EXT[mime]
     filename = f"{_uuid.uuid4().hex}.{ext}"
     filepath = os.path.join(upload_dir, filename)
     with open(filepath, "wb") as f:

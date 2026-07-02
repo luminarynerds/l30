@@ -140,7 +140,7 @@ def decrypt_pii(ciphertext: Optional[str]) -> Optional[str]:
             logger.debug("PII decryption failed with previous key too")
 
     # Neither key worked — likely unencrypted legacy data
-    logger.debug("Failed to decrypt PII (may be unencrypted): returning as-is")
+    logger.warning("Failed to decrypt PII (may be unencrypted or corrupted): returning as-is")
     _track_decryption_failure()
     return ciphertext
 

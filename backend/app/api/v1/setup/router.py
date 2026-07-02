@@ -16,7 +16,7 @@ from app.core.security import hash_password
 from app.models.ai_config import AIConfiguration
 from app.models.multi_branch import Branch, BranchStatus, BranchType, LibrarySystem, SystemSettings
 from app.models.user import User, UserRole
-from app.services.setup_service import is_demo_mode, is_setup_required, require_setup_not_complete
+from app.services.setup_service import is_demo_mode, is_setup_complete, is_setup_required, require_setup_not_complete
 
 from app.api.v1.dependencies import require_admin
 from app.api.v1.organization_features import PRESETS, _serialize_features
@@ -105,7 +105,7 @@ async def create_admin_account(
     payload: AdminAccountCreate,
     db: AsyncSession = Depends(get_db),
 ) -> SetupResponse:
-    if not await is_setup_required(db):
+    if not await is_setup_required(db) or await is_setup_complete(db):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Admin account already exists",
@@ -214,16 +214,23 @@ async def save_branding(payload: BrandingCreate) -> SetupResponse:
 
 @router.post("/branding/logo", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def upload_logo(file: UploadFile = File(...)) -> SetupResponse:
-    if not file.content_type or not file.content_type.startswith("image/"):
+    _LOGO_MIME_EXT = {
+        "image/png": ".png",
+        "image/jpeg": ".jpg",
+        "image/gif": ".gif",
+        "image/webp": ".webp",
+    }
+    ctype = (file.content_type or "").lower().split(";")[0].strip()
+    if ctype not in _LOGO_MIME_EXT:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="File must be an image",
+            detail="File must be a PNG, JPEG, GIF, or WebP image",
         )
 
     logo_dir = Path("/app/static/branding")
     logo_dir.mkdir(parents=True, exist_ok=True)
 
-    suffix = Path(file.filename or "logo").suffix or ".png"
+    suffix = _LOGO_MIME_EXT[ctype]
     logo_path = logo_dir / f"logo{suffix}"
     logo_path.write_bytes(await file.read())
 
