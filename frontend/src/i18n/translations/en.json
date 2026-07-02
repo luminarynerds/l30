@@ -1381,7 +1381,8 @@
       "noExactMatches": "No exact matches — try different choices!",
       "startOver": "Start over",
       "tryAgain": "Try again",
-      "finding": "Finding something for you..."
+      "finding": "Finding something for you...",
+      "resultCount": "{{count}} items shown"
     },
     "shelves": {
       "quickAndGentle": "Quick & gentle",
@@ -1647,6 +1648,7 @@
     "imageOf": "{title} image",
     "isbn": "ISBN",
     "listNamePlaceholder": "List name...",
+    "loading": "Item details",
     "loadingDetails": "Loading item details",
     "loadingSimilarItems": "Loading similar items",
     "location": "Location",
@@ -7843,6 +7845,7 @@
   },
   "ebooks": {
     "mostAccessedThisMonth": "Most accessed this month",
+    "sortBy": "Sort eBooks by",
     "tryADifferentSearchTerm": "Try a different search term"
   },
   "emergencyOperationsAssessment": {
@@ -13351,6 +13354,7 @@
     "databases": {
       "searchDatabases": "Search databases"
     },
+    "deleteTemplate": "Delete template {{name}}",
     "deliverySchedule": {
       "deliveryProgress": "Delivery progress"
     },
@@ -13362,6 +13366,7 @@
     "discretePanicButton": {
       "help": "Help"
     },
+    "dismissError": "Dismiss error",
     "enrollmentManagement": {
       "cancelPause": "Cancel pause",
       "confirmPauseDeliveries": "Confirm pause deliveries",
@@ -13369,6 +13374,9 @@
       "pauseDeliveries": "Pause deliveries",
       "resumeDeliveries": "Resume deliveries",
       "saveEnrollmentChanges": "Save enrollment changes"
+    },
+    "equipmentFormModal": {
+      "close": "Close"
     },
     "errorBoundary": {
       "refreshTheEntirePage": "Refresh the entire page",
@@ -13518,6 +13526,7 @@
       "previousImage": "Previous image",
       "viewSeries": "View all titles in the {{seriesName}} series"
     },
+    "removeRow": "Remove row {{row}}",
     "seriesReadingOrder": {
       "region": "Series reading order",
       "previous": "Previous title in our catalog: {{title}}",
@@ -13789,16 +13798,24 @@
     "staffLCSH": {
       "searchSubjectHeadings": "Search subject headings"
     },
+    "staffLocalAuthorities": {
+      "filterByStatus": "Filter by status",
+      "filterByType": "Filter by authority type"
+    },
     "staffManagement": {
       "searchStaff": "Search staff"
     },
     "staffMangaCataloging": {
+      "batchIsbnRow": "ISBN, row {{row}}",
+      "batchTitleRow": "Title, row {{row}}",
+      "batchVolumeRow": "Volume number, row {{row}}",
       "filterBySeriesTitle": "Filter by series title"
     },
     "staffMessageBoard": {
       "deletePost": "Delete post",
       "deleteReply": "Delete reply",
-      "editPost": "Edit post"
+      "editPost": "Edit post",
+      "filterByCategory": "Filter by category"
     },
     "staffOutreach": {
       "searchPartners": "Search partners"
@@ -16039,7 +16056,8 @@
       "joinWaitlist": "Join waitlist",
       "borrowNow": "Borrow now",
       "viewDetails": "View Details"
-    }
+    },
+    "resultCount": "{{count}} items shown"
   },
   "seriesRegistration": {
     "title": {
@@ -16117,5 +16135,29 @@
     "previewAsPatron": "Preview as patron",
     "previewAsPatronAriaLabel": "Preview this lesson as a patron (opens in a new tab)",
     "opensInNewTab": "(opens in a new tab)"
+  },
+  "banTracker": {
+    "pageTitle": "My Ban Tracker Subscriptions"
+  },
+  "label": {
+    "acquisitionManagement": {
+      "address": "Address",
+      "allocatedAmount": "Allocated Amount",
+      "email": "Email Address",
+      "fundCode": "Fund Code (e.g. ADULT-FY26)",
+      "fundName": "Fund Name",
+      "orderStatus": "Order Status",
+      "phone": "Phone",
+      "poNumber": "PO Number",
+      "status": "Status",
+      "totalAmount": "Total Amount",
+      "vendor": "Vendor",
+      "vendorName": "Vendor Name"
+    }
+  },
+  "myBooks": {
+    "rateOneStar": "Rate 1 star",
+    "rateStars": "Rate {{count}} stars",
+    "returnBook": "Return Book"
   }
 }
