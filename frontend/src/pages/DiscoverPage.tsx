@@ -35,11 +35,11 @@ function ShelfDoorways(): React.ReactElement | null {
               <Link
                 to={`/catalog?shelf=${encodeURIComponent(shelf.slug)}`}
                 aria-label={`${shelf.title} shelf, ${count}`}
-                className="flex flex-col gap-1.5 h-full rounded-xl border border-sage/25 bg-sage/5 dark:bg-sage/10 p-4 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
+                className="flex flex-col gap-1.5 h-full rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
               >
-                <span className="font-serif font-bold text-sage">{shelf.title}</span>
+                <span className="font-serif font-bold text-lsc-rose">{shelf.title}</span>
                 <span className="text-sm text-earth-600 dark:text-cream-400">{count}</span>
-                <span aria-hidden="true" className="mt-1 text-sm font-semibold text-sage">
+                <span aria-hidden="true" className="mt-1 text-sm font-semibold text-lsc-rose">
                   {t('discover.shelves.open', 'Open shelf')} →
                 </span>
               </Link>
@@ -63,7 +63,7 @@ function KeepExploring(): React.ReactElement {
           className="flex flex-col min-h-[9rem] rounded-xl bg-lsc-rose text-white p-6 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
         >
           <span className="font-serif text-xl font-bold">{t('discover.explore.picksTitle', 'Curated Picks')}</span>
-          <span className="text-sm text-white/85 mt-1 max-w-[34ch]">
+          <span className="text-sm text-white mt-1 max-w-[34ch]">
             {t('discover.explore.picksBody', 'Staff favorites that reflect the full range of who walks through our doors.')}
           </span>
           <span className="mt-auto pt-4 font-semibold">{t('discover.explore.picksCta', 'See all curated picks')} →</span>
@@ -73,7 +73,7 @@ function KeepExploring(): React.ReactElement {
           className="flex flex-col min-h-[9rem] rounded-xl bg-lsc-dark text-white p-6 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
         >
           <span className="font-serif text-xl font-bold">{t('discover.explore.catalogTitle', 'Browse the full catalog')}</span>
-          <span className="text-sm text-white/85 mt-1 max-w-[34ch]">
+          <span className="text-sm text-white mt-1 max-w-[34ch]">
             {t('discover.explore.catalogBody', 'Everything the library holds, with filters for format, language, reading level, and more.')}
           </span>
           <span className="mt-auto pt-4 font-semibold">{t('discover.explore.catalogCta', 'Open the catalog')} →</span>
