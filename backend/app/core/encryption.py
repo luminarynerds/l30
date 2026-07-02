@@ -231,8 +231,10 @@ class EncryptedDate(_TypeDecorator):
 def hash_pii(value: str, *, field: str = "") -> str:
     from .config import get_settings
     settings = get_settings()
-    # Fall back to secret_key so existing phone_hash values stay valid until
-    # PII_HASH_KEY is set. See Settings.pii_hash_key.
+    # PII_HASH_KEY is required whenever PII encryption is enabled (enforced in
+    # Settings.validate_pii_encryption_config), so in production the blind index
+    # always keys on the dedicated hash secret. The secret_key fallback only
+    # applies in dev/test, where PII encryption is disabled.
     hash_key = settings.pii_hash_key or settings.secret_key
     key = f"{hash_key}:pii:{field}".encode()
     return hmac.new(key, value.lower().strip().encode(), hashlib.sha256).hexdigest()
@@ -242,7 +244,12 @@ def _get_token_fernet():
     from cryptography.fernet import Fernet
     from .config import get_settings
     settings = get_settings()
-    key_bytes = hashlib.sha256(settings.secret_key.encode()).digest()
+    # Dedicated token-encryption key so stored vendor API credentials are not
+    # encrypted under the same secret that signs sessions. Falls back to
+    # secret_key only in dev/test (TOKEN_ENCRYPTION_KEY unset); no tokens were
+    # ever encrypted under the old secret_key derivation.
+    key_material = settings.token_encryption_key or settings.secret_key
+    key_bytes = hashlib.sha256(key_material.encode()).digest()
     fernet_key = base64.urlsafe_b64encode(key_bytes)
     return Fernet(fernet_key)
 
