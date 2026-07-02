@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from app.models.mixins import TimestampMixin
 
 from sqlalchemy import Boolean, Column, DateTime, Index, text
@@ -13,21 +13,21 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class FineStatus(str, Enum):
+class FineStatus(StrEnum):
     unpaid = "unpaid"
     paid = "paid"
     waived = "waived"
     partial = "partial"
 
 
-class FineType(str, Enum):
+class FineType(StrEnum):
     overdue = "overdue"
     lost_item = "lost_item"
     damaged_item = "damaged_item"
     other = "other"
 
 
-class FinePolicyType(str, Enum):
+class FinePolicyType(StrEnum):
     daily_rate = "daily_rate"  # Fixed amount per day overdue
     progressive = "progressive"  # Increases with days overdue
     tiered = "tiered"  # Different rates for different time periods
@@ -95,7 +95,7 @@ class Fine(Base, TimestampMixin):
         return max(Decimal("0"), self.amount - self.amount_paid)
 
 
-class PaymentMethod(str, Enum):
+class PaymentMethod(StrEnum):
     cash = "cash"
     card = "card"
     check = "check"
@@ -113,20 +113,20 @@ class PaymentMethod(str, Enum):
     READING_MINUTES = "reading_minutes"
 
 
-class PaymentPlanStatus(str, Enum):
+class PaymentPlanStatus(StrEnum):
     active = "active"
     completed = "completed"
     cancelled = "cancelled"
     defaulted = "defaulted"
 
 
-class PaymentPlanFrequency(str, Enum):
+class PaymentPlanFrequency(StrEnum):
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
 
 
-class CheckClearanceStatus(str, Enum):
+class CheckClearanceStatus(StrEnum):
     pending = "pending"      # Check submitted, waiting to clear
     cleared = "cleared"      # Check cleared successfully
     bounced = "bounced"      # Check bounced / NSF

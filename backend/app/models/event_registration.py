@@ -4,10 +4,11 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, T
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 import enum
+from enum import StrEnum
 from ..core.database import Base
 
 
-class EventRegistrationStatus(str, enum.Enum):
+class EventRegistrationStatus(StrEnum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     WAITLISTED = "waitlisted"

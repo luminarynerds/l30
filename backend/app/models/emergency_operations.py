@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float, JSON
 from sqlalchemy.orm import relationship
@@ -11,7 +11,7 @@ from ..core.database import Base
 
 # ============ OFFLINE MODE & DATA SYNC ============
 
-class OfflineModeStatus(str, Enum):
+class OfflineModeStatus(StrEnum):
     ONLINE = "online"  # Normal operations
     DEGRADED = "degraded"  # Partial service degradation
     OFFLINE = "offline"  # Full system offline
@@ -308,7 +308,7 @@ class CascadeContactNotification(Base):
 
 # ============ BUILDING CLOSURE COMMUNICATION ============
 
-class BuildingClosureReason(str, Enum):
+class BuildingClosureReason(StrEnum):
     WEATHER = "weather"
     POWER_OUTAGE = "power_outage"
     SYSTEM_FAILURE = "system_failure"
@@ -381,7 +381,7 @@ class BuildingClosure(Base):
 
 # ============ SERVICE CONTINUITY PRIORITIES ============
 
-class ServicePriority(str, Enum):
+class ServicePriority(StrEnum):
     CRITICAL = "critical"
     HIGH = "high"
     MEDIUM = "medium"
@@ -433,7 +433,7 @@ class ServiceContinuityPriority(Base):
 
 # ============ COLLECTION RECOVERY ============
 
-class DamageAssessmentStatus(str, Enum):
+class DamageAssessmentStatus(StrEnum):
     NOT_ASSESSED = "not_assessed"
     ASSESSED = "assessed"
     SALVAGEABLE = "salvageable"
@@ -608,7 +608,7 @@ class InsuranceDocumentation(Base):
 
 # ============ POST-DISASTER ASSESSMENT ============
 
-class DisasterAssessmentPhase(str, Enum):
+class DisasterAssessmentPhase(StrEnum):
     INITIAL = "initial"  # First hours assessment
     DETAILED = "detailed"  # 24-48 hours comprehensive assessment
     RECOVERY_PLANNING = "recovery_planning"  # Planning phase

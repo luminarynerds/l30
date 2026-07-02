@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime
 
 from sqlalchemy import Boolean, Column, Date, DateTime, Float, String
@@ -13,7 +14,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class WeedingStatus(str, enum.Enum):
+class WeedingStatus(StrEnum):
 
     CANDIDATE = "candidate"
     UNDER_REVIEW = "under_review"
@@ -22,7 +23,7 @@ class WeedingStatus(str, enum.Enum):
     DISPOSED = "disposed"
 
 
-class WeedingReason(str, enum.Enum):
+class WeedingReason(StrEnum):
 
     LOW_CIRCULATION = "low_circulation"
     POOR_CONDITION = "poor_condition"
@@ -37,7 +38,7 @@ class WeedingReason(str, enum.Enum):
     OTHER = "other"
 
 
-class DisposalMethod(str, enum.Enum):
+class DisposalMethod(StrEnum):
 
     DISCARD = "discard"
     DONATION = "donation"
@@ -47,7 +48,7 @@ class DisposalMethod(str, enum.Enum):
     OTHER = "other"
 
 
-class CREWCategory(str, enum.Enum):
+class CREWCategory(StrEnum):
 
     GENERAL_WORKS = "000"         # 10 years
     PHILOSOPHY = "100"            # 10 years
@@ -66,7 +67,7 @@ class CREWCategory(str, enum.Enum):
     COMPUTING = "computing"       # 3 years
 
 
-class DispositionRecommendation(str, enum.Enum):
+class DispositionRecommendation(StrEnum):
 
     DONATE_GOOD_CONDITION = "donate_good_condition"
     RECYCLE_POOR_CONDITION = "recycle_poor_condition"

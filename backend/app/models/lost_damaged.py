@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from decimal import Decimal
 
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class LostItemStatus(str, enum.Enum):
+class LostItemStatus(StrEnum):
     REPORTED = "reported"  # Initial report of lost item
     CONFIRMED = "confirmed"  # Staff confirmed item is lost
     CHARGED = "charged"  # Replacement charge applied to patron
@@ -24,7 +25,7 @@ class LostItemStatus(str, enum.Enum):
     DISPUTE_PENDING = "dispute_pending"  # Patron has disputed the charge
 
 
-class LostItemType(str, enum.Enum):
+class LostItemType(StrEnum):
     LOST_BY_PATRON = "lost_by_patron"  # Patron reports item lost
     LOST_IN_TRANSIT = "lost_in_transit"  # Lost during ILL or branch transfer
     OVERDUE_CONVERSION = "overdue_conversion"  # Auto-converted from overdue
@@ -32,7 +33,7 @@ class LostItemType(str, enum.Enum):
     MISSING_INVENTORY = "missing_inventory"  # Found missing during inventory audit
 
 
-class DamagedItemStatus(str, enum.Enum):
+class DamagedItemStatus(StrEnum):
     REPORTED = "reported"  # Initial report of damage
     ASSESSMENT_PENDING = "assessment_pending"  # Waiting for staff assessment
     REPAIRABLE = "repairable"  # Can be repaired, sent to mending
@@ -42,14 +43,14 @@ class DamagedItemStatus(str, enum.Enum):
     CHARGED = "charged"  # Damage charge applied to patron
 
 
-class DamageSeverity(str, enum.Enum):
+class DamageSeverity(StrEnum):
     MINOR = "minor"  # Small issues like small tears, marks
     MODERATE = "moderate"  # Noticeable damage affecting usability
     SEVERE = "severe"  # Major damage, may require withdrawal
     TOTAL_LOSS = "total_loss"  # Complete destruction, must withdraw
 
 
-class ClaimDisputeStatus(str, enum.Enum):
+class ClaimDisputeStatus(StrEnum):
     PENDING = "pending"  # Dispute filed, awaiting review
     UNDER_REVIEW = "under_review"  # Staff is reviewing the claim
     SEARCH_IN_PROGRESS = "search_in_progress"  # Actively searching for item

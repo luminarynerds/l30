@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import Enum, StrEnum
 from datetime import datetime
 from typing import Optional
 from sqlalchemy import (
@@ -25,7 +25,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class SignageDisplayType(str, Enum):
+class SignageDisplayType(StrEnum):
 
     wall_mounted = "wall_mounted"
     kiosk = "kiosk"
@@ -36,7 +36,7 @@ class SignageDisplayType(str, Enum):
     event_board = "event_board"
 
 
-class SignageDisplayStatus(str, Enum):
+class SignageDisplayStatus(StrEnum):
 
     active = "active"
     inactive = "inactive"
@@ -44,7 +44,7 @@ class SignageDisplayStatus(str, Enum):
     offline = "offline"
 
 
-class SignageContentType(str, Enum):
+class SignageContentType(StrEnum):
 
     announcement = "announcement"
     promotion = "promotion"
@@ -58,7 +58,7 @@ class SignageContentType(str, Enum):
     template_based = "template_based"
 
 
-class SignageApprovalStatus(str, Enum):
+class SignageApprovalStatus(StrEnum):
 
     draft = "draft"
     pending_review = "pending_review"
@@ -69,7 +69,7 @@ class SignageApprovalStatus(str, Enum):
     archived = "archived"
 
 
-class SignageScheduleType(str, Enum):
+class SignageScheduleType(StrEnum):
 
     one_time = "one_time"
     recurring_daily = "recurring_daily"

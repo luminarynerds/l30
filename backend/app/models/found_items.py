@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from decimal import Decimal
 
@@ -15,7 +16,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class FoundItemStatus(str, enum.Enum):
+class FoundItemStatus(StrEnum):
     LOGGED = "logged"  # Staff logged the found item
     WAITING_CLAIM = "waiting_claim"  # Waiting for patron to claim
     CLAIMED = "claimed"  # Patron has claimed the item
@@ -25,14 +26,14 @@ class FoundItemStatus(str, enum.Enum):
     UNCLAIMED = "unclaimed"  # Retention period expired, not claimed
 
 
-class MatchConfidenceLevel(str, enum.Enum):
+class MatchConfidenceLevel(StrEnum):
     LOW = "low"  # 25-50% match score
     MEDIUM = "medium"  # 50-75% match score
     HIGH = "high"  # 75-90% match score
     VERY_HIGH = "very_high"  # 90%+ match score
 
 
-class ClaimVerificationStatus(str, enum.Enum):
+class ClaimVerificationStatus(StrEnum):
     PENDING = "pending"  # Claim filed, waiting for verification
     UNDER_REVIEW = "under_review"  # Staff reviewing the claim
     APPROVED = "approved"  # Claim approved, item returned
@@ -40,7 +41,7 @@ class ClaimVerificationStatus(str, enum.Enum):
     AWAITING_PICKUP = "awaiting_pickup"  # Verified, waiting for patron pickup
 
 
-class DisposalMethod(str, enum.Enum):
+class DisposalMethod(StrEnum):
     DONATED_TO_CHARITY = "donated_to_charity"
     DONATED_TO_SCHOOL = "donated_to_school"
     DONATED_TO_COMMUNITY = "donated_to_community"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float, JSON
 from sqlalchemy.orm import relationship
@@ -9,7 +9,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SystemType(str, Enum):
+class SystemType(StrEnum):
     CAMERA = "camera"
     DOOR_LOCK = "door_lock"
     ALARM = "alarm"
@@ -19,7 +19,7 @@ class SystemType(str, Enum):
     VISITOR_MANAGEMENT = "visitor_management"
 
 
-class IntegrationStatus(str, Enum):
+class IntegrationStatus(StrEnum):
     ACTIVE = "active"
     INACTIVE = "inactive"
     ERROR = "error"

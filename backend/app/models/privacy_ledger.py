@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Index, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
@@ -18,7 +18,7 @@ from ..core.database import Base
 # =============================================================================
 
 
-class ConsentType(str, Enum):
+class ConsentType(StrEnum):
     ACCOUNT_CREATION = "account_creation"
     READING_HISTORY_TRACKING = "reading_history_tracking"
     EMAIL_NOTIFICATIONS = "email_notifications"
@@ -32,7 +32,7 @@ class ConsentType(str, Enum):
     STAFF_ACCESS_TO_HISTORY = "staff_access_to_history"
 
 
-class ConsentMethod(str, Enum):
+class ConsentMethod(StrEnum):
     WEB_FORM = "web_form"
     IN_PERSON = "in_person"
     EMAIL_CONFIRMATION = "email_confirmation"
@@ -42,13 +42,13 @@ class ConsentMethod(str, Enum):
     IMPLICIT_ACCOUNT_CREATION = "implicit_account_creation"
 
 
-class ConsentStatus(str, Enum):
+class ConsentStatus(StrEnum):
     GRANTED = "granted"
     WITHDRAWN = "withdrawn"
     EXPIRED = "expired"
 
 
-class DataSharingPurpose(str, Enum):
+class DataSharingPurpose(StrEnum):
     LAW_ENFORCEMENT_REQUEST = "law_enforcement_request"
     INTERLIBRARY_LOAN = "interlibrary_loan"
     PAYMENT_PROCESSING = "payment_processing"
@@ -61,7 +61,7 @@ class DataSharingPurpose(str, Enum):
     LEGAL_COMPLIANCE = "legal_compliance"
 
 
-class CorrectionStatus(str, Enum):
+class CorrectionStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     APPLIED = "applied"

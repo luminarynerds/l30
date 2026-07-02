@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from decimal import Decimal
 
@@ -16,21 +17,21 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class TransactionType(str, enum.Enum):
+class TransactionType(StrEnum):
     DEPOSIT = "deposit"
     CHARGE = "charge"
     REFUND = "refund"
     ADJUSTMENT = "adjustment"
 
 
-class TransactionStatus(str, enum.Enum):
+class TransactionStatus(StrEnum):
     PENDING = "pending"
     COMPLETED = "completed"
     FAILED = "failed"
     REVERSED = "reversed"
 
 
-class AccountPaymentMethod(str, enum.Enum):
+class AccountPaymentMethod(StrEnum):
     CASH = "cash"
     CREDIT_CARD = "credit_card"
     DEBIT_CARD = "debit_card"

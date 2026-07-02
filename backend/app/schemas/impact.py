@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -9,19 +9,19 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas._base import StrictInputSchema
 
 
-class DirectionBetter(str, Enum):
+class DirectionBetter(StrEnum):
     up = "up"
     down = "down"
 
 
-class Cadence(str, Enum):
+class Cadence(StrEnum):
     monthly = "monthly"
     quarterly = "quarterly"
     semi_annual = "semi_annual"
     annual = "annual"
 
 
-class GeographicScopeType(str, Enum):
+class GeographicScopeType(StrEnum):
     census_tract = "census_tract"
     school_district = "school_district"
     zip = "zip"
@@ -30,7 +30,7 @@ class GeographicScopeType(str, Enum):
     custom = "custom"
 
 
-class EvidenceStrength(str, Enum):
+class EvidenceStrength(StrEnum):
     theoretical = "theoretical"
     program_aligned = "program_aligned"
     outcome_correlated = "outcome_correlated"

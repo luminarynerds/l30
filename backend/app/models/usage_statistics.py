@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -16,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class PeriodType(str, enum.Enum):
+class PeriodType(StrEnum):
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -24,7 +25,7 @@ class PeriodType(str, enum.Enum):
     YEARLY = "yearly"
 
 
-class QuestionType(str, enum.Enum):
+class QuestionType(StrEnum):
     DIRECTIONAL = "directional"  # Simple directions/location
     READY_REFERENCE = "ready_reference"  # Quick factual answers
     RESEARCH = "research"  # In-depth research assistance
@@ -32,7 +33,7 @@ class QuestionType(str, enum.Enum):
     TECHNICAL = "technical"  # Technology help
 
 
-class ContactMethod(str, enum.Enum):
+class ContactMethod(StrEnum):
     IN_PERSON = "in_person"
     PHONE = "phone"
     EMAIL = "email"
@@ -42,13 +43,13 @@ class ContactMethod(str, enum.Enum):
     VIDEO = "video"
 
 
-class CountSource(str, enum.Enum):
+class CountSource(StrEnum):
     DOOR_COUNTER = "door_counter"  # Automated door counter
     MANUAL = "manual"  # Staff manual count
     ESTIMATED = "estimated"  # Estimated based on sampling
 
 
-class ReportType(str, enum.Enum):
+class ReportType(StrEnum):
     IMLS_SURVEY = "imls_survey"  # Annual IMLS Public Libraries Survey
     PLA_BENCHMARK = "pla_benchmark"  # PLA benchmarking
     STATE_REPORT = "state_report"  # State library report
@@ -57,7 +58,7 @@ class ReportType(str, enum.Enum):
     COMPARISON = "comparison"  # Peer comparison report
 
 
-class ReportStatus(str, enum.Enum):
+class ReportStatus(StrEnum):
     PENDING = "pending"
     GENERATING = "generating"
     COMPLETED = "completed"

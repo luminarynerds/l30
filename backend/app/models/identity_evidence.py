@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
+from enum import Enum, StrEnum
 from datetime import datetime, timezone
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Enum, LargeBinary
@@ -9,13 +10,13 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class EvidenceType(str, enum.Enum):
+class EvidenceType(StrEnum):
     GOVERNMENT_ID = "government_id"
     SOCIAL_PROFILE = "social_profile"
     PUBLICATION_LINK = "publication_link"
 
 
-class EvidenceStatus(str, enum.Enum):
+class EvidenceStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"

@@ -5,7 +5,7 @@ import asyncio
 from app.core.logging import get_logger
 import time
 from datetime import datetime, timedelta, timezone
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Callable, Generic, Optional, TypeVar
 
 T = TypeVar("T")
@@ -13,7 +13,7 @@ T = TypeVar("T")
 _cb_logger = get_logger(__name__)
 
 
-class CircuitBreakerState(str, Enum):
+class CircuitBreakerState(StrEnum):
     CLOSED = "closed"          # Normal operation
     OPEN = "open"              # Service is down
     HALF_OPEN = "half_open"   # Testing recovery

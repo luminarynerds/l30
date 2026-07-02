@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, timezone
 from sqlalchemy import Boolean, Column, Index, Integer, String, Text, DateTime, Enum as SQLEnum
 from sqlalchemy import ForeignKey
@@ -11,7 +11,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class SupportTicketStatus(str, Enum):
+class SupportTicketStatus(StrEnum):
 
     OPEN = "open"
     IN_PROGRESS = "in_progress"
@@ -19,14 +19,14 @@ class SupportTicketStatus(str, Enum):
     CLOSED = "closed"
 
 
-class SupportTicketContactMethod(str, Enum):
+class SupportTicketContactMethod(StrEnum):
 
     EMAIL = "email"
     PHONE = "phone"
     VISIT = "visit"
 
 
-class SupportTicketCategory(str, Enum):
+class SupportTicketCategory(StrEnum):
 
     REFERENCE = "reference"
     CIRCULATION = "circulation"
@@ -45,7 +45,7 @@ class SupportTicketCategory(str, Enum):
     GENERAL = "general"
 
 
-class SupportTicketEventType(str, Enum):
+class SupportTicketEventType(StrEnum):
 
     CREATED = "created"
     STATUS_CHANGED = "status_changed"

@@ -3,7 +3,7 @@
 
 from datetime import datetime, date, time
 from typing import Optional, List
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -14,12 +14,12 @@ from app.schemas._base import StrictInputSchema
 # Enums
 # ============================================================================
 
-class ShiftSwapListingType(str, Enum):
+class ShiftSwapListingType(StrEnum):
     giving_away = "giving_away"
     looking_for = "looking_for"
 
 
-class ShiftSwapListingStatus(str, Enum):
+class ShiftSwapListingStatus(StrEnum):
     open = "open"
     claimed = "claimed"
     completed = "completed"
@@ -27,7 +27,7 @@ class ShiftSwapListingStatus(str, Enum):
     expired = "expired"
 
 
-class ShiftSwapClaimStatus(str, Enum):
+class ShiftSwapClaimStatus(StrEnum):
     pending = "pending"
     approved = "approved"
     completed = "completed"
@@ -35,7 +35,7 @@ class ShiftSwapClaimStatus(str, Enum):
     rejected = "rejected"
 
 
-class ShiftType(str, Enum):
+class ShiftType(StrEnum):
     opening = "opening"
     closing = "closing"
     mid_day = "mid_day"
@@ -43,7 +43,7 @@ class ShiftType(str, Enum):
     partial = "partial"
 
 
-class SwapMatchStatus(str, Enum):
+class SwapMatchStatus(StrEnum):
     pending_notification = "pending_notification"
     notified = "notified"
     accepted = "accepted"
@@ -51,7 +51,7 @@ class SwapMatchStatus(str, Enum):
     completed = "completed"
 
 
-class NotificationType(str, Enum):
+class NotificationType(StrEnum):
     new_match = "new_match"
     match_accepted = "match_accepted"
     match_rejected = "match_rejected"

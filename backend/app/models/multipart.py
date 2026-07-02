@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import CheckConstraint, Column, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -10,7 +10,7 @@ from app.core.enum_helpers import EnumColumn
 from app.models.mixins import TimestampMixin
 
 
-class MultiPartSetType(str, Enum):
+class MultiPartSetType(StrEnum):
     multivolume = "multivolume"
     monographic_series = "monographic_series"
     numbered_set = "numbered_set"

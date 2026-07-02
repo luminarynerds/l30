@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, func
 from sqlalchemy.orm import relationship
@@ -8,7 +8,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class PresenceStatus(str, Enum):
+class PresenceStatus(StrEnum):
     AVAILABLE = "available"
     ON_BREAK = "on_break"
     NEEDS_HELP = "needs_help"

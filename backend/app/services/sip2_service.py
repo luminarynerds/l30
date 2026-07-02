@@ -5,7 +5,7 @@ import asyncio
 from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import select, update
@@ -19,7 +19,7 @@ from ..models.book_drop import (
 logger = get_logger(__name__)
 
 
-class SIP2MessageType(str, Enum):
+class SIP2MessageType(StrEnum):
     # Patron status
     PATRON_STATUS_REQUEST = "23"
     PATRON_STATUS_RESPONSE = "24"

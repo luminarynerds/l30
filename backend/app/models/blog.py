@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
+from enum import StrEnum
 import math
 import re
 
@@ -11,7 +12,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class BlogPostStatus(str, enum.Enum):
+class BlogPostStatus(StrEnum):
     draft = "draft"
     published = "published"
     scheduled = "scheduled"

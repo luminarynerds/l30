@@ -3,11 +3,11 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Date, Text, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class ActionItemStatus(str, Enum):
+class ActionItemStatus(StrEnum):
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -15,7 +15,7 @@ class ActionItemStatus(str, Enum):
     ON_HOLD = "on_hold"
 
 
-class ActionItemPriority(str, Enum):
+class ActionItemPriority(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"

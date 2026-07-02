@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import re
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime, Index, JSON
@@ -24,7 +24,7 @@ COPPA_AGE_THRESHOLD = 13
 TEEN_AGE_THRESHOLD = 18
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     SUPER_ADMIN = "super_admin"
     ADMIN = "admin"
     DIRECTOR = "director"  # Library Director - access to sensitive operations
@@ -38,21 +38,21 @@ class UserRole(str, Enum):
     HOMEBOND = "homebond"
 
 
-class NoticePreference(str, Enum):
+class NoticePreference(StrEnum):
     EMAIL = "email"
     SMS = "sms"
     PRINT = "print"
     NONE = "none"
 
 
-class AddressStatus(str, Enum):
+class AddressStatus(StrEnum):
     VALID = "valid"
     UNVERIFIED = "unverified"
     RETURNED_MAIL = "returned_mail"
     INVALID = "invalid"
 
 
-class PatronStatus(str, Enum):
+class PatronStatus(StrEnum):
     ACTIVE = "active"
     SUSPENDED = "suspended"
     BLOCKED = "blocked"

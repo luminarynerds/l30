@@ -6,7 +6,7 @@ Manage prizes, redemptions, and reward fulfillment for reading programs.
 """
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -27,7 +27,7 @@ from .dependencies import check_admin_access
 # ============================================================================
 
 
-class RedemptionStatus(str, Enum):
+class RedemptionStatus(StrEnum):
 
     pending = "pending"  # Waiting for approval
     approved = "approved"  # Approved by admin

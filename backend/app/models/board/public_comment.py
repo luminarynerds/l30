@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text)
@@ -10,14 +10,14 @@ from sqlalchemy.sql import func
 from ...core.database import Base
 
 
-class CommentStatus(str, Enum):
+class CommentStatus(StrEnum):
     PENDING = "pending"  # Awaiting moderation
     APPROVED = "approved"  # Approved for inclusion
     REJECTED = "rejected"  # Rejected by moderator
     READ_INTO_RECORD = "read_into_record"  # Read during meeting
 
 
-class CommentType(str, Enum):
+class CommentType(StrEnum):
     WRITTEN = "written"  # Written comment submitted in advance
     IN_PERSON = "in_person"  # In-person comment during meeting
     VIRTUAL = "virtual"  # Virtual comment during meeting

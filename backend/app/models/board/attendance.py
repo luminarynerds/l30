@@ -3,11 +3,11 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey, UniqueConstraint
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class AttendanceStatus(str, Enum):
+class AttendanceStatus(StrEnum):
     PRESENT = "present"
     ABSENT = "absent"
     EXCUSED = "excused"
@@ -15,7 +15,7 @@ class AttendanceStatus(str, Enum):
     LEFT_EARLY = "left_early"
 
 
-class RSVPStatus(str, Enum):
+class RSVPStatus(StrEnum):
     NO_RESPONSE = "no_response"
     ATTENDING = "attending"
     NOT_ATTENDING = "not_attending"

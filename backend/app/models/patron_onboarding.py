@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Integer, String, Text,
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ReadingGoal(str, Enum):
+class ReadingGoal(StrEnum):
     casual = "casual"        # 1-2 books/month
     regular = "regular"      # 3-4 books/month
     avid = "avid"            # 5+ books/month

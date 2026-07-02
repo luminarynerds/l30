@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 
 from sqlalchemy import (Boolean, Column, DateTime, Float, ForeignKey, Index, Integer,
@@ -13,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PlanStatus(str, enum.Enum):
+class PlanStatus(StrEnum):
 
     DRAFT = "draft"
     ACTIVE = "active"
@@ -21,7 +22,7 @@ class PlanStatus(str, enum.Enum):
     ARCHIVED = "archived"
 
 
-class GoalStatus(str, enum.Enum):
+class GoalStatus(StrEnum):
 
     NOT_STARTED = "not_started"
     ON_TRACK = "on_track"
@@ -31,7 +32,7 @@ class GoalStatus(str, enum.Enum):
     COMPLETED = "completed"
 
 
-class InitiativeStatus(str, enum.Enum):
+class InitiativeStatus(StrEnum):
 
     PLANNING = "planning"
     APPROVED = "approved"
@@ -41,7 +42,7 @@ class InitiativeStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class RiskLevel(str, enum.Enum):
+class RiskLevel(StrEnum):
 
     LOW = "low"
     MEDIUM = "medium"
@@ -49,7 +50,7 @@ class RiskLevel(str, enum.Enum):
     CRITICAL = "critical"
 
 
-class RiskStatus(str, enum.Enum):
+class RiskStatus(StrEnum):
 
     IDENTIFIED = "identified"
     ASSESSING = "assessing"
@@ -59,7 +60,7 @@ class RiskStatus(str, enum.Enum):
     ACCEPTED = "accepted"
 
 
-class KPIFrequency(str, enum.Enum):
+class KPIFrequency(StrEnum):
 
     DAILY = "daily"
     WEEKLY = "weekly"
@@ -68,14 +69,14 @@ class KPIFrequency(str, enum.Enum):
     ANNUALLY = "annually"
 
 
-class StrategicAlertSeverity(str, enum.Enum):
+class StrategicAlertSeverity(StrEnum):
 
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
 
 
-class BudgetStatus(str, enum.Enum):
+class BudgetStatus(StrEnum):
 
     DRAFT = "draft"
     PROPOSED = "proposed"
@@ -84,7 +85,7 @@ class BudgetStatus(str, enum.Enum):
     CLOSED = "closed"
 
 
-class BudgetTransactionType(str, enum.Enum):
+class BudgetTransactionType(StrEnum):
 
     ALLOCATION = "allocation"
     EXPENSE = "expense"
@@ -93,7 +94,7 @@ class BudgetTransactionType(str, enum.Enum):
     REFUND = "refund"
 
 
-class ReportFrequency(str, enum.Enum):
+class ReportFrequency(StrEnum):
 
     WEEKLY = "weekly"
     MONTHLY = "monthly"

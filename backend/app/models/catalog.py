@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Index
@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ItemType(str, Enum):
+class ItemType(StrEnum):
     book = "book"
     audiobook = "audiobook"
     ebook = "ebook"
@@ -29,20 +29,20 @@ class ItemType(str, Enum):
     other = "other"
 
 
-class Audience(str, Enum):
+class Audience(StrEnum):
     children = "children"        # ages 0-11
     young_adult = "young_adult"  # 12-18
     adult = "adult"
     all_ages = "all_ages"
 
 
-class SensitivityLevel(str, Enum):
+class SensitivityLevel(StrEnum):
     PUBLIC = "public"  # Normal - full details in all receipts
     SENSITIVE = "sensitive"  # Medical, legal, adult content - omit from printed receipts
     CONFIDENTIAL = "confidential"  # Extremely sensitive - patron ID only on slips
 
 
-class MediaFormat(str, Enum):
+class MediaFormat(StrEnum):
     dvd = "dvd"
     bluray = "bluray"
     cd = "cd"
@@ -54,7 +54,7 @@ class MediaFormat(str, Enum):
     other = "other"
 
 
-class ContentRating(str, Enum):
+class ContentRating(StrEnum):
     # MPAA film ratings
     g = "g"
     pg = "pg"
@@ -75,7 +75,7 @@ class ContentRating(str, Enum):
     not_rated = "not_rated"
 
 
-class ItemStatus(str, Enum):
+class ItemStatus(StrEnum):
     available = "available"
     checked_out = "checked_out"
     on_hold = "on_hold"
@@ -97,14 +97,14 @@ class ItemStatus(str, Enum):
     in_mending = "in_mending"
 
 
-class CatalogingStatus(str, Enum):
+class CatalogingStatus(StrEnum):
 
     UNCATALOGED = "uncataloged"
     IN_PROGRESS = "in_progress"
     CATALOGED = "cataloged"
 
 
-class BookBinding(str, Enum):
+class BookBinding(StrEnum):
     hardback = "hardback"
     paperback = "paperback"
     mass_market = "mass_market"

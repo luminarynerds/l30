@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
 
+from enum import Enum, StrEnum
 from sqlalchemy import (
     Boolean,
     Column,
@@ -19,7 +20,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class ShelfAudience(str, enum.Enum):
+class ShelfAudience(StrEnum):
 
     kids = "kids"
     teens = "teens"

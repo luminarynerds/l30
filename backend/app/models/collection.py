@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -20,7 +20,7 @@ from app.core.database import Base
 from app.core.enum_helpers import EnumColumn
 
 
-class ArchivalLevel(str, Enum):
+class ArchivalLevel(StrEnum):
 
     collection = "collection"
     fonds = "fonds"

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
 
+from enum import StrEnum
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -9,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class WaitlistStatus(str, enum.Enum):
+class WaitlistStatus(StrEnum):
     WAITING = "waiting"
     NOTIFIED = "notified"
     CLAIMED = "claimed"

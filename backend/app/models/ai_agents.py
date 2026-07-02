@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from typing import Optional
 
@@ -14,7 +15,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AgentDepartment(str, enum.Enum):
+class AgentDepartment(StrEnum):
     ADMINISTRATION = "administration"
     YOUTH_SERVICES = "youth services"
     ADULT_SERVICES = "adult services"
@@ -24,7 +25,7 @@ class AgentDepartment(str, enum.Enum):
     TECHNOLOGY = "technology"
 
 
-class AgentPersonality(str, enum.Enum):
+class AgentPersonality(StrEnum):
     FRIENDLY = "friendly"
     PROFESSIONAL = "professional"
     QUIRKY = "quirky"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime, timedelta, timezone
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy import Enum as SQLEnum
@@ -11,14 +11,14 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PolicyType(str, Enum):
+class PolicyType(StrEnum):
     INTERNET_USE = "internet_use"
     COMPUTER_LAB = "computer_lab"
     WIFI_ACCESS = "wifi_access"
     MINOR_INTERNET = "minor_internet"  # Additional restrictions for minors
 
 
-class BypassReason(str, Enum):
+class BypassReason(StrEnum):
     BONA_FIDE_RESEARCH = "bona_fide_research"
     MEDICAL_INFORMATION = "medical_information"
     LEGAL_RESEARCH = "legal_research"
@@ -26,14 +26,14 @@ class BypassReason(str, Enum):
     OTHER_LAWFUL = "other_lawful"
 
 
-class BypassStatus(str, Enum):
+class BypassStatus(StrEnum):
     ACTIVE = "active"
     EXPIRED = "expired"
     REVOKED = "revoked"
     COMPLETED = "completed"
 
 
-class ComputerSessionStatus(str, Enum):
+class ComputerSessionStatus(StrEnum):
     ACTIVE = "active"
     ENDED = "ended"
     TIMED_OUT = "timed_out"

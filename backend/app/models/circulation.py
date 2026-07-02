@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Index, String, text
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class CheckoutStatus(str, Enum):
+class CheckoutStatus(StrEnum):
     active = "active"
     returned = "returned"
     overdue = "overdue"
@@ -25,7 +25,7 @@ class CheckoutStatus(str, Enum):
     returned_damaged = "returned_damaged"
 
 
-class HoldStatus(str, Enum):
+class HoldStatus(StrEnum):
     pending = "pending"
     ready = "ready"
     fulfilled = "fulfilled"

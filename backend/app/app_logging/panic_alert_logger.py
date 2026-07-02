@@ -4,7 +4,7 @@
 import json
 import logging
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Optional
 
 from app.core.logging import get_logger
@@ -13,7 +13,7 @@ from app.core.logging import get_logger
 logger = get_logger(__name__)
 
 
-class PanicAlertLogEvent(str, Enum):
+class PanicAlertLogEvent(StrEnum):
 
     ALERT_CREATED = "alert_created"
     ALERT_ACKNOWLEDGED = "alert_acknowledged"

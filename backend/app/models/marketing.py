@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import secrets
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -29,13 +29,13 @@ from ..core.database import Base
 # =============================================================================
 
 
-class NewsletterFrequency(str, Enum):
+class NewsletterFrequency(StrEnum):
     WEEKLY = "weekly"
     BIWEEKLY = "biweekly"
     MONTHLY = "monthly"
 
 
-class SubscriptionStatus(str, Enum):
+class SubscriptionStatus(StrEnum):
     ACTIVE = "active"
     PAUSED = "paused"
     UNSUBSCRIBED = "unsubscribed"
@@ -43,7 +43,7 @@ class SubscriptionStatus(str, Enum):
     COMPLAINED = "complained"
 
 
-class UnsubscribeReason(str, Enum):
+class UnsubscribeReason(StrEnum):
     TOO_FREQUENT = "too_frequent"
     NOT_RELEVANT = "not_relevant"
     NEVER_SIGNED_UP = "never_signed_up"
@@ -52,7 +52,7 @@ class UnsubscribeReason(str, Enum):
     ONE_CLICK = "one_click"  # CAN-SPAM one-click unsubscribe
 
 
-class MarketingConsentSource(str, Enum):
+class MarketingConsentSource(StrEnum):
     REGISTRATION = "registration"
     ACCOUNT_SETTINGS = "account_settings"
     NEWSLETTER_FORM = "newsletter_form"
@@ -61,7 +61,7 @@ class MarketingConsentSource(str, Enum):
     IMPORTED = "imported"
 
 
-class MailchimpSyncStatus(str, Enum):
+class MailchimpSyncStatus(StrEnum):
     PENDING = "pending"
     SYNCED = "synced"
     FAILED = "failed"

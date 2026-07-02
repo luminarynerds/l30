@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 from sqlalchemy import Column, String, Integer, Float, DateTime, Date, ForeignKey, Boolean, Text, Enum as SQLEnum, func
 from sqlalchemy.orm import relationship
@@ -10,7 +10,7 @@ from sqlalchemy.orm import relationship
 from app.core.database import Base
 
 
-class PTORequestStatus(str, Enum):
+class PTORequestStatus(StrEnum):
     DRAFT = "draft"
     SUBMITTED = "submitted"
     APPROVED = "approved"
@@ -18,7 +18,7 @@ class PTORequestStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class PTOType(str, Enum):
+class PTOType(StrEnum):
     VACATION = "vacation"
     SICK = "sick"
     PERSONAL = "personal"
@@ -27,7 +27,7 @@ class PTOType(str, Enum):
     JURY_DUTY = "jury_duty"
 
 
-class PartialDayType(str, Enum):
+class PartialDayType(StrEnum):
     FULL_DAY = "full_day"
     MORNING_OFF = "morning_off"
     LEAVE_EARLY = "leave_early"

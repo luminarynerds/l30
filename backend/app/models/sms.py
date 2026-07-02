@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import time
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Integer, String, Text, JSON, Numeric,
@@ -16,7 +16,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class SMSDeliveryStatus(str, Enum):
+class SMSDeliveryStatus(StrEnum):
     PENDING = "pending"          # Queued for sending
     SENT = "sent"                # Sent to provider (Twilio)
     DELIVERED = "delivered"      # Confirmed delivered to phone
@@ -26,7 +26,7 @@ class SMSDeliveryStatus(str, Enum):
     QUEUED_DND = "queued_dnd"    # Queued due to DND hours
 
 
-class SMSNotificationType(str, Enum):
+class SMSNotificationType(StrEnum):
     # Circulation notifications
     HOLD_READY = "hold_ready"
     HOLD_EXPIRED = "hold_expired"

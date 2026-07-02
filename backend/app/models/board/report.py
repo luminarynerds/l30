@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text, Float)
 from sqlalchemy.dialects.postgresql import JSONB, BYTEA
@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ...core.database import Base
 
 
-class ReportStatus(str, Enum):
+class ReportStatus(StrEnum):
     DRAFT = "draft"
     GENERATED = "generated"
     SCHEDULED = "scheduled"
@@ -18,13 +18,13 @@ class ReportStatus(str, Enum):
     ARCHIVED = "archived"
 
 
-class ReportFormat(str, Enum):
+class ReportFormat(StrEnum):
     POWERPOINT = "powerpoint"
     PDF = "pdf"
     BOTH = "both"
 
 
-class ReportFrequency(str, Enum):
+class ReportFrequency(StrEnum):
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
     ANNUALLY = "annually"

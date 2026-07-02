@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from decimal import Decimal
-from enum import Enum
+from enum import Enum, StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, ForeignKey, Integer,
@@ -16,23 +16,23 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class DrawerMode(str, Enum):
+class DrawerMode(StrEnum):
     shift_based = "shift_based"
     day_based = "day_based"
 
 
-class CashSessionStatus(str, Enum):
+class CashSessionStatus(StrEnum):
     open = "open"
     pending_approval = "pending_approval"
     closed = "closed"
 
 
-class TransactionDirection(str, Enum):
+class TransactionDirection(StrEnum):
     inflow = "inflow"
     outflow = "outflow"
 
 
-class TransactionCategory(str, Enum):
+class TransactionCategory(StrEnum):
     fine_payment = "fine_payment"
     print_fee = "print_fee"
     copy_fee = "copy_fee"

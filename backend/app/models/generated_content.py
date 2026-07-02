@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -23,7 +23,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class ContentType(str, Enum):
+class ContentType(StrEnum):
     SOCIAL_POST = "social_post"
     NEWSLETTER = "newsletter"
     FLYER = "flyer"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -9,14 +9,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.schemas._base import StrictInputSchema
 
 
-class SurveyPlacement(str, Enum):
+class SurveyPlacement(StrEnum):
     entry_pulse = "entry_pulse"
     embedded_lesson = "embedded_lesson"
     pre_certificate = "pre_certificate"
     longitudinal = "longitudinal"
 
 
-class SurveyQuestionType(str, Enum):
+class SurveyQuestionType(StrEnum):
     likert = "likert"
     single_choice = "single_choice"
     multi_choice = "multi_choice"
@@ -24,7 +24,7 @@ class SurveyQuestionType(str, Enum):
     scenario = "scenario"
 
 
-class SurveyResponseStatus(str, Enum):
+class SurveyResponseStatus(StrEnum):
     pending = "pending"
     in_progress = "in_progress"
     completed = "completed"

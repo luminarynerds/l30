@@ -3,20 +3,20 @@
 
 from datetime import datetime
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
 
-class TrendDirection(str, Enum):
+class TrendDirection(StrEnum):
 
     UP = "up"
     DOWN = "down"
     STABLE = "stable"
 
 
-class TimeWindow(str, Enum):
+class TimeWindow(StrEnum):
 
     TODAY = "today"
     WEEK = "7d"

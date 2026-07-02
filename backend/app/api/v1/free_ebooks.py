@@ -13,7 +13,7 @@ Provides a single entry point to search across all free ebook sources:
 
 import contextlib
 from app.core.logging import get_logger
-from enum import Enum as PyEnum
+from enum import StrEnum as PyEnum
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
@@ -29,7 +29,7 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/free-ebooks", tags=["free-ebooks"])
 
 
-class FreeEbookSource(str, PyEnum):
+class FreeEbookSource(PyEnum):
     GUTENBERG = "gutenberg"
     OPEN_LIBRARY = "open_library"
     STANDARD_EBOOKS = "standard_ebooks"
