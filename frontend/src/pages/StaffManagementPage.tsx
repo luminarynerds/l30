@@ -219,17 +219,17 @@ export default function StaffManagementPage(): React.ReactElement {
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">First Name *</label>
-                  <input type="text" value={formData.first_name} onChange={(e) => setFormData({ ...formData, first_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <label htmlFor="staff-first-name" className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">First Name *</label>
+                  <input id="staff-first-name" type="text" value={formData.first_name} onChange={(e) => setFormData({ ...formData, first_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Last Name *</label>
-                  <input type="text" value={formData.last_name} onChange={(e) => setFormData({ ...formData, last_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                  <label htmlFor="staff-last-name" className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Last Name *</label>
+                  <input id="staff-last-name" type="text" value={formData.last_name} onChange={(e) => setFormData({ ...formData, last_name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Email *</label>
-                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+                <label htmlFor="staff-email" className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Email *</label>
+                <input id="staff-email" type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -243,8 +243,8 @@ export default function StaffManagementPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Department</label>
-                  <input type="text" value={formData.department} onChange={(e) => setFormData({ ...formData, department: e.target.value })} placeholder={t('placeholder.staffManagement.egCirculation')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+                  <label htmlFor="staff-department" className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Department</label>
+                  <input id="staff-department" type="text" value={formData.department} onChange={(e) => setFormData({ ...formData, department: e.target.value })} placeholder={t('placeholder.staffManagement.egCirculation')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
                 </div>
               </div>
               <div className="flex items-center gap-2">

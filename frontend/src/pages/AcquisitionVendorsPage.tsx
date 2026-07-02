@@ -294,8 +294,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
               <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor Name *</label>
+                    <label htmlFor="vendor-form-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor Name *</label>
                     <input
+                      id="vendor-form-name"
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -304,8 +305,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor Code *</label>
+                    <label htmlFor="vendor-form-code" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Vendor Code *</label>
                     <input
+                      id="vendor-form-code"
                       type="text"
                       value={formData.code}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
@@ -316,8 +318,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Contact Name</label>
+                  <label htmlFor="vendor-form-contact-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Contact Name</label>
                   <input
+                    id="vendor-form-contact-name"
                     type="text"
                     value={formData.contact_name}
                     onChange={(e) => setFormData({ ...formData, contact_name: e.target.value })}
@@ -326,8 +329,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Email</label>
+                    <label htmlFor="vendor-form-email" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Email</label>
                     <input
+                      id="vendor-form-email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -335,8 +339,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone</label>
+                    <label htmlFor="vendor-form-phone" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone</label>
                     <input
+                      id="vendor-form-phone"
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -345,8 +350,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Address</label>
+                  <label htmlFor="vendor-form-address" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Address</label>
                   <textarea
+                    id="vendor-form-address"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     rows={2}
@@ -354,8 +360,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Website</label>
+                  <label htmlFor="vendor-form-website" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Website</label>
                   <input
+                    id="vendor-form-website"
                     type="url"
                     value={formData.website}
                     onChange={(e) => setFormData({ ...formData, website: e.target.value })}
@@ -364,8 +371,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Discount %</label>
+                  <label htmlFor="vendor-form-discount" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Discount %</label>
                   <input
+                    id="vendor-form-discount"
                     type="number"
                     value={formData.discount_percentage}
                     onChange={(e) => setFormData({ ...formData, discount_percentage: parseFloat(e.target.value) || 0 })}
@@ -376,8 +384,9 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>
+                  <label htmlFor="vendor-form-notes" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notes</label>
                   <textarea
+                    id="vendor-form-notes"
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     rows={2}

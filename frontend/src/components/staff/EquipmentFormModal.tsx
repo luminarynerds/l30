@@ -70,6 +70,7 @@ export function EquipmentFormModal({
           </h2>
           <button
             onClick={onClose}
+            aria-label={t('aria.equipmentFormModal.close', 'Close')}
             className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"
           >
             <X className="w-5 h-5" />
@@ -78,8 +79,9 @@ export function EquipmentFormModal({
         <form onSubmit={onSubmit} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
+              <label htmlFor="equipment-form-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
               <input
+                id="equipment-form-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => set('name', e.target.value)}
@@ -88,8 +90,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Type *</label>
+              <label htmlFor="equipment-form-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Type *</label>
               <select
+                id="equipment-form-type"
                 value={formData.equipment_type}
                 onChange={(e) => set('equipment_type', e.target.value as EquipmentType)}
                 className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -101,8 +104,9 @@ export function EquipmentFormModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Condition</label>
+              <label htmlFor="equipment-form-condition" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Condition</label>
               <select
+                id="equipment-form-condition"
                 value={formData.condition}
                 onChange={(e) => set('condition', e.target.value as EquipmentCondition)}
                 className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -113,8 +117,9 @@ export function EquipmentFormModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Barcode</label>
+              <label htmlFor="equipment-form-barcode" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Barcode</label>
               <input
+                id="equipment-form-barcode"
                 type="text"
                 value={formData.barcode}
                 onChange={(e) => set('barcode', e.target.value)}
@@ -123,8 +128,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number</label>
+              <label htmlFor="equipment-form-serial" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number</label>
               <input
+                id="equipment-form-serial"
                 type="text"
                 value={formData.serial_number}
                 onChange={(e) => set('serial_number', e.target.value)}
@@ -132,8 +138,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Manufacturer</label>
+              <label htmlFor="equipment-form-manufacturer" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Manufacturer</label>
               <input
+                id="equipment-form-manufacturer"
                 type="text"
                 value={formData.manufacturer}
                 onChange={(e) => set('manufacturer', e.target.value)}
@@ -141,8 +148,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Model</label>
+              <label htmlFor="equipment-form-model" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Model</label>
               <input
+                id="equipment-form-model"
                 type="text"
                 value={formData.model}
                 onChange={(e) => set('model', e.target.value)}
@@ -150,8 +158,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
+              <label htmlFor="equipment-form-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
               <input
+                id="equipment-form-location"
                 type="text"
                 value={formData.location}
                 onChange={(e) => set('location', e.target.value)}
@@ -160,8 +169,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Loan Period (days)</label>
+              <label htmlFor="equipment-form-loan-period" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Loan Period (days)</label>
               <input
+                id="equipment-form-loan-period"
                 type="number"
                 value={formData.loan_period_days}
                 onChange={(e) => set('loan_period_days', parseInt(e.target.value) || 14)}
@@ -170,8 +180,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Max Renewals</label>
+              <label htmlFor="equipment-form-max-renewals" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Max Renewals</label>
               <input
+                id="equipment-form-max-renewals"
                 type="number"
                 value={formData.max_renewals}
                 onChange={(e) => set('max_renewals', parseInt(e.target.value) || 0)}
@@ -180,8 +191,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Deposit Required ($)</label>
+              <label htmlFor="equipment-form-deposit-required" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Deposit Required ($)</label>
               <input
+                id="equipment-form-deposit-required"
                 type="text"
                 value={formData.deposit_required}
                 onChange={(e) => set('deposit_required', e.target.value)}
@@ -190,8 +202,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
+              <label htmlFor="equipment-form-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
               <textarea
+                id="equipment-form-description"
                 value={formData.description}
                 onChange={(e) => set('description', e.target.value)}
                 rows={2}
@@ -199,8 +212,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Included Accessories</label>
+              <label htmlFor="equipment-form-accessories" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Included Accessories</label>
               <input
+                id="equipment-form-accessories"
                 type="text"
                 value={formData.included_accessories}
                 onChange={(e) => set('included_accessories', e.target.value)}
@@ -209,8 +223,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Return Instructions</label>
+              <label htmlFor="equipment-form-return-instructions" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Return Instructions</label>
               <textarea
+                id="equipment-form-return-instructions"
                 value={formData.return_instructions}
                 onChange={(e) => set('return_instructions', e.target.value)}
                 rows={2}
@@ -219,8 +234,9 @@ export function EquipmentFormModal({
               />
             </div>
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
+              <label htmlFor="equipment-form-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
               <textarea
+                id="equipment-form-notes"
                 value={formData.notes}
                 onChange={(e) => set('notes', e.target.value)}
                 rows={2}

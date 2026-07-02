@@ -36,27 +36,27 @@ export function AddReaderModal({ form, onChange, onSubmit, onClose }: Props) {
         </div>
         <form onSubmit={onSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
-            <input type="text" value={form.name} onChange={(e) => onChange({ ...form, name: e.target.value })} placeholder={t('placeholder.staffRFID.mainDeskReader1')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+            <label htmlFor="rfid-reader-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
+            <input id="rfid-reader-name" type="text" value={form.name} onChange={(e) => onChange({ ...form, name: e.target.value })} placeholder={t('placeholder.staffRFID.mainDeskReader1')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number *</label>
-            <input type="text" value={form.serial_number} onChange={(e) => onChange({ ...form, serial_number: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
+            <label htmlFor="rfid-reader-serial" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number *</label>
+            <input id="rfid-reader-serial" type="text" value={form.serial_number} onChange={(e) => onChange({ ...form, serial_number: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" required />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
-            <input type="text" value={form.location} onChange={(e) => onChange({ ...form, location: e.target.value })} placeholder={t('placeholder.staffRFID.mainEntranceGate1')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+            <label htmlFor="rfid-reader-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
+            <input id="rfid-reader-location" type="text" value={form.location} onChange={(e) => onChange({ ...form, location: e.target.value })} placeholder={t('placeholder.staffRFID.mainEntranceGate1')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reader Type</label>
-              <select value={form.reader_type} onChange={(e) => onChange({ ...form, reader_type: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+              <label htmlFor="rfid-reader-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reader Type</label>
+              <select id="rfid-reader-type" value={form.reader_type} onChange={(e) => onChange({ ...form, reader_type: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                 {READER_TYPES.map(rt => <option key={rt} value={rt}>{READER_TYPE_LABELS[rt]}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Protocol</label>
-              <select value={form.protocol} onChange={(e) => onChange({ ...form, protocol: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+              <label htmlFor="rfid-reader-protocol" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Protocol</label>
+              <select id="rfid-reader-protocol" value={form.protocol} onChange={(e) => onChange({ ...form, protocol: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
                 <option value="sip2">SIP2</option>
                 <option value="ncip">NCIP</option>
                 <option value="rest_api">REST API</option>
@@ -66,12 +66,12 @@ export function AddReaderModal({ form, onChange, onSubmit, onClose }: Props) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">IP Address</label>
-              <input type="text" value={form.ip_address} onChange={(e) => onChange({ ...form, ip_address: e.target.value })} placeholder={t('placeholder.staffRFID.1921681100')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
+              <label htmlFor="rfid-reader-ip-address" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">IP Address</label>
+              <input id="rfid-reader-ip-address" type="text" value={form.ip_address} onChange={(e) => onChange({ ...form, ip_address: e.target.value })} placeholder={t('placeholder.staffRFID.1921681100')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Port</label>
-              <input type="number" value={form.port || ""} onChange={(e) => onChange({ ...form, port: parseInt(e.target.value) || 0 })} placeholder={t('placeholder.staffRFID.6001')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              <label htmlFor="rfid-reader-port" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Port</label>
+              <input id="rfid-reader-port" type="number" value={form.port || ""} onChange={(e) => onChange({ ...form, port: parseInt(e.target.value) || 0 })} placeholder={t('placeholder.staffRFID.6001')} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">

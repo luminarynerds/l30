@@ -40,7 +40,6 @@ import {
   Save,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { AdminShell } from '../components/shells/AdminShell'
 import PageContainer from '@/components/layout/PageContainer'
 
 type TabType = 'overview' | 'budgets' | 'settings'
@@ -837,10 +836,8 @@ function ContentTypeIcon({ type }: { type: string }) {
   const Icon = icons[type] || Play
 
   return (
-
-    <AdminShell title="Streaming Services">    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
+    <div className="w-8 h-8 rounded bg-earth-100 dark:bg-earth-700 flex items-center justify-center">
       <Icon className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
     </div>
-  </AdminShell>
   )
 }
