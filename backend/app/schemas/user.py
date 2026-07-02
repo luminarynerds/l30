@@ -12,6 +12,7 @@
 #   - frontend/src/components/EditUserModal.tsx (user field constraints)
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, BeforeValidator
@@ -169,6 +170,10 @@ class UserResponse(BaseModel):
     suspension_reason: str | None = None
     suspended_until: datetime | None = None
     card_expires_at: datetime | None = None
+    # List-view aggregates (populated by staff patron list endpoint; 0 elsewhere)
+    current_checkouts: int = 0
+    current_holds: int = 0
+    fines_balance: Decimal = Decimal("0.00")
 
     class Config:
         from_attributes = True
