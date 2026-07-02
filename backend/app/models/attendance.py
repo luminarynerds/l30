@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 import uuid
 from datetime import datetime, timezone
 
@@ -16,7 +17,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class CheckInMethod(str, enum.Enum):
+class CheckInMethod(StrEnum):
     QR_CODE = "qr_code"
     LIBRARY_CARD = "library_card"
     WALK_IN = "walk_in"
@@ -24,7 +25,7 @@ class CheckInMethod(str, enum.Enum):
     PRE_REGISTERED = "pre_registered"
 
 
-class AgeRange(str, enum.Enum):
+class AgeRange(StrEnum):
     CHILD_0_5 = "0-5"
     CHILD_6_12 = "6-12"
     TEEN_13_17 = "13-17"
@@ -35,13 +36,13 @@ class AgeRange(str, enum.Enum):
     UNKNOWN = "unknown"
 
 
-class AttendanceSessionStatus(str, enum.Enum):
+class AttendanceSessionStatus(StrEnum):
     OPEN = "open"
     CLOSED = "closed"
     FINALIZED = "finalized"
 
 
-class SurveyStatus(str, enum.Enum):
+class SurveyStatus(StrEnum):
     PENDING = "pending"
     SENT = "sent"
     COMPLETED = "completed"

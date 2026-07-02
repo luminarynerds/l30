@@ -3,7 +3,7 @@
 
 from datetime import datetime, date, timezone
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -1016,7 +1016,7 @@ class DynamicAvailabilityResponse(BaseModel):
 # Waitlist Schemas
 # =============================================================================
 
-class WaitlistStatus(str, Enum):
+class WaitlistStatus(StrEnum):
     waiting = "waiting"
     notified = "notified"
     expired = "expired"
@@ -1081,21 +1081,21 @@ class WaitlistPositionResponse(BaseModel):
 # Workshop Schemas
 # =============================================================================
 
-class WorkshopStatus(str, Enum):
+class WorkshopStatus(StrEnum):
     draft = "draft"
     published = "published"
     cancelled = "cancelled"
     completed = "completed"
 
 
-class WorkshopLevel(str, Enum):
+class WorkshopLevel(StrEnum):
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
     all_levels = "all_levels"
 
 
-class MakerspaceRegistrationStatus(str, Enum):
+class MakerspaceRegistrationStatus(StrEnum):
     registered = "registered"
     waitlisted = "waitlisted"
     confirmed = "confirmed"

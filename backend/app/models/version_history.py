@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
@@ -16,7 +16,7 @@ from ..core.database import Base
 from .mixins import SoftDeleteMixin, TimestampMixin
 
 
-class EntityType(str, Enum):
+class EntityType(StrEnum):
     CHECKOUT = "checkout"
     HOLD = "hold"
     FINE = "fine"
@@ -31,7 +31,7 @@ class EntityType(str, Enum):
     SETTINGS = "settings"
 
 
-class ChangeType(str, Enum):
+class ChangeType(StrEnum):
     CREATE = "create"
     UPDATE = "update"
     DELETE = "delete"

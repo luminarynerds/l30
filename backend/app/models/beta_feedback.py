@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Boolean, Column, DateTime, Integer, String, Text,
     ForeignKey
@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class BetaFeedbackType(str, Enum):
+class BetaFeedbackType(StrEnum):
     BUG = "bug"
     SUGGESTION = "suggestion"
     CONFUSION = "confusion"
@@ -22,14 +22,14 @@ class BetaFeedbackType(str, Enum):
     OTHER = "other"
 
 
-class FeedbackPriority(str, Enum):
+class FeedbackPriority(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class FeedbackStatus(str, Enum):
+class FeedbackStatus(StrEnum):
     NEW = "new"
     REVIEWED = "reviewed"
     IN_PROGRESS = "in_progress"

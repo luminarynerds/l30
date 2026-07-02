@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime
 
 from sqlalchemy import (
@@ -15,7 +15,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class LiteracyResourceType(str, Enum):
+class LiteracyResourceType(StrEnum):
     BOOK = "book"
     AUDIOBOOK = "audiobook"
     DIGITAL_MATERIAL = "digital_material"
@@ -28,7 +28,7 @@ class LiteracyResourceType(str, Enum):
     EXERCISE_SET = "exercise_set"
 
 
-class ResourceFormat(str, Enum):
+class ResourceFormat(StrEnum):
     PRINT = "print"
     DIGITAL = "digital"
     AUDIO = "audio"
@@ -37,7 +37,7 @@ class ResourceFormat(str, Enum):
     HYBRID = "hybrid"
 
 
-class AssessmentLevel(str, Enum):
+class AssessmentLevel(StrEnum):
     PRE_LITERACY = "pre_literacy"
     EMERGENT = "emergent"
     BEGINNING = "beginning"
@@ -46,7 +46,7 @@ class AssessmentLevel(str, Enum):
     PROFICIENT = "proficient"
 
 
-class ResourceTheme(str, Enum):
+class ResourceTheme(StrEnum):
     FICTION_GENERAL = "fiction_general"
     MYSTERY = "mystery"
     ROMANCE = "romance"

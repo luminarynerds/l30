@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Index, Integer,
                         String, Text, Float, JSON)
@@ -14,7 +14,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class TechTopic(str, Enum):
+class TechTopic(StrEnum):
     email = "email"
     smartphone = "smartphone"
     tablet = "tablet"
@@ -33,13 +33,13 @@ class TechTopic(str, Enum):
     other = "other"
 
 
-class SkillLevel(str, Enum):
+class SkillLevel(StrEnum):
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
 
 
-class BookingStatus(str, Enum):
+class BookingStatus(StrEnum):
     pending = "pending"  # Awaiting staff assignment/confirmation
     confirmed = "confirmed"  # Confirmed with staff member
     in_progress = "in_progress"  # Session is happening
@@ -49,7 +49,7 @@ class BookingStatus(str, Enum):
     rescheduled = "rescheduled"  # Moved to different time
 
 
-class TechFollowUpStatus(str, Enum):
+class TechFollowUpStatus(StrEnum):
     not_needed = "not_needed"
     pending = "pending"
     scheduled = "scheduled"

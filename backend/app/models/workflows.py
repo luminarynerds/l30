@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Float, ForeignKey, Integer,
@@ -19,20 +19,20 @@ from .mixins import TimestampMixin
 # Enums
 # ---------------------------------------------------------------------------
 
-class TriggerType(str, Enum):
+class TriggerType(StrEnum):
     event = "event"
     schedule = "schedule"
     manual = "manual"
 
 
-class StepType(str, Enum):
+class StepType(StrEnum):
     action = "action"
     condition = "condition"
     delay = "delay"
     notification = "notification"
 
 
-class ActionType(str, Enum):
+class ActionType(StrEnum):
     send_email = "send_email"
     send_sms = "send_sms"
     create_transit = "create_transit"
@@ -51,14 +51,14 @@ class ActionType(str, Enum):
     notify_next_in_queue = "notify_next_in_queue"
 
 
-class ExecutionStatus(str, Enum):
+class ExecutionStatus(StrEnum):
     running = "running"
     completed = "completed"
     failed = "failed"
     cancelled = "cancelled"
 
 
-class StepResultStatus(str, Enum):
+class StepResultStatus(StrEnum):
     pending = "pending"
     success = "success"
     failed = "failed"

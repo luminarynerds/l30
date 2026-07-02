@@ -1,18 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy.orm import relationship
 from ..core.database import Base
 
-class ChecklistCategory(str, Enum):
+class ChecklistCategory(StrEnum):
     WRAP_UP = "wrap_up"  # Close out tasks and open items
     HANDOFF = "handoff"  # Hand off in-progress items
     TOMORROW = "tomorrow"  # Clear priorities for next day
     MENTAL = "mental"  # Mental transition ritual
     CELEBRATION = "celebration"  # Celebrate daily wins
 
-class ChecklistItemStatus(str, Enum):
+class ChecklistItemStatus(StrEnum):
     PENDING = "pending"
     COMPLETED = "completed"
     SKIPPED = "skipped"

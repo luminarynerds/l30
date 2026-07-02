@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Float, Index,
@@ -20,7 +20,7 @@ from .mixins import TimestampMixin
 # Enums
 # ============================================================================
 
-class ParentOnboardingStatus(str, Enum):
+class ParentOnboardingStatus(StrEnum):
     scheduled = "scheduled"
     in_progress = "in_progress"
     completed = "completed"
@@ -28,33 +28,33 @@ class ParentOnboardingStatus(str, Enum):
     no_show = "no_show"
 
 
-class CareAssignmentStatus(str, Enum):
+class CareAssignmentStatus(StrEnum):
     active = "active"
     paused = "paused"
     completed = "completed"
     transferred = "transferred"
 
 
-class CheckInFrequency(str, Enum):
+class CheckInFrequency(StrEnum):
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
 
 
-class RiskLevel(str, Enum):
+class RiskLevel(StrEnum):
     low = "low"
     medium = "medium"
     high = "high"
 
 
-class CareCheckInType(str, Enum):
+class CareCheckInType(StrEnum):
     phone = "phone"
     in_person = "in_person"
     video = "video"
     text = "text"
 
 
-class ChildcareSessionStatus(str, Enum):
+class ChildcareSessionStatus(StrEnum):
     available = "available"
     full = "full"
     in_progress = "in_progress"
@@ -62,7 +62,7 @@ class ChildcareSessionStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class ChildcareRegistrationStatus(str, Enum):
+class ChildcareRegistrationStatus(StrEnum):
     registered = "registered"
     checked_in = "checked_in"
     checked_out = "checked_out"
@@ -70,7 +70,7 @@ class ChildcareRegistrationStatus(str, Enum):
     cancelled = "cancelled"
 
 
-class ConnectionGroupType(str, Enum):
+class ConnectionGroupType(StrEnum):
     first_time_parents = "first_time_parents"
     teen_parents = "teen_parents"
     single_parents = "single_parents"
@@ -81,7 +81,7 @@ class ConnectionGroupType(str, Enum):
     activity = "activity"
 
 
-class GroupMemberStatus(str, Enum):
+class GroupMemberStatus(StrEnum):
     active = "active"
     inactive = "inactive"
     waitlisted = "waitlisted"
@@ -89,13 +89,13 @@ class GroupMemberStatus(str, Enum):
     denied = "denied"
 
 
-class MeetingFrequency(str, Enum):
+class MeetingFrequency(StrEnum):
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
 
 
-class EnrollmentFacilitationStatus(str, Enum):
+class EnrollmentFacilitationStatus(StrEnum):
     identified = "identified"
     contacted = "contacted"
     application_started = "application_started"
@@ -105,7 +105,7 @@ class EnrollmentFacilitationStatus(str, Enum):
     withdrawn = "withdrawn"
 
 
-class HomeVisitPurpose(str, Enum):
+class HomeVisitPurpose(StrEnum):
     intake = "intake"
     resource_delivery = "resource_delivery"
     check_in = "check_in"
@@ -113,7 +113,7 @@ class HomeVisitPurpose(str, Enum):
     follow_up = "follow_up"
 
 
-class HomeVisitStatus(str, Enum):
+class HomeVisitStatus(StrEnum):
     scheduled = "scheduled"
     confirmed = "confirmed"
     completed = "completed"
@@ -296,13 +296,13 @@ class ParentResourceGuideItem(Base, TimestampMixin):
     )
 
 
-class ResourceGuideFlagStatus(str, Enum):
+class ResourceGuideFlagStatus(StrEnum):
     open = "open"
     resolved = "resolved"
     dismissed = "dismissed"
 
 
-class ResourceGuideFlagReason(str, Enum):
+class ResourceGuideFlagReason(StrEnum):
     disconnected_phone = "disconnected_phone"
     wrong_address = "wrong_address"
     eligibility_changed = "eligibility_changed"
@@ -310,7 +310,7 @@ class ResourceGuideFlagReason(str, Enum):
     other = "other"
 
 
-class ResourceGuideFlagResolution(str, Enum):
+class ResourceGuideFlagResolution(StrEnum):
     verified_current = "verified_current"
     retired = "retired"
     edited = "edited"
@@ -842,20 +842,20 @@ class HomeVisitStatusHistory(Base):
 # See docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
 
 
-class FollowupStatus(str, Enum):
+class FollowupStatus(StrEnum):
     open = "open"
     in_progress = "in_progress"
     completed = "completed"
     cancelled = "cancelled"
 
 
-class FollowupPriority(str, Enum):
+class FollowupPriority(StrEnum):
     low = "low"
     normal = "normal"
     high = "high"
 
 
-class ReferralStatus(str, Enum):
+class ReferralStatus(StrEnum):
     made = "made"
     scheduled = "scheduled"
     completed = "completed"
@@ -1042,7 +1042,7 @@ class HomeVisitAccessNotes(Base):
 # (URL). The CHECK constraint enforces exactly one is set per join row.
 
 
-class SessionHandoutDeliveryMethod(str, Enum):
+class SessionHandoutDeliveryMethod(StrEnum):
     printed = "printed"
     emailed = "emailed"
     linked = "linked"

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -20,12 +20,12 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class NotificationChannel(str, Enum):
+class NotificationChannel(StrEnum):
     EMAIL = "email"
     SMS = "sms"
 
 
-class NotificationFailureStatus(str, Enum):
+class NotificationFailureStatus(StrEnum):
     PENDING = "pending"        # Awaiting retry
     RETRYING = "retrying"      # Currently being retried
     DELIVERED = "delivered"    # Successfully delivered on retry

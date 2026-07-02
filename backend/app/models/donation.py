@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date
 
 from sqlalchemy import (Boolean, Column, Date, DateTime, Enum, ForeignKey,
@@ -13,7 +14,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class DonationStatus(str, enum.Enum):
+class DonationStatus(StrEnum):
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     ACCEPTED = "accepted"

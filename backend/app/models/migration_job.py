@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 
 from sqlalchemy import (
@@ -15,13 +16,13 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class MigrationSourceSystem(str, enum.Enum):
+class MigrationSourceSystem(StrEnum):
     SIRSI = "sirsi"
     KOHA = "koha"
     GENERIC_CSV = "csv"
 
 
-class MigrationJobStatus(str, enum.Enum):
+class MigrationJobStatus(StrEnum):
     PENDING = "pending"
     ANALYZING = "analyzing"
     READY = "ready"

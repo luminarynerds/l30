@@ -4,7 +4,7 @@
 from app.core.logging import get_logger
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Dict, List, Optional, Tuple
 
 logger = get_logger(__name__)
@@ -15,7 +15,7 @@ logger = get_logger(__name__)
 # =============================================================================
 
 
-class NotificationType(str, Enum):
+class NotificationType(StrEnum):
 
     # Library Patron Circulation
     CHECKOUT_RECEIPT = "checkout_receipt"
@@ -116,7 +116,7 @@ class NotificationType(str, Enum):
 # =============================================================================
 
 
-class CirculationNotificationType(str, Enum):
+class CirculationNotificationType(StrEnum):
     CHECKOUT_RECEIPT = "checkout_receipt"
     DUE_DATE_REMINDER = "due_date_reminder"
     OVERDUE_NOTICE = "overdue_notice"
@@ -124,7 +124,7 @@ class CirculationNotificationType(str, Enum):
     HOLD_EXPIRING = "hold_expiring"
 
 
-class MakerspaceNotificationType(str, Enum):
+class MakerspaceNotificationType(StrEnum):
     RESERVATION_CREATED = "reservation_created"
     RESERVATION_REMINDER = "reservation_reminder"
     RESERVATION_CANCELLED = "reservation_cancelled"
@@ -140,7 +140,7 @@ class MakerspaceNotificationType(str, Enum):
     CERTIFICATION_COMPLETED = "certification_completed"
 
 
-class DeliveryNotificationType(str, Enum):
+class DeliveryNotificationType(StrEnum):
     DELIVERY_REMINDER = "delivery_reminder"
     DELIVERY_SCHEDULED = "delivery_scheduled"
     DELIVERY_RESCHEDULED = "delivery_rescheduled"
@@ -153,13 +153,13 @@ class DeliveryNotificationType(str, Enum):
     ENROLLMENT_PAUSED = "enrollment_paused"
 
 
-class AlertNotificationType(str, Enum):
+class AlertNotificationType(StrEnum):
     PRIVACY_ALERT = "privacy_alert"
     MODERATION_ALERT = "moderation_alert"
     DAILY_DIGEST = "daily_digest"
 
 
-class EmergencyNotificationType(str, Enum):
+class EmergencyNotificationType(StrEnum):
     POLICE_911 = "police_911"
     SECURITY_ALERT = "security_alert"
     BUILDING_STAFF_ALERT = "building_staff_alert"
@@ -168,17 +168,17 @@ class EmergencyNotificationType(str, Enum):
     PANIC_ALERT = "panic_alert"
 
 
-class PayoutNotificationType(str, Enum):
+class PayoutNotificationType(StrEnum):
     PAYOUT_SENT = "payout_sent"
     EARNINGS_SUMMARY = "earnings_summary"
     PAYOUT_FAILED = "payout_failed"
 
 
-class ReviewNotificationType(str, Enum):
+class ReviewNotificationType(StrEnum):
     REVIEW_RESPONSE = "review_response"
 
 
-class PTONotificationType(str, Enum):
+class PTONotificationType(StrEnum):
     PTO_BALANCE_REMINDER = "pto_balance_reminder"
     PTO_PLANNING_ENCOURAGEMENT = "pto_planning_encouragement"
     PTO_COVERAGE_MANAGEABLE = "pto_coverage_manageable"
@@ -194,7 +194,7 @@ class PTONotificationType(str, Enum):
 # =============================================================================
 
 
-class NotificationChannel(str, Enum):
+class NotificationChannel(StrEnum):
     EMAIL = "email"
     SMS = "sms"
     IN_APP = "in_app"

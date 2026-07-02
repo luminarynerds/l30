@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, JSON
 from sqlalchemy.orm import relationship
@@ -9,7 +9,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class StaffPanicAlertStatus(str, Enum):
+class StaffPanicAlertStatus(StrEnum):
     ACTIVATED = "activated"      # Just triggered
     ACKNOWLEDGED = "acknowledged"  # Responder received notification
     RESPONDED = "responded"      # Responder en route or arrived
@@ -17,7 +17,7 @@ class StaffPanicAlertStatus(str, Enum):
     FALSE_ALARM = "false_alarm"  # Cancelled before responder arrival
 
 
-class SafetyIncidentType(str, Enum):
+class SafetyIncidentType(StrEnum):
     THREAT = "threat"            # Physical threat or threat of violence
     HARASSMENT = "harassment"    # Verbal harassment or hostile behavior
     ASSAULT = "assault"          # Physical assault
@@ -28,14 +28,14 @@ class SafetyIncidentType(str, Enum):
     OTHER = "other"              # Other safety concerns
 
 
-class SafetyIncidentSeverity(str, Enum):
+class SafetyIncidentSeverity(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class IncidentStatus(str, Enum):
+class IncidentStatus(StrEnum):
     REPORTED = "reported"        # Initial report filed
     UNDER_REVIEW = "under_review"  # Management investigating
     ACTION_TAKEN = "action_taken"  # Corrective action implemented
@@ -43,7 +43,7 @@ class IncidentStatus(str, Enum):
     ESCALATED = "escalated"      # Escalated to union/HR
 
 
-class AnonymityLevel(str, Enum):
+class AnonymityLevel(StrEnum):
     IDENTIFIED = "identified"    # Staff identity disclosed
     SEMI_ANONYMOUS = "semi_anonymous"  # Known to management only
     FULLY_ANONYMOUS = "fully_anonymous"  # Completely anonymous

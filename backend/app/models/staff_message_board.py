@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, ForeignKey, Integer, String, Text,
@@ -16,7 +16,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class MessageBoardCategory(str, Enum):
+class MessageBoardCategory(StrEnum):
 
     MEMO = "memo"
     LIBRARY_HAPPENINGS = "library_happenings"

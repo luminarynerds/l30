@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, Integer, String, Text, Float, Boolean, DateTime, ForeignKey, Enum as SQLEnum
 from sqlalchemy.orm import relationship
@@ -10,7 +10,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class AntidoteType(str, Enum):
+class AntidoteType(StrEnum):
     DONE_IS_BETTER = "done_is_better"  # Done is better than perfect
     TIME_LIMIT = "time_limit"  # Time limits on tasks
     MOVE_ON_PROMPT = "move_on_prompt"  # Move on when stuck
@@ -23,7 +23,7 @@ class AntidoteType(str, Enum):
     PERMISSION_HUMAN = "permission_human"  # Permission to be human
 
 
-class SessionStatus(str, Enum):
+class SessionStatus(StrEnum):
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -33,7 +33,7 @@ class SessionStatus(str, Enum):
     NO_SHOW = "no_show"
 
 
-class AdoptionStatus(str, Enum):
+class AdoptionStatus(StrEnum):
     DISCOVERING = "discovering"
     TRYING = "trying"
     ADOPTED = "adopted"

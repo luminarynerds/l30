@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, date
 
 from sqlalchemy import (
@@ -15,7 +15,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class OutcomeType(str, Enum):
+class OutcomeType(StrEnum):
     GED_PASSED = "ged_passed"
     GED_FAILED = "ged_failed"
     HIGH_SCHOOL_EQUIVALENT = "high_school_equivalent"
@@ -29,7 +29,7 @@ class OutcomeType(str, Enum):
     FAMILY_LITERACY = "family_literacy"
 
 
-class OutcomeCategory(str, Enum):
+class OutcomeCategory(StrEnum):
     EDUCATIONAL = "educational"  # GED, certification, etc.
     EMPLOYMENT = "employment"  # Job-related outcomes
     PERSONAL_DEVELOPMENT = "personal_development"
@@ -37,7 +37,7 @@ class OutcomeCategory(str, Enum):
     COMMUNITY = "community"
 
 
-class ReportingPeriod(str, Enum):
+class ReportingPeriod(StrEnum):
     MONTHLY = "monthly"
     QUARTERLY = "quarterly"
     SEMI_ANNUAL = "semi_annual"

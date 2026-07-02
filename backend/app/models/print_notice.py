@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text, JSON
@@ -13,7 +13,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PrintNoticeType(str, Enum):
+class PrintNoticeType(StrEnum):
     OVERDUE = "overdue"
     FINE = "fine"
     HOLD_READY = "hold_ready"
@@ -29,7 +29,7 @@ class PrintNoticeType(str, Enum):
     AUP_VIOLATION = "aup_violation"
 
 
-class PrintNoticeStatus(str, Enum):
+class PrintNoticeStatus(StrEnum):
     PENDING = "pending"          # Awaiting batch
     BATCHED = "batched"          # Added to batch for printing
     PRINTED = "printed"          # Batch has been printed
@@ -39,7 +39,7 @@ class PrintNoticeStatus(str, Enum):
     CANCELLED = "cancelled"      # Notice cancelled
 
 
-class PrintNoticeBatchStatus(str, Enum):
+class PrintNoticeBatchStatus(StrEnum):
     OPEN = "open"                # Accepting notices
     CLOSED = "closed"            # No longer accepting, awaiting print
     PRINTING = "printing"        # Currently being printed

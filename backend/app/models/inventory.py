@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -14,7 +15,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class ItemCondition(str, enum.Enum):
+class ItemCondition(StrEnum):
     NEW = "new"
     GOOD = "good"
     FAIR = "fair"
@@ -23,7 +24,7 @@ class ItemCondition(str, enum.Enum):
     WITHDRAWN = "withdrawn"
 
 
-class DamageType(str, enum.Enum):
+class DamageType(StrEnum):
     TORN_PAGES = "torn_pages"
     WATER_DAMAGE = "water_damage"
     MISSING_COVER = "missing_cover"
@@ -36,7 +37,7 @@ class DamageType(str, enum.Enum):
     OTHER = "other"
 
 
-class AcquisitionSource(str, enum.Enum):
+class AcquisitionSource(StrEnum):
     PURCHASE = "purchase"
     DONATION = "donation"
     GRANT = "grant"
@@ -44,7 +45,7 @@ class AcquisitionSource(str, enum.Enum):
     OTHER = "other"
 
 
-class ProcessingStep(str, enum.Enum):
+class ProcessingStep(StrEnum):
     RECEIVED = "received"
     LABELING = "labeling"
     RFID_TAGGING = "rfid_tagging"

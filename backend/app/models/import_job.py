@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 
 from sqlalchemy import (
@@ -15,7 +16,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class ImportJobType(str, enum.Enum):
+class ImportJobType(StrEnum):
     PATRONS = "patrons"
     CATALOG_ITEMS = "catalog_items"
     HOLDINGS = "holdings"
@@ -26,7 +27,7 @@ class ImportJobType(str, enum.Enum):
     POLICIES = "policies"
 
 
-class ImportJobStatus(str, enum.Enum):
+class ImportJobStatus(StrEnum):
     PENDING = "pending"
     VALIDATING = "validating"
     VALIDATED = "validated"
@@ -38,14 +39,14 @@ class ImportJobStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class ImportFileFormat(str, enum.Enum):
+class ImportFileFormat(StrEnum):
     CSV = "csv"
     MARC21 = "marc21"
     MARCXML = "marcxml"
     JSON = "json"
 
 
-class DuplicateAction(str, enum.Enum):
+class DuplicateAction(StrEnum):
     SKIP = "skip"
     MERGE = "merge"
     CREATE_NEW = "create_new"
@@ -146,7 +147,7 @@ class ImportJob(Base, TimestampMixin):
         )
 
 
-class ImportRecordStatus(str, enum.Enum):
+class ImportRecordStatus(StrEnum):
     PENDING = "pending"
     VALID = "valid"
     WARNING = "warning"

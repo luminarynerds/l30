@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Optional
@@ -21,7 +22,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class FairnessShiftType(str, enum.Enum):
+class FairnessShiftType(StrEnum):
     OPENING = "opening"          # Early shift, opens branch
     CLOSING = "closing"          # Late shift, closes branch
     MIDDAY = "midday"            # Middle shift, 10am-3pm typically
@@ -30,7 +31,7 @@ class FairnessShiftType(str, enum.Enum):
     SPECIAL_EVENT = "special_event"  # Event coverage
 
 
-class ShiftStatus(str, enum.Enum):
+class ShiftStatus(StrEnum):
     UNSCHEDULED = "unscheduled"
     ASSIGNED = "assigned"
     CONFIRMED = "confirmed"
@@ -39,13 +40,13 @@ class ShiftStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class PreferenceType(str, enum.Enum):
+class PreferenceType(StrEnum):
     PREFERRED = "preferred"      # Staff wants this
     ACCEPTABLE = "acceptable"    # Staff can do this
     UNAVAILABLE = "unavailable"  # Staff cannot work
 
 
-class FairnessPolicyType(str, enum.Enum):
+class FairnessPolicyType(StrEnum):
     WEEKEND_ROTATION = "weekend_rotation"
     HOLIDAY_ROTATION = "holiday_rotation"
     SHIFT_DISTRIBUTION = "shift_distribution"
@@ -57,7 +58,7 @@ class FairnessPolicyType(str, enum.Enum):
     SENIORITY_CONSIDERATION = "seniority_consideration"
 
 
-class ViolationType(str, enum.Enum):
+class ViolationType(StrEnum):
     HARD_VIOLATION = "hard_violation"    # Must not occur
     SOFT_VIOLATION = "soft_violation"    # Undesirable, minimize
     WARNING = "warning"                  # Informational alert

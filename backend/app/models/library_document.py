@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -19,7 +19,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class LibraryDocumentType(str, Enum):
+class LibraryDocumentType(StrEnum):
     NEWSLETTER = "newsletter"
     ANNUAL_REPORT = "annual_report"
     BOARD_REPORT = "board_report"

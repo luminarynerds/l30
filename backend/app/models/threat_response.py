@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -14,13 +14,13 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class ThreatLevel(str, Enum):
+class ThreatLevel(StrEnum):
     SHELTER_IN_PLACE = "shelter_in_place"  # Immediate threat nearby, lockdown
     EVACUATION = "evacuation"               # Must leave building
     ALL_CLEAR = "all_clear"                 # Threat resolved
 
 
-class ThreatType(str, Enum):
+class ThreatType(StrEnum):
     ACTIVE_SHOOTER = "active_shooter"
     ARMED_INTRUDER = "armed_intruder"
     BOMB_THREAT = "bomb_threat"

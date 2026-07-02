@@ -3,7 +3,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
@@ -16,7 +16,7 @@ from app.schemas._base import MoneyDecimal, StrictInputSchema
 # ============================================================================
 
 
-class PeriodType(str, Enum):
+class PeriodType(StrEnum):
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -24,7 +24,7 @@ class PeriodType(str, Enum):
     YEARLY = "yearly"
 
 
-class QuestionType(str, Enum):
+class QuestionType(StrEnum):
     DIRECTIONAL = "directional"
     READY_REFERENCE = "ready_reference"
     RESEARCH = "research"
@@ -32,7 +32,7 @@ class QuestionType(str, Enum):
     TECHNICAL = "technical"
 
 
-class ContactMethod(str, Enum):
+class ContactMethod(StrEnum):
     IN_PERSON = "in_person"
     PHONE = "phone"
     EMAIL = "email"
@@ -42,13 +42,13 @@ class ContactMethod(str, Enum):
     VIDEO = "video"
 
 
-class CountSource(str, Enum):
+class CountSource(StrEnum):
     DOOR_COUNTER = "door_counter"
     MANUAL = "manual"
     ESTIMATED = "estimated"
 
 
-class ReportType(str, Enum):
+class ReportType(StrEnum):
     IMLS_SURVEY = "imls_survey"
     PLA_BENCHMARK = "pla_benchmark"
     STATE_REPORT = "state_report"
@@ -57,14 +57,14 @@ class ReportType(str, Enum):
     COMPARISON = "comparison"
 
 
-class ReportStatus(str, Enum):
+class ReportStatus(StrEnum):
     PENDING = "pending"
     GENERATING = "generating"
     COMPLETED = "completed"
     FAILED = "failed"
 
 
-class ExportFormat(str, Enum):
+class ExportFormat(StrEnum):
     CSV = "csv"
     XLSX = "xlsx"
     PDF = "pdf"

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -25,7 +25,7 @@ from pgvector.sqlalchemy import Vector
 from ..core.database import Base
 
 
-class EmbeddingEntityType(str, Enum):
+class EmbeddingEntityType(StrEnum):
     CATALOG_ITEM_TITLE = "catalog_item_title"
     CATALOG_ITEM_AUTHOR = "catalog_item_author"
     CATALOG_ITEM_DESCRIPTION = "catalog_item_description"
@@ -39,13 +39,13 @@ class EmbeddingEntityType(str, Enum):
     SEARCH_QUERY = "search_query"
 
 
-class SearchType(str, Enum):
+class SearchType(StrEnum):
     SEMANTIC = "semantic"
     HYBRID = "hybrid"
     KEYWORD = "keyword"
 
 
-class EmbeddingStatus(str, Enum):
+class EmbeddingStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"

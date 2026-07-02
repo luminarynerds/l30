@@ -4,11 +4,11 @@ from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, Foreign
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from enum import Enum
+from enum import StrEnum
 from ...core.database import Base
 
 
-class DocumentType(str, Enum):
+class DocumentType(StrEnum):
     MINUTES = "minutes"
     AGENDA = "agenda"
     PACKET = "packet"
@@ -19,7 +19,7 @@ class DocumentType(str, Enum):
     OTHER = "other"
 
 
-class DocumentStatus(str, Enum):
+class DocumentStatus(StrEnum):
     DRAFT = "draft"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"

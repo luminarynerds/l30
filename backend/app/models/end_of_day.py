@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
@@ -16,7 +17,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class EODTaskType(str, enum.Enum):
+class EODTaskType(StrEnum):
     CLOSE_REGISTERS = "close_registers"
     PROCESS_HOLDS = "process_holds"
     SEND_OVERDUE_NOTICES = "send_overdue_notices"
@@ -27,7 +28,7 @@ class EODTaskType(str, enum.Enum):
     HOLDS_PULL_LIST = "holds_pull_list"
 
 
-class EODTaskStatus(str, enum.Enum):
+class EODTaskStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -35,7 +36,7 @@ class EODTaskStatus(str, enum.Enum):
     SKIPPED = "skipped"
 
 
-class EODSessionStatus(str, enum.Enum):
+class EODSessionStatus(StrEnum):
     STARTED = "started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -43,7 +44,7 @@ class EODSessionStatus(str, enum.Enum):
     FAILED = "failed"
 
 
-class SecurityCheckType(str, enum.Enum):
+class SecurityCheckType(StrEnum):
     DOOR_LOCKS = "door_locks"
     ALARM_SYSTEM = "alarm_system"
     SAFE_LOCKED = "safe_locked"

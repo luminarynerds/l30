@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import Boolean, Column, DateTime, Enum as SQLEnum, Float, ForeignKey, Integer, JSON, String, Text, Index, func
@@ -10,7 +10,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class FocusTimeStatus(str, Enum):
+class FocusTimeStatus(StrEnum):
     PENDING_APPROVAL = "pending_approval"
     APPROVED = "approved"
     REJECTED = "rejected"
@@ -20,7 +20,7 @@ class FocusTimeStatus(str, Enum):
     OVERRIDDEN = "overridden"
 
 
-class FocusWorkType(str, Enum):
+class FocusWorkType(StrEnum):
     DEEP_WORK = "deep_work"
     CATALOGING = "cataloging"
     COLLECTION_DEVELOPMENT = "collection_development"
@@ -34,14 +34,14 @@ class FocusWorkType(str, Enum):
     OTHER = "other"
 
 
-class ApprovalStatus(str, Enum):
+class ApprovalStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"
     EXPIRED = "expired"
 
 
-class OverrideReason(str, Enum):
+class OverrideReason(StrEnum):
     URGENT_PATRON = "urgent_patron"
     SYSTEM_ISSUE = "system_issue"
     STAFFING_EMERGENCY = "staffing_emergency"

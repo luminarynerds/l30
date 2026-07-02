@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -20,7 +20,7 @@ from ..core.database import Base
 # ENUMS
 # ============================================================================
 
-class PrintJobStatus(str, Enum):
+class PrintJobStatus(StrEnum):
     submitted = "submitted"       # Job received from device
     queued = "queued"             # Queued for printer
     printing = "printing"         # Currently printing
@@ -30,18 +30,18 @@ class PrintJobStatus(str, Enum):
     held = "held"                 # Held at release station (awaiting payment/scan)
 
 
-class ColorMode(str, Enum):
+class ColorMode(StrEnum):
     blackwhite = "blackwhite"
     color = "color"
 
 
-class PaperSize(str, Enum):
+class PaperSize(StrEnum):
     letter = "letter"
     legal = "legal"
     a4 = "a4"
 
 
-class PrinterStatus(str, Enum):
+class PrinterStatus(StrEnum):
     online = "online"
     offline = "offline"
     error = "error"
@@ -49,14 +49,14 @@ class PrinterStatus(str, Enum):
     disabled = "disabled"
 
 
-class ScanToEmailStatus(str, Enum):
+class ScanToEmailStatus(StrEnum):
     pending = "pending"
     sent = "sent"
     failed = "failed"
     cancelled = "cancelled"
 
 
-class PrintRefundStatus(str, Enum):
+class PrintRefundStatus(StrEnum):
     pending = "pending"
     approved = "approved"
     rejected = "rejected"

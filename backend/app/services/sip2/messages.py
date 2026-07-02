@@ -4,13 +4,13 @@
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 logger = get_logger(__name__)
 
 
-class SIP2Command(str, Enum):
+class SIP2Command(StrEnum):
 
     # SC -> ACS (Requests)
     PATRON_STATUS_REQUEST = "23"
@@ -47,7 +47,7 @@ class SIP2Command(str, Enum):
     RENEW_ALL_RESPONSE = "66"
 
 
-class SIP2FieldID(str, Enum):
+class SIP2FieldID(StrEnum):
 
     # Patron fields
     PATRON_ID = "AA"

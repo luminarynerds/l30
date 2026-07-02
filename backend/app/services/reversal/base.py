@@ -5,7 +5,7 @@ from app.core.logging import get_logger
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Dict, List, Optional, Protocol
 
 from sqlalchemy import select
@@ -66,7 +66,7 @@ class CanRevertResult:
         }
 
 
-class ReversalType(str, Enum):
+class ReversalType(StrEnum):
 
     # Audit reversals
     AUDIT_USER_UPDATE = "audit_user_update"

@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
+from enum import StrEnum
 from datetime import datetime, timezone
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, Text, Enum, JSON
@@ -9,7 +10,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class DmcaNoticeStatus(str, enum.Enum):
+class DmcaNoticeStatus(StrEnum):
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"          # Content taken down

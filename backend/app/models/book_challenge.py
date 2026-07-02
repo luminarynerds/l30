@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, ForeignKey, Integer, String, Text
@@ -14,7 +14,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class ChallengeStatus(str, Enum):
+class ChallengeStatus(StrEnum):
     RECEIVED = "received"
     UNDER_REVIEW = "under_review"
     COMMITTEE_REVIEW = "committee_review"
@@ -25,7 +25,7 @@ class ChallengeStatus(str, Enum):
     WITHDRAWN = "withdrawn"
 
 
-class ChallengeOutcome(str, Enum):
+class ChallengeOutcome(StrEnum):
     RETAINED = "retained"  # Book stays in collection unchanged
     RETAINED_WITH_CHANGES = "retained_with_changes"  # Kept but moved/relabeled
     RESTRICTED = "restricted"  # Limited access (e.g., parent permission required)
@@ -34,7 +34,7 @@ class ChallengeOutcome(str, Enum):
     PENDING = "pending"  # Not yet resolved
 
 
-class ChallengeReason(str, Enum):
+class ChallengeReason(StrEnum):
     SEXUAL_CONTENT = "sexual_content"
     LGBTQ_CONTENT = "lgbtq_content"
     VIOLENCE = "violence"

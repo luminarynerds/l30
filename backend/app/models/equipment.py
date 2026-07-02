@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 import os
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -19,7 +20,7 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class EquipmentType(str, enum.Enum):
+class EquipmentType(StrEnum):
     LAPTOP = "laptop"
     HOTSPOT = "hotspot"
     PROJECTOR = "projector"
@@ -44,7 +45,7 @@ class EquipmentType(str, enum.Enum):
     OTHER = "other"
 
 
-class EquipmentStatus(str, enum.Enum):
+class EquipmentStatus(StrEnum):
     AVAILABLE = "available"
     CHECKED_OUT = "checked_out"
     RESERVED = "reserved"
@@ -54,7 +55,7 @@ class EquipmentStatus(str, enum.Enum):
     RETIRED = "retired"
 
 
-class EquipmentCondition(str, enum.Enum):
+class EquipmentCondition(StrEnum):
     EXCELLENT = "excellent"
     GOOD = "good"
     FAIR = "fair"
@@ -63,7 +64,7 @@ class EquipmentCondition(str, enum.Enum):
     NON_FUNCTIONAL = "non_functional"
 
 
-class EquipmentMaintenanceType(str, enum.Enum):
+class EquipmentMaintenanceType(StrEnum):
     ROUTINE_CHECK = "routine_check"
     CLEANING = "cleaning"
     SOFTWARE_UPDATE = "software_update"
@@ -77,21 +78,21 @@ class EquipmentMaintenanceType(str, enum.Enum):
     OTHER = "other"
 
 
-class EquipmentMaintenanceStatus(str, enum.Enum):
+class EquipmentMaintenanceStatus(StrEnum):
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
 
-class AgreementStatus(str, enum.Enum):
+class AgreementStatus(StrEnum):
     PENDING = "pending"
     SIGNED = "signed"
     EXPIRED = "expired"
     REVOKED = "revoked"
 
 
-class EquipmentReservationStatus(str, enum.Enum):
+class EquipmentReservationStatus(StrEnum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     READY_FOR_PICKUP = "ready_for_pickup"

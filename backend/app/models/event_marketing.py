@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import secrets
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -29,7 +29,7 @@ from .mixins import TimestampMixin
 # =============================================================================
 
 
-class DistributionChannel(str, Enum):
+class DistributionChannel(StrEnum):
     WEBSITE = "website"
     FACEBOOK = "facebook"
     INSTAGRAM = "instagram"
@@ -39,7 +39,7 @@ class DistributionChannel(str, Enum):
     PRINT_FLYER = "print_flyer"
 
 
-class DistributionStatus(str, Enum):
+class DistributionStatus(StrEnum):
     PENDING = "pending"
     SCHEDULED = "scheduled"
     POSTED = "posted"
@@ -47,7 +47,7 @@ class DistributionStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class CalendarProvider(str, Enum):
+class CalendarProvider(StrEnum):
     GOOGLE_CALENDAR = "google_calendar"
     LIBRARY_WEBSITE = "library_website"
     CITY_CALENDAR = "city_calendar"
@@ -58,7 +58,7 @@ class CalendarProvider(str, Enum):
     EVENTBRITE = "eventbrite"
 
 
-class FlyerSize(str, Enum):
+class FlyerSize(StrEnum):
     LETTER = "letter"          # 8.5 x 11
     HALF_LETTER = "half_letter"  # 5.5 x 8.5
     QUARTER_LETTER = "quarter_letter"  # 4.25 x 5.5
@@ -66,7 +66,7 @@ class FlyerSize(str, Enum):
     BOOKMARK = "bookmark"      # 2 x 6
 
 
-class GraphicFormat(str, Enum):
+class GraphicFormat(StrEnum):
     FACEBOOK_POST = "facebook_post"        # 1200x630
     INSTAGRAM_SQUARE = "instagram_square"  # 1080x1080
     INSTAGRAM_STORY = "instagram_story"    # 1080x1920
@@ -75,7 +75,7 @@ class GraphicFormat(str, Enum):
     WEBSITE_BANNER = "website_banner"      # 1920x600
 
 
-class ArchiveStatus(str, Enum):
+class ArchiveStatus(StrEnum):
     ACTIVE = "active"
     ARCHIVED = "archived"
     FEEDBACK_PENDING = "feedback_pending"

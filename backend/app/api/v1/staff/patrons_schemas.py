@@ -7,7 +7,7 @@ This module contains Pydantic models used across multiple patron-related routers
 """
 from datetime import datetime
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -27,25 +27,25 @@ class PatronListResponse(BaseModel):
     total_count: int
 
 
-class PatronSortField(str, Enum):
+class PatronSortField(StrEnum):
     name = "name"
     member_date = "member_date"
     fines_balance = "fines_balance"
     checkout_count = "checkout_count"
 
 
-class SortDirection(str, Enum):
+class SortDirection(StrEnum):
     asc = "asc"
     desc = "desc"
 
 
-class OverdueFilter(str, Enum):
+class OverdueFilter(StrEnum):
     all = "all"
     has_overdue = "has_overdue"
     no_overdue = "no_overdue"
 
 
-class CardStatusFilter(str, Enum):
+class CardStatusFilter(StrEnum):
     any = "any"
     active = "active"
     expiring_30d = "expiring_30d"

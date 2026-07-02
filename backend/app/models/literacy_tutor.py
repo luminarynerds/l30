@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, date
 
 from sqlalchemy import (
@@ -15,7 +15,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class TutorStatus(str, Enum):
+class TutorStatus(StrEnum):
     PROSPECTIVE = "prospective"  # Initial inquiry
     IN_TRAINING = "in_training"  # Completing required training
     ACTIVE = "active"  # Actively tutoring
@@ -24,7 +24,7 @@ class TutorStatus(str, Enum):
     RETIRED = "retired"  # No longer tutoring
 
 
-class QualificationType(str, Enum):
+class QualificationType(StrEnum):
     HIGH_SCHOOL_DIPLOMA = "high_school_diploma"
     ASSOCIATE_DEGREE = "associate_degree"
     BACHELOR_DEGREE = "bachelor_degree"
@@ -37,7 +37,7 @@ class QualificationType(str, Enum):
     VOLUNTEER_TUTOR_TRAINING = "volunteer_tutor_training"
 
 
-class TrainingTopic(str, Enum):
+class TrainingTopic(StrEnum):
     ADULT_LEARNING_PRINCIPLES = "adult_learning_principles"
     PHONICS_INSTRUCTION = "phonics_instruction"
     COMPREHENSION_STRATEGIES = "comprehension_strategies"

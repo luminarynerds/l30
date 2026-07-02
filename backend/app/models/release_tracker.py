@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
@@ -17,14 +18,14 @@ from sqlalchemy.sql import func
 from app.core.database import Base
 
 
-class AgeRating(str, enum.Enum):
+class AgeRating(StrEnum):
 
     ADULT = "adult"
     TEEN = "teen"
     CHILD = "child"
 
 
-class ReleaseStatus(str, enum.Enum):
+class ReleaseStatus(StrEnum):
 
     UPCOMING = "upcoming"
     RELEASED = "released"
@@ -32,7 +33,7 @@ class ReleaseStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class ReleaseSource(str, enum.Enum):
+class ReleaseSource(StrEnum):
 
     AUTHOR_SCAN = "author_scan"
     LIBRARYREADS = "libraryreads"
@@ -40,7 +41,7 @@ class ReleaseSource(str, enum.Enum):
     EDITORIAL_RSS = "editorial_rss"
 
 
-class ProfileType(str, enum.Enum):
+class ProfileType(StrEnum):
 
     PARENT = "parent"
     CHILD = "child"

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum as PyEnum
+from enum import StrEnum as PyEnum
 
 from sqlalchemy import (
     Boolean,
@@ -21,7 +21,7 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class GutenbergFormat(str, PyEnum):
+class GutenbergFormat(PyEnum):
     EPUB = "epub"
     KINDLE = "kindle"
     HTML = "html"
@@ -29,7 +29,7 @@ class GutenbergFormat(str, PyEnum):
     PDF = "pdf"
 
 
-class GutenbergBookshelf(str, PyEnum):
+class GutenbergBookshelf(PyEnum):
     FICTION = "fiction"
     SCIENCE_FICTION = "science fiction"
     MYSTERY = "mystery"

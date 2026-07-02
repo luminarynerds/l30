@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text, Boolean
 from sqlalchemy import Enum as SQLEnum
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class SIP2CommandType(str, Enum):
+class SIP2CommandType(StrEnum):
 
     # Requests (odd numbers, SC -> ACS)
     PATRON_STATUS_REQUEST = "23"

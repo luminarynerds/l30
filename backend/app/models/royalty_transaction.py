@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
 
+from enum import StrEnum
 from sqlalchemy import (
     Column, DateTime, Float, Integer, Numeric, String, Text,
     Enum as SQLEnum, func,
@@ -9,7 +10,7 @@ from sqlalchemy import (
 from app.core.database import Base
 
 
-class RoyaltyTransactionStatus(str, enum.Enum):
+class RoyaltyTransactionStatus(StrEnum):
     pending = "pending"
     earned = "earned"
     paid = "paid"

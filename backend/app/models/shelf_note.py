@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, ForeignKey, Integer, Text
 from sqlalchemy import Enum as SQLEnum
@@ -11,7 +11,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class ShelfNoteCategory(str, Enum):
+class ShelfNoteCategory(StrEnum):
     content_warning = "content_warning"
     recommendation = "recommendation"
     context = "context"

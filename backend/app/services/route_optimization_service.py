@@ -4,7 +4,7 @@ from app.core.logging import get_logger
 import math
 from dataclasses import dataclass
 from datetime import date, time
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 import httpx
@@ -18,7 +18,7 @@ from ..models.home_delivery import Delivery, DeliveryRoute, DeliveryVolunteer
 logger = get_logger(__name__)
 
 
-class MappingProvider(str, Enum):
+class MappingProvider(StrEnum):
     NONE = "none"  # Use basic estimation
     GOOGLE_MAPS = "google_maps"
     OPENSTREETMAP = "openstreetmap"

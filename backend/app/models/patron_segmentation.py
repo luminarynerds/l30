@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class TagColor(str, Enum):
+class TagColor(StrEnum):
     BLUE = "blue"
     GREEN = "green"
     YELLOW = "yellow"

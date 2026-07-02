@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -23,13 +23,13 @@ router = APIRouter(prefix="/cohorts", tags=["cohorts"])
 # ============ SCHEMAS ============
 
 
-class CohortMemberRoleEnum(str, Enum):
+class CohortMemberRoleEnum(StrEnum):
     member = "member"
     lead = "lead"
     admin = "admin"
 
 
-class CohortMemberStatusEnum(str, Enum):
+class CohortMemberStatusEnum(StrEnum):
     active = "active"
     inactive = "inactive"
     pending = "pending"

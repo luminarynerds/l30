@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import StrEnum
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Optional
@@ -17,7 +18,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class ProgramAudience(str, enum.Enum):
+class ProgramAudience(StrEnum):
     CHILDREN = "children"      # Ages 0-12
     TEEN = "teen"              # Ages 13-18
     ADULT = "adult"            # Ages 19-64
@@ -26,7 +27,7 @@ class ProgramAudience(str, enum.Enum):
     ALL_AGES = "all_ages"
 
 
-class LibraryProgramType(str, enum.Enum):
+class LibraryProgramType(StrEnum):
     STORYTIME = "storytime"
     WORKSHOP = "workshop"
     BOOK_CLUB = "book_club"
@@ -43,7 +44,7 @@ class LibraryProgramType(str, enum.Enum):
     OTHER = "other"
 
 
-class ProgramStatus(str, enum.Enum):
+class ProgramStatus(StrEnum):
     PLANNED = "planned"
     SCHEDULED = "scheduled"
     IN_PROGRESS = "in_progress"
@@ -54,7 +55,7 @@ class ProgramStatus(str, enum.Enum):
     RESCHEDULED = "rescheduled"
 
 
-class ProgramRegistrationStatus(str, enum.Enum):
+class ProgramRegistrationStatus(StrEnum):
     REGISTERED = "registered"
     WAITLISTED = "waitlisted"
     ATTENDED = "attended"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import Boolean, Column, Integer, String, Text, DateTime, ForeignKey, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -8,7 +8,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class PositivityEntryType(str, Enum):
+class PositivityEntryType(StrEnum):
     FEEDBACK = "feedback"
     WIN = "win"
     PROGRAM = "program"
@@ -18,12 +18,12 @@ class PositivityEntryType(str, Enum):
     APPRECIATION = "appreciation"
 
 
-class PositivitySource(str, Enum):
+class PositivitySource(StrEnum):
     STAFF = "staff"
     PATRON = "patron"
 
 
-class ModerationStatus(str, Enum):
+class ModerationStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
     REJECTED = "rejected"

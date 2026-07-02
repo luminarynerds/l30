@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
     UniqueConstraint, text, ForeignKey
@@ -17,7 +17,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class AgeGroup(str, Enum):
+class AgeGroup(StrEnum):
     babies = "babies"  # 0-12 months
     toddlers = "toddlers"  # 12-24 months
     twos = "twos"  # 2-3 years
@@ -29,7 +29,7 @@ class AgeGroup(str, Enum):
     families = "families"  # Mixed ages
 
 
-class StorytimeSeriesType(str, Enum):
+class StorytimeSeriesType(StrEnum):
     weekly = "weekly"
     biweekly = "biweekly"
     monthly = "monthly"
@@ -38,7 +38,7 @@ class StorytimeSeriesType(str, Enum):
     workshop = "workshop"
 
 
-class StorytimeSessionStatus(str, Enum):
+class StorytimeSessionStatus(StrEnum):
     scheduled = "scheduled"
     cancelled_weather = "cancelled_weather"
     cancelled_other = "cancelled_other"
@@ -46,12 +46,12 @@ class StorytimeSessionStatus(str, Enum):
     in_progress = "in_progress"
 
 
-class AttendeeType(str, Enum):
+class AttendeeType(StrEnum):
     child = "child"
     caregiver = "caregiver"
 
 
-class CommunicationType(str, Enum):
+class CommunicationType(StrEnum):
     email = "email"
     sms = "sms"
     phone = "phone"
@@ -59,7 +59,7 @@ class CommunicationType(str, Enum):
     social_media = "social_media"
 
 
-class CommunicationTemplate(str, Enum):
+class CommunicationTemplate(StrEnum):
     session_reminder = "session_reminder"
     weather_cancellation = "weather_cancellation"
     theme_preview = "theme_preview"
@@ -68,27 +68,27 @@ class CommunicationTemplate(str, Enum):
     special_announcement = "special_announcement"
 
 
-class RepeatAttendeeStatus(str, Enum):
+class RepeatAttendeeStatus(StrEnum):
     regular = "regular"  # 5+ sessions
     frequent = "frequent"  # 10+ sessions
     devoted = "devoted"  # 25+ sessions
     super_fan = "super_fan"  # 50+ sessions
 
 
-class SubLeaderStatus(str, Enum):
+class SubLeaderStatus(StrEnum):
     available = "available"
     on_assignment = "on_assignment"
     unavailable = "unavailable"
     inactive = "inactive"
 
 
-class CraftComplexity(str, Enum):
+class CraftComplexity(StrEnum):
     simple = "simple"
     moderate = "moderate"
     complex = "complex"
 
 
-class StorytimeResourceType(str, Enum):
+class StorytimeResourceType(StrEnum):
     book = "book"
     song = "song"
     rhyme = "rhyme"

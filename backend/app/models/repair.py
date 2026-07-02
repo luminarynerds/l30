@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from decimal import Decimal
 
 from sqlalchemy import Column, Date, ForeignKey, Index, Integer, Numeric, String, Text
@@ -12,7 +12,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class RepairType(str, Enum):
+class RepairType(StrEnum):
     in_house_repair = "in_house_repair"
     bindery = "bindery"
     rebinding = "rebinding"
@@ -21,7 +21,7 @@ class RepairType(str, Enum):
     spine_repair = "spine_repair"
 
 
-class RepairStatus(str, Enum):
+class RepairStatus(StrEnum):
     assessed = "assessed"
     approved = "approved"
     in_repair = "in_repair"

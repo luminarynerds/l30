@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Column,
@@ -19,7 +19,7 @@ from ..core.enum_helpers import EnumColumn
 from .mixins import TimestampMixin
 
 
-class MarcMacroVisibility(str, Enum):
+class MarcMacroVisibility(StrEnum):
     private = "private"
     shared = "shared"
 

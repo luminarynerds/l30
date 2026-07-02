@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Index, Integer, String, Text,
     UniqueConstraint, ForeignKey
@@ -17,7 +17,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OnboardingStatus(str, Enum):
+class OnboardingStatus(StrEnum):
     pending = "pending"
     in_progress = "in_progress"
     completed = "completed"
@@ -25,7 +25,7 @@ class OnboardingStatus(str, Enum):
     terminated = "terminated"
 
 
-class OnboardingChecklistItemStatus(str, Enum):
+class OnboardingChecklistItemStatus(StrEnum):
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
@@ -33,7 +33,7 @@ class OnboardingChecklistItemStatus(str, Enum):
     blocked = "blocked"
 
 
-class TrainingModuleStatus(str, Enum):
+class TrainingModuleStatus(StrEnum):
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
@@ -41,7 +41,7 @@ class TrainingModuleStatus(str, Enum):
     overdue = "overdue"
 
 
-class SystemAccessStatus(str, Enum):
+class SystemAccessStatus(StrEnum):
     not_requested = "not_requested"
     requested = "requested"
     provisioned = "provisioned"
@@ -49,7 +49,7 @@ class SystemAccessStatus(str, Enum):
     pending_approval = "pending_approval"
 
 
-class CheckInPeriod(str, Enum):
+class CheckInPeriod(StrEnum):
     first_day = "first_day"
     one_week = "one_week"
     thirty_day = "thirty_day"
@@ -57,7 +57,7 @@ class CheckInPeriod(str, Enum):
     ninety_day = "ninety_day"
 
 
-class ProbationStatus(str, Enum):
+class ProbationStatus(StrEnum):
     active = "active"
     passed = "passed"
     failed = "failed"
@@ -65,7 +65,7 @@ class ProbationStatus(str, Enum):
     exempted = "exempted"
 
 
-class FeedbackType(str, Enum):
+class FeedbackType(StrEnum):
     training = "training"
     orientation = "orientation"
     buddy_mentor = "buddy_mentor"

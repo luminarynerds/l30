@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 from dataclasses import dataclass
 from decimal import Decimal
 
 
-class DamageLevel(str, Enum):
+class DamageLevel(StrEnum):
     NONE = "none"           # 0% charge
     MINOR = "minor"         # 25% charge
     MODERATE = "moderate"   # 50% charge

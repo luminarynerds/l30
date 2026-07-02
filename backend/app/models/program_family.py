@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, ForeignKey, Index, Integer, String,
@@ -13,7 +13,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class AgeRange(str, Enum):
+class AgeRange(StrEnum):
     age_0_5 = "0-5"
     age_6_8 = "6-8"
     age_9_12 = "9-12"

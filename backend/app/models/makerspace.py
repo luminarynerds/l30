@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Date, Index, Text, text,
@@ -19,7 +19,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     printer_3d = "printer_3d"
     laser_cutter = "laser_cutter"
     cnc_router = "cnc_router"
@@ -35,7 +35,7 @@ class ResourceType(str, Enum):
     other = "other"
 
 
-class ResourceStatus(str, Enum):
+class ResourceStatus(StrEnum):
     available = "available"
     in_use = "in_use"
     maintenance = "maintenance"
@@ -44,7 +44,7 @@ class ResourceStatus(str, Enum):
     retired = "retired"
 
 
-class MakerspaceReservationStatus(str, Enum):
+class MakerspaceReservationStatus(StrEnum):
     pending = "pending"           # Awaiting staff approval
     confirmed = "confirmed"       # Approved and scheduled
     checked_in = "checked_in"     # Patron has started session
@@ -54,7 +54,7 @@ class MakerspaceReservationStatus(str, Enum):
     expired = "expired"          # Passed without completion
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     submitted = "submitted"       # Initial submission
     pending_review = "pending_review"  # Awaiting staff review
     rejected = "rejected"         # Staff rejected the job
@@ -69,14 +69,14 @@ class JobStatus(str, Enum):
     cancelled = "cancelled"       # Cancelled
 
 
-class JobPriority(str, Enum):
+class JobPriority(StrEnum):
     low = "low"
     normal = "normal"
     high = "high"
     urgent = "urgent"
 
 
-class CertificationStatus(str, Enum):
+class CertificationStatus(StrEnum):
     pending = "pending"           # Training scheduled/in progress
     active = "active"            # Certified and can use equipment
     expired = "expired"          # Certification expired
@@ -84,14 +84,14 @@ class CertificationStatus(str, Enum):
     revoked = "revoked"          # Permanently revoked
 
 
-class MakerspaceIncidentSeverity(str, Enum):
+class MakerspaceIncidentSeverity(StrEnum):
     minor = "minor"              # No injury, minor issue
     moderate = "moderate"         # Minor injury or near-miss
     serious = "serious"          # Injury requiring first aid
     critical = "critical"        # Serious injury, equipment damage
 
 
-class MaintenanceType(str, Enum):
+class MaintenanceType(StrEnum):
     preventive = "preventive"     # Scheduled routine maintenance
     corrective = "corrective"     # Fix a known issue
     emergency = "emergency"       # Urgent repair needed
@@ -100,7 +100,7 @@ class MaintenanceType(str, Enum):
     upgrade = "upgrade"           # Hardware/software upgrade
 
 
-class MaintenanceStatus(str, Enum):
+class MaintenanceStatus(StrEnum):
     scheduled = "scheduled"
     in_progress = "in_progress"
     completed = "completed"
@@ -108,7 +108,7 @@ class MaintenanceStatus(str, Enum):
     overdue = "overdue"
 
 
-class ConsumableUnit(str, Enum):
+class ConsumableUnit(StrEnum):
     grams = "grams"
     kilograms = "kilograms"
     meters = "meters"
@@ -119,7 +119,7 @@ class ConsumableUnit(str, Enum):
     milliliters = "milliliters"
 
 
-class PaymentStatus(str, Enum):
+class PaymentStatus(StrEnum):
     pending = "pending"
     paid = "paid"
     waived = "waived"
@@ -782,7 +782,7 @@ class SafetyIncident(Base):
 # Equipment Waitlist
 # =============================================================================
 
-class MakerspaceWaitlistStatus(str, Enum):
+class MakerspaceWaitlistStatus(StrEnum):
     waiting = "waiting"
     notified = "notified"
     expired = "expired"
@@ -847,14 +847,14 @@ class MakerspaceWaitlist(Base):
 # Workshop/Class System
 # =============================================================================
 
-class WorkshopStatus(str, Enum):
+class WorkshopStatus(StrEnum):
     draft = "draft"
     published = "published"
     cancelled = "cancelled"
     completed = "completed"
 
 
-class WorkshopLevel(str, Enum):
+class WorkshopLevel(StrEnum):
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
@@ -980,7 +980,7 @@ class MakerspaceWorkshop(Base):
     )
 
 
-class MakerspaceRegistrationStatus(str, Enum):
+class MakerspaceRegistrationStatus(StrEnum):
     registered = "registered"
     waitlisted = "waitlisted"
     confirmed = "confirmed"

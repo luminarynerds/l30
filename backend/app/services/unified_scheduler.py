@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Callable, Optional
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -17,7 +17,7 @@ from ..core.logging import get_logger
 logger = get_logger(__name__)
 
 
-class ScheduleType(str, Enum):
+class ScheduleType(StrEnum):
 
     # Fine and circulation management
     FINE_CALCULATION = "fine_calculation"
