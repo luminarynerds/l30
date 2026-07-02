@@ -496,11 +496,12 @@ export default function BulkItemOperations({
             <div className="space-y-4">
               {/* Lost Type */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label htmlFor="lost-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   Lost Type
                 </label>
                 {availableClassifications.length > 0 ? (
                   <select
+                    id="lost-type"
                     value={lostType}
                     onChange={(e) => setLostType(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -513,6 +514,7 @@ export default function BulkItemOperations({
                   </select>
                 ) : (
                   <select
+                    id="lost-type"
                     value={lostType}
                     onChange={(e) => setLostType(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -744,14 +746,15 @@ export default function BulkItemOperations({
                       key={p}
                       type="button"
                       onClick={() => setNewPriority(p)}
+                      aria-pressed={newPriority === p}
                       className={`py-3 rounded-xl font-medium text-lg transition-colors ${
                         newPriority === p
                           ? p === 1
-                            ? 'bg-status-danger-500 text-white'
+                            ? 'bg-status-danger-600 text-white'
                             : p === 2
-                            ? 'bg-status-warning-500 text-white'
+                            ? 'bg-status-warning-700 text-white'
                             : p === 3
-                            ? 'bg-status-warning-500 text-white'
+                            ? 'bg-status-warning-700 text-white'
                             : p === 4
                             ? 'bg-earth-500 text-white'
                             : 'bg-earth-500 text-white'

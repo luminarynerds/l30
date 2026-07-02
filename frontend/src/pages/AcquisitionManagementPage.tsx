@@ -233,12 +233,14 @@ export default function AcquisitionManagementPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-10">
             <div className="flex gap-1">
               {(['vendors', 'orders', 'funds'] as const).map((tab) => (
-                <button 
-                  key={tab} 
-                  onClick={() => setActiveTab(tab)} 
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  role="tab"
+                  aria-selected={activeTab === tab}
                   className={`px-6 py-2.5 font-bold rounded-full transition-all duration-300 ${
-                    activeTab === tab 
-                      ? 'bg-lsc-rose text-white shadow-md shadow-lsc-rose/20' 
+                    activeTab === tab
+                      ? 'bg-lsc-rose text-white shadow-md shadow-lsc-rose/20'
                       : 'text-earth-600 hover:text-lsc-rose hover:bg-white dark:hover:bg-earth-800'
                   }`}
                 >
@@ -294,7 +296,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                             v.status === 'active' 
                               ? 'bg-forest-50 text-forest-700 dark:bg-forest-900/20 dark:text-forest-400' 
-                              : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-500'
+                              : 'bg-earth-100 text-earth-600 dark:bg-earth-800 dark:text-earth-300'
                           }`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${v.status === 'active' ? 'bg-forest-600' : 'bg-earth-400'}`} />
                             {v.status}
@@ -341,7 +343,7 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                             {o.status}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-earth-600 dark:text-earth-500">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
+                        <td className="px-6 py-5 text-sm text-earth-600 dark:text-earth-300">{parseDate(o.order_date)?.toLocaleDateString() ?? '-'}</td>
                         <td className="px-6 py-5 text-right">
                           <div className="flex gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
                             <button onClick={() => openOrderForm(o)} className="p-2 text-earth-600 hover:text-lsc-rose hover:bg-lsc-rose/5 rounded-lg transition-all" aria-label={`Edit order ${o.po_number}`}>
@@ -371,11 +373,11 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                   <div className="space-y-6">
                     <div className="flex items-end justify-between">
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-500 mb-1">Available Balance</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-300 mb-1">Available Balance</p>
                         <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream tracking-tight">${(f.available_amount ?? 0).toLocaleString()}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-500 mb-1">Allocated</p>
+                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-earth-600 dark:text-earth-300 mb-1">Allocated</p>
                         <p className="text-xl font-bold text-lsc-rose tracking-tight">${(f.allocated_amount ?? 0).toLocaleString()}</p>
                       </div>
                     </div>
@@ -408,11 +410,16 @@ export default function AcquisitionManagementPage(): React.ReactElement {
               <form onSubmit={(e) => { e.preventDefault(); activeTab === 'vendors' ? saveVendor() : activeTab === 'orders' ? saveOrder() : saveFund(); }} className="p-8 space-y-6">
                 {activeTab === 'vendors' && (
                   <div className="space-y-4">
-                    <input type="text" placeholder="Vendor Name" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <input type="email" placeholder="Email Address" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <input type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
-                    <input type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
-                    <select id="vendor-status-select" value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as 'active' | 'inactive' })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all">
+                    <label htmlFor="acq-vendor-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.vendorName', 'Vendor Name')}</label>
+                    <input id="acq-vendor-name" type="text" placeholder="Vendor Name" value={vendorForm.name} onChange={(e) => setVendorForm({ ...vendorForm, name: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <label htmlFor="acq-vendor-email" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.email', 'Email Address')}</label>
+                    <input id="acq-vendor-email" type="email" placeholder="Email Address" value={vendorForm.email} onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <label htmlFor="acq-vendor-phone" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.phone', 'Phone')}</label>
+                    <input id="acq-vendor-phone" type="tel" placeholder="Phone" value={vendorForm.phone} onChange={(e) => setVendorForm({ ...vendorForm, phone: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
+                    <label htmlFor="acq-vendor-address" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.address', 'Address')}</label>
+                    <input id="acq-vendor-address" type="text" placeholder="Address" value={vendorForm.address} onChange={(e) => setVendorForm({ ...vendorForm, address: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
+                    <label htmlFor="acq-vendor-status" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.status', 'Status')}</label>
+                    <select id="acq-vendor-status" value={vendorForm.status} onChange={(e) => setVendorForm({ ...vendorForm, status: e.target.value as 'active' | 'inactive' })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all">
                       <option value="active">Active</option>
                       <option value="inactive">Inactive</option>
                     </select>
@@ -420,15 +427,19 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 )}
                 {activeTab === 'orders' && (
                   <div className="space-y-4">
-                    <input type="text" placeholder="PO Number" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <select id="order-vendor-select" value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all">
+                    <label htmlFor="acq-order-po-number" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.poNumber', 'PO Number')}</label>
+                    <input id="acq-order-po-number" type="text" placeholder="PO Number" value={orderForm.po_number} onChange={(e) => setOrderForm({ ...orderForm, po_number: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <label htmlFor="acq-order-vendor" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.vendor', 'Vendor')}</label>
+                    <select id="acq-order-vendor" value={orderForm.vendor_id} onChange={(e) => setOrderForm({ ...orderForm, vendor_id: parseInt(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all">
                       <option value={0}>Select Vendor</option>
                       {vendors.map((v) => (
                         <option key={v.id} value={v.id}>{v.name}</option>
                       ))}
                     </select>
-                    <input type="number" placeholder="Total Amount" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <select id="order-status-select" value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as 'pending' | 'approved' | 'draft' | 'received' })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all">
+                    <label htmlFor="acq-order-total" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.totalAmount', 'Total Amount')}</label>
+                    <input id="acq-order-total" type="number" placeholder="Total Amount" value={orderForm.total_amount || ''} onChange={(e) => setOrderForm({ ...orderForm, total_amount: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <label htmlFor="acq-order-status" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.orderStatus', 'Order Status')}</label>
+                    <select id="acq-order-status" value={orderForm.status} onChange={(e) => setOrderForm({ ...orderForm, status: e.target.value as 'pending' | 'approved' | 'draft' | 'received' })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all">
                       <option value="draft">Draft</option>
                       <option value="pending">Pending</option>
                       <option value="approved">Approved</option>
@@ -438,9 +449,12 @@ export default function AcquisitionManagementPage(): React.ReactElement {
                 )}
                 {activeTab === 'funds' && (
                   <div className="space-y-4">
-                    <input type="text" placeholder="Fund Name" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <input type="text" placeholder="Fund Code (e.g. ADULT-FY26)" value={fundForm.code} onChange={(e) => setFundForm({ ...fundForm, code: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
-                    <input type="number" placeholder="Allocated Amount" value={fundForm.allocated_amount || ''} onChange={(e) => setFundForm({ ...fundForm, allocated_amount: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
+                    <label htmlFor="acq-fund-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.fundName', 'Fund Name')}</label>
+                    <input id="acq-fund-name" type="text" placeholder="Fund Name" value={fundForm.name} onChange={(e) => setFundForm({ ...fundForm, name: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <label htmlFor="acq-fund-code" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.fundCode', 'Fund Code (e.g. ADULT-FY26)')}</label>
+                    <input id="acq-fund-code" type="text" placeholder="Fund Code (e.g. ADULT-FY26)" value={fundForm.code} onChange={(e) => setFundForm({ ...fundForm, code: e.target.value })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" required />
+                    <label htmlFor="acq-fund-amount" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('label.acquisitionManagement.allocatedAmount', 'Allocated Amount')}</label>
+                    <input id="acq-fund-amount" type="number" placeholder="Allocated Amount" value={fundForm.allocated_amount || ''} onChange={(e) => setFundForm({ ...fundForm, allocated_amount: parseFloat(e.target.value) })} className="w-full px-5 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-earth-50/50 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose/30 transition-all" />
                   </div>
                 )}
                 <div className="flex justify-end gap-3 pt-6 border-t border-earth-100 dark:border-earth-800">

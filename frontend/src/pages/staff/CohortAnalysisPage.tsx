@@ -529,6 +529,8 @@ function CohortSelector({
       </label>
       <button
         onClick={onToggle}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 text-left hover:border-lsc-rose transition-colors"
       >
         <div className="flex items-center gap-2">
@@ -543,10 +545,12 @@ function CohortSelector({
         />
       </button>
       {open && (
-        <div className="absolute z-20 mt-1 w-full bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg overflow-hidden">
+        <div role="listbox" className="absolute z-20 mt-1 w-full bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 shadow-lg overflow-hidden">
           {COHORT_PRESETS.filter((p) => p.preset !== exclude).map((p) => (
             <button
               key={p.preset}
+              role="option"
+              aria-selected={p.preset === selected}
               onClick={() => onSelect(p.preset)}
               className={`w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors ${
                 p.preset === selected
@@ -741,10 +745,11 @@ export default function CohortAnalysisPage() {
           </h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <label htmlFor="cohort-min-checkouts" className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
                 Minimum checkouts
               </label>
               <input
+                id="cohort-min-checkouts"
                 type="number"
                 min={0}
                 max={100}
@@ -756,10 +761,11 @@ export default function CohortAnalysisPage() {
               />
             </div>
             <div>
-              <label className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <label htmlFor="cohort-inactive-days" className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
                 Inactive days threshold
               </label>
               <input
+                id="cohort-inactive-days"
                 type="number"
                 min={0}
                 max={365}

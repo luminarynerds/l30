@@ -690,7 +690,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                         max={60}
                         className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       />
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">
+                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                         Minutes after start time before marking as no-show
                       </p>
                     </div>

@@ -228,7 +228,7 @@ export default function StaffProcessingQueuePage() {
                   {/* Column Items */}
                   <div className="p-3 flex-1 space-y-2 overflow-y-auto max-h-[600px]">
                     {items.length === 0 && (
-                      <p className="text-sm text-earth-600 dark:text-earth-600 text-center py-6">
+                      <p className="text-sm text-earth-600 dark:text-earth-400 text-center py-6">
                         No items
                       </p>
                     )}
@@ -267,6 +267,7 @@ export default function StaffProcessingQueuePage() {
                               </div>
                               <button
                                 onClick={() => setExpandedCard(isExpanded ? null : item.copy_id)}
+                                aria-label={isExpanded ? t('aria.staffProcessingQueue.collapseDetails', 'Collapse details') : t('aria.staffProcessingQueue.expandDetails', 'Expand details')}
                                 className="text-earth-600 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300"
                               >
                                 {isExpanded ? (

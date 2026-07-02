@@ -151,7 +151,11 @@ else
         while IFS= read -r chunk; do
             TOTAL=$((TOTAL+1))
             check=$(docker exec l30-frontend sh -c \
-                "for ext in '' .br .gz; do
+                "[ -f $DIST_ROOT${chunk} ] || { echo MISSING:$DIST_ROOT${chunk}; exit 0; }
+                 # vite-plugin-compression2 only emits .br/.gz for assets >1KB
+                 # (vite.config.ts threshold); nginx serves smaller files plain.
+                 [ \$(wc -c < $DIST_ROOT${chunk}) -le 1024 ] && exit 0
+                 for ext in .br .gz; do
                      [ -f $DIST_ROOT${chunk}\$ext ] || echo MISSING:$DIST_ROOT${chunk}\$ext
                  done" 2>/dev/null)
             if [ -n "$check" ]; then

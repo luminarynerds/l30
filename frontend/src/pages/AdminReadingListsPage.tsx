@@ -124,9 +124,9 @@ export default function AdminReadingListsPage() {
 
         {/* Table */}
         {isLoading ? (
-          <div className="text-center py-12 text-earth-600">Loading...</div>
+          <div className="text-center py-12 text-earth-600 dark:text-earth-400">Loading...</div>
         ) : lists.length === 0 ? (
-          <div className="text-center py-12 text-earth-600">No reading lists found</div>
+          <div className="text-center py-12 text-earth-600 dark:text-earth-400">No reading lists found</div>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-lsc-border dark:border-earth-700">
             <table className="w-full text-sm">

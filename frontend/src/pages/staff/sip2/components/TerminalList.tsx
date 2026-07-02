@@ -71,6 +71,7 @@ export function TerminalList({
         <select
           value={terminalFilter}
           onChange={(e) => setTerminalFilter(e.target.value as "all" | "active" | "inactive")}
+          aria-label={t('aria.staffSIP2.filterTerminalsByStatus', 'Filter terminals by status')}
           className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         >
           <option value="all">All Terminals</option>
@@ -82,8 +83,9 @@ export function TerminalList({
       {/* Terminals list */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" />
+          <div role="status" aria-live="polite" className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+            <span className="sr-only">Loading terminals…</span>
           </div>
         ) : terminals.length === 0 ? (
           <div className="p-8 text-center">
@@ -195,6 +197,7 @@ export function TerminalList({
               <button
                 onClick={() => setTerminalPage(Math.max(1, terminalPage - 1))}
                 disabled={terminalPage === 1}
+                aria-label={t('aria.staffSIP2.previousPage', 'Previous page')}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -202,6 +205,7 @@ export function TerminalList({
               <button
                 onClick={() => setTerminalPage(Math.min(terminalTotalPages, terminalPage + 1))}
                 disabled={terminalPage === terminalTotalPages}
+                aria-label={t('aria.staffSIP2.nextPage', 'Next page')}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-5 h-5" />

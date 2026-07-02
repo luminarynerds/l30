@@ -5,6 +5,7 @@
 import { Loader2, Plus, Edit2, XCircle, Check, DoorOpen, Users, MapPin } from "lucide-react"
 import type { StaffRoom } from "../../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
+import { useTranslation } from '@/i18n'
 
 interface RoomListProps {
   rooms: StaffRoom[] | undefined
@@ -33,6 +34,7 @@ export function RoomList({
   isDeactivating,
   isActivating,
 }: RoomListProps) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Filters & Actions */}
@@ -41,6 +43,7 @@ export function RoomList({
           <select
             value={roomTypeFilter}
             onChange={(e) => onRoomTypeFilterChange(e.target.value)}
+            aria-label={t('aria.rooms.filterByRoomType', 'Filter by room type')}
             className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Room Types</option>
@@ -71,13 +74,14 @@ export function RoomList({
       </div>
 
       {/* Content */}
+      <div aria-live="polite">
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
         </div>
       ) : !rooms || rooms.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-          <DoorOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
+          <DoorOpen className="w-12 h-12 mx-auto mb-3 opacity-50" aria-hidden="true" />
           <p>No rooms found</p>
           <button
             onClick={onAddRoom}
@@ -135,7 +139,7 @@ export function RoomList({
                   </div>
                 )}
                 {room.building && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     {room.building}{room.floor ? ` - ${room.floor}` : ""}
                   </p>
                 )}
@@ -165,7 +169,7 @@ export function RoomList({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/50">
+              <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 {room.requires_approval && (
                   <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-800 dark:text-status-warning-400 rounded">
                     Requires Approval
@@ -205,6 +209,7 @@ export function RoomList({
           ))}
         </div>
       )}
+      </div>
     </div>
   )
 }

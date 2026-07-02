@@ -293,7 +293,13 @@ export default function StaffSupportTriagePage(): React.ReactElement {
                   onClick={() => setSelectedId(t.id)}
                 >
                   <td className="px-4 py-3 font-mono text-xs">
-                    {t.ticket_number}
+                    <button
+                      type="button"
+                      className="text-left underline-offset-2 hover:underline focus-visible:ring-2"
+                      onClick={() => setSelectedId(t.id)}
+                    >
+                      {t.ticket_number}
+                    </button>
                   </td>
                   <td className="px-4 py-3">
                     {t.category ? CATEGORY_LABELS[t.category] || t.category : "—"}

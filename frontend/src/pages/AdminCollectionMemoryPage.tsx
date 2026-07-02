@@ -48,6 +48,11 @@ export default function AdminCollectionMemoryPage(): React.ReactElement {
     <main>
       <h1>{t('collectionMemory.title')}</h1>
       <p>{t('collectionMemory.subtitle')}</p>
+      {/* Persistent live region: survives the loading/results swap below so
+          screen readers get one announcement instead of a torn-down node */}
+      <p role="status" aria-live="polite" className="sr-only">
+        {loading ? t('collectionMemory.loading') : t('collectionMemory.resultCount', { count: String(rows.length) })}
+      </p>
       {loading && <p>{t('collectionMemory.loading')}</p>}
       {error && <p role="alert">{error}</p>}
       {!loading && rows.length === 0 && !error && (

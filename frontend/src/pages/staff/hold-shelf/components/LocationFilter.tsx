@@ -17,6 +17,7 @@ export function LocationFilter({ pullList, selectedLocation, onLocationSelect }:
     <div className="mb-6 flex gap-2 flex-wrap">
       <button
         onClick={() => onLocationSelect(null)}
+        aria-pressed={selectedLocation === null}
         className={`px-4 py-2 rounded-lg font-medium transition-colors ${
           selectedLocation === null
             ? "bg-lsc-rose text-white"
@@ -29,6 +30,7 @@ export function LocationFilter({ pullList, selectedLocation, onLocationSelect }:
         <button
           key={loc.location}
           onClick={() => onLocationSelect(loc.location)}
+          aria-pressed={selectedLocation === loc.location}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             selectedLocation === loc.location
               ? "bg-lsc-rose text-white"

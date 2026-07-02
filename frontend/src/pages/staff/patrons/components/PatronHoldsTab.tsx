@@ -159,12 +159,12 @@ export function PatronHoldsTab({ holds, onCancelHold, onCheckoutHold }: PatronHo
                       </span>
                     )}
                     {hold.expires_at && displayStatus === "ready" && (
-                      <span className="text-status-warning-600 dark:text-status-warning-400">
+                      <span className="text-status-warning-700 dark:text-status-warning-400">
                         Pickup by {formatDate(hold.expires_at)}
                       </span>
                     )}
                     {hold.cancelled_at && (
-                      <span className="text-status-danger-500 dark:text-status-danger-400">
+                      <span className="text-status-danger-600 dark:text-status-danger-400">
                         Cancelled {formatDate(hold.cancelled_at)}
                       </span>
                     )}
@@ -172,7 +172,7 @@ export function PatronHoldsTab({ holds, onCancelHold, onCheckoutHold }: PatronHo
 
                   {/* Cancellation reason */}
                   {hold.cancellation_reason && (
-                    <p className="mt-1.5 text-xs text-status-danger-500/80 dark:text-status-danger-400/80 italic">
+                    <p className="mt-1.5 text-xs text-status-danger-700 dark:text-status-danger-300 italic">
                       Reason: {hold.cancellation_reason}
                     </p>
                   )}

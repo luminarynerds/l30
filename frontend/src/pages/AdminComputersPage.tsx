@@ -21,6 +21,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import type { StatusVariant } from '@/components/ui/StatusBadge'
 import { useTranslation } from '@/i18n/I18nContext'
 import AdminComputerMapArranger from '@/features/admin/AdminComputerMapArranger'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 type ComputerData = AdminComputer
 interface Branch { id: number; name: string }
@@ -191,10 +192,10 @@ export default function AdminComputersPage(): React.ReactElement {
                   <div>
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                       {comp.name}
-                      {!comp.is_active && <span className="ml-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/40">(inactive)</span>}
+                      {!comp.is_active && <span className="ml-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(inactive)</span>}
                     </h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{comp.location || '—'}</p>
-                    {comp.branch_name && <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/40">{comp.branch_name}</p>}
+                    {comp.branch_name && <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{comp.branch_name}</p>}
                   </div>
                   <div className="flex items-center gap-1">
                     <StatusBadge variant={statusVariant(comp.status)}>{comp.status.replace('_', ' ')}</StatusBadge>
@@ -221,10 +222,10 @@ export default function AdminComputersPage(): React.ReactElement {
         )}
 
         {showModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <ModalBackdrop onClose={() => { setShowModal(false); setEditing(null) }} labelledBy="admin-computers-modal-title">
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
+                <h3 id="admin-computers-modal-title" className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{editing ? 'Edit Computer' : 'Add Computer'}</h3>
                 <button onClick={() => { setShowModal(false); setEditing(null) }}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
@@ -252,7 +253,7 @@ export default function AdminComputersPage(): React.ReactElement {
                 </div>
               </form>
             </div>
-          </div>
+          </ModalBackdrop>
         )}
         </>)}
         {view === 'map' && <AdminComputerMapArranger />}

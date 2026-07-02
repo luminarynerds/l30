@@ -121,6 +121,7 @@ export default function FlagDetailModal({ flag, onClose, onResolve, onModerateRe
           </div>
           <button
             onClick={onClose}
+            aria-label={t('aria.flagDetailModal.close', 'Close')}
             className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
           >
             <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />

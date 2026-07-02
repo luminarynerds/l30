@@ -94,6 +94,7 @@ export function ReservationList({
         <select
           value={reservationStatus}
           onChange={(e) => onStatusFilterChange(e.target.value)}
+          aria-label={t('aria.reservationList.filterByStatus', 'Filter by status')}
           className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
         >
           {RESERVATION_STATUSES.map((s) => (
@@ -104,8 +105,9 @@ export function ReservationList({
         </select>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From</label>
+          <label htmlFor="reservation-date-from" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From</label>
           <input
+            id="reservation-date-from"
             type="date"
             value={reservationDateFrom}
             onChange={(e) => onDateFromChange(e.target.value)}
@@ -114,8 +116,9 @@ export function ReservationList({
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To</label>
+          <label htmlFor="reservation-date-to" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To</label>
           <input
+            id="reservation-date-to"
             type="date"
             value={reservationDateTo}
             onChange={(e) => onDateToChange(e.target.value)}
@@ -138,13 +141,14 @@ export function ReservationList({
       </div>
 
       {/* Reservations Table */}
+      <div aria-live="polite">
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
         </div>
       ) : !reservations || reservations.length === 0 ? (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
+          <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" aria-hidden="true" />
           <p>No reservations found</p>
           {(reservationStatus || reservationDateFrom || reservationDateTo) && (
             <p className="text-sm mt-1">{t('reservationList.tryAdjustingYourFilters')}</p>
@@ -177,7 +181,7 @@ export function ReservationList({
                       <div>
                         {reservation.patron_name || reservation.contact_name || "Unknown"}
                         {reservation.attendee_count && (
-                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 ml-1">
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
                             ({reservation.attendee_count} attendees)
                           </span>
                         )}
@@ -214,6 +218,7 @@ export function ReservationList({
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }

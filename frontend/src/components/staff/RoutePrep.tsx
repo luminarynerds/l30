@@ -71,7 +71,11 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
 
   if (status === 'returned') {
     return (
-      <div className="rounded-lg border border-status-info-200 dark:border-status-info-800 bg-status-info-50 dark:bg-status-info-900/20 p-4">
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-lg border border-status-info-200 dark:border-status-info-800 bg-status-info-50 dark:bg-status-info-900/20 p-4"
+      >
         <div className="flex items-center gap-2">
           <Loader2 className="w-5 h-5 text-status-info-600 dark:text-status-info-400 animate-spin" />
           <span className="font-semibold text-status-info-900 dark:text-status-info-200">
@@ -118,7 +122,10 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 p-2 mb-3 rounded bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800">
+        <div
+          role="alert"
+          className="flex items-start gap-2 p-2 mb-3 rounded bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800"
+        >
           <AlertTriangle className="w-4 h-4 text-status-danger-600 mt-0.5 shrink-0" />
           <span className="text-sm text-status-danger-800 dark:text-status-danger-300">{error}</span>
         </div>
@@ -140,7 +147,7 @@ export function RoutePrep({ branchId, branchName }: RoutePrepProps) {
         {isReady && !confirmDepart && (
           <button
             onClick={() => setConfirmDepart(true)}
-            className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-600 hover:bg-status-warning-700 text-white transition-colors"
+            className="px-3 py-1.5 text-sm font-medium rounded bg-status-warning-700 hover:bg-status-warning-800 text-white transition-colors"
           >
             Depart
           </button>

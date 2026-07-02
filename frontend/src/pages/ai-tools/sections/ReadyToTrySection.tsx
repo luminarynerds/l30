@@ -25,7 +25,7 @@ export default function ReadyToTrySection(): React.ReactElement {
         <Link
           to="/branches"
           className={clsx(
-            'inline-flex items-center justify-center px-6 py-3 bg-lsc-rose text-lsc-white rounded-xl font-semibold hover:bg-lsc-rose/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
+            'inline-flex items-center justify-center px-6 py-3 bg-lsc-rose text-white rounded-xl font-semibold hover:bg-lsc-rose/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2',
             MAGNETIC_HOVER,
           )}
         >

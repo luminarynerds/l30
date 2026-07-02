@@ -114,7 +114,7 @@ export function PatronOnboardingStatus({
   } else if (skipped) {
     statusIcon = <SkipForward className="w-4 h-4 text-status-warning-500" />
     statusText = "Skipped"
-    statusColor = "text-status-warning-600 dark:text-status-warning-400"
+    statusColor = "text-status-warning-800 dark:text-status-warning-400"
   } else {
     statusIcon = <Circle className="w-4 h-4 text-status-info-500" />
     statusText = "Not Started"

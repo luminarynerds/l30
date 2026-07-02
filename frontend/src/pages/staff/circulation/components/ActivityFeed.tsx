@@ -71,8 +71,8 @@ export function ActivityFeed({ entries }: ActivityFeedProps): React.ReactElement
             <div key={entry.id} className="flex items-center gap-2 py-1 text-xs">
               <Icon className={`w-3.5 h-3.5 shrink-0 ${COLOR_MAP[entry.type]}`} aria-hidden="true" />
               <span className="flex-1 truncate text-lsc-dark dark:text-lsc-cream">{entry.title}</span>
-              {entry.barcode && <code className="text-lsc-dark/40 dark:text-lsc-cream/40 font-mono hidden sm:block">{entry.barcode}</code>}
-              <span className="text-lsc-dark/40 dark:text-lsc-cream/40 tabular-nums shrink-0">{formatTime(entry.timestamp)}</span>
+              {entry.barcode && <code className="text-lsc-dark/70 dark:text-lsc-cream/70 font-mono hidden sm:block">{entry.barcode}</code>}
+              <span className="text-lsc-dark/70 dark:text-lsc-cream/70 tabular-nums shrink-0">{formatTime(entry.timestamp)}</span>
             </div>
           )
         })}

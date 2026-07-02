@@ -324,7 +324,12 @@ export default function CatalogSearchBar({
                 </span>
               )}
               {suggestion.is_available && (
-                <span className="w-2 h-2 rounded-full bg-status-success-400 flex-shrink-0" aria-label={t('catalog.availabilityIndicator')} role="img" />
+                <span className="flex items-center gap-1 flex-shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-status-success-700" aria-hidden="true" />
+                  <span className="text-xs text-status-success-700 dark:text-status-success-400">
+                    {t('catalog.availabilityIndicator', 'Available')}
+                  </span>
+                </span>
               )}
             </button>
           ))}

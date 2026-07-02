@@ -84,7 +84,7 @@ interface PatronAccountSectionProps {
 }
 
 export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
-  const { language } = useTranslation()
+  const { t, language } = useTranslation()
   const formatCurrency = (value: string | number): string => formatCurrencyI18n(Number(value), language, 'USD')
   const queryClient = useQueryClient()
   const [showDeposit, setShowDeposit] = useState(false)
@@ -145,8 +145,9 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
             Prepaid Account
           </h3>
         </div>
-        <div className="flex items-center justify-center py-4">
-          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" />
+        <div role="status" aria-live="polite" className="flex items-center justify-center py-4">
+          <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+          <span className="sr-only">Loading account…</span>
         </div>
       </div>
     )
@@ -212,6 +213,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
             <input
               type="number"
               placeholder="Amount"
+              aria-label={t('aria.patronAccount.depositAmount', 'Deposit amount')}
               min={0.01}
               max={1000}
               step={0.01}
@@ -222,6 +224,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
+              aria-label={t('aria.patronAccount.paymentMethod', 'Payment method')}
               className="px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             >
               {PAYMENT_METHODS.map((m) => (
@@ -232,6 +235,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
           <input
             type="text"
             placeholder="Notes (optional)"
+            aria-label={t('aria.patronAccount.depositNotes', 'Deposit notes')}
             value={depositNotes}
             onChange={(e) => setDepositNotes(e.target.value)}
             maxLength={500}
@@ -254,8 +258,9 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
           <ArrowUpDown className="w-3.5 h-3.5" /> Recent Transactions
         </h4>
         {isLoadingTx ? (
-          <div className="flex items-center justify-center py-3">
-            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
+          <div role="status" aria-live="polite" className="flex items-center justify-center py-3">
+            <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+            <span className="sr-only">Loading transactions…</span>
           </div>
         ) : transactions && transactions.items.length > 0 ? (
           <div className="space-y-1">

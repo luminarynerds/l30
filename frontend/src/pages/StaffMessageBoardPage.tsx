@@ -283,7 +283,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
 
         <div className="space-y-6">
             {error && (
-              <div className="bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 p-3 rounded-lg text-sm">
+              <div role="alert" className="bg-status-danger-50 dark:bg-status-danger-900/30 text-status-danger-700 dark:text-status-danger-300 p-3 rounded-lg text-sm">
                 {error}
                 <button onClick={() => setError(null)} className="ml-2 underline">dismiss</button>
               </div>
@@ -297,8 +297,9 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                 </h2>
                 <form onSubmit={handleSubmitPost} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Title</label>
+                    <label htmlFor="message-board-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Title</label>
                     <input
+                      id="message-board-title"
                       type="text"
                       value={formTitle}
                       onChange={e => setFormTitle(e.target.value)}
@@ -309,8 +310,9 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Category</label>
+                      <label htmlFor="message-board-category" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Category</label>
                       <select
+                        id="message-board-category"
                         value={formCategory}
                         onChange={e => setFormCategory(e.target.value)}
                         className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose"
@@ -336,8 +338,9 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Content</label>
+                    <label htmlFor="message-board-content" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Content</label>
                     <textarea
+                      id="message-board-content"
                       value={formContent}
                       onChange={e => setFormContent(e.target.value)}
                       rows={6}
@@ -490,6 +493,7 @@ export default function StaffMessageBoardPage(): React.ReactElement {
                       <select
                         value={categoryFilter}
                         onChange={e => { setCategoryFilter(e.target.value); setPage(1) }}
+                        aria-label={t('aria.staffMessageBoard.filterByCategory', 'Filter by category')}
                         className="text-sm px-2 py-1.5 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
                       >
                         <option value="">All Categories</option>

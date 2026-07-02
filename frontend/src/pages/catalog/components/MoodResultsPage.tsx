@@ -137,7 +137,7 @@ export default function MoodResultsPage() {
 
       {/* Error */}
       {error && (
-        <div className="text-center py-12">
+        <div className="text-center py-12" role="alert">
           <p className="text-sm text-status-danger-600 dark:text-status-danger-400 mb-3">{error}</p>
           <button
             onClick={() => window.location.reload()}

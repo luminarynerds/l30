@@ -562,16 +562,17 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               <h3 id="edi-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}
               </h3>
-              <button onClick={() => setShowProfileModal(false)} className="p-1">
+              <button onClick={() => setShowProfileModal(false)} aria-label={t('aria.adminEdiSettings.close', 'Close')} className="p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  Vendor <span className="text-status-danger-500" aria-hidden="true">*</span>
+                <label htmlFor="edi-vendor" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  Vendor <span className="text-status-danger-600" aria-hidden="true">*</span>
                 </label>
                 <select
+                  id="edi-vendor"
                   value={profileForm.vendor_id || 0}
                   onChange={(e) => setProfileForm({ ...profileForm, vendor_id: parseInt(e.target.value) || 0 })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -584,10 +585,11 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="edi-standard" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     EDI Standard
                   </label>
                   <select
+                    id="edi-standard"
                     value={profileForm.edi_standard}
                     onChange={(e) => setProfileForm({ ...profileForm, edi_standard: e.target.value as "edifact" | "x12" })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -597,10 +599,11 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="edi-protocol" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Protocol
                   </label>
                   <select
+                    id="edi-protocol"
                     value={profileForm.transport_protocol}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_protocol: e.target.value as ediApi.TransportProtocol })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
@@ -615,10 +618,11 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="edi-host" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Host
                   </label>
                   <input
+                    id="edi-host"
                     type="text"
                     value={profileForm.transport_host || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_host: e.target.value })}
@@ -626,10 +630,11 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="edi-port" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Port
                   </label>
                   <input
+                    id="edi-port"
                     type="number"
                     value={profileForm.transport_port || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, ...(parseInt(e.target.value) ? { transport_port: parseInt(e.target.value) } : {}) })}

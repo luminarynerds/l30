@@ -94,7 +94,7 @@ export function PatronSearchSection({
       <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">{t('staffCirculation.findPatron')}</h2>
       <form onSubmit={handlePatronSearch} className="flex gap-2">
         <input ref={searchInputRef} type="text" value={patronQuery} onChange={(e) => { setPatronQuery(e.target.value); setShowAll(false) }} onFocus={() => setIsFocused(true)} onBlur={() => setTimeout(() => setIsFocused(false), 200)} onKeyDown={handleInputKeyDown} aria-label={t('staffCirculation.searchPatronsByNameEmail')} placeholder={t('staffCirculation.searchByNameEmailOr')} className="flex-1 px-3 md:px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent text-sm md:text-base" />
-        <button type="submit" disabled={isSearching} className="px-3 md:px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">{t('staffCirculation.search')}</span></button>
+        <button type="submit" disabled={isSearching} aria-label={t('staffCirculation.search')} className="px-3 md:px-4 py-2 bg-lsc-rose hover:bg-lsc-rose/90 disabled:bg-lsc-rose/50 text-white rounded-xl font-medium flex items-center gap-2 text-sm md:text-base">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}<span className="hidden sm:inline">{t('staffCirculation.search')}</span></button>
       </form>
       {/* Screen reader announcement for search results */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
@@ -104,7 +104,7 @@ export function PatronSearchSection({
       </div>
       {showRecent && (
         <div className="mt-4 space-y-2">
-          <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 flex items-center gap-1"><Clock aria-hidden="true" className="w-3 h-3" />{t('staffCirculation.recentLabel')}</p>
+          <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1"><Clock aria-hidden="true" className="w-3 h-3" />{t('staffCirculation.recentLabel')}</p>
           <div className="space-y-1" role="listbox" aria-label={t('staffCirculation.recentPatronsListLabel')}>
             {recentPatrons.map((patron) => (
               <button key={patron.id} onClick={() => selectPatron(patron)} role="option" aria-selected={false} className="w-full flex items-center gap-3 p-2.5 rounded-xl transition-colors text-left bg-lsc-cream/50 dark:bg-lsc-brown/30 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">

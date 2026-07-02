@@ -267,8 +267,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={labelClass}>{t('patronProfileTab.firstName')}</label>
+                <label htmlFor="patron-profile-first-name" className={labelClass}>{t('patronProfileTab.firstName')}</label>
                 <input
+                  id="patron-profile-first-name"
                   type="text"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -277,8 +278,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 />
               </div>
               <div>
-                <label className={labelClass}>{t('patronProfileTab.lastName')}</label>
+                <label htmlFor="patron-profile-last-name" className={labelClass}>{t('patronProfileTab.lastName')}</label>
                 <input
+                  id="patron-profile-last-name"
                   type="text"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -288,8 +290,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               </div>
             </div>
             <div>
-              <label className={labelClass}>{t('patronProfileTab.email')}</label>
+              <label htmlFor="patron-profile-email" className={labelClass}>{t('patronProfileTab.email')}</label>
               <input
+                id="patron-profile-email"
                 type="email"
                 value={patron.email ?? patron.email_masked ?? ""}
                 disabled
@@ -298,8 +301,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/60 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
             </div>
             <div>
-              <label className={labelClass}>{t('patronProfileTab.phone')}</label>
+              <label htmlFor="patron-profile-phone" className={labelClass}>{t('patronProfileTab.phone')}</label>
               <input
+                id="patron-profile-phone"
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -308,8 +312,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               />
             </div>
             <div>
-              <label className={labelClass}>{t('patronProfileTab.address')}</label>
+              <label htmlFor="patron-profile-address" className={labelClass}>{t('patronProfileTab.address')}</label>
               <textarea
+                id="patron-profile-address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 maxLength={500}
@@ -333,8 +338,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 <div className="space-y-3 mt-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={labelClass}>Date of Birth</label>
+                      <label htmlFor="patron-profile-dob" className={labelClass}>Date of Birth</label>
                       <input
+                        id="patron-profile-dob"
                         type="date"
                         value={dateOfBirth}
                         onChange={(e) => setDateOfBirth(e.target.value)}
@@ -342,8 +348,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                       />
                     </div>
                     <div>
-                      <label className={labelClass}>Preferred Contact Method</label>
+                      <label htmlFor="patron-profile-preferred-contact" className={labelClass}>Preferred Contact Method</label>
                       <select
+                        id="patron-profile-preferred-contact"
                         value={preferredContact}
                         onChange={(e) => setPreferredContact(e.target.value)}
                         className={inputClass}
@@ -356,8 +363,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                     </div>
                   </div>
                   <div>
-                    <label className={labelClass}>Language Preference</label>
+                    <label htmlFor="patron-profile-language" className={labelClass}>Language Preference</label>
                     <input
+                      id="patron-profile-language"
                       type="text"
                       value={languagePreference}
                       onChange={(e) => setLanguagePreference(e.target.value)}
@@ -367,8 +375,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                     />
                   </div>
                   <div>
-                    <label className={labelClass}>Accessibility Needs</label>
+                    <label htmlFor="patron-profile-accessibility-needs" className={labelClass}>Accessibility Needs</label>
                     <textarea
+                      id="patron-profile-accessibility-needs"
                       value={accessibilityNeeds}
                       onChange={(e) => setAccessibilityNeeds(e.target.value)}
                       rows={2}
@@ -378,8 +387,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className={labelClass}>Emergency Contact Name</label>
+                      <label htmlFor="patron-profile-emergency-contact-name" className={labelClass}>Emergency Contact Name</label>
                       <input
+                        id="patron-profile-emergency-contact-name"
                         type="text"
                         value={emergencyContactName}
                         onChange={(e) => setEmergencyContactName(e.target.value)}
@@ -388,8 +398,9 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                       />
                     </div>
                     <div>
-                      <label className={labelClass}>Emergency Contact Phone</label>
+                      <label htmlFor="patron-profile-emergency-contact-phone" className={labelClass}>Emergency Contact Phone</label>
                       <input
+                        id="patron-profile-emergency-contact-phone"
                         type="tel"
                         value={emergencyContactPhone}
                         onChange={(e) => setEmergencyContactPhone(e.target.value)}
@@ -429,7 +440,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             {(patron.date_of_birth || patron.preferred_contact_method || patron.language_preference || patron.accessibility_needs || patron.emergency_contact_name) && (
               <>
                 <div className="border-t border-sage/20 pt-3 mt-3">
-                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/40 mb-2">Additional Details</p>
+                  <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Additional Details</p>
                 </div>
                 {patron.date_of_birth && (
                   <p>

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState, useMemo } from 'react'
+import { t } from '../../i18n'
 import { useQuery } from '@tanstack/react-query'
 import { Library, RefreshCw, DollarSign, BookOpen, Calendar, TrendingUp, TrendingDown, Save, Check } from 'lucide-react'
 import { AdminShell } from '../../components/shells'
@@ -161,6 +162,7 @@ export default function CollectionAnalyticsPage() {
           <button
             key={p.key}
             onClick={() => setPreset(p.key)}
+            aria-pressed={preset === p.key}
             className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
               preset === p.key
                 ? 'bg-lsc-rose text-white'
@@ -176,6 +178,7 @@ export default function CollectionAnalyticsPage() {
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
+              aria-label={t('aria.collectionAnalytics.startDate', 'Start date')}
               className="px-2 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
             <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">to</span>
@@ -183,23 +186,25 @@ export default function CollectionAnalyticsPage() {
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
+              aria-label={t('aria.collectionAnalytics.endDate', 'End date')}
               className="px-2 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
         )}
-        <button
-          type="button"
-          onClick={handleSaveView}
-          aria-label="Save current date range as the default view"
-          className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose transition-colors"
-        >
-          {viewSaved ? (
-            <Check className="w-4 h-4" aria-hidden="true" />
-          ) : (
-            <Save className="w-4 h-4" aria-hidden="true" />
-          )}
-          {viewSaved ? 'Saved' : 'Save this view'}
-        </button>
+        <span role="status" aria-live="polite" className="ml-auto">
+          <button
+            type="button"
+            onClick={handleSaveView}
+            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-rose hover:text-lsc-rose transition-colors"
+          >
+            {viewSaved ? (
+              <Check className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Save className="w-4 h-4" aria-hidden="true" />
+            )}
+            {viewSaved ? 'Saved' : 'Save this view'}
+          </button>
+        </span>
       </div>
 
       {/* Stats Cards */}

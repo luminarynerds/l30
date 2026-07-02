@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { fetchApi } from '@/api/fetchApi';
+import { useToast } from '@/hooks/useToast'
 import {
   Play, Pause, Trash2, Eye, CheckCircle2,
   XCircle, AlertTriangle, Zap, GitBranch, Timer, Bell,
@@ -333,6 +334,8 @@ function WorkflowDetail({
             <div key={exec.id} className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <button
                 onClick={() => setExpandedExec(expandedExec === exec.id ? null : exec.id)}
+                aria-expanded={expandedExec === exec.id}
+                aria-controls={`workflow-exec-panel-${exec.id}`}
                 className="w-full flex items-center justify-between p-3 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
               >
                 <div className="flex items-center gap-3">
@@ -353,7 +356,7 @@ function WorkflowDetail({
                 )}
               </button>
               {expandedExec === exec.id && exec.step_results && (
-                <div className="border-t border-lsc-border dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
+                <div id={`workflow-exec-panel-${exec.id}`} className="border-t border-lsc-border dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
                   {exec.step_results.map((sr, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs">
                       <span className={`mt-0.5 ${
@@ -441,6 +444,7 @@ function TemplatesPanel({ onInstantiate }: { onInstantiate: (key: string) => voi
 
 export default function StaffWorkflowsPage() {
   const queryClient = useQueryClient()
+  const { toast } = useToast()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [tab, setTab] = useState<'workflows' | 'templates'>('workflows')
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
@@ -465,6 +469,10 @@ export default function StaffWorkflowsPage() {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
       queryClient.invalidateQueries({ queryKey: ['workflow-executions', selectedId] })
       queryClient.invalidateQueries({ queryKey: ['workflow-detail', selectedId] })
+      toast({ message: 'Workflow run started', type: 'success' })
+    },
+    onError: () => {
+      toast({ message: 'Failed to run workflow', type: 'error' })
     },
   })
 
@@ -473,6 +481,10 @@ export default function StaffWorkflowsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
       queryClient.invalidateQueries({ queryKey: ['workflow-detail', selectedId] })
+      toast({ message: 'Workflow status updated', type: 'success' })
+    },
+    onError: () => {
+      toast({ message: 'Failed to update workflow status', type: 'error' })
     },
   })
 
@@ -492,11 +504,13 @@ export default function StaffWorkflowsPage() {
     },
     onSuccess: () => {
       setSelectedId(null)
+      toast({ message: 'Workflow deleted', type: 'success' })
     },
     onError: (_err, _id, context) => {
       if (context?.previous) {
         queryClient.setQueryData(context.queryKey, context.previous)
       }
+      toast({ message: 'Failed to delete workflow', type: 'error' })
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
@@ -509,6 +523,10 @@ export default function StaffWorkflowsPage() {
     onSuccess: () => {
       setTab('workflows')
       queryClient.invalidateQueries({ queryKey: ['workflows'] })
+      toast({ message: 'Workflow created from template', type: 'success' })
+    },
+    onError: () => {
+      toast({ message: 'Failed to create workflow from template', type: 'error' })
     },
   })
 
@@ -643,7 +661,7 @@ export default function StaffWorkflowsPage() {
                   ) : (
                     <button
                       onClick={() => setConfirmDeleteId(selectedWorkflow.id)}
-                      className="text-xs text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 dark:hover:text-status-danger-400 flex items-center gap-1"
+                      className="text-xs text-status-danger-600 hover:text-status-danger-700 dark:text-status-danger-300 dark:hover:text-status-danger-400 flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete workflow

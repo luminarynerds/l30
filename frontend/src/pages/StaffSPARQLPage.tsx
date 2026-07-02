@@ -247,7 +247,7 @@ LIMIT 10`)
 
           {/* Error Message */}
           {error && (
-            <div className="bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
+            <div role="alert" className="bg-status-danger-50 dark:bg-status-danger-900/30 border border-status-danger-200 dark:border-status-danger-800 rounded-xl p-4">
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-status-danger-500 mt-0.5" />
                 <div>

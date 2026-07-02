@@ -141,6 +141,8 @@ function ReviewCard({ audiobook, onAction }: {
         <div className="bg-lsc-dark/5 dark:bg-earth-700 p-4 rounded-lg flex items-center gap-4">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
+            aria-label={isPlaying ? t('aria.staffAudiobookReview.pausePreview', 'Pause preview') : t('aria.staffAudiobookReview.playPreview', 'Play preview')}
+            aria-pressed={isPlaying}
             className="p-3 bg-lsc-rose text-white rounded-full hover:bg-lsc-rose/90 transition-colors"
           >
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
@@ -181,6 +183,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder={t('placeholder.staffAudiobookReview.optionalApprovalNotes')}
+                  aria-label={t('aria.staffAudiobookReview.approvalNotes', 'Approval notes')}
                   className="w-full text-sm p-2 border border-status-success-200 dark:border-status-success-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
@@ -202,6 +205,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
                   placeholder={t('staffAudiobookReview.whatNeedsToBeRevised')}
+                  aria-label={t('aria.staffAudiobookReview.requestedChanges', 'Requested changes')}
                   className="w-full text-sm p-2 border border-status-warning-200 dark:border-status-warning-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
@@ -224,6 +228,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder={t('staffAudiobookReview.whyIsThisAudiobookBeing')}
+                  aria-label={t('aria.staffAudiobookReview.rejectionReason', 'Rejection reason')}
                   className="w-full text-sm p-2 border border-status-danger-200 dark:border-status-danger-800 rounded bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button

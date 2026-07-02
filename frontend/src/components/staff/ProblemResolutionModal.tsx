@@ -212,6 +212,7 @@ export default function ProblemResolutionModal({
           </div>
           <button
             onClick={onClose}
+            aria-label={t('aria.addRoleModal.closeModal')}
             className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-earth-600 dark:hover:text-earth-300 flex-shrink-0"
             disabled={actionInProgress}
           >
@@ -306,9 +307,10 @@ export default function ProblemResolutionModal({
                   {selectedAction.required_input === "item_to_return_id" ? (
                     // Show list of current checkouts
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.problemResolution.selectItemToReturn')}</label>
+                      <label htmlFor="return-item-select" className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.problemResolution.selectItemToReturn')}</label>
                       {problem.context.items_checked_out?.length > 0 ? (
                         <select
+                          id="return-item-select"
                           value={inputValue}
                           onChange={(e) => setInputValue(e.target.value)}
                           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-sm"

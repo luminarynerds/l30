@@ -333,13 +333,20 @@ export function FederatedSearchBox({
                       </span>
                     </div>
                     {recentSearches.slice(0, 5).map((search, index) => (
-                      <button
+                      <div
                         key={`recent-${search.query}`}
                         id={`suggestion-${index}`}
+                        tabIndex={-1}
                         onClick={() => handleSuggestionSelect(search.query)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            handleSuggestionSelect(search.query)
+                          }
+                        }}
                         onMouseEnter={() => setSelectedSuggestionIndex(index)}
                         className={clsx(
-                          'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group',
+                          'w-full text-left px-4 py-2 text-sm transition-colors flex items-center justify-between group cursor-pointer',
                           'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-lsc-rose',
                           index === selectedSuggestionIndex
                             ? 'bg-earth-100 dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'
@@ -363,7 +370,7 @@ export function FederatedSearchBox({
                         >
                           <X className="w-3 h-3" aria-hidden="true" />
                         </button>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 )}

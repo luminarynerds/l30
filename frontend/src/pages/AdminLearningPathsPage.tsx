@@ -91,8 +91,9 @@ export default function AdminLearningPathsPage() {
                     <Link
                       to={`/staff/admin/learning-paths/${path.id}/edit`}
                       className="text-lsc-rose hover:text-lsc-rose/80 mr-4"
+                      aria-label={`Edit learning path ${path.title}`}
                     >
-                      <Edit className="w-5 h-5 inline" />
+                      <Edit className="w-5 h-5 inline" aria-hidden="true" />
                     </Link>
                     <button
                       onClick={() => setDeleteConfirm({ id: path.id, title: path.title })}

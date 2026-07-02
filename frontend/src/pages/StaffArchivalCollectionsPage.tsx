@@ -377,7 +377,7 @@ function CollectionFormModal({ mode, collection, onClose, onSaved }: ModalProps)
   const labelClass = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
 
   return (
-    <ModalBackdrop onClose={onClose}>
+    <ModalBackdrop onClose={onClose} title={mode === 'create' ? 'New archival collection' : 'Edit collection'}>
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 max-w-3xl w-full max-h-[90vh] overflow-y-auto"
@@ -604,7 +604,7 @@ function ImportEAD3Modal({ onClose, onImported }: ImportProps): React.ReactEleme
   const labelClass = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
 
   return (
-    <ModalBackdrop onClose={onClose}>
+    <ModalBackdrop onClose={onClose} title="Import EAD3 finding aid">
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 max-w-3xl w-full max-h-[90vh] overflow-y-auto"

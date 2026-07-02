@@ -86,8 +86,9 @@ export default function AdminLearningPathFormPage() {
     >
       <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-8 space-y-6 border border-lsc-border dark:border-earth-700">
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Title *</label>
+          <label htmlFor="learning-path-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Title *</label>
           <input
+            id="learning-path-title"
             type="text"
             required
             value={formData.title}
@@ -97,8 +98,9 @@ export default function AdminLearningPathFormPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Description</label>
+          <label htmlFor="learning-path-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Description</label>
           <textarea
+            id="learning-path-description"
             rows={4}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -138,8 +140,9 @@ export default function AdminLearningPathFormPage() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Estimated Hours</label>
+            <label htmlFor="learning-path-hours" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Estimated Hours</label>
             <input
+              id="learning-path-hours"
               type="number"
               value={formData.estimated_hours}
               onChange={(e) => setFormData({ ...formData, estimated_hours: e.target.value })}
@@ -171,8 +174,9 @@ export default function AdminLearningPathFormPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Tags (comma-separated)</label>
+          <label htmlFor="learning-path-tags" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Tags (comma-separated)</label>
           <input
+            id="learning-path-tags"
             type="text"
             value={formData.tags}
             onChange={(e) => setFormData({ ...formData, tags: e.target.value })}

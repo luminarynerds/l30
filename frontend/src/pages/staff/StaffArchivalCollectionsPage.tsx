@@ -101,15 +101,13 @@ function TreeNode({
   const hasChildren = node.children.length > 0
   return (
     <div>
-      <button
-        type="button"
-        className={`w-full text-left flex items-center gap-1 py-1 pr-2 rounded-lg ${
+      <div
+        className={`w-full flex items-center gap-1 py-1 pr-2 rounded-lg ${
           isSelected
             ? "bg-lsc-rose/10 text-lsc-dark dark:text-lsc-cream"
             : "hover:bg-lsc-cream dark:hover:bg-earth-700"
         }`}
         style={{ paddingLeft: `${depth * 14 + 6}px` }}
-        onClick={() => onSelect(node.id)}
       >
         {hasChildren ? (
           <button
@@ -130,15 +128,21 @@ function TreeNode({
         ) : (
           <span className="w-5" />
         )}
-        <FolderTree className="w-4 h-4 text-lsc-rose" />
-        <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
-          {node.title || node.name}
-        </span>
-        <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-          {levelLabel(node.level)}
-          {node.item_count > 0 ? ` · ${node.item_count}` : ""}
-        </span>
-      </button>
+        <button
+          type="button"
+          className="flex-1 min-w-0 text-left flex items-center gap-1"
+          onClick={() => onSelect(node.id)}
+        >
+          <FolderTree className="w-4 h-4 text-lsc-rose" />
+          <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+            {node.title || node.name}
+          </span>
+          <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            {levelLabel(node.level)}
+            {node.item_count > 0 ? ` · ${node.item_count}` : ""}
+          </span>
+        </button>
+      </div>
       {open &&
         node.children.map((child) => (
           <TreeNode

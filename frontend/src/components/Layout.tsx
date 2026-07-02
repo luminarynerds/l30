@@ -628,7 +628,7 @@ export default function Layout({ staffShell = false }: LayoutProps = {}): React.
               <button
                 type="button"
                 onClick={() => updateAccessibilitySetting('blinders', false)}
-                className="ml-auto underline underline-offset-2 text-white hover:no-underline focus-visible:outline-none"
+                className="ml-auto underline underline-offset-2 text-white hover:no-underline focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
               >
                 {t('components.layout.turnOff')}
               </button>

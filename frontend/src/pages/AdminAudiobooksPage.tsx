@@ -11,6 +11,7 @@ import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types';
 import api from '@/lib/api-client'
+import { t } from '@/i18n'
 import {
   TrendingUp,
   TrendingDown,
@@ -178,6 +179,7 @@ export default function AdminAudiobooksPage() {
             <select
               value={statusFilter || ''}
               onChange={(e) => setStatusFilter(e.target.value || undefined)}
+              aria-label={t('aria.adminAudiobooks.filterByStatus', 'Filter by status')}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
             >
               <option value="">All Status</option>
@@ -189,6 +191,7 @@ export default function AdminAudiobooksPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
+              aria-label={t('aria.adminAudiobooks.sortBy', 'Sort by')}
               className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm"
             >
               <option value="created_at">Newest</option>

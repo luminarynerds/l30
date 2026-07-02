@@ -117,7 +117,7 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
           </span>
         )}
         {dueSoonCount > 0 && (
-          <span className="flex items-center gap-1 text-status-warning-600 dark:text-status-warning-400">
+          <span className="flex items-center gap-1 text-status-warning-700 dark:text-status-warning-400">
             <span className="w-2 h-2 rounded-full bg-status-warning-500 inline-block" aria-hidden="true" />
             {dueSoonCount} due soon
           </span>
@@ -177,12 +177,12 @@ export function PatronCheckoutsTab({ checkouts, onRenew, onCheckIn }: PatronChec
                     {config.label}
                   </span>
                   {dueStatus === "overdue" && (
-                    <span className="text-xs text-status-danger-500 dark:text-status-danger-400 font-medium">
+                    <span className="text-xs text-status-danger-600 dark:text-status-danger-400 font-medium">
                       {getDaysOverdue(checkout.due_date)} day{getDaysOverdue(checkout.due_date) !== 1 ? "s" : ""} overdue
                     </span>
                   )}
                   {dueStatus === "due-soon" && (
-                    <span className="text-xs text-status-warning-500 dark:text-status-warning-400 font-medium">
+                    <span className="text-xs text-status-warning-700 dark:text-status-warning-400 font-medium">
                       {getDaysUntilDue(checkout.due_date)} day{getDaysUntilDue(checkout.due_date) !== 1 ? "s" : ""} left
                     </span>
                   )}

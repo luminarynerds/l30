@@ -1381,7 +1381,8 @@
       "noExactMatches": "No exact matches — try different choices!",
       "startOver": "Start over",
       "tryAgain": "Try again",
-      "finding": "Finding something for you..."
+      "finding": "Finding something for you...",
+      "resultCount": "{{count}} items shown"
     },
     "shelves": {
       "quickAndGentle": "Quick & gentle",
@@ -1647,6 +1648,7 @@
     "imageOf": "{title} image",
     "isbn": "ISBN",
     "listNamePlaceholder": "List name...",
+    "loading": "Item details",
     "loadingDetails": "Loading item details",
     "loadingSimilarItems": "Loading similar items",
     "location": "Location",
@@ -6322,6 +6324,7 @@
     "title": "Collection memory -- annual",
     "subtitle": "How our collection has accumulated over time, by year, use case, and weeding condition.",
     "loading": "Loading...",
+    "resultCount": "{{count}} rows loaded",
     "empty": "No rationale data yet. Items get represented here as staff catalog with rationale.",
     "colYear": "Year",
     "colUseCase": "Use case",
@@ -7843,6 +7846,7 @@
   },
   "ebooks": {
     "mostAccessedThisMonth": "Most accessed this month",
+    "sortBy": "Sort eBooks by",
     "tryADifferentSearchTerm": "Try a different search term"
   },
   "emergencyOperationsAssessment": {
@@ -9772,6 +9776,7 @@
       "intro": "Events where staff or system accessed this patron's PII. Visible to super_admin, director, and legal roles only.",
       "authRequired": "Authentication required",
       "loading": "Loading PII access events…",
+      "resultCount": "{{count}} PII access events loaded",
       "empty": "No PII access events for this patron in the selected range.",
       "applyFilters": "Apply filters",
       "filters": {
@@ -9932,7 +9937,8 @@
     "viewBudgetAllocationAndUtilization": "View budget allocation and utilization by service",
     "noBudgetsConfiguredYet": "No budgets configured yet.",
     "contactAnAdministratorToSet": "Contact an administrator to set up streaming budgets.",
-    "noStreamingServicesConfiguredYet": "No streaming services configured yet."
+    "noStreamingServicesConfiguredYet": "No streaming services configured yet.",
+    "streamingServices": "Streaming Services"
   },
   "staffTrainingDashboard": {
     "manageYourTrainingAndSkill": "Manage your training and skill development",
@@ -10626,6 +10632,7 @@
       "cancelAlertFalseAlarm": "Cancel alert — false alarm",
       "alertWillBeSentSilently": "Alert will be sent silently",
       "oops": "Oops",
+      "cancelWithCountdown": "Oops — false alarm ({{count}}s)",
       "help": "Help",
       "needHelp": "Need help?",
       "sendingAlert": "Sending alert...",
@@ -13354,6 +13361,7 @@
     "databases": {
       "searchDatabases": "Search databases"
     },
+    "deleteTemplate": "Delete template {{name}}",
     "deliverySchedule": {
       "deliveryProgress": "Delivery progress"
     },
@@ -13365,6 +13373,7 @@
     "discretePanicButton": {
       "help": "Help"
     },
+    "dismissError": "Dismiss error",
     "enrollmentManagement": {
       "cancelPause": "Cancel pause",
       "confirmPauseDeliveries": "Confirm pause deliveries",
@@ -13372,6 +13381,12 @@
       "pauseDeliveries": "Pause deliveries",
       "resumeDeliveries": "Resume deliveries",
       "saveEnrollmentChanges": "Save enrollment changes"
+    },
+    "endSessionModal": {
+      "closeModal": "Close"
+    },
+    "equipmentFormModal": {
+      "close": "Close"
     },
     "errorBoundary": {
       "refreshTheEntirePage": "Refresh the entire page",
@@ -13521,6 +13536,7 @@
       "previousImage": "Previous image",
       "viewSeries": "View all titles in the {{seriesName}} series"
     },
+    "removeRow": "Remove row {{row}}",
     "seriesReadingOrder": {
       "region": "Series reading order",
       "previous": "Previous title in our catalog: {{title}}",
@@ -13624,6 +13640,9 @@
     },
     "printableCalendar": {
       "closePrintPreview": "Close print preview"
+    },
+    "programPlanning": {
+      "filterByCategory": "Filter by category"
     },
     "publicBanTracker": {
       "clearStateFilter": "Clear state filter",
@@ -13778,7 +13797,10 @@
       "edit": "Edit"
     },
     "staffEquipment": {
-      "searchEquipment": "Search equipment"
+      "searchEquipment": "Search equipment",
+      "filterByType": "Filter by equipment type",
+      "filterByStatus": "Filter by status",
+      "filterByCondition": "Filter by condition"
     },
     "staffInventory": {
       "closeAuditForm": "Close audit form",
@@ -13792,16 +13814,24 @@
     "staffLCSH": {
       "searchSubjectHeadings": "Search subject headings"
     },
+    "staffLocalAuthorities": {
+      "filterByStatus": "Filter by status",
+      "filterByType": "Filter by authority type"
+    },
     "staffManagement": {
       "searchStaff": "Search staff"
     },
     "staffMangaCataloging": {
+      "batchIsbnRow": "ISBN, row {{row}}",
+      "batchTitleRow": "Title, row {{row}}",
+      "batchVolumeRow": "Volume number, row {{row}}",
       "filterBySeriesTitle": "Filter by series title"
     },
     "staffMessageBoard": {
       "deletePost": "Delete post",
       "deleteReply": "Delete reply",
-      "editPost": "Edit post"
+      "editPost": "Edit post",
+      "filterByCategory": "Filter by category"
     },
     "staffOutreach": {
       "searchPartners": "Search partners"
@@ -13810,7 +13840,13 @@
       "closeReaderForm": "Close reader form"
     },
     "staffSIP2": {
-      "searchTerminals": "Search terminals"
+      "searchTerminals": "Search terminals",
+      "filterTerminalsByStatus": "Filter terminals by status",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "staffTransit": {
+      "closeModal": "Close"
     },
     "staffTrainingDashboard": {
       "searchTrainings": "Search trainings"
@@ -13908,6 +13944,131 @@
     },
     "staffSidebar": {
       "pendingFlags": "{count} flagged articles pending review"
+    },
+    "staffCardApplications": {
+      "filterByStatus": "Filter by status"
+    },
+    "rooms": {
+      "filterByRoomType": "Filter by room type"
+    },
+    "adminAudiobooks": {
+      "filterByStatus": "Filter by status",
+      "sortBy": "Sort by"
+    },
+    "adminMigrationWizard": {
+      "refreshHistory": "Refresh migration history"
+    },
+    "comicCataloging": {
+      "close": "Close"
+    },
+    "marketingReminders": {
+      "noteFor": "Note for {{name}}"
+    },
+    "roomStats": {
+      "reportStartDate": "Report start date",
+      "reportEndDate": "Report end date"
+    },
+    "maintenanceFormModal": {
+      "closeModal": "Close"
+    },
+    "staffMakerspacePage": {
+      "closeModal": "Close"
+    },
+    "staffComputers": {
+      "clearSearch": "Clear search",
+      "filterReservationsByStatus": "Filter reservations by status",
+      "statsDateRange": "Stats date range"
+    },
+    "flagDetailModal": {
+      "close": "Close"
+    },
+    "adminEdiSettings": {
+      "close": "Close"
+    },
+    "adminUsers": {
+      "tablistLabel": "User management sections"
+    },
+    "staffAudiobookReview": {
+      "pausePreview": "Pause preview",
+      "playPreview": "Play preview",
+      "approvalNotes": "Approval notes",
+      "requestedChanges": "Requested changes",
+      "rejectionReason": "Rejection reason"
+    },
+    "patronListTable": {
+      "checkoutsCount": "{{count}} checkouts",
+      "holdsCount": "{{count}} holds",
+      "finesOwed": "{{amount}} owed",
+      "inactiveStatus": "inactive"
+    },
+    "sip2TransactionList": {
+      "filterByTerminal": "Filter by terminal",
+      "filterByCommand": "Filter by command",
+      "filterByResult": "Filter by result",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "acquisitionFunds": {
+      "closeDialog": "Close",
+      "editFund": "Edit fund {{name}}"
+    },
+    "staffContentFlags": {
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "staffFineManagement": {
+      "selectAllFines": "Select all fines",
+      "selectFine": "Select fine for {{name}}"
+    },
+    "staffProcessingQueue": {
+      "collapseDetails": "Collapse details",
+      "expandDetails": "Expand details"
+    },
+    "reservationCalendar": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
+    },
+    "staffBlog": {
+      "publishDateAndTime": "Publish date and time"
+    },
+    "staffDonations": {
+      "filterDonationQueueByStatus": "Filter donation queue by status"
+    },
+    "staffPurchaseRequests": {
+      "deselectAllRequests": "Deselect all requests",
+      "selectAllRequests": "Select all requests",
+      "deselectRequest": "Deselect request",
+      "selectRequest": "Select request"
+    },
+    "collectionAnalytics": {
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "patronAccount": {
+      "depositAmount": "Deposit amount",
+      "paymentMethod": "Payment method",
+      "depositNotes": "Deposit notes"
+    },
+    "reservationList": {
+      "filterByStatus": "Filter by status"
+    },
+    "acquisitionVendors": {
+      "closeVendorForm": "Close",
+      "editVendor": "Edit vendor {{name}}",
+      "closeEdiIntegration": "Close"
+    },
+    "adminLessonEditor": {
+      "backToCourse": "Back to course"
+    },
+    "staffAnalytics": {
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "staffBookChallenges": {
+      "addANote": "Add a note"
+    },
+    "resolveException": {
+      "close": "Close"
     }
   },
   "placeholder": {
@@ -16042,7 +16203,8 @@
       "joinWaitlist": "Join waitlist",
       "borrowNow": "Borrow now",
       "viewDetails": "View Details"
-    }
+    },
+    "resultCount": "{{count}} items shown"
   },
   "seriesRegistration": {
     "title": {
@@ -16120,5 +16282,32 @@
     "previewAsPatron": "Preview as patron",
     "previewAsPatronAriaLabel": "Preview this lesson as a patron (opens in a new tab)",
     "opensInNewTab": "(opens in a new tab)"
+  },
+  "banTracker": {
+    "pageTitle": "My Ban Tracker Subscriptions"
+  },
+  "label": {
+    "acquisitionManagement": {
+      "address": "Address",
+      "allocatedAmount": "Allocated Amount",
+      "email": "Email Address",
+      "fundCode": "Fund Code (e.g. ADULT-FY26)",
+      "fundName": "Fund Name",
+      "orderStatus": "Order Status",
+      "phone": "Phone",
+      "poNumber": "PO Number",
+      "status": "Status",
+      "totalAmount": "Total Amount",
+      "vendor": "Vendor",
+      "vendorName": "Vendor Name"
+    },
+    "staffReferenceChat": {
+      "questionType": "Question type"
+    }
+  },
+  "myBooks": {
+    "rateOneStar": "Rate 1 star",
+    "rateStars": "Rate {{count}} stars",
+    "returnBook": "Return Book"
   }
 }

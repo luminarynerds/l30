@@ -27,6 +27,7 @@ import {
   EyeOff,
 } from 'lucide-react'
 import { AdminShell } from '@/components/shells/AdminShell'
+import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { useAdminMoodCategories } from '@/hooks/useMoodCategories'
 import {
   ALLOWED_MOOD_TAGS,
@@ -190,12 +191,12 @@ export default function AdminMoodCategoriesPage(): React.ReactElement {
       }
     >
       {notice && (
-        <div className="mb-4 text-sm text-status-success-700 dark:text-status-success-200 bg-status-success-100 dark:bg-status-success-900 px-3 py-2 rounded">
+        <div role="status" aria-live="polite" className="mb-4 text-sm text-status-success-700 dark:text-status-success-200 bg-status-success-100 dark:bg-status-success-900 px-3 py-2 rounded">
           {notice}
         </div>
       )}
       {mutationError && (
-        <div className="mb-4 text-sm text-status-danger-700 dark:text-status-danger-200 bg-status-danger-100 dark:bg-status-danger-900 px-3 py-2 rounded">
+        <div role="alert" className="mb-4 text-sm text-status-danger-700 dark:text-status-danger-200 bg-status-danger-100 dark:bg-status-danger-900 px-3 py-2 rounded">
           {mutationError}
         </div>
       )}
@@ -331,10 +332,10 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
   const canSubmit = form.label.trim() && form.slug.trim() && form.tags.length > 0
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+    <ModalBackdrop onClose={onClose} labelledBy="mood-category-modal-title">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 py-3 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
+          <h2 id="mood-category-modal-title" className="text-base font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">
             <X className="w-5 h-5" />
           </button>
@@ -342,8 +343,9 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
 
         <div className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Label (shown to patrons)</label>
+            <label htmlFor="mood-cat-label" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Label (shown to patrons)</label>
             <input
+              id="mood-cat-label"
               type="text"
               value={form.label}
               onChange={(e) => setForm({ ...form, label: e.target.value })}
@@ -354,8 +356,9 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Slug (URL: /catalog/mood/<em>slug</em>)</label>
+            <label htmlFor="mood-cat-slug" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Slug (URL: /catalog/mood/<em>slug</em>)</label>
             <input
+              id="mood-cat-slug"
               type="text"
               value={form.slug}
               onChange={(e) => setForm({ ...form, slug: e.target.value })}
@@ -415,10 +418,11 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <label htmlFor="mood-cat-keywords" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Subject keywords (comma-separated)
             </label>
             <textarea
+              id="mood-cat-keywords"
               value={form.keywordsText}
               onChange={(e) => setForm({ ...form, keywordsText: e.target.value })}
               placeholder="poetry, nature, mindfulness, gardening"
@@ -457,6 +461,6 @@ function EditModal({ initial, title, pending, onClose, onSave }: EditModalProps)
           </button>
         </div>
       </div>
-    </div>
+    </ModalBackdrop>
   )
 }
