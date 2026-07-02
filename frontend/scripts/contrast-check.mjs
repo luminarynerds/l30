@@ -59,12 +59,12 @@ const T = {
   lscGreen: '7ba098',
   // Tailwind default-palette hexes used only by AVATAR_COLORS (AdminUsersPage)
   // NB: "rose" here is Tailwind's default rose scale (avatar chip), distinct from the lsc-rose brand token.
-  rose700: 'be123c', rose800: '9f1239',
-  pink700: 'be185d', pink800: '9d174d',
-  fuchsia700: 'a21caf', fuchsia800: '86198f',
-  category700: '7e22ce', category800: '6b21a8',
-  violet700: '6d28d9', violet800: '5b21b6',
-  indigo700: '4338ca', indigo800: '3730a3',
+  rose600: 'e11d48', rose700: 'be123c',
+  pink600: 'db2777', pink700: 'be185d',
+  fuchsia600: 'c026d3', fuchsia700: 'a21caf',
+  category600: '9333ea', category700: '7e22ce',
+  violet600: '7c3aed', violet700: '6d28d9',
+  indigo600: '4f46e5', indigo700: '4338ca',
   sky700: '0369a1', sky800: '075985',
   cyan700: '0e7490', cyan800: '155e75',
   teal700: '0f766e', teal800: '115e59',
@@ -259,27 +259,29 @@ add('SuccessMetricsTab attendance danger-300 on earth-800 (dark) -- dup of Patro
 // --- LibraryCardPrintModal.tsx:37 raw inline CSS .header color: #e67e22 -> #92400e (warning-800) ---
 add('LibraryCardPrintModal header #92400e on white (raw print-preview CSS)', '92400e', T.cardWhiteLight, 4.5)
 
-// --- AdminUsersPage/UserAvatar.tsx: AVATAR_COLORS swatches -500/dark:-600 -> -700/dark:-800,
-// white initials text. 16-entry array (2 status-warning duplicates); dedupe by hex. ---
+// --- AdminUsersPage/UserAvatar.tsx: AVATAR_COLORS swatches, per-hue minimal
+// correction (fix round 1: replaces uniform -700/dark:-800 rescale). Only the
+// primary (lighter, light-theme) shade of each chosen pair is checked here --
+// it's the tighter constraint; the darker dark-theme shade always clears more
+// contrast. 9 hues hold at -600 (already >=4.5:1); sky/cyan/teal/emerald/lime/
+// warning need -700. 16-entry array (2 status-warning duplicates); dedupe by hex. ---
 for (const [label, hex] of [
-  ['rose-700', T.rose700], ['rose-800', T.rose800],
-  ['pink-700', T.pink700], ['pink-800', T.pink800],
-  ['fuchsia-700', T.fuchsia700], ['fuchsia-800', T.fuchsia800],
-  ['category-700', T.category700], ['category-800', T.category800],
-  ['violet-700', T.violet700], ['violet-800', T.violet800],
-  ['indigo-700', T.indigo700], ['indigo-800', T.indigo800],
-  ['earth-700', T.earth700], ['earth-800 (avatar)', T.earth800],
-  ['sky-700', T.sky700], ['sky-800', T.sky800],
-  ['cyan-700', T.cyan700], ['cyan-800', T.cyan800],
-  ['teal-700', T.teal700], ['teal-800', T.teal800],
-  ['emerald-700', T.emerald700], ['emerald-800', T.emerald800],
-  ['success-700 (avatar) -- dup of StaffLocalAuthoritiesPage pair', T.success700],
-  ['success-800', T.success800],
-  ['lime-700', T.lime700], ['lime-800', T.lime800],
+  ['rose-600', T.rose600],
+  ['pink-600', T.pink600],
+  ['fuchsia-600', T.fuchsia600],
+  ['category-600', T.category600],
+  ['violet-600', T.violet600],
+  ['indigo-600', T.indigo600],
+  ['earth-600 (avatar)', T.earth600],
+  ['sky-700', T.sky700],
+  ['cyan-700', T.cyan700],
+  ['teal-700', T.teal700],
+  ['emerald-700', T.emerald700],
+  ['success-600 (avatar)', T.success600],
+  ['lime-700', T.lime700],
   ['warning-700 (avatar) -- dup of warning-text family', T.warning700],
-  ['warning-800 (avatar) -- dup of amber-800 pair', T.warning800],
-  ['danger-700 (avatar) -- dup of PatronHoldsTab pair', T.danger700],
-  ['danger-800', T.danger800],
+  ['warning-700 (avatar) -- dup of warning-text family', T.warning700],
+  ['danger-600 (avatar)', T.danger600],
 ]) {
   add(`UserAvatar white initials on ${label}`, T.white, hex, 4.5)
 }
