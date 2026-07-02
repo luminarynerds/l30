@@ -133,10 +133,11 @@ function AnomaliesTab() {
     <div className="space-y-2">
       {anomalies.map((a: DownloadAnomaly) => (
         <div key={a.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-          <div
-            className="flex items-center justify-between p-4 cursor-pointer"
+          <button
+            type="button"
+            className="flex w-full items-center justify-between p-4 text-left cursor-pointer"
             onClick={() => setExpanded(expanded === a.id ? null : a.id)}
+            aria-expanded={expanded === a.id}
           >
             <div className="flex items-center gap-3">
               <AlertTriangle className="h-4 w-4 text-earth-600" />
@@ -149,7 +150,7 @@ function AnomaliesTab() {
               <span className="text-xs text-earth-600">{new Date(a.created_at).toLocaleDateString()}</span>
             </div>
             {expanded === a.id ? <ChevronUp className="h-4 w-4 text-earth-600" /> : <ChevronDown className="h-4 w-4 text-earth-600" />}
-          </div>
+          </button>
 
           {expanded === a.id && (
             <div className="px-4 pb-4 border-t border-earth-100 dark:border-earth-700 pt-3 space-y-3">
