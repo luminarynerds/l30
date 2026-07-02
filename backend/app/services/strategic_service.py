@@ -1221,21 +1221,11 @@ async def delete_attachment(attachment_id: int, db: AsyncSession) -> None:
 
 def _compute_status_breakdown(goals) -> Dict[str, int]:
     return {
-        "not_started": sum(
-            1 for g in goals if str(g.status) in ["not_started", "GoalStatus.NOT_STARTED"]
-        ),
-        "on_track": sum(
-            1 for g in goals if str(g.status) in ["on_track", "GoalStatus.ON_TRACK"]
-        ),
-        "at_risk": sum(
-            1 for g in goals if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]
-        ),
-        "delayed": sum(
-            1 for g in goals if str(g.status) in ["delayed", "GoalStatus.DELAYED"]
-        ),
-        "completed": sum(
-            1 for g in goals if str(g.status) in ["completed", "GoalStatus.COMPLETED"]
-        ),
+        "not_started": sum(1 for g in goals if g.status == GoalStatus.NOT_STARTED),
+        "on_track": sum(1 for g in goals if g.status == GoalStatus.ON_TRACK),
+        "at_risk": sum(1 for g in goals if g.status == GoalStatus.AT_RISK),
+        "delayed": sum(1 for g in goals if g.status == GoalStatus.DELAYED),
+        "completed": sum(1 for g in goals if g.status == GoalStatus.COMPLETED),
     }
 
 
@@ -1278,23 +1268,23 @@ def _compute_goals_by_category(goals) -> List[Dict[str, Any]]:
 def _compute_at_risk_goals(goals, now) -> List[Dict[str, Any]]:
     at_risk: List[Dict[str, Any]] = []
     for g in goals:
-        if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
+        if g.status == GoalStatus.AT_RISK:
             at_risk.append({
-                "id": g.id, "title": g.title, "status": str(g.status),
+                "id": g.id, "title": g.title, "status": g.status.value,
                 "progress": g.progress, "target_date": g.target_date,
                 "reason": "Marked as at-risk",
             })
-        elif str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
+        elif g.status == GoalStatus.DELAYED:
             at_risk.append({
-                "id": g.id, "title": g.title, "status": str(g.status),
+                "id": g.id, "title": g.title, "status": g.status.value,
                 "progress": g.progress, "target_date": g.target_date,
                 "reason": "Goal is delayed",
             })
-        elif g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
+        elif g.target_date and g.status != GoalStatus.COMPLETED:
             days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
             if days_remaining < 0:
                 at_risk.append({
-                    "id": g.id, "title": g.title, "status": str(g.status),
+                    "id": g.id, "title": g.title, "status": g.status.value,
                     "progress": g.progress, "target_date": g.target_date,
                     "reason": f"Overdue by {abs(days_remaining)} days",
                 })
@@ -1316,18 +1306,10 @@ async def get_dashboard(db: AsyncSession) -> dict:
     goals = plan.goals
     total_goals = len(goals)
 
-    completed = sum(
-        1 for g in goals if g.status == GoalStatus.COMPLETED or g.status == "completed"
-    )
-    on_track = sum(
-        1 for g in goals if g.status == GoalStatus.ON_TRACK or g.status == "on_track"
-    )
-    at_risk = sum(
-        1 for g in goals if g.status == GoalStatus.AT_RISK or g.status == "at_risk"
-    )
-    delayed = sum(
-        1 for g in goals if g.status == GoalStatus.DELAYED or g.status == "delayed"
-    )
+    completed = sum(1 for g in goals if g.status == GoalStatus.COMPLETED)
+    on_track = sum(1 for g in goals if g.status == GoalStatus.ON_TRACK)
+    at_risk = sum(1 for g in goals if g.status == GoalStatus.AT_RISK)
+    delayed = sum(1 for g in goals if g.status == GoalStatus.DELAYED)
     overall_progress = (
         sum(g.progress for g in goals) // total_goals if total_goals > 0 else 0
     )
@@ -1486,7 +1468,7 @@ async def get_analytics(db: AsyncSession) -> dict:
     now = utc_now()
     upcoming_deadlines = []
     for g in goals:
-        if g.target_date and g.status not in ["completed", GoalStatus.COMPLETED]:
+        if g.target_date and g.status != GoalStatus.COMPLETED:
             days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
             if 0 <= days_remaining <= 30:
                 upcoming_deadlines.append({
@@ -1584,7 +1566,7 @@ async def get_board_report(plan_id: int, db: AsyncSession) -> dict:
 
     key_achievements = []
     for g in goals:
-        if str(g.status) in ["completed", "GoalStatus.COMPLETED"]:
+        if g.status == GoalStatus.COMPLETED:
             key_achievements.append(f"Completed: {g.title}")
     for m in plan.milestones:
         if m.achieved_date:
@@ -1593,11 +1575,11 @@ async def get_board_report(plan_id: int, db: AsyncSession) -> dict:
     areas_of_concern = []
     now = utc_now()
     for g in goals:
-        if str(g.status) in ["at_risk", "GoalStatus.AT_RISK"]:
+        if g.status == GoalStatus.AT_RISK:
             areas_of_concern.append(f"At Risk: {g.title} - {g.progress}% complete")
-        elif str(g.status) in ["delayed", "GoalStatus.DELAYED"]:
+        elif g.status == GoalStatus.DELAYED:
             areas_of_concern.append(f"Delayed: {g.title} - {g.progress}% complete")
-        elif g.target_date and str(g.status) not in ["completed", "GoalStatus.COMPLETED"]:
+        elif g.target_date and g.status != GoalStatus.COMPLETED:
             days_remaining = ((g.target_date if g.target_date.tzinfo else g.target_date.replace(tzinfo=timezone.utc)) - now).days
             if days_remaining < 0:
                 areas_of_concern.append(
