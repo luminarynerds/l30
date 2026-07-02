@@ -41,12 +41,13 @@ const TABS = [
   { id: "checkin", label: "Batch Checkin", icon: RotateCcw },
   { id: "tags", label: "Tags", icon: Tag },
   { id: "security", label: "Security", icon: Shield },
+  { id: "readers", label: "Readers", icon: Radio },
 ]
 
 function getWebSocketUrl(): string {
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
   const host = window.location.host
-  return `${protocol}//${host}${API_BASE}/rfid/ws`
+  return `${protocol}//${host}${API_BASE}/ws`
 }
 
 async function apiFetch<T>(_token: string, endpoint: string, options: RequestInit = {}): Promise<T> {

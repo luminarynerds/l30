@@ -164,6 +164,11 @@ class UserResponse(BaseModel):
     # Temporary card fields
     card_type: str | None = None
     card_trial_expires_at: datetime | None = None
+    # Circulation status fields (required for checkout guard)
+    patron_status: str | None = None
+    suspension_reason: str | None = None
+    suspended_until: datetime | None = None
+    card_expires_at: datetime | None = None
 
     class Config:
         from_attributes = True

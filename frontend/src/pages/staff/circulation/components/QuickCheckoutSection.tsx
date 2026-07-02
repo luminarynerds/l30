@@ -50,11 +50,11 @@ export function QuickCheckoutSection({
           <p className="text-lg md:text-xl font-semibold text-lsc-dark dark:text-lsc-cream truncate" title={`${selectedPatron.first_name} ${selectedPatron.last_name}`}>{selectedPatron.first_name} {selectedPatron.last_name}</p>
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
             {!selectedPatron.is_active && <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 text-status-danger-700 dark:bg-status-danger-900/30 dark:text-status-danger-400 rounded">{t('staffCirculation.patronBlocked')}</span>}
-            {selectedPatron.fines_balance > 0 ? (
-              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded">{t('staffCirculation.patronOwed', { amount: formatCurrency(selectedPatron.fines_balance, language, 'USD') })}</span>
-            ) : (
+            {(selectedPatron.fines_balance ?? 0) > 0 ? (
+              <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-danger-100 dark:bg-status-danger-900/20 text-status-danger-700 dark:text-status-danger-300 rounded">{t('staffCirculation.patronOwed', { amount: formatCurrency(selectedPatron.fines_balance!, language, 'USD') })}</span>
+            ) : selectedPatron.fines_balance !== undefined ? (
               <span className="inline-block px-2 py-0.5 text-xs font-medium bg-status-success-100 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300 rounded">{t('staffCirculation.patronNoFines')}</span>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

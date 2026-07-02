@@ -283,7 +283,7 @@ export default function StaffInventoryPage(): React.ReactElement {
                     <div className="grid grid-cols-4 gap-4">
                       <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{activeAudit.items_expected}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expected</p></div>
                       <div className="bg-status-success-50 dark:bg-status-success-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-status-success-600">{activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Found</p></div>
-                      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-status-danger-600">{activeAudit.items_expected - activeAudit.items_found}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Missing</p></div>
+                      <div className="bg-status-danger-50 dark:bg-status-danger-900/20 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-status-danger-600">{activeAudit.items_missing}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Missing</p></div>
                       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-4 text-center"><p className="text-2xl font-bold text-lsc-rose dark:text-lsc-rose-light">{activeAudit.items_misplaced}</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Misplaced</p></div>
                     </div>
 
