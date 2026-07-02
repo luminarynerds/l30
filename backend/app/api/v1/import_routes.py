@@ -276,13 +276,23 @@ async def rollback_import(
             detail=f"Cannot rollback job with status '{job.status}'",
         )
 
-    job, count = await ImportService.rollback(
+    job, created_count, updated_count = await ImportService.rollback(
         db, job, rolled_back_by_id=current_user.id, reason="Staff-initiated rollback"
     )
+    warning = None
+    if updated_count > 0:
+        warning = (
+            f"{updated_count} record(s) were marked as rolled back but their data was not "
+            f"restored — full undo of updates requires storing previous field values "
+            f"(not implemented). Only {created_count} newly-created record(s) were actually deleted."
+        )
     return RollbackResponse(
         job_id=job.id,
         status=job.status,
-        records_rolled_back=count,
+        records_rolled_back=created_count + updated_count,
+        records_actually_deleted=created_count,
+        records_marked_only=updated_count,
+        warning=warning,
         rolled_back_at=job.rolled_back_at,
     )
 

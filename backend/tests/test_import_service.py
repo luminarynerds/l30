@@ -463,10 +463,11 @@ class TestImportPipeline:
         count_before = await test_db.execute(select(func.count(User.id)))
         before = count_before.scalar()
 
-        # Rollback
-        job, rolled_back = await ImportService.rollback(test_db, job, reason="Test rollback")
+        # Rollback — returns (job, created_deleted, updated_marked_only)
+        job, created_deleted, updated_marked = await ImportService.rollback(test_db, job, reason="Test rollback")
         assert job.status == ImportJobStatus.ROLLED_BACK
-        assert rolled_back == 3
+        assert created_deleted == 3
+        assert updated_marked == 0
 
         # Verify patrons removed
         count_after = await test_db.execute(select(func.count(User.id)))
