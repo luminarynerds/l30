@@ -68,6 +68,7 @@ import { MyDataTab } from '../components/account/MyDataTab'
 import { FinesReviewSection } from '../components/account/FinesReviewSection'
 import { Link } from 'react-router-dom'
 import PageContainer from '@/components/layout/PageContainer'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 type UnifiedCheckoutItem =
   | { type: 'library'; data: Checkout }
@@ -93,6 +94,7 @@ const TAB_FLAGS: Partial<Record<AccountTab, keyof OrganizationFeatures>> = {
 
 export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
+  usePageTitle(t('account.myAccount', 'My Account'))
   const { user, token, isLoading, isAuthenticated, logout } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const [searchParams, setSearchParams] = useSearchParams()

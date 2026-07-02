@@ -30,6 +30,8 @@ import {
   SubscriptionForm,
   type SubscriptionFormValue,
 } from '@/components/ban-tracker/SubscriptionForm'
+import { usePageTitle } from '@/hooks/usePageTitle'
+import { t } from '@/i18n'
 
 function describeScope(sub: BanTrackerSubscription): string {
   if (sub.scope === 'any') return 'All ban reports nationwide'
@@ -140,6 +142,7 @@ function SubscriptionCard({
 }
 
 export default function BanTrackerSubscriptionsPage(): React.ReactElement {
+  usePageTitle(t('banTracker.pageTitle', 'My Ban Tracker Subscriptions'))
   const { subscriptions, loading, error, refetch } = useBanTrackerSubscriptions()
   const [creating, setCreating] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -14,6 +14,11 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
 
   const [isVerifying, setIsVerifying] = useState(true)
   const [error, setError] = useState('')
+  const failHeadingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (!isVerifying) failHeadingRef.current?.focus()
+  }, [isVerifying])
 
   useEffect(() => {
     const doVerify = async () => {
@@ -39,7 +44,7 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
   if (isVerifying) {
     return (
       <main id="main-content" className="min-h-screen flex items-center justify-center bg-earth-50 dark:bg-earth-900 px-4">
-        <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
+        <div role="status" aria-live="polite" className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center">
           <div className="w-16 h-16 border-4 border-lsc-border dark:border-earth-700 border-t-status-warning-600 rounded-full motion-safe:animate-spin mx-auto mb-4"></div>
           <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100 mb-2">Signing you in...</h2>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -58,7 +63,7 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </div>
-        <h2 className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100 mb-2">Magic Link Failed</h2>
+        <h2 ref={failHeadingRef} tabIndex={-1} className="text-2xl font-serif font-bold text-earth-800 dark:text-earth-100 mb-2">Magic Link Failed</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
           {error || "This magic link may have expired or already been used."}
         </p>
