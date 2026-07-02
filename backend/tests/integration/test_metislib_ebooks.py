@@ -43,6 +43,30 @@ def _reset_metislib_mock_state():
     yield
 
 
+@pytest.fixture(autouse=True)
+def _isolate_ebooks_cache():
+    """Back the /ebooks serve-stale cache with a per-test in-memory dict.
+
+    The real get_cached/set_cached use a module-level aioredis client bound to a
+    single event loop; pytest-asyncio's function-scoped loops make it raise
+    "Future attached to a different loop" and also leak cached shelves across
+    tests. A dict fake keeps the caching path exercised while staying loop-safe
+    and per-test isolated. Prod is unaffected (one long-lived loop).
+    """
+    import app.api.v1.metislib_ebooks as mod
+    store: dict = {}
+
+    async def _get(key):
+        return store.get(key)
+
+    async def _set(key, value, ttl_seconds=300):
+        store[key] = value
+
+    with patch.object(mod, "get_cached", side_effect=_get), \
+         patch.object(mod, "set_cached", side_effect=_set):
+        yield
+
+
 @pytest.fixture
 def as_patron():
     """Override auth to return a fake patron user, mock out ebook event logging."""
