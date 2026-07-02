@@ -1220,10 +1220,23 @@ class AuditReversalStrategy:
                 message="Missing previous privacy setting value in audit log details",
             )
 
-        if audit_log.target_user_id:
-            user = await get_user(self.db, audit_log.target_user_id)
-            if user and hasattr(user, setting_name):
-                setattr(user, setting_name, old_value)
+        if not audit_log.target_user_id:
+            return ReversalResult(
+                success=False,
+                message="No target user ID in audit log — cannot apply privacy setting revert",
+            )
+        user = await get_user(self.db, audit_log.target_user_id)
+        if not user:
+            return ReversalResult(
+                success=False,
+                message="Target user not found",
+            )
+        if not hasattr(user, setting_name):
+            return ReversalResult(
+                success=False,
+                message=f"User has no attribute '{setting_name}' — cannot revert privacy setting",
+            )
+        setattr(user, setting_name, old_value)
 
         reversal_audit = AuditLog(
             admin_id=admin_id,
@@ -1449,6 +1462,24 @@ class AuditReversalStrategy:
         note_id = details.get("note_id") or details.get("resource_id")
         note_content = details.get("note") or details.get("content") or details.get("note_content")
 
+        if not note_id:
+            return ReversalResult(
+                success=False,
+                message="No note ID in audit log — cannot locate note to remove",
+            )
+
+        from ...models.patron_communication import PatronNote
+        result = await self.db.execute(
+            select(PatronNote).where(PatronNote.id == note_id, PatronNote.is_deleted.is_(False))
+        )
+        note = result.scalar_one_or_none()
+        if not note:
+            return ReversalResult(
+                success=False,
+                message=f"Note {note_id} not found or already deleted",
+            )
+        note.soft_delete(user_id=admin_id, reason="Admin reversal of NOTE_ADDED action")
+
         reversal_audit = AuditLog(
             admin_id=admin_id,
             target_user_id=audit_log.target_user_id,
@@ -1478,13 +1509,12 @@ class AuditReversalStrategy:
 
         return ReversalResult(
             success=True,
-            message="Note addition has been flagged as retracted in the audit trail",
+            message=f"Note {note_id} has been removed and audit trail updated",
             audit_log_id=reversal_audit.id,
             reverted_changes={
                 "note_id": note_id,
-                "action": "note_retracted",
+                "action": "note_deleted",
             },
-            warnings=["Note retraction recorded in audit trail - physical note removal may require separate action"],
         )
 
     async def _revert_status_changed(

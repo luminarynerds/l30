@@ -449,6 +449,7 @@ class TestIncidentManagement:
         mock_incident = MagicMock(spec=ComplianceIncident)
         mock_incident.id = 1
         mock_incident.notes = None
+        mock_incident.status = IncidentStatus.investigating  # valid source for -> resolved
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = mock_incident
         db.execute.return_value = mock_result
@@ -472,6 +473,7 @@ class TestIncidentManagement:
         mock_incident = MagicMock(spec=ComplianceIncident)
         mock_incident.id = 1
         mock_incident.notes = "Initial report"
+        mock_incident.status = IncidentStatus.triaging  # valid source for -> containing
         mock_result = MagicMock()
         mock_result.scalar_one_or_none.return_value = mock_incident
         db.execute.return_value = mock_result
