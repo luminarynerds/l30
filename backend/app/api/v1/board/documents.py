@@ -353,9 +353,16 @@ async def delete_document(
 @router.get("/{document_id}/versions", response_model=List[DocumentVersionResponse])
 async def list_document_versions(
     document_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all versions for a document."""
+    """List all versions for a document (staff/admin).
+
+    Version history exposes each version's file_url, including drafts and
+    versions of non-public documents, so it is restricted to staff.
+    """
+    _check_director_or_staff(current_user)
+
     await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     query = (
@@ -405,9 +412,12 @@ async def create_document_version(
 async def get_document_version(
     document_id: int,
     version_number: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a specific version of a document by version number."""
+    """Get a specific version of a document by version number (staff/admin)."""
+    _check_director_or_staff(current_user)
+
     await get_or_404(db, BoardDocument, document_id, "Document not found")
 
     query = select(BoardDocumentVersion).where(
