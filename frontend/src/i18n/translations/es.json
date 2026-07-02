@@ -7936,7 +7936,8 @@
     "viewBudgetAllocationAndUtilization": "View budget allocation and utilization by service",
     "noBudgetsConfiguredYet": "No budgets configured yet.",
     "contactAnAdministratorToSet": "Contact an administrator to set up streaming budgets.",
-    "noStreamingServicesConfiguredYet": "No streaming services configured yet."
+    "noStreamingServicesConfiguredYet": "No streaming services configured yet.",
+    "streamingServices": "Servicios de streaming"
   },
   "staffTrainingDashboard": {
     "manageYourTrainingAndSkill": "Manage your training and skill development",
@@ -10854,7 +10855,10 @@
       "edit": "Editar"
     },
     "staffEquipment": {
-      "searchEquipment": "Buscar equipment"
+      "searchEquipment": "Buscar equipment",
+      "filterByType": "Filtrar por tipo de equipo",
+      "filterByStatus": "Filtrar por estado",
+      "filterByCondition": "Filtrar por condición"
     },
     "staffInventory": {
       "closeAuditForm": "Cerrar audit form",
@@ -10894,7 +10898,10 @@
       "closeReaderForm": "Cerrar reader form"
     },
     "staffSIP2": {
-      "searchTerminals": "Buscar terminals"
+      "searchTerminals": "Buscar terminals",
+      "filterTerminalsByStatus": "Filtrar terminales por estado",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente"
     },
     "staffTrainingDashboard": {
       "searchTrainings": "Buscar trainings"
@@ -10989,6 +10996,131 @@
       "openFull": "Base de conocimiento completa",
       "expand": "Ampliar panel",
       "collapse": "Reducir panel"
+    },
+    "staffCardApplications": {
+      "filterByStatus": "Filtrar por estado"
+    },
+    "rooms": {
+      "filterByRoomType": "Filtrar por tipo de sala"
+    },
+    "adminAudiobooks": {
+      "filterByStatus": "Filtrar por estado",
+      "sortBy": "Ordenar por"
+    },
+    "adminMigrationWizard": {
+      "refreshHistory": "Actualizar historial de migración"
+    },
+    "comicCataloging": {
+      "close": "Cerrar"
+    },
+    "marketingReminders": {
+      "noteFor": "Nota para {{name}}"
+    },
+    "roomStats": {
+      "reportStartDate": "Fecha de inicio del informe",
+      "reportEndDate": "Fecha de fin del informe"
+    },
+    "maintenanceFormModal": {
+      "closeModal": "Cerrar"
+    },
+    "staffMakerspacePage": {
+      "closeModal": "Cerrar"
+    },
+    "staffComputers": {
+      "clearSearch": "Borrar búsqueda",
+      "filterReservationsByStatus": "Filtrar reservas por estado",
+      "statsDateRange": "Rango de fechas de estadísticas"
+    },
+    "flagDetailModal": {
+      "close": "Cerrar"
+    },
+    "adminEdiSettings": {
+      "close": "Cerrar"
+    },
+    "adminUsers": {
+      "tablistLabel": "Secciones de gestión de usuarios"
+    },
+    "staffAudiobookReview": {
+      "pausePreview": "Pausar vista previa",
+      "playPreview": "Reproducir vista previa",
+      "approvalNotes": "Notas de aprobación",
+      "requestedChanges": "Cambios solicitados",
+      "rejectionReason": "Motivo de rechazo"
+    },
+    "patronListTable": {
+      "checkoutsCount": "{{count}} préstamos",
+      "holdsCount": "{{count}} reservas",
+      "finesOwed": "{{amount}} adeudado",
+      "inactiveStatus": "inactivo"
+    },
+    "sip2TransactionList": {
+      "filterByTerminal": "Filtrar por terminal",
+      "filterByCommand": "Filtrar por comando",
+      "filterByResult": "Filtrar por resultado",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente"
+    },
+    "acquisitionFunds": {
+      "closeDialog": "Cerrar",
+      "editFund": "Editar fondo {{name}}"
+    },
+    "staffContentFlags": {
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente"
+    },
+    "staffFineManagement": {
+      "selectAllFines": "Seleccionar todas las multas",
+      "selectFine": "Seleccionar multa de {{name}}"
+    },
+    "staffProcessingQueue": {
+      "collapseDetails": "Ocultar detalles",
+      "expandDetails": "Mostrar detalles"
+    },
+    "reservationCalendar": {
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente"
+    },
+    "staffBlog": {
+      "publishDateAndTime": "Fecha y hora de publicación"
+    },
+    "staffDonations": {
+      "filterDonationQueueByStatus": "Filtrar la cola de donaciones por estado"
+    },
+    "staffPurchaseRequests": {
+      "deselectAllRequests": "Anular selección de todas las solicitudes",
+      "selectAllRequests": "Seleccionar todas las solicitudes",
+      "deselectRequest": "Anular selección de la solicitud",
+      "selectRequest": "Seleccionar solicitud"
+    },
+    "collectionAnalytics": {
+      "startDate": "Fecha de inicio",
+      "endDate": "Fecha de fin"
+    },
+    "patronAccount": {
+      "depositAmount": "Importe del depósito",
+      "paymentMethod": "Método de pago",
+      "depositNotes": "Notas del depósito"
+    },
+    "reservationList": {
+      "filterByStatus": "Filtrar por estado"
+    },
+    "acquisitionVendors": {
+      "closeVendorForm": "Cerrar",
+      "editVendor": "Editar proveedor {{name}}",
+      "closeEdiIntegration": "Cerrar"
+    },
+    "adminLessonEditor": {
+      "backToCourse": "Volver al curso"
+    },
+    "staffAnalytics": {
+      "startDate": "Fecha de inicio",
+      "endDate": "Fecha de fin"
+    },
+    "staffBookChallenges": {
+      "addANote": "Agregar una nota"
+    },
+    "resolveException": {
+      "close": "Cerrar"
     }
   },
   "placeholder": {
@@ -11653,7 +11785,8 @@
       "egSummerReading2026": "[ES] e.g., Summer Reading 2026 Template",
       "enterProgramId": "Ingrese program ID",
       "searchTemplates": "Buscar templates...",
-      "unlimited": "[ES] Unlimited"
+      "unlimited": "[ES] Unlimited",
+      "filterByCategory": "Filtrar por categoría"
     },
     "programRegistrationModal": {
       "caregiverContactManagement": "[ES] Caregiver contact management"
@@ -12927,6 +13060,9 @@
       "totalAmount": "Monto total",
       "vendor": "Proveedor",
       "vendorName": "Nombre del proveedor"
+    },
+    "staffReferenceChat": {
+      "questionType": "Tipo de pregunta"
     }
   },
   "myBooks": {

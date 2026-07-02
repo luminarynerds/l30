@@ -12,6 +12,7 @@ import {
 import toast from 'react-hot-toast'
 import FocusTrap from 'focus-trap-react'
 import InfoCard from './InfoCard'
+import { t } from '@/i18n'
 
 function TemplateDetailModal({
   template,
@@ -82,7 +83,7 @@ function TemplateDetailModal({
       >
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
           <h2 id="template-detail-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">{template.name}</h2>
-          <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
+          <button onClick={onClose} aria-label={t('aria.addRoleModal.closeModal')} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
           </button>
         </div>

@@ -67,10 +67,11 @@ export function RoomDetail({
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="room-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Room Name *
               </label>
               <input
+                id="room-name"
                 type="text"
                 value={formData.name}
                 onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -81,10 +82,11 @@ export function RoomDetail({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="room-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Room Type *
               </label>
               <select
+                id="room-type"
                 value={formData.room_type}
                 onChange={e => setFormData(prev => ({ ...prev, room_type: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -96,10 +98,11 @@ export function RoomDetail({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="room-capacity" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Capacity *
               </label>
               <input
+                id="room-capacity"
                 type="number"
                 value={formData.capacity}
                 onChange={e => setFormData(prev => ({ ...prev, capacity: parseInt(e.target.value) || 1 }))}
@@ -111,10 +114,11 @@ export function RoomDetail({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="room-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Location
               </label>
               <input
+                id="room-location"
                 type="text"
                 value={formData.location}
                 onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
@@ -124,10 +128,11 @@ export function RoomDetail({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="room-building" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Building
               </label>
               <input
+                id="room-building"
                 type="text"
                 value={formData.building}
                 onChange={e => setFormData(prev => ({ ...prev, building: e.target.value }))}
@@ -137,10 +142,11 @@ export function RoomDetail({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="room-floor" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Floor
               </label>
               <input
+                id="room-floor"
                 type="text"
                 value={formData.floor}
                 onChange={e => setFormData(prev => ({ ...prev, floor: e.target.value }))}
@@ -152,10 +158,11 @@ export function RoomDetail({
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="room-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Description
             </label>
             <textarea
+              id="room-description"
               value={formData.description}
               onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={3}

@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useId } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Tag, X, Plus, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -26,6 +26,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
   const queryClient = useQueryClient()
   const [showDropdown, setShowDropdown] = useState(false)
   const [search, setSearch] = useState('')
+  const dropdownId = useId()
 
   const {
     data: currentTags = [],
@@ -83,6 +84,9 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
         <div className="relative">
           <button
             onClick={() => setShowDropdown(!showDropdown)}
+            aria-haspopup="listbox"
+            aria-expanded={showDropdown}
+            aria-controls={dropdownId}
             className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-rose hover:bg-lsc-rose/10 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
@@ -90,7 +94,7 @@ export function PatronTagsSection({ patronId }: PatronTagsSectionProps) {
           </button>
 
           {showDropdown && (
-            <div className="absolute right-0 top-full mt-1 w-64 bg-lsc-white dark:bg-earth-800 border border-sage/30 rounded-xl shadow-lg z-20">
+            <div id={dropdownId} className="absolute right-0 top-full mt-1 w-64 bg-lsc-white dark:bg-earth-800 border border-sage/30 rounded-xl shadow-lg z-20">
               <div className="p-2">
                 <input
                   type="text"

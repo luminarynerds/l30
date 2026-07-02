@@ -165,8 +165,9 @@ export function PatronSearchPanel({
         <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Fines Balance Range */}
           <div>
-            <label className={labelClasses}>{t('patronSearchPanel.finesMin')}</label>
+            <label htmlFor="patron-search-fines-min" className={labelClasses}>{t('patronSearchPanel.finesMin')}</label>
             <input
+              id="patron-search-fines-min"
               type="number"
               min="0"
               step="0.01"
@@ -179,8 +180,9 @@ export function PatronSearchPanel({
             />
           </div>
           <div>
-            <label className={labelClasses}>{t('patronSearchPanel.finesMax')}</label>
+            <label htmlFor="patron-search-fines-max" className={labelClasses}>{t('patronSearchPanel.finesMax')}</label>
             <input
+              id="patron-search-fines-max"
               type="number"
               min="0"
               step="0.01"
@@ -195,8 +197,9 @@ export function PatronSearchPanel({
 
           {/* Checkout Count Min */}
           <div>
-            <label className={labelClasses}>{t('patronSearchPanel.checkoutCountMin')}</label>
+            <label htmlFor="patron-search-checkout-count-min" className={labelClasses}>{t('patronSearchPanel.checkoutCountMin')}</label>
             <input
+              id="patron-search-checkout-count-min"
               type="number"
               min="0"
               step="1"
@@ -211,8 +214,9 @@ export function PatronSearchPanel({
 
           {/* Has Overdue */}
           <div>
-            <label className={labelClasses}>{t('patronSearchPanel.overdueItems')}</label>
+            <label htmlFor="patron-search-has-overdue" className={labelClasses}>{t('patronSearchPanel.overdueItems')}</label>
             <select
+              id="patron-search-has-overdue"
               value={advancedFilters.hasOverdue ?? "all"}
               onChange={(e) => {
                 const val = e.target.value as OverdueFilter
@@ -250,8 +254,9 @@ export function PatronSearchPanel({
 
           {/* Member Since */}
           <div>
-            <label className={labelClasses}>{t('patronSearchPanel.memberSince')}</label>
+            <label htmlFor="patron-search-member-since" className={labelClasses}>{t('patronSearchPanel.memberSince')}</label>
             <input
+              id="patron-search-member-since"
               type="date"
               value={advancedFilters.memberSinceFrom ?? ""}
               onChange={(e) =>
@@ -263,8 +268,9 @@ export function PatronSearchPanel({
 
           {/* Member Before */}
           <div>
-            <label className={labelClasses}>{t('patronSearchPanel.memberBefore')}</label>
+            <label htmlFor="patron-search-member-before" className={labelClasses}>{t('patronSearchPanel.memberBefore')}</label>
             <input
+              id="patron-search-member-before"
               type="date"
               value={advancedFilters.memberSinceTo ?? ""}
               onChange={(e) =>

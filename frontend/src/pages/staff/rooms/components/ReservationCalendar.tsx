@@ -6,6 +6,7 @@ import { useState, useMemo } from "react"
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
 import type { StaffReservation } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus } from "../constants"
+import { useTranslation } from '@/i18n'
 
 interface ReservationCalendarProps {
   reservations?: StaffReservation[]
@@ -27,6 +28,7 @@ const MONTH_NAMES = [
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 export function ReservationCalendar({ reservations }: ReservationCalendarProps) {
+  const { t } = useTranslation()
   const today = new Date()
   const [currentMonth, setCurrentMonth] = useState(today.getMonth())
   const [currentYear, setCurrentYear] = useState(today.getFullYear())
@@ -97,12 +99,14 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
             </button>
             <button
               onClick={goToPrevMonth}
+              aria-label={t('aria.reservationCalendar.previousMonth', 'Previous month')}
               className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={goToNextMonth}
+              aria-label={t('aria.reservationCalendar.nextMonth', 'Next month')}
               className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
             >
               <ChevronRight className="w-5 h-5" />

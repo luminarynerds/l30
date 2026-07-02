@@ -94,6 +94,7 @@ export function ReservationList({
         <select
           value={reservationStatus}
           onChange={(e) => onStatusFilterChange(e.target.value)}
+          aria-label={t('aria.reservationList.filterByStatus', 'Filter by status')}
           className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
         >
           {RESERVATION_STATUSES.map((s) => (
@@ -104,8 +105,9 @@ export function ReservationList({
         </select>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From</label>
+          <label htmlFor="reservation-date-from" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From</label>
           <input
+            id="reservation-date-from"
             type="date"
             value={reservationDateFrom}
             onChange={(e) => onDateFromChange(e.target.value)}
@@ -114,8 +116,9 @@ export function ReservationList({
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To</label>
+          <label htmlFor="reservation-date-to" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To</label>
           <input
+            id="reservation-date-to"
             type="date"
             value={reservationDateTo}
             onChange={(e) => onDateToChange(e.target.value)}

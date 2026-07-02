@@ -57,6 +57,21 @@ const SORT_FIELD_I18N_KEY: Record<PatronSortField, string> = {
   checkout_count: "checkoutCount",
 }
 
+function PatronRowSummary({ patron }: { patron: Patron }): React.ReactElement {
+  const { t, language } = useTranslation()
+  const name = `${patron.first_name} ${patron.last_name}`
+  const email = patron.email ?? patron.email_masked ?? ""
+  const checkouts = t('aria.patronListTable.checkoutsCount', '{{count}} checkouts').replace('{{count}}', String(patron.current_checkouts || 0))
+  const holds = t('aria.patronListTable.holdsCount', '{{count}} holds').replace('{{count}}', String(patron.current_holds || 0))
+  return (
+    <span className="sr-only">
+      {name}, {email}, {checkouts}, {holds}
+      {patron.fines_balance > 0 && `, ${t('aria.patronListTable.finesOwed', '{{amount}} owed').replace('{{amount}}', formatCurrency(patron.fines_balance, language, 'USD'))}`}
+      {!patron.is_active && `, ${t('aria.patronListTable.inactiveStatus', 'inactive')}`}
+    </span>
+  )
+}
+
 function SortIcon({ field, activeField, direction }: { field: PatronSortField; activeField?: PatronSortField; direction?: SortDirection }) {
   if (field !== activeField) return <ArrowUpDown className="w-3.5 h-3.5 opacity-40" aria-hidden="true" />
   if (direction === "asc") return <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -353,14 +368,15 @@ export function PatronListTable({
                     onClick={() => !isBulkMode && onSelectPatron(patron)}
                     className="flex-1 flex items-center gap-3 min-w-0"
                     disabled={isBulkMode}
-                    aria-label={`Select patron ${patron.first_name} ${patron.last_name}`}
                     data-patron-row={index}
                     tabIndex={index === activeIndex ? 0 : -1}
                     onFocus={() => {
                       if (index !== activeIndex) setActiveIndex(index)
                     }}
                   >
+                    <PatronRowSummary patron={patron} />
                     <div
+                      aria-hidden="true"
                       className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                         patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-status-danger-100 dark:bg-status-danger-900/30"
                       }`}
@@ -373,7 +389,7 @@ export function PatronListTable({
                         }`}
                       />
                     </div>
-                    <div className="flex-1 min-w-0">
+                    <div aria-hidden="true" className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${patron.first_name} ${patron.last_name}`}>
                           {patron.first_name} {patron.last_name}
@@ -387,7 +403,7 @@ export function PatronListTable({
                       </div>
                       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email ?? patron.email_masked ?? undefined}>{patron.email ?? patron.email_masked ?? ""}</p>
                     </div>
-                    <div className="text-right flex-shrink-0">
+                    <div aria-hidden="true" className="text-right flex-shrink-0">
                       <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         <span className="flex items-center gap-1">
                           <BookOpen aria-hidden="true" className="w-3.5 h-3.5" />
@@ -457,14 +473,15 @@ export function PatronListTable({
                 onClick={() => !isBulkMode && onSelectPatron(patron)}
                 className="flex-1 flex items-center gap-3 min-w-0"
                 disabled={isBulkMode}
-                aria-label={`Select patron ${patron.first_name} ${patron.last_name}`}
                 data-patron-row={index}
                 tabIndex={index === activeIndex ? 0 : -1}
                 onFocus={() => {
                   if (index !== activeIndex) setActiveIndex(index)
                 }}
               >
+                <PatronRowSummary patron={patron} />
                 <div
+                  aria-hidden="true"
                   className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                     patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-status-danger-100 dark:bg-status-danger-900/30"
                   }`}
@@ -477,7 +494,7 @@ export function PatronListTable({
                     }`}
                   />
                 </div>
-                <div className="flex-1 min-w-0">
+                <div aria-hidden="true" className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate" title={`${patron.first_name} ${patron.last_name}`}>
                       {patron.first_name} {patron.last_name}
@@ -488,7 +505,7 @@ export function PatronListTable({
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate" title={patron.email ?? patron.email_masked ?? undefined}>{patron.email ?? patron.email_masked ?? ""}</p>
                 </div>
-                <div className="text-right flex-shrink-0">
+                <div aria-hidden="true" className="text-right flex-shrink-0">
                   <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                     <span className="flex items-center gap-1">
                       <BookOpen aria-hidden="true" className="w-3.5 h-3.5" />

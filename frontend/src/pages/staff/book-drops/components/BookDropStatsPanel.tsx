@@ -25,8 +25,9 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
     <>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
-          <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From:</label>
+          <label htmlFor="bookdrop-stats-from" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">From:</label>
           <input
+            id="bookdrop-stats-from"
             type="date"
             value={dateRange.start}
             onChange={(e) => onDateRangeChange({ ...dateRange, start: e.target.value })}
@@ -34,8 +35,9 @@ export const BookDropStatsPanel: React.FC<BookDropStatsPanelProps> = ({
           />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To:</label>
+          <label htmlFor="bookdrop-stats-to" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">To:</label>
           <input
+            id="bookdrop-stats-to"
             type="date"
             value={dateRange.end}
             onChange={(e) => onDateRangeChange({ ...dateRange, end: e.target.value })}

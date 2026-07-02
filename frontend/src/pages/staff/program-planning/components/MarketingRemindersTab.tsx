@@ -140,7 +140,11 @@ function MarketingRemindersTab() {
                 </div>
                 {notesOpen && (
                   <div className="px-4 pb-4 flex gap-2">
+                    <label htmlFor={`reminder-note-${reminder.id}`} className="sr-only">
+                      {t('aria.marketingReminders.noteFor', 'Note for {{name}}').replace('{{name}}', reminder.description)}
+                    </label>
                     <input
+                      id={`reminder-note-${reminder.id}`}
                       type="text"
                       value={notesDraft[reminder.id] ?? ''}
                       onChange={e => setNotesDraft(d => ({ ...d, [reminder.id]: e.target.value }))}

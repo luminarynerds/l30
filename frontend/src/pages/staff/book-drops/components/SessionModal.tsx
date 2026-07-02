@@ -36,6 +36,7 @@ export const SessionModal: React.FC<SessionModalProps> = ({
           </h3>
           <button
             onClick={onCancel}
+            aria-label={t('common.close')}
             className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" />
@@ -43,11 +44,14 @@ export const SessionModal: React.FC<SessionModalProps> = ({
         </div>
         <div className="p-4 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="session-branch-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Branch Location <span className="text-status-danger-600">*</span>
             </label>
             <input
+              id="session-branch-location"
               type="text"
+              required
+              aria-required="true"
               value={form.branch_location}
               onChange={(e) => onFormChange({ ...form, branch_location: e.target.value })}
               placeholder={t('placeholder.bookDropDetail.egMainLibrary')}
@@ -56,10 +60,11 @@ export const SessionModal: React.FC<SessionModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="session-book-drop" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Book Drop (Optional)
             </label>
             <select
+              id="session-book-drop"
               value={form.book_drop_id || ""}
               onChange={(e) => onFormChange({ ...form, book_drop_id: e.target.value ? parseInt(e.target.value) : undefined })}
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -74,10 +79,11 @@ export const SessionModal: React.FC<SessionModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="session-workstation-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Workstation ID (Optional)
             </label>
             <input
+              id="session-workstation-id"
               type="text"
               value={form.workstation_id}
               onChange={(e) => onFormChange({ ...form, workstation_id: e.target.value })}
@@ -88,10 +94,11 @@ export const SessionModal: React.FC<SessionModalProps> = ({
 
           {!form.book_drop_id && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="session-backdate-to" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Manual Backdate To (Optional)
               </label>
               <input
+                id="session-backdate-to"
                 type="datetime-local"
                 value={form.backdate_to}
                 onChange={(e) => onFormChange({ ...form, backdate_to: e.target.value })}
