@@ -28,10 +28,10 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
   onCancel,
 }) => {
   return (
-    <ModalBackdrop onClose={onCancel} title="Dialog">
+    <ModalBackdrop onClose={onCancel} labelledBy="book-drop-modal-title">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
         <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 id="book-drop-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
             {isEditing ? "Edit Book Drop" : "New Book Drop"}
           </h3>
           <button
@@ -44,10 +44,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Name <span className="text-status-danger-500">*</span>
+              <label htmlFor="book-drop-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                Name <span className="text-status-danger-600">*</span>
               </label>
               <input
+                id="book-drop-name"
                 type="text"
                 value={form.name}
                 onChange={(e) => onFormChange({ ...form, name: e.target.value })}
@@ -56,10 +57,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Code <span className="text-status-danger-500">*</span>
+              <label htmlFor="book-drop-code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                Code <span className="text-status-danger-600">*</span>
               </label>
               <input
+                id="book-drop-code"
                 type="text"
                 value={form.code}
                 onChange={(e) => onFormChange({ ...form, code: e.target.value.toUpperCase() })}
@@ -71,10 +73,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                Branch Location <span className="text-status-danger-500">*</span>
+              <label htmlFor="book-drop-branch-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                Branch Location <span className="text-status-danger-600">*</span>
               </label>
               <input
+                id="book-drop-branch-location"
                 type="text"
                 value={form.branch_location}
                 onChange={(e) => onFormChange({ ...form, branch_location: e.target.value })}
@@ -83,10 +86,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="book-drop-physical-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Physical Location
               </label>
               <input
+                id="book-drop-physical-location"
                 type="text"
                 value={form.physical_location || ""}
                 onChange={(e) => onFormChange({ ...form, physical_location: e.target.value })}
@@ -97,10 +101,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="book-drop-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Description
             </label>
             <textarea
+              id="book-drop-description"
               value={form.description || ""}
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
               placeholder={t('placeholder.staffPatronSegmentation.optionalDescription')}
@@ -111,10 +116,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
           {isEditing && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="book-drop-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Status
               </label>
               <select
+                id="book-drop-status"
                 value={form.status || "active"}
                 onChange={(e) => onFormChange({ ...form, status: e.target.value as BookDropStatus })}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -136,10 +142,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="book-drop-backdate-mode" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Backdate Mode
                 </label>
                 <select
+                  id="book-drop-backdate-mode"
                   value={form.backdate_mode}
                   onChange={(e) => onFormChange({ ...form, backdate_mode: e.target.value as BackdateMode })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -154,10 +161,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
               {form.backdate_mode === "fixed_time" && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="book-drop-fixed-time" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Fixed Time
                   </label>
                   <input
+                    id="book-drop-fixed-time"
                     type="time"
                     value={form.backdate_fixed_time || ""}
                     onChange={(e) => onFormChange({ ...form, backdate_fixed_time: e.target.value })}
@@ -168,10 +176,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
               {form.backdate_mode === "hours_back" && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="book-drop-hours-back" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Hours Back
                   </label>
                   <input
+                    id="book-drop-hours-back"
                     type="number"
                     min="1"
                     max="72"
@@ -184,10 +193,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
               {form.backdate_mode === "days_back" && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="book-drop-days-back" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Days Back
                   </label>
                   <input
+                    id="book-drop-days-back"
                     type="number"
                     min="1"
                     max="7"
@@ -220,10 +230,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
             </h4>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="book-drop-start-time" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   Start Time
                 </label>
                 <input
+                  id="book-drop-start-time"
                   type="time"
                   value={form.processing_start_time || ""}
                   onChange={(e) => onFormChange({ ...form, processing_start_time: e.target.value })}
@@ -231,10 +242,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="book-drop-end-time" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                   End Time
                 </label>
                 <input
+                  id="book-drop-end-time"
                   type="time"
                   value={form.processing_end_time || ""}
                   onChange={(e) => onFormChange({ ...form, processing_end_time: e.target.value })}

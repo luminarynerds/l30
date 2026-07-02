@@ -99,4 +99,108 @@ describe('StaffPicker', () => {
     expect(typeof arg).toBe('number')
     expect(arg).toBe(42)
   })
+
+  it('selects the active option via ArrowDown + Enter (keyboard-only)', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+        {
+          id: 43,
+          email: 'sam@library.org',
+          first_name: 'Sam',
+          last_name: 'Reyes',
+          role: 'staff',
+        },
+      ],
+      total: 2,
+      page: 1,
+      limit: 10,
+    })
+    const onChange = vi.fn()
+    render(
+      <StaffPicker id='manager_id' label='Manager' value={null} onChange={onChange} />,
+    )
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    await screen.findByRole('option', { name: /Jo Lin/i })
+
+    await user.keyboard('{ArrowDown}')
+    await user.keyboard('{Enter}')
+
+    expect(onChange).toHaveBeenCalledWith(42)
+  })
+
+  it('Escape closes the listbox without selecting', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 10,
+    })
+    const onChange = vi.fn()
+    render(
+      <StaffPicker id='manager_id' label='Manager' value={null} onChange={onChange} />,
+    )
+    const input = screen.getByLabelText(/Manager/i)
+    await user.type(input, 'jo')
+    await screen.findByRole('option', { name: /Jo Lin/i })
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('namespaces option ids per instance so multiple pickers on one page never collide', async () => {
+    const user = userEvent.setup()
+    getMock.mockResolvedValue({
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 10,
+    })
+    render(
+      <>
+        <StaffPicker id='manager_id' label='Manager' value={null} onChange={vi.fn()} />
+        <StaffPicker id='director_id' label='Director' value={null} onChange={vi.fn()} />
+      </>,
+    )
+
+    const managerInput = screen.getByLabelText(/Manager/i)
+    const directorInput = screen.getByLabelText(/Director/i)
+    await user.type(managerInput, 'jo')
+    await user.type(directorInput, 'jo')
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('option', { name: /Jo Lin/i })).toHaveLength(2)
+    })
+
+    const idElements = document.querySelectorAll('[id]')
+    const ids = Array.from(idElements).map((el) => el.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 })

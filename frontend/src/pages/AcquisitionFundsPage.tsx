@@ -319,6 +319,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => openEditModal(fund as unknown as Fund)}
+                            aria-label={t('aria.acquisitionFunds.editFund', 'Edit fund {{name}}').replace('{{name}}', fund.name)}
                             className="p-1 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
                           >
                             <Edit className="w-4 h-4" />
@@ -347,14 +348,15 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {editingFund ? 'Edit Fund' : 'New Fund'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingFund(null) }} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
+                <button onClick={() => { setShowModal(false); setEditingFund(null) }} aria-label={t('aria.acquisitionFunds.closeDialog', 'Close')} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
               <form onSubmit={handleSubmit} className="p-4 space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Fund Name *</label>
+                  <label htmlFor="fund-form-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Fund Name *</label>
                   <input
+                    id="fund-form-name"
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -365,8 +367,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 {!editingFund && (
                   <>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Fund Code *</label>
+                      <label htmlFor="fund-form-code" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Fund Code *</label>
                       <input
+                        id="fund-form-code"
                         type="text"
                         value={formData.code}
                         onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
@@ -389,10 +392,11 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Initial Amount *</label>
+                      <label htmlFor="fund-form-amount" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Initial Amount *</label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70">$</span>
                         <input
+                          id="fund-form-amount"
                           type="number"
                           value={formData.allocated_amount}
                           onChange={(e) => setFormData({ ...formData, allocated_amount: parseFloat(e.target.value) || 0 })}
@@ -406,8 +410,9 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                   </>
                 )}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
+                  <label htmlFor="fund-form-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Description</label>
                   <textarea
+                    id="fund-form-description"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={2}

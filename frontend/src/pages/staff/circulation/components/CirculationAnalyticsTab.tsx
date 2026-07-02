@@ -112,7 +112,7 @@ function TrendIndicator({ value }: { value: number }) {
       </span>
     )
   return (
-    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50">
+    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
       <Minus className="w-3 h-3" />0
     </span>
   )
@@ -184,7 +184,7 @@ function StatCard({
         {diff !== undefined && <TrendIndicator value={diff} />}
       </div>
       {diff !== undefined && (
-        <p className="text-[10px] text-lsc-dark/40 dark:text-lsc-cream/40 mt-0.5">
+        <p className="text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
           vs last week
         </p>
       )}
@@ -226,10 +226,23 @@ export function CirculationAnalyticsTab(): React.ReactElement {
     staleTime: 60_000,
   })
 
+  // Persistent live region: survives the loading/error/loaded swap below so
+  // screen readers get one announcement instead of a torn-down node.
+  const dailyStatusRegion = (
+    <div role="status" aria-live="polite" className="sr-only">
+      {daily.isLoading
+        ? 'Loading circulation analytics…'
+        : daily.isError
+          ? 'Failed to load analytics. Try refreshing.'
+          : 'Circulation analytics loaded'}
+    </div>
+  )
+
   if (daily.isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" />
+        {dailyStatusRegion}
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
       </div>
     )
   }
@@ -237,7 +250,8 @@ export function CirculationAnalyticsTab(): React.ReactElement {
   if (daily.isError) {
     return (
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm text-center">
-        <AlertTriangle className="w-6 h-6 text-lsc-rose mx-auto mb-2" />
+        {dailyStatusRegion}
+        <AlertTriangle className="w-6 h-6 text-lsc-rose mx-auto mb-2" aria-hidden="true" />
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           Failed to load analytics. Try refreshing.
         </p>
@@ -262,6 +276,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
 
   return (
     <div className="space-y-4">
+      {dailyStatusRegion}
       {/* Today's Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard
@@ -300,12 +315,19 @@ export function CirculationAnalyticsTab(): React.ReactElement {
               Top Items This Week
             </h3>
           </div>
+          <div role="status" aria-live="polite" className="sr-only">
+            {popular.isLoading
+              ? 'Loading top items…'
+              : !popular.data?.items?.length
+                ? 'No checkouts this week'
+                : `${popular.data.items.length} top items loaded`}
+          </div>
           {popular.isLoading ? (
             <div className="flex justify-center py-4">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
             </div>
           ) : !popular.data?.items?.length ? (
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center py-4">
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
               No checkouts this week
             </p>
           ) : (
@@ -322,7 +344,7 @@ export function CirculationAnalyticsTab(): React.ReactElement {
                     <p className="truncate font-medium text-lsc-dark dark:text-lsc-cream">
                       {item.title}
                     </p>
-                    <p className="truncate text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="truncate text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                       {item.author}
                     </p>
                   </div>
@@ -343,14 +365,21 @@ export function CirculationAnalyticsTab(): React.ReactElement {
               Overdue Breakdown
             </h3>
             {overdue.data && (
-              <span className="ml-auto text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="ml-auto text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                 {overdue.data.total} total
               </span>
             )}
           </div>
+          <div role="status" aria-live="polite" className="sr-only">
+            {overdue.isLoading
+              ? 'Loading overdue breakdown…'
+              : overdue.data?.total === 0
+                ? 'No overdue items'
+                : `${overdue.data?.total ?? 0} overdue items`}
+          </div>
           {overdue.isLoading ? (
             <div className="flex justify-center py-4">
-              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" />
+              <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
             </div>
           ) : overdue.data?.total === 0 ? (
             <p className="text-sm text-status-success-600 dark:text-status-success-400 text-center py-4">

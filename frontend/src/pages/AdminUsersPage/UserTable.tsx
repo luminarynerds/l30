@@ -74,9 +74,9 @@ const UserTable: React.FC<UserTableProps> = ({
   // Loading State
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-16">
+      <div role="status" aria-live="polite" className="flex justify-center items-center py-16">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-lsc-rose motion-safe:animate-spin mx-auto mb-4" />
+          <Loader2 className="w-12 h-12 text-lsc-rose motion-safe:animate-spin mx-auto mb-4" aria-hidden="true" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             Loading users...
           </p>
@@ -213,7 +213,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         </span>
                       )}
                       {user.is_locked && (
-                        <span className="text-status-warning-600 dark:text-status-warning-400 text-xs">
+                        <span className="text-status-warning-700 dark:text-status-warning-400 text-xs">
                           (Locked)
                         </span>
                       )}

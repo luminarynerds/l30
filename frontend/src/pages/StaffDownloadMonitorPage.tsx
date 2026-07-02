@@ -133,10 +133,11 @@ function AnomaliesTab() {
     <div className="space-y-2">
       {anomalies.map((a: DownloadAnomaly) => (
         <div key={a.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
-          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-          <div
-            className="flex items-center justify-between p-4 cursor-pointer"
+          <button
+            type="button"
+            className="flex w-full items-center justify-between p-4 text-left cursor-pointer"
             onClick={() => setExpanded(expanded === a.id ? null : a.id)}
+            aria-expanded={expanded === a.id}
           >
             <div className="flex items-center gap-3">
               <AlertTriangle className="h-4 w-4 text-earth-600" />
@@ -149,7 +150,7 @@ function AnomaliesTab() {
               <span className="text-xs text-earth-600">{new Date(a.created_at).toLocaleDateString()}</span>
             </div>
             {expanded === a.id ? <ChevronUp className="h-4 w-4 text-earth-600" /> : <ChevronDown className="h-4 w-4 text-earth-600" />}
-          </div>
+          </button>
 
           {expanded === a.id && (
             <div className="px-4 pb-4 border-t border-earth-100 dark:border-earth-700 pt-3 space-y-3">
@@ -290,8 +291,8 @@ function WatermarkTraceTab() {
 
 function scoreColor(score: number) {
   if (score < 50) return 'text-status-danger-500'
-  if (score < 80) return 'text-status-warning-500'
-  return 'text-status-success-500'
+  if (score < 80) return 'text-status-warning-700'
+  return 'text-status-success-600'
 }
 
 function scoreBg(score: number) {
@@ -486,9 +487,10 @@ export default function StaffDownloadMonitorPage() {
   return (
     <AdminShell title="Download Monitor">
       <div className="space-y-6">
-        <h1 className="text-2xl font-serif font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        {/* StaffLayout (via AdminShell title) already emits the page <h1>; this is a styled visual title only, demoted to avoid a duplicate h1. */}
+        <p className="text-2xl font-serif font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <Download className="h-6 w-6" /> {t('monitoring.title', 'Download Monitor')}
-        </h1>
+        </p>
 
         {/* Tab bar */}
         <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">

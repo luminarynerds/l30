@@ -188,6 +188,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                       type="checkbox"
                       checked={selected.size === fines.length && fines.length > 0}
                       onChange={toggleAll}
+                      aria-label={t('aria.staffFineManagement.selectAllFines', 'Select all fines')}
                       className="rounded border-lsc-border"
                     />
                   </th>
@@ -209,6 +210,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         type="checkbox"
                         checked={selected.has(fine.id)}
                         onChange={() => toggleSelect(fine.id)}
+                        aria-label={t('aria.staffFineManagement.selectFine', 'Select fine for {{name}}').replace('{{name}}', fine.patron_name || `Patron #${fine.user_id}`)}
                         className="rounded border-lsc-border"
                       />
                     </td>
@@ -353,7 +355,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
               className="w-full border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-900 text-earth-800 dark:text-earth-100"
             />
             {isPartial && (
-              <p className="text-xs text-status-warning-600 dark:text-status-warning-400 mt-1">{t('staffFineManagement.thisWillBeRecordedAs')}</p>
+              <p className="text-xs text-status-warning-700 dark:text-status-warning-400 mt-1">{t('staffFineManagement.thisWillBeRecordedAs')}</p>
             )}
           </div>
 

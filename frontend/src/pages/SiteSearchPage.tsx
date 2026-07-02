@@ -160,13 +160,13 @@ export default function SiteSearchPage(): React.ReactElement {
       )}
 
       {loading && (
-        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70">
+        <div className="rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 p-6 text-sm text-lsc-brown/70 dark:text-lsc-cream/70" role="status" aria-live="polite">
           Searching site content...
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-status-danger-300 bg-status-danger-50 p-4 text-sm text-status-danger-700 dark:border-status-danger-700 dark:bg-status-danger-900/20 dark:text-status-danger-300 flex items-center justify-between gap-4">
+        <div className="rounded-xl border border-status-danger-300 bg-status-danger-50 p-4 text-sm text-status-danger-700 dark:border-status-danger-700 dark:bg-status-danger-900/20 dark:text-status-danger-300 flex items-center justify-between gap-4" role="alert">
           <span>{error}</span>
           <button
             onClick={runSearch}

@@ -143,7 +143,7 @@ function ApplicationsTab() {
 
   if (applications.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         <ClipboardList className="w-10 h-10 mx-auto mb-3 opacity-40" />
         <p className="font-medium">No pending applications</p>
         <p className="text-sm mt-1">New applications will appear here when submitted.</p>
@@ -297,7 +297,7 @@ function RosterTab() {
 
   if (volunteers.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/50">
+      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
         <Users className="w-10 h-10 mx-auto mb-3 opacity-40" />
         <p className="font-medium">No volunteers yet</p>
         <p className="text-sm mt-1">Approved volunteers will appear here.</p>
@@ -325,7 +325,7 @@ function RosterTab() {
                   <p className="font-medium text-lsc-dark dark:text-lsc-cream">
                     {v.first_name} {v.last_name}
                   </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50">{v.email}</p>
+                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{v.email}</p>
                 </div>
               </td>
               <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">

@@ -24,10 +24,20 @@ const REASON_KEYS = [
 export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mobile' }) {
   const { t } = useTranslation()
   const [state, setState] = useState<State>('idle')
+  const [cancelSecondsLeft, setCancelSecondsLeft] = useState<number | null>(null)
   const alertIdRef = useRef<number | null>(null)
   const cancelTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
   const buttonRef = useRef<HTMLButtonElement | null>(null)
+
+  // Clear timers on unmount
+  useEffect(() => {
+    return () => {
+      if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current)
+      if (countdownRef.current) clearInterval(countdownRef.current)
+    }
+  }, [])
 
   // Close menu on click outside or Escape
   useEffect(() => {
@@ -83,7 +93,22 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
       cancelTimerRef.current = setTimeout(() => {
         setState('idle')
         alertIdRef.current = null
+        if (countdownRef.current) clearInterval(countdownRef.current)
+        countdownRef.current = null
+        setCancelSecondsLeft(null)
       }, 30000)
+
+      setCancelSecondsLeft(30)
+      countdownRef.current = setInterval(() => {
+        setCancelSecondsLeft(s => {
+          if (s !== null && s > 1) return s - 1
+          if (countdownRef.current) {
+            clearInterval(countdownRef.current)
+            countdownRef.current = null
+          }
+          return null
+        })
+      }, 1000)
     } catch (err) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
       toast.error(t('components.headerSOSButton.alertFailed'))
@@ -98,6 +123,9 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
     try {
       await resolvePanicAlert(alertIdRef.current, 'False alarm — cancelled by user')
       if (cancelTimerRef.current) clearTimeout(cancelTimerRef.current)
+      if (countdownRef.current) clearInterval(countdownRef.current)
+      countdownRef.current = null
+      setCancelSecondsLeft(null)
       alertIdRef.current = null
       setState('idle')
       toast.success(t('components.headerSOSButton.alertCancelled'))
@@ -124,7 +152,9 @@ export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mo
             <X className="w-3.5 h-3.5" />
           )}
           <span className="font-serif italic text-base font-bold tracking-tight">
-            {t('components.headerSOSButton.oops')}
+            {cancelSecondsLeft !== null
+              ? t('components.headerSOSButton.cancelWithCountdown', 'Oops — false alarm ({{count}}s)').replace('{{count}}', String(cancelSecondsLeft))
+              : t('components.headerSOSButton.oops')}
           </span>
         </button>
       </div>

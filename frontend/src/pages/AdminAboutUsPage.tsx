@@ -66,38 +66,38 @@ function StaffBioForm({
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className={labelClass}>Name *</label>
-          <input type="text" value={staffName} onChange={e => setStaffName(e.target.value)} required className={inputClass} />
+          <label htmlFor="bio-form-name" className={labelClass}>Name *</label>
+          <input id="bio-form-name" type="text" value={staffName} onChange={e => setStaffName(e.target.value)} required className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Role / Title *</label>
-          <input type="text" value={role} onChange={e => setRole(e.target.value)} required className={inputClass} placeholder="e.g. Library Director" />
+          <label htmlFor="bio-form-role" className={labelClass}>Role / Title *</label>
+          <input id="bio-form-role" type="text" value={role} onChange={e => setRole(e.target.value)} required className={inputClass} placeholder="e.g. Library Director" />
         </div>
         <div>
-          <label className={labelClass}>Photo URL</label>
-          <input type="url" value={photoUrl} onChange={e => setPhotoUrl(e.target.value)} className={inputClass} placeholder="https://..." />
+          <label htmlFor="bio-form-photo-url" className={labelClass}>Photo URL</label>
+          <input id="bio-form-photo-url" type="url" value={photoUrl} onChange={e => setPhotoUrl(e.target.value)} className={inputClass} placeholder="https://..." />
           <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Square photos work best, hosted anywhere accessible (e.g., S3, Cloudinary).</p>
         </div>
         <div>
-          <label className={labelClass}>Favorite Book</label>
-          <input type="text" value={favoriteBook} onChange={e => setFavoriteBook(e.target.value)} className={inputClass} />
+          <label htmlFor="bio-form-favorite-book" className={labelClass}>Favorite Book</label>
+          <input id="bio-form-favorite-book" type="text" value={favoriteBook} onChange={e => setFavoriteBook(e.target.value)} className={inputClass} />
         </div>
         <div>
-          <label className={labelClass}>Years of Service</label>
-          <input type="number" value={yearsOfService} onChange={e => setYearsOfService(e.target.value)} className={inputClass} min="0" />
+          <label htmlFor="bio-form-years-of-service" className={labelClass}>Years of Service</label>
+          <input id="bio-form-years-of-service" type="number" value={yearsOfService} onChange={e => setYearsOfService(e.target.value)} className={inputClass} min="0" />
         </div>
         <div>
-          <label className={labelClass}>Sort Order</label>
-          <input type="number" value={sortOrder} onChange={e => setSortOrder(e.target.value)} className={inputClass} min="0" />
+          <label htmlFor="bio-form-sort-order" className={labelClass}>Sort Order</label>
+          <input id="bio-form-sort-order" type="number" value={sortOrder} onChange={e => setSortOrder(e.target.value)} className={inputClass} min="0" />
         </div>
       </div>
       <div>
-        <label className={labelClass}>Bio *</label>
-        <textarea value={bioText} onChange={e => setBioText(e.target.value)} required rows={3} className={inputClass} />
+        <label htmlFor="bio-form-bio" className={labelClass}>Bio *</label>
+        <textarea id="bio-form-bio" value={bioText} onChange={e => setBioText(e.target.value)} required rows={3} className={inputClass} />
       </div>
       <div>
-        <label className={labelClass}>Fun Fact</label>
-        <input type="text" value={funFact} onChange={e => setFunFact(e.target.value)} className={inputClass} />
+        <label htmlFor="bio-form-fun-fact" className={labelClass}>Fun Fact</label>
+        <input id="bio-form-fun-fact" type="text" value={funFact} onChange={e => setFunFact(e.target.value)} className={inputClass} />
       </div>
       <div className="flex gap-2 justify-end">
         <button type="button" onClick={onCancel} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700">
@@ -232,7 +232,7 @@ export default function AdminAboutUsPage() {
                   </span>
                 </div>
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">{bio.bio}</p>
-                <div className="flex gap-4 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <div className="flex gap-4 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                   {bio.favorite_book && <span>Fav book: {bio.favorite_book}</span>}
                   {bio.years_of_service != null && <span>{bio.years_of_service} yrs</span>}
                   <span>Order: {bio.sort_order}</span>

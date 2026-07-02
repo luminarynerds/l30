@@ -432,8 +432,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 <h2 className="font-serif text-lg font-semibold mb-4">Add Volume</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Volume Number</label>
+                    <label htmlFor="quick-add-volume-number" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Volume Number</label>
                     <input
+                      id="quick-add-volume-number"
                       type="number" min={0}
                       value={quickAddForm.volume_number}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, volume_number: Number(e.target.value) }))}
@@ -441,8 +442,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title</label>
+                    <label htmlFor="quick-add-title" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title</label>
                     <input
+                      id="quick-add-title"
                       type="text"
                       placeholder={seriesTitle ? `${seriesTitle} Vol. ${quickAddForm.volume_number}` : "Volume title"}
                       value={quickAddForm.title}
@@ -451,8 +453,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
+                    <label htmlFor="quick-add-author" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
                     <input
+                      id="quick-add-author"
                       type="text"
                       value={quickAddForm.author}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, author: e.target.value }))}
@@ -460,8 +463,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
+                    <label htmlFor="quick-add-publisher" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
                     <input
+                      id="quick-add-publisher"
                       type="text"
                       value={quickAddForm.publisher}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, publisher: e.target.value }))}
@@ -469,8 +473,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Language</label>
+                    <label htmlFor="quick-add-language" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Language</label>
                     <input
+                      id="quick-add-language"
                       type="text"
                       value={quickAddForm.original_language}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, original_language: e.target.value }))}
@@ -478,8 +483,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publication Date</label>
+                    <label htmlFor="quick-add-pub-date" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publication Date</label>
                     <input
+                      id="quick-add-pub-date"
                       type="text"
                       placeholder={t('placeholder.readingOrderTab.yyyymmdd')}
                       value={quickAddForm.publication_date}
@@ -488,8 +494,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template</label>
+                    <label htmlFor="quick-add-template" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template</label>
                     <select
+                      id="quick-add-template"
                       value={quickAddForm.template_id || ""}
                       onChange={e => setQuickAddForm(prev => ({ ...prev, template_id: e.target.value ? Number(e.target.value) : undefined }))}
                       className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose"
@@ -536,8 +543,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                 </p>
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Source Volume ID</label>
+                    <label htmlFor="copy-increment-source-volume-id" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Source Volume ID</label>
                     <input
+                      id="copy-increment-source-volume-id"
                       type="number"
                       value={copySourceId}
                       onChange={e => setCopySourceId(e.target.value)}
@@ -546,8 +554,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">New Volume Number</label>
+                    <label htmlFor="copy-increment-new-volume-number" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">New Volume Number</label>
                     <input
+                      id="copy-increment-new-volume-number"
                       type="number"
                       value={copyNewVolNum}
                       onChange={e => setCopyNewVolNum(e.target.value)}
@@ -556,8 +565,9 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">New ISBN (optional)</label>
+                    <label htmlFor="copy-increment-new-isbn" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">New ISBN (optional)</label>
                     <input
+                      id="copy-increment-new-isbn"
                       type="text"
                       value={copyNewIsbn}
                       onChange={e => setCopyNewIsbn(e.target.value)}
@@ -597,46 +607,46 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   <h3 className="font-serif text-md font-semibold mb-4">Create Template</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template Name</label>
-                      <input type="text" value={templateForm.name}
+                      <label htmlFor="template-form-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Template Name</label>
+                      <input id="template-form-name" type="text" value={templateForm.name}
                         onChange={e => setTemplateForm(prev => ({ ...prev, name: e.target.value }))}
                         placeholder={t('placeholder.staffMangaCataloging.egShonenJumpStandard')}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series Title</label>
-                      <input type="text" value={templateForm.series_title}
+                      <label htmlFor="template-form-series-title" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series Title</label>
+                      <input id="template-form-series-title" type="text" value={templateForm.series_title}
                         onChange={e => setTemplateForm(prev => ({ ...prev, series_title: e.target.value }))}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
-                      <input type="text" value={templateForm.author}
+                      <label htmlFor="template-form-author" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
+                      <input id="template-form-author" type="text" value={templateForm.author}
                         onChange={e => setTemplateForm(prev => ({ ...prev, author: e.target.value }))}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
-                      <input type="text" value={templateForm.publisher}
+                      <label htmlFor="template-form-publisher" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Publisher</label>
+                      <input id="template-form-publisher" type="text" value={templateForm.publisher}
                         onChange={e => setTemplateForm(prev => ({ ...prev, publisher: e.target.value }))}
                         placeholder={t('placeholder.staffMangaCataloging.egVizMedia')}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Genre</label>
-                      <input type="text" value={templateForm.genre}
+                      <label htmlFor="template-form-genre" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Genre</label>
+                      <input id="template-form-genre" type="text" value={templateForm.genre}
                         onChange={e => setTemplateForm(prev => ({ ...prev, genre: e.target.value }))}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Subjects</label>
-                      <input type="text" value={templateForm.subjects}
+                      <label htmlFor="template-form-subjects" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Subjects</label>
+                      <input id="template-form-subjects" type="text" value={templateForm.subjects}
                         onChange={e => setTemplateForm(prev => ({ ...prev, subjects: e.target.value }))}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format</label>
-                      <select value={templateForm.format}
+                      <label htmlFor="template-form-format" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Format</label>
+                      <select id="template-form-format" value={templateForm.format}
                         onChange={e => setTemplateForm(prev => ({ ...prev, format: e.target.value }))}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose">
                         <option value="volume">Volume</option>
@@ -646,8 +656,8 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Avg. Page Count</label>
-                      <input type="number" value={templateForm.page_count_average}
+                      <label htmlFor="template-form-avg-page-count" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Avg. Page Count</label>
+                      <input id="template-form-avg-page-count" type="number" value={templateForm.page_count_average}
                         onChange={e => setTemplateForm(prev => ({ ...prev, page_count_average: e.target.value }))}
                         placeholder={t('placeholder.staffMangaCataloging.eg200')}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-lsc-rose" />
@@ -688,23 +698,24 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                     No templates yet. Create one to speed up cataloging.
                   </div>
                 ) : (
-                  templates.map(t => (
-                    <div key={t.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
+                  templates.map(tmpl => (
+                    <div key={tmpl.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{t.name}</h3>
+                          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{tmpl.name}</h3>
                           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                            Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
+                            Series: {tmpl.series_title} | Author: {tmpl.author || "N/A"} | Publisher: {tmpl.publisher || "N/A"}
                           </p>
                           <div className="flex gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                            <span>Genre: {formatGenre(t.genre)}</span>
-                            <span>Format: {t.format}</span>
-                            <span>Language: {t.original_language}</span>
-                            {t.auto_fetch_cover && <span className="text-status-success-600">Auto-cover</span>}
-                            {t.auto_increment_volume && <span className="text-lsc-rose dark:text-lsc-rose-light">Auto-increment</span>}
+                            <span>Genre: {formatGenre(tmpl.genre)}</span>
+                            <span>Format: {tmpl.format}</span>
+                            <span>Language: {tmpl.original_language}</span>
+                            {tmpl.auto_fetch_cover && <span className="text-status-success-600">Auto-cover</span>}
+                            {tmpl.auto_increment_volume && <span className="text-lsc-rose dark:text-lsc-rose-light">Auto-increment</span>}
                           </div>
                         </div>
-                        <button onClick={() => handleDeleteTemplate(t.id)}
+                        <button onClick={() => handleDeleteTemplate(tmpl.id)}
+                          aria-label={t('aria.deleteTemplate', 'Delete template {{name}}').replace('{{name}}', tmpl.name)}
                           className="text-status-danger-500 hover:text-status-danger-700 dark:text-status-danger-300 p-1">
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -744,18 +755,22 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                   </div>
                   {batchVolumes.map((vol, i) => (
                     <div key={i} className="grid grid-cols-12 gap-2">
-                      <input type="number" value={vol.volume_number}
+                      <input id={`batch-volume-${i}`} type="number" value={vol.volume_number}
                         onChange={e => updateBatchRow(i, "volume_number", Number(e.target.value))}
+                        aria-label={t('aria.staffMangaCataloging.batchVolumeRow', 'Volume number, row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-2 px-2 py-1 border rounded text-sm" />
-                      <input type="text" value={vol.title}
+                      <input id={`batch-title-${i}`} type="text" value={vol.title}
                         onChange={e => updateBatchRow(i, "title", e.target.value)}
                         placeholder={batchSeriesTitle ? `${batchSeriesTitle} Vol. ${vol.volume_number}` : "Title"}
+                        aria-label={t('aria.staffMangaCataloging.batchTitleRow', 'Title, row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-5 px-2 py-1 border rounded text-sm" />
-                      <input type="text" value={vol.isbn}
+                      <input id={`batch-isbn-${i}`} type="text" value={vol.isbn}
                         onChange={e => updateBatchRow(i, "isbn", e.target.value)}
                         placeholder={t('placeholder.acquisition.isbn')}
+                        aria-label={t('aria.staffMangaCataloging.batchIsbnRow', 'ISBN, row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-4 px-2 py-1 border rounded text-sm" />
                       <button onClick={() => removeBatchRow(i)}
+                        aria-label={t('aria.removeRow', 'Remove row {{row}}').replace('{{row}}', String(i + 1))}
                         className="col-span-1 text-status-danger-400 hover:text-status-danger-600 flex items-center justify-center"
                         disabled={batchVolumes.length <= 1}>
                         <X className="w-4 h-4" />

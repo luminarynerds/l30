@@ -69,7 +69,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                 "flex gap-3 p-4 rounded-lg border transition-all border-l-4",
                 isAvailable
                   ? "border-lsc-border dark:border-earth-700 border-l-green-500 dark:border-l-green-400 hover:border-lsc-rose hover:shadow-md"
-                  : "border-lsc-border/60 dark:border-earth-700/60 border-l-transparent opacity-75 hover:opacity-100 hover:border-lsc-rose hover:shadow-md"
+                  : "border-lsc-border/60 dark:border-earth-700/60 border-l-transparent hover:border-lsc-rose hover:shadow-md"
               )}
             >
               {/* Cover image or icon */}
@@ -118,7 +118,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
                     {t("catalog.relatedItems.availableNow")}
                   </p>
                 ) : (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/50">
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                     Checked out
                   </p>
                 )}

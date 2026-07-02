@@ -377,9 +377,10 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <Laptop className="w-6 h-6 text-lsc-rose dark:text-lsc-rose-light" />
             </div>
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {/* StaffLayout (via AdminShell title) already emits the page <h1>; this is a styled visual title only, demoted to avoid a duplicate h1. */}
+              <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 Equipment Management
-              </h1>
+              </p>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                 Manage equipment lending, maintenance, and reservations
               </p>
@@ -462,6 +463,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as EquipmentType | "")}
+                  aria-label={t('aria.staffEquipment.filterByType', 'Filter by equipment type')}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
                   <option value="">All Types</option>
@@ -472,6 +474,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as EquipmentStatus | "")}
+                  aria-label={t('aria.staffEquipment.filterByStatus', 'Filter by status')}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
                   <option value="">All Statuses</option>
@@ -482,6 +485,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 <select
                   value={conditionFilter}
                   onChange={(e) => setConditionFilter(e.target.value as EquipmentCondition | "")}
+                  aria-label={t('aria.staffEquipment.filterByCondition', 'Filter by condition')}
                   className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
                   <option value="">All Conditions</option>

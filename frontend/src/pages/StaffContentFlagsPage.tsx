@@ -439,6 +439,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                     <button
                       onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
+                      aria-label={t('aria.staffContentFlags.previousPage', 'Previous page')}
                       className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <ChevronLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
@@ -449,6 +450,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                     <button
                       onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
+                      aria-label={t('aria.staffContentFlags.nextPage', 'Next page')}
                       className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <ChevronRight className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />

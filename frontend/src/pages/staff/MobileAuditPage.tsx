@@ -314,7 +314,7 @@ export default function MobileAuditPage(): React.ReactElement {
           </span>
           {lastStatus === 'idle' ? (
             <div className="rounded-xl bg-lsc-white dark:bg-earth-800 border-2 border-lsc-border dark:border-earth-700 p-6 text-center">
-              <p className="text-lg text-lsc-dark/50 dark:text-lsc-cream/50">
+              <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
                 {selectedAuditId ? 'Ready to scan' : 'Select an audit session above'}
               </p>
             </div>

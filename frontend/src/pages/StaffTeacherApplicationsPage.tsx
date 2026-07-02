@@ -261,11 +261,8 @@ export default function StaffTeacherApplicationsPage(): React.ReactElement {
         )}
 
         {modal ? (
-          <ModalBackdrop onClose={closeModal}>
+          <ModalBackdrop onClose={closeModal} labelledBy="teacher-review-title">
             <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="teacher-review-title"
               className="bg-white dark:bg-neutral-900 rounded-lg p-6 w-full max-w-md"
             >
               <h2 id="teacher-review-title" className="text-lg font-semibold mb-4">

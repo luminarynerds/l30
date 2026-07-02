@@ -27,6 +27,7 @@ export function AutocompleteDropdown({
 
   return (
     <div
+      id="autocomplete-list"
       className="absolute z-50 w-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg max-h-80 overflow-y-auto"
       role="listbox"
       aria-label={t('aria.headerSearch.searchSuggestions')}

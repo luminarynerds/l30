@@ -206,7 +206,7 @@ export function QuickMessagePanel({ patron, token }: QuickMessagePanelProps): Re
 
       {/* Send button */}
       <div className="flex items-center justify-between">
-        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('staffCirculation.quickMessage.toPrefix')} {patron.first_name} {patron.last_name}
           {channel === "email" ? ` (${patron.email})` : patron.phone ? ` (${patron.phone})` : ""}
         </span>

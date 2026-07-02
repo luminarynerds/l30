@@ -4,6 +4,7 @@
  */
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { t } from '@/i18n';
 import { AdminShell } from '../components/shells';
 import LessonEditorPanel from '../components/LessonEditorPanel';
 
@@ -40,6 +41,7 @@ export default function AdminLessonEditorPage() {
       icon={
         <button
           onClick={handleClose}
+          aria-label={t('aria.adminLessonEditor.backToCourse', 'Back to course')}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />

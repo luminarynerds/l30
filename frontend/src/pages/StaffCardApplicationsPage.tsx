@@ -232,6 +232,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 setStatusFilter(e.target.value as CardApplicationStatus | '')
                 setOffset(0)
               }}
+              aria-label={t('aria.staffCardApplications.filterByStatus', 'Filter by status')}
               className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All Statuses</option>
@@ -246,7 +247,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-center gap-3">
+        <div role="alert" className="p-4 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-xl flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-status-danger-600 dark:text-status-danger-400" />
           <p className="text-status-danger-700 dark:text-status-danger-400">{error}</p>
         </div>
@@ -357,6 +358,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={() => setSelectedApplication(null)}
+                  aria-label={t('common.close')}
                   className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                 >
                   <XCircle className="w-5 h-5" />
@@ -441,10 +443,11 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {selectedApplication.status === 'pending' || selectedApplication.status === 'under_review' ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    <label htmlFor="review-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                       Review Notes (Optional)
                     </label>
                     <textarea
+                      id="review-notes"
                       value={reviewNotes}
                       onChange={(e) => setReviewNotes(e.target.value)}
                       rows={3}
@@ -454,10 +457,11 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    <label htmlFor="denial-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                       Denial Reason (Required if denying)
                     </label>
                     <textarea
+                      id="denial-reason"
                       value={denialReason}
                       onChange={(e) => setDenialReason(e.target.value)}
                       rows={2}
@@ -467,7 +471,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                   </div>
 
                   {reviewError && (
-                    <div className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
+                    <div role="alert" className="p-3 bg-status-danger-50 dark:bg-status-danger-900/20 border border-status-danger-200 dark:border-status-danger-800 rounded-lg">
                       <p className="text-sm text-status-danger-700 dark:text-status-danger-400">{reviewError}</p>
                     </div>
                   )}

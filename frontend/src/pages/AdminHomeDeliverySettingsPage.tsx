@@ -250,10 +250,11 @@ export default function AdminHomeDeliverySettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label htmlFor="mapping-provider" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Provider
               </label>
               <select
+                id="mapping-provider"
                 value={config.mapping_provider}
                 onChange={(e) => handleStringChange('mapping_provider', e.target.value)}
                 className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -267,10 +268,11 @@ export default function AdminHomeDeliverySettingsPage() {
 
             {config.mapping_provider === 'google_maps' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="google-maps-api-key" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Google Maps API Key
                 </label>
                 <input
+                  id="google-maps-api-key"
                   type="password"
                   value={config.google_maps_api_key}
                   onChange={(e) => handleStringChange('google_maps_api_key', e.target.value)}
@@ -282,10 +284,11 @@ export default function AdminHomeDeliverySettingsPage() {
 
             {config.mapping_provider === 'mapbox' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="mapbox-api-key" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Mapbox API Key
                 </label>
                 <input
+                  id="mapbox-api-key"
                   type="password"
                   value={config.mapbox_api_key}
                   onChange={(e) => handleStringChange('mapbox_api_key', e.target.value)}
@@ -297,10 +300,11 @@ export default function AdminHomeDeliverySettingsPage() {
 
             {config.mapping_provider === 'osrm' && (
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="osrm-server-url" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   OSRM Server URL
                 </label>
                 <input
+                  id="osrm-server-url"
                   type="text"
                   value={config.osrm_server_url}
                   onChange={(e) => handleStringChange('osrm_server_url', e.target.value)}

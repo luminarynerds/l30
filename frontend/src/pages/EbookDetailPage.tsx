@@ -181,8 +181,9 @@ export default function EbookDetailPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" />
+      <div className="flex items-center justify-center min-h-[50vh]" role="status" aria-live="polite">
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
+        <span className="sr-only">{t('common.loading', 'Loading…')}</span>
       </div>
     )
   }
@@ -366,7 +367,7 @@ export default function EbookDetailPage(): React.ReactElement {
                           )}
                           Buy Now &mdash; $15
                         </button>
-                        <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
+                        <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
                           Skip the wait &mdash; buy your own copy
                         </p>
                       </div>
@@ -399,7 +400,7 @@ export default function EbookDetailPage(): React.ReactElement {
           </div>
 
           {!user && (
-            <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
+            <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
               <Link to="/login" className="text-lsc-rose hover:underline">Sign in</Link> to borrow ebooks
             </p>
           )}

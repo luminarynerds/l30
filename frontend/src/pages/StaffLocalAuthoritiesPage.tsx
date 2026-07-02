@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from "@/api/fetchApi"
+import { t } from "@/i18n"
 
 const AUTHORITY_TYPES = [
   "name_personal",
@@ -79,7 +80,7 @@ const EMPTY_FORM: FormState = {
 
 const STATUS_CLASSES: Record<AuthorityStatus, string> = {
   provisional: "bg-lsc-cream text-lsc-dark",
-  active: "bg-lsc-green text-white",
+  active: "bg-status-success-700 text-white",
   deprecated: "bg-status-danger-600 text-white",
 }
 
@@ -254,12 +255,13 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                 setTypeFilter(e.target.value as AuthorityType | "")
                 setPage(0)
               }}
+              aria-label={t('aria.staffLocalAuthorities.filterByType', 'Filter by authority type')}
               className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All types</option>
-              {AUTHORITY_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {humanType(t)}
+              {AUTHORITY_TYPES.map((authorityType) => (
+                <option key={authorityType} value={authorityType}>
+                  {humanType(authorityType)}
                 </option>
               ))}
             </select>
@@ -269,6 +271,7 @@ export default function StaffLocalAuthoritiesPage(): React.ReactElement {
                 setStatusFilter(e.target.value as AuthorityStatus | "")
                 setPage(0)
               }}
+              aria-label={t('aria.staffLocalAuthorities.filterByStatus', 'Filter by status')}
               className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All statuses</option>

@@ -273,6 +273,8 @@ export default function StaffCirculationPage(): React.ReactElement {
                   if (tab.id === "holds") { navigate("/staff/holds/shelf") }
                   else { setActiveTab(tab.id) }
                 }}
+                aria-current={activeTab === tab.id ? "true" : undefined}
+                aria-label={tab.label}
                 className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeTab === tab.id
                     ? "bg-lsc-white dark:bg-earth-800 text-lsc-rose shadow-sm"

@@ -128,6 +128,7 @@ function TemplateLibraryTab() {
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
+          aria-label={t('aria.programPlanning.filterByCategory', 'Filter by category')}
           className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
         >
           {TEMPLATE_CATEGORIES.map(c => (

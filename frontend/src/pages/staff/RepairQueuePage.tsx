@@ -212,19 +212,19 @@ export default function RepairQueuePage() {
       {/* Stats bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider">Total in Queue</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Total in Queue</p>
           <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mt-1">{stats.total}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider">Damaged</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Damaged</p>
           <p className="text-2xl font-serif font-bold text-status-danger-600 dark:text-status-danger-400 mt-1">{stats.damaged}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider">Poor</p>
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Poor</p>
           <p className="text-2xl font-serif font-bold text-status-warning-600 dark:text-status-warning-400 mt-1">{stats.poor}</p>
         </div>
         <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/50 uppercase tracking-wider flex items-center gap-1">
+          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider flex items-center gap-1">
             <DollarSign className="w-3 h-3" /> Est. Replacement
           </p>
           <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mt-1">
@@ -235,7 +235,7 @@ export default function RepairQueuePage() {
 
       {/* Filter bar */}
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">Filter:</span>
+        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Filter:</span>
         {(["all", "damaged", "poor"] as const).map((f) => (
           <button
             key={f}
@@ -264,7 +264,7 @@ export default function RepairQueuePage() {
       {isLoading && (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="w-6 h-6 animate-spin text-lsc-rose" />
-          <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/50">Loading repair queue...</span>
+          <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">Loading repair queue...</span>
         </div>
       )}
 
@@ -281,7 +281,7 @@ export default function RepairQueuePage() {
         <div className="text-center py-16">
           <Check className="w-12 h-12 mx-auto text-status-success-500" />
           <p className="mt-4 text-lg font-medium text-lsc-dark dark:text-lsc-cream">Queue is clear</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50 mt-1">No items need repair decisions right now.</p>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">No items need repair decisions right now.</p>
         </div>
       )}
 
@@ -303,10 +303,10 @@ export default function RepairQueuePage() {
                     <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
                       {item.catalog_title || "Unknown Title"}
                     </h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                       {item.catalog_author || "Unknown Author"}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/40">
+                    <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
                       <span className="font-mono">{item.barcode}</span>
                       {item.location && <span>| {item.location}</span>}
                     </div>
@@ -320,10 +320,10 @@ export default function RepairQueuePage() {
                 <div className="bg-earth-50 dark:bg-earth-900/50 rounded-lg p-3 mb-4">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                     <div className="flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/40" />
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">Estimated repair:</span>
+                      <DollarSign className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Estimated repair:</span>
                       <div className="relative">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-sm text-lsc-dark/50 dark:text-lsc-cream/40">$</span>
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-sm text-lsc-dark/50 dark:text-lsc-cream/70">$</span>
                         <input
                           type="number"
                           min="0"
@@ -337,7 +337,7 @@ export default function RepairQueuePage() {
                     </div>
                     <span className="text-lsc-dark/30 dark:text-lsc-cream/20 hidden sm:inline">|</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/50">Replacement:</span>
+                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Replacement:</span>
                       <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
                         {item.replacement_cost != null
                           ? formatCurrency(item.replacement_cost)
@@ -366,7 +366,7 @@ export default function RepairQueuePage() {
                 {/* Repair notes (shown when repair is selected) */}
                 {d.decision === "repair" && (
                   <div className="mb-4">
-                    <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/50 mb-1">
+                    <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Repair notes
                     </label>
                     <input
@@ -374,7 +374,7 @@ export default function RepairQueuePage() {
                       placeholder="Describe repair needed..."
                       value={d.repairNotes}
                       onChange={(e) => updateDecision(item.id, { repairNotes: e.target.value })}
-                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/30 focus:outline-none focus:ring-1 focus:ring-lsc-rose/50"
+                      className="w-full px-3 py-1.5 text-sm rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/70 focus:outline-none focus:ring-1 focus:ring-lsc-rose/50"
                     />
                   </div>
                 )}

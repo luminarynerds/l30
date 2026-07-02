@@ -16,9 +16,11 @@ import { searchCatalog, type FacetValue } from '@/api/api'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function BrowseSeriesPage(): React.ReactElement {
   const { t } = useTranslation()
+  usePageTitle(t('browseSeries.heading', 'Browse Series'))
   const [searchQuery, setSearchQuery] = useState('')
 
   // Server-side series facet: exact-match counts on CatalogItem.series_name

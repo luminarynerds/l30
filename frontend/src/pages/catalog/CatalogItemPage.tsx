@@ -35,6 +35,7 @@ import { WayfindingModal } from './components/WayfindingModal'
 import { BranchAvailability } from './components/BranchAvailability'
 import StreamingAvailability from '@/components/StreamingAvailability'
 import { t } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useRecentlyViewed } from './hooks/useRecentlyViewed'
 import { searchCatalog } from '@/api'
@@ -86,6 +87,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
   // Item loading
   const { item, isLoading, error, refetch } = useItemDetail(id ? Number(id) : undefined)
+  usePageTitle(item?.title ?? t('catalogItem.loading', 'Item details'))
   const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
   const { add: addRecentlyViewed } = useRecentlyViewed()
 
@@ -511,7 +513,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 {stateHistory.map((event) => (
                   <li key={event.id} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex flex-col gap-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
                         {event.created_at ? new Date(event.created_at).toLocaleDateString() : 'Unknown date'}
                       </span>
                       <span>
@@ -521,7 +523,7 @@ export default function CatalogItemPage(): React.ReactElement {
                         <span className="font-medium">{event.new_status.replace(/_/g, ' ')}</span>
                       </span>
                       {event.actor_name && (
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">by {event.actor_name}</span>
+                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">by {event.actor_name}</span>
                       )}
                     </div>
                     {event.reason && (
@@ -671,7 +673,7 @@ export default function CatalogItemPage(): React.ReactElement {
                               'w-6 h-6 transition-colors',
                               isFilled
                                 ? 'text-lsc-rose fill-lsc-rose'
-                                : 'text-earth-300 dark:text-earth-600 hover:text-lsc-rose/40'
+                                : 'text-earth-500 dark:text-earth-400 hover:text-lsc-rose/40'
                             )}
                             aria-hidden="true"
                           />

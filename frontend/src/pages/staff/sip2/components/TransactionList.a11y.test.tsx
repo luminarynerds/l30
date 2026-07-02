@@ -2,10 +2,20 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { render, screen, within } from "@testing-library/react"
 import { TransactionList } from "./TransactionList"
 import type { SIP2Transaction } from "@/api/sip2-api"
+
+// `t(key, fallback)` -> fallback string when one is given, else the key.
+vi.mock('@/i18n', () => ({
+  useTranslation: () => ({
+    t: (key: string, opt?: Record<string, unknown> | string) =>
+      typeof opt === 'string' ? opt : key,
+    language: 'en',
+    isRTL: false,
+  }),
+}))
 
 const tx = {
   id: 1,

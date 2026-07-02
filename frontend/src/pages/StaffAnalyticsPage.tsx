@@ -243,6 +243,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                   type="date"
                   value={dateRange.startDate}
                   onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
+                  aria-label={t('aria.staffAnalytics.startDate', 'Start date')}
                   className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
                 <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
@@ -250,6 +251,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                   type="date"
                   value={dateRange.endDate}
                   onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
+                  aria-label={t('aria.staffAnalytics.endDate', 'End date')}
                   className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                 />
               </div>

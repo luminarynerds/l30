@@ -70,23 +70,28 @@ export const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkB
 }
 
 // Avatar background colors based on user ID
+// Per-hue minimal correction: lightest shade pair whose primary (white-text-
+// bearing, i.e. lighter/light-theme) shade clears 4.5:1 against white.
+// rose/pink/fuchsia/violet/indigo/earth/category/success/danger clear 4.5:1
+// already at -600; sky/cyan/teal/emerald/lime/warning need -700 (see
+// scripts/contrast-check.mjs for computed ratios).
 export const AVATAR_COLORS = [
-  'bg-rose-500 dark:bg-rose-600',
-  'bg-pink-500 dark:bg-pink-600',
-  'bg-fuchsia-500 dark:bg-fuchsia-600',
-  'bg-category-500 dark:bg-category-600',
-  'bg-violet-500 dark:bg-violet-600',
-  'bg-indigo-500 dark:bg-indigo-600',
-  'bg-earth-500 dark:bg-earth-600',
-  'bg-sky-500 dark:bg-sky-600',
-  'bg-cyan-500 dark:bg-cyan-600',
-  'bg-teal-500 dark:bg-teal-600',
-  'bg-emerald-500 dark:bg-emerald-600',
-  'bg-status-success-500 dark:bg-status-success-600',
-  'bg-lime-500 dark:bg-lime-600',
-  'bg-status-warning-500 dark:bg-status-warning-600',
-  'bg-status-warning-500 dark:bg-status-warning-600',
-  'bg-status-danger-500 dark:bg-status-danger-600',
+  'bg-rose-600 dark:bg-rose-700',
+  'bg-pink-600 dark:bg-pink-700',
+  'bg-fuchsia-600 dark:bg-fuchsia-700',
+  'bg-category-600 dark:bg-category-700',
+  'bg-violet-600 dark:bg-violet-700',
+  'bg-indigo-600 dark:bg-indigo-700',
+  'bg-earth-600 dark:bg-earth-700',
+  'bg-sky-700 dark:bg-sky-800',
+  'bg-cyan-700 dark:bg-cyan-800',
+  'bg-teal-700 dark:bg-teal-800',
+  'bg-emerald-700 dark:bg-emerald-800',
+  'bg-status-success-600 dark:bg-status-success-700',
+  'bg-lime-700 dark:bg-lime-800',
+  'bg-status-warning-700 dark:bg-status-warning-800',
+  'bg-status-warning-700 dark:bg-status-warning-800',
+  'bg-status-danger-600 dark:bg-status-danger-700',
 ]
 
 // Get user initials
@@ -108,5 +113,5 @@ export const getUserInitials = (firstName: string | null | undefined, lastName: 
 
 // Get consistent avatar color based on user ID
 export const getAvatarColor = (userId: number): string => {
-  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-500 dark:bg-earth-600'
+  return AVATAR_COLORS[userId % AVATAR_COLORS.length] || 'bg-earth-700 dark:bg-earth-800'
 }

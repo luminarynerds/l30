@@ -216,10 +216,11 @@ export default function EbooksPage(): React.ReactElement {
             <button
               key={opt.label}
               onClick={() => handleSourceType(opt.value)}
+              aria-pressed={sourceType === opt.value}
               className={clsx(
                 'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                 sourceType === opt.value
-                  ? 'bg-lsc-rose/20 border border-lsc-rose text-lsc-rose'
+                  ? 'bg-lsc-rose/20 border border-lsc-rose text-lsc-rose-dark dark:text-lsc-cream'
                   : 'bg-lsc-white/5 border border-lsc-white/10 text-earth-600 dark:text-lsc-cream/50 hover:bg-lsc-white/10 hover:border-white/20'
               )}
             >
@@ -230,6 +231,7 @@ export default function EbooksPage(): React.ReactElement {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
+          aria-label={t('ebooks.sortBy', 'Sort eBooks by')}
           className={clsx(
             'px-3 py-1.5 rounded-xl text-sm',
             'bg-lsc-white/5 border border-lsc-white/10',
@@ -281,8 +283,9 @@ export default function EbooksPage(): React.ReactElement {
         </div>
 
         {isLoading && (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" />
+          <div className="flex items-center justify-center py-20" role="status" aria-live="polite">
+            <Loader2 className="w-8 h-8 text-lsc-rose motion-safe:animate-spin" aria-hidden="true" />
+            <span className="sr-only">{t('common.loading', 'Loading…')}</span>
           </div>
         )}
 

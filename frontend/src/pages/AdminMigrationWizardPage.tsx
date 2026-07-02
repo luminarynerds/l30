@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { Download, Plus, RefreshCw } from 'lucide-react'
 import { AdminShell } from '../components/shells/AdminShell';
 import { migrationApi, type MigrationHistoryResponse } from '../api/migration-api'
+import { t } from '@/i18n'
 
 export default function AdminMigrationWizardPage() {
   const [history, setHistory] = useState<MigrationHistoryResponse | null>(null)
@@ -79,6 +80,7 @@ export default function AdminMigrationWizardPage() {
             <button
               onClick={loadHistory}
               disabled={loading}
+              aria-label={t('aria.adminMigrationWizard.refreshHistory', 'Refresh migration history')}
               className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-white disabled:opacity-50"
             >
               <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
@@ -144,7 +146,7 @@ export default function AdminMigrationWizardPage() {
                             </>
                           )}
                           <br />
-                          <span className="text-xs text-lsc-dark/70">of {item.total_rows} total</span>
+                          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">of {item.total_rows} total</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
