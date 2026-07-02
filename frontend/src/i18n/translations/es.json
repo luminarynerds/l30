@@ -8611,6 +8611,7 @@
       "cancelAlertFalseAlarm": "Cancelar alerta — falsa alarma",
       "alertWillBeSentSilently": "La alerta se enviará de forma silenciosa",
       "oops": "¡Ups!",
+      "cancelWithCountdown": "¡Ups! — falsa alarma ({{count}}s)",
       "help": "Ayuda",
       "needHelp": "¿Necesita ayuda?",
       "sendingAlert": "Enviando alerta...",
