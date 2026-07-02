@@ -458,8 +458,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Condition</label>
+                    <label htmlFor="found-item-condition" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Condition</label>
                     <select
+                      id="found-item-condition"
                       value={foundCondition}
                       onChange={(e) => setFoundCondition(e.target.value)}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -472,8 +473,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+                    <label htmlFor="found-item-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
                     <textarea
+                      id="found-item-notes"
                       value={resolutionNotes}
                       onChange={(e) => setResolutionNotes(e.target.value)}
                       rows={3}
@@ -516,8 +518,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+                  <label htmlFor="write-off-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
                   <textarea
+                    id="write-off-notes"
                     value={writeOffNotes}
                     onChange={(e) => setWriteOffNotes(e.target.value)}
                     rows={3}
@@ -554,8 +557,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority (1-5)</label>
+                    <label htmlFor="mending-priority" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority (1-5)</label>
                     <select
+                      id="mending-priority"
                       value={bulkPriority}
                       onChange={(e) => setBulkPriority(parseInt(e.target.value))}
                       className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -621,8 +625,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reason</label>
+                    <label htmlFor="resolve-claim-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reason</label>
                     <textarea
+                      id="resolve-claim-reason"
                       value={claimResolutionReason}
                       onChange={(e) => setClaimResolutionReason(e.target.value)}
                       rows={3}
@@ -662,8 +667,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Days Overdue Threshold</label>
+                    <label htmlFor="auto-convert-threshold" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Days Overdue Threshold</label>
                     <input
+                      id="auto-convert-threshold"
                       type="number"
                       value={autoConvertDays}
                       onChange={(e) => setAutoConvertDays(parseInt(e.target.value) || 60)}
@@ -752,8 +758,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       ))})()}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+                      <label htmlFor="bulk-write-off-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
                       <textarea
+                        id="bulk-write-off-notes"
                         value={writeOffNotes}
                         onChange={(e) => setWriteOffNotes(e.target.value)}
                         rows={2}
@@ -830,8 +837,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </div>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('staffLostDamaged.assignToStaffId')}</label>
+                        <label htmlFor="bulk-assign-staff-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('staffLostDamaged.assignToStaffId')}</label>
                         <input
+                          id="bulk-assign-staff-id"
                           type="number"
                           value={bulkAssignStaffId}
                           onChange={(e) => setBulkAssignStaffId(e.target.value)}
@@ -840,8 +848,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority Override (optional)</label>
+                        <label htmlFor="bulk-assign-priority-override" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority Override (optional)</label>
                         <select
+                          id="bulk-assign-priority-override"
                           value={bulkPriority}
                           onChange={(e) => setBulkPriority(parseInt(e.target.value))}
                           className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"

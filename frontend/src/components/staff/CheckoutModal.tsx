@@ -98,8 +98,9 @@ export function CheckoutModal({
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Patron ID *</label>
+            <label htmlFor="checkout-patron-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Patron ID *</label>
             <input
+              id="checkout-patron-id"
               type="number"
               value={patronId}
               onChange={(e) => onPatronIdChange(e.target.value)}
@@ -108,8 +109,9 @@ export function CheckoutModal({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
+            <label htmlFor="checkout-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
             <textarea
+              id="checkout-notes"
               value={notes}
               onChange={(e) => onNotesChange(e.target.value)}
               rows={2}
