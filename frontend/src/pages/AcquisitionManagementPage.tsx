@@ -233,12 +233,14 @@ export default function AcquisitionManagementPage(): React.ReactElement {
           <div className="flex items-center justify-between mb-10">
             <div className="flex gap-1">
               {(['vendors', 'orders', 'funds'] as const).map((tab) => (
-                <button 
-                  key={tab} 
-                  onClick={() => setActiveTab(tab)} 
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  role="tab"
+                  aria-selected={activeTab === tab}
                   className={`px-6 py-2.5 font-bold rounded-full transition-all duration-300 ${
-                    activeTab === tab 
-                      ? 'bg-lsc-rose text-white shadow-md shadow-lsc-rose/20' 
+                    activeTab === tab
+                      ? 'bg-lsc-rose text-white shadow-md shadow-lsc-rose/20'
                       : 'text-earth-600 hover:text-lsc-rose hover:bg-white dark:hover:bg-earth-800'
                   }`}
                 >

@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Clock, BarChart3, CheckSquare, Square, RotateCcw } from "lucide-react"
 import toast from "react-hot-toast"
+import { t } from "@/i18n"
 import { useAuth } from "@/contexts/AuthContext"
 import { AdminShell } from "@/components/shells/AdminShell"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
@@ -595,6 +596,7 @@ export default function StaffBlogPage(): React.ReactElement {
               type="datetime-local"
               value={scheduleDate}
               onChange={(e) => setScheduleDate(e.target.value)}
+              aria-label={t('aria.staffBlog.publishDateAndTime', 'Publish date and time')}
               className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
               min={new Date().toISOString().slice(0, 16)}
             />

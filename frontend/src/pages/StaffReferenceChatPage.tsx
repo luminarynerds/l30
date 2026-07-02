@@ -255,7 +255,9 @@ export default function StaffReferenceChatPage() {
               {/* Reply Form */}
               <div className="border-t border-lsc-border dark:border-earth-700 p-4 space-y-3">
                 <div className="flex gap-3">
+                  <label htmlFor="question-type" className="sr-only">{t('label.staffReferenceChat.questionType', 'Question type')}</label>
                   <select
+                    id="question-type"
                     value={questionType}
                     onChange={(e) => setQuestionType(e.target.value)}
                     className="px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg text-sm bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"

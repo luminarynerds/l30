@@ -429,10 +429,11 @@ export default function StaffStrategicPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  <label htmlFor="goal-progress-range" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                     Progress: {updateForm.progress}%
                   </label>
                   <input
+                    id="goal-progress-range"
                     type="range"
                     min="0"
                     max="100"
@@ -448,10 +449,11 @@ export default function StaffStrategicPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  <label htmlFor="goal-update-note" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                     What did you accomplish? (optional)
                   </label>
                   <textarea
+                    id="goal-update-note"
                     value={updateForm.note}
                     onChange={(e) => setUpdateForm({ ...updateForm, note: e.target.value })}
                     rows={3}

@@ -562,7 +562,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               <h3 id="edi-modal-title" className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                 {editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}
               </h3>
-              <button onClick={() => setShowProfileModal(false)} className="p-1">
+              <button onClick={() => setShowProfileModal(false)} aria-label={t('aria.adminEdiSettings.close', 'Close')} className="p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>

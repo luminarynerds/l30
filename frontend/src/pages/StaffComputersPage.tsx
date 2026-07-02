@@ -719,6 +719,7 @@ export default function StaffComputersPage() {
                     {searchText && (
                       <button
                         onClick={() => setSearchText('')}
+                        aria-label={t('aria.staffComputers.clearSearch', 'Clear search')}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-rose"
                       >
                         <XIcon className="w-4 h-4" />
@@ -938,6 +939,7 @@ export default function StaffComputersPage() {
                   <select
                     value={resStatusFilter}
                     onChange={e => setResStatusFilter(e.target.value)}
+                    aria-label={t('aria.staffComputers.filterReservationsByStatus', 'Filter reservations by status')}
                     className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value="">All statuses</option>
@@ -1083,6 +1085,7 @@ export default function StaffComputersPage() {
                   <select
                     value={statsDays}
                     onChange={e => setStatsDays(Number(e.target.value))}
+                    aria-label={t('aria.staffComputers.statsDateRange', 'Stats date range')}
                     className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
                   >
                     <option value={7}>Last 7 days</option>
@@ -1172,7 +1175,7 @@ export default function StaffComputersPage() {
                 <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   {BULK_ACTION_LABELS[bulkAction]}
                 </h3>
-                <button onClick={closeBulkAction} disabled={bulkInFlight}>
+                <button onClick={closeBulkAction} disabled={bulkInFlight} aria-label={t('aria.addRoleModal.closeModal')}>
                   <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 </button>
               </div>
@@ -1240,7 +1243,7 @@ export default function StaffComputersPage() {
                 <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Mark Maintenance
                 </h3>
-                <button onClick={closeMaintenanceConfirm} disabled={markingMaint}>
+                <button onClick={closeMaintenanceConfirm} disabled={markingMaint} aria-label={t('aria.addRoleModal.closeModal')}>
                   <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 </button>
               </div>
@@ -1294,7 +1297,7 @@ export default function StaffComputersPage() {
                 <h3 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
                   Reschedule reservation
                 </h3>
-                <button onClick={closeReschedule} disabled={rescheduling}>
+                <button onClick={closeReschedule} disabled={rescheduling} aria-label={t('aria.addRoleModal.closeModal')}>
                   <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" />
                 </button>
               </div>

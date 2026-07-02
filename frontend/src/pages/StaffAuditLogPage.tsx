@@ -272,10 +272,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="audit-log-action-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Action
                   </label>
                   <select
+                    id="audit-log-action-filter"
                     value={action}
                     onChange={(e) => setAction(e.target.value)}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -289,10 +290,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="audit-log-start-date-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     Start Date
                   </label>
                   <input
+                    id="audit-log-start-date-filter"
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
@@ -300,10 +302,11 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label htmlFor="audit-log-end-date-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                     End Date
                   </label>
                   <input
+                    id="audit-log-end-date-filter"
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}

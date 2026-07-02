@@ -10,6 +10,7 @@ import { AdminShell } from '../components/shells/AdminShell'
 import { BookOpen, Plus, Loader2, X, Library, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { t } from '@/i18n'
 
 const FORMATS = ['single_issue', 'trade_paperback', 'hardcover', 'omnibus', 'graphic_novel', 'annual', 'limited_series', 'one_shot']
 
@@ -179,21 +180,21 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Comic Series</h3>
-                <button onClick={() => setShowAddSeries(false)}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowAddSeries(false)} aria-label={t('aria.comicCataloging.close', 'Close')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleCreateSeries} className="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
-                <div><label className={labelCls}>Title *</label><input type="text" required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className={inputCls} /></div>
+                <div><label className={labelCls} htmlFor="comic-series-title">Title *</label><input id="comic-series-title" type="text" required value={seriesForm.title} onChange={e => setSeriesForm({...seriesForm, title: e.target.value})} className={inputCls} /></div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>Publisher *</label><input type="text" required value={seriesForm.publisher} onChange={e => setSeriesForm({...seriesForm, publisher: e.target.value})} className={inputCls} /></div>
-                  <div><label className={labelCls}>Format</label><select value={seriesForm.comic_format} onChange={e => setSeriesForm({...seriesForm, comic_format: e.target.value})} className={inputCls}>{FORMATS.map(f => <option key={f} value={f}>{f.replace('_', ' ')}</option>)}</select></div>
+                  <div><label className={labelCls} htmlFor="comic-series-publisher">Publisher *</label><input id="comic-series-publisher" type="text" required value={seriesForm.publisher} onChange={e => setSeriesForm({...seriesForm, publisher: e.target.value})} className={inputCls} /></div>
+                  <div><label className={labelCls} htmlFor="comic-series-format">Format</label><select id="comic-series-format" value={seriesForm.comic_format} onChange={e => setSeriesForm({...seriesForm, comic_format: e.target.value})} className={inputCls}>{FORMATS.map(f => <option key={f} value={f}>{f.replace('_', ' ')}</option>)}</select></div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>First Year</label><input type="number" value={seriesForm.first_publication_year || ''} onChange={e => { const v = Number(e.target.value); setSeriesForm(v ? {...seriesForm, first_publication_year: v} : (() => { const rest = Object.fromEntries(Object.entries(seriesForm).filter(([k]) => k !== 'first_publication_year')); return rest as ComicSeriesCreate; })()) }} className={inputCls} /></div>
+                  <div><label className={labelCls} htmlFor="comic-series-first-year">First Year</label><input id="comic-series-first-year" type="number" value={seriesForm.first_publication_year || ''} onChange={e => { const v = Number(e.target.value); setSeriesForm(v ? {...seriesForm, first_publication_year: v} : (() => { const rest = Object.fromEntries(Object.entries(seriesForm).filter(([k]) => k !== 'first_publication_year')); return rest as ComicSeriesCreate; })()) }} className={inputCls} /></div>
                   <div className="flex items-end"><label className="flex items-center gap-2 pb-2"><input type="checkbox" checked={seriesForm.is_ongoing} onChange={e => setSeriesForm({...seriesForm, is_ongoing: e.target.checked})} className="rounded" /><span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Ongoing</span></label></div>
                 </div>
-                <div><label className={labelCls}>Genres (comma-separated)</label><input type="text" value={genresInput} onChange={e => setGenresInput(e.target.value)} className={inputCls} placeholder="superhero, drama, sci-fi" /></div>
-                <div><label className={labelCls}>Characters (comma-separated)</label><input type="text" value={charsInput} onChange={e => setCharsInput(e.target.value)} className={inputCls} placeholder="Batman, Joker" /></div>
-                <div><label className={labelCls}>Description</label><textarea value={seriesForm.description || ''} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} rows={2} className={inputCls} /></div>
+                <div><label className={labelCls} htmlFor="comic-series-genres">Genres (comma-separated)</label><input id="comic-series-genres" type="text" value={genresInput} onChange={e => setGenresInput(e.target.value)} className={inputCls} placeholder="superhero, drama, sci-fi" /></div>
+                <div><label className={labelCls} htmlFor="comic-series-characters">Characters (comma-separated)</label><input id="comic-series-characters" type="text" value={charsInput} onChange={e => setCharsInput(e.target.value)} className={inputCls} placeholder="Batman, Joker" /></div>
+                <div><label className={labelCls} htmlFor="comic-series-description">Description</label><textarea id="comic-series-description" value={seriesForm.description || ''} onChange={e => setSeriesForm({...seriesForm, description: e.target.value})} rows={2} className={inputCls} /></div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowAddSeries(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
                   <button type="submit" disabled={createSeriesMut.isPending} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{createSeriesMut.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>
@@ -209,15 +210,15 @@ export default function StaffComicCatalogingPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Quick Add Issue</h3>
-                <button onClick={() => setShowAddIssue(false)}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowAddIssue(false)} aria-label={t('aria.comicCataloging.close', 'Close')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={handleAddIssue} className="p-4 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>Issue # *</label><input type="text" required value={issueForm.issue_number} onChange={e => setIssueForm({...issueForm, issue_number: e.target.value})} className={inputCls} placeholder="1" /></div>
-                  <div><label className={labelCls}>Catalog Item ID *</label><input type="number" required value={issueForm.catalog_item_id} onChange={e => setIssueForm({...issueForm, catalog_item_id: e.target.value})} className={inputCls} /></div>
+                  <div><label className={labelCls} htmlFor="comic-issue-number">Issue # *</label><input id="comic-issue-number" type="text" required value={issueForm.issue_number} onChange={e => setIssueForm({...issueForm, issue_number: e.target.value})} className={inputCls} placeholder="1" /></div>
+                  <div><label className={labelCls} htmlFor="comic-issue-catalog-id">Catalog Item ID *</label><input id="comic-issue-catalog-id" type="number" required value={issueForm.catalog_item_id} onChange={e => setIssueForm({...issueForm, catalog_item_id: e.target.value})} className={inputCls} /></div>
                 </div>
-                <div><label className={labelCls}>Issue Title</label><input type="text" value={issueForm.issue_title} onChange={e => setIssueForm({...issueForm, issue_title: e.target.value})} className={inputCls} /></div>
-                <div><label className={labelCls}>Page Count</label><input type="number" value={issueForm.page_count} onChange={e => setIssueForm({...issueForm, page_count: e.target.value})} className={inputCls} /></div>
+                <div><label className={labelCls} htmlFor="comic-issue-title">Issue Title</label><input id="comic-issue-title" type="text" value={issueForm.issue_title} onChange={e => setIssueForm({...issueForm, issue_title: e.target.value})} className={inputCls} /></div>
+                <div><label className={labelCls} htmlFor="comic-issue-page-count">Page Count</label><input id="comic-issue-page-count" type="number" value={issueForm.page_count} onChange={e => setIssueForm({...issueForm, page_count: e.target.value})} className={inputCls} /></div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowAddIssue(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
                   <button type="submit" disabled={addIssueMut.isPending} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{addIssueMut.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add'}</button>

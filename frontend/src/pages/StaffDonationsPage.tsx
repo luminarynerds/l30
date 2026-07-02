@@ -343,8 +343,9 @@ export default function StaffDonationsPage(): React.ReactElement {
             {!intakeForm.is_anonymous && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Name</label>
+                  <label htmlFor="donation-donor-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Name</label>
                   <input
+                    id="donation-donor-name"
                     type="text"
                     maxLength={255}
                     value={intakeForm.donor_name || ''}
@@ -354,8 +355,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Email</label>
+                  <label htmlFor="donation-donor-email" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Email</label>
                   <input
+                    id="donation-donor-email"
                     type="email"
                     maxLength={255}
                     value={intakeForm.donor_email || ''}
@@ -365,8 +367,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone</label>
+                  <label htmlFor="donation-donor-phone" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Phone</label>
                   <input
+                    id="donation-donor-phone"
                     type="tel"
                     maxLength={50}
                     value={intakeForm.donor_phone || ''}
@@ -376,8 +379,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Address</label>
+                  <label htmlFor="donation-donor-address" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Address</label>
                   <input
+                    id="donation-donor-address"
                     type="text"
                     value={intakeForm.donor_address || ''}
                     onChange={e => setIntakeForm(f => ({ ...f, donor_address: e.target.value }))}
@@ -405,8 +409,9 @@ export default function StaffDonationsPage(): React.ReactElement {
             <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Item Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title</label>
+                <label htmlFor="donation-title" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Title</label>
                 <input
+                  id="donation-title"
                   type="text"
                   maxLength={500}
                   value={intakeForm.title || ''}
@@ -416,8 +421,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
+                <label htmlFor="donation-author" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Author</label>
                 <input
+                  id="donation-author"
                   type="text"
                   maxLength={500}
                   value={intakeForm.author || ''}
@@ -427,8 +433,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
+                <label htmlFor="donation-isbn" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">ISBN</label>
                 <input
+                  id="donation-isbn"
                   type="text"
                   maxLength={20}
                   value={intakeForm.isbn || ''}
@@ -438,18 +445,20 @@ export default function StaffDonationsPage(): React.ReactElement {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Material Type</label>
+                <label htmlFor="donation-material-type" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Material Type</label>
                 <select
+                  id="donation-material-type"
                   value={intakeForm.material_type || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, material_type: e.target.value }))}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
                 >
-                  {MATERIAL_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  {MATERIAL_TYPES.map(mt => <option key={mt.value} value={mt.value}>{mt.label}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Quantity</label>
+                <label htmlFor="donation-quantity" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Quantity</label>
                 <input
+                  id="donation-quantity"
                   type="number"
                   min={1}
                   value={intakeForm.quantity || 1}
@@ -458,8 +467,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Estimated Value ($)</label>
+                <label htmlFor="donation-estimated-value" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Estimated Value ($)</label>
                 <input
+                  id="donation-estimated-value"
                   type="number"
                   min={0}
                   step="0.01"
@@ -477,8 +487,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Condition Notes</label>
+                <label htmlFor="donation-condition-notes" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Condition Notes</label>
                 <textarea
+                  id="donation-condition-notes"
                   rows={2}
                   value={intakeForm.condition_notes || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, condition_notes: e.target.value }))}
@@ -487,8 +498,9 @@ export default function StaffDonationsPage(): React.ReactElement {
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Staff Notes</label>
+                <label htmlFor="donation-staff-notes" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Staff Notes</label>
                 <textarea
+                  id="donation-staff-notes"
                   rows={2}
                   value={intakeForm.staff_notes || ''}
                   onChange={e => setIntakeForm(f => ({ ...f, staff_notes: e.target.value }))}
@@ -520,6 +532,7 @@ export default function StaffDonationsPage(): React.ReactElement {
             <select
               value={queueFilter}
               onChange={e => { setQueueFilter(e.target.value as DonationStatus | ''); setQueuePage(1) }}
+              aria-label={t('aria.staffDonations.filterDonationQueueByStatus', 'Filter donation queue by status')}
               className="px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
             >
               <option value="">Actionable (Pending/Accepted)</option>
@@ -818,10 +831,11 @@ export default function StaffDonationsPage(): React.ReactElement {
                 )}
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="donation-process-location" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Shelving Location (optional)
                 </label>
                 <input
+                  id="donation-process-location"
                   type="text"
                   value={processForm.location}
                   onChange={e => setProcessForm(f => ({ ...f, location: e.target.value }))}

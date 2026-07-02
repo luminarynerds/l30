@@ -319,6 +319,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => openEditModal(fund as unknown as Fund)}
+                            aria-label={t('aria.acquisitionFunds.editFund', 'Edit fund {{name}}').replace('{{name}}', fund.name)}
                             className="p-1 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
                           >
                             <Edit className="w-4 h-4" />
@@ -347,7 +348,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {editingFund ? 'Edit Fund' : 'New Fund'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingFund(null) }} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
+                <button onClick={() => { setShowModal(false); setEditingFund(null) }} aria-label={t('aria.acquisitionFunds.closeDialog', 'Close')} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>

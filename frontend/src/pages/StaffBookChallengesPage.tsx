@@ -405,10 +405,11 @@ function CreateChallengeModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="challenge-form-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Book Title *
               </label>
               <input
+                id="challenge-form-title"
                 type="text"
                 required
                 value={formData.title}
@@ -417,10 +418,11 @@ function CreateChallengeModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="challenge-form-author" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Author
               </label>
               <input
+                id="challenge-form-author"
                 type="text"
                 value={formData.author || ''}
                 onChange={(e) => setFormData({ ...formData, author: e.target.value })}
@@ -430,10 +432,11 @@ function CreateChallengeModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="challenge-form-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Primary Reason for Challenge *
             </label>
             <select
+              id="challenge-form-reason"
               required
               value={formData.primary_reason}
               onChange={(e) => setFormData({ ...formData, primary_reason: e.target.value as ChallengeReason })}
@@ -446,10 +449,11 @@ function CreateChallengeModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="challenge-form-complaint" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Challenger's Complaint
             </label>
             <textarea
+              id="challenge-form-complaint"
               rows={3}
               value={formData.challenger_complaint || ''}
               onChange={(e) => setFormData({ ...formData, challenger_complaint: e.target.value })}
@@ -464,10 +468,11 @@ function CreateChallengeModal({
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="challenge-form-challenger-name" className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Name
                 </label>
                 <input
+                  id="challenge-form-challenger-name"
                   type="text"
                   value={formData.challenger_name || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_name: e.target.value })}
@@ -475,10 +480,11 @@ function CreateChallengeModal({
                 />
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="challenge-form-challenger-contact" className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Contact
                 </label>
                 <input
+                  id="challenge-form-challenger-contact"
                   type="text"
                   value={formData.challenger_contact || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_contact: e.target.value })}
@@ -583,11 +589,12 @@ function ChallengeDetailModal({
           {/* Status & Outcome */}
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="challenge-detail-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Status
               </label>
               {editMode ? (
                 <select
+                  id="challenge-detail-status"
                   value={editData.status || challenge.status}
                   onChange={(e) => setEditData({ ...editData, status: e.target.value as ChallengeStatus })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -606,11 +613,12 @@ function ChallengeDetailModal({
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="challenge-detail-outcome" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Outcome
               </label>
               {editMode ? (
                 <select
+                  id="challenge-detail-outcome"
                   value={editData.outcome || challenge.outcome}
                   onChange={(e) => setEditData({ ...editData, outcome: e.target.value as ChallengeOutcome })}
                   className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
@@ -660,11 +668,12 @@ function ChallengeDetailModal({
 
           {/* Resolution Summary */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="challenge-detail-resolution-summary" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Resolution Summary
             </label>
             {editMode ? (
               <textarea
+                id="challenge-detail-resolution-summary"
                 rows={3}
                 value={editData.resolution_summary || ''}
                 onChange={(e) => setEditData({ ...editData, resolution_summary: e.target.value })}
@@ -697,10 +706,11 @@ function ChallengeDetailModal({
               {editData.is_public && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label htmlFor="challenge-detail-public-title" className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Public Title (optional, defaults to book title)
                     </label>
                     <input
+                      id="challenge-detail-public-title"
                       type="text"
                       value={editData.public_title || ''}
                       onChange={(e) => setEditData({ ...editData, public_title: e.target.value })}
@@ -708,10 +718,11 @@ function ChallengeDetailModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label htmlFor="challenge-detail-public-summary" className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Public Summary
                     </label>
                     <textarea
+                      id="challenge-detail-public-summary"
                       rows={2}
                       value={editData.public_summary || ''}
                       onChange={(e) => setEditData({ ...editData, public_summary: e.target.value })}
@@ -719,10 +730,11 @@ function ChallengeDetailModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label htmlFor="challenge-detail-lessons-learned" className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Lessons Learned
                     </label>
                     <textarea
+                      id="challenge-detail-lessons-learned"
                       rows={2}
                       value={editData.lessons_learned || ''}
                       onChange={(e) => setEditData({ ...editData, lessons_learned: e.target.value })}
@@ -760,6 +772,7 @@ function ChallengeDetailModal({
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
                 placeholder={t('placeholder.staffBookChallenges.addANote')}
+                aria-label={t('aria.staffBookChallenges.addANote', 'Add a note')}
                 className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
               />
               <button

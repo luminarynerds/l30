@@ -384,10 +384,10 @@ export default function StaffHomepageManagerPage(): React.ReactElement {
 
       {/* Header */}
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="flex items-center gap-2 text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           <Home className="w-6 h-6 text-lsc-rose" aria-hidden="true" />
           Homepage Content
-        </h1>
+        </h2>
         <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/60">
           Manage homepage quick links and library hours
         </p>

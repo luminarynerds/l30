@@ -487,9 +487,10 @@ export default function StaffDownloadMonitorPage() {
   return (
     <AdminShell title="Download Monitor">
       <div className="space-y-6">
-        <h1 className="text-2xl font-serif font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        {/* StaffLayout (via AdminShell title) already emits the page <h1>; this is a styled visual title only, demoted to avoid a duplicate h1. */}
+        <p className="text-2xl font-serif font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
           <Download className="h-6 w-6" /> {t('monitoring.title', 'Download Monitor')}
-        </h1>
+        </p>
 
         {/* Tab bar */}
         <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">

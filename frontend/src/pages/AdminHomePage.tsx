@@ -48,6 +48,7 @@ export default function AdminHomePage() {
             return (
               <button
                 key={tEntry.id}
+                id={`home-tab-${tEntry.id}-trigger`}
                 role="tab"
                 aria-selected={active}
                 aria-controls={`home-tab-${tEntry.id}`}

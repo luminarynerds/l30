@@ -333,6 +333,8 @@ function WorkflowDetail({
             <div key={exec.id} className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
               <button
                 onClick={() => setExpandedExec(expandedExec === exec.id ? null : exec.id)}
+                aria-expanded={expandedExec === exec.id}
+                aria-controls={`workflow-exec-panel-${exec.id}`}
                 className="w-full flex items-center justify-between p-3 hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-800 transition-colors"
               >
                 <div className="flex items-center gap-3">
@@ -353,7 +355,7 @@ function WorkflowDetail({
                 )}
               </button>
               {expandedExec === exec.id && exec.step_results && (
-                <div className="border-t border-lsc-border dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
+                <div id={`workflow-exec-panel-${exec.id}`} className="border-t border-lsc-border dark:border-earth-700 p-3 bg-earth-50 dark:bg-earth-900 space-y-2">
                   {exec.step_results.map((sr, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs">
                       <span className={`mt-0.5 ${

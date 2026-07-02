@@ -21,11 +21,13 @@ import { useRolesPermissions } from './useRolesPermissions'
 import UsersTab from './UsersTab'
 import RolesPermissionsTab from './RolesPermissionsTab'
 import PageContainer from '@/components/layout/PageContainer'
+import { useTranslation } from '@/i18n'
 
 // Tab types
 type AdminTab = 'users' | 'roles'
 
 export default function AdminUsersPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { isAuthorized } = useRequireRole('systemAdmin')
 
   // Active tab state
@@ -60,8 +62,10 @@ export default function AdminUsersPage(): React.ReactElement {
       icon={<Users className="w-7 h-7 text-lsc-rose" />}
     >
         {/* Tabs */}
-        <div className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-border dark:border-earth-700 w-fit">
+        <div role="tablist" aria-label={t('aria.adminUsers.tablistLabel', 'User management sections')} className="flex gap-1 mb-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-1.5 border border-lsc-border dark:border-earth-700 w-fit">
           <button
+            role="tab"
+            aria-selected={activeTab === 'users'}
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'users'
@@ -73,6 +77,8 @@ export default function AdminUsersPage(): React.ReactElement {
             Users
           </button>
           <button
+            role="tab"
+            aria-selected={activeTab === 'roles'}
             onClick={() => setActiveTab('roles')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'roles'
