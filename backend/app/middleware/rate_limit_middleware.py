@@ -275,10 +275,14 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
 
     @staticmethod
     def _get_client_ip(request: Request) -> str:
-        forwarded = request.headers.get("x-forwarded-for")
-        if forwarded:
-            # The first address in the chain is the original client
-            return forwarded.split(",")[0].strip()
+        # Key on X-Real-IP: our nginx sets it to $remote_addr and overwrites
+        # any client-supplied value, so it cannot be spoofed. We do NOT key on
+        # X-Forwarded-For here: nginx appends to the client-supplied chain
+        # (proxy_add_x_forwarded_for), so its leftmost entry is attacker-
+        # controlled and would let a caller rotate or poison rate-limit keys.
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            return real_ip.strip()
         if request.client:
             return request.client.host
         return "unknown"
