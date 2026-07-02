@@ -35,6 +35,7 @@ import { WayfindingModal } from './components/WayfindingModal'
 import { BranchAvailability } from './components/BranchAvailability'
 import StreamingAvailability from '@/components/StreamingAvailability'
 import { t } from '@/i18n'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useJourneyTracker } from '@/hooks/useJourneyTracker'
 import { useRecentlyViewed } from './hooks/useRecentlyViewed'
 import { searchCatalog } from '@/api'
@@ -86,6 +87,7 @@ export default function CatalogItemPage(): React.ReactElement {
 
   // Item loading
   const { item, isLoading, error, refetch } = useItemDetail(id ? Number(id) : undefined)
+  usePageTitle(item?.title ?? t('catalogItem.loading', 'Item details'))
   const { trackStage } = useJourneyTracker({ journeyType: "search_to_hold" })
   const { add: addRecentlyViewed } = useRecentlyViewed()
 
