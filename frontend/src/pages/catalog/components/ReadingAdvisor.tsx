@@ -179,6 +179,14 @@ export default function ReadingAdvisor() {
         <div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{t('catalog.advisor.picksForYou')}</p>
 
+          {/* Polite live region: persists across the loading/result swap so
+              screen readers get one announcement instead of a torn-down node */}
+          <div role="status" aria-live="polite" className="sr-only">
+            {isLoading
+              ? t('common.loading', 'Loading…')
+              : t('catalog.advisor.resultCount', '{{count}} items shown').replace('{{count}}', String(data?.length ?? 0))}
+          </div>
+
           {isLoading && (
             <div className="flex items-center gap-3 py-6 justify-center">
               <Loader2 className="w-5 h-5 text-category-500 motion-safe:animate-spin" aria-hidden="true" />

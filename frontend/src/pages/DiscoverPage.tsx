@@ -583,6 +583,14 @@ export default function DiscoverPage(): React.ReactElement {
             </label>
           </div>
 
+          {/* Polite live region: persists across the loading/result swap so
+              screen readers get one announcement instead of a torn-down node */}
+          <div role="status" aria-live="polite" className="sr-only">
+            {browseLoading
+              ? t('common.loading', 'Loading…')
+              : t('discover.resultCount', '{{count}} items shown').replace('{{count}}', String(browseItems.length))}
+          </div>
+
           {browseLoading ? (
             <div className="flex items-center justify-center h-48 text-earth-600">
               <Loader2 className="w-8 h-8 animate-spin" aria-label="Loading catalog" />
