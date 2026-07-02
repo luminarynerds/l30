@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # -- Serial Title -----------------------------------------------------------
@@ -111,7 +111,7 @@ class SerialSubscriptionCreate(StrictInputSchema):
     copies_ordered: int = 1
     start_date: date
     end_date: date
-    cost: Decimal | None = None
+    cost: MoneyDecimal | None = None
     notes: str | None = None
 
 
@@ -122,7 +122,7 @@ class SerialSubscriptionUpdate(StrictInputSchema):
     subscription_number: str | None = None
     copies_ordered: int | None = None
     end_date: date | None = None
-    cost: Decimal | None = None
+    cost: MoneyDecimal | None = None
     renewal_status: str | None = None
     cancelled_date: date | None = None
     cancellation_reason: str | None = None
@@ -142,7 +142,7 @@ class SerialSubscriptionResponse(BaseModel):
     copies_ordered: int
     start_date: date
     end_date: date
-    cost: Decimal | None
+    cost: MoneyDecimal | None
     renewal_status: str
     cancelled_date: date | None
     cancellation_reason: str | None

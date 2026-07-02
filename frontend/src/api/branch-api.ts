@@ -270,13 +270,13 @@ export interface SystemSettings {
   default_renewal_limit: number | null
   default_hold_limit: number | null
   default_checkout_limit: number | null
-  default_overdue_fine_per_day: string | null
-  default_max_fine: string | null
+  default_overdue_fine_per_day: number | null
+  default_max_fine: number | null
   grace_period_days: number | null
   fine_free_juvenile: boolean | null
   lost_item_threshold_days: number | null
-  default_replacement_cost: string | null
-  processing_fee: string | null
+  default_replacement_cost: number | null
+  processing_fee: number | null
   hold_pickup_days: number | null
   allow_hold_on_available: boolean | null
   transit_time_estimate_days: number | null
@@ -300,13 +300,13 @@ export interface SystemSettingsUpdate {
   default_renewal_limit?: number | null
   default_hold_limit?: number | null
   default_checkout_limit?: number | null
-  default_overdue_fine_per_day?: string | null
-  default_max_fine?: string | null
+  default_overdue_fine_per_day?: number | null
+  default_max_fine?: number | null
   grace_period_days?: number | null
   fine_free_juvenile?: boolean | null
   lost_item_threshold_days?: number | null
-  default_replacement_cost?: string | null
-  processing_fee?: string | null
+  default_replacement_cost?: number | null
+  processing_fee?: number | null
   hold_pickup_days?: number | null
   allow_hold_on_available?: boolean | null
   transit_time_estimate_days?: number | null
@@ -458,8 +458,8 @@ export interface BranchSettings {
   renewal_limit: number | null
   hold_limit: number | null
   checkout_limit: number | null
-  overdue_fine_per_day: string | null
-  max_fine: string | null
+  overdue_fine_per_day: number | null
+  max_fine: number | null
   fine_free: boolean | null
   allow_ill_pickup: boolean | null
   allow_hold_pickup: boolean | null
@@ -478,8 +478,8 @@ export interface BranchSettingsUpdate {
   renewal_limit?: number | null
   hold_limit?: number | null
   checkout_limit?: number | null
-  overdue_fine_per_day?: string | null
-  max_fine?: string | null
+  overdue_fine_per_day?: number | null
+  max_fine?: number | null
   fine_free?: boolean | null
   allow_ill_pickup?: boolean | null
   allow_hold_pickup?: boolean | null

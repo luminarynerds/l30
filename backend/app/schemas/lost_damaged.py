@@ -7,7 +7,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # ============================================================================
@@ -62,9 +62,9 @@ class ClaimDisputeStatusEnum:
 # ============================================================================
 
 class ReplacementCostBreakdownResponse(BaseModel):
-    item_price: Decimal
-    processing_fee: Decimal
-    total: Decimal
+    item_price: MoneyDecimal
+    processing_fee: MoneyDecimal
+    total: MoneyDecimal
     source: str
 
     class Config:
@@ -75,7 +75,7 @@ class MarkItemLostRequest(StrictInputSchema):
     checkout_id: int = Field(..., description="ID of the checkout to mark as lost")
     lost_type: str = Field(..., description="Type of loss: lost_by_patron, lost_in_transit, claims_returned, missing_inventory")
     report_notes: Optional[str] = Field(None, description="Notes about the lost item report")
-    custom_replacement_cost: Optional[Decimal] = Field(None, gt=0, description="Override replacement cost")
+    custom_replacement_cost: Optional[MoneyDecimal] = Field(None, gt=0, description="Override replacement cost")
     send_notification: bool = Field(True, description="Send notification to patron")
 
 
@@ -87,10 +87,10 @@ class LostItemRecordResponse(BaseModel):
     patron_id: Optional[int]
     status: str
     lost_type: str
-    item_price: Optional[Decimal]
-    processing_fee: Optional[Decimal]
-    replacement_cost: Optional[Decimal]
-    credit_amount: Optional[Decimal]
+    item_price: Optional[MoneyDecimal]
+    processing_fee: Optional[MoneyDecimal]
+    replacement_cost: Optional[MoneyDecimal]
+    credit_amount: Optional[MoneyDecimal]
     days_overdue_at_loss: Optional[int]
     report_notes: Optional[str]
     resolution_notes: Optional[str]
@@ -103,7 +103,7 @@ class LostItemRecordResponse(BaseModel):
     # Related data
     patron_name: Optional[str] = None
     item_title: Optional[str] = None
-    fine_amount: Optional[Decimal] = None
+    fine_amount: Optional[MoneyDecimal] = None
     fine_status: Optional[str] = None
 
     class Config:
@@ -130,7 +130,7 @@ class FoundItemResponse(BaseModel):
     success: bool
     message: str
     lost_item_record: Optional[LostItemRecordResponse] = None
-    credit_amount: Decimal = Decimal("0.00")
+    credit_amount: MoneyDecimal = Decimal("0.00")
     item_restored: bool = False
     notification_sent: bool = False
 
@@ -181,10 +181,10 @@ class ReportDamageRequest(StrictInputSchema):
 class DamageAssessmentResponse(BaseModel):
     is_repairable: bool
     severity: str
-    estimated_repair_cost: Decimal
+    estimated_repair_cost: MoneyDecimal
     recommended_action: str
-    patron_charge_amount: Decimal
-    charge_percentage: Decimal
+    patron_charge_amount: MoneyDecimal
+    charge_percentage: MoneyDecimal
 
 
 class DamagedItemRecordResponse(BaseModel):
@@ -200,10 +200,10 @@ class DamagedItemRecordResponse(BaseModel):
     photo_urls: Optional[List[str]]
     assessment_notes: Optional[str]
     is_patron_responsible: bool
-    estimated_repair_cost: Optional[Decimal]
-    actual_repair_cost: Optional[Decimal]
-    replacement_cost: Optional[Decimal]
-    charge_amount: Optional[Decimal]
+    estimated_repair_cost: Optional[MoneyDecimal]
+    actual_repair_cost: Optional[MoneyDecimal]
+    replacement_cost: Optional[MoneyDecimal]
+    charge_amount: Optional[MoneyDecimal]
     repair_priority: Optional[int]
     repair_notes: Optional[str]
     reported_at: datetime
@@ -232,7 +232,7 @@ class CompleteAssessmentRequest(StrictInputSchema):
     damage_record_id: int = Field(..., description="ID of the damage record")
     is_repairable: bool = Field(..., description="Can the item be repaired")
     charge_patron: bool = Field(False, description="Charge the patron for damage")
-    charge_amount: Optional[Decimal] = Field(None, gt=0, description="Amount to charge")
+    charge_amount: Optional[MoneyDecimal] = Field(None, gt=0, description="Amount to charge")
     assessment_notes: Optional[str] = Field(None, description="Assessment notes")
     patron_responsibility_reason: Optional[str] = Field(None, description="Why patron is responsible")
     send_notification: bool = Field(True, description="Send notification to patron")
@@ -244,8 +244,8 @@ class SendToMendingRequest(StrictInputSchema):
     repair_type: Optional[str] = Field(None, description="Type of repair needed")
     repair_instructions: Optional[str] = Field(None, description="Repair instructions")
     materials_needed: Optional[str] = Field(None, description="Materials required")
-    estimated_time_hours: Optional[Decimal] = Field(None, gt=0, description="Estimated repair time")
-    estimated_cost: Optional[Decimal] = Field(None, gt=0, description="Estimated repair cost")
+    estimated_time_hours: Optional[MoneyDecimal] = Field(None, gt=0, description="Estimated repair time")
+    estimated_cost: Optional[MoneyDecimal] = Field(None, gt=0, description="Estimated repair cost")
     assigned_to_id: Optional[int] = Field(None, description="Staff member to assign repair")
 
 
@@ -260,9 +260,9 @@ class MendingQueueEntryResponse(BaseModel):
     repair_type: Optional[str]
     repair_instructions: Optional[str]
     materials_needed: Optional[str]
-    estimated_time_hours: Optional[Decimal]
-    estimated_cost: Optional[Decimal]
-    actual_cost: Optional[Decimal]
+    estimated_time_hours: Optional[MoneyDecimal]
+    estimated_cost: Optional[MoneyDecimal]
+    actual_cost: Optional[MoneyDecimal]
     is_in_progress: bool
     is_completed: bool
     added_at: datetime
@@ -280,7 +280,7 @@ class MendingQueueEntryResponse(BaseModel):
 
 class CompleteRepairRequest(StrictInputSchema):
     mending_entry_id: int = Field(..., description="ID of the mending queue entry")
-    actual_cost: Optional[Decimal] = Field(None, ge=0, description="Actual repair cost")
+    actual_cost: Optional[MoneyDecimal] = Field(None, ge=0, description="Actual repair cost")
     completion_notes: Optional[str] = Field(None, description="Notes about completed repair")
     new_condition: str = Field("good", description="Condition after repair: new, good, fair")
 
@@ -290,14 +290,14 @@ class RepairCompletionResponse(BaseModel):
     message: str
     damaged_item_record: Optional[DamagedItemRecordResponse] = None
     item_restored: bool = False
-    actual_cost: Decimal = Decimal("0.00")
+    actual_cost: MoneyDecimal = Decimal("0.00")
 
 
 class WithdrawDamagedItemRequest(StrictInputSchema):
     damage_record_id: int = Field(..., description="ID of the damage record")
     withdrawal_reason: Optional[str] = Field(None, description="Reason for withdrawal")
     charge_patron: bool = Field(False, description="Charge patron replacement cost")
-    charge_amount: Optional[Decimal] = Field(None, gt=0, description="Amount to charge")
+    charge_amount: Optional[MoneyDecimal] = Field(None, gt=0, description="Amount to charge")
     send_notification: bool = Field(True, description="Send notification to patron")
 
 
@@ -361,7 +361,7 @@ class ClaimsReturnedDisputeResponse(BaseModel):
     search_locations: Optional[List[str]]
     resolution: Optional[str]
     resolution_reason: Optional[str]
-    credit_amount: Optional[Decimal]
+    credit_amount: Optional[MoneyDecimal]
     patron_previous_claims_count: int
     filed_at: datetime
     reviewed_at: Optional[datetime]
@@ -398,7 +398,7 @@ class ResolveClaimRequest(StrictInputSchema):
     approved: bool = Field(..., description="Approve or deny the claim")
     resolution_reason: str = Field(..., min_length=10, description="Reason for resolution")
     item_found: bool = Field(False, description="Was the item found")
-    credit_amount: Optional[Decimal] = Field(None, ge=0, description="Credit amount if applicable")
+    credit_amount: Optional[MoneyDecimal] = Field(None, ge=0, description="Credit amount if applicable")
     send_notification: bool = Field(True, description="Send notification to patron")
 
 
@@ -406,7 +406,7 @@ class ClaimResolutionResponse(BaseModel):
     success: bool
     message: str
     dispute: Optional[ClaimsReturnedDisputeResponse] = None
-    credit_amount: Decimal = Decimal("0.00")
+    credit_amount: MoneyDecimal = Decimal("0.00")
     item_found: bool = False
     notification_sent: bool = False
 
@@ -444,21 +444,21 @@ class ClaimsListResponse(BaseModel):
 # ============================================================================
 
 class FinancialSummaryResponse(BaseModel):
-    total_charges: Decimal
-    total_collected: Decimal
-    total_outstanding: Decimal
-    total_waived: Decimal
-    total_credits: Decimal
+    total_charges: MoneyDecimal
+    total_collected: MoneyDecimal
+    total_outstanding: MoneyDecimal
+    total_waived: MoneyDecimal
+    total_credits: MoneyDecimal
     collection_rate: float
     period_start: datetime
     period_end: datetime
 
 
 class ChargesByTypeResponse(BaseModel):
-    lost_item_charges: Decimal
-    damaged_item_charges: Decimal
-    processing_fees: Decimal
-    total: Decimal
+    lost_item_charges: MoneyDecimal
+    damaged_item_charges: MoneyDecimal
+    processing_fees: MoneyDecimal
+    total: MoneyDecimal
 
 
 class FinancialDetailResponse(BaseModel):
@@ -466,10 +466,10 @@ class FinancialDetailResponse(BaseModel):
     patron_name: str
     item_title: str
     charge_date: datetime
-    charge_amount: Decimal
-    amount_paid: Decimal
-    amount_waived: Decimal
-    balance: Decimal
+    charge_amount: MoneyDecimal
+    amount_paid: MoneyDecimal
+    amount_waived: MoneyDecimal
+    balance: MoneyDecimal
     status: str
     is_found: bool
 
@@ -491,14 +491,14 @@ class InventorySummaryResponse(BaseModel):
 class LostByCategoryResponse(BaseModel):
     item_type: str
     count: int
-    total_value: Decimal
+    total_value: MoneyDecimal
     percentage_of_total: float
 
 
 class LostByLocationResponse(BaseModel):
     location: str
     count: int
-    total_value: Decimal
+    total_value: MoneyDecimal
     percentage_of_total: float
 
 
@@ -506,9 +506,9 @@ class TrendDataResponse(BaseModel):
     period: str
     lost_count: int
     damaged_count: int
-    charges: Decimal
-    credits: Decimal
-    net: Decimal
+    charges: MoneyDecimal
+    credits: MoneyDecimal
+    net: MoneyDecimal
 
 
 class PatronRiskReportResponse(BaseModel):
@@ -518,8 +518,8 @@ class PatronRiskReportResponse(BaseModel):
     lost_item_count: int
     damaged_item_count: int
     claims_returned_count: int
-    total_charges: Decimal
-    outstanding_balance: Decimal
+    total_charges: MoneyDecimal
+    outstanding_balance: MoneyDecimal
     risk_score: int
 
 
@@ -537,17 +537,17 @@ class LostDamagedSettingsResponse(BaseModel):
     id: Optional[int] = None
     branch_id: Optional[int] = None
     branch_location: Optional[str] = None  # deprecated; use branch_id
-    lost_item_processing_fee: Decimal
-    default_replacement_cost: Decimal
+    lost_item_processing_fee: MoneyDecimal
+    default_replacement_cost: MoneyDecimal
     overdue_to_lost_days: int
     auto_convert_overdue_enabled: bool
     found_item_full_credit: bool
-    found_item_credit_percentage: Decimal
+    found_item_credit_percentage: MoneyDecimal
     found_item_grace_period_days: int
-    minor_damage_charge_percentage: Decimal
-    moderate_damage_charge_percentage: Decimal
-    severe_damage_charge_percentage: Decimal
-    total_loss_charge_percentage: Decimal
+    minor_damage_charge_percentage: MoneyDecimal
+    moderate_damage_charge_percentage: MoneyDecimal
+    severe_damage_charge_percentage: MoneyDecimal
+    total_loss_charge_percentage: MoneyDecimal
     claims_returned_review_days: int
     max_claims_per_patron_year: int
     notify_patron_on_lost: bool
@@ -561,17 +561,17 @@ class LostDamagedSettingsResponse(BaseModel):
 
 
 class UpdateSettingsRequest(StrictInputSchema):
-    lost_item_processing_fee: Optional[Decimal] = Field(None, ge=0)
-    default_replacement_cost: Optional[Decimal] = Field(None, ge=0)
+    lost_item_processing_fee: Optional[MoneyDecimal] = Field(None, ge=0)
+    default_replacement_cost: Optional[MoneyDecimal] = Field(None, ge=0)
     overdue_to_lost_days: Optional[int] = Field(None, ge=1, le=365)
     auto_convert_overdue_enabled: Optional[bool] = None
     found_item_full_credit: Optional[bool] = None
-    found_item_credit_percentage: Optional[Decimal] = Field(None, ge=0, le=100)
+    found_item_credit_percentage: Optional[MoneyDecimal] = Field(None, ge=0, le=100)
     found_item_grace_period_days: Optional[int] = Field(None, ge=0)
-    minor_damage_charge_percentage: Optional[Decimal] = Field(None, ge=0, le=100)
-    moderate_damage_charge_percentage: Optional[Decimal] = Field(None, ge=0, le=100)
-    severe_damage_charge_percentage: Optional[Decimal] = Field(None, ge=0, le=100)
-    total_loss_charge_percentage: Optional[Decimal] = Field(None, ge=0, le=100)
+    minor_damage_charge_percentage: Optional[MoneyDecimal] = Field(None, ge=0, le=100)
+    moderate_damage_charge_percentage: Optional[MoneyDecimal] = Field(None, ge=0, le=100)
+    severe_damage_charge_percentage: Optional[MoneyDecimal] = Field(None, ge=0, le=100)
+    total_loss_charge_percentage: Optional[MoneyDecimal] = Field(None, ge=0, le=100)
     claims_returned_review_days: Optional[int] = Field(None, ge=1, le=365)
     max_claims_per_patron_year: Optional[int] = Field(None, ge=1, le=100)
     notify_patron_on_lost: Optional[bool] = None
