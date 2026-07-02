@@ -367,7 +367,7 @@ export default function EbookDetailPage(): React.ReactElement {
                           )}
                           Buy Now &mdash; $15
                         </button>
-                        <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
+                        <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
                           Skip the wait &mdash; buy your own copy
                         </p>
                       </div>
@@ -400,7 +400,7 @@ export default function EbookDetailPage(): React.ReactElement {
           </div>
 
           {!user && (
-            <p className="text-xs text-earth-600 dark:text-earth-600 text-center">
+            <p className="text-xs text-earth-600 dark:text-earth-400 text-center">
               <Link to="/login" className="text-lsc-rose hover:underline">Sign in</Link> to borrow ebooks
             </p>
           )}

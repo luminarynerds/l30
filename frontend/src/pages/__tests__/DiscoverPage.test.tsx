@@ -342,13 +342,15 @@ describe('SidebarItem', () => {
 describe('StatusBadge classes', () => {
   it('available badge uses the forest accent (visual signal preserved)', () => {
     wrap(<BookCard item={makeItem({ status: 'available' })} />)
-    expect(screen.getByTestId('status-badge').className).toContain('bg-forest-600')
+    // forest-800, not forest-600: forest-600 (3.52:1) and forest-700 (4.37:1)
+    // both fail WCAG 1.4.3 for white text at this badge's text-xs size.
+    expect(screen.getByTestId('status-badge').className).toContain('bg-forest-800')
   })
 
   it('checked-out uses muted earth palette, not forest (informative not alarming)', () => {
     wrap(<BookCard item={makeItem({ status: 'checked_out' })} />)
     const badge = screen.getByTestId('status-badge')
-    expect(badge.className).not.toContain('bg-forest-600')
+    expect(badge.className).not.toContain('bg-forest-800')
     expect(badge.className).toMatch(/bg-earth-/)
   })
 })

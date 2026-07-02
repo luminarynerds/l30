@@ -51,12 +51,16 @@ const LANGUAGE_OPTIONS = [
 ] as const
 type LanguageChoice = (typeof LANGUAGE_OPTIONS)[number]['value']
 
+// Slide backgrounds must clear 4.5:1 with the text-white/90 description and
+// text-white author sitting on top (verified in scripts/contrast-check.mjs).
+// #7BA098 (forest-500) only hit 2.87:1 with solid white, so this slot uses
+// the darker forest-800 shade instead.
 const SLIDE_COLORS = [
   'bg-lsc-rose',
   'bg-[#4A6E66]',
   'bg-[#7d5aaf]',
   'bg-lsc-rose-dark',
-  'bg-[#7BA098]',
+  'bg-[#4B7068]',
 ]
 
 // Digital item types route to "Borrow now" semantics. Anything else is
@@ -121,12 +125,13 @@ function primaryAction(item: { id: number; item_type?: string | null }, kind: St
 }
 
 // Visual badge palette. Tuned for WCAG AA against the card background;
-// 'available' uses forest-600 (currently shipped). earth-600 (#54505C) on
+// 'available' uses forest-800 (#4B7068, ~5.5:1 with white text; forest-600
+// was 3.52:1 and forest-700 only 4.37:1, both below the 4.5:1 floor). earth-600 (#54505C) on
 // white is ~8.2:1, comfortably AA for the small-text badge — earth-500
 // (#6E6A76) sits at ~5.8:1 which clears normal-text AA but is close enough
 // to the small-text 4.5:1 floor that we prefer earth-600 here.
 const BADGE_CLASSES: Record<StatusKind, string> = {
-  available: 'bg-forest-600 text-white',
+  available: 'bg-forest-800 text-white',
   onOrder: 'bg-earth-600 text-white',
   inTransit: 'bg-earth-600 text-white',
   checkedOut: 'bg-earth-200 text-earth-800 dark:bg-earth-700 dark:text-cream-200',
@@ -204,7 +209,7 @@ function FeaturedSlide({ item, color, eager }: { item: CatalogItem; color: strin
           </Link>
         </h3>
         {item.author && (
-          <p className="text-white/80 text-sm mt-1 truncate">by {item.author}</p>
+          <p className="text-white text-sm mt-1 truncate">by {item.author}</p>
         )}
 
         <div className="mt-2">
@@ -212,7 +217,7 @@ function FeaturedSlide({ item, color, eager }: { item: CatalogItem; color: strin
         </div>
 
         {item.description && (
-          <p className="text-white/70 text-sm mt-2 line-clamp-2 leading-relaxed">
+          <p className="text-white/90 text-sm mt-2 line-clamp-2 leading-relaxed">
             {item.description}
           </p>
         )}
