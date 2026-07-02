@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from decimal import Decimal
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, Numeric, Text
 from sqlalchemy import Enum as SQLEnum
@@ -12,7 +12,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class FineWaiverStatus(str, Enum):
+class FineWaiverStatus(StrEnum):
 
     waived = "waived"
     pending_approval = "pending_approval"

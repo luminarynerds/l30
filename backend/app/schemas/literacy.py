@@ -6,7 +6,7 @@ from typing import Optional, List, Dict
 from decimal import Decimal
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # ==================== LEARNER SCHEMAS ====================
@@ -41,7 +41,7 @@ class LearnerResponse(BaseModel):
     languages_spoken: Optional[str]
     current_level: Optional[str]
     last_assessment_date: Optional[datetime]
-    total_hours_attended: Decimal
+    total_hours_attended: MoneyDecimal
     total_sessions_completed: int
     current_reading_level_wpm: Optional[int]
 
@@ -156,8 +156,8 @@ class TutorResponse(BaseModel):
     can_teach_ged: bool
     can_teach_esol: bool
     total_learners_taught: int
-    total_hours_taught: Decimal
-    average_learner_satisfaction: Optional[Decimal]
+    total_hours_taught: MoneyDecimal
+    average_learner_satisfaction: Optional[MoneyDecimal]
     class Config:
         from_attributes = True
 
@@ -187,7 +187,7 @@ class MatchResponse(BaseModel):
     match_date: datetime
     status: str
     reason: Optional[str]
-    compatibility_score: Optional[Decimal]
+    compatibility_score: Optional[MoneyDecimal]
     sessions_completed: int
     class Config:
         from_attributes = True
@@ -261,7 +261,7 @@ class ResourceResponse(BaseModel):
     min_level: Optional[str]
     max_level: Optional[str]
     theme: Optional[str]
-    average_rating: Optional[Decimal]
+    average_rating: Optional[MoneyDecimal]
     is_featured: bool
 
 
@@ -354,12 +354,12 @@ class ImpactMetricsResponse(BaseModel):
     new_learners_enrolled: int
     learners_completed_program: int
     total_sessions_completed: int
-    total_tutor_hours: Decimal
+    total_tutor_hours: MoneyDecimal
     ged_completions: int
     level_advancements: int
     employment_outcomes: int
-    retention_rate: Optional[Decimal]
-    goal_achievement_rate: Optional[Decimal]
+    retention_rate: Optional[MoneyDecimal]
+    goal_achievement_rate: Optional[MoneyDecimal]
 
 
 # ==================== CONFIDENTIALITY SCHEMAS ====================

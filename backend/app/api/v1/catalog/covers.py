@@ -25,7 +25,7 @@ from app.core.logging import get_logger
 import mimetypes
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import io
 
@@ -132,10 +132,25 @@ async def _fetch_and_cache(url: str, cache_path: Path) -> tuple[bytes, str]:
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     async with httpx.AsyncClient(
         timeout=_FETCH_TIMEOUT_SECONDS,
-        follow_redirects=True,
+        follow_redirects=False,
         headers={"User-Agent": "L30-CoverProxy/1.0 (+https://l30.org)"},
     ) as client:
         upstream = await client.get(url)
+        hops = 0
+        while upstream.is_redirect and hops < 3:
+            location = upstream.headers.get("location")
+            if not location:
+                break
+            next_url = urljoin(url, location)
+            hop = urlparse(next_url)
+            if hop.scheme not in ("http", "https") or hop.hostname not in _ALLOWED_UPSTREAM_HOSTS:
+                raise HTTPException(
+                    status_code=502,
+                    detail="Cover upstream redirected to a non-allowlisted host",
+                )
+            upstream = await client.get(next_url)
+            url = next_url
+            hops += 1
     if upstream.status_code != 200:
         raise HTTPException(
             status_code=502,

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
@@ -10,7 +10,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class TeacherApplicationStatus(str, Enum):
+class TeacherApplicationStatus(StrEnum):
     pending = "pending"
     approved = "approved"
     denied = "denied"

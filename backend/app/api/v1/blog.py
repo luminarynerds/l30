@@ -44,19 +44,16 @@ from app.schemas.blog import (
 from app.api.v1.auth.helpers import get_optional_user
 from app.api.v1.dependencies import require_staff
 from app.core.config import get_settings
+from app.core.rate_limit import client_ip
 
 router = APIRouter(prefix="/blog", tags=["blog"])
 
 
 def _extract_client_ip(request: Request) -> str:
-    xff = (request.headers.get("x-forwarded-for") or "").strip()
-    if xff:
-        first = xff.split(",")[0].strip()
-        if first:
-            return first
-    if request.client is not None:
-        return request.client.host or ""
-    return ""
+    # Shared helper (CF-Connecting-IP -> X-Real-IP -> peer). Keeps the
+    # view-count dedup key on the real client instead of a spoofable
+    # X-Forwarded-For entry that could be rotated to inflate view counts.
+    return client_ip(request)
 
 
 # ============================================================================
@@ -1240,9 +1237,18 @@ async def upload_media(
     if not data:
         raise HTTPException(status_code=400, detail="Empty upload")
 
+    # Verify the actual bytes match an allowed image type, not just the
+    # client-supplied Content-Type header.
+    from app.core.file_validation import validate_file_type
+    ext = _BLOG_MEDIA_MIME_TO_EXT[mime]
+    if validate_file_type(data[:16], f"upload.{ext}") is None:
+        raise HTTPException(
+            status_code=415,
+            detail="File content does not match its declared image type",
+        )
+
     upload_dir = _blog_media_dir()
     os.makedirs(upload_dir, exist_ok=True)
-    ext = _BLOG_MEDIA_MIME_TO_EXT[mime]
     filename = f"{_uuid.uuid4().hex}.{ext}"
     filepath = os.path.join(upload_dir, filename)
     with open(filepath, "wb") as f:

@@ -126,11 +126,11 @@ export default function QuickCheckoutModal({
                     {patron.current_checkouts || 0}
                   </span>
                 </div>
-                {patron.fines_balance > 0 && (
+                {(patron.fines_balance ?? 0) > 0 && (
                   <div className="flex items-center justify-between text-sm mt-1">
                     <span className="text-lsc-rose dark:text-lsc-rose-light">Outstanding Fines:</span>
                     <span className="font-medium text-lsc-rose dark:text-lsc-rose-light">
-                      ${patron.fines_balance.toFixed(2)}
+                      ${(patron.fines_balance ?? 0).toFixed(2)}
                     </span>
                   </div>
                 )}

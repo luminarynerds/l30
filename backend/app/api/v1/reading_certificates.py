@@ -6,7 +6,7 @@ Generate, manage, and verify reading certificates and program completion records
 """
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -26,7 +26,7 @@ from .dependencies import check_admin_access
 # ============================================================================
 
 
-class CertificateStatus(str, Enum):
+class CertificateStatus(StrEnum):
 
     draft = "draft"  # Not yet generated
     generated = "generated"  # Created but not distributed

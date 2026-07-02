@@ -3,13 +3,13 @@
 
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Dict, List, Optional
 
 logger = get_logger(__name__)
 
 
-class RecoveryDifficulty(str, Enum):
+class RecoveryDifficulty(StrEnum):
     SELF_SERVICE = "self_service"        # User can undo it themselves
     STAFF_HELP = "staff_help"            # Needs a staff member
     ADMIN_HELP = "admin_help"            # Needs an admin
@@ -17,7 +17,7 @@ class RecoveryDifficulty(str, Enum):
     IMPOSSIBLE = "impossible"            # Truly gone forever
 
 
-class ActionSeverity(str, Enum):
+class ActionSeverity(StrEnum):
     LOW = "low"              # Removing a favorite, unfollowing
     MEDIUM = "medium"        # Deleting a list, canceling a reservation
     HIGH = "high"            # Deleting a catalog item, removing a patron

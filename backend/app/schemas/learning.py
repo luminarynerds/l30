@@ -6,7 +6,7 @@
 #   - frontend/src/pages/AdminCourseFormPage.tsx  (title maxLength, quiz_passing_threshold min/max)
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any, List, Literal, Optional
 
 from pydantic import BaseModel, Field, computed_field, field_validator
@@ -16,13 +16,13 @@ from app.models.learning import CourseLifecycleStage
 
 
 # Enums
-class AccessLevel(str, Enum):
+class AccessLevel(StrEnum):
     patron = "patron"
     staff = "staff"
     admin = "admin"
 
 
-class LessonType(str, Enum):
+class LessonType(StrEnum):
     article = "article"
     video = "video"
     quiz = "quiz"
@@ -30,25 +30,25 @@ class LessonType(str, Enum):
     lab = "lab"
 
 
-class ProgressStatus(str, Enum):
+class ProgressStatus(StrEnum):
     not_started = "not_started"
     in_progress = "in_progress"
     completed = "completed"
 
 
-class FocusMode(str, Enum):
+class FocusMode(StrEnum):
     balanced = "balanced"
     quick_scan = "quick_scan"
     deep_dive = "deep_dive"
 
 
-class FontSize(str, Enum):
+class FontSize(StrEnum):
     small = "small"
     medium = "medium"
     large = "large"
 
 
-class Theme(str, Enum):
+class Theme(StrEnum):
     light = "light"
     dark = "dark"
     system = "system"
@@ -881,7 +881,7 @@ class ComprehensiveAnalyticsResponse(BaseModel):
 # ============ COURSE FEEDBACK SCHEMAS ============
 
 
-class CourseFeedbackType(str, Enum):
+class CourseFeedbackType(StrEnum):
     helpful = "helpful"
     not_helpful = "not_helpful"
     content_error = "content_error"
@@ -891,7 +891,7 @@ class CourseFeedbackType(str, Enum):
     review = "review"
 
 
-class CourseFeedbackStatus(str, Enum):
+class CourseFeedbackStatus(StrEnum):
     pending = "pending"
     reviewed = "reviewed"
     resolved = "resolved"

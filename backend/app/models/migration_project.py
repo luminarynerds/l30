@@ -3,6 +3,7 @@
 
 import enum
 
+from enum import Enum, StrEnum
 from sqlalchemy import (
     Column, DateTime, Integer, String, Text,
     Enum as SQLEnum, ForeignKey, JSON, UniqueConstraint,
@@ -13,7 +14,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class MigrationPhase(str, enum.Enum):
+class MigrationPhase(StrEnum):
     ASSESSMENT = "assessment"
     CATALOG = "catalog"
     HOLDINGS = "holdings"
@@ -22,7 +23,7 @@ class MigrationPhase(str, enum.Enum):
     HISTORICAL_DATA = "historical_data"
 
 
-class MigrationPhaseStatus(str, enum.Enum):
+class MigrationPhaseStatus(StrEnum):
     LOCKED = "locked"
     READY = "ready"
     UPLOADING = "uploading"
@@ -35,7 +36,7 @@ class MigrationPhaseStatus(str, enum.Enum):
     ROLLED_BACK = "rolled_back"
 
 
-class MigrationProjectStatus(str, enum.Enum):
+class MigrationProjectStatus(StrEnum):
     CREATED = "created"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -43,7 +44,7 @@ class MigrationProjectStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class CutoverStrategy(str, enum.Enum):
+class CutoverStrategy(StrEnum):
     BIG_BANG = "big_bang"
     PARALLEL_RUN = "parallel_run"
 

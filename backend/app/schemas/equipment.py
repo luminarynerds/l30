@@ -7,7 +7,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from app.models.equipment import (
     AgreementStatus,
@@ -37,14 +37,14 @@ class EquipmentBase(BaseModel):
     model_year: Optional[int] = None
     requires_agreement: bool = True
     max_checkout_days: int = Field(7, ge=0, le=365)
-    fine_per_day: Decimal = Field(Decimal("5.00"), ge=0)
+    fine_per_day: MoneyDecimal = Field(Decimal("5.00"), ge=0)
     max_renewals: int = Field(1, ge=0)
     deposit_required: bool = False
-    deposit_amount: Optional[Decimal] = Field(None, ge=0)
+    deposit_amount: Optional[MoneyDecimal] = Field(None, ge=0)
     deposit_refundable: bool = True
     return_instructions: Optional[str] = None
-    replacement_cost: Optional[Decimal] = Field(None, ge=0)
-    purchase_price: Optional[Decimal] = Field(None, ge=0)
+    replacement_cost: Optional[MoneyDecimal] = Field(None, ge=0)
+    purchase_price: Optional[MoneyDecimal] = Field(None, ge=0)
     purchase_date: Optional[date] = None
     warranty_expires: Optional[date] = None
     maintenance_schedule_days: Optional[int] = Field(90, ge=1)
@@ -74,14 +74,14 @@ class EquipmentUpdate(StrictInputSchema):
     condition: Optional[EquipmentCondition] = None
     requires_agreement: Optional[bool] = None
     max_checkout_days: Optional[int] = Field(None, ge=0, le=365)
-    fine_per_day: Optional[Decimal] = Field(None, ge=0)
+    fine_per_day: Optional[MoneyDecimal] = Field(None, ge=0)
     max_renewals: Optional[int] = Field(None, ge=0)
     deposit_required: Optional[bool] = None
-    deposit_amount: Optional[Decimal] = Field(None, ge=0)
+    deposit_amount: Optional[MoneyDecimal] = Field(None, ge=0)
     deposit_refundable: Optional[bool] = None
     return_instructions: Optional[str] = None
-    replacement_cost: Optional[Decimal] = Field(None, ge=0)
-    purchase_price: Optional[Decimal] = Field(None, ge=0)
+    replacement_cost: Optional[MoneyDecimal] = Field(None, ge=0)
+    purchase_price: Optional[MoneyDecimal] = Field(None, ge=0)
     purchase_date: Optional[date] = None
     warranty_expires: Optional[date] = None
     maintenance_schedule_days: Optional[int] = Field(None, ge=1)
@@ -148,7 +148,7 @@ class EquipmentCheckoutReturn(BaseModel):
     condition_at_return: EquipmentCondition
     return_notes: Optional[str] = None
     refund_deposit: bool = True  # Whether to refund the deposit
-    deposit_deduction_amount: Optional[Decimal] = Field(None, ge=0)  # Amount to deduct from deposit
+    deposit_deduction_amount: Optional[MoneyDecimal] = Field(None, ge=0)  # Amount to deduct from deposit
     deposit_deduction_reason: Optional[str] = None  # Reason for deduction (damage, missing accessory, etc.)
 
 
@@ -164,7 +164,7 @@ class EquipmentReportLost(BaseModel):
 
 class EquipmentReportDamaged(BaseModel):
     damage_description: str = Field(..., min_length=1, max_length=1000)
-    fee_amount: Optional[Decimal] = Field(None, ge=0)
+    fee_amount: Optional[MoneyDecimal] = Field(None, ge=0)
     notes: Optional[str] = None
 
 
@@ -181,14 +181,14 @@ class EquipmentCheckoutResponse(BaseModel):
     condition_at_return: Optional[EquipmentCondition] = None
     checkout_notes: Optional[str] = None
     return_notes: Optional[str] = None
-    fine_amount: Decimal
+    fine_amount: MoneyDecimal
     fine_paid: bool
 
     # Deposit tracking
-    deposit_amount: Decimal = Decimal("0.00")
+    deposit_amount: MoneyDecimal = Decimal("0.00")
     deposit_collected: bool = False
     deposit_refunded: bool = False
-    deposit_refund_amount: Optional[Decimal] = None
+    deposit_refund_amount: Optional[MoneyDecimal] = None
     deposit_deduction_reason: Optional[str] = None
 
     # Equipment details
@@ -296,8 +296,8 @@ class MaintenanceUpdate(StrictInputSchema):
     scheduled_date: Optional[date] = None
     condition_before: Optional[EquipmentCondition] = None
     condition_after: Optional[EquipmentCondition] = None
-    parts_cost: Optional[Decimal] = Field(None, ge=0)
-    labor_cost: Optional[Decimal] = Field(None, ge=0)
+    parts_cost: Optional[MoneyDecimal] = Field(None, ge=0)
+    labor_cost: Optional[MoneyDecimal] = Field(None, ge=0)
     external_vendor: Optional[str] = Field(None, max_length=255)
     vendor_invoice: Optional[str] = Field(None, max_length=100)
     requires_followup: Optional[bool] = None
@@ -309,8 +309,8 @@ class MaintenanceComplete(BaseModel):
     work_performed: str
     condition_after: EquipmentCondition
     issues_found: Optional[str] = None
-    parts_cost: Decimal = Field(Decimal("0.00"), ge=0)
-    labor_cost: Decimal = Field(Decimal("0.00"), ge=0)
+    parts_cost: MoneyDecimal = Field(Decimal("0.00"), ge=0)
+    labor_cost: MoneyDecimal = Field(Decimal("0.00"), ge=0)
     external_vendor: Optional[str] = None
     vendor_invoice: Optional[str] = None
     requires_followup: bool = False
@@ -331,9 +331,9 @@ class MaintenanceResponse(BaseModel):
     completed_at: Optional[datetime] = None
     condition_before: Optional[EquipmentCondition] = None
     condition_after: Optional[EquipmentCondition] = None
-    parts_cost: Decimal
-    labor_cost: Decimal
-    total_cost: Decimal
+    parts_cost: MoneyDecimal
+    labor_cost: MoneyDecimal
+    total_cost: MoneyDecimal
     external_vendor: Optional[str] = None
     vendor_invoice: Optional[str] = None
     performed_by_id: Optional[int] = None
@@ -543,7 +543,7 @@ class EquipmentReportSummary(BaseModel):
     overdue_checkouts: int
     pending_reservations: int
     maintenance_due_count: int
-    total_replacement_value: Decimal
+    total_replacement_value: MoneyDecimal
     average_utilization_rate: float
 
 

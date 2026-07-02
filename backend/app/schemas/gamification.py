@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import date, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field
@@ -10,7 +10,7 @@ from app.schemas._base import StrictInputSchema
 
 
 # Enums
-class AchievementCategory(str, Enum):
+class AchievementCategory(StrEnum):
     course = "course"
     exploration = "exploration"
     streak = "streak"
@@ -18,14 +18,14 @@ class AchievementCategory(str, Enum):
     secret = "secret"
 
 
-class LabType(str, Enum):
+class LabType(StrEnum):
     rag = "rag"
     hallucination = "hallucination"
     prompt = "prompt"
     agent = "agent"
 
 
-class Difficulty(str, Enum):
+class Difficulty(StrEnum):
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"

@@ -7,7 +7,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.interlibrary_loan import (
     ILLCostCategory,
@@ -39,8 +39,8 @@ class PartnerLibraryCreate(StrictInputSchema):
     z3950_port: int | None = None
     z3950_database: str | None = None
     ncip_endpoint: str | None = None
-    lending_fee: Decimal = Decimal("0")
-    borrowing_fee: Decimal = Decimal("0")
+    lending_fee: MoneyDecimal = Decimal("0")
+    borrowing_fee: MoneyDecimal = Decimal("0")
     max_loan_days: int = 21
     max_renewals: int = 1
     reciprocal_agreement: bool = False
@@ -65,8 +65,8 @@ class PartnerLibraryUpdate(StrictInputSchema):
     z3950_database: str | None = None
     ncip_endpoint: str | None = None
     status: PartnerLibraryStatus | None = None
-    lending_fee: Decimal | None = None
-    borrowing_fee: Decimal | None = None
+    lending_fee: MoneyDecimal | None = None
+    borrowing_fee: MoneyDecimal | None = None
     max_loan_days: int | None = None
     max_renewals: int | None = None
     reciprocal_agreement: bool | None = None
@@ -89,8 +89,8 @@ class PartnerLibraryResponse(BaseModel):
     website: str | None = None
     ils_type: str | None = None
     status: PartnerLibraryStatus
-    lending_fee: Decimal
-    borrowing_fee: Decimal
+    lending_fee: MoneyDecimal
+    borrowing_fee: MoneyDecimal
     max_loan_days: int
     max_renewals: int
     reciprocal_agreement: bool
@@ -138,7 +138,7 @@ class ILLRequestStaffCreate(StrictInputSchema):
     needed_by: date | None = None
     pickup_branch_id: int | None = None
     shipping_method: ShippingMethod | None = None
-    estimated_cost: Decimal | None = Decimal("0")
+    estimated_cost: MoneyDecimal | None = Decimal("0")
 
 
 class ILLRequestUpdate(StrictInputSchema):
@@ -148,8 +148,8 @@ class ILLRequestUpdate(StrictInputSchema):
     outbound_tracking: str | None = None
     return_tracking: str | None = None
     due_date: date | None = None
-    estimated_cost: Decimal | None = None
-    actual_cost: Decimal | None = None
+    estimated_cost: MoneyDecimal | None = None
+    actual_cost: MoneyDecimal | None = None
     notes: str | None = None
 
 
@@ -201,8 +201,8 @@ class ILLRequestResponse(BaseModel):
     shipping_method: ShippingMethod | None = None
     outbound_tracking: str | None = None
     return_tracking: str | None = None
-    estimated_cost: Decimal | None = Decimal("0")
-    actual_cost: Decimal | None = Decimal("0")
+    estimated_cost: MoneyDecimal | None = Decimal("0")
+    actual_cost: MoneyDecimal | None = Decimal("0")
     renewal_count: int
     max_renewals: int
     created_at: datetime | None = None
@@ -235,7 +235,7 @@ class ILLRequestPatronView(StrictInputSchema):
 class ILLCostRecordCreate(StrictInputSchema):
     category: ILLCostCategory
     description: str | None = None
-    amount: Decimal
+    amount: MoneyDecimal
 
 
 class ILLCostRecordResponse(BaseModel):
@@ -243,7 +243,7 @@ class ILLCostRecordResponse(BaseModel):
     ill_request_id: int
     category: ILLCostCategory
     description: str | None = None
-    amount: Decimal
+    amount: MoneyDecimal
     is_invoiced: bool
     invoiced_at: datetime | None = None
     created_at: datetime | None = None
@@ -262,7 +262,7 @@ class PartnerSearchResult(BaseModel):
     available: bool
     call_number: str | None = None
     estimated_delivery_days: int | None = None
-    lending_fee: Decimal = Decimal("0")
+    lending_fee: MoneyDecimal = Decimal("0")
 
 
 # ---------------------------------------------------------------------------
@@ -281,11 +281,11 @@ class ILLFillRateReport(BaseModel):
 
 
 class ILLCostSummary(BaseModel):
-    total_borrowing_costs: Decimal
-    total_lending_revenue: Decimal
-    net_cost: Decimal
-    average_cost_per_request: Decimal
-    cost_by_category: dict[str, Decimal]
+    total_borrowing_costs: MoneyDecimal
+    total_lending_revenue: MoneyDecimal
+    net_cost: MoneyDecimal
+    average_cost_per_request: MoneyDecimal
+    cost_by_category: dict[str, MoneyDecimal]
     period_start: date
     period_end: date
 
@@ -297,8 +297,8 @@ class ReciprocallLendingStats(BaseModel):
     items_borrowed: int
     items_lent: int
     balance: int  # positive = we owe them, negative = they owe us
-    total_borrowing_cost: Decimal
-    total_lending_revenue: Decimal
+    total_borrowing_cost: MoneyDecimal
+    total_lending_revenue: MoneyDecimal
     active_borrows: int
     active_lends: int
     fill_rate_percent: float
@@ -310,7 +310,7 @@ class ReciprocallLendingDashboard(BaseModel):
     total_items_borrowed: int
     total_items_lent: int
     overall_balance: int
-    net_cost: Decimal
+    net_cost: MoneyDecimal
     partner_stats: list[ReciprocallLendingStats]
     period_start: date
     period_end: date

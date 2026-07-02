@@ -20,6 +20,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.config import get_settings
 from ...core.database import get_db
+from ...core.cache import get_cached, set_cached
 from ...models.ebook_curation import (
     EbookFeatured, EbookCollection, EbookCollectionItem, CollectionStatus
 )
@@ -45,6 +46,40 @@ def _require_metislib():
     if not settings.metislib_enabled:
         raise HTTPException(status_code=503, detail="Ebooks service not available")
     return get_metislib_client()
+
+
+# Serve-stale caching for the public browse shelves. MetisLib is a live upstream
+# behind a circuit breaker; when it's slow, down, or the breaker is open the
+# patron used to get a blank/errored shelf (the /indie flakiness). These shelves
+# tolerate slightly-old data, so we cache each successful response twice: a short
+# "fresh" copy that keeps the happy path off MetisLib, and a long "stale" copy
+# served as a fallback whenever a MetisLib call fails.
+_FRESH_TTL = 120          # seconds a shelf is served without re-hitting MetisLib
+_STALE_TTL = 6 * 60 * 60  # seconds a shelf remains available as a degraded fallback
+
+
+async def _cached_or_stale(key: str, produce, *, fresh_ttl: int = _FRESH_TTL, stale_ttl: int = _STALE_TTL):
+    """Return produce() with fresh-then-stale caching.
+
+    Fresh hit -> return it (no MetisLib call). Miss -> call produce(), cache it
+    (fresh + stale), return. If produce() raises a MetisLib failure, fall back to
+    the stale copy so the shelf degrades to old data instead of erroring; if there
+    is no stale copy, re-raise so the caller maps it to the usual 502/503.
+    """
+    fresh = await get_cached(f"ebooks:fresh:{key}")
+    if fresh is not None:
+        return fresh
+    try:
+        value = await produce()
+    except (MetisLibUnavailable, MetisLibError) as exc:
+        stale = await get_cached(f"ebooks:stale:{key}")
+        if stale is not None:
+            logger.warning("ebooks: MetisLib failed for %s (%s); serving stale cache", key, exc)
+            return stale
+        raise
+    await set_cached(f"ebooks:fresh:{key}", value, fresh_ttl)
+    await set_cached(f"ebooks:stale:{key}", value, stale_ttl)
+    return value
 
 
 async def _has_active_checkout(client, patron_hash: str, ebook_id: int) -> bool:
@@ -89,7 +124,7 @@ async def browse_ebooks(
 
     exclude_set = {w.strip().lower() for w in exclude_warnings or [] if w and w.strip()}
 
-    try:
+    async def _produce():
         if exclude_set:
             # MetisLib has no native warning filter, so over-fetch and re-paginate
             # locally to keep totals and page counts accurate. Indie catalog is
@@ -146,26 +181,30 @@ async def browse_ebooks(
             }
 
         result = await client.search_catalog(query=q, filters=filters, page=page, per_page=effective_limit)
+
+        # Apply local sort as fallback (MetisLib may not support sort param)
+        if sort and isinstance(result, dict) and "items" in result:
+            items = result["items"]
+            if sort == "newest":
+                items.sort(key=lambda x: x.get("created_at", ""), reverse=True)
+            elif sort == "popular":
+                items.sort(key=lambda x: x.get("total_borrows", 0), reverse=True)
+            elif sort == "rating":
+                items.sort(key=lambda x: x.get("average_rating") or 0, reverse=True)
+            elif sort == "title":
+                items.sort(key=lambda x: (x.get("title") or "").lower())
+            result["items"] = items
+
+        return result
+
+    cache_key = f"browse:{q or ''}:{source_type or ''}:{sort or ''}:{page}:{effective_limit}:{','.join(sorted(exclude_set))}"
+    try:
+        return await _cached_or_stale(cache_key, _produce)
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
         logger.error(f"MetisLib catalog error: {e}")
         raise HTTPException(status_code=502, detail="Error fetching ebooks") from e
-
-    # Apply local sort as fallback (MetisLib may not support sort param)
-    if sort and isinstance(result, dict) and "items" in result:
-        items = result["items"]
-        if sort == "newest":
-            items.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-        elif sort == "popular":
-            items.sort(key=lambda x: x.get("total_borrows", 0), reverse=True)
-        elif sort == "rating":
-            items.sort(key=lambda x: x.get("average_rating") or 0, reverse=True)
-        elif sort == "title":
-            items.sort(key=lambda x: (x.get("title") or "").lower())
-        result["items"] = items
-
-    return result
 
 
 @router.get("/featured")
@@ -203,22 +242,34 @@ async def get_featured_ebooks(db: AsyncSession = Depends(get_db)):
         indie_ids = set(indie_rows.scalars().all())
 
     async def _fetch_one(row: EbookFeatured) -> Optional[dict]:
+        entry_type = row.entry_type or (
+            "indie_ebook" if row.metislib_ebook_id in indie_ids else None
+        )
         try:
-            entry_type = row.entry_type or (
-                "indie_ebook" if row.metislib_ebook_id in indie_ids else None
-            )
             ebook = await client.get_ebook(row.metislib_ebook_id, entry_type=entry_type)
-            if row.theme_title:
-                ebook["theme_title"] = row.theme_title
-            return ebook
-        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+        except MetisLibNotFound as e:
+            # Dead curated id: skip just this item. A service outage
+            # (MetisLibUnavailable / MetisLibError) is deliberately NOT swallowed
+            # so _cached_or_stale can serve the stale shelf instead of a
+            # half-empty one.
             logger.warning(f"Skipping featured ebook {row.metislib_ebook_id}: {e}")
             return None
+        if row.theme_title:
+            ebook["theme_title"] = row.theme_title
+        return ebook
 
-    fetched = await asyncio.gather(*[_fetch_one(r) for r in featured_rows])
-    items = [e for e in fetched if e is not None]
+    async def _produce():
+        fetched = await asyncio.gather(*[_fetch_one(r) for r in featured_rows])
+        items = [e for e in fetched if e is not None]
+        return {"items": items, "total": len(items), "page": 1, "pages": 1}
 
-    return {"items": items, "total": len(items), "page": 1, "pages": 1}
+    try:
+        return await _cached_or_stale("featured", _produce)
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib featured error: {e}")
+        raise HTTPException(status_code=502, detail="Error fetching featured ebooks") from e
 
 
 @router.get("/popular")
@@ -227,8 +278,12 @@ async def get_popular_ebooks(
 ):
     """Get popular ebooks by access count."""
     client = _require_metislib()
-    try:
+
+    async def _produce():
         return await client.get_popular_ebooks(limit=limit)
+
+    try:
+        return await _cached_or_stale(f"popular:{limit}", _produce)
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
@@ -272,26 +327,36 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
                 ebook_id,
                 entry_type="indie_ebook" if ebook_id in indie_ids else None,
             )
-        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as e:
+        except MetisLibNotFound as e:
+            # Dead id: skip this item; a service outage propagates instead so
+            # _cached_or_stale can serve the stale collections shelf.
             logger.warning(f"Skipping collection ebook {ebook_id}: {e}")
             return None
 
-    output = []
-    for coll in collections:
-        item_ids = [item.metislib_ebook_id for item in coll.items]
-        if item_ids:
-            fetched = await asyncio.gather(*[_fetch_ebook(eid) for eid in item_ids])
-            ebooks = [e for e in fetched if e is not None]
-        else:
-            ebooks = []
-        output.append({
-            "id": coll.id,
-            "title": coll.title,
-            "description": coll.description,
-            "ebooks": ebooks,
-        })
+    async def _produce():
+        output = []
+        for coll in collections:
+            item_ids = [item.metislib_ebook_id for item in coll.items]
+            if item_ids:
+                fetched = await asyncio.gather(*[_fetch_ebook(eid) for eid in item_ids])
+                ebooks = [e for e in fetched if e is not None]
+            else:
+                ebooks = []
+            output.append({
+                "id": coll.id,
+                "title": coll.title,
+                "description": coll.description,
+                "ebooks": ebooks,
+            })
+        return {"items": output, "total": len(output)}
 
-    return {"items": output, "total": len(output)}
+    try:
+        return await _cached_or_stale("collections", _produce)
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error(f"MetisLib collections error: {e}")
+        raise HTTPException(status_code=502, detail="Error fetching collections") from e
 
 
 
@@ -304,7 +369,8 @@ async def get_ebook_collections(db: AsyncSession = Depends(get_db)):
 async def get_genre_list():
     """Aggregate genre counts from MetisLib catalog (indie ebooks only)."""
     client = _require_metislib()
-    try:
+
+    async def _produce():
         genres: dict[str, int] = {}
         page = 1
         while True:
@@ -323,7 +389,7 @@ async def get_genre_list():
                 break
             page += 1
 
-        result = sorted(
+        return sorted(
             [
                 {
                     "name": name,
@@ -335,7 +401,9 @@ async def get_genre_list():
             ],
             key=lambda x: -x["count"],
         )
-        return result
+
+    try:
+        return await _cached_or_stale("genres", _produce)
     except MetisLibUnavailable:
         raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
     except MetisLibError as e:
@@ -378,16 +446,25 @@ async def get_staff_picks_ebooks(db: AsyncSession = Depends(get_db)):
                 ebook_id,
                 entry_type="indie_ebook" if ebook_id in indie_ids else None,
             )
-        except (MetisLibNotFound, MetisLibUnavailable, MetisLibError) as exc:
+        except MetisLibNotFound as exc:
+            # Dead id: skip; a service outage propagates for stale-serve.
             logger.warning("Skipping staff pick ebook %s: %s", ebook_id, exc)
             return None
 
-    fetched = await asyncio.gather(
-        *[_fetch(item.metislib_ebook_id) for item in collection.items]
-    )
-    items = [e for e in fetched if e is not None]
+    async def _produce():
+        fetched = await asyncio.gather(
+            *[_fetch(item.metislib_ebook_id) for item in collection.items]
+        )
+        items = [e for e in fetched if e is not None]
+        return {"items": items, "total": len(items)}
 
-    return {"items": items, "total": len(items)}
+    try:
+        return await _cached_or_stale("staff-picks", _produce)
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable") from None
+    except MetisLibError as e:
+        logger.error("MetisLib staff-picks error: %s", e)
+        raise HTTPException(status_code=502, detail="Error fetching staff picks") from e
 
 
 # ============================================================================

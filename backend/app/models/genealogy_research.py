@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum as PyEnum
+from enum import StrEnum as PyEnum
 
 from sqlalchemy import (
     Boolean,
@@ -28,14 +28,14 @@ from ..core.database import Base
 # ============================================================================
 
 
-class ProjectRole(str, PyEnum):
+class ProjectRole(PyEnum):
     OWNER = "owner"
     ADMIN = "admin"
     EDITOR = "editor"
     VIEWER = "viewer"
 
 
-class PersonGender(str, PyEnum):
+class PersonGender(PyEnum):
     MALE = "male"
     FEMALE = "female"
     NONBINARY = "nonbinary"
@@ -43,7 +43,7 @@ class PersonGender(str, PyEnum):
     UNKNOWN = "unknown"
 
 
-class RelationshipType(str, PyEnum):
+class RelationshipType(PyEnum):
     PARENT_CHILD = "parent_child"
     SPOUSE = "spouse"
     SIBLING = "sibling"
@@ -55,7 +55,7 @@ class RelationshipType(str, PyEnum):
     OTHER = "other"
 
 
-class DocumentType(str, PyEnum):
+class DocumentType(PyEnum):
     BIRTH_CERTIFICATE = "birth_certificate"
     DEATH_CERTIFICATE = "death_certificate"
     MARRIAGE_CERTIFICATE = "marriage_certificate"
@@ -78,7 +78,7 @@ class DocumentType(str, PyEnum):
     OTHER = "other"
 
 
-class DocumentStatus(str, PyEnum):
+class DocumentStatus(PyEnum):
     UPLOADED = "uploaded"
     PROCESSING = "processing"
     OCR_COMPLETE = "ocr_complete"
@@ -87,7 +87,7 @@ class DocumentStatus(str, PyEnum):
     REJECTED = "rejected"
 
 
-class TimelineEventType(str, PyEnum):
+class TimelineEventType(PyEnum):
     BIRTH = "birth"
     DEATH = "death"
     MARRIAGE = "marriage"
@@ -106,7 +106,7 @@ class TimelineEventType(str, PyEnum):
     CUSTOM = "custom"
 
 
-class ResearchNoteType(str, PyEnum):
+class ResearchNoteType(PyEnum):
     OBSERVATION = "observation"
     HYPOTHESIS = "hypothesis"
     CONCLUSION = "conclusion"
@@ -118,21 +118,21 @@ class ResearchNoteType(str, PyEnum):
     METHODOLOGY = "methodology"
 
 
-class RecordLinkStatus(str, PyEnum):
+class RecordLinkStatus(PyEnum):
     SUGGESTED = "suggested"
     CONFIRMED = "confirmed"
     REJECTED = "rejected"
     PENDING_REVIEW = "pending_review"
 
 
-class DNATestType(str, PyEnum):
+class DNATestType(PyEnum):
     AUTOSOMAL = "autosomal"
     Y_DNA = "y_dna"
     MT_DNA = "mt_dna"
     X_DNA = "x_dna"
 
 
-class DNAMatchStatus(str, PyEnum):
+class DNAMatchStatus(PyEnum):
     NEW = "new"
     REVIEWING = "reviewing"
     CONFIRMED = "confirmed"
@@ -140,7 +140,7 @@ class DNAMatchStatus(str, PyEnum):
     UNKNOWN = "unknown"
 
 
-class ResearchGuidanceType(str, PyEnum):
+class ResearchGuidanceType(PyEnum):
     NEXT_RECORD = "next_record"
     ALTERNATE_SPELLING = "alternate_spelling"
     GEOGRAPHIC_LEAD = "geographic_lead"
@@ -151,7 +151,7 @@ class ResearchGuidanceType(str, PyEnum):
     METHODOLOGY_TIP = "methodology_tip"
 
 
-class ExternalDatabaseSource(str, PyEnum):
+class ExternalDatabaseSource(PyEnum):
     FAMILYSEARCH = "familysearch"
     ANCESTRY = "ancestry"
     FINDAGRAVE = "findagrave"

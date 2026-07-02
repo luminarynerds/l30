@@ -3,7 +3,7 @@
 
 from app.core.logging import get_logger
 from typing import Optional
-from enum import Enum
+from enum import StrEnum
 
 import httpx
 
@@ -30,7 +30,7 @@ COVERART_ARCHIVE_API = "https://coverartarchive.org/release"
 OMDB_API = "https://www.omdbapi.com"
 
 
-class MediaType(str, Enum):
+class MediaType(StrEnum):
     book = "book"
     music = "music"
     movie = "movie"

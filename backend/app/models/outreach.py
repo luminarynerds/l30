@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Integer,
@@ -18,7 +18,7 @@ from ..core.database import Base
 # Enums
 # =============================================================================
 
-class PartnerType(str, Enum):
+class PartnerType(StrEnum):
     SCHOOL = "school"
     DAYCARE = "daycare"
     SENIOR_CENTER = "senior_center"
@@ -33,7 +33,7 @@ class PartnerType(str, Enum):
     OTHER = "other"
 
 
-class OutreachPartnerStatus(str, Enum):
+class OutreachPartnerStatus(StrEnum):
     PROSPECT = "prospect"
     ACTIVE = "active"
     INACTIVE = "inactive"
@@ -41,14 +41,14 @@ class OutreachPartnerStatus(str, Enum):
     TERMINATED = "terminated"
 
 
-class PartnershipTier(str, Enum):
+class PartnershipTier(StrEnum):
     BRONZE = "bronze"  # Basic partnership: standard visits + bulk checkouts
     SILVER = "silver"  # Enhanced: dedicated programs + monthly collections
     GOLD = "gold"  # Premium: custom programs + librarian consultation + ambassadors
     PLATINUM = "platinum"  # VIP: all services + dedicated staff liaison
 
 
-class SchoolLevel(str, Enum):
+class SchoolLevel(StrEnum):
     PRESCHOOL = "preschool"
     ELEMENTARY = "elementary"
     MIDDLE = "middle"
@@ -58,7 +58,7 @@ class SchoolLevel(str, Enum):
     OTHER = "other"
 
 
-class DepositStatus(str, Enum):
+class DepositStatus(StrEnum):
     HELD = "held"
     PARTIALLY_APPLIED = "partially_applied"
     FULLY_APPLIED = "fully_applied"
@@ -66,7 +66,7 @@ class DepositStatus(str, Enum):
     FORFEITED = "forfeited"
 
 
-class DepositType(str, Enum):
+class DepositType(StrEnum):
     CLASSROOM_CHECKOUT = "classroom_checkout"
     BULK_CHECKOUT = "bulk_checkout"
     INSTITUTIONAL_CARD = "institutional_card"
@@ -74,7 +74,7 @@ class DepositType(str, Enum):
     SPECIAL_COLLECTION = "special_collection"
 
 
-class VisitStatus(str, Enum):
+class VisitStatus(StrEnum):
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
     IN_PROGRESS = "in_progress"
@@ -84,7 +84,7 @@ class VisitStatus(str, Enum):
     RESCHEDULED = "rescheduled"
 
 
-class VisitType(str, Enum):
+class VisitType(StrEnum):
     STORYTIME = "storytime"
     LIBRARY_TOUR = "library_tour"
     BOOK_DELIVERY = "book_delivery"
@@ -99,14 +99,14 @@ class VisitType(str, Enum):
     OTHER = "other"
 
 
-class InstitutionalCardStatus(str, Enum):
+class InstitutionalCardStatus(StrEnum):
     ACTIVE = "active"
     SUSPENDED = "suspended"
     EXPIRED = "expired"
     CANCELLED = "cancelled"
 
 
-class BulkCheckoutStatus(str, Enum):
+class BulkCheckoutStatus(StrEnum):
     ACTIVE = "active"
     RETURNED = "returned"
     PARTIALLY_RETURNED = "partially_returned"
@@ -732,7 +732,7 @@ class OutreachStatistics(Base):
 # Notification Template Models
 # =============================================================================
 
-class OutreachNotificationType(str, Enum):
+class OutreachNotificationType(StrEnum):
     VISIT_SCHEDULED = "visit_scheduled"
     VISIT_REMINDER = "visit_reminder"
     VISIT_CONFIRMED = "visit_confirmed"
@@ -754,7 +754,7 @@ class OutreachNotificationType(str, Enum):
     PARTNER_INACTIVE_WARNING = "partner_inactive_warning"
 
 
-class OutreachNotificationChannel(str, Enum):
+class OutreachNotificationChannel(StrEnum):
     EMAIL = "email"
     SMS = "sms"
     IN_APP = "in_app"

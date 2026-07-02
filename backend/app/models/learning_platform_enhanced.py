@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, date
 
 from sqlalchemy import (
@@ -20,7 +20,7 @@ from app.models.mixins import TimestampMixin
 # ENUMS
 # ============================================================================
 
-class LearningMilestoneType(str, Enum):
+class LearningMilestoneType(StrEnum):
     COURSE_COMPLETION = "course_completion"
     MODULE_COMPLETION = "module_completion"
     SKILL_MASTERY = "skill_mastery"
@@ -30,14 +30,14 @@ class LearningMilestoneType(str, Enum):
     CUSTOM = "custom"
 
 
-class ObjectiveStatus(str, Enum):
+class ObjectiveStatus(StrEnum):
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     ABANDONED = "abandoned"
 
 
-class CheckpointType(str, Enum):
+class CheckpointType(StrEnum):
     QUIZ = "quiz"
     ASSIGNMENT = "assignment"
     PROJECT = "project"
@@ -45,7 +45,7 @@ class CheckpointType(str, Enum):
     PEER_REVIEW = "peer_review"
 
 
-class AssessmentType(str, Enum):
+class AssessmentType(StrEnum):
     QUIZ = "quiz"
     EXAM = "exam"
     PRACTICAL = "practical"
@@ -54,7 +54,7 @@ class AssessmentType(str, Enum):
     PEER_ASSESSMENT = "peer_assessment"
 
 
-class QuestionType(str, Enum):
+class QuestionType(StrEnum):
     MULTIPLE_CHOICE = "multiple_choice"
     TRUE_FALSE = "true_false"
     SHORT_ANSWER = "short_answer"
@@ -63,7 +63,7 @@ class QuestionType(str, Enum):
     FILL_BLANK = "fill_blank"
 
 
-class BadgeType(str, Enum):
+class BadgeType(StrEnum):
     ACHIEVEMENT = "achievement"
     SKILL = "skill"
     MILESTONE = "milestone"
@@ -72,7 +72,7 @@ class BadgeType(str, Enum):
     COMMUNITY = "community"
 
 
-class BadgeRarity(str, Enum):
+class BadgeRarity(StrEnum):
     COMMON = "common"
     UNCOMMON = "uncommon"
     RARE = "rare"
@@ -80,14 +80,14 @@ class BadgeRarity(str, Enum):
     LEGENDARY = "legendary"
 
 
-class RecommendationType(str, Enum):
+class RecommendationType(StrEnum):
     COURSE = "course"
     LEARNING_PATH = "learning_path"
     SKILL = "skill"
     RESOURCE = "resource"
 
 
-class RecommendationSource(str, Enum):
+class RecommendationSource(StrEnum):
     COLLABORATIVE_FILTERING = "collaborative_filtering"
     CONTENT_BASED = "content_based"
     SKILL_GAP = "skill_gap"
@@ -96,14 +96,14 @@ class RecommendationSource(str, Enum):
     ADMIN_CURATED = "admin_curated"
 
 
-class InterestLevel(str, Enum):
+class InterestLevel(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     VERY_HIGH = "very_high"
 
 
-class MetricType(str, Enum):
+class MetricType(StrEnum):
     ENROLLMENT = "enrollment"
     COMPLETION = "completion"
     ENGAGEMENT = "engagement"
@@ -113,7 +113,7 @@ class MetricType(str, Enum):
     BADGE_EARNED = "badge_earned"
 
 
-class AnalyticsPeriod(str, Enum):
+class AnalyticsPeriod(StrEnum):
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
@@ -121,7 +121,7 @@ class AnalyticsPeriod(str, Enum):
     YEARLY = "yearly"
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
     LOGIN = "login"
     COURSE_VIEW = "course_view"
     LESSON_START = "lesson_start"

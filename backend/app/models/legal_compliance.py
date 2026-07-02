@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, date
 
 from sqlalchemy import (
@@ -20,7 +20,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class LegalDocumentType(str, Enum):
+class LegalDocumentType(StrEnum):
     policy = "policy"
     procedure = "procedure"
     regulation = "regulation"
@@ -36,7 +36,7 @@ class LegalDocumentType(str, Enum):
     code_of_conduct = "code_of_conduct"
 
 
-class DocumentCategory(str, Enum):
+class DocumentCategory(StrEnum):
     governance = "governance"
     hr_employment = "hr_employment"
     patron_services = "patron_services"
@@ -53,7 +53,7 @@ class DocumentCategory(str, Enum):
     volunteer_management = "volunteer_management"
 
 
-class LegalDocumentStatus(str, Enum):
+class LegalDocumentStatus(StrEnum):
     draft = "draft"
     in_review = "in_review"
     approved = "approved"
@@ -63,7 +63,7 @@ class LegalDocumentStatus(str, Enum):
     obsolete = "obsolete"
 
 
-class ComplianceStatus(str, Enum):
+class ComplianceStatus(StrEnum):
     compliant = "compliant"
     partially_compliant = "partially_compliant"
     non_compliant = "non_compliant"
@@ -72,7 +72,7 @@ class ComplianceStatus(str, Enum):
     pending_action = "pending_action"
 
 
-class RequirementType(str, Enum):
+class RequirementType(StrEnum):
     federal_law = "federal_law"
     state_law = "state_law"
     local_ordinance = "local_ordinance"
@@ -84,7 +84,7 @@ class RequirementType(str, Enum):
     grant_requirement = "grant_requirement"
 
 
-class ReviewFrequency(str, Enum):
+class ReviewFrequency(StrEnum):
     annual = "annual"
     biannual = "biannual"
     quarterly = "quarterly"
@@ -93,7 +93,7 @@ class ReviewFrequency(str, Enum):
     triennial = "triennial"
 
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     pending = "pending"
     in_progress = "in_progress"
     completed = "completed"
@@ -102,7 +102,7 @@ class ReviewStatus(str, Enum):
     deferred = "deferred"
 
 
-class LegalAlertSeverity(str, Enum):
+class LegalAlertSeverity(StrEnum):
     critical = "critical"
     high = "high"
     medium = "medium"
@@ -111,7 +111,7 @@ class LegalAlertSeverity(str, Enum):
     warning = "warning"
 
 
-class AlertStatus(str, Enum):
+class AlertStatus(StrEnum):
     active = "active"
     acknowledged = "acknowledged"
     resolved = "resolved"
@@ -119,7 +119,7 @@ class AlertStatus(str, Enum):
     escalated = "escalated"
 
 
-class LegalChangeType(str, Enum):
+class LegalChangeType(StrEnum):
     new_regulation = "new_regulation"
     amendment = "amendment"
     repeal = "repeal"
@@ -128,7 +128,7 @@ class LegalChangeType(str, Enum):
     enforcement_update = "enforcement_update"
 
 
-class EnforcementAction(str, Enum):
+class EnforcementAction(StrEnum):
     warning = "warning"
     training_required = "training_required"
     policy_review = "policy_review"
@@ -138,7 +138,7 @@ class EnforcementAction(str, Enum):
     escalation = "escalation"
 
 
-class AuditEventType(str, Enum):
+class AuditEventType(StrEnum):
     created = "created"
     updated = "updated"
     deleted = "deleted"

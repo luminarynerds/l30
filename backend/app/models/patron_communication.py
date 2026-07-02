@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
@@ -12,7 +12,7 @@ from app.models.mixins import TimestampMixin, SoftDeleteMixin
 from ..core.database import Base
 
 
-class NoteCategory(str, Enum):
+class NoteCategory(StrEnum):
 
     GENERAL = "general"
     ACCOMMODATION_NEEDS = "accommodation_needs"
@@ -22,7 +22,7 @@ class NoteCategory(str, Enum):
     OTHER = "other"
 
 
-class NotePriority(str, Enum):
+class NotePriority(StrEnum):
 
     LOW = "low"
     NORMAL = "normal"
@@ -30,7 +30,7 @@ class NotePriority(str, Enum):
     URGENT = "urgent"
 
 
-class MessageType(str, Enum):
+class MessageType(StrEnum):
 
     OVERDUE_NOTICE = "overdue_notice"
     HOLD_READY = "hold_ready"
@@ -40,14 +40,14 @@ class MessageType(str, Enum):
     CUSTOM = "custom"
 
 
-class MessageChannel(str, Enum):
+class MessageChannel(StrEnum):
 
     EMAIL = "email"
     SMS = "sms"
     PRINT = "print"
 
 
-class MessageStatus(str, Enum):
+class MessageStatus(StrEnum):
 
     QUEUED = "queued"
     SENT = "sent"

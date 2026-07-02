@@ -8,7 +8,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 
-from ._base import StrictInputSchema
+from ._base import MoneyDecimal, StrictInputSchema
 
 from ..models.catalog import ItemType
 from ..models.circulation_policy import BookBinding
@@ -33,8 +33,8 @@ class _PolicyKnobs(BaseModel):
 
     loan_period_days: Optional[int] = Field(default=None, ge=0, le=365)
     max_renewals: Optional[int] = Field(default=None, ge=0, le=20)
-    overdue_fine_per_day: Optional[Decimal] = Field(default=None, ge=0)
-    max_fine: Optional[Decimal] = Field(default=None, ge=0)
+    overdue_fine_per_day: Optional[MoneyDecimal] = Field(default=None, ge=0)
+    max_fine: Optional[MoneyDecimal] = Field(default=None, ge=0)
     grace_period_days: Optional[int] = Field(default=None, ge=0, le=30)
     hold_pickup_days: Optional[int] = Field(default=None, ge=0, le=30)
     fine_free: Optional[bool] = None
@@ -107,8 +107,8 @@ class CirculationPolicyResponse(BaseModel):
 
     loan_period_days: Optional[int] = None
     max_renewals: Optional[int] = None
-    overdue_fine_per_day: Optional[Decimal] = None
-    max_fine: Optional[Decimal] = None
+    overdue_fine_per_day: Optional[MoneyDecimal] = None
+    max_fine: Optional[MoneyDecimal] = None
     grace_period_days: Optional[int] = None
     hold_pickup_days: Optional[int] = None
     fine_free: Optional[bool] = None
@@ -141,8 +141,8 @@ class ResolvedPolicyResponse(BaseModel):
 
     loan_period_days: int
     max_renewals: int
-    overdue_fine_per_day: Decimal
-    max_fine: Decimal
+    overdue_fine_per_day: MoneyDecimal
+    max_fine: MoneyDecimal
     grace_period_days: int
     hold_pickup_days: int
     fine_free: bool

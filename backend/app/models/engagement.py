@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Index, Integer,
                         String, Text, UniqueConstraint)
@@ -13,14 +13,14 @@ from ..core.enum_helpers import EnumColumn
 from .mixins import TimestampMixin
 
 
-class SurveyPlacement(str, Enum):
+class SurveyPlacement(StrEnum):
     ENTRY_PULSE = "entry_pulse"
     EMBEDDED_LESSON = "embedded_lesson"
     PRE_CERTIFICATE = "pre_certificate"
     LONGITUDINAL = "longitudinal"
 
 
-class SurveyQuestionType(str, Enum):
+class SurveyQuestionType(StrEnum):
     LIKERT = "likert"
     SINGLE_CHOICE = "single_choice"
     MULTI_CHOICE = "multi_choice"
@@ -28,7 +28,7 @@ class SurveyQuestionType(str, Enum):
     SCENARIO = "scenario"
 
 
-class SurveyResponseStatus(str, Enum):
+class SurveyResponseStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"

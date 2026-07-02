@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import Enum, StrEnum
 from datetime import datetime
 
 from sqlalchemy import (
@@ -15,7 +15,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class LiteracyAuditAction(str, Enum):
+class LiteracyAuditAction(StrEnum):
     DATA_ACCESSED = "data_accessed"
     ASSESSMENT_VIEWED = "assessment_viewed"
     NOTES_VIEWED = "notes_viewed"
@@ -29,7 +29,7 @@ class LiteracyAuditAction(str, Enum):
     DATA_EXPORTED = "data_exported"
 
 
-class LiteracyConsentType(str, Enum):
+class LiteracyConsentType(StrEnum):
     DATA_COLLECTION = "data_collection"  # Allow collecting learner data
     OUTCOME_REPORTING = "outcome_reporting"  # Use data in reports/publications
     PARTNER_SHARING = "partner_sharing"  # Share data with partner organizations
@@ -39,7 +39,7 @@ class LiteracyConsentType(str, Enum):
     REFERRAL = "referral"  # Allow referrals to partners
 
 
-class LiteracyConsentStatus(str, Enum):
+class LiteracyConsentStatus(StrEnum):
     PENDING = "pending"  # Not yet obtained
     ACCEPTED = "accepted"  # Learner/guardian consented
     DECLINED = "declined"  # Learner/guardian declined

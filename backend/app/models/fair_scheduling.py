@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
+from enum import Enum, StrEnum
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Optional
@@ -21,7 +22,7 @@ from app.core.database import Base
 # ENUMS
 # =============================================================================
 
-class ScheduleGenerationStatus(str, enum.Enum):
+class ScheduleGenerationStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     OPTIMAL = "optimal"
@@ -31,7 +32,7 @@ class ScheduleGenerationStatus(str, enum.Enum):
     FAILED = "failed"
 
 
-class ScheduleExplanationType(str, enum.Enum):
+class ScheduleExplanationType(StrEnum):
     PREFERENCE_HONORED = "preference_honored"
     COVERAGE_REQUIRED = "coverage_required"
     FAIRNESS_BALANCE = "fairness_balance"
@@ -43,14 +44,14 @@ class ScheduleExplanationType(str, enum.Enum):
     CONSTRAINT_FORCED = "constraint_forced"
 
 
-class FatigueLevel(str, enum.Enum):
+class FatigueLevel(StrEnum):
     LOW = "low"
     MODERATE = "moderate"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class CalloutStatus(str, enum.Enum):
+class CalloutStatus(StrEnum):
     OPEN = "open"
     SEARCHING = "searching"
     COVERED = "covered"
@@ -59,21 +60,21 @@ class CalloutStatus(str, enum.Enum):
     CANCELLED = "cancelled"
 
 
-class CalloutUrgency(str, enum.Enum):
+class CalloutUrgency(StrEnum):
     LOW = "low"           # >48 hours notice
     MEDIUM = "medium"     # 24-48 hours notice
     HIGH = "high"         # 4-24 hours notice
     EMERGENCY = "emergency"  # <4 hours notice
 
 
-class PayrollExportStatus(str, enum.Enum):
+class PayrollExportStatus(StrEnum):
     PENDING = "pending"
     EXPORTED = "exported"
     CONFIRMED = "confirmed"
     ERROR = "error"
 
 
-class EmploymentType(str, enum.Enum):
+class EmploymentType(StrEnum):
     FULL_TIME = "full_time"
     PART_TIME = "part_time"
     TEMPORARY = "temporary"

@@ -5,7 +5,7 @@ import contextlib
 import hashlib
 from app.core.logging import get_logger
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,13 +19,13 @@ logger = get_logger(__name__)
 tracer = get_tracer(__name__)
 
 
-class ContentSource(str, Enum):
+class ContentSource(StrEnum):
     LOCAL = "local"
     PALACE = "palace"
     INDIE = "indie"
 
 
-class ContentFormat(str, Enum):
+class ContentFormat(StrEnum):
     BOOK = "book"
     EBOOK = "ebook"
     AUDIOBOOK = "audiobook"

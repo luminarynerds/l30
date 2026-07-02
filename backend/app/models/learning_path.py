@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from app.models.mixins import TimestampMixin
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String,
                         Text, UniqueConstraint)
@@ -13,13 +13,13 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PathStatus(str, Enum):
+class PathStatus(StrEnum):
     DRAFT = "draft"
     PUBLISHED = "published"
     ARCHIVED = "archived"
 
 
-class EnrollmentStatus(str, Enum):
+class EnrollmentStatus(StrEnum):
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"

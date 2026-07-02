@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import Enum, StrEnum
 from datetime import datetime, date, time
 
 from sqlalchemy import (
@@ -15,7 +15,7 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class MatchStatus(str, Enum):
+class MatchStatus(StrEnum):
     PROPOSED = "proposed"  # Pending acceptance
     ACTIVE = "active"  # Currently matched
     PAUSED = "paused"  # Temporarily paused
@@ -23,7 +23,7 @@ class MatchStatus(str, Enum):
     TRANSFERRED = "transferred"  # Learner moved to different tutor
 
 
-class MatchReason(str, Enum):
+class MatchReason(StrEnum):
     AVAILABILITY = "availability"
     SPECIALIZATION = "specialization"
     LOCATION = "location"
@@ -33,7 +33,7 @@ class MatchReason(str, Enum):
     PERSONALITY_FIT = "personality_fit"
 
 
-class LiteracySessionStatus(str, Enum):
+class LiteracySessionStatus(StrEnum):
     SCHEDULED = "scheduled"
     CONFIRMED = "confirmed"
     IN_PROGRESS = "in_progress"
@@ -43,7 +43,7 @@ class LiteracySessionStatus(str, Enum):
     NO_SHOW = "no_show"
 
 
-class AttendanceStatus(str, Enum):
+class AttendanceStatus(StrEnum):
     ATTENDED = "attended"
     PARTIALLY_ATTENDED = "partially_attended"
     NOT_ATTENDED = "not_attended"

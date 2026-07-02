@@ -77,7 +77,7 @@ export function createMarcExportJob(payload: MarcExportJobPayload): Promise<Marc
 
 export function listMarcExportJobs(perPage = 10): Promise<MarcBatchJobList> {
   return fetchApi<MarcBatchJobList>(
-    `/marc-batch/jobs?job_type=export_job&per_page=${perPage}`,
+    `/marc-batch/jobs?job_type=export&per_page=${perPage}`,
   )
 }
 

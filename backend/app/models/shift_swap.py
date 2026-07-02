@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime, date, time
 
 from sqlalchemy import (
@@ -20,12 +20,12 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class ShiftSwapListingType(str, Enum):
+class ShiftSwapListingType(StrEnum):
     giving_away = "giving_away"     # Staff offering their shift to others
     looking_for = "looking_for"      # Staff seeking additional shifts
 
 
-class ShiftSwapListingStatus(str, Enum):
+class ShiftSwapListingStatus(StrEnum):
     open = "open"                    # Active and available for claiming
     claimed = "claimed"              # Someone has claimed it
     completed = "completed"          # Swap was completed/approved
@@ -33,7 +33,7 @@ class ShiftSwapListingStatus(str, Enum):
     expired = "expired"              # Past the shift date
 
 
-class ShiftSwapClaimStatus(str, Enum):
+class ShiftSwapClaimStatus(StrEnum):
     pending = "pending"              # Awaiting approval
     approved = "approved"            # Claim approved, swap confirmed
     completed = "completed"          # Swap successfully completed
@@ -41,7 +41,7 @@ class ShiftSwapClaimStatus(str, Enum):
     rejected = "rejected"            # Claim rejected by listing owner
 
 
-class ShiftType(str, Enum):
+class ShiftType(StrEnum):
     opening = "opening"              # Morning shift (opens branch)
     closing = "closing"              # Evening shift (closes branch)
     mid_day = "mid_day"              # Middle shift
@@ -49,7 +49,7 @@ class ShiftType(str, Enum):
     partial = "partial"              # Partial coverage
 
 
-class SwapMatchStatus(str, Enum):
+class SwapMatchStatus(StrEnum):
     pending_notification = "pending_notification"  # Match found, not yet notified
     notified = "notified"                          # Match notified to both parties
     accepted = "accepted"                          # Both parties accepted
@@ -57,7 +57,7 @@ class SwapMatchStatus(str, Enum):
     completed = "completed"                        # Swap completed
 
 
-class ShiftSwapNotificationType(str, Enum):
+class ShiftSwapNotificationType(StrEnum):
     new_match = "new_match"                  # New compatible match found
     match_accepted = "match_accepted"        # Other party accepted your match
     match_rejected = "match_rejected"        # Match was rejected

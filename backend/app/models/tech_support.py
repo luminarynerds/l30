@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, text
 from sqlalchemy import Enum as SQLEnum
@@ -12,7 +12,7 @@ from ..core.enum_helpers import EnumColumn
 from .mixins import TimestampMixin
 
 
-class TechResourceCategory(str, Enum):
+class TechResourceCategory(StrEnum):
     basics = "basics"
     internet = "internet"
     mobile = "mobile"
@@ -23,13 +23,13 @@ class TechResourceCategory(str, Enum):
     services = "services"
 
 
-class TechClassLevel(str, Enum):
+class TechClassLevel(StrEnum):
     beginner = "beginner"
     intermediate = "intermediate"
     advanced = "advanced"
 
 
-class TechFacilityKind(str, Enum):
+class TechFacilityKind(StrEnum):
     computer_lab = "computer_lab"
     printer = "printer"
 

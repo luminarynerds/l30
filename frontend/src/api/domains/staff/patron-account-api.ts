@@ -16,11 +16,11 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 export interface PatronAccountBalance {
   id: number
   patron_id: number
-  balance: string // Decimal as string
-  total_deposited: string
-  total_spent: string
+  balance: number
+  total_deposited: number
+  total_spent: number
   is_active: boolean
-  low_balance_threshold: string
+  low_balance_threshold: number
   auto_reload_enabled: boolean
   last_deposit_at: string | null
   last_charge_at: string | null
@@ -36,9 +36,9 @@ export interface PatronTransaction {
   account_id: number
   transaction_type: TransactionType
   status: TransactionStatus
-  amount: string
-  balance_before: string
-  balance_after: string
+  amount: number
+  balance_before: number
+  balance_after: number
   payment_method: AccountPaymentMethod | null
   description: string
   reference_type: string | null

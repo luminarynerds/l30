@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 from datetime import datetime
 from sqlalchemy import Column, DateTime, Integer, String, Text, Enum as SQLEnum, ForeignKey, Boolean, Float
 from sqlalchemy.orm import relationship
@@ -9,7 +9,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class EmergencyAlertType(str, Enum):
+class EmergencyAlertType(StrEnum):
     MEDICAL_EMERGENCY = "medical_emergency"  # General medical emergency
     CARDIAC_EVENT = "cardiac_event"  # Suspected heart attack, arrhythmia
     RESPIRATORY_DISTRESS = "respiratory_distress"  # Choking, asthma, difficulty breathing
@@ -19,13 +19,13 @@ class EmergencyAlertType(str, Enum):
     ACUTE_MENTAL_HEALTH = "acute_mental_health"  # Severe psychiatric crisis
 
 
-class EmergencyAlertSeverity(str, Enum):
+class EmergencyAlertSeverity(StrEnum):
     LIFE_THREATENING = "life_threatening"  # Unconscious, cardiac, severe respiratory
     URGENT = "urgent"  # Severe injury, respiratory distress, allergic reaction
     SERIOUS = "serious"  # Stable medical emergency
 
 
-class EmergencyAlertStatus(str, Enum):
+class EmergencyAlertStatus(StrEnum):
     ACTIVE = "active"
     EMERGENCY_SERVICES_CALLED = "emergency_services_called"
     STAFF_RESPONDING = "staff_responding"

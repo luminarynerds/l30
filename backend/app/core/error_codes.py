@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from typing import Dict
 
 
-class ErrorCode(str, Enum):
+class ErrorCode(StrEnum):
 
     # =========================================================================
     # AUTHENTICATION (40x - Client responsibility)

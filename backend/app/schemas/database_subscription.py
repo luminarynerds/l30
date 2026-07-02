@@ -6,7 +6,7 @@ from typing import Any, ClassVar, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # ============ ENUMS ============
@@ -281,8 +281,8 @@ class DatabaseSubscriptionBase(BaseModel):
     renewal_notes: Optional[str] = None
 
     # Cost
-    annual_cost: Optional[Decimal] = None
-    cost_per_use: Optional[Decimal] = None
+    annual_cost: Optional[MoneyDecimal] = None
+    cost_per_use: Optional[MoneyDecimal] = None
     payment_frequency: str = "annual"
 
     # Contract
@@ -387,8 +387,8 @@ class DatabaseSubscriptionUpdate(StrictInputSchema):
     renewal_reminder_days: Optional[int] = None
     renewal_contact_email: Optional[str] = None
     renewal_notes: Optional[str] = None
-    annual_cost: Optional[Decimal] = None
-    cost_per_use: Optional[Decimal] = None
+    annual_cost: Optional[MoneyDecimal] = None
+    cost_per_use: Optional[MoneyDecimal] = None
     payment_frequency: Optional[str] = None
     contract_number: Optional[str] = None
     purchase_order: Optional[str] = None
@@ -525,7 +525,7 @@ class DatabaseUsageStatsResponse(DatabaseUsageStatsBase):
     id: int
     subscription_id: int
     imported_at: datetime
-    cost_per_use: Optional[Decimal] = None
+    cost_per_use: Optional[MoneyDecimal] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -543,8 +543,8 @@ class UsageReportRow(BaseModel):
     total_item_investigations: int = 0
     unique_item_investigations: int = 0
     no_license: int = 0
-    annual_cost: Optional[Decimal] = None
-    cost_per_use: Optional[Decimal] = None
+    annual_cost: Optional[MoneyDecimal] = None
+    cost_per_use: Optional[MoneyDecimal] = None
 
 
 class UsageReportPreview(BaseModel):
@@ -560,7 +560,7 @@ class DatabaseUsageSummary(BaseModel):
     total_uses: int
     total_sessions: int
     unique_users: int
-    cost_per_use: Optional[Decimal] = None
+    cost_per_use: Optional[MoneyDecimal] = None
     trend: str = "stable"  # "up", "down", "stable"
 
 
@@ -611,7 +611,7 @@ class SubscriptionExpirationAlert(BaseModel):
     subscription_end: date
     days_until_expiry: int
     status: str
-    annual_cost: Optional[Decimal] = None
+    annual_cost: Optional[MoneyDecimal] = None
     renewal_contact_email: Optional[str] = None
 
 
@@ -619,7 +619,7 @@ class SubscriptionDashboard(BaseModel):
     total_active: int
     total_expired: int
     total_expiring_soon: int
-    total_annual_cost: Decimal
+    total_annual_cost: MoneyDecimal
     expiring_alerts: List[SubscriptionExpirationAlert]
     recently_renewed: List[DatabaseSubscriptionResponse]
     top_used: List[DatabaseUsageSummary]

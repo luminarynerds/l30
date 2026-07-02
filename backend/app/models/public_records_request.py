@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import date, datetime, timedelta
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -26,7 +26,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class PublicRecordsRequestType(str, Enum):
+class PublicRecordsRequestType(StrEnum):
     FOIA_FEDERAL = "foia_federal"  # Federal Freedom of Information Act
     STATE_OPEN_RECORDS = "state_open_records"  # State-level open records law
     MUNICIPAL_RECORDS = "municipal_records"  # Local/municipal records request
@@ -35,7 +35,7 @@ class PublicRecordsRequestType(str, Enum):
     INTERNAL_AUDIT = "internal_audit"  # Internal records request
 
 
-class PublicRecordsRequestStatus(str, Enum):
+class PublicRecordsRequestStatus(StrEnum):
     RECEIVED = "received"
     ACKNOWLEDGED = "acknowledged"
     IN_PROGRESS = "in_progress"
@@ -52,7 +52,7 @@ class PublicRecordsRequestStatus(str, Enum):
     APPEALED = "appealed"
 
 
-class ExemptionType(str, Enum):
+class ExemptionType(StrEnum):
     PERSONAL_PRIVACY = "personal_privacy"  # Patron privacy, SSN, etc.
     LAW_ENFORCEMENT = "law_enforcement"  # Active investigation
     ATTORNEY_CLIENT = "attorney_client"  # Legal privilege
@@ -67,7 +67,7 @@ class ExemptionType(str, Enum):
     OTHER = "other"
 
 
-class JurisdictionType(str, Enum):
+class JurisdictionType(StrEnum):
     FEDERAL = "federal"  # FOIA - 20 business days
     CALIFORNIA = "california"  # CA PRA - 10 days
     TEXAS = "texas"  # TX PIA - 10 business days
@@ -97,7 +97,7 @@ JURISDICTION_DEADLINES = {
 }
 
 
-class PublicRecordsAuditAction(str, Enum):
+class PublicRecordsAuditAction(StrEnum):
     REQUEST_RECEIVED = "request_received"
     REQUEST_ACKNOWLEDGED = "request_acknowledged"
     STATUS_CHANGED = "status_changed"

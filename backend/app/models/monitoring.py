@@ -3,7 +3,7 @@
 
 from datetime import datetime, timezone
 from decimal import Decimal
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -15,14 +15,14 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class MonitoringAlertSeverity(str, Enum):
+class MonitoringAlertSeverity(StrEnum):
     LOW = "low"              # Yellow - monitor but not urgent
     MEDIUM = "medium"        # Orange - needs attention soon
     HIGH = "high"            # Red - urgent action required
     CRITICAL = "critical"    # Red + alarm - immediate action required
 
 
-class PrivacyChangeType(str, Enum):
+class PrivacyChangeType(StrEnum):
     CONTENT_VISIBILITY = "content_visibility"      # Public/private toggle on content
     PROFILE_VISIBILITY = "profile_visibility"      # Public/private on profile
     LIST_VISIBILITY = "list_visibility"            # Sharing status of reading lists

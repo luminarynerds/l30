@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean, Column, Date, DateTime, Float, Index, Integer,
@@ -21,7 +21,7 @@ from .mixins import TimestampMixin
 # Enums
 # ---------------------------------------------------------------------------
 
-class ILLRequestStatus(str, Enum):
+class ILLRequestStatus(StrEnum):
     pending = "pending"                # Patron submitted, awaiting staff review
     searching = "searching"            # Auto-searching partner libraries
     located = "located"                # Item found at partner library
@@ -39,18 +39,18 @@ class ILLRequestStatus(str, Enum):
     lost = "lost"                      # Item lost during ILL process
 
 
-class ILLRequestType(str, Enum):
+class ILLRequestType(StrEnum):
     borrow = "borrow"
     lend = "lend"
 
 
-class PartnerLibraryStatus(str, Enum):
+class PartnerLibraryStatus(StrEnum):
     active = "active"
     inactive = "inactive"
     suspended = "suspended"
 
 
-class ShippingMethod(str, Enum):
+class ShippingMethod(StrEnum):
     usps = "usps"
     ups = "ups"
     fedex = "fedex"
@@ -58,7 +58,7 @@ class ShippingMethod(str, Enum):
     digital = "digital"
 
 
-class ILLCostCategory(str, Enum):
+class ILLCostCategory(StrEnum):
     shipping = "shipping"
     lending_fee = "lending_fee"
     photocopy = "photocopy"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, DateTime, Enum as SQLEnum, Float,
@@ -13,13 +13,13 @@ from sqlalchemy.sql import func, text
 from ..core.database import Base
 
 
-class AccessLevel(str, Enum):
+class AccessLevel(StrEnum):
     PATRON = "patron"
     STAFF = "staff"
     ADMIN = "admin"
 
 
-class LessonType(str, Enum):
+class LessonType(StrEnum):
     ARTICLE = "article"
     VIDEO = "video"
     QUIZ = "quiz"
@@ -27,25 +27,25 @@ class LessonType(str, Enum):
     LAB = "lab"
 
 
-class ProgressStatus(str, Enum):
+class ProgressStatus(StrEnum):
     NOT_STARTED = "not_started"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
 
 
-class FocusMode(str, Enum):
+class FocusMode(StrEnum):
     BALANCED = "balanced"
     QUICK_SCAN = "quick_scan"
     DEEP_DIVE = "deep_dive"
 
 
-class Difficulty(str, Enum):
+class Difficulty(StrEnum):
     BEGINNER = "beginner"
     INTERMEDIATE = "intermediate"
     ADVANCED = "advanced"
 
 
-class LearningResourceType(str, Enum):
+class LearningResourceType(StrEnum):
     PDF = "pdf"
     CHECKLIST = "checklist"
     SCRIPT = "script"
@@ -54,7 +54,7 @@ class LearningResourceType(str, Enum):
     LINK = "link"
 
 
-class CourseLifecycleStage(str, Enum):
+class CourseLifecycleStage(StrEnum):
     DRAFT = "draft"
     PUBLISHED = "published"
     ARCHIVED = "archived"
@@ -486,7 +486,7 @@ class QuizAttempt(Base):
 # ============ SKILLS MODELS ============
 
 
-class SkillCategory(str, Enum):
+class SkillCategory(StrEnum):
     LIBRARY_SERVICES = "library_services"
     TECHNOLOGY = "technology"
     CUSTOMER_SERVICE = "customer_service"
@@ -704,7 +704,7 @@ class LessonBookmark(Base):
     lesson = relationship("Lesson")
 
 
-class LearningFeedbackType(str, Enum):
+class LearningFeedbackType(StrEnum):
     HELPFUL = "helpful"
     NOT_HELPFUL = "not_helpful"
     CONTENT_ERROR = "content_error"
@@ -713,7 +713,7 @@ class LearningFeedbackType(str, Enum):
     OTHER = "other"
 
 
-class LearningFeedbackStatus(str, Enum):
+class LearningFeedbackStatus(StrEnum):
     PENDING = "pending"
     REVIEWED = "reviewed"
     RESOLVED = "resolved"

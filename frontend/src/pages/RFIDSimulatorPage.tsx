@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import { fetchApi } from '@/api/fetchApi';
-import { Loader2, Wrench, FlaskConical } from "lucide-react"
+import { Loader2, Wrench, FlaskConical, FlaskConicalOff } from "lucide-react"
 import toast from "react-hot-toast"
 import * as rfidSimulatorApi from "../api/rfid-simulator-api"
 import { useTranslation} from '@/i18n'
@@ -33,6 +33,8 @@ export default function RFIDSimulatorPage(): React.ReactElement {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState("overview")
   const [isLoading, setIsLoading] = useState(false)
+  // true when the simulator endpoints return 403 (production environments)
+  const [simulatorBlocked, setSimulatorBlocked] = useState<boolean | null>(null)
 
   const [readers, setReaders] = useState<RFIDReader[]>([])
   const [sessions, setSessions] = useState<RFIDSession[]>([])
@@ -117,8 +119,11 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     try {
       const status = await rfidSimulatorApi.getAutoScanStatus(token)
       setAutoScanStatus(status)
+      setSimulatorBlocked(false)
     } catch (_err) {
-      // Silent fail for status check
+      // A 403 means the simulator endpoints are blocked in this environment (production)
+      const is403 = typeof _err === 'object' && _err !== null && (_err as { status?: number }).status === 403
+      setSimulatorBlocked(is403)
     }
   }, [token])
 
@@ -288,8 +293,31 @@ export default function RFIDSimulatorPage(): React.ReactElement {
     }
   }
 
-  if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
+  if (authLoading || simulatorBlocked === null) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose" /></div>
   if (!user || !['admin', 'super_admin'].includes(user.role)) return <></>
+
+  if (simulatorBlocked) {
+    return (
+      <AdminShell title="RFID Simulator">
+        <div className="min-h-[60vh] flex items-center justify-center px-4 py-12">
+          <div className="max-w-md text-center">
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-earth-100 dark:bg-earth-800">
+              <FlaskConicalOff className="h-7 w-7 text-lsc-rose dark:text-lsc-rose-light" aria-hidden="true" />
+            </div>
+            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              RFID simulator is not available here
+            </h1>
+            <p className="mt-3 text-lsc-dark/70 dark:text-lsc-cream/70">
+              The RFID simulator only runs in development environments. It is
+              turned off in production to keep test data from affecting your
+              live catalog. To use it, run the app locally or in a dev
+              environment.
+            </p>
+          </div>
+        </div>
+      </AdminShell>
+    )
+  }
 
   return (
     <AdminShell title="RFID Simulator">

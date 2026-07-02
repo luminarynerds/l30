@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import html
+from html import escape as escape_html
 from typing import Dict
 
 from ...core.config import get_settings
@@ -242,7 +243,7 @@ def render_checkout_receipt_email(user, item, checkout, lang: str = "en") -> tup
     tr = get_translator(lang)
     subject = tr("email.checkout_receipt.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
-    by_label = tr("common.by", author=item.author) if item.author else ""
+    by_label = tr("common.by", author=escape_html(item.author)) if item.author else ""
     author_line = (
         f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
@@ -252,11 +253,11 @@ def render_checkout_receipt_email(user, item, checkout, lang: str = "en") -> tup
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">{tr("email.checkout_receipt.heading")}</h2>
-        <p>{tr("email.checkout_receipt.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.checkout_receipt.greeting", user_name=escape_html(user.first_name or ""))}</p>
         <p>{tr("email.checkout_receipt.body")}</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{escape_html(item.title or "")}</h3>
             {author_line}
 
             <table style="width: 100%; margin-top: 15px;">
@@ -298,7 +299,7 @@ def render_due_date_reminder_email(user, item, checkout, days_until_due: int, la
     tr = get_translator(lang)
     subject = tr("email.due_date_reminder.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
-    by_label = tr("common.by", author=item.author) if item.author else ""
+    by_label = tr("common.by", author=escape_html(item.author)) if item.author else ""
     author_line = (
         f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
@@ -308,11 +309,11 @@ def render_due_date_reminder_email(user, item, checkout, days_until_due: int, la
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">{tr("email.due_date_reminder.heading")}</h2>
-        <p>{tr("email.due_date_reminder.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.due_date_reminder.greeting", user_name=escape_html(user.first_name or ""))}</p>
         <p>{tr("email.due_date_reminder.body", days_until_due=days_until_due)}</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{escape_html(item.title or "")}</h3>
             {author_line}
 
             <table style="width: 100%; margin-top: 15px;">
@@ -352,7 +353,7 @@ def render_overdue_notice_email(
     tr = get_translator(lang)
     subject = tr("email.overdue_notice.subject", item_title=item.title)
     due_date_str = checkout.due_date.strftime("%B %d, %Y")
-    by_label = tr("common.by", author=item.author) if item.author else ""
+    by_label = tr("common.by", author=escape_html(item.author)) if item.author else ""
     author_line = (
         f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
@@ -363,11 +364,11 @@ def render_overdue_notice_email(
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #C0392B;">{tr("email.overdue_notice.heading")}</h2>
-        <p>{tr("email.overdue_notice.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.overdue_notice.greeting", user_name=escape_html(user.first_name or ""))}</p>
         <p>{tr("email.overdue_notice.body_extended", days_overdue=days_overdue)}</p>
 
         <div style="background-color: #FFE6E6; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #C0392B;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{escape_html(item.title or "")}</h3>
             {author_line}
 
             <table style="width: 100%; margin-top: 15px;">
@@ -410,7 +411,7 @@ def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
     tr = get_translator(lang)
     subject = tr("email.hold_ready.subject", item_title=item.title)
     expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
-    by_label = tr("common.by", author=item.author) if item.author else ""
+    by_label = tr("common.by", author=escape_html(item.author)) if item.author else ""
     author_line = (
         f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
@@ -422,18 +423,18 @@ def render_hold_ready_email(user, item, hold, lang: str = "en") -> tuple:
         location_section = f"""
         <tr>
             <td style="padding: 10px 0; font-weight: bold; color: {COLORS['heading']};">{tr("email.hold_ready.pickup_location_label")}</td>
-            <td style="padding: 10px 0; color: {COLORS['body']};">{item.location}</td>
+            <td style="padding: 10px 0; color: {COLORS['body']};">{escape_html(item.location)}</td>
         </tr>
         """
 
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: {COLORS['heading']};">{tr("email.hold_ready.heading")}</h2>
-        <p>{tr("email.hold_ready.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.hold_ready.greeting", user_name=escape_html(user.first_name or ""))}</p>
         <p>{tr("email.hold_ready.body")}</p>
 
         <div style="background-color: #F0EDE8; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{escape_html(item.title or "")}</h3>
             {author_line}
 
             <table style="width: 100%; margin-top: 15px;">
@@ -472,7 +473,7 @@ def render_hold_expiring_email(user, item, hold, days_until_expiry: int, lang: s
     tr = get_translator(lang)
     subject = tr("email.hold_expiring.subject", item_title=item.title)
     expires_at_str = hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else tr("common.soon")
-    by_label = tr("common.by", author=item.author) if item.author else ""
+    by_label = tr("common.by", author=escape_html(item.author)) if item.author else ""
     author_line = (
         f'<p style="color: {COLORS["text_light"]}; margin: 5px 0;">{by_label}</p>'
         if item.author
@@ -482,11 +483,11 @@ def render_hold_expiring_email(user, item, hold, days_until_expiry: int, lang: s
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h2 style="color: #E89B44;">{tr("email.hold_expiring.heading")}</h2>
-        <p>{tr("email.hold_expiring.greeting", user_name=user.first_name)}</p>
+        <p>{tr("email.hold_expiring.greeting", user_name=escape_html(user.first_name or ""))}</p>
         <p>{tr("email.hold_expiring.body", days_until_expiry=days_until_expiry)}</p>
 
         <div style="background-color: #FFF9F0; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #E89B44;">
-            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{item.title}</h3>
+            <h3 style="color: {COLORS['heading']}; margin-top: 0;">{escape_html(item.title or "")}</h3>
             {author_line}
 
             <table style="width: 100%; margin-top: 15px;">

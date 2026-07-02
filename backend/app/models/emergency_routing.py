@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime, timezone
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -14,14 +14,14 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class BuildingStatus(str, Enum):
+class BuildingStatus(StrEnum):
     OPEN = "open"                    # Building is open and staffed
     CLOSING = "closing"              # Building closing procedures in progress
     CLOSED = "closed"                # Building is closed, after-hours
     EMERGENCY = "emergency"          # Emergency conditions active
 
 
-class IncidentType(str, Enum):
+class IncidentType(StrEnum):
     INTRUSION = "intrusion"          # Unauthorized entry
     ALARM = "alarm"                  # Alarm system triggered
     FIRE = "fire"                    # Fire detected
@@ -33,14 +33,14 @@ class IncidentType(str, Enum):
     OTHER = "other"                  # Unclassified
 
 
-class IncidentSeverity(str, Enum):
+class IncidentSeverity(StrEnum):
     LOW = "low"                      # Monitor situation
     MEDIUM = "medium"                # Notify on-call manager
     HIGH = "high"                    # Police non-emergency
     CRITICAL = "critical"            # Call 911
 
 
-class ResponseType(str, Enum):
+class ResponseType(StrEnum):
     INTERNAL_ONLY = "internal"       # Staff/manager only
     SECURITY_COMPANY = "security"    # Security company dispatch
     POLICE_NONEMERGENCY = "police_nonemergency"  # Police (non-emergency)
@@ -48,7 +48,7 @@ class ResponseType(str, Enum):
     COMBINED = "combined"            # Multiple responders
 
 
-class ContactType(str, Enum):
+class ContactType(StrEnum):
     SECURITY_PRIMARY = "security_primary"
     SECURITY_BACKUP = "security_backup"
     MANAGER_ONCALL = "manager_oncall"
@@ -58,7 +58,7 @@ class ContactType(str, Enum):
     EXECUTIVE = "executive"
 
 
-class FollowUpStatus(str, Enum):
+class FollowUpStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"

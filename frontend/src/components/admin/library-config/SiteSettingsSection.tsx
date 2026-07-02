@@ -18,13 +18,13 @@ interface SystemSettings {
   default_renewal_limit: number
   default_hold_limit: number
   default_checkout_limit: number
-  default_overdue_fine_per_day: string
-  default_max_fine: string
+  default_overdue_fine_per_day: number
+  default_max_fine: number
   grace_period_days: number
   fine_free_juvenile: boolean
   lost_item_threshold_days: number
-  default_replacement_cost: string
-  processing_fee: string
+  default_replacement_cost: number
+  processing_fee: number
   hold_pickup_days: number
   allow_hold_on_available: boolean
   transit_time_estimate_days: number
@@ -107,7 +107,8 @@ export function SiteSettingsSection({ onBack }: SiteSettingsSectionProps) {
 
   const handleDecimalChange = (field: keyof SystemSettings, value: string) => {
     if (!settings) return
-    setSettings({ ...settings, [field]: value })
+    const numValue = parseFloat(value)
+    if (!isNaN(numValue)) setSettings({ ...settings, [field]: numValue })
   }
 
   const handleBooleanChange = (field: keyof SystemSettings) => {

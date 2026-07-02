@@ -306,8 +306,8 @@ async def get_my_fines(
     fine_responses = [
         PatronFineResponse(
             id=f.id,
-            fine_type=str(f.fine_type),
-            status=str(f.status),
+            fine_type=f.fine_type.value,
+            status=f.status.value,
             amount=float(f.amount),
             amount_paid=float(f.amount_paid),
             balance=float(f.balance),

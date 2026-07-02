@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -23,7 +23,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RequestType(str, Enum):
+class RequestType(StrEnum):
     SUBPOENA = "subpoena"
     WARRANT = "warrant"
     NATIONAL_SECURITY_LETTER = "national_security_letter"
@@ -31,7 +31,7 @@ class RequestType(str, Enum):
     INFORMAL_REQUEST = "informal_request"  # Should always be declined
 
 
-class LegalReviewStatus(str, Enum):
+class LegalReviewStatus(StrEnum):
     PENDING_REVIEW = "pending_review"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -40,7 +40,7 @@ class LegalReviewStatus(str, Enum):
     APPEALING = "appealing"
 
 
-class WorkflowStatus(str, Enum):
+class WorkflowStatus(StrEnum):
     RECEIVED = "received"
     VALIDATING = "validating"
     LEGAL_REVIEW = "legal_review"
@@ -52,7 +52,7 @@ class WorkflowStatus(str, Enum):
     WITHDRAWN = "withdrawn"
 
 
-class ChecklistItemType(str, Enum):
+class ChecklistItemType(StrEnum):
     RECEIVE_REQUEST = "receive_request"
     VERIFY_VALIDITY = "verify_validity"
     VERIFY_JURISDICTION = "verify_jurisdiction"
@@ -67,7 +67,7 @@ class ChecklistItemType(str, Enum):
     FINAL_REVIEW = "final_review"
 
 
-class AuditActionType(str, Enum):
+class AuditActionType(StrEnum):
     REQUEST_CREATED = "request_created"
     REQUEST_UPDATED = "request_updated"
     STATUS_CHANGED = "status_changed"

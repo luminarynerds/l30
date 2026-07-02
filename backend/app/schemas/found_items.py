@@ -7,7 +7,7 @@ from typing import Any, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from app.models.found_items import (
     FoundItemStatus,
@@ -90,7 +90,7 @@ class FoundItemMatchResponse(BaseModel):
     id: int
     lost_item_record_id: int
     confidence_level: MatchConfidenceLevel
-    match_score: Decimal
+    match_score: MoneyDecimal
     # DB stores these as JSON that may be a list or an object; accept either
     # (was Optional[dict], which 500'd on list-valued rows).
     matching_factors: Optional[Any] = None
@@ -183,7 +183,7 @@ class FoundItemCreateRequest(StrictInputSchema):
     date_found: datetime
     storage_location_id: Optional[int] = None
     secure_storage_flag: bool = False
-    estimated_value: Optional[Decimal] = None
+    estimated_value: Optional[MoneyDecimal] = None
     retention_period_days: int = Field(30, ge=1, le=365)
     staff_notes: Optional[str] = None
 
@@ -201,7 +201,7 @@ class FoundItemUpdateRequest(StrictInputSchema):
     location_details: Optional[str] = None
     storage_location_id: Optional[int] = None
     secure_storage_flag: Optional[bool] = None
-    estimated_value: Optional[Decimal] = None
+    estimated_value: Optional[MoneyDecimal] = None
     staff_notes: Optional[str] = None
 
 
@@ -232,7 +232,7 @@ class FoundItemResponse(BaseModel):
     storage_location_id: Optional[int]
     storage_location: Optional[StorageLocationResponse] = None
     secure_storage_flag: bool
-    estimated_value: Optional[Decimal]
+    estimated_value: Optional[MoneyDecimal]
     status: FoundItemStatus
     retention_period_days: int
     retention_end_date: datetime

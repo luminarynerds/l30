@@ -115,7 +115,7 @@ export function PatronsTab({ token, dateRange }: Props) {
             </div>
           </div>
           <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {((data.activePatrons / data.totalPatrons) * 100).toFixed(1)}% engagement
+            {(data.totalPatrons > 0 ? (data.activePatrons / data.totalPatrons) * 100 : 0).toFixed(1)}% engagement
           </span>
         </div>
 

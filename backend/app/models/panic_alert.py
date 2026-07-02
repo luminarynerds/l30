@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, JSON
 from sqlalchemy import Enum as SQLEnum
@@ -13,7 +13,7 @@ from ..core.database import Base
 from .mixins import TimestampMixin
 
 
-class PanicAlertStatus(str, Enum):
+class PanicAlertStatus(StrEnum):
 
     ACTIVE = "active"  # Alert sent, awaiting response
     ACKNOWLEDGED = "acknowledged"  # Staff member acknowledged
@@ -21,7 +21,7 @@ class PanicAlertStatus(str, Enum):
     CANCELLED = "cancelled"  # False alarm
 
 
-class PanicAlertSource(str, Enum):
+class PanicAlertSource(StrEnum):
 
     KEYBOARD_SHORTCUT = "keyboard_shortcut"  # Ctrl+Shift+H
     PHYSICAL_BUTTON = "physical_button"  # Desk panic button

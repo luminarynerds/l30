@@ -6,7 +6,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, Field
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 from ..models.edi import (
     EDIInvoiceStatus,
@@ -52,7 +52,7 @@ class VendorEDIProfileBase(BaseModel):
     auto_send_orders: bool = False
     auto_process_responses: bool = True
     auto_approve_invoices: bool = False
-    invoice_tolerance_percent: Decimal = Field(
+    invoice_tolerance_percent: MoneyDecimal = Field(
         default=Decimal("5.00"), ge=0, le=100
     )
 
@@ -96,7 +96,7 @@ class VendorEDIProfileUpdate(StrictInputSchema):
     auto_send_orders: bool | None = None
     auto_process_responses: bool | None = None
     auto_approve_invoices: bool | None = None
-    invoice_tolerance_percent: Decimal | None = Field(None, ge=0, le=100)
+    invoice_tolerance_percent: MoneyDecimal | None = Field(None, ge=0, le=100)
 
     is_test_mode: bool | None = None
     vendor_settings: dict | None = None
@@ -163,8 +163,8 @@ class EDIInvoiceLineItem(BaseModel):
     isbn: str | None = None
     title: str | None = None
     quantity: int
-    unit_price: Decimal
-    line_total: Decimal
+    unit_price: MoneyDecimal
+    line_total: MoneyDecimal
     po_item_id: int | None = None
     match_status: str | None = None  # "matched", "unmatched", "price_variance"
 
@@ -173,11 +173,11 @@ class EDIInvoiceBase(BaseModel):
     invoice_number: str
     invoice_date: datetime | None = None
     due_date: datetime | None = None
-    subtotal: Decimal | None = None
-    tax_amount: Decimal = Decimal("0.00")
-    shipping_amount: Decimal = Decimal("0.00")
-    discount_amount: Decimal = Decimal("0.00")
-    total_amount: Decimal
+    subtotal: MoneyDecimal | None = None
+    tax_amount: MoneyDecimal = Decimal("0.00")
+    shipping_amount: MoneyDecimal = Decimal("0.00")
+    discount_amount: MoneyDecimal = Decimal("0.00")
+    total_amount: MoneyDecimal
     currency_code: str = "USD"
 
 
@@ -187,8 +187,8 @@ class EDIInvoiceResponse(EDIInvoiceBase):
     purchase_order_id: int | None
     vendor_id: int | None
     status: EDIInvoiceStatus
-    po_total: Decimal | None
-    variance_amount: Decimal | None
+    po_total: MoneyDecimal | None
+    variance_amount: MoneyDecimal | None
     variance_reason: str | None
     matched_line_items: int
     total_line_items: int
@@ -242,7 +242,7 @@ class EDIShipmentNoticeResponse(BaseModel):
     carrier_code: str | None
     tracking_number: str | None
     package_count: int
-    total_weight: Decimal | None
+    total_weight: MoneyDecimal | None
     weight_unit: str
     total_items_shipped: int
     is_processed: bool
@@ -376,7 +376,7 @@ class EDIStatistics(BaseModel):
     successful_transactions: int
     pending_invoices: int
     disputed_invoices: int
-    total_invoice_amount: Decimal
+    total_invoice_amount: MoneyDecimal
     average_processing_time_seconds: float | None = None
     last_24h_transactions: int
     by_message_type: dict[str, int] = {}
@@ -392,9 +392,9 @@ class ReconciliationResult(BaseModel):
     status: str  # "matched", "partial_match", "unmatched", "disputed"
     matched_items: int
     total_items: int
-    po_total: Decimal | None
-    invoice_total: Decimal
-    variance_amount: Decimal | None
+    po_total: MoneyDecimal | None
+    invoice_total: MoneyDecimal
+    variance_amount: MoneyDecimal | None
     variance_percent: float | None
     discrepancies: list[dict] = []
     recommendations: list[str] = []

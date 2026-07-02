@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import enum
+from enum import Enum, StrEnum
 from datetime import datetime, timezone
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, Text, Enum, Float
@@ -9,13 +10,13 @@ from sqlalchemy.orm import relationship
 from ..core.database import Base
 
 
-class AnomalyType(str, enum.Enum):
+class AnomalyType(StrEnum):
     RAPID_DOWNLOADS = "rapid_downloads"
     MULTIPLE_IPS = "multiple_ips"
     EXCESSIVE_VOLUME = "excessive_volume"
 
 
-class AnomalyStatus(str, enum.Enum):
+class AnomalyStatus(StrEnum):
     OPEN = "open"
     REVIEWED = "reviewed"
     DISMISSED = "dismissed"

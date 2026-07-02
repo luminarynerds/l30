@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     CheckConstraint, Column, Date, DateTime, ForeignKey, Index,
@@ -13,14 +13,14 @@ from app.core.enum_helpers import EnumColumn
 from app.models.mixins import TimestampMixin
 
 
-class FindingAidStatus(str, Enum):
+class FindingAidStatus(StrEnum):
     draft = "draft"
     in_progress = "in_progress"
     published = "published"
     revised = "revised"
 
 
-class ArchivalLevel(str, Enum):
+class ArchivalLevel(StrEnum):
     collection = "collection"
     fonds = "fonds"
     recordgrp = "recordgrp"

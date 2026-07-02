@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas._base import StrictInputSchema
+from app.schemas._base import MoneyDecimal, StrictInputSchema
 
 
 # =============================================================================
@@ -118,13 +118,13 @@ class SystemSettingsBase(BaseModel):
     default_renewal_limit: int | None = 2
     default_hold_limit: int | None = 10
     default_checkout_limit: int | None = 50
-    default_overdue_fine_per_day: Decimal | None = Decimal("0.25")
-    default_max_fine: Decimal | None = Decimal("10.00")
+    default_overdue_fine_per_day: MoneyDecimal | None = Decimal("0.25")
+    default_max_fine: MoneyDecimal | None = Decimal("10.00")
     grace_period_days: int | None = 0
     fine_free_juvenile: bool | None = False
     lost_item_threshold_days: int | None = 30
-    default_replacement_cost: Decimal | None = Decimal("25.00")
-    processing_fee: Decimal | None = Decimal("5.00")
+    default_replacement_cost: MoneyDecimal | None = Decimal("25.00")
+    processing_fee: MoneyDecimal | None = Decimal("5.00")
     hold_pickup_days: int | None = 7
     allow_hold_on_available: bool | None = True
     transit_time_estimate_days: int | None = 2
@@ -143,7 +143,7 @@ class SystemSettingsBase(BaseModel):
     enable_self_checkout: bool | None = True
     # Reporting basis (state annual report FTE divisor + board monthly volunteer value)
     fte_annual_hours: int | None = 2080
-    volunteer_hour_value: Decimal | None = Decimal("33.49")
+    volunteer_hour_value: MoneyDecimal | None = Decimal("33.49")
 
 
 class SystemSettingsUpdate(StrictInputSchema, SystemSettingsBase):
@@ -463,8 +463,8 @@ class BranchSettingsBase(BaseModel):
     renewal_limit: int | None = None
     hold_limit: int | None = None
     checkout_limit: int | None = None
-    overdue_fine_per_day: Decimal | None = None
-    max_fine: Decimal | None = None
+    overdue_fine_per_day: MoneyDecimal | None = None
+    max_fine: MoneyDecimal | None = None
     fine_free: bool | None = None
     allow_ill_pickup: bool | None = True
     allow_hold_pickup: bool | None = True
@@ -650,7 +650,7 @@ class ConsortiumMemberBase(BaseModel):
     member_type: ConsortiumMemberType = ConsortiumMemberType.FULL
     voting_member: bool = True
     vote_weight: int = 1
-    annual_fee: Decimal | None = None
+    annual_fee: MoneyDecimal | None = None
 
 
 class ConsortiumMemberCreate(StrictInputSchema, ConsortiumMemberBase):
@@ -665,7 +665,7 @@ class ConsortiumMemberUpdate(StrictInputSchema):
     status: ConsortiumMemberStatus | None = None
     voting_member: bool | None = None
     vote_weight: int | None = None
-    annual_fee: Decimal | None = None
+    annual_fee: MoneyDecimal | None = None
     fee_paid_through: date | None = None
     liaison_user_id: int | None = None
     expiry_date: date | None = None
@@ -711,8 +711,8 @@ class ConsortiumSettingsBase(BaseModel):
     sso_provider: str | None = None
     sso_config: dict[str, Any] | None = None
     cost_sharing_model: str | None = None
-    ill_fee_per_item: Decimal | None = Decimal("0.00")
-    transit_fee_per_item: Decimal | None = Decimal("0.00")
+    ill_fee_per_item: MoneyDecimal | None = Decimal("0.00")
+    transit_fee_per_item: MoneyDecimal | None = Decimal("0.00")
     billing_cycle: BillingCycleType | None = BillingCycleType.QUARTERLY
     enable_consortium_float: bool | None = False
 
@@ -763,8 +763,8 @@ class ReciprocalBorrowingSettingsResponse(ReciprocalBorrowingSettingsBase):
 class ConsortiumBillingBase(BaseModel):
     item_type: BillingItemType
     quantity: int = 1
-    unit_amount: Decimal
-    total_amount: Decimal
+    unit_amount: MoneyDecimal
+    total_amount: MoneyDecimal
     description: str | None = None
 
 
@@ -896,9 +896,9 @@ class BranchStatisticsResponse(BaseModel):
     items_received_from_other_branches: int
     active_patrons: int
     new_registrations: int
-    fines_assessed: Decimal
-    fines_collected: Decimal
-    fines_waived: Decimal
+    fines_assessed: MoneyDecimal
+    fines_collected: MoneyDecimal
+    fines_waived: MoneyDecimal
     door_count: int | None = None
     generated_at: datetime
 
@@ -972,9 +972,9 @@ class TransitStatisticsResponse(BaseModel):
 
 
 class MemberBalanceResponse(BaseModel):
-    owed_to_member: Decimal
-    member_owes: Decimal
-    net_balance: Decimal
+    owed_to_member: MoneyDecimal
+    member_owes: MoneyDecimal
+    net_balance: MoneyDecimal
 
 
 # Update forward references

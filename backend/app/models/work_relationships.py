@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Optional
 
 from sqlalchemy import (
@@ -24,7 +24,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class RelationshipType(str, Enum):
+class RelationshipType(StrEnum):
     # Adaptation relationships
     manga_to_anime = "manga_to_anime"  # Manga adapted as anime
     light_novel_to_manga = "light_novel_to_manga"  # Light novel adapted as manga
@@ -58,7 +58,7 @@ class RelationshipType(str, Enum):
     if_you_liked = "if_you_liked"  # Recommendation: if you liked X, try Y
 
 
-class RelationshipDirection(str, Enum):
+class RelationshipDirection(StrEnum):
     forward = "forward"  # Source -> Target (manga -> anime)
     backward = "backward"  # Target -> Source (anime <- manga)
     bidirectional = "bidirectional"  # Both directions

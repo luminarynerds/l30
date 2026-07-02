@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
@@ -12,12 +12,12 @@ from app.core.database import Base
 from app.models.mixins import TimestampMixin
 
 
-class MarcBatchJobType(str, Enum):
+class MarcBatchJobType(StrEnum):
     import_job = "import"
     export_job = "export"
 
 
-class MarcBatchJobStatus(str, Enum):
+class MarcBatchJobStatus(StrEnum):
     pending = "pending"
     processing = "processing"
     completed = "completed"

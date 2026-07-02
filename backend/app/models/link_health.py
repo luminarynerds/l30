@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import (
     Boolean,
@@ -22,7 +22,7 @@ from app.models.mixins import TimestampMixin
 from ..core.database import Base
 
 
-class LinkStatus(str, Enum):
+class LinkStatus(StrEnum):
     healthy = "healthy"
     degraded = "degraded"  # Slow response but accessible
     broken = "broken"  # 4xx/5xx errors
@@ -33,7 +33,7 @@ class LinkStatus(str, Enum):
     unknown = "unknown"  # Check not yet performed
 
 
-class LinkSource(str, Enum):
+class LinkSource(StrEnum):
     palace = "palace"
     external_resource = "external_resource"
     catalog_link = "catalog_link"

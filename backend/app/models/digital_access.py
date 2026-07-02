@@ -6,7 +6,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from enum import Enum
+from enum import Enum, StrEnum
 from ..core.database import Base
 
 
@@ -14,7 +14,7 @@ from ..core.database import Base
 # Enums
 # ============================================================================
 
-class OrderStatus(str, Enum):
+class OrderStatus(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"        # Manually or via Stripe webhook
     COMPLETED = "completed"      # Card issued
@@ -23,7 +23,7 @@ class OrderStatus(str, Enum):
     REFUNDED = "refunded"
 
 
-class CardStatus(str, Enum):
+class CardStatus(StrEnum):
     ACTIVE = "active"
     EXPIRED = "expired"
     REVOKED = "revoked"

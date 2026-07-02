@@ -36,6 +36,7 @@ from ...core.security import (
     create_access_token,
     create_refresh_token,
     get_refresh_token_expiry,
+    hash_refresh_token,
     verify_password_async,
 )
 from ...core.totp import (
@@ -325,7 +326,7 @@ async def verify_2fa_login(
 
     db.add(RefreshToken(
         user_id=user.id,
-        token=refresh_token,
+        token=hash_refresh_token(refresh_token),
         device_info=request.headers.get("user-agent", "")[:255],
         ip_address=request.client.host if request.client else None,
         expires_at=get_refresh_token_expiry(),
@@ -444,7 +445,7 @@ async def verify_2fa_recovery(
 
     db.add(RefreshToken(
         user_id=user.id,
-        token=refresh_token,
+        token=hash_refresh_token(refresh_token),
         device_info=request.headers.get("user-agent", "")[:255],
         ip_address=request.client.host if request.client else None,
         expires_at=get_refresh_token_expiry(),

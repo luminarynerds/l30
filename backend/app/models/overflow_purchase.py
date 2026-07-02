@@ -6,11 +6,11 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from enum import Enum
+from enum import Enum, StrEnum
 from ..core.database import Base
 
 
-class OverflowPurchaseStatus(str, Enum):
+class OverflowPurchaseStatus(StrEnum):
     PENDING = "pending"
     COMPLETED = "completed"
     FAILED = "failed"

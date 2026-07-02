@@ -12,11 +12,12 @@
 #   - frontend/src/components/EditUserModal.tsx (user field constraints)
 # ──────────────────────────────────────────────────────────────────────────────
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, BeforeValidator
 
-from ._base import StrictInputSchema
+from ._base import MoneyDecimal, StrictInputSchema
 
 from ..models.user import UserRole
 
@@ -164,6 +165,15 @@ class UserResponse(BaseModel):
     # Temporary card fields
     card_type: str | None = None
     card_trial_expires_at: datetime | None = None
+    # Circulation status fields (required for checkout guard)
+    patron_status: str | None = None
+    suspension_reason: str | None = None
+    suspended_until: datetime | None = None
+    card_expires_at: datetime | None = None
+    # List-view aggregates (populated by staff patron list endpoint; 0 elsewhere)
+    current_checkouts: int = 0
+    current_holds: int = 0
+    fines_balance: MoneyDecimal = Decimal("0.00")
 
     class Config:
         from_attributes = True

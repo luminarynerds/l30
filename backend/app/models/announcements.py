@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime, timezone
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Boolean, Column, DateTime
 from sqlalchemy import Enum as SQLEnum
@@ -12,7 +12,7 @@ from sqlalchemy.sql import func
 from ..core.database import Base
 
 
-class AnnouncementPriority(str, Enum):
+class AnnouncementPriority(StrEnum):
 
     LOW = "low"
     NORMAL = "normal"
@@ -21,7 +21,7 @@ class AnnouncementPriority(str, Enum):
     URGENT = "urgent"
 
 
-class AnnouncementStatus(str, Enum):
+class AnnouncementStatus(StrEnum):
 
     DRAFT = "draft"
     PUBLISHED = "published"
