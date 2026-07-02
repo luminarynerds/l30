@@ -499,6 +499,7 @@ export default function SemanticSearchPage() {
                     : 'Search by title, author, topic, or concept...'
                 }
                 className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl focus:ring-2 focus:ring-lsc-rose focus:border-lsc-rose bg-lsc-white dark:bg-earth-800 dark:text-earth-100 text-sm"
+                role="combobox"
                 aria-label={t('aria.federated-search.searchQuery')}
                 aria-autocomplete="list"
                 aria-controls="autocomplete-list"
@@ -671,6 +672,7 @@ export default function SemanticSearchPage() {
           </div>
           <button
             onClick={() => setError(null)}
+            aria-label={t('aria.dismissError', 'Dismiss error')}
             className="ml-auto p-1 hover:bg-status-danger-100 dark:bg-status-danger-900/30 dark:hover:bg-status-danger-900/40 rounded"
           >
             <X className="w-3.5 h-3.5 text-status-danger-500" />

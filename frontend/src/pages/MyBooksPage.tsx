@@ -18,7 +18,6 @@ import {
   Library,
   Sparkles,
   Star,
-  X,
   CreditCard,
   RefreshCw,
 } from 'lucide-react'
@@ -34,6 +33,7 @@ import { friendlyErrorMessage } from '@/utils/friendlyError'
 import { t } from '@/i18n'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import PageContainer from '@/components/layout/PageContainer'
+import { Modal } from '@/components/ui/Modal'
 
 // ── Types ─────────────────────────────────────────────────────
 
@@ -92,67 +92,65 @@ function RatingDialog({
   const [hovering, setHovering] = useState<number>(0)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 max-w-sm mx-4 w-full">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-            Return Book
-          </h3>
-          <button onClick={onCancel} className="text-earth-600 hover:text-earth-600">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen={true} onClose={onCancel} title={t('myBooks.returnBook', 'Return Book')} size="md">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+        Returning <strong className="text-lsc-dark dark:text-lsc-cream">{title}</strong>
+      </p>
+      <p className="text-xs text-earth-600 dark:text-earth-500 mb-4">
+        This will remove the book from your library. You can borrow it again later if available.
+      </p>
 
-        <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
-          Returning <strong className="text-lsc-dark dark:text-lsc-cream">{title}</strong>
-        </p>
-        <p className="text-xs text-earth-600 dark:text-earth-500 mb-4">
-          This will remove the book from your library. You can borrow it again later if available.
-        </p>
-
-        <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
-          Rate this book (optional):
-        </p>
-        <div className="flex gap-1 mb-6">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <button
-              key={star}
-              onMouseEnter={() => setHovering(star)}
-              onMouseLeave={() => setHovering(0)}
-              onClick={() => setRating(star === rating ? 0 : star)}
-              className="p-0.5"
-            >
-              <Star
-                className={clsx(
-                  'w-7 h-7 transition-colors',
-                  (hovering || rating) >= star
-                    ? 'text-status-warning-400 fill-status-warning-400'
-                    : 'text-earth-300 dark:text-earth-600'
-                )}
-              />
-            </button>
-          ))}
-          {rating > 0 && (
-            <span className="ml-2 text-sm text-earth-600 self-center">{rating}/5</span>
-          )}
-        </div>
-
-        <div className="flex gap-3">
+      <p className="text-sm text-earth-600 dark:text-earth-400 mb-2">
+        Rate this book (optional):
+      </p>
+      <div className="flex gap-1 mb-6">
+        {[1, 2, 3, 4, 5].map((star) => (
           <button
-            onClick={() => onConfirm(rating > 0 ? rating : null)}
-            className="flex-1 py-2.5 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors"
+            key={star}
+            type="button"
+            onMouseEnter={() => setHovering(star)}
+            onMouseLeave={() => setHovering(0)}
+            onClick={() => setRating(star === rating ? 0 : star)}
+            className="p-0.5"
+            aria-label={
+              star === 1
+                ? t('myBooks.rateOneStar', 'Rate 1 star')
+                : t('myBooks.rateStars', 'Rate {{count}} stars').replace('{{count}}', String(star))
+            }
+            aria-pressed={rating === star}
           >
-            {rating > 0 ? 'Return & Rate' : 'Return Without Rating'}
+            <Star
+              className={clsx(
+                'w-7 h-7 transition-colors',
+                (hovering || rating) >= star
+                  ? 'text-status-warning-400 fill-status-warning-400'
+                  : 'text-earth-300 dark:text-earth-600'
+              )}
+            />
           </button>
-          <button
-            onClick={onCancel}
-            className="px-4 py-2.5 border border-lsc-border dark:border-earth-600 rounded-lg text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-750"
-          >
-            Cancel
-          </button>
-        </div>
+        ))}
+        {rating > 0 && (
+          <span className="ml-2 text-sm text-earth-600 self-center">{rating}/5</span>
+        )}
       </div>
-    </div>
+
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => onConfirm(rating > 0 ? rating : null)}
+          className="flex-1 py-2.5 bg-lsc-rose text-white rounded-lg font-medium hover:bg-lsc-rose/90 transition-colors"
+        >
+          {rating > 0 ? 'Return & Rate' : 'Return Without Rating'}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-4 py-2.5 border border-lsc-border dark:border-earth-600 rounded-lg text-earth-600 dark:text-earth-400 hover:bg-earth-50 dark:hover:bg-earth-750"
+        >
+          Cancel
+        </button>
+      </div>
+    </Modal>
   )
 }
 
