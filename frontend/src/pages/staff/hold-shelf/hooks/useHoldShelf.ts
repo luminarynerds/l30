@@ -2,10 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/contexts/AuthContext"
 import { fetchApi } from "@/lib/api-client"
+import { listBranches } from "@/api/branch-api"
 import { useTranslation } from "@/i18n"
 import toast from "react-hot-toast"
 import type {
@@ -37,6 +38,8 @@ export function useHoldShelf() {
   const [pendingNotPickedUp, setPendingNotPickedUp] = useState<number | null>(null)
   const [pendingRequeue, setPendingRequeue] = useState<number | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
+  // Cache branch code→id so we only fetch once per session
+  const branchCodeMapRef = useRef<Map<string, number> | null>(null)
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "patron")) {
@@ -105,16 +108,29 @@ export function useHoldShelf() {
 
       if (selectedLocation) {
         try {
-          const capacityResponse = await fetchApi(
-            `/circulation/holds/shelf-capacity?location=${encodeURIComponent(selectedLocation)}`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            }
-          )
-          setCapacityStatus(capacityResponse)
+          // Resolve branch code → id. Branches are stable; cache after first fetch.
+          if (!branchCodeMapRef.current) {
+            const branches = await listBranches({ active_only: true })
+            branchCodeMapRef.current = new Map(
+              branches.map((b) => [b.code.toUpperCase(), b.id])
+            )
+          }
+          const branchId = branchCodeMapRef.current.get(selectedLocation.toUpperCase())
+          if (branchId != null) {
+            const capacityResponse = await fetchApi(
+              `/circulation/holds/shelf-capacity/${branchId}`,
+              { headers: { Authorization: `Bearer ${token}` } }
+            )
+            setCapacityStatus(capacityResponse)
+          } else {
+            // Location string didn't match any known branch — hide panel silently
+            setCapacityStatus(null)
+          }
         } catch {
           setCapacityStatus(null)
         }
+      } else {
+        setCapacityStatus(null)
       }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : t('toast.staffHoldShelf.failedToLoadPullList'))
