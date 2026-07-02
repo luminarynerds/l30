@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.rate_limit import client_ip
 from ...core.shortcuts import get_or_404
 from ...core.security import (
     generate_library_card,
@@ -143,22 +144,10 @@ class AuditLogListResponse(BaseModel):
 
 
 def get_client_ip(request: Request) -> str | None:
-    # Check for X-Forwarded-For header (common with proxies/load balancers)
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
-        # Take the first IP in the chain (original client)
-        return forwarded_for.split(",")[0].strip()
-
-    # Check for X-Real-IP header (nginx)
-    real_ip = request.headers.get("X-Real-IP")
-    if real_ip:
-        return real_ip
-
-    # Fall back to direct client IP
-    if request.client:
-        return request.client.host
-
-    return None
+    # Delegate to the shared helper (CF-Connecting-IP -> X-Real-IP -> peer).
+    # The previous body trusted the leftmost X-Forwarded-For entry first, which
+    # nginx appends to (proxy_add_x_forwarded_for) and is client-spoofable.
+    return client_ip(request)
 
 
 async def create_audit_log(

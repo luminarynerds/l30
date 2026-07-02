@@ -29,9 +29,18 @@ def test_cf_connecting_ip_wins_over_spoofed_xff():
     assert client_ip(r) == "203.0.113.7"
 
 
-def test_falls_back_to_xff_first_entry_when_no_cf():
-    r = _req({"x-forwarded-for": "198.51.100.9, 172.20.0.1"})
-    assert client_ip(r) == "198.51.100.9"
+def test_uses_x_real_ip_and_never_spoofable_xff_when_no_cf():
+    # No Cloudflare header: X-Real-IP is used and the (spoofable) leftmost
+    # X-Forwarded-For entry is ignored entirely.
+    r = _req({"x-real-ip": "198.51.100.7", "x-forwarded-for": "6.6.6.6, 172.20.0.1"})
+    assert client_ip(r) == "198.51.100.7"
+
+
+def test_xff_is_never_trusted():
+    # Only X-Forwarded-For present -> fall through to the socket peer, NOT the
+    # attacker-controlled XFF value.
+    r = _req({"x-forwarded-for": "6.6.6.6, 172.20.0.1"}, client=("172.20.0.1", 5432))
+    assert client_ip(r) == "172.20.0.1"
 
 
 def test_falls_back_to_socket_peer_when_no_headers():

@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Regression tests for the board-security-highs sweep.
 
-F3 (rate-limit client-IP spoofing): the limiter must key on the nginx-set
-X-Real-IP (which nginx overwrites, so it is not spoofable), never on the
-client-influenceable leftmost X-Forwarded-For entry.
+F3 (rate-limit client-IP spoofing): the limiter must key on the real client,
+never on the client-influenceable leftmost X-Forwarded-For entry. The middleware
+now delegates to the shared core.rate_limit.client_ip helper, which prefers
+CF-Connecting-IP (the real client), then X-Real-IP, then the socket peer.
+(Follow-up: in the two-nginx prod topology X-Real-IP is the docker gateway
+constant, so CF-Connecting-IP is what actually identifies the client.)
 
 F4 (2FA refresh tokens stored plaintext): the 2FA verify and recovery
 endpoints must persist a HASHED refresh token, matching the normal login
@@ -35,6 +38,14 @@ class TestRateLimitClientIP:
         # Attacker sets X-Forwarded-For: 1.2.3.4; must NOT become the key.
         assert CategoryRateLimitMiddleware._get_client_ip(req) == "203.0.113.9"
 
+    def test_cf_connecting_ip_wins_over_everything(self):
+        req = _req(
+            {"CF-Connecting-IP": "198.51.100.1", "X-Real-IP": "203.0.113.9",
+             "X-Forwarded-For": "1.2.3.4"},
+            client_host="172.20.0.5",
+        )
+        assert CategoryRateLimitMiddleware._get_client_ip(req) == "198.51.100.1"
+
     def test_xff_alone_is_not_used(self):
         # No X-Real-IP: fall back to the socket peer, never the spoofable XFF.
         req = _req({"X-Forwarded-For": "1.2.3.4"}, client_host="172.20.0.5")
@@ -44,9 +55,11 @@ class TestRateLimitClientIP:
         req = _req({"X-Real-IP": "198.51.100.7"}, client_host="172.20.0.5")
         assert CategoryRateLimitMiddleware._get_client_ip(req) == "198.51.100.7"
 
-    def test_unknown_when_no_ip_available(self):
+    def test_falls_back_to_socket_peer_default_when_no_ip_available(self):
+        # No CF / X-Real-IP header and no socket client -> the shared helper's
+        # get_remote_address fallback returns the loopback default.
         req = _req({}, client_host=None)
-        assert CategoryRateLimitMiddleware._get_client_ip(req) == "unknown"
+        assert CategoryRateLimitMiddleware._get_client_ip(req) == "127.0.0.1"
 
 
 def test_2fa_refresh_tokens_are_hashed_not_plaintext():

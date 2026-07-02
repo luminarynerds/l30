@@ -44,19 +44,16 @@ from app.schemas.blog import (
 from app.api.v1.auth.helpers import get_optional_user
 from app.api.v1.dependencies import require_staff
 from app.core.config import get_settings
+from app.core.rate_limit import client_ip
 
 router = APIRouter(prefix="/blog", tags=["blog"])
 
 
 def _extract_client_ip(request: Request) -> str:
-    xff = (request.headers.get("x-forwarded-for") or "").strip()
-    if xff:
-        first = xff.split(",")[0].strip()
-        if first:
-            return first
-    if request.client is not None:
-        return request.client.host or ""
-    return ""
+    # Shared helper (CF-Connecting-IP -> X-Real-IP -> peer). Keeps the
+    # view-count dedup key on the real client instead of a spoofable
+    # X-Forwarded-For entry that could be rotated to inflate view counts.
+    return client_ip(request)
 
 
 # ============================================================================

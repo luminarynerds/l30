@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....core.rate_limit import limiter
+from ....core.rate_limit import client_ip, limiter
 from ....models.user import RefreshToken, User
 from ....schemas.user import RevokeAllSessionsResponse, SessionInfo, SessionList
 from .helpers import get_current_user, log_security_event
@@ -38,7 +38,7 @@ async def list_sessions(
     tokens = result.scalars().all()
 
     # Try to identify current session
-    current_ip = request.client.host if request.client else None
+    current_ip = client_ip(request)
     current_ua = request.headers.get("User-Agent", "")
 
     sessions = []
@@ -90,7 +90,7 @@ async def revoke_all_other_sessions(
     db: AsyncSession = Depends(get_db),
 ):
     """Revoke all sessions except the current one."""
-    current_ip = request.client.host if request.client else None
+    current_ip = client_ip(request)
     current_ua = request.headers.get("User-Agent", "")
 
     # Get all active sessions

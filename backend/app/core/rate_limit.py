@@ -11,26 +11,33 @@ settings = get_settings()
 
 
 def client_ip(request: Request) -> str:
-    """Best-effort real client IP, for rate-limit keys, audit logging, and
-    device fingerprinting.
+    """Best-effort real client IP -- the single source of truth for rate-limit
+    keys, audit logging, and device fingerprinting.
 
-    Behind Cloudflare, request.client.host is the CF edge IP (and, via
-    ProxyHeadersMiddleware(trusted_hosts=["*"]), reflects the client-appended
-    X-Forwarded-For chain, so it is spoofable). CF-Connecting-IP carries the
-    real client IP. X-Forwarded-For is a fallback for other proxies. Trust
-    them ONLY because the nginx allowlist already restricts ingress to
-    Cloudflare IPs; without that allowlist, spoofing CF-Connecting-IP would
-    bypass throttling.
+    Resolution order, most-trusted first:
 
-    Prefer this over request.client.host anywhere the value is used for a
-    security decision or is written to an audit record.
+    1. CF-Connecting-IP -- set by Cloudflare to the real client. Trustworthy
+       because the nginx allowlist restricts ingress to Cloudflare IPs; without
+       that allowlist a client could spoof it.
+    2. X-Real-IP -- a reverse proxy sets this to the socket peer and overwrites
+       any client value, so it is not spoofable (used for non-Cloudflare
+       ingress / dev). NB: in the current two-nginx prod topology the inner
+       nginx re-sets X-Real-IP to its own peer (the docker gateway), so this
+       branch is only a fallback for when CF-Connecting-IP is absent.
+    3. The socket peer.
+
+    We deliberately do NOT trust X-Forwarded-For: nginx appends to it
+    (proxy_add_x_forwarded_for), so its leftmost entry is attacker-controlled.
+    request.client.host is likewise spoofable here (ProxyHeadersMiddleware
+    unwinds that same X-Forwarded-For chain), so prefer this helper anywhere the
+    value drives a security decision or is written to an audit record.
     """
     cf_ip = request.headers.get("cf-connecting-ip")
     if cf_ip:
         return cf_ip
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        return xff.split(",", 1)[0].strip()
+    real_ip = request.headers.get("x-real-ip")
+    if real_ip:
+        return real_ip.strip()
     return get_remote_address(request)
 
 
