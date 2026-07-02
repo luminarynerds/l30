@@ -8,7 +8,6 @@ from app.core.logging import get_logger
 import secrets
 import string
 import base64
-from base64 import b64decode, b64encode
 
 import pyotp
 from cryptography.fernet import Fernet, InvalidToken
@@ -52,17 +51,11 @@ def decrypt_totp_secret(encrypted: str) -> str:
     f = _get_totp_fernet()
     try:
         return f.decrypt(encrypted.encode()).decode()
-    except (InvalidToken, ValueError):
-        # Fallback: try legacy XOR decryption for existing secrets
-        try:
-            key = settings.secret_key.encode()
-            encrypted_bytes = b64decode(encrypted.encode())
-            decrypted = bytes(
-                e ^ key[i % len(key)] for i, e in enumerate(encrypted_bytes)
-            )
-            return decrypted.decode()
-        except (ValueError, UnicodeDecodeError, TypeError):
-            raise ValueError("Failed to decrypt TOTP secret") from None
+    except (InvalidToken, ValueError) as exc:
+        # No XOR fallback: repeating-key XOR against secret_key is trivially
+        # broken (base32 known-plaintext) and no secret is stored in that
+        # legacy format (verified: 0 rows), so a Fernet failure is a hard error.
+        raise ValueError("Failed to decrypt TOTP secret") from exc
 
 
 def get_totp_uri(secret: str, email: str) -> str:

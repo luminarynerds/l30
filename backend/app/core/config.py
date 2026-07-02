@@ -319,6 +319,10 @@ class Settings(BaseSettings):
     # valid. Set PII_HASH_KEY in .env.prod before deploy; rotating it
     # invalidates every blind index and requires a rehash backfill.
     pii_hash_key: str = Field(default="", alias="PII_HASH_KEY")
+    # Fernet key for encrypt_token() (vendor API keys etc.). Kept separate from
+    # secret_key so a JWT-signing-key leak can't decrypt at-rest tokens; falls
+    # back to pii_encryption_key (also non-signing) when unset, never secret_key.
+    token_encryption_key: str = Field(default="", alias="TOKEN_ENCRYPTION_KEY")
 
     # Audit Logging
     # Immutable audit log for security-critical events (logins, payments, permission changes)
@@ -427,6 +431,14 @@ class Settings(BaseSettings):
             if self.download_ip_hash_salt == "change-me-download-salt":
                 raise ValueError(
                     "DOWNLOAD_IP_HASH_SALT must be changed from default in production. "
+                    'Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
+                )
+            # Fail closed: a distinct blind-index key must be set in production so
+            # PII hashing never collapses onto the JWT signing secret (secret_key).
+            if not self.pii_hash_key:
+                raise ValueError(
+                    "PII_HASH_KEY must be set in production so blind-index hashing "
+                    "does not fall back to SECRET_KEY. "
                     'Generate with: python -c "import secrets; print(secrets.token_urlsafe(32))"'
                 )
         return self

@@ -242,7 +242,16 @@ def _get_token_fernet():
     from cryptography.fernet import Fernet
     from .config import get_settings
     settings = get_settings()
-    key_bytes = hashlib.sha256(settings.secret_key.encode()).digest()
+    # Derive from a dedicated non-signing secret so a SECRET_KEY (JWT signing)
+    # leak cannot decrypt at-rest tokens. token_encryption_key -> pii_encryption_key
+    # (both non-signing) -> secret_key only as a dev/test last resort. In
+    # production pii_encryption_key is required, so secret_key is never used.
+    base_secret = (
+        settings.token_encryption_key
+        or settings.pii_encryption_key
+        or settings.secret_key
+    )
+    key_bytes = hashlib.sha256(base_secret.encode()).digest()
     fernet_key = base64.urlsafe_b64encode(key_bytes)
     return Fernet(fernet_key)
 
