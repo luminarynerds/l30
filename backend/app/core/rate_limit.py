@@ -10,13 +10,21 @@ from .config import get_settings
 settings = get_settings()
 
 
-def _client_identity(request: Request) -> str:
-    # Behind Cloudflare, request.client.host is the CF edge IP, which rotates
-    # across requests and defeats per-client rate limiting. CF-Connecting-IP
-    # carries the real client IP. X-Forwarded-For is a fallback for other
-    # proxies. Trust them ONLY because the nginx allowlist already restricts
-    # ingress to Cloudflare IPs; without that allowlist, spoofing
-    # CF-Connecting-IP would bypass throttling.
+def client_ip(request: Request) -> str:
+    """Best-effort real client IP, for rate-limit keys, audit logging, and
+    device fingerprinting.
+
+    Behind Cloudflare, request.client.host is the CF edge IP (and, via
+    ProxyHeadersMiddleware(trusted_hosts=["*"]), reflects the client-appended
+    X-Forwarded-For chain, so it is spoofable). CF-Connecting-IP carries the
+    real client IP. X-Forwarded-For is a fallback for other proxies. Trust
+    them ONLY because the nginx allowlist already restricts ingress to
+    Cloudflare IPs; without that allowlist, spoofing CF-Connecting-IP would
+    bypass throttling.
+
+    Prefer this over request.client.host anywhere the value is used for a
+    security decision or is written to an audit record.
+    """
     cf_ip = request.headers.get("cf-connecting-ip")
     if cf_ip:
         return cf_ip
@@ -24,6 +32,10 @@ def _client_identity(request: Request) -> str:
     if xff:
         return xff.split(",", 1)[0].strip()
     return get_remote_address(request)
+
+
+def _client_identity(request: Request) -> str:
+    return client_ip(request)
 
 
 # Use Redis as the shared storage backend for distributed rate limiting.

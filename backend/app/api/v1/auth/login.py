@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.email import send_magic_link_email
-from ....core.rate_limit import limiter
+from ....core.rate_limit import client_ip, limiter
 from ....core.turnstile import verify_turnstile
 from ....core.security import (
     create_access_token,
@@ -69,7 +69,7 @@ async def login(
     Accepts either 'email' or 'username' field for login credentials.
     If both are provided, 'email' takes precedence.
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Cloudflare Turnstile bot verification — fails open in dev when
     # CF_TURNSTILE_SECRET is unset; rejects bogus tokens when secret is set.
@@ -242,7 +242,7 @@ async def login(
         from ....models.known_device import KnownDevice
 
         ua = request.headers.get("User-Agent", "")
-        ip = request.client.host if request.client else ""
+        ip = client_ip(request)
         device_hash = compute_device_hash(ua, ip)
 
         # Check Redis cache first for trusted device status
@@ -295,7 +295,7 @@ async def login(
     from ....models.audit_log import AuditLog, AuditAction
 
     ua = request.headers.get("User-Agent", "")
-    ip = request.client.host if request.client else ""
+    ip = client_ip(request)
     device_hash = compute_device_hash(ua, ip)
 
     # Check Redis cache first to avoid DB query on repeat logins
@@ -387,7 +387,7 @@ async def login(
         user_id=user.id,
         token=hash_refresh_token(refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
-        ip_address=request.client.host if request.client else None,
+        ip_address=client_ip(request),
         expires_at=get_refresh_token_expiry(),
     )
     db.add(refresh_token)
@@ -448,7 +448,7 @@ async def logout(
     1. httpOnly cookie (preferred, XSS-safe)
     2. Request body (backwards compatibility during migration)
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Revoke the access token used for this request
     # Extract from Authorization header
@@ -561,7 +561,7 @@ async def refresh_token(
         user_id=user.id,
         token=hash_refresh_token(new_refresh_token_str),
         device_info=request.headers.get("User-Agent", "")[:255],
-        ip_address=request.client.host if request.client else None,
+        ip_address=client_ip(request),
         expires_at=get_refresh_token_expiry(),
     )
     db.add(new_refresh_token)
@@ -594,7 +594,7 @@ async def request_magic_link(
     Only works for active, verified email accounts.
     Always returns a generic success message to prevent email enumeration.
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Cloudflare Turnstile bot verification — fails open in dev when
     # CF_TURNSTILE_SECRET is unset; rejects bogus tokens when secret is set.
@@ -679,7 +679,7 @@ async def verify_magic_link(
     are single-use, expire in 15 minutes, and require possession of the
     user's email inbox. See spec §11 (rate-limiting-tiered-policy).
     """
-    ip_address = request.client.host if request.client else None
+    ip_address = client_ip(request)
 
     # Hash incoming token to compare against stored hash
     hashed_token = hash_magic_link_token(verify_request.token)
