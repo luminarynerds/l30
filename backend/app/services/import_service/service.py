@@ -361,9 +361,10 @@ class ImportService:
                     "Error threshold exceeded, auto-rolling back",
                     extra={"job_id": job.id, "error_pct": job.error_percent},
                 )
-                return await ImportService.rollback(
+                job, _, _ = await ImportService.rollback(
                     db, job, reason="Error threshold exceeded during import"
                 )
+                return job
 
         job.status = ImportJobStatus.COMPLETED
         job.completed_at = datetime.now(timezone.utc)
@@ -400,8 +401,9 @@ class ImportService:
         job: ImportJob,
         rolled_back_by_id: Optional[int] = None,
         reason: Optional[str] = None,
-    ) -> tuple[ImportJob, int]:
-        rolled_back_count = 0
+    ) -> tuple[ImportJob, int, int]:
+        created_count = 0
+        updated_count = 0
 
         result = await db.execute(
             select(ImportRecord).where(
@@ -434,12 +436,12 @@ class ImportService:
                     delete(model_class).where(model_class.id == rec.target_id)
                 )
                 rec.status = ImportRecordStatus.ROLLED_BACK
-                rolled_back_count += 1
+                created_count += 1
             elif rec.status == ImportRecordStatus.UPDATED:
                 # For updated records we can only mark them; full field-level
                 # undo would require storing the old values (not implemented).
                 rec.status = ImportRecordStatus.ROLLED_BACK
-                rolled_back_count += 1
+                updated_count += 1
 
         job.status = ImportJobStatus.ROLLED_BACK
         job.rolled_back_at = datetime.now(timezone.utc)
@@ -449,9 +451,9 @@ class ImportService:
 
         logger.info(
             "Import rolled back",
-            extra={"job_id": job.id, "rolled_back": rolled_back_count},
+            extra={"job_id": job.id, "deleted": created_count, "marked_only": updated_count},
         )
-        return job, rolled_back_count
+        return job, created_count, updated_count
 
     # ── History ───────────────────────────────────────────────────────────
 

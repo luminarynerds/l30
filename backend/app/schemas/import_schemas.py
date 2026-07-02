@@ -156,6 +156,9 @@ class RollbackResponse(BaseModel):
     job_id: int
     status: ImportJobStatus
     records_rolled_back: int
+    records_actually_deleted: int = 0
+    records_marked_only: int = 0
+    warning: Optional[str] = None
     rolled_back_at: Optional[datetime] = None
 
 
