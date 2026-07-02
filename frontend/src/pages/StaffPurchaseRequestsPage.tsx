@@ -372,10 +372,16 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
             <div className="space-y-3">
               {/* Select all */}
               <div className="flex items-center gap-2 px-4 py-2">
-                <button onClick={toggleSelectAll} className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
+                <button
+                  onClick={toggleSelectAll}
+                  aria-label={selected.size === requests.length
+                    ? t('aria.staffPurchaseRequests.deselectAllRequests', 'Deselect all requests')
+                    : t('aria.staffPurchaseRequests.selectAllRequests', 'Select all requests')}
+                  className="text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300"
+                >
                   {selected.size === requests.length
-                    ? <CheckSquare className="w-5 h-5 text-brand-600" />
-                    : <Square className="w-5 h-5" />
+                    ? <CheckSquare className="w-5 h-5 text-brand-600" aria-hidden="true" />
+                    : <Square className="w-5 h-5" aria-hidden="true" />
                   }
                 </button>
                 <span className="text-xs text-earth-600 dark:text-earth-400">Select all</span>
@@ -391,10 +397,16 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <button onClick={() => toggleSelect(req.id)} className="mt-1 text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300">
+                    <button
+                      onClick={() => toggleSelect(req.id)}
+                      aria-label={selected.has(req.id)
+                        ? t('aria.staffPurchaseRequests.deselectRequest', 'Deselect request')
+                        : t('aria.staffPurchaseRequests.selectRequest', 'Select request')}
+                      className="mt-1 text-earth-600 dark:text-earth-600 hover:text-earth-600 dark:hover:text-earth-300"
+                    >
                       {selected.has(req.id)
-                        ? <CheckSquare className="w-5 h-5 text-brand-600" />
-                        : <Square className="w-5 h-5" />
+                        ? <CheckSquare className="w-5 h-5 text-brand-600" aria-hidden="true" />
+                        : <Square className="w-5 h-5" aria-hidden="true" />
                       }
                     </button>
                     <div className="flex-1 min-w-0">

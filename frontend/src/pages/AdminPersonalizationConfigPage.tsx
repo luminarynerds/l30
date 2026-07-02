@@ -397,11 +397,12 @@ export default function AdminPersonalizationConfigPage() {
 
               {/* Add New Option */}
               <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-700/50 rounded-lg">
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <label htmlFor={`add-option-${config.key}`} className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
                   Add New Option
                 </label>
                 <div className="flex gap-2">
                   <select
+                    id={`add-option-${config.key}`}
                     value={newOptionValues[config.key]}
                     onChange={(e) =>
                       setNewOptionValues((prev) => ({
@@ -519,10 +520,11 @@ export default function AdminPersonalizationConfigPage() {
         {/* Reason & Save Section */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <label htmlFor="personalization-reason" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Reason for Changes (optional)
             </label>
             <textarea
+              id="personalization-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={t('admin.adminPersonalizationConfig.describeWhyYouReMaking')}

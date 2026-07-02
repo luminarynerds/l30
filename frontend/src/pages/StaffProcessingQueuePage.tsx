@@ -267,6 +267,7 @@ export default function StaffProcessingQueuePage() {
                               </div>
                               <button
                                 onClick={() => setExpandedCard(isExpanded ? null : item.copy_id)}
+                                aria-label={isExpanded ? t('aria.staffProcessingQueue.collapseDetails', 'Collapse details') : t('aria.staffProcessingQueue.expandDetails', 'Expand details')}
                                 className="text-earth-600 hover:text-earth-600 dark:text-earth-200 dark:hover:text-earth-300"
                               >
                                 {isExpanded ? (

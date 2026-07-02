@@ -8,6 +8,7 @@ import { Truck, Plus, Loader2, X, Package, ArrowRight, CheckCircle } from 'lucid
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { t } from '@/i18n'
 
 interface Branch { id: number; name: string }
 interface TransitRequest {
@@ -190,17 +191,17 @@ export default function StaffTransitPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Transit Request</h3>
-                <button onClick={() => setShowNewRequest(false)}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowNewRequest(false)} aria-label={t('aria.addRoleModal.closeModal')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitRequest} className="p-4 space-y-4">
-                <div><label className={labelCls}>Item Copy ID *</label><input type="number" required value={reqForm.item_copy_id} onChange={e => setReqForm({...reqForm, item_copy_id: e.target.value})} className={inputCls} /></div>
+                <div><label htmlFor="transit-item-copy-id" className={labelCls}>Item Copy ID *</label><input id="transit-item-copy-id" type="number" required value={reqForm.item_copy_id} onChange={e => setReqForm({...reqForm, item_copy_id: e.target.value})} className={inputCls} /></div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>From Branch *</label><select required value={reqForm.from_branch_id} onChange={e => setReqForm({...reqForm, from_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-                  <div><label className={labelCls}>To Branch *</label><select required value={reqForm.to_branch_id} onChange={e => setReqForm({...reqForm, to_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+                  <div><label htmlFor="transit-from-branch" className={labelCls}>From Branch *</label><select id="transit-from-branch" required value={reqForm.from_branch_id} onChange={e => setReqForm({...reqForm, from_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+                  <div><label htmlFor="transit-to-branch" className={labelCls}>To Branch *</label><select id="transit-to-branch" required value={reqForm.to_branch_id} onChange={e => setReqForm({...reqForm, to_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>Reason</label><select value={reqForm.reason} onChange={e => setReqForm({...reqForm, reason: e.target.value})} className={inputCls}>{REASONS.map(r => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}</select></div>
-                  <div><label className={labelCls}>Priority</label><select value={reqForm.priority} onChange={e => setReqForm({...reqForm, priority: e.target.value})} className={inputCls}>{PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+                  <div><label htmlFor="transit-reason" className={labelCls}>Reason</label><select id="transit-reason" value={reqForm.reason} onChange={e => setReqForm({...reqForm, reason: e.target.value})} className={inputCls}>{REASONS.map(r => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}</select></div>
+                  <div><label htmlFor="transit-priority" className={labelCls}>Priority</label><select id="transit-priority" value={reqForm.priority} onChange={e => setReqForm({...reqForm, priority: e.target.value})} className={inputCls}>{PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowNewRequest(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
@@ -217,14 +218,14 @@ export default function StaffTransitPage(): React.ReactElement {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
               <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">New Shipment</h3>
-                <button onClick={() => setShowNewShipment(false)}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
+                <button onClick={() => setShowNewShipment(false)} aria-label={t('aria.addRoleModal.closeModal')}><X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/60" /></button>
               </div>
               <form onSubmit={submitShipment} className="p-4 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div><label className={labelCls}>From Branch *</label><select required value={shipForm.from_branch_id} onChange={e => setShipForm({...shipForm, from_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-                  <div><label className={labelCls}>To Branch *</label><select required value={shipForm.to_branch_id} onChange={e => setShipForm({...shipForm, to_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+                  <div><label htmlFor="ship-from-branch" className={labelCls}>From Branch *</label><select id="ship-from-branch" required value={shipForm.from_branch_id} onChange={e => setShipForm({...shipForm, from_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
+                  <div><label htmlFor="ship-to-branch" className={labelCls}>To Branch *</label><select id="ship-to-branch" required value={shipForm.to_branch_id} onChange={e => setShipForm({...shipForm, to_branch_id: e.target.value})} className={inputCls}><option value="">Select...</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
                 </div>
-                <div><label className={labelCls}>Notes</label><textarea value={shipForm.notes} onChange={e => setShipForm({...shipForm, notes: e.target.value})} rows={2} className={inputCls} /></div>
+                <div><label htmlFor="ship-notes" className={labelCls}>Notes</label><textarea id="ship-notes" value={shipForm.notes} onChange={e => setShipForm({...shipForm, notes: e.target.value})} rows={2} className={inputCls} /></div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button type="button" onClick={() => setShowNewShipment(false)} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70">Cancel</button>
                   <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-lsc-rose text-white hover:bg-lsc-rose/90 disabled:opacity-50">{saving ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Create'}</button>

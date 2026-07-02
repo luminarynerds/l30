@@ -101,7 +101,9 @@ export default function StaffStreamingPage() {
       <div className="bg-lsc-white dark:bg-earth-800 border-b">
         <PageContainer width="wide" className="py-6">
           <div className="flex items-center justify-between">
-            <div></div>
+            <h1 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              {t('staffStreaming.streamingServices', 'Streaming Services')}
+            </h1>
             <button
               onClick={handleRefresh}
               disabled={refreshing}

@@ -12,6 +12,7 @@ import toast from "react-hot-toast"
 import { getStatusColor, formatResourceType, formatStatus, type ResourceSummary } from "@/api/domains/makerspace"
 import { fetchApi } from "@/lib/api-client"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { t } from '@/i18n'
 
 const EMPTY_FORM = {
   name: '', resource_type: 'printer_3d', location: '', manufacturer: '', model: '', hourly_cost: 0, requires_certification: true,
@@ -130,8 +131,8 @@ export default function StaffMakerspacePage(): React.ReactElement {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
             <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
               <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Add Equipment</h3>
-              <button onClick={() => setShowModal(false)} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">
-                <XCircle className="w-5 h-5" />
+              <button onClick={() => setShowModal(false)} aria-label={t('aria.staffMakerspacePage.closeModal', 'Close')} className="text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                <XCircle className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <form onSubmit={handleAdd} className="p-4 space-y-4">

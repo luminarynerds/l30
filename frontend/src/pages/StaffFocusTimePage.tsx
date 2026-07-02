@@ -74,9 +74,10 @@ export default function StaffFocusTimePage(): React.ReactElement {
   return (
     <AdminShell title={t('focusTime.title', 'Focus Time')}>
       <div>
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        {/* StaffLayout (via AdminShell title) already emits the page <h1>; this is a styled visual title only, demoted to avoid a duplicate h1. */}
+        <p className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
           {t('focusTime.title', 'Focus Time')}
-        </h1>
+        </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('focusTime.subtitle', 'Schedule and manage focused work blocks')}
         </p>

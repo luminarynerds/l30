@@ -379,10 +379,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               placeholder={t('admin.adminMetaTags.pageTitleLibraryName')}
             />
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label htmlFor="meta-tag-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Description
               </label>
               <textarea
+                id="meta-tag-description"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={2}
@@ -410,10 +411,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               placeholder={t('admin.adminMetaTags.titleForSocialMediaShares')}
             />
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label htmlFor="meta-tag-og-description" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 OG Description
               </label>
               <textarea
+                id="meta-tag-og-description"
                 value={formData.og_description}
                 onChange={(e) => setFormData({ ...formData, og_description: e.target.value })}
                 rows={2}

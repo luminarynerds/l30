@@ -188,6 +188,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                       type="checkbox"
                       checked={selected.size === fines.length && fines.length > 0}
                       onChange={toggleAll}
+                      aria-label={t('aria.staffFineManagement.selectAllFines', 'Select all fines')}
                       className="rounded border-lsc-border"
                     />
                   </th>
@@ -209,6 +210,7 @@ function ActiveFinesTab({ token }: { token: string }) {
                         type="checkbox"
                         checked={selected.has(fine.id)}
                         onChange={() => toggleSelect(fine.id)}
+                        aria-label={t('aria.staffFineManagement.selectFine', 'Select fine for {{name}}').replace('{{name}}', fine.patron_name || `Patron #${fine.user_id}`)}
                         className="rounded border-lsc-border"
                       />
                     </td>

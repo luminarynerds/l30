@@ -361,10 +361,11 @@ export default function AdminZ3950SettingsPage() {
             <div className="p-6 space-y-4">
               {/* Name */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="z3950-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Name *
                 </label>
                 <input
+                  id="z3950-name"
                   type="text"
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
@@ -375,10 +376,11 @@ export default function AdminZ3950SettingsPage() {
               {/* Host + Port */}
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label htmlFor="z3950-host" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Host *
                   </label>
                   <input
+                    id="z3950-host"
                     type="text"
                     value={form.host}
                     onChange={(e) => updateField('host', e.target.value)}
@@ -387,10 +389,11 @@ export default function AdminZ3950SettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label htmlFor="z3950-port" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Port
                   </label>
                   <input
+                    id="z3950-port"
                     type="number"
                     value={form.port}
                     onChange={(e) => updateField('port', parseInt(e.target.value) || 210)}
@@ -400,10 +403,11 @@ export default function AdminZ3950SettingsPage() {
               </div>
               {/* Database */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="z3950-database-name" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Database Name *
                 </label>
                 <input
+                  id="z3950-database-name"
                   type="text"
                   value={form.database_name}
                   onChange={(e) => updateField('database_name', e.target.value)}
@@ -414,10 +418,11 @@ export default function AdminZ3950SettingsPage() {
               {/* Syntax + Encoding */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label htmlFor="z3950-syntax" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Record Syntax
                   </label>
                   <select
+                    id="z3950-syntax"
                     value={form.syntax}
                     onChange={(e) => updateField('syntax', e.target.value)}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -429,10 +434,11 @@ export default function AdminZ3950SettingsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label htmlFor="z3950-encoding" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                     Encoding
                   </label>
                   <select
+                    id="z3950-encoding"
                     value={form.encoding}
                     onChange={(e) => updateField('encoding', e.target.value)}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
@@ -445,10 +451,11 @@ export default function AdminZ3950SettingsPage() {
               </div>
               {/* SRU URL */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="z3950-sru-url" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   SRU URL
                 </label>
                 <input
+                  id="z3950-sru-url"
                   type="text"
                   value={form.sru_url || ''}
                   onChange={(e) => updateField('sru_url', e.target.value || null)}
@@ -459,22 +466,24 @@ export default function AdminZ3950SettingsPage() {
               {/* Auth */}
               <div className="flex items-center gap-3">
                 <input
+                  id="z3950-requires-auth"
                   type="checkbox"
                   checked={form.requires_auth}
                   onChange={(e) => updateField('requires_auth', e.target.checked)}
                   className="w-4 h-4 text-lsc-rose rounded border-lsc-border focus:ring-lsc-rose"
                 />
-                <label className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <label htmlFor="z3950-requires-auth" className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
                   Requires Authentication
                 </label>
               </div>
               {form.requires_auth && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label htmlFor="z3950-username" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Username
                     </label>
                     <input
+                      id="z3950-username"
                       type="text"
                       value={form.username || ''}
                       onChange={(e) => updateField('username', e.target.value)}
@@ -482,10 +491,11 @@ export default function AdminZ3950SettingsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label htmlFor="z3950-password" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                       Password {editingId && '(leave blank to keep existing)'}
                     </label>
                     <input
+                      id="z3950-password"
                       type="password"
                       value={form.password || ''}
                       onChange={(e) => updateField('password', e.target.value)}
@@ -496,10 +506,11 @@ export default function AdminZ3950SettingsPage() {
               )}
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="z3950-notes" className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Notes
                 </label>
                 <textarea
+                  id="z3950-notes"
                   value={form.notes || ''}
                   onChange={(e) => updateField('notes', e.target.value)}
                   rows={2}

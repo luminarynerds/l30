@@ -232,6 +232,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 setStatusFilter(e.target.value as CardApplicationStatus | '')
                 setOffset(0)
               }}
+              aria-label={t('aria.staffCardApplications.filterByStatus', 'Filter by status')}
               className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
             >
               <option value="">All Statuses</option>
@@ -357,6 +358,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 </h2>
                 <button
                   onClick={() => setSelectedApplication(null)}
+                  aria-label={t('common.close')}
                   className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
                 >
                   <XCircle className="w-5 h-5" />
@@ -441,10 +443,11 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {selectedApplication.status === 'pending' || selectedApplication.status === 'under_review' ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    <label htmlFor="review-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                       Review Notes (Optional)
                     </label>
                     <textarea
+                      id="review-notes"
                       value={reviewNotes}
                       onChange={(e) => setReviewNotes(e.target.value)}
                       rows={3}
@@ -454,10 +457,11 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    <label htmlFor="denial-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
                       Denial Reason (Required if denying)
                     </label>
                     <textarea
+                      id="denial-reason"
                       value={denialReason}
                       onChange={(e) => setDenialReason(e.target.value)}
                       rows={2}

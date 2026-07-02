@@ -287,7 +287,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
                   {editingVendor ? 'Edit Vendor' : 'New Vendor'}
                 </h3>
-                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
+                <button onClick={() => { setShowModal(false); setEditingVendor(null) }} aria-label={t('aria.acquisitionVendors.closeVendorForm', 'Close')} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -425,11 +425,12 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => { openEditModal(selectedVendor); setSelectedVendor(null) }}
+                    aria-label={t('aria.acquisitionVendors.editVendor', 'Edit vendor {{name}}').replace('{{name}}', selectedVendor.name)}
                     className="p-2 text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setSelectedVendor(null)} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
+                  <button onClick={() => setSelectedVendor(null)} aria-label={t('aria.acquisitionVendors.closeEdiIntegration', 'Close')} className="text-earth-600 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-earth-200">
                     <X className="w-5 h-5" />
                   </button>
                 </div>

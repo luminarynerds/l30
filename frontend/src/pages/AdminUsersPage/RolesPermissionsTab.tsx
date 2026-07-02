@@ -109,6 +109,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                   >
                     <button
                       onClick={() => setSelectedRoleId(role.id)}
+                      aria-current={selectedRoleId === role.id ? 'true' : undefined}
                       className="flex-1 text-left px-6 py-4 transition-colors duration-200"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -121,7 +122,7 @@ const RolesPermissionsTab: React.FC<RolesPermissionsTabProps> = ({ rolesPermissi
                           </p>
                         </div>
                         {selectedRoleId === role.id && (
-                          <Check className="w-5 h-5 text-lsc-rose flex-shrink-0" />
+                          <Check className="w-5 h-5 text-lsc-rose flex-shrink-0" aria-hidden="true" />
                         )}
                       </div>
                     </button>
