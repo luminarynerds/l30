@@ -17,6 +17,7 @@ import {
   SIP2Transaction,
 } from "@/api/sip2-api"
 import { formatDate } from "../types"
+import { useTranslation } from "@/i18n"
 
 interface TransactionListProps {
   transactions: SIP2Transaction[]
@@ -47,6 +48,7 @@ export function TransactionList({
   setTransactionPage,
   transactionTotalPages,
 }: TransactionListProps) {
+  const { t } = useTranslation()
   return (
     <>
       {/* Filters */}
@@ -54,6 +56,7 @@ export function TransactionList({
         <select
           value={transactionFilters.terminal_id}
           onChange={(e) => setTransactionFilters({ ...transactionFilters, terminal_id: e.target.value })}
+          aria-label={t('aria.sip2TransactionList.filterByTerminal', 'Filter by terminal')}
           className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         >
           <option value="">All Terminals</option>
@@ -64,6 +67,7 @@ export function TransactionList({
         <select
           value={transactionFilters.command}
           onChange={(e) => setTransactionFilters({ ...transactionFilters, command: e.target.value })}
+          aria-label={t('aria.sip2TransactionList.filterByCommand', 'Filter by command')}
           className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         >
           <option value="">All Commands</option>
@@ -74,6 +78,7 @@ export function TransactionList({
         <select
           value={transactionFilters.success}
           onChange={(e) => setTransactionFilters({ ...transactionFilters, success: e.target.value as "" | "true" | "false" })}
+          aria-label={t('aria.sip2TransactionList.filterByResult', 'Filter by result')}
           className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
         >
           <option value="">All Results</option>
@@ -180,6 +185,7 @@ export function TransactionList({
               <button
                 onClick={() => setTransactionPage(Math.max(1, transactionPage - 1))}
                 disabled={transactionPage === 1}
+                aria-label={t('aria.sip2TransactionList.previousPage', 'Previous page')}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -187,6 +193,7 @@ export function TransactionList({
               <button
                 onClick={() => setTransactionPage(Math.min(transactionTotalPages, transactionPage + 1))}
                 disabled={transactionPage === transactionTotalPages}
+                aria-label={t('aria.sip2TransactionList.nextPage', 'Next page')}
                 className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-rose dark:hover:text-lsc-rose-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-5 h-5" />

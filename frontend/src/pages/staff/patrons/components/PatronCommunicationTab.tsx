@@ -182,10 +182,11 @@ export function PatronCommunicationTab({
 
               {/* Category selector */}
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label htmlFor="patron-comm-note-category" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                   Category
                 </label>
                 <select
+                  id="patron-comm-note-category"
                   value={comm.noteCategory}
                   onChange={(e) => comm.setNoteCategory(e.target.value as NoteCategory)}
                   className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
@@ -199,7 +200,11 @@ export function PatronCommunicationTab({
               </div>
 
               {/* Content */}
+              <label htmlFor="patron-comm-note-content" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                Content
+              </label>
               <textarea
+                id="patron-comm-note-content"
                 value={comm.noteContent}
                 onChange={(e) => comm.setNoteContent(e.target.value)}
                 placeholder={t('placeholder.patronCommunicationTab.enterNoteContent')}
@@ -422,10 +427,11 @@ export function PatronCommunicationTab({
 
           {/* Message template selector */}
           <div>
-            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <label htmlFor="patron-comm-template" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Template (optional)
             </label>
             <select
+              id="patron-comm-template"
               value={comm.selectedTemplate?.id ?? ""}
               onChange={(e) => {
                 if (e.target.value === "") {
@@ -449,10 +455,11 @@ export function PatronCommunicationTab({
           {/* Channel and type row */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label htmlFor="patron-comm-channel" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Channel
               </label>
               <select
+                id="patron-comm-channel"
                 value={comm.messageChannel}
                 onChange={(e) => comm.setMessageChannel(e.target.value as "email" | "sms")}
                 className="w-full px-3 py-2 bg-earth-50 dark:bg-earth-900 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-accent focus:border-transparent"
@@ -465,10 +472,11 @@ export function PatronCommunicationTab({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label htmlFor="patron-comm-type" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
                 Type
               </label>
               <select
+                id="patron-comm-type"
                 value={comm.messageType}
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 onChange={(e) => comm.setMessageType(e.target.value as any)}
@@ -485,10 +493,11 @@ export function PatronCommunicationTab({
 
           {/* Subject */}
           <div>
-            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <label htmlFor="patron-comm-subject" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Subject
             </label>
             <input
+              id="patron-comm-subject"
               type="text"
               value={comm.messageSubject}
               onChange={(e) => comm.setMessageSubject(e.target.value)}
@@ -499,10 +508,11 @@ export function PatronCommunicationTab({
 
           {/* Body */}
           <div>
-            <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <label htmlFor="patron-comm-body" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
               Message Body
             </label>
             <textarea
+              id="patron-comm-body"
               value={comm.messageBody}
               onChange={(e) => comm.setMessageBody(e.target.value)}
               placeholder={t('placeholder.askLibrarian.typeYourMessage')}

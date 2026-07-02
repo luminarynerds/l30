@@ -84,7 +84,7 @@ function CreateTemplateModal({ onClose }: { onClose: () => void }) {
       >
         <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
           <h2 id="create-template-title" className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">New Template</h2>
-          <button onClick={onClose} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
+          <button onClick={onClose} aria-label={t('aria.authModals.close')} className="p-1 rounded hover:bg-earth-100 dark:hover:bg-earth-700">
             <X className="w-5 h-5" />
           </button>
         </div>

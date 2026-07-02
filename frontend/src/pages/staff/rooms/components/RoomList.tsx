@@ -5,6 +5,7 @@
 import { Loader2, Plus, Edit2, XCircle, Check, DoorOpen, Users, MapPin } from "lucide-react"
 import type { StaffRoom } from "../../../../api/staff-rooms-api"
 import { ROOM_TYPES, AMENITIES } from "../constants"
+import { useTranslation } from '@/i18n'
 
 interface RoomListProps {
   rooms: StaffRoom[] | undefined
@@ -33,6 +34,7 @@ export function RoomList({
   isDeactivating,
   isActivating,
 }: RoomListProps) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Filters & Actions */}
@@ -41,6 +43,7 @@ export function RoomList({
           <select
             value={roomTypeFilter}
             onChange={(e) => onRoomTypeFilterChange(e.target.value)}
+            aria-label={t('aria.rooms.filterByRoomType', 'Filter by room type')}
             className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
           >
             <option value="">All Room Types</option>

@@ -83,10 +83,10 @@ export function ResetPasswordButton({ patronId, patronName, patronEmail }: Reset
       </button>
 
       {isOpen && (
-        <ModalBackdrop onClose={close} title="Dialog">
+        <ModalBackdrop onClose={close} labelledBy="reset-password-modal-title">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 id="reset-password-modal-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
                 {t('resetPatronPassword.title', { name: patronName })}
               </h2>
               <button

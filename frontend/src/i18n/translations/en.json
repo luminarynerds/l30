@@ -9932,7 +9932,8 @@
     "viewBudgetAllocationAndUtilization": "View budget allocation and utilization by service",
     "noBudgetsConfiguredYet": "No budgets configured yet.",
     "contactAnAdministratorToSet": "Contact an administrator to set up streaming budgets.",
-    "noStreamingServicesConfiguredYet": "No streaming services configured yet."
+    "noStreamingServicesConfiguredYet": "No streaming services configured yet.",
+    "streamingServices": "Streaming Services"
   },
   "staffTrainingDashboard": {
     "manageYourTrainingAndSkill": "Manage your training and skill development",
@@ -13784,7 +13785,10 @@
       "edit": "Edit"
     },
     "staffEquipment": {
-      "searchEquipment": "Search equipment"
+      "searchEquipment": "Search equipment",
+      "filterByType": "Filter by equipment type",
+      "filterByStatus": "Filter by status",
+      "filterByCondition": "Filter by condition"
     },
     "staffInventory": {
       "closeAuditForm": "Close audit form",
@@ -13824,7 +13828,10 @@
       "closeReaderForm": "Close reader form"
     },
     "staffSIP2": {
-      "searchTerminals": "Search terminals"
+      "searchTerminals": "Search terminals",
+      "filterTerminalsByStatus": "Filter terminals by status",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
     },
     "staffTrainingDashboard": {
       "searchTrainings": "Search trainings"
@@ -13922,6 +13929,131 @@
     },
     "staffSidebar": {
       "pendingFlags": "{count} flagged articles pending review"
+    },
+    "staffCardApplications": {
+      "filterByStatus": "Filter by status"
+    },
+    "rooms": {
+      "filterByRoomType": "Filter by room type"
+    },
+    "adminAudiobooks": {
+      "filterByStatus": "Filter by status",
+      "sortBy": "Sort by"
+    },
+    "adminMigrationWizard": {
+      "refreshHistory": "Refresh migration history"
+    },
+    "comicCataloging": {
+      "close": "Close"
+    },
+    "marketingReminders": {
+      "noteFor": "Note for {{name}}"
+    },
+    "roomStats": {
+      "reportStartDate": "Report start date",
+      "reportEndDate": "Report end date"
+    },
+    "maintenanceFormModal": {
+      "closeModal": "Close"
+    },
+    "staffMakerspacePage": {
+      "closeModal": "Close"
+    },
+    "staffComputers": {
+      "clearSearch": "Clear search",
+      "filterReservationsByStatus": "Filter reservations by status",
+      "statsDateRange": "Stats date range"
+    },
+    "flagDetailModal": {
+      "close": "Close"
+    },
+    "adminEdiSettings": {
+      "close": "Close"
+    },
+    "adminUsers": {
+      "tablistLabel": "User management sections"
+    },
+    "staffAudiobookReview": {
+      "pausePreview": "Pause preview",
+      "playPreview": "Play preview",
+      "approvalNotes": "Approval notes",
+      "requestedChanges": "Requested changes",
+      "rejectionReason": "Rejection reason"
+    },
+    "patronListTable": {
+      "checkoutsCount": "{{count}} checkouts",
+      "holdsCount": "{{count}} holds",
+      "finesOwed": "{{amount}} owed",
+      "inactiveStatus": "inactive"
+    },
+    "sip2TransactionList": {
+      "filterByTerminal": "Filter by terminal",
+      "filterByCommand": "Filter by command",
+      "filterByResult": "Filter by result",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "acquisitionFunds": {
+      "closeDialog": "Close",
+      "editFund": "Edit fund {{name}}"
+    },
+    "staffContentFlags": {
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
+    "staffFineManagement": {
+      "selectAllFines": "Select all fines",
+      "selectFine": "Select fine for {{name}}"
+    },
+    "staffProcessingQueue": {
+      "collapseDetails": "Collapse details",
+      "expandDetails": "Expand details"
+    },
+    "reservationCalendar": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month"
+    },
+    "staffBlog": {
+      "publishDateAndTime": "Publish date and time"
+    },
+    "staffDonations": {
+      "filterDonationQueueByStatus": "Filter donation queue by status"
+    },
+    "staffPurchaseRequests": {
+      "deselectAllRequests": "Deselect all requests",
+      "selectAllRequests": "Select all requests",
+      "deselectRequest": "Deselect request",
+      "selectRequest": "Select request"
+    },
+    "collectionAnalytics": {
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "patronAccount": {
+      "depositAmount": "Deposit amount",
+      "paymentMethod": "Payment method",
+      "depositNotes": "Deposit notes"
+    },
+    "reservationList": {
+      "filterByStatus": "Filter by status"
+    },
+    "acquisitionVendors": {
+      "closeVendorForm": "Close",
+      "editVendor": "Edit vendor {{name}}",
+      "closeEdiIntegration": "Close"
+    },
+    "adminLessonEditor": {
+      "backToCourse": "Back to course"
+    },
+    "staffAnalytics": {
+      "startDate": "Start date",
+      "endDate": "End date"
+    },
+    "staffBookChallenges": {
+      "addANote": "Add a note"
+    },
+    "resolveException": {
+      "close": "Close"
     }
   },
   "placeholder": {
@@ -14606,7 +14738,8 @@
       "egSummerReading2026": "e.g., Summer Reading 2026 Template",
       "enterProgramId": "Enter program ID",
       "searchTemplates": "Search templates...",
-      "unlimited": "Unlimited"
+      "unlimited": "Unlimited",
+      "filterByCategory": "Filter by category"
     },
     "programRegistrationModal": {
       "caregiverContactManagement": "Caregiver contact management"
@@ -16153,6 +16286,9 @@
       "totalAmount": "Total Amount",
       "vendor": "Vendor",
       "vendorName": "Vendor Name"
+    },
+    "staffReferenceChat": {
+      "questionType": "Question type"
     }
   },
   "myBooks": {

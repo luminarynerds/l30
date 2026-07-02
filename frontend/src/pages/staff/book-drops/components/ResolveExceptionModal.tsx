@@ -33,6 +33,7 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
           </h3>
           <button
             onClick={onCancel}
+            aria-label={t('aria.resolveException.close', 'Close')}
             className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" />
@@ -52,14 +53,17 @@ export const ResolveExceptionModal: React.FC<ResolveExceptionModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="resolve-exception-action" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Action Taken <span className="text-status-danger-600">*</span>
             </label>
             <textarea
+              id="resolve-exception-action"
               value={resolveAction}
               onChange={(e) => setResolveAction(e.target.value)}
               placeholder={t('resolveException.describeHowThisExceptionWas')}
               rows={3}
+              required
+              aria-required="true"
               className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent resize-none"
             />
           </div>

@@ -502,6 +502,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
                 key={src.value}
                 type="button"
                 onClick={() => handleSourceChange(src.value)}
+                aria-pressed={dataSource === src.value}
                 className={`p-4 rounded-lg border-2 text-left transition-all ${
                   dataSource === src.value
                     ? "border-library-500 bg-library-50 dark:bg-library-900/20"

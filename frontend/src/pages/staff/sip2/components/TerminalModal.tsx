@@ -35,6 +35,7 @@ export function TerminalModal({
           </h3>
           <button
             onClick={onClose}
+            aria-label={t('aria.addRoleModal.closeModal')}
             className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
           >
             <X className="w-5 h-5" />
@@ -43,10 +44,11 @@ export function TerminalModal({
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="terminal-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Terminal ID <span className="text-status-danger-500">*</span>
               </label>
               <input
+                id="terminal-id"
                 type="text"
                 value={terminalForm.terminal_id}
                 onChange={(e) => setTerminalForm({ ...terminalForm, terminal_id: e.target.value })}
@@ -56,10 +58,11 @@ export function TerminalModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="terminal-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Name <span className="text-status-danger-500">*</span>
               </label>
               <input
+                id="terminal-name"
                 type="text"
                 value={terminalForm.name}
                 onChange={(e) => setTerminalForm({ ...terminalForm, name: e.target.value })}
@@ -69,10 +72,11 @@ export function TerminalModal({
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="terminal-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Description
             </label>
             <input
+              id="terminal-description"
               type="text"
               value={terminalForm.description}
               onChange={(e) => setTerminalForm({ ...terminalForm, description: e.target.value })}
@@ -82,10 +86,11 @@ export function TerminalModal({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="terminal-location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Location
               </label>
               <input
+                id="terminal-location"
                 type="text"
                 value={terminalForm.location}
                 onChange={(e) => setTerminalForm({ ...terminalForm, location: e.target.value })}
@@ -94,10 +99,11 @@ export function TerminalModal({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="terminal-institution-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Institution ID
               </label>
               <input
+                id="terminal-institution-id"
                 type="text"
                 value={terminalForm.institution_id}
                 onChange={(e) => setTerminalForm({ ...terminalForm, institution_id: e.target.value })}
@@ -107,10 +113,11 @@ export function TerminalModal({
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="terminal-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Password {!isEditing && "(for SIP2 authentication)"}
             </label>
             <input
+              id="terminal-password"
               type="password"
               value={terminalForm.password}
               onChange={(e) => setTerminalForm({ ...terminalForm, password: e.target.value })}
