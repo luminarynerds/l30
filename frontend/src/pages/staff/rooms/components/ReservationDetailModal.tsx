@@ -2,10 +2,13 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { useState } from "react"
 import { Loader2, DoorOpen, Clock, Users, FileText, Check, X, LogIn, XCircle } from "lucide-react"
 import type { StaffReservationDetail } from "../../../../api/staff-rooms-api"
 import { getStatusColor, formatStatus, formatDateTime } from "../constants"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { t } from '@/i18n'
 
 interface ReservationDetailModalProps {
   reservation: StaffReservationDetail | null
@@ -34,6 +37,7 @@ export function ReservationDetailModal({
   isCancelling,
   isCheckingIn,
 }: ReservationDetailModalProps) {
+  const [confirmRejectOpen, setConfirmRejectOpen] = useState(false)
 
   if (isLoading) {
     return (
@@ -47,8 +51,11 @@ export function ReservationDetailModal({
 
   if (!reservation) return null
 
+  const patronLabel = reservation.patron_name || reservation.contact_name || "Unknown"
+
   return (
-    <ModalBackdrop onClose={onReject} title="Reservation Details" role="alertdialog">
+    <>
+    <ModalBackdrop onClose={onClose} title="Reservation Details" role="alertdialog">
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex justify-between items-start">
           <div>
@@ -143,7 +150,7 @@ export function ReservationDetailModal({
                   {isApproving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Check className="w-4 h-4" />} Approve
                 </button>
                 <button
-                  onClick={onReject}
+                  onClick={() => setConfirmRejectOpen(true)}
                   disabled={isApproving}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-status-danger-600 hover:bg-status-danger-700 text-white rounded-lg text-sm disabled:opacity-50"
                 >
@@ -192,5 +199,22 @@ export function ReservationDetailModal({
         </div>
       </div>
     </ModalBackdrop>
+
+    <ConfirmDialog
+      open={confirmRejectOpen}
+      title={t('reservationDetailModal.confirmRejectTitle', 'Reject reservation?')}
+      body={t(
+        'reservationDetailModal.confirmRejectBody',
+        "Reject this reservation for {{patron}}? They'll be notified by email, and this can't be undone."
+      ).replace('{{patron}}', patronLabel)}
+      confirmLabel={t('reservationDetailModal.confirmRejectLabel', 'Reject reservation')}
+      tone="danger"
+      onConfirm={() => {
+        setConfirmRejectOpen(false)
+        onReject()
+      }}
+      onCancel={() => setConfirmRejectOpen(false)}
+    />
+    </>
   )
 }
