@@ -137,7 +137,6 @@ export default function StaffCatalogingDetailPage() {
                     <thead>
                       <tr className="text-left text-xs uppercase tracking-wide text-earth-600 dark:text-earth-400 border-b border-earth-200 dark:border-earth-700">
                         <th className="py-2 pr-4 font-medium">Barcode</th>
-                        <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Location</th>
                         <th className="py-2 pr-4 font-medium">Condition</th>
                         <th className="py-2 pr-4 font-medium">Acquired</th>
@@ -148,7 +147,6 @@ export default function StaffCatalogingDetailPage() {
                       {copies.map((c) => (
                         <tr key={c.id} className="border-b border-earth-100 dark:border-earth-800 last:border-0">
                           <td className="py-2 pr-4 font-mono text-earth-900 dark:text-earth-100">{c.barcode}</td>
-                          <td className="py-2 pr-4"><StatusBadge status={c.status} /></td>
                           <td className="py-2 pr-4 text-earth-700 dark:text-earth-300">{c.location || '—'}</td>
                           <td className="py-2 pr-4 text-earth-700 dark:text-earth-300 capitalize">{c.condition || '—'}</td>
                           <td className="py-2 pr-4 text-earth-700 dark:text-earth-300">{fmtDate(c.acquisition_date)}</td>

@@ -208,6 +208,8 @@ class PatronDetailResponse(UserResponse):
     holds: list[HoldResponse] = []
     fines: list[FineResponse] = []
     total_fines_owed: Decimal = Decimal("0.00")
+    patron_status: Optional[PatronStatus] = None
+    card_expires_at: Optional[datetime] = None
 
 
 class PatronListResponse(BaseModel):
@@ -1067,6 +1069,8 @@ async def get_patron_detail(
         holds=holds,
         fines=fines,
         total_fines_owed=total_owed,
+        patron_status=patron.patron_status,
+        card_expires_at=patron.card_expires_at,
     )
 
 
