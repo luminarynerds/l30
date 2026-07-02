@@ -9,7 +9,7 @@ import { useAuth } from "../contexts/AuthContext"
 import { AdminShell } from '../components/shells/AdminShell'
 import { Cpu, Loader2, Plus, FileCheck, XCircle } from "lucide-react"
 import toast from "react-hot-toast"
-import { getStatusColor, formatResourceType, formatStatus, type ResourceSummary } from "../api/makerspace-api"
+import { getStatusColor, formatResourceType, formatStatus, type ResourceSummary } from "@/api/domains/makerspace"
 import { fetchApi } from "@/lib/api-client"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 

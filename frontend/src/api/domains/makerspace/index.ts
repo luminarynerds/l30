@@ -6,6 +6,7 @@
 // APIs for makerspace operations including equipment, RFID, tech bookings, and staff makerspace management
 
 export * from './makerspace-api'
+export * from './formatters'
 export * from './equipment-api'
 export * from './rfid-api'
 export * from './rfid-simulator-api'
@@ -146,7 +147,7 @@ export { getMyReservations } from './makerspace-api'
 // Additional overrides for remaining conflicts
 export { type ReservationCreate, createReservation, cancelReservation } from './makerspace-api'
 export { scheduleMaintenance } from './makerspace-api'
-export { formatStatus, getStatusColor } from './makerspace-api'
+export { formatStatus, getStatusColor } from './formatters'
 export { endSession } from './rfid-api'
 export { createSecurityAlert, resolveSecurityAlert } from './rfid-api'
 
