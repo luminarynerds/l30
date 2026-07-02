@@ -21,6 +21,7 @@ from sqlalchemy import and_, asc, desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
+from ...core.email import send_email
 from ...core.rate_limit import limiter
 from ...models.support_ticket import (
     SupportTicket,
@@ -843,16 +844,13 @@ async def respond_to_support_ticket(
     current_user: User = Depends(require_staff),
 ) -> SupportTicketDetail:
     """
-    Log an outbound response to the patron.
+    Log an outbound response to the patron and deliver via email.
 
     Records a RESPONSE_SENT event with the body in ``note``. If
     ``set_status`` is provided, transitions the ticket and records a
-    STATUS_CHANGED event as well.
-
-    TODO(email): hand off to ``app.services.email_service`` for patron
-    delivery. The event row is the durable source of truth for staff
-    actions; deferring email so a transient SMTP failure does not block
-    the staff workflow.
+    STATUS_CHANGED event as well. Email delivery goes through
+    ``core.email.send_email`` (daily-cap + dedup enforced); a cap or
+    dedup hit is logged but does not fail the endpoint.
     """
 
     result = await db.execute(
@@ -870,6 +868,15 @@ async def respond_to_support_ticket(
         note=payload.body,
         to_value=ticket.email,
     )
+
+    if ticket.email and not ticket.is_anonymous:
+        await send_email(
+            to_email=ticket.email,
+            subject=f"Re: your support ticket #{ticket.ticket_number}",
+            html_content=f"<p>{payload.body}</p>",
+            categories=["support_response"],
+            notification_type="support_response",
+        )
 
     if payload.set_status:
         if payload.set_status == "closed" and not _is_admin(current_user):

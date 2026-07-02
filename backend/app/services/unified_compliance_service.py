@@ -34,6 +34,16 @@ logger = get_logger(__name__)
 
 GENESIS_HASH = "0" * 64
 
+_INCIDENT_VALID_TRANSITIONS: dict[IncidentStatus, set[IncidentStatus]] = {
+    IncidentStatus.reported: {IncidentStatus.triaging, IncidentStatus.investigating},
+    IncidentStatus.triaging: {IncidentStatus.investigating, IncidentStatus.containing, IncidentStatus.resolved},
+    IncidentStatus.investigating: {IncidentStatus.containing, IncidentStatus.remediating, IncidentStatus.resolved},
+    IncidentStatus.containing: {IncidentStatus.remediating, IncidentStatus.resolved},
+    IncidentStatus.remediating: {IncidentStatus.resolved},
+    IncidentStatus.resolved: {IncidentStatus.closed},
+    IncidentStatus.closed: set(),
+}
+
 
 class UnifiedComplianceService:
 
@@ -640,11 +650,18 @@ class UnifiedComplianceService:
         notes: Optional[str] = None,
     ) -> ComplianceIncident:
         result = await db.execute(
-            select(ComplianceIncident).where(ComplianceIncident.id == incident_id)
+            select(ComplianceIncident).where(ComplianceIncident.id == incident_id).with_for_update()
         )
         incident = result.scalar_one_or_none()
         if not incident:
             raise ValueError(f"Incident {incident_id} not found")
+
+        allowed = _INCIDENT_VALID_TRANSITIONS.get(incident.status, set())
+        if new_status not in allowed:
+            raise ValueError(
+                f"Invalid transition: {incident.status.value!r} -> {new_status.value!r}. "
+                f"Allowed next statuses: {[s.value for s in allowed] or 'none (terminal)'}"
+            )
 
         now = datetime.now(timezone.utc)
         incident.status = new_status
