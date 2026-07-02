@@ -372,6 +372,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 <button
                   type="button"
                   onClick={() => setSearchScope('catalog')}
+                  aria-pressed={searchScope === 'catalog'}
                   className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'catalog' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                 >
                   {t('components.headerSearch.catalogSearchTab', 'Catalog Search')}
@@ -379,6 +380,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                 <button
                   type="button"
                   onClick={() => setSearchScope('site')}
+                  aria-pressed={searchScope === 'site'}
                   className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'site' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                 >
                   {t('components.headerSearch.siteSearchTab', 'Site Search')}
@@ -387,6 +389,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                   <button
                     type="button"
                     onClick={() => setSearchScope('staff')}
+                    aria-pressed={searchScope === 'staff'}
                     className={clsx('px-3 py-1.5 rounded-lg text-sm', searchScope === 'staff' ? 'bg-[#A86060] text-white' : 'bg-[#2A2A28] text-[#CCC]')}
                   >
                     {t('components.headerSearch.staffEverythingSearch', 'Staff Everything Search')}
@@ -401,6 +404,7 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                       key={filter.value}
                       type="button"
                       onClick={() => setStaffFilter(filter.value)}
+                      aria-pressed={staffFilter === filter.value}
                       className={clsx('px-2.5 py-1 rounded-lg text-xs', staffFilter === filter.value ? 'bg-[#444] text-white' : 'bg-[#2A2A28] text-[#AAA]')}
                     >
                       {t(`components.headerSearch.filter.${filter.value}`, filter.label)}

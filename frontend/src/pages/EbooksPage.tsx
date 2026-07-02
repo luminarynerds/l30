@@ -230,6 +230,7 @@ export default function EbooksPage(): React.ReactElement {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
+          aria-label={t('ebooks.sortBy', 'Sort eBooks by')}
           className={clsx(
             'px-3 py-1.5 rounded-xl text-sm',
             'bg-lsc-white/5 border border-lsc-white/10',
