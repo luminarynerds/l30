@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
-from enum import StrEnum
+from enum import Enum, StrEnum
 import uuid
 from datetime import datetime, timezone
 

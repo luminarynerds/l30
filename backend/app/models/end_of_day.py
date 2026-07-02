@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import enum
-from enum import StrEnum
+from enum import Enum, StrEnum
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional

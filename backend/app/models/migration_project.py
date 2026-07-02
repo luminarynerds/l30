@@ -3,7 +3,7 @@
 
 import enum
 
-from enum import StrEnum
+from enum import Enum, StrEnum
 from sqlalchemy import (
     Column, DateTime, Integer, String, Text,
     Enum as SQLEnum, ForeignKey, JSON, UniqueConstraint,

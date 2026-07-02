@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime, timezone
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Optional
 
 from sqlalchemy import (

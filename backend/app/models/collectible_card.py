@@ -6,7 +6,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-from enum import StrEnum
+from enum import Enum, StrEnum
 
 from ..core.database import Base
 

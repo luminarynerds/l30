@@ -10,7 +10,7 @@ from ..core.database import Base
 import enum
 
 
-from enum import StrEnum
+from enum import Enum, StrEnum
 class CollectionStatus(StrEnum):
     DRAFT = "draft"
     PUBLISHED = "published"
