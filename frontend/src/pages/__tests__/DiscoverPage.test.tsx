@@ -96,4 +96,13 @@ describe('DiscoverPage front door', () => {
     await screen.findByRole('heading', { level: 1, name: 'Discover' })
     expect(screen.queryByRole('heading', { name: 'Reader shelves' })).toBeNull()
   })
+
+  it('renders the two closing doorways under a Keep exploring heading', async () => {
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Keep exploring' })).toBeTruthy()
+    const picks = screen.getByRole('link', { name: /curated picks/i })
+    const catalog = screen.getByRole('link', { name: /full catalog/i })
+    expect(picks.getAttribute('href')).toBe('/picks')
+    expect(catalog.getAttribute('href')).toBe('/catalog')
+  })
 })

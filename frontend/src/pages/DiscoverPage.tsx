@@ -51,6 +51,38 @@ function ShelfDoorways(): React.ReactElement | null {
   )
 }
 
+function KeepExploring(): React.ReactElement {
+  return (
+    <section aria-labelledby="discover-explore-heading" className="space-y-4">
+      <h2 id="discover-explore-heading" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        {t('discover.explore.heading', 'Keep exploring')}
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Link
+          to="/picks"
+          className="flex flex-col min-h-[9rem] rounded-xl bg-lsc-rose text-white p-6 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
+        >
+          <span className="font-serif text-xl font-bold">{t('discover.explore.picksTitle', 'Curated Picks')}</span>
+          <span className="text-sm text-white/85 mt-1 max-w-[34ch]">
+            {t('discover.explore.picksBody', 'Staff favorites that reflect the full range of who walks through our doors.')}
+          </span>
+          <span className="mt-auto pt-4 font-semibold">{t('discover.explore.picksCta', 'See all curated picks')} →</span>
+        </Link>
+        <Link
+          to="/catalog"
+          className="flex flex-col min-h-[9rem] rounded-xl bg-lsc-dark text-white p-6 hover:-translate-y-0.5 motion-reduce:transform-none transition-transform focus-ring"
+        >
+          <span className="font-serif text-xl font-bold">{t('discover.explore.catalogTitle', 'Browse the full catalog')}</span>
+          <span className="text-sm text-white/85 mt-1 max-w-[34ch]">
+            {t('discover.explore.catalogBody', 'Everything the library holds, with filters for format, language, reading level, and more.')}
+          </span>
+          <span className="mt-auto pt-4 font-semibold">{t('discover.explore.catalogCta', 'Open the catalog')} →</span>
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function DiscoverPage(): React.ReactElement {
   const { data: arrivals } = useQuery({
     queryKey: ['discover-new-arrivals'],
@@ -83,6 +115,8 @@ export default function DiscoverPage(): React.ReactElement {
       <CatalogShelf title={t('discover.newArrivals', 'New Arrivals')} items={arrivalItems} />
 
       <ShelfDoorways />
+
+      <KeepExploring />
     </div>
   )
 }
