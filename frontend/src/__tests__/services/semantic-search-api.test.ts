@@ -424,37 +424,39 @@ describe('Helper Functions', () => {
     })
   })
 
+  // Raw Tailwind color names (green/yellow/gray) were replaced by the
+  // status-success/status-warning/earth design tokens (c3bf42e73).
   describe('getConfidenceColor', () => {
-    it('should return green for high confidence', () => {
-      expect(getConfidenceColor('high')).toContain('green')
+    it('should return the success token for high confidence', () => {
+      expect(getConfidenceColor('high')).toContain('status-success')
     })
 
-    it('should return yellow for medium confidence', () => {
-      expect(getConfidenceColor('medium')).toContain('yellow')
+    it('should return the warning token for medium confidence', () => {
+      expect(getConfidenceColor('medium')).toContain('status-warning')
     })
 
-    it('should return gray for low confidence', () => {
-      expect(getConfidenceColor('low')).toContain('gray')
+    it('should return the earth (neutral) token for low confidence', () => {
+      expect(getConfidenceColor('low')).toContain('earth')
     })
 
-    it('should return gray for unknown', () => {
-      expect(getConfidenceColor('unknown')).toContain('gray')
+    it('should return the earth (neutral) token for unknown', () => {
+      expect(getConfidenceColor('unknown')).toContain('earth')
     })
   })
 
   describe('getSimilarityColor', () => {
-    it('should return green for high scores', () => {
-      expect(getSimilarityColor(0.8)).toContain('green')
-      expect(getSimilarityColor(0.7)).toContain('green')
+    it('should return the success token for high scores', () => {
+      expect(getSimilarityColor(0.8)).toContain('status-success')
+      expect(getSimilarityColor(0.7)).toContain('status-success')
     })
 
-    it('should return yellow for medium scores', () => {
-      expect(getSimilarityColor(0.6)).toContain('yellow')
-      expect(getSimilarityColor(0.5)).toContain('yellow')
+    it('should return the warning token for medium scores', () => {
+      expect(getSimilarityColor(0.6)).toContain('status-warning')
+      expect(getSimilarityColor(0.5)).toContain('status-warning')
     })
 
-    it('should return gray for low scores', () => {
-      expect(getSimilarityColor(0.3)).toContain('gray')
+    it('should return the earth (neutral) token for low scores', () => {
+      expect(getSimilarityColor(0.3)).toContain('earth')
     })
   })
 

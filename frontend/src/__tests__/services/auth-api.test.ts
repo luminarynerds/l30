@@ -16,7 +16,6 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import * as apiClient from '@/lib/api-client'
-import { AUTH_CONFIG } from '@/constants/authConfig'
 import {
   login,
   register,
@@ -54,9 +53,12 @@ describe('Auth API', () => {
       const result = await login('test@example.com', 'password123')
 
       expect(result).toEqual(mockResponse)
+      // login() Turnstile-gates itself (#882) — it pre-serializes the body
+      // and sets Content-Type explicitly rather than letting fetchApi do it.
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/auth/login', {
         method: 'POST',
-        body: { email: 'test@example.com', password: 'password123' },
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'test@example.com', password: 'password123', turnstile_token: undefined }),
       })
     })
 
@@ -66,86 +68,82 @@ describe('Auth API', () => {
       await login('user@test.com', 'mypassword')
 
       const call = vi.mocked(apiClient.fetchApi).mock.calls[0]!
-      const body = call[1]?.body as { email: string; password: string }
+      const body = JSON.parse(call[1]?.body as string) as { email: string; password: string }
       expect(body.email).toBe('user@test.com')
       expect(body.password).toBe('mypassword')
     })
 
-    it('should throw AuthError for locked account (423)', async () => {
+    // Error-message layering: auth-api throws terse AuthErrors; the warm
+    // patron-facing copy (AUTH_CONFIG.ERROR_MESSAGES) is applied at the UI
+    // layer by utils/authErrors.normalizeAuthError (used by LoginPage).
+
+    it('should throw fixed locked-account message for 423, ignoring detail', async () => {
       const apiError = { status: 423, detail: 'Account locked' }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(login('locked@test.com', 'password')).rejects.toThrow('Account locked')
+      await expect(login('locked@test.com', 'password')).rejects.toThrow(
+        'Account is temporarily locked. Please try again later.'
+      )
     })
 
-    it('should throw AuthError with config message for locked account without detail', async () => {
+    it('should throw fixed locked-account message for 423 without detail', async () => {
       const apiError = { status: 423 }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
       await expect(login('locked@test.com', 'password')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED
+        'Account is temporarily locked. Please try again later.'
       )
     })
 
-    it('should throw AuthError for too many attempts (429)', async () => {
+    it('should throw fixed rate-limit message for 429', async () => {
       const apiError = { status: 429, detail: 'Rate limited' }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
       await expect(login('test@test.com', 'password')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.RATE_LIMITED
+        'Too many login attempts. Please wait a minute.'
       )
     })
 
-    it('should throw AuthError with user-friendly message for invalid credentials (401)', async () => {
+    it('should pass through the API detail for invalid credentials (401)', async () => {
       const apiError = { status: 401, detail: 'Invalid credentials' }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(login('test@test.com', 'wrongpassword')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.INVALID_CREDENTIALS
-      )
+      await expect(login('test@test.com', 'wrongpassword')).rejects.toThrow('Invalid credentials')
     })
 
-    it('should throw AuthError with config message when no detail provided for 401', async () => {
+    it("should fall back to 'Login failed' for 401 without detail", async () => {
       const apiError = { status: 401 }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(login('test@test.com', 'password')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.INVALID_CREDENTIALS
-      )
+      await expect(login('test@test.com', 'password')).rejects.toThrow('Login failed')
     })
 
-    it('should throw AuthError for server errors (500+)', async () => {
+    it('should pass through the API detail for server errors (500+)', async () => {
       const apiError = { status: 500, detail: 'Internal server error' }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(login('test@test.com', 'password')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.SERVER_ERROR
-      )
+      await expect(login('test@test.com', 'password')).rejects.toThrow('Internal server error')
     })
 
-    it('should throw AuthError with network message for TypeError', async () => {
+    it('should rethrow non-API errors (network TypeError) unchanged', async () => {
       const networkError = new TypeError('Failed to fetch')
       vi.mocked(apiClient.fetchApi).mockRejectedValue(networkError)
       vi.mocked(apiClient.isApiError).mockReturnValue(false)
 
-      await expect(login('test@test.com', 'password')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.NETWORK_ERROR
-      )
+      await expect(login('test@test.com', 'password')).rejects.toThrow(networkError)
     })
 
-    it('should throw AuthError with generic message for unknown errors', async () => {
+    it('should rethrow unknown errors unchanged', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Something unexpected'))
       vi.mocked(apiClient.isApiError).mockReturnValue(false)
 
-      await expect(login('test@test.com', 'password')).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED
-      )
+      await expect(login('test@test.com', 'password')).rejects.toThrow('Something unexpected')
     })
   })
 
@@ -211,32 +209,26 @@ describe('Auth API', () => {
       await expect(register(validRegistrationData)).rejects.toThrow('Password too weak')
     })
 
-    it('should throw AuthError with config message when no detail provided', async () => {
+    it("should fall back to 'Registration failed' when no detail provided", async () => {
       const apiError = { status: 500 }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(register(validRegistrationData)).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.GENERIC_REGISTER_FAILED
-      )
+      await expect(register(validRegistrationData)).rejects.toThrow('Registration failed')
     })
 
-    it('should throw AuthError with network message for TypeError', async () => {
+    it('should rethrow non-API errors (network TypeError) unchanged', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new TypeError('Failed to fetch'))
       vi.mocked(apiClient.isApiError).mockReturnValue(false)
 
-      await expect(register(validRegistrationData)).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.NETWORK_ERROR
-      )
+      await expect(register(validRegistrationData)).rejects.toThrow('Failed to fetch')
     })
 
-    it('should throw AuthError with generic message for unknown errors', async () => {
+    it('should rethrow unknown errors unchanged', async () => {
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Connection refused'))
       vi.mocked(apiClient.isApiError).mockReturnValue(false)
 
-      await expect(register(validRegistrationData)).rejects.toThrow(
-        AUTH_CONFIG.ERROR_MESSAGES.GENERIC_REGISTER_FAILED
-      )
+      await expect(register(validRegistrationData)).rejects.toThrow('Connection refused')
     })
   })
 

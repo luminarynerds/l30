@@ -8,15 +8,18 @@ import { screen, waitFor } from "@testing-library/react"
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
 import { renderHook, act } from '@testing-library/react'
+import { createMockLocalStorage } from './utils/mock-helpers'
 
 // Content density types
 type ContentDensity = 'spacious' | 'comfortable' | 'compact'
+
+const VALID_DENSITIES: ContentDensity[] = ['spacious', 'comfortable', 'compact']
 
 // Hook for managing content density - to be implemented
 const useContentDensity = (initialDensity: ContentDensity = 'comfortable') => {
   const [density, setDensity] = useState<ContentDensity>(() => {
     const stored = localStorage.getItem('contentDensity')
-    return (stored as ContentDensity) || initialDensity
+    return stored && VALID_DENSITIES.includes(stored as ContentDensity) ? (stored as ContentDensity) : initialDensity
   })
 
   const updateDensity = (newDensity: ContentDensity) => {
@@ -66,7 +69,11 @@ const ContentDensitySelector = () => {
 
 describe('Content Density', () => {
   beforeEach(() => {
-    localStorage.clear()
+    // The global setup.ts localStorage mock is a set of bare vi.fn() stubs
+    // with no backing store (getItem always returns undefined), so it can't
+    // round-trip a real value. Swap in the working mock-helpers implementation
+    // for this file's tests, which actually persist what's written to them.
+    Object.defineProperty(window, 'localStorage', { value: createMockLocalStorage(), configurable: true })
     document.documentElement.removeAttribute('data-content-density')
   })
 
