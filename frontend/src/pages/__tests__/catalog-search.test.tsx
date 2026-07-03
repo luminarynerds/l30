@@ -779,13 +779,6 @@ describe('Catalog Search', () => {
       // CatalogResultsList is supposed to show "Clear all filters" only when
       // filters are active, and plain "Clear search" for a bare text search
       // (CatalogResultsList.tsx:417-418, hasActiveFilters ? ... : ...).
-      // KNOWN REGRESSION (see report): useCatalogSearch.ts:307 computes
-      // hasActiveFilters via `Object.values(filters).some(v => v)`, but
-      // CatalogFilters always carries subject_facets/author_facets/series_facets
-      // as `[]` — an empty array is a truthy *value*, so this is always true
-      // regardless of any real filter selection. The button therefore always
-      // reads "Clear all filters", never "Clear search". Left failing
-      // intentionally per batch policy (real bug, not a stale test).
       await waitFor(() => {
         expect(screen.getByRole('button', { name: /^clear search$/i })).toBeInTheDocument()
       })
@@ -942,12 +935,8 @@ describe('Catalog Search', () => {
       // With no query and no filters, CatalogPageContent is supposed to show
       // CatalogLandingPanel's "browse by format" chip row (role="group",
       // aria-label catalog.browseByFormat -> CatalogFormatChips.tsx:29).
-      // KNOWN REGRESSION (see report): the landing panel is gated on
-      // `!activeQuery && !hasActiveFilters` (CatalogPageContent.tsx:551), and
-      // hasActiveFilters is never false (useCatalogSearch.ts:307 — see the
-      // "Clear search" button test above for the mechanism), so the landing
-      // panel never renders and this group is never found. Left failing
-      // intentionally per batch policy (real bug, not a stale test).
+      // The landing panel is gated on `!activeQuery && !hasActiveFilters`
+      // (CatalogPageContent.tsx:551).
       const formatGroup = screen.getByRole('group', { name: /format/i })
       expect(formatGroup).toBeInTheDocument()
       const chipButtons = within(formatGroup).getAllByRole('button')
