@@ -13104,6 +13104,16 @@
   "reservationDetailModal": {
     "confirmRejectTitle": "¿Rechazar reserva?",
     "confirmRejectBody": "¿Rechazar esta reserva de {{patron}}? Se le notificará por correo electrónico y esta acción no se puede deshacer.",
-    "confirmRejectLabel": "Rechazar reserva"
+    "confirmRejectLabel": "Rechazar reserva",
+    "rejectReasonLabel": "Motivo del rechazo",
+    "reasonCode": {
+      "scheduleConflict": "Conflicto de horario",
+      "capacityExceeded": "Capacidad excedida",
+      "incompleteInformation": "Información incompleta",
+      "priorPolicyViolation": "Infracción previa de la política",
+      "feeUnpaid": "Cuota impaga",
+      "outOfHours": "Fuera del horario de atención",
+      "other": "Otro"
+    }
   }
 }
