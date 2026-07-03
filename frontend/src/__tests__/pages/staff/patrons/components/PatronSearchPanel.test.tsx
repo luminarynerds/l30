@@ -6,6 +6,7 @@ import { render, waitFor } from "@testing-library/react"
 import { describe, it, expect, vi } from "vitest"
 import { PatronSearchPanel } from "@/pages/staff/patrons/components/PatronSearchPanel"
 import { I18nProvider } from "@/i18n/I18nContext"
+import { BrandingProvider } from "@/contexts/BrandingContext"
 
 const defaultAdvancedProps = {
   advancedFilters: {},
@@ -18,7 +19,7 @@ function renderPanel(searchQuery = "") {
   const onDebouncedSearch = vi.fn()
 
   const utils = render(
-    <I18nProvider><PatronSearchPanel
+    <BrandingProvider><I18nProvider><PatronSearchPanel
       searchQuery={searchQuery}
       onSearchQueryChange={vi.fn()}
       statusFilter="all"
@@ -28,7 +29,7 @@ function renderPanel(searchQuery = "") {
       onDebouncedSearch={onDebouncedSearch}
       {...defaultAdvancedProps}
     />
-    </I18nProvider>
+    </I18nProvider></BrandingProvider>
   )
 
   return { ...utils, onDebouncedSearch }
@@ -47,7 +48,7 @@ describe("PatronSearchPanel", () => {
     const { onDebouncedSearch, rerender } = renderPanel("")
 
     rerender(
-      <I18nProvider>
+      <BrandingProvider><I18nProvider>
         <PatronSearchPanel
           searchQuery="alex"
           onSearchQueryChange={vi.fn()}
@@ -58,7 +59,7 @@ describe("PatronSearchPanel", () => {
           onDebouncedSearch={onDebouncedSearch}
           {...defaultAdvancedProps}
         />
-      </I18nProvider>
+      </I18nProvider></BrandingProvider>
     )
 
     await waitFor(() => {
@@ -71,7 +72,7 @@ describe("PatronSearchPanel", () => {
     const nextCallback = vi.fn()
 
     const { rerender } = render(
-      <I18nProvider>
+      <BrandingProvider><I18nProvider>
         <PatronSearchPanel
           searchQuery="alex"
           onSearchQueryChange={vi.fn()}
@@ -82,11 +83,11 @@ describe("PatronSearchPanel", () => {
           onDebouncedSearch={initialCallback}
           {...defaultAdvancedProps}
         />
-      </I18nProvider>
+      </I18nProvider></BrandingProvider>
     )
 
     rerender(
-      <I18nProvider>
+      <BrandingProvider><I18nProvider>
         <PatronSearchPanel
           searchQuery="alex"
           onSearchQueryChange={vi.fn()}
@@ -97,7 +98,7 @@ describe("PatronSearchPanel", () => {
           onDebouncedSearch={nextCallback}
           {...defaultAdvancedProps}
         />
-      </I18nProvider>
+      </I18nProvider></BrandingProvider>
     )
 
     await new Promise((resolve) => setTimeout(resolve, 450))

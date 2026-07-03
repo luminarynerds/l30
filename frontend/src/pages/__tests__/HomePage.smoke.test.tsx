@@ -53,6 +53,9 @@ vi.mock('@/contexts/OrganizationFeaturesContext', () => ({
 }))
 vi.mock('@/contexts/BrandingContext', () => ({
   useBrandingContext: () => ({ setupComplete: true }),
+  // PlanYourVisit (lazy-loaded inside HomePage, see mechanism note below)
+  // calls the separate useBranding() hook, not useBrandingContext().
+  useBranding: () => ({ quiet_hours: null, sensory_friendly_times: null, low_stim_seating: null }),
 }))
 vi.mock('@/i18n/I18nContext', () => ({
   useTranslation: () => ({

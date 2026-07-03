@@ -6,6 +6,13 @@
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { BrandingProvider } from '@/contexts/BrandingContext'
+// Real I18nProvider (not the '@/i18n' barrel mocked below) — useI18nSync
+// (invoked internally by UnifiedAccessibilityProvider) imports useTranslation
+// from '@/i18n/I18nContext' directly, a different module than the '@/i18n'
+// barrel AdminLessonEditorPage itself uses, so it needs the real provider.
+import { I18nProvider } from '@/i18n/I18nContext'
+import { UnifiedAccessibilityProvider } from '@/features/accessibility/context/UnifiedAccessibilityContext'
 
 // AdminShell pulls in AuthContext + Preferences + sidebar config -- stub.
 vi.mock('@/components/shells', () => ({
@@ -45,6 +52,7 @@ const { stableI18n } = vi.hoisted(() => {
 })
 vi.mock('@/i18n', () => ({
   useTranslation: () => stableI18n,
+  t: stableI18n.t,
 }))
 
 // MediaUploadField is not the SUT; stub it.
@@ -110,12 +118,18 @@ const VIDEO_LESSON_FIXTURE = {
 function renderEditor() {
   return render(
     <MemoryRouter initialEntries={['/staff/admin/courses/42/lessons/7']}>
-      <Routes>
-        <Route
-          path="/staff/admin/courses/:courseId/lessons/:lessonId"
-          element={<AdminLessonEditorPage />}
-        />
-      </Routes>
+      <BrandingProvider>
+        <I18nProvider>
+          <UnifiedAccessibilityProvider>
+            <Routes>
+              <Route
+                path="/staff/admin/courses/:courseId/lessons/:lessonId"
+                element={<AdminLessonEditorPage />}
+              />
+            </Routes>
+          </UnifiedAccessibilityProvider>
+        </I18nProvider>
+      </BrandingProvider>
     </MemoryRouter>,
   )
 }

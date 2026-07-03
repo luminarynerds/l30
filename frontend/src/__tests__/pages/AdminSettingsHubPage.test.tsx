@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
 import { I18nProvider } from "@/i18n/I18nContext";
+import { OrganizationFeaturesProvider } from "@/contexts/OrganizationFeaturesContext";
 import type { HubCategory } from "@/components/navigation/NavigationHub";
 
 const capturedProps: { current: Record<string, unknown> | null } = { current: null };
@@ -50,7 +51,9 @@ describe("AdminSettingsHubPage i18n structural", () => {
     const { default: AdminSettingsHubPage } = await import("@/pages/AdminSettingsHubPage");
     render(
       <I18nProvider>
-        <AdminSettingsHubPage />
+        <OrganizationFeaturesProvider>
+          <AdminSettingsHubPage />
+        </OrganizationFeaturesProvider>
       </I18nProvider>,
     );
 

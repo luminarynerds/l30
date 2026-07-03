@@ -35,6 +35,7 @@ vi.mock('@/i18n', () => ({
     },
     i18n: { language: 'en' },
   }),
+  useLanguage: () => ({ language: 'en', setLanguage: vi.fn(), isRTL: false }),
 }))
 
 vi.mock('@/lib/sentry-lazy', () => ({

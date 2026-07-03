@@ -2,9 +2,25 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { render } from "@testing-library/react"
+import { render as rtlRender, type RenderOptions } from "@testing-library/react"
 import { screen } from "@testing-library/react"
+import type { ReactElement, ReactNode } from 'react'
+import { I18nProvider } from '@/i18n/I18nContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
 import { ClosuresList } from '../ClosuresList'
+
+// ClosuresList calls useTranslation(), which now requires I18nProvider (and
+// I18nProvider itself requires BrandingProvider).
+function render(ui: ReactElement, options?: RenderOptions) {
+  return rtlRender(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <BrandingProvider>
+        <I18nProvider>{children}</I18nProvider>
+      </BrandingProvider>
+    ),
+    ...options,
+  })
+}
 
 const mockClosures = [
   {
@@ -58,10 +74,14 @@ describe('ClosuresList', () => {
   })
 
   it('displays closure status indicators', () => {
-    render(<ClosuresList closures={mockClosures} />)
+    const { container } = render(<ClosuresList closures={mockClosures} />)
 
-    // Should show status indicators for completed items
-    const checkCircles = screen.getAllByRole('img', { hidden: true })
+    // Completed-item checkmarks are decorative lucide CheckCircle icons with
+    // no aria-label, so they correctly have no accessible "img" role (bare
+    // <svg> with no role/aria-label is exposed to AT as nothing, which is the
+    // right call here — the adjacent text already carries the meaning).
+    // Assert on the rendered icon markup instead of a role that doesn't exist.
+    const checkCircles = container.querySelectorAll('.lucide-circle-check-big')
     expect(checkCircles.length).toBeGreaterThan(0)
   })
 
