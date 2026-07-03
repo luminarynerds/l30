@@ -10446,7 +10446,10 @@
     "logReading": "Log Reading",
     "failedToLogMinutes": "Failed to log minutes",
     "clickLoadToViewReadingMinutes": "Click \"Load\" to view reading minutes for this patron.",
-    "linkedAccounts": "Linked Accounts"
+    "linkedAccounts": "Linked Accounts",
+    "confirmAddMinutesTitle": "Add minutes owed?",
+    "confirmAddMinutesBody": "Add {{minutes}} minutes owed for {{patron}}. New remaining balance: {{balance}} minutes.",
+    "confirmAddMinutesLabel": "Add minutes"
   },
   "patronSearchPanel": {
     "searchByNameEmailOr": "Search by name, email, or library card number...",
@@ -16309,5 +16312,23 @@
     "rateOneStar": "Rate 1 star",
     "rateStars": "Rate {{count}} stars",
     "returnBook": "Return Book"
+  },
+  "pendingFineWaivers": {
+    "confirmApproveTitle": "Approve waiver?",
+    "confirmApproveBody": "Approve waiver of {{amount}} for {{patron}}? This posts to their account.",
+    "confirmApproveLabel": "Approve waiver",
+    "confirmRejectTitle": "Reject waiver?",
+    "confirmRejectBody": "Reject waiver of {{amount}} for {{patron}}? The fine will remain on their account.",
+    "confirmRejectLabel": "Reject waiver"
+  },
+  "customReportBuilder": {
+    "confirmDeleteTitle": "Delete template?",
+    "confirmDeleteBody": "Delete report template \"{{name}}\"? This can't be undone.",
+    "confirmDeleteLabel": "Delete template"
+  },
+  "reservationDetailModal": {
+    "confirmRejectTitle": "Reject reservation?",
+    "confirmRejectBody": "Reject this reservation for {{patron}}? They'll be notified by email, and this can't be undone.",
+    "confirmRejectLabel": "Reject reservation"
   }
 }

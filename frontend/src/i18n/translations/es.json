@@ -8450,7 +8450,10 @@
     "logReading": "Registrar lectura",
     "failedToLogMinutes": "No se pudieron registrar los minutos",
     "clickLoadToViewReadingMinutes": "Haga clic en \"Cargar\" para ver los minutos de lectura de este usuario.",
-    "linkedAccounts": "Cuentas vinculadas"
+    "linkedAccounts": "Cuentas vinculadas",
+    "confirmAddMinutesTitle": "¿Añadir minutos debidos?",
+    "confirmAddMinutesBody": "Añadir {{minutes}} minutos debidos para {{patron}}. Nuevo saldo restante: {{balance}} minutos.",
+    "confirmAddMinutesLabel": "Añadir minutos"
   },
   "patronSearchPanel": {
     "searchByNameEmailOr": "Search by name, email, or library card number...",
@@ -13084,5 +13087,23 @@
     "rateOneStar": "Calificar 1 estrella",
     "rateStars": "Calificar {{count}} estrellas",
     "returnBook": "Devolver libro"
+  },
+  "pendingFineWaivers": {
+    "confirmApproveTitle": "¿Aprobar exención?",
+    "confirmApproveBody": "¿Aprobar la exención de {{amount}} para {{patron}}? Esto se aplicará a su cuenta.",
+    "confirmApproveLabel": "Aprobar exención",
+    "confirmRejectTitle": "¿Rechazar exención?",
+    "confirmRejectBody": "¿Rechazar la exención de {{amount}} para {{patron}}? La multa permanecerá en su cuenta.",
+    "confirmRejectLabel": "Rechazar exención"
+  },
+  "customReportBuilder": {
+    "confirmDeleteTitle": "¿Eliminar plantilla?",
+    "confirmDeleteBody": "¿Eliminar la plantilla de informe \"{{name}}\"? Esta acción no se puede deshacer.",
+    "confirmDeleteLabel": "Eliminar plantilla"
+  },
+  "reservationDetailModal": {
+    "confirmRejectTitle": "¿Rechazar reserva?",
+    "confirmRejectBody": "¿Rechazar esta reserva de {{patron}}? Se le notificará por correo electrónico y esta acción no se puede deshacer.",
+    "confirmRejectLabel": "Rechazar reserva"
   }
 }
