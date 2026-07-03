@@ -10,13 +10,30 @@
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import { render } from "@testing-library/react"
+import { render as rtlRender, type RenderOptions } from "@testing-library/react"
 import { screen } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
+import type { ReactElement, ReactNode } from 'react'
 import { Button } from '../Button'
 import { Home, ChevronRight } from 'lucide-react'
 import { t } from '@/i18n'
+import { I18nProvider } from '@/i18n/I18nContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
+
+// Button now calls useTranslation() for its loading-state copy, so it needs
+// I18nProvider (which itself needs BrandingProvider) in the tree. Wrapping
+// here instead of touching every call site below.
+function render(ui: ReactElement, options?: RenderOptions) {
+  return rtlRender(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <BrandingProvider>
+        <I18nProvider>{children}</I18nProvider>
+      </BrandingProvider>
+    ),
+    ...options,
+  })
+}
 
 describe('Button Component', () => {
   describe('Rendering', () => {

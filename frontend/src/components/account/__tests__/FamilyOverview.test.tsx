@@ -6,19 +6,42 @@
  * Tests for FamilyOverview component
  */
 
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, waitFor, fireEvent, type RenderOptions } from '@testing-library/react';
+import type { ReactElement, ReactNode } from 'react';
+import { I18nProvider } from '@/i18n/I18nContext';
+import { BrandingProvider } from '@/contexts/BrandingContext';
 import { FamilyOverview } from '../FamilyOverview';
 
+// FamilyOverview calls useTranslation(), which now requires I18nProvider
+// (and I18nProvider itself requires BrandingProvider).
+function render(ui: ReactElement, options?: RenderOptions) {
+  return rtlRender(ui, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <BrandingProvider>
+        <I18nProvider>{children}</I18nProvider>
+      </BrandingProvider>
+    ),
+    ...options,
+  });
+}
+
 // Mock fetch
-global.fetch = jest.fn();
+global.fetch = vi.fn();
+
+// Minimal fake Response -- these tests only ever read `.ok` and `.json()`.
+// vi.mocked(global.fetch) types its resolved value as a real `Response`,
+// which the plain `{ ok, json }` object literals don't satisfy structurally.
+function fakeResponse<T>(ok: boolean, data: T): Response {
+  return { ok, json: async () => data } as Response
+}
 
 describe('FamilyOverview', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('renders loading state initially', () => {
-    (global.fetch as jest.Mock).mockImplementation(
+    vi.mocked(global.fetch).mockImplementation(
       () => new Promise(() => {}) // Never resolves
     );
 
@@ -61,10 +84,7 @@ describe('FamilyOverview', () => {
       total_fines_amount: 0,
     };
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockData,
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, mockData));
 
     render(<FamilyOverview />);
 
@@ -75,10 +95,7 @@ describe('FamilyOverview', () => {
   });
 
   it('renders error state on fetch failure', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ detail: 'Error loading data' }),
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(false, { detail: 'Error loading data' }));
 
     render(<FamilyOverview />);
 
@@ -103,10 +120,7 @@ describe('FamilyOverview', () => {
       total_fines_amount: 0,
     };
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockData,
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, mockData));
 
     render(<FamilyOverview />);
 
@@ -149,10 +163,7 @@ describe('FamilyOverview', () => {
       total_fines_amount: 12.5,
     };
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockData,
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, mockData));
 
     render(<FamilyOverview />);
 
@@ -187,10 +198,7 @@ describe('FamilyOverview', () => {
       total_fines_amount: 0,
     };
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockData,
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, mockData));
 
     render(<FamilyOverview />);
 
@@ -215,12 +223,9 @@ describe('FamilyOverview', () => {
       total_fines_amount: 0,
     };
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockData,
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, mockData));
 
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     render(<FamilyOverview onClose={onClose} />);
 
     await waitFor(() => {
