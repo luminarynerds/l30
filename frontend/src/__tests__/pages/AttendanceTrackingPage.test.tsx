@@ -217,6 +217,48 @@ describe('AttendanceTrackingPage', () => {
   // ========================================================================
 
   describe('Access Control', () => {
+    it('should allow access to staff', () => {
+      authState.user = { id: 1, email: 'staff@library.org', role: 'staff' }
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <AttendanceTrackingPage />
+        </QueryClientProvider>
+      )
+
+      // StaffLayout renders its own title (mobile sticky h2 + desktop h1)
+      // *and* AdminShell renders a second icon-prefixed h1 for the same
+      // title — jsdom doesn't apply the lg:/hidden breakpoint CSS that
+      // keeps only one visible at a time in a real browser, so all copies
+      // are present in the accessibility tree here.
+      expect(screen.getAllByText('Attendance Tracking').length).toBeGreaterThan(0)
+    })
+
+    it('should allow access to admins', () => {
+      authState.user = { id: 1, email: 'admin@library.org', role: 'admin' }
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <AttendanceTrackingPage />
+        </QueryClientProvider>
+      )
+
+      expect(screen.getAllByText('Attendance Tracking').length).toBeGreaterThan(0)
+    })
+
+    // REGRESSION (not stale-test): StaffLayout (src/components/staff/StaffLayout.tsx)
+    // added `if (!user || (user.role === 'patron' && !user.is_board_member)) return null`
+    // in 05-08 commit a665e91fe ("fix: board member access to staff portal and
+    // feature flag leak"). AttendanceTrackingPage's own access-denied branch
+    // (its "Staff-Only Area" message, added back in 03-16 commit 9a59812ca) is
+    // rendered *inside* <AdminShell> -> <StaffLayout>, so StaffLayout's blanket
+    // `return null` now swallows that friendly denial message before it ever
+    // reaches the DOM. In the real app a patron or logged-out visitor hitting
+    // this route sees a fully blank page, not "Staff-Only Area" — this pattern
+    // repeats on every one of the 65+ pages that wrap AdminShell with an
+    // access-denied branch of their own. Left failing/red per policy; needs a
+    // real fix to StaffLayout (e.g. render a lightweight denial fallback
+    // instead of null) rather than a test-side workaround.
     it('should deny access to patrons', () => {
       authState.user = { id: 1, email: 'patron@example.com', role: 'patron' }
 
@@ -229,30 +271,9 @@ describe('AttendanceTrackingPage', () => {
       expect(screen.getByText(/Staff-Only Area/i)).toBeInTheDocument()
     })
 
-    it('should allow access to staff', () => {
-      authState.user = { id: 1, email: 'staff@library.org', role: 'staff' }
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <AttendanceTrackingPage />
-        </QueryClientProvider>
-      )
-
-      expect(screen.getByText('Attendance Tracking')).toBeInTheDocument()
-    })
-
-    it('should allow access to admins', () => {
-      authState.user = { id: 1, email: 'admin@library.org', role: 'admin' }
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <AttendanceTrackingPage />
-        </QueryClientProvider>
-      )
-
-      expect(screen.getByText('Attendance Tracking')).toBeInTheDocument()
-    })
-
+    // REGRESSION: see comment on 'should deny access to patrons' above — same
+    // StaffLayout `return null` swallows the denial message for logged-out
+    // visitors too.
     it('should deny access when not logged in', () => {
       authState.user = null
 
@@ -278,8 +299,10 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      expect(screen.getByText('Attendance Tracking')).toBeInTheDocument()
-      expect(screen.getByText(/no more paper sheets/i)).toBeInTheDocument()
+      // See "should allow access to staff" above re: title rendering twice
+      // (StaffLayout + AdminShell both render it; not CSS-filtered in jsdom).
+      expect(screen.getAllByText('Attendance Tracking').length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/no more paper sheets/i).length).toBeGreaterThan(0)
     })
 
     it('should render all four tabs', () => {
@@ -445,8 +468,11 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      // Should show loading spinner (Loader2 component)
-      const spinners = document.querySelectorAll('.animate-spin')
+      // Should show loading spinner (Loader2 component). The spin utility is
+      // applied via the `motion-safe:` variant (respects prefers-reduced-motion,
+      // #c0cd846b3 style-guide pass), so the class token is
+      // "motion-safe:animate-spin", not a bare "animate-spin".
+      const spinners = document.querySelectorAll('[class*="animate-spin"]')
       expect(spinners.length).toBeGreaterThan(0)
     })
   })
@@ -480,10 +506,18 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should display sessions list', async () => {
-      // First call returns dashboard, subsequent calls return sessions
-      mockFetch
-        .mockResolvedValueOnce({ ok: true, json: async () => mockDashboard })
-        .mockResolvedValue({ ok: true, json: async () => mockSessionsList })
+      // Route by URL rather than call order: the page shell fires several
+      // unrelated background fetches on mount (hub-favorites, branding,
+      // etc.) before the attendance dashboard call, so a plain
+      // mockResolvedValueOnce("first call = dashboard") hands the dashboard
+      // endpoint the sessions-list shape instead — which is missing
+      // method_distribution/age_distribution and crashes DashboardTab.
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
+        ok: true,
+        json: async () => /sessions/.test(url) && !/dashboard/.test(url)
+          ? mockSessionsList
+          : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 

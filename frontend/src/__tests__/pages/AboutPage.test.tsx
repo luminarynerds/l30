@@ -187,10 +187,12 @@ describe('AboutPage', () => {
   it('should render staff members section with staff from API', async () => {
     render(<AboutPage />)
 
+    // AboutLibraryContent abbreviates staff last names to an initial for
+    // privacy (formatDisplayName, #270): "Alice Example" -> "Alice E.".
     await waitFor(() => {
-      expect(screen.getByText('Alice Example')).toBeInTheDocument()
+      expect(screen.getByText('Alice E.')).toBeInTheDocument()
     })
-    expect(screen.getByText('Bob Example')).toBeInTheDocument()
+    expect(screen.getByText('Bob E.')).toBeInTheDocument()
   })
 
   it('should display library locations from API', async () => {
@@ -205,9 +207,10 @@ describe('AboutPage', () => {
   it('should display roadmap/timeline years', async () => {
     render(<AboutPage />)
 
-    // The rewritten AboutPage uses a roadmap with quarter markers
+    // The "Coming Up" roadmap (about-roadmap section) uses season markers,
+    // not quarter labels: Summer/Fall/Winter 2026, then 2027.
     await waitFor(() => {
-      expect(screen.getAllByText(/Q2 2026/i).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/Summer 2026/i).length).toBeGreaterThan(0)
     })
     expect(screen.getAllByText(/2027/i).length).toBeGreaterThan(0)
   })

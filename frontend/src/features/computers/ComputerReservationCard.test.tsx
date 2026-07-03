@@ -34,6 +34,7 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={baseComputer}
         onReserve={vi.fn()}
+        onStartSession={vi.fn()}
         isAvailable
       />
     )
@@ -46,6 +47,7 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={{ ...baseComputer, has_screen_reader: true }}
         onReserve={vi.fn()}
+        onStartSession={vi.fn()}
         isAvailable
       />
     )
@@ -59,10 +61,11 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={baseComputer}
         onReserve={vi.fn()}
+        onStartSession={vi.fn()}
         isAvailable
       />
     )
-    const button = screen.getByRole('button')
+    const button = screen.getByRole('button', { name: /reserve computer/i })
     expect(button).not.toBeDisabled()
   })
 
@@ -71,6 +74,7 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={baseComputer}
         onReserve={vi.fn()}
+        onStartSession={vi.fn()}
         isAvailable={false}
       />
     )
@@ -83,12 +87,13 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={baseComputer}
         onReserve={onReserve}
+        onStartSession={vi.fn()}
         isAvailable
       />
     )
     const select = screen.getByRole('combobox') as HTMLSelectElement
     fireEvent.change(select, { target: { value: '30' } })
-    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button', { name: /reserve computer/i }))
     expect(onReserve).toHaveBeenCalledTimes(1)
     expect(onReserve.mock.calls[0]![0]).toBe(1)
     expect(onReserve.mock.calls[0]![1]).toBeInstanceOf(Date)
@@ -101,10 +106,11 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={baseComputer}
         onReserve={onReserve}
+        onStartSession={vi.fn()}
         isAvailable
       />
     )
-    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button', { name: /reserve computer/i }))
     expect(onReserve).toHaveBeenCalledTimes(1)
     const [computerId, startTime, duration] = onReserve.mock.calls[0]!
     expect(computerId).toBe(1)
@@ -117,6 +123,7 @@ describe('ComputerReservationCard', () => {
       <ComputerReservationCard
         computer={baseComputer}
         onReserve={vi.fn()}
+        onStartSession={vi.fn()}
         isAvailable
       />
     )

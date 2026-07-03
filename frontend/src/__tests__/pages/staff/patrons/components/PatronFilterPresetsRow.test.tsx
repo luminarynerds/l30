@@ -72,11 +72,13 @@ describe("PatronFilterPresetsRow", () => {
     const userId = 42
     render(<Harness userId={userId} />)
 
-    // I18nProvider in tests doesn't hydrate translations — text equals the i18n key.
-    fireEvent.click(screen.getByText("staffPatrons.presets.saveCurrent"))
-    const input = screen.getByLabelText("staffPatrons.presets.nameAria") as HTMLInputElement
+    // The English catalog loads synchronously (only non-en languages lazy-load
+    // in I18nProvider), so this harness's I18nProvider DOES hydrate real
+    // translations — query by the current EN copy, not the raw i18n key.
+    fireEvent.click(screen.getByRole("button", { name: /save current view/i }))
+    const input = screen.getByLabelText(/name for this preset/i) as HTMLInputElement
     fireEvent.change(input, { target: { value: "My view" } })
-    fireEvent.click(screen.getByText("staffPatrons.presets.confirmSave"))
+    fireEvent.click(screen.getByRole("button", { name: /^save$/i }))
 
     const raw = window.localStorage.getItem(`patron-presets:${userId}`)
     expect(raw).not.toBeNull()

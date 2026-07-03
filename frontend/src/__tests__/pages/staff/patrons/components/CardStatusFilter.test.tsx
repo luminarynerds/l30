@@ -65,7 +65,7 @@ function buildStats(
 describe("PatronSearchPanel cardStatus filter", () => {
   it("renders the cardStatus select when advanced panel opens", () => {
     const { container } = renderPanel()
-    fireEvent.click(screen.getByText(/advancedFilters/i))
+    fireEvent.click(screen.getByRole("button", { name: /advanced filters/i }))
     const select = container.querySelector(
       "#patron-card-status-filter"
     ) as HTMLSelectElement | null
@@ -75,7 +75,7 @@ describe("PatronSearchPanel cardStatus filter", () => {
 
   it("emits cardStatus when the select changes", () => {
     const { onChange, container } = renderPanel()
-    fireEvent.click(screen.getByText(/advancedFilters/i))
+    fireEvent.click(screen.getByRole("button", { name: /advanced filters/i }))
     const select = container.querySelector(
       "#patron-card-status-filter"
     ) as HTMLSelectElement
@@ -87,7 +87,7 @@ describe("PatronSearchPanel cardStatus filter", () => {
     const { onChange, container } = renderPanel({
       advancedFilters: { cardStatus: "expired" },
     })
-    fireEvent.click(screen.getByText(/advancedFilters/i))
+    fireEvent.click(screen.getByRole("button", { name: /advanced filters/i }))
     const select = container.querySelector(
       "#patron-card-status-filter"
     ) as HTMLSelectElement

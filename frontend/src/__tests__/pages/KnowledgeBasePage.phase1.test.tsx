@@ -17,9 +17,13 @@ vi.mock('@/api/knowledge-base-api', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('@/api/knowledge-base-api')
   return {
     ...actual,
+    // Advanced category/type dropdown filters only render once the corpus is
+    // large enough to need them (showAdvancedFilters = totalEntryCount > 25,
+    // KnowledgeBasePage.tsx, #1517) — small counts here would keep the
+    // dropdowns hidden and the comboboxes below unfindable.
     getKnowledgeBaseCategoryCounts: vi.fn().mockResolvedValue({
-      categories: { 'Borrowing & Returns': 5, 'Digital Resources': 2, 'Reading Programs': 1 },
-      types: { faq: 4, guide: 3, 'read-alike': 1 },
+      categories: { 'Borrowing & Returns': 15, 'Digital Resources': 8, 'Reading Programs': 5 },
+      types: { faq: 15, guide: 8, 'read-alike': 5 },
     }),
     getKnowledgeBaseEntries: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     getKnowledgeBaseEntry: vi.fn().mockResolvedValue(null),

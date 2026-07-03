@@ -264,7 +264,7 @@ describe('ErrorBoundary Accessibility', () => {
       )
 
       const tryAgainButton = screen.getByRole('button', { name: /try again/i })
-      const goHomeButton = screen.getByRole('button', { name: /go home/i })
+      const goHomeButton = screen.getByRole('button', { name: /go to home/i })
 
       // Tab to first button
       await user.tab()
@@ -287,19 +287,19 @@ describe('ErrorBoundary Accessibility', () => {
 
       expect(screen.getByRole('alert')).toBeInTheDocument()
 
-      const tryAgainButton = screen.getByRole('button', { name: /try again/i })
-
-      // Fix the error before retrying
+      // Fix the error, then update the children the boundary holds, before
+      // resetting -- otherwise "Try Again" re-renders the still-throwing
+      // child and immediately re-triggers the boundary with a fresh button,
+      // detaching the reference this test would otherwise click.
       shouldThrow = false
-
-      await user.click(tryAgainButton)
-
-      // After reset, the error boundary should attempt to render children again
       rerender(
         <ErrorBoundary>
           <ThrowError shouldThrow={shouldThrow} />
         </ErrorBoundary>
       )
+
+      const tryAgainButton = screen.getByRole('button', { name: /try again/i })
+      await user.click(tryAgainButton)
 
       await waitFor(() => {
         expect(screen.getByText('Working component')).toBeInTheDocument()
@@ -320,8 +320,12 @@ describe('ErrorBoundary Accessibility', () => {
 
       await user.keyboard('{Enter}')
 
-      // Button should be clickable
-      expect(tryAgainButton).toBeInTheDocument()
+      // The child still throws, so activating "Try Again" resets the
+      // boundary, which immediately re-catches and remounts a fresh error
+      // UI. Assert the boundary recovered to *a* focusable Try Again
+      // button (the fixture's intended keyboard-activation contract),
+      // not the stale pre-click element reference.
+      expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
     })
 
     it('Try Again button can be activated with Space key', async () => {
@@ -338,7 +342,7 @@ describe('ErrorBoundary Accessibility', () => {
 
       await user.keyboard(' ')
 
-      expect(tryAgainButton).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
     })
 
     it('buttons have descriptive aria-labels', () => {
@@ -452,16 +456,18 @@ describe('ErrorBoundary Accessibility', () => {
         </ErrorBoundary>
       )
 
-      const resetButton = screen.getByRole('button', { name: 'Custom Reset' })
-
+      // Fix the error, then update the children the boundary holds, before
+      // resetting -- see "Try Again button resets error state" above for why
+      // the ordering matters (reset-before-rerender re-throws immediately).
       shouldThrow = false
-      await user.click(resetButton)
-
       rerender(
         <ErrorBoundary fallback={customFallback}>
           <ThrowError shouldThrow={shouldThrow} />
         </ErrorBoundary>
       )
+
+      const resetButton = screen.getByRole('button', { name: 'Custom Reset' })
+      await user.click(resetButton)
 
       await waitFor(() => {
         expect(screen.getByText('Working component')).toBeInTheDocument()
@@ -534,7 +540,7 @@ describe('ErrorBoundary Accessibility', () => {
 
       // Two action buttons
       expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /go home/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /go to home/i })).toBeInTheDocument()
     })
 
     it('is fully keyboard operable', async () => {
@@ -551,7 +557,7 @@ describe('ErrorBoundary Accessibility', () => {
       expect(screen.getByRole('button', { name: /try again/i })).toHaveFocus()
 
       await user.tab()
-      expect(screen.getByRole('button', { name: /go home/i })).toHaveFocus()
+      expect(screen.getByRole('button', { name: /go to home/i })).toHaveFocus()
     })
   })
 
