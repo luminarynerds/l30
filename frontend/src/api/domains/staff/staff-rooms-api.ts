@@ -139,6 +139,7 @@ export interface ReservationListResponse {
 export interface ReservationApproval {
   approved: boolean
   rejection_reason?: string
+  rejection_reason_code?: string
   internal_notes?: string
 }
 

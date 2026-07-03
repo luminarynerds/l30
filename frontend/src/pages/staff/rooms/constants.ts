@@ -52,6 +52,32 @@ export const formatStatus = (status: string) => {
   return status.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())
 }
 
+export type RejectionReasonCode =
+  | "schedule_conflict"
+  | "capacity_exceeded"
+  | "incomplete_information"
+  | "prior_policy_violation"
+  | "fee_unpaid"
+  | "out_of_hours"
+  | "other"
+
+// Mirrors backend RejectionReason StrEnum (app/models/room.py). "other" stays
+// last and is the picker's default so staff always send a valid code even if
+// they don't pick one.
+export const REJECTION_REASON_CODES: {
+  value: RejectionReasonCode
+  i18nKey: string
+  fallback: string
+}[] = [
+  { value: "schedule_conflict", i18nKey: "scheduleConflict", fallback: "Scheduling conflict" },
+  { value: "capacity_exceeded", i18nKey: "capacityExceeded", fallback: "Capacity exceeded" },
+  { value: "incomplete_information", i18nKey: "incompleteInformation", fallback: "Incomplete information" },
+  { value: "prior_policy_violation", i18nKey: "priorPolicyViolation", fallback: "Prior policy violation" },
+  { value: "fee_unpaid", i18nKey: "feeUnpaid", fallback: "Unpaid fee" },
+  { value: "out_of_hours", i18nKey: "outOfHours", fallback: "Outside operating hours" },
+  { value: "other", i18nKey: "other", fallback: "Other" },
+]
+
 export const formatDateTime = (dateStr: string, locale: string = "en-US") => {
   const date = new Date(dateStr)
   return date.toLocaleString(locale, {

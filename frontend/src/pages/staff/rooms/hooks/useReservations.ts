@@ -66,10 +66,25 @@ export function useReservations({ token, enabled, filters }: UseReservationsOpti
   }, [refetchAllQuery, refetchPending])
 
   const approveMutation = useMutation({
-    mutationFn: ({ reservationId, approved }: { reservationId: number; approved: boolean }) =>
+    mutationFn: ({
+      reservationId,
+      approved,
+      rejectionReasonCode,
+      rejectionReason,
+    }: {
+      reservationId: number
+      approved: boolean
+      rejectionReasonCode?: string
+      rejectionReason?: string
+    }) =>
       approveReservation(token!, reservationId, {
         approved,
-        ...(approved ? {} : { rejection_reason: "Request denied by staff" }),
+        ...(approved
+          ? {}
+          : {
+              rejection_reason_code: rejectionReasonCode,
+              rejection_reason: rejectionReason,
+            }),
       }),
     onSuccess: () => {
       toast.success("Reservation updated")

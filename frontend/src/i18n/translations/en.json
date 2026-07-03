@@ -16329,6 +16329,16 @@
   "reservationDetailModal": {
     "confirmRejectTitle": "Reject reservation?",
     "confirmRejectBody": "Reject this reservation for {{patron}}? They'll be notified by email, and this can't be undone.",
-    "confirmRejectLabel": "Reject reservation"
+    "confirmRejectLabel": "Reject reservation",
+    "rejectReasonLabel": "Reason for rejection",
+    "reasonCode": {
+      "scheduleConflict": "Scheduling conflict",
+      "capacityExceeded": "Capacity exceeded",
+      "incompleteInformation": "Incomplete information",
+      "priorPolicyViolation": "Prior policy violation",
+      "feeUnpaid": "Unpaid fee",
+      "outOfHours": "Outside operating hours",
+      "other": "Other"
+    }
   }
 }
