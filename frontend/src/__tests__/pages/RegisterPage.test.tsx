@@ -65,6 +65,14 @@ vi.mock('../../contexts/AuthContext', async () => {
   }
 })
 
+// RegisterPage was rewritten (#1484) as an invite-only waiting-list form: it
+// posts to /waitlist via fetchApi directly and no longer uses AuthContext at
+// all. Mock fetchApi so we can drive loading/success/error states.
+const { mockFetchApi } = vi.hoisted(() => ({ mockFetchApi: vi.fn() }))
+vi.mock('@/api/fetchApi', () => ({
+  fetchApi: (...args: unknown[]) => mockFetchApi(...args),
+}))
+
 describe('RegisterPage', () => {
   // Preload English translations. vitest setup.ts does not preload i18n,
   // and assertions like getByText(/Join Our Library/i) / getByLabelText(/First Name/i)
@@ -72,6 +80,7 @@ describe('RegisterPage', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    mockFetchApi.mockResolvedValue({})
   })
 
   const renderRegisterPage = () => {
@@ -89,24 +98,27 @@ describe('RegisterPage', () => {
     it('should render registration page with title', () => {
       renderRegisterPage()
 
-      expect(screen.getByText(/Join Our Library/i)).toBeInTheDocument()
+      // RegisterPage was rewritten (#1484) as an invite-only waiting-list
+      // form ("Join the waiting list"); it no longer creates an account
+      // directly ("Join Our Library" no longer exists on this page).
+      expect(screen.getByRole('heading', { name: /Join the waiting list/i })).toBeInTheDocument()
     })
 
     it('should render all form fields', () => {
       renderRegisterPage()
 
-      // Multi-step flow: step 1 has no confirm-password field.
-      expect(screen.getByLabelText(/First Name/i)).toBeInTheDocument()
-      expect(screen.getByLabelText(/Last Name/i)).toBeInTheDocument()
-      expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument()
-      expect(screen.getByLabelText(/Create a Password/i)).toBeInTheDocument()
+      // Self-serve account creation (name/password fields) moved out of
+      // this page; the waiting-list form only collects an email address.
+      expect(screen.getByLabelText(/Email/i)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Join the waiting list/i })).toBeInTheDocument()
     })
 
     it('should have a continue button on step 1', () => {
       renderRegisterPage()
 
-      // Multi-step: step 1 shows "Continue", step 2 shows "Create Account".
-      expect(screen.getByRole('button', { name: /Continue/i })).toBeInTheDocument()
+      // No more multi-step flow: the single-step form submits directly
+      // with a "Join the waiting list" button (no "Continue" step).
+      expect(screen.getByRole('button', { name: /Join the waiting list/i })).toBeInTheDocument()
     })
 
     // SKIPPED: terms checkbox is on step 2 of multi-step flow, not step 1.
@@ -196,27 +208,41 @@ describe('RegisterPage', () => {
     })
   })
 
-  describe('Password Strength', () => {
-    it('should show password strength indicator', async () => {
+  // RENAMED from "Password Strength": password creation moved off this page
+  // entirely (#1484) — RegisterPage has no password field to measure
+  // strength on. Coverage retargeted to the waiting-list submission
+  // feedback states that replaced it (loading, then success).
+  describe('Submission Feedback', () => {
+    it('should show a loading indicator while submitting', async () => {
       const user = userEvent.setup()
+      let resolveSubmit: (value: unknown) => void = () => {}
+      mockFetchApi.mockImplementation(
+        () => new Promise(resolve => { resolveSubmit = resolve })
+      )
+
       renderRegisterPage()
 
-      await user.type(screen.getByLabelText(/Create a Password/i), 'weak')
+      await user.type(screen.getByLabelText(/Email/i), 'test@example.com')
+      await user.click(screen.getByRole('button', { name: /Join the waiting list/i }))
 
       await waitFor(() => {
-        expect(screen.getByText(/Weak/i)).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Joining/i })).toBeDisabled()
       })
+
+      resolveSubmit({})
     })
 
-    it('should show strong password indicator', async () => {
+    it('should show a confirmation message after successful submission', async () => {
       const user = userEvent.setup()
+      mockFetchApi.mockResolvedValue({})
+
       renderRegisterPage()
 
-      await user.type(screen.getByLabelText(/Create a Password/i), 'StrongP@ssw0rd!')
+      await user.type(screen.getByLabelText(/Email/i), 'test@example.com')
+      await user.click(screen.getByRole('button', { name: /Join the waiting list/i }))
 
       await waitFor(() => {
-        // Labels now include Excellent tier; either label indicates strong.
-        expect(screen.getByText(/Strong|Excellent/i)).toBeInTheDocument()
+        expect(screen.getByRole('status')).toHaveTextContent(/you're on the list/i)
       })
     })
   })
@@ -334,21 +360,22 @@ describe('RegisterPage', () => {
     })
   })
 
-  describe('Password Visibility Toggle', () => {
-    it('should toggle password visibility', async () => {
+  // RENAMED from "Password Visibility Toggle": no password field remains on
+  // this page to have a visibility toggle. Coverage retargeted to the
+  // waiting-list submission's own error-handling behavior.
+  describe('Error Handling', () => {
+    it('should show an error message when the waitlist submission fails', async () => {
       const user = userEvent.setup()
+      mockFetchApi.mockRejectedValue({ message: 'Email already on the waiting list' })
+
       renderRegisterPage()
 
-      const passwordInput = screen.getByLabelText(/Create a Password/i)
-      expect(passwordInput).toHaveAttribute('type', 'password')
+      await user.type(screen.getByLabelText(/Email/i), 'test@example.com')
+      await user.click(screen.getByRole('button', { name: /Join the waiting list/i }))
 
-      const toggleButton = screen.getByRole('button', { name: /Show password/i })
-      await user.click(toggleButton)
-
-      expect(passwordInput).toHaveAttribute('type', 'text')
-
-      await user.click(toggleButton)
-      expect(passwordInput).toHaveAttribute('type', 'password')
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(/Email already on the waiting list/i)
+      })
     })
   })
 
@@ -366,10 +393,8 @@ describe('RegisterPage', () => {
     it('should have proper form labels', () => {
       renderRegisterPage()
 
-      expect(screen.getByLabelText(/First Name/i)).toBeInTheDocument()
-      expect(screen.getByLabelText(/Last Name/i)).toBeInTheDocument()
-      expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument()
-      expect(screen.getByLabelText(/Create a Password/i)).toBeInTheDocument()
+      // Only field remaining on the waiting-list form is Email.
+      expect(screen.getByLabelText(/Email/i)).toBeInTheDocument()
     })
 
     // SKIPPED: HTML5 validation pre-empts JS validation so no accessible

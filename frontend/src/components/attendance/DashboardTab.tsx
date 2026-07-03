@@ -28,6 +28,13 @@ export function DashboardTab() {
     return <p className="text-lsc-dark/70 dark:text-lsc-cream/70 py-8 text-center">{t('attendanceTracking.noDataAvailableYet')}</p>
   }
 
+  // Defensive: guard against a partial/malformed dashboard payload (e.g. an
+  // API contract drift) missing these nested fields — without this, a plain
+  // `Object.entries(undefined)` throws and takes down the whole page (no
+  // error boundary wraps this route).
+  const methodDistribution = dashboard.method_distribution ?? {}
+  const ageDistribution = dashboard.age_distribution ?? {}
+
   const stats = [
     { label: "Today's Sessions", value: dashboard.today_sessions, icon: <CalendarCheck size={20} /> },
     { label: "Today's Attendance", value: dashboard.today_total_attendance, icon: <Users size={20} /> },
@@ -57,12 +64,12 @@ export function DashboardTab() {
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700">
           <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Check-In Methods (30 days)</h3>
-          {Object.entries(dashboard.method_distribution).length > 0 ? (
+          {Object.entries(methodDistribution).length > 0 ? (
             <div className="space-y-2">
-              {Object.entries(dashboard.method_distribution)
+              {Object.entries(methodDistribution)
                 .sort(([, a], [, b]) => (b as number) - (a as number))
                 .map(([method, count]) => {
-                  const total = Object.values(dashboard.method_distribution).reduce(
+                  const total = Object.values(methodDistribution).reduce(
                     (a, b) => (a as number) + (b as number), 0
                   ) as number
                   const pct = total > 0 ? Math.round(((count as number) / total) * 100) : 0
@@ -93,12 +100,12 @@ export function DashboardTab() {
 
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700">
           <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">Age Distribution (30 days)</h3>
-          {Object.entries(dashboard.age_distribution).length > 0 ? (
+          {Object.entries(ageDistribution).length > 0 ? (
             <div className="space-y-2">
-              {AGE_RANGES.filter(({ value }) => dashboard.age_distribution[value])
+              {AGE_RANGES.filter(({ value }) => ageDistribution[value])
                 .map(({ value, label }) => {
-                  const count = dashboard.age_distribution[value] || 0
-                  const total = Object.values(dashboard.age_distribution).reduce(
+                  const count = ageDistribution[value] || 0
+                  const total = Object.values(ageDistribution).reduce(
                     (a, b) => (a as number) + (b as number), 0
                   ) as number
                   const pct = total > 0 ? Math.round((count / total) * 100) : 0

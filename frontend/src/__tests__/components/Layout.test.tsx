@@ -60,6 +60,7 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.skipToMobileMenu": "Skip to mobile menu",
         "a11y.skipLinks": "Skip links",
         "navigation.skipToMainContent": "Skip to main content",
+        "a11y.skipToContent": "Skip to main content",
         "footer.skipToFooter": "Skip to footer",
         "navigation.mainNavigation": "Main navigation",
         "navigation.mobileNavigation": "Mobile navigation",
@@ -252,7 +253,7 @@ describe("Layout Component", () => {
       renderLayout()
 
       const footer = screen.getByRole("contentinfo")
-      expect(within(footer).getByText(/2026 L\/30 Library/i)).toBeInTheDocument()
+      expect(within(footer).getByText(/2026 L30 Library/i)).toBeInTheDocument()
     })
   })
 

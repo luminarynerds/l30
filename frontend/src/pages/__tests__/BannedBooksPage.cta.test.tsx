@@ -36,11 +36,7 @@ const { getPublicChallengesMock, getPublicStatsMock, getResourcesMock, submitMoc
   submitMock: vi.fn(),
 }))
 
-vi.mock('../../api/api', () => ({
-  getPublicChallenges: getPublicChallengesMock,
-  getPublicStats: getPublicStatsMock,
-  getIntellectualFreedomResources: getResourcesMock,
-  submitReconsiderationRequest: submitMock,
+const { CHALLENGE_OUTCOME_LABELS, CHALLENGE_REASON_LABELS } = vi.hoisted(() => ({
   CHALLENGE_OUTCOME_LABELS: {
     retained: 'Retained',
     retained_with_changes: 'Retained with changes',
@@ -53,6 +49,27 @@ vi.mock('../../api/api', () => ({
     other: 'Other',
     sexual_content: 'Sexual content',
   },
+}))
+
+vi.mock('../../api/api', () => ({
+  getPublicChallenges: getPublicChallengesMock,
+  getPublicStats: getPublicStatsMock,
+  getIntellectualFreedomResources: getResourcesMock,
+  submitReconsiderationRequest: submitMock,
+  CHALLENGE_OUTCOME_LABELS,
+  CHALLENGE_REASON_LABELS,
+}))
+
+// TransparencyLog (rendered by BannedBooksPage) imports getPublicChallenges/
+// getPublicStats directly from the domain module rather than through the
+// '../../api/api' barrel above -- mock that path too, or TransparencyLog's
+// queries hit the real (server-less) implementation and it renders its own
+// error state instead of the story list.
+vi.mock('../../api/domains/content/book-challenges-api', () => ({
+  getPublicChallenges: getPublicChallengesMock,
+  getPublicStats: getPublicStatsMock,
+  CHALLENGE_OUTCOME_LABELS,
+  CHALLENGE_REASON_LABELS,
 }))
 
 // ---- Fixtures -----------------------------------------------------------
@@ -129,14 +146,30 @@ describe('BannedBooksPage E2 CTA wiring', () => {
   })
 
   it('renders "View in Catalog" link on challenge stories when catalog_item_id is set', async () => {
-    getPublicChallengesMock.mockResolvedValue([makeChallenge({ id: 7, catalog_item_id: 42 })])
+    // getPublicChallenges({query}) -- the shape TransparencyLog (which now
+    // renders the story list, see BannedBooksPage.tsx) calls it with --
+    // resolves the paginated BookChallengePublicListResponse, not a bare
+    // array. See [[project_l30_walkthrough_fixes... TransparencyLog extraction]].
+    getPublicChallengesMock.mockResolvedValue({
+      items: [makeChallenge({ id: 7, catalog_item_id: 42 })],
+      total: 1,
+      page: 1,
+      per_page: 10,
+      pages: 1,
+    })
     render(wrap(<BannedBooksPage />))
     const viewLink = await screen.findByRole('link', { name: /View in Catalog/i })
     expect(viewLink.getAttribute('href')).toBe('/catalog/42')
   })
 
   it('hides "View in Catalog" link when catalog_item_id is null', async () => {
-    getPublicChallengesMock.mockResolvedValue([makeChallenge({ id: 8, catalog_item_id: null })])
+    getPublicChallengesMock.mockResolvedValue({
+      items: [makeChallenge({ id: 8, catalog_item_id: null })],
+      total: 1,
+      page: 1,
+      per_page: 10,
+      pages: 1,
+    })
     render(wrap(<BannedBooksPage />))
     // Wait for the story card to render at all.
     await screen.findByText(/Test Challenge/i)
