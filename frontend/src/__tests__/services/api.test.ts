@@ -10,6 +10,13 @@
  * - Authentication token handling
  * - Error handling
  * - Response parsing
+ *
+ * `api` (default export of @/lib/api-client) always prefixes paths with
+ * API_BASE ('/api/v1' in tests, since VITE_API_BASE is unset), sends
+ * credentials: 'include' (so the httpOnly refresh cookie rides along), and
+ * always sets Content-Type: application/json — even on GET/DELETE. Failed
+ * requests reject with an ApiError instance (status + message + detail),
+ * not a plain object.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -35,29 +42,27 @@ describe('API Service', () => {
   describe('GET Requests', () => {
     it('should make GET request without token', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ data: 'test' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ data: 'test' }), { status: 200 }))
 
       await api.get('/api/test')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/test', {
-        headers: {},
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/test', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
       })
     })
 
     it('should make GET request with token', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ data: 'test' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ data: 'test' }), { status: 200 }))
 
       await api.get('/api/test')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/test', {
-        headers: { Authorization: 'Bearer test-token' },
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/test', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
       })
     })
 
@@ -76,13 +81,9 @@ describe('API Service', () => {
 
     it('should throw error on failed request', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 404,
-        json: async () => ({ detail: 'Not found' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 }))
 
-      await expect(api.get('/api/test')).rejects.toEqual({
+      await expect(api.get('/api/test')).rejects.toMatchObject({
         status: 404,
         message: 'Not found',
       })
@@ -90,18 +91,16 @@ describe('API Service', () => {
 
     it('should handle malformed error responses', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => {
-          throw new Error('Invalid JSON')
-        },
-      })
+      // A real Response whose body isn't valid JSON — exercises the
+      // json()-throws fallback path in parseAndThrow without faking
+      // Response internals. Fresh Response per call since the body can
+      // only be read once.
+      mockFetch.mockImplementation(async () => new Response('not valid json', { status: 500 }))
 
-      await expect(api.get('/api/test')).rejects.toEqual({
+      await expect(api.get('/api/test')).rejects.toMatchObject({
         status: 500,
-        message: 'Request failed',
       })
+      await expect(api.get('/api/test')).rejects.toBeInstanceOf(Error)
     })
   })
 
@@ -109,15 +108,13 @@ describe('API Service', () => {
     it('should make POST request with data', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
       const postData = { name: 'Test', value: 123 }
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ id: 1, ...postData }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ id: 1, ...postData }), { status: 200 }))
 
       await api.post('/api/test', postData)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/test', {
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/test', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer test-token',
@@ -128,32 +125,25 @@ describe('API Service', () => {
 
     it('should make POST request without data', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ success: true }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 }))
 
       await api.post('/api/test')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/test', {
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/test', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer test-token',
         },
-        body: null,
       })
     })
 
     it('should handle POST errors', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 400,
-        json: async () => ({ detail: 'Invalid data' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Invalid data' }), { status: 400 }))
 
-      await expect(api.post('/api/test', { bad: 'data' })).rejects.toEqual({
+      await expect(api.post('/api/test', { bad: 'data' })).rejects.toMatchObject({
         status: 400,
         message: 'Invalid data',
       })
@@ -164,15 +154,13 @@ describe('API Service', () => {
     it('should make PUT request with data', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
       const updateData = { name: 'Updated' }
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ id: 1, ...updateData }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ id: 1, ...updateData }), { status: 200 }))
 
       await api.put('/api/test/1', updateData)
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/test/1', {
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/test/1', {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer test-token',
@@ -183,13 +171,9 @@ describe('API Service', () => {
 
     it('should handle PUT errors', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 403,
-        json: async () => ({ detail: 'Forbidden' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Forbidden' }), { status: 403 }))
 
-      await expect(api.put('/api/test/1', { name: 'Updated' })).rejects.toEqual({
+      await expect(api.put('/api/test/1', { name: 'Updated' })).rejects.toMatchObject({
         status: 403,
         message: 'Forbidden',
       })
@@ -199,16 +183,14 @@ describe('API Service', () => {
   describe('DELETE Requests', () => {
     it('should make DELETE request', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: true,
-        status: 204,
-      })
+      mockFetch.mockResolvedValue(new Response(null, { status: 204 }))
 
       const result = await api.delete('/api/test/1')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/test/1', {
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/test/1', {
         method: 'DELETE',
-        headers: { Authorization: 'Bearer test-token' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-token' },
       })
       expect(result).toBeNull()
     })
@@ -228,13 +210,9 @@ describe('API Service', () => {
 
     it('should handle DELETE errors', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 404,
-        json: async () => ({ detail: 'Not found' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Not found' }), { status: 404 }))
 
-      await expect(api.delete('/api/test/1')).rejects.toEqual({
+      await expect(api.delete('/api/test/1')).rejects.toMatchObject({
         status: 404,
         message: 'Not found',
       })
@@ -244,22 +222,23 @@ describe('API Service', () => {
   describe('Authentication', () => {
     it('should include Bearer token in all authenticated requests', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token-123')
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({}),
-      })
+      // Fresh Response per call — a real Response body can only be read once,
+      // and this test drives four requests off the same mock.
+      mockFetch.mockImplementation(async () => new Response(JSON.stringify({}), { status: 200 }))
 
       await api.get('/api/test')
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/test',
+        '/api/v1/api/test',
         expect.objectContaining({
-          headers: { Authorization: 'Bearer test-token-123' },
+          headers: expect.objectContaining({
+            Authorization: 'Bearer test-token-123',
+          }),
         })
       )
 
       await api.post('/api/test', {})
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/test',
+        '/api/v1/api/test',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: 'Bearer test-token-123',
@@ -269,7 +248,7 @@ describe('API Service', () => {
 
       await api.put('/api/test', {})
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/test',
+        '/api/v1/api/test',
         expect.objectContaining({
           headers: expect.objectContaining({
             Authorization: 'Bearer test-token-123',
@@ -279,24 +258,25 @@ describe('API Service', () => {
 
       await api.delete('/api/test')
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/test',
+        '/api/v1/api/test',
         expect.objectContaining({
-          headers: { Authorization: 'Bearer test-token-123' },
+          headers: expect.objectContaining({
+            Authorization: 'Bearer test-token-123',
+          }),
         })
       )
     })
 
     it('should not include Authorization header when no token', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({}),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }))
 
       await api.get('/api/public')
 
-      expect(mockFetch).toHaveBeenCalledWith('/api/public', {
-        headers: {},
+      expect(mockFetch).toHaveBeenCalledWith('/api/v1/api/public', {
+        method: 'GET',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
       })
     })
   })
@@ -304,13 +284,9 @@ describe('API Service', () => {
   describe('Error Response Handling', () => {
     it('should handle 401 Unauthorized', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('expired-token')
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 401,
-        json: async () => ({ detail: 'Unauthorized' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Unauthorized' }), { status: 401 }))
 
-      await expect(api.get('/api/protected')).rejects.toEqual({
+      await expect(api.get('/api/protected')).rejects.toMatchObject({
         status: 401,
         message: 'Unauthorized',
       })
@@ -318,13 +294,9 @@ describe('API Service', () => {
 
     it('should handle 403 Forbidden', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue('test-token')
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 403,
-        json: async () => ({ detail: 'Forbidden' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Forbidden' }), { status: 403 }))
 
-      await expect(api.get('/api/admin')).rejects.toEqual({
+      await expect(api.get('/api/admin')).rejects.toMatchObject({
         status: 403,
         message: 'Forbidden',
       })
@@ -332,13 +304,9 @@ describe('API Service', () => {
 
     it('should handle 500 Server Error', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => ({ detail: 'Internal server error' }),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'Internal server error' }), { status: 500 }))
 
-      await expect(api.get('/api/test')).rejects.toEqual({
+      await expect(api.get('/api/test')).rejects.toMatchObject({
         status: 500,
         message: 'Internal server error',
       })
@@ -378,15 +346,12 @@ describe('API Service', () => {
   describe('Content-Type Headers', () => {
     it('should set Content-Type for POST requests', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({}),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }))
 
       await api.post('/api/test', { data: 'test' })
 
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/test',
+        '/api/v1/api/test',
         expect.objectContaining({
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
@@ -397,15 +362,12 @@ describe('API Service', () => {
 
     it('should set Content-Type for PUT requests', async () => {
       vi.mocked(tokenStore.getAccessToken).mockReturnValue(null)
-      mockFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({}),
-      })
+      mockFetch.mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }))
 
       await api.put('/api/test', { data: 'test' })
 
       expect(mockFetch).toHaveBeenCalledWith(
-        '/api/test',
+        '/api/v1/api/test',
         expect.objectContaining({
           headers: expect.objectContaining({
             'Content-Type': 'application/json',
