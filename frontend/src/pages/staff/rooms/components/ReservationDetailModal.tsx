@@ -5,7 +5,7 @@
 import { useState } from "react"
 import { Loader2, DoorOpen, Clock, Users, FileText, Check, X, LogIn, XCircle } from "lucide-react"
 import type { StaffReservationDetail } from "../../../../api/staff-rooms-api"
-import { getStatusColor, formatStatus, formatDateTime } from "../constants"
+import { getStatusColor, formatStatus, formatDateTime, REJECTION_REASON_CODES, type RejectionReasonCode } from "../constants"
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { t } from '@/i18n'
@@ -16,7 +16,7 @@ interface ReservationDetailModalProps {
   locale: string
   onClose: () => void
   onApprove: () => void
-  onReject: () => void
+  onReject: (reasonCode: RejectionReasonCode, reasonText: string) => void
   onCancel: () => void
   onCheckIn: () => void
   isApproving: boolean
@@ -38,6 +38,7 @@ export function ReservationDetailModal({
   isCheckingIn,
 }: ReservationDetailModalProps) {
   const [confirmRejectOpen, setConfirmRejectOpen] = useState(false)
+  const [rejectReasonCode, setRejectReasonCode] = useState<RejectionReasonCode>("other")
 
   if (isLoading) {
     return (
@@ -203,15 +204,42 @@ export function ReservationDetailModal({
     <ConfirmDialog
       open={confirmRejectOpen}
       title={t('reservationDetailModal.confirmRejectTitle', 'Reject reservation?')}
-      body={t(
-        'reservationDetailModal.confirmRejectBody',
-        "Reject this reservation for {{patron}}? They'll be notified by email, and this can't be undone."
-      ).replace('{{patron}}', patronLabel)}
+      body={
+        <div className="space-y-3">
+          <p>
+            {t(
+              'reservationDetailModal.confirmRejectBody',
+              "Reject this reservation for {{patron}}? They'll be notified by email, and this can't be undone."
+            ).replace('{{patron}}', patronLabel)}
+          </p>
+          <div>
+            <label
+              htmlFor="reject-reason-code"
+              className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+            >
+              {t('reservationDetailModal.rejectReasonLabel', 'Reason for rejection')}
+            </label>
+            <select
+              id="reject-reason-code"
+              value={rejectReasonCode}
+              onChange={(e) => setRejectReasonCode(e.target.value as RejectionReasonCode)}
+              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-rose focus:border-transparent"
+            >
+              {REJECTION_REASON_CODES.map(({ value, i18nKey, fallback }) => (
+                <option key={value} value={value}>
+                  {t(`reservationDetailModal.reasonCode.${i18nKey}`, fallback)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      }
       confirmLabel={t('reservationDetailModal.confirmRejectLabel', 'Reject reservation')}
       tone="danger"
       onConfirm={() => {
         setConfirmRejectOpen(false)
-        onReject()
+        const reason = REJECTION_REASON_CODES.find((r) => r.value === rejectReasonCode)
+        onReject(rejectReasonCode, reason?.fallback ?? rejectReasonCode)
       }}
       onCancel={() => setConfirmRejectOpen(false)}
     />

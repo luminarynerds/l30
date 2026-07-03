@@ -856,10 +856,12 @@ export default function StaffRoomsPage(): React.ReactElement {
               approved: true,
             })
           }
-          onReject={() =>
+          onReject={(reasonCode, reasonText) =>
             reservationsHook.approveMutation.mutate({
               reservationId: selectedReservationId,
               approved: false,
+              rejectionReasonCode: reasonCode,
+              rejectionReason: reasonText,
             })
           }
           onCheckIn={() =>
