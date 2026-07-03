@@ -92,13 +92,14 @@ export function usePatronSearch(
     await runSearch(pageToLoad, queryToLoad)
   }, [currentPage, searchQuery, runSearch])
 
-  // Auto-load patrons on mount
+  // Auto-load patrons on mount: only arm the flag here — the sync effect
+  // below (which runs after this one in the same pass) performs the single
+  // initial fetch. Calling runSearch here too caused a double fetch on mount.
   useEffect(() => {
     if (token && isAuthenticated && !hasSearchedRef.current) {
       hasSearchedRef.current = true
-      void runSearch(1, "")
     }
-  }, [token, isAuthenticated, runSearch])
+  }, [token, isAuthenticated])
 
   // After the first explicit search, keep results synchronized with page/filter/sort changes
   useEffect(() => {
