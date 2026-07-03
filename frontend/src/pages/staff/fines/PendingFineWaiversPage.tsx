@@ -5,7 +5,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../../../components/shells/AdminShell'
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { useAuth } from '../../../contexts/AuthContext'
+import { t } from '../../../i18n'
 import {
   approveFineWaiver,
   listPendingWaivers,
@@ -24,6 +26,13 @@ function formatDateTime(iso: string | null): string {
   }
 }
 
+interface PendingDecision {
+  waiverId: number
+  approve: boolean
+  amount: number
+  patronLabel: string
+}
+
 export default function PendingFineWaiversPage() {
   const { token, user } = useAuth()
   const isAdmin = !!user && ADMIN_ROLES.has(String(user.role).toLowerCase())
@@ -32,6 +41,7 @@ export default function PendingFineWaiversPage() {
   const [total, setTotal] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
   const [pendingIds, setPendingIds] = useState<Set<number>>(new Set())
+  const [pendingDecision, setPendingDecision] = useState<PendingDecision | null>(null)
 
   const reload = useCallback(async () => {
     if (!token) return
@@ -152,7 +162,14 @@ export default function PendingFineWaiversPage() {
                     <td className="px-3 py-2 text-right space-x-2 whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => handleDecision(row.waiver_id, true)}
+                        onClick={() =>
+                          setPendingDecision({
+                            waiverId: row.waiver_id,
+                            approve: true,
+                            amount: Number(row.amount_waived),
+                            patronLabel: row.patron_name ?? `Patron #${row.patron_id ?? '—'}`,
+                          })
+                        }
                         disabled={busy}
                         className="px-3 py-1 rounded-lg bg-status-success-600 hover:bg-status-success-700 text-white disabled:opacity-50"
                       >
@@ -160,7 +177,14 @@ export default function PendingFineWaiversPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDecision(row.waiver_id, false)}
+                        onClick={() =>
+                          setPendingDecision({
+                            waiverId: row.waiver_id,
+                            approve: false,
+                            amount: Number(row.amount_waived),
+                            patronLabel: row.patron_name ?? `Patron #${row.patron_id ?? '—'}`,
+                          })
+                        }
                         disabled={busy}
                         className="px-3 py-1 rounded-lg bg-status-danger-600 hover:bg-status-danger-700 text-white disabled:opacity-50"
                       >
@@ -174,6 +198,44 @@ export default function PendingFineWaiversPage() {
           </table>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!pendingDecision}
+        title={
+          pendingDecision?.approve
+            ? t('pendingFineWaivers.confirmApproveTitle', 'Approve waiver?')
+            : t('pendingFineWaivers.confirmRejectTitle', 'Reject waiver?')
+        }
+        body={
+          pendingDecision
+            ? pendingDecision.approve
+              ? t(
+                  'pendingFineWaivers.confirmApproveBody',
+                  'Approve waiver of {{amount}} for {{patron}}? This posts to their account.'
+                )
+                  .replace('{{amount}}', `$${pendingDecision.amount.toFixed(2)}`)
+                  .replace('{{patron}}', pendingDecision.patronLabel)
+              : t(
+                  'pendingFineWaivers.confirmRejectBody',
+                  'Reject waiver of {{amount}} for {{patron}}? The fine will remain on their account.'
+                )
+                  .replace('{{amount}}', `$${pendingDecision.amount.toFixed(2)}`)
+                  .replace('{{patron}}', pendingDecision.patronLabel)
+            : ''
+        }
+        confirmLabel={
+          pendingDecision?.approve
+            ? t('pendingFineWaivers.confirmApproveLabel', 'Approve waiver')
+            : t('pendingFineWaivers.confirmRejectLabel', 'Reject waiver')
+        }
+        tone={pendingDecision?.approve ? 'default' : 'danger'}
+        onConfirm={() => {
+          if (!pendingDecision) return
+          handleDecision(pendingDecision.waiverId, pendingDecision.approve)
+          setPendingDecision(null)
+        }}
+        onCancel={() => setPendingDecision(null)}
+      />
     </AdminShell>
   )
 }

@@ -10,6 +10,7 @@ import type { PatronFamilyResponse } from "../../../../api/staff-api/patrons"
 import { useAuth } from "../../../../contexts/AuthContext"
 import { fetchApi } from "../../../../api/fetchApi"
 import { useTranslation } from '@/i18n'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { ResetPasswordButton } from "./ResetPasswordButton"
 import { PatronTagsSection } from "./PatronTagsSection"
 import { PatronOnboardingStatus } from "./PatronOnboardingStatus"
@@ -56,6 +57,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
   } | null>(null)
   const [isLoadingMinutes, setIsLoadingMinutes] = useState(false)
   const [isSubmittingMinutes, setIsSubmittingMinutes] = useState(false)
+  const [confirmAddMinutesOpen, setConfirmAddMinutesOpen] = useState(false)
 
   const startEditing = () => {
     setFirstName(patron.first_name)
@@ -553,7 +555,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   className="w-full px-3 py-1.5 text-sm border border-sage/30 rounded-lg bg-lsc-white dark:bg-earth-800"
                 />
                 <button
-                  onClick={handleAddMinutesOwed}
+                  onClick={() => setConfirmAddMinutesOpen(true)}
                   disabled={isSubmittingMinutes || !addMinutesValue || !addMinutesReason}
                   className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-rose rounded-lg hover:bg-lsc-rose/90 disabled:opacity-50"
                 >
@@ -624,6 +626,28 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           </div>
         </div>
       ) : null}
+
+      <ConfirmDialog
+        open={confirmAddMinutesOpen}
+        title={t('patronProfileTab.confirmAddMinutesTitle', 'Add minutes owed?')}
+        body={t(
+          'patronProfileTab.confirmAddMinutesBody',
+          'Add {{minutes}} minutes owed for {{patron}}. New remaining balance: {{balance}} minutes.'
+        )
+          .replace('{{minutes}}', addMinutesValue || '0')
+          .replace('{{patron}}', `${patron.first_name} ${patron.last_name}`)
+          .replace(
+            '{{balance}}',
+            String((readingMinutes?.minutes_remaining ?? 0) + (parseInt(addMinutesValue) || 0))
+          )}
+        confirmLabel={t('patronProfileTab.confirmAddMinutesLabel', 'Add minutes')}
+        tone="danger"
+        onConfirm={() => {
+          setConfirmAddMinutesOpen(false)
+          handleAddMinutesOwed()
+        }}
+        onCancel={() => setConfirmAddMinutesOpen(false)}
+      />
     </div>
   )
 }

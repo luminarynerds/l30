@@ -16,6 +16,15 @@ export interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
   dismissible?: boolean
   className?: string
+  /**
+   * Override which element receives focus when the modal opens. Passed
+   * straight through to focus-trap's `initialFocus` option (selector,
+   * element, a function returning either, or `false` for none). Defaults
+   * to focus-trap's own behavior (first tabbable node) when omitted —
+   * use this when a caller needs to steer focus away from that default,
+   * e.g. onto a Cancel button for a destructive confirmation.
+   */
+  initialFocus?: string | HTMLElement | (() => HTMLElement | null) | false
 }
 
 const sizeClasses: Record<string, string> = {
@@ -35,6 +44,7 @@ export function Modal({
   size = 'md',
   dismissible = true,
   className,
+  initialFocus,
 }: ModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -77,6 +87,7 @@ export function Modal({
         allowOutsideClick: true,
         returnFocusOnDeactivate: true,
         fallbackFocus: () => document.body,
+        ...(initialFocus !== undefined ? { initialFocus } : {}),
       }}
     >
       <div

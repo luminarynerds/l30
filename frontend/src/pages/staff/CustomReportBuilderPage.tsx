@@ -10,7 +10,9 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { AdminShell } from "../../components/shells"
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog"
 import { listBranches } from "../../api/branch-api"
+import { t } from "../../i18n"
 import {
   generateJsonReport,
   downloadReport,
@@ -301,6 +303,7 @@ export default function CustomReportBuilderPage(): React.ReactElement {
   const [templates, setTemplates] = useState<ReportTemplate[]>(loadTemplates)
   const [templateName, setTemplateName] = useState("")
   const [showSaveInput, setShowSaveInput] = useState(false)
+  const [pendingDeleteTemplate, setPendingDeleteTemplate] = useState<ReportTemplate | null>(null)
 
   const [isLoading, setIsLoading] = useState(false)
   const [reportData, setReportData] = useState<unknown>(null)
@@ -474,16 +477,16 @@ export default function CustomReportBuilderPage(): React.ReactElement {
 
         {templates.length > 0 && (
           <div className="flex flex-wrap gap-2 ml-auto">
-            {templates.map((t) => (
+            {templates.map((tmpl) => (
               <span
-                key={t.id}
+                key={tmpl.id}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-library-50 dark:bg-library-900/20 text-library-700 dark:text-library-300 border border-library-200 dark:border-library-800"
               >
-                {t.name}
+                {tmpl.name}
                 <button
-                  onClick={() => handleDeleteTemplate(t.id)}
+                  onClick={() => setPendingDeleteTemplate(tmpl)}
                   className="ml-0.5 text-library-400 hover:text-status-danger-500 transition-colors"
-                  aria-label={`Delete template ${t.name}`}
+                  aria-label={`Delete template ${tmpl.name}`}
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
@@ -702,6 +705,27 @@ export default function CustomReportBuilderPage(): React.ReactElement {
           <ResultsTable data={reportData} />
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!pendingDeleteTemplate}
+        title={t('customReportBuilder.confirmDeleteTitle', 'Delete template?')}
+        body={
+          pendingDeleteTemplate
+            ? t(
+                'customReportBuilder.confirmDeleteBody',
+                'Delete report template "{{name}}"? This can\'t be undone.'
+              ).replace('{{name}}', pendingDeleteTemplate.name)
+            : ''
+        }
+        confirmLabel={t('customReportBuilder.confirmDeleteLabel', 'Delete template')}
+        tone="danger"
+        onConfirm={() => {
+          if (!pendingDeleteTemplate) return
+          handleDeleteTemplate(pendingDeleteTemplate.id)
+          setPendingDeleteTemplate(null)
+        }}
+        onCancel={() => setPendingDeleteTemplate(null)}
+      />
     </AdminShell>
   )
 }
