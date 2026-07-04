@@ -252,7 +252,9 @@ export async function verifyMagicLink(token: string): Promise<TokenResponse> {
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      if (error.status === 423) throw new AuthError('Account is temporarily locked. Please try again later.', 423, false)
+      // Same warm-copy mapping as login() (b8e47395e) — 423 prefers the
+      // backend detail because it carries the configured lockout duration.
+      if (error.status === 423) throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED, 423, false)
       if (error.status === 401) throw new Error(error.detail || 'Invalid or expired magic link')
       throw new Error(error.detail || 'Magic link verification failed')
     }
