@@ -409,7 +409,7 @@ class SystemHealthService:
                 db_connection_active = pool.checkedout()
             if hasattr(pool, "checkedin"):
                 db_connection_idle = pool.checkedin()
-        except Exception:
+        except Exception:  # noqa: BLE001 -- best-effort diagnostic; must never break the health endpoint
             pass  # Pool stats unavailable; leave as None
 
         # --- Slow query count and average query time from the perf monitor ---
@@ -463,7 +463,7 @@ class SystemHealthService:
                     if total_requests
                     else 0.0
                 )
-        except Exception:
+        except Exception:  # noqa: BLE001 -- best-effort diagnostic; must never break the health endpoint
             pass  # Perf monitor unavailable; leave fields as None
 
         # --- Cache hit rate from the cache metrics singleton ---
@@ -478,7 +478,7 @@ class SystemHealthService:
                 total_ops = total_hits + total_misses
                 if total_ops:
                     cache_hit_rate_percent = round(total_hits / total_ops * 100, 2)
-        except Exception:
+        except Exception:  # noqa: BLE001 -- best-effort diagnostic; must never break the health endpoint
             pass  # Cache metrics unavailable; leave as None
 
         # Derive overall status from what we could measure.
