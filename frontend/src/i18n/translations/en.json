@@ -12455,7 +12455,8 @@
         "groupUpdateFailed": "Could not update group. Please try again.",
         "pastMeetingSr": "Past meeting date — needs scheduling",
         "loadingLabel": "Loading",
-        "allFilter": "All"
+        "allFilter": "All",
+        "filterAriaLabel": "Filter groups by type"
       },
       "subtitleStaff": "Manage parent connection group enrollment.",
       "enroll": {

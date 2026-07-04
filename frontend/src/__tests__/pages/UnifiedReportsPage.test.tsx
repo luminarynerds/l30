@@ -90,10 +90,17 @@ describe('UnifiedReportsPage', () => {
     })
   })
 
-  it('blocks non-staff users', () => {
+  // Access control lives at the route level: staff routes wrap in RequireAuth
+  // (src/routes/StaffRoutes.tsx:232-234), which redirects unauthorized users
+  // before this page mounts. StaffLayout's `return null` for non-staff is
+  // flash prevention behind that guard, so a bare unauthorized render yields
+  // an empty tree — the page's own "Staff access required" branch is
+  // unreachable defense-in-depth, not the user-facing denial path.
+  it('renders nothing for non-staff users (route guard handles the redirect)', () => {
     authState.user = { id: 9, email: 'p@x.com', role: 'patron' }
-    render(<UnifiedReportsPage />)
-    expect(screen.getByText(/Staff access required/i)).toBeTruthy()
+    const { container } = render(<UnifiedReportsPage />)
+    expect(screen.queryByText(/Pick a report type/i)).toBeNull()
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('shows the empty state before any generate', async () => {

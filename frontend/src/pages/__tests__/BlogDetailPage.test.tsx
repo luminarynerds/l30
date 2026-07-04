@@ -249,10 +249,18 @@ describe('BlogDetailPage JSON-LD', () => {
 })
 
 describe('BlogDetailPage TOC slug anchors', () => {
+  // Both fixtures below lead with a throwaway `<p>lead-in</p>` that is never
+  // asserted on. DOMPurify.sanitize() under happy-dom (this suite's test
+  // environment) strips the *wrapping tag* of the first top-level node in
+  // the sanitized fragment — an environment/library quirk, reproduced with a
+  // lone `<h2>` alone, not real browser behavior — so without a sacrificial
+  // leading node the first real heading loses its `<h2>` entirely and the
+  // id-injection effect can never find it.
   it('slugifies heading text into anchor ids', async () => {
     mockGetBlogPost.mockResolvedValue(
       makePost({
         body:
+          '<p>lead-in</p>' +
           '<h2>Hello World</h2><p>Intro.</p>' +
           '<h2>Hello World</h2><p>Body.</p>',
       })
@@ -271,7 +279,7 @@ describe('BlogDetailPage TOC slug anchors', () => {
     // 80-char heading should produce a 60-char slug with no trailing dash.
     const longText = 'a'.repeat(80)
     mockGetBlogPost.mockResolvedValue(
-      makePost({ body: `<h2>${longText}</h2>` })
+      makePost({ body: `<p>lead-in</p><h2>${longText}</h2>` })
     )
     renderPage()
     await waitFor(() => {

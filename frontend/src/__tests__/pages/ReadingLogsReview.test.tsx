@@ -352,9 +352,11 @@ describe("ReadingLogsReview", () => {
       const rejectButtons = screen.getAllByTitle("Reject")
       await user.click(rejectButtons[0]!)
 
-      // Modal should appear
+      // Modal should appear. ModalBackdrop's `title` prop renders both an
+      // aria-labelledby sr-only span AND the page's own visible <h3> with the
+      // same text, so a plain getByText matches twice — scope to the heading.
       await waitFor(() => {
-        expect(screen.getByText(/reject reading log/i)).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: /reject reading log/i })).toBeInTheDocument()
       })
     })
 

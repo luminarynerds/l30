@@ -2,9 +2,11 @@
  * SPDX-FileCopyrightText: 2026 Luminary Nerds
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { render, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import { BrowserRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PatronWelcomeWizard from '../PatronWelcomeWizard'
 import { OnboardingProvider } from '../../../contexts/OnboardingContext'
 
@@ -19,18 +21,22 @@ vi.mock('react-router-dom', async () => {
 })
 
 const renderWithContext = (element: React.ReactElement) => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <BrowserRouter>
-      <OnboardingProvider>
-        {element}
-      </OnboardingProvider>
-    </BrowserRouter>
+    <QueryClientProvider client={qc}>
+      <BrowserRouter>
+        <OnboardingProvider>
+          {element}
+        </OnboardingProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   )
 }
 
 describe('PatronWelcomeWizard', () => {
   beforeEach(() => {
     mockNavigate.mockClear()
+    localStorage.clear()
   })
 
   it('renders null when not open', () => {
@@ -40,27 +46,46 @@ describe('PatronWelcomeWizard', () => {
     expect(container.firstChild).toBeNull()
   })
 
-  it('redirects to onboarding page when opened', async () => {
+  it('renders the first wizard step as a dialog when opened', async () => {
     renderWithContext(
       <PatronWelcomeWizard isOpen={true} />
     )
 
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/onboarding/welcome', {
-        replace: true,
-      })
-    })
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(screen.getByText('Welcome to the Library!')).toBeInTheDocument()
+    expect(screen.getByText('1 of 5')).toBeInTheDocument()
   })
 
-  it('calls onClose callback when redirecting', async () => {
+  it('calls onClose when the user skips the tour', async () => {
+    const user = userEvent.setup()
     const onClose = vi.fn()
     renderWithContext(
       <PatronWelcomeWizard isOpen={true} onClose={onClose} />
     )
 
+    await screen.findByRole('dialog')
+    await user.click(screen.getByRole('button', { name: /skip tour/i }))
+
     await waitFor(() => {
       expect(onClose).toHaveBeenCalled()
     })
+  })
+
+  it('calls navigate and onClose when an in-step action is used', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderWithContext(
+      <PatronWelcomeWizard isOpen={true} onClose={onClose} />
+    )
+
+    await screen.findByRole('dialog')
+    // Advance from the welcome step to the catalog step, which has an action.
+    await user.click(screen.getByRole('button', { name: /^next$/i }))
+    await user.click(screen.getByRole('button', { name: /search the catalog/i }))
+
+    expect(mockNavigate).toHaveBeenCalledWith('/catalog')
+    expect(onClose).toHaveBeenCalled()
   })
 
   it('respects controlled isOpen prop', async () => {
@@ -68,18 +93,20 @@ describe('PatronWelcomeWizard', () => {
       <PatronWelcomeWizard isOpen={false} />
     )
 
-    expect(mockNavigate).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).toBeNull()
 
     rerender(
-      <BrowserRouter>
-        <OnboardingProvider>
-          <PatronWelcomeWizard isOpen={true} />
-        </OnboardingProvider>
-      </BrowserRouter>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <BrowserRouter>
+          <OnboardingProvider>
+            <PatronWelcomeWizard isOpen={true} />
+          </OnboardingProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
     )
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalled()
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
     })
   })
 })

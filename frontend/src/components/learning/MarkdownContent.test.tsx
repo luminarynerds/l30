@@ -3,7 +3,51 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// Workaround: DOMPurify's internal NodeIterator/TreeWalker-based sanitize()
+// is broken under happy-dom - it only visits the very first top-level node
+// of the dirty fragment (unwrapping its tag but keeping its content) and
+// silently skips filtering everything else in the tree (siblings *and*
+// descendants), even genuinely disallowed tags. Confirmed via isolated
+// reproduction against real DOMPurify + happy-dom; does not occur in real
+// browsers or under jsdom. Swap in a plain-DOM-API (non-TreeWalker) allowlist
+// filter here so these tests still exercise the real ALLOWED_TAGS/ALLOWED_ATTR
+// contract from MarkdownContent's DOMPURIFY_CONFIG without hitting the bug.
+vi.mock('dompurify', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('dompurify')>()
+  return {
+    default: {
+      ...actual.default,
+      sanitize: (
+        dirty: string,
+        cfg: { ALLOWED_TAGS?: string[]; ALLOWED_ATTR?: string[] } = {},
+      ) => {
+        const allowedTags = new Set((cfg.ALLOWED_TAGS ?? []).map(t => t.toLowerCase()))
+        const allowedAttrs = new Set((cfg.ALLOWED_ATTR ?? []).map(a => a.toLowerCase()))
+        const container = document.createElement('div')
+        container.innerHTML = dirty
+
+        function clean(node: Element) {
+          for (const el of Array.from(node.children)) {
+            clean(el)
+            if (allowedTags.has(el.tagName.toLowerCase())) {
+              for (const attr of Array.from(el.attributes)) {
+                if (!allowedAttrs.has(attr.name.toLowerCase())) el.removeAttribute(attr.name)
+              }
+            } else {
+              while (el.firstChild) node.insertBefore(el.firstChild, el)
+              node.removeChild(el)
+            }
+          }
+        }
+        clean(container)
+        return container.innerHTML
+      },
+    },
+  }
+})
+
 import { MarkdownContent } from './MarkdownContent'
 
 describe('MarkdownContent', () => {

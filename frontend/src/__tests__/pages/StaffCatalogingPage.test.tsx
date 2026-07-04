@@ -3,7 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import { screen, waitFor, fireEvent } from '@testing-library/react'
+// AdminShell -> StaffLayout now pulls in real Router (useLocation),
+// OrganizationFeaturesContext, and accessibility/preferences context — use the
+// shared test-utils render (Router + AllProviders) instead of bare RTL render.
+import { render } from '../utils/test-utils'
 import StaffCatalogingPage from '../../pages/StaffCatalogingPage'
 
 const navigateMock = vi.fn()
@@ -57,6 +61,12 @@ vi.mock('../../api/staff-api/catalog', () => ({
   createCatalogItem: (...args: unknown[]) => createCatalogItemMock(...args),
   updateCatalogItem: vi.fn(),
   deleteCatalogItem: vi.fn(),
+  // CatalogQueuePanel (rendered as part of the page) fetches stats on mount.
+  getCatalogStats: vi.fn().mockResolvedValue({
+    status_counts: {},
+    missing_covers: 0,
+    added_this_week: 0,
+  }),
 }))
 
 vi.mock('react-hot-toast', () => ({

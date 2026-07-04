@@ -12,6 +12,10 @@ import {
 const mockFetch = vi.fn()
 global.fetch = mockFetch
 
+// apiClient (shared api-client.ts) sends credentials + a Content-Type header
+// on every request, regardless of method.
+const baseHeaders = { 'Content-Type': 'application/json' }
+
 beforeEach(() => {
   mockFetch.mockReset()
 })
@@ -27,7 +31,11 @@ describe('staff-message-board-api', () => {
 
       const result = await getCategories()
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/categories`)
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/categories`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: baseHeaders,
+      })
       expect(result).toEqual(categories)
     })
   })
@@ -40,7 +48,8 @@ describe('staff-message-board-api', () => {
       const result = await listPosts()
 
       expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining(`${API_BASE}/staff/message-board?`)
+        expect.stringContaining(`${API_BASE}/staff/message-board?`),
+        expect.objectContaining({ method: 'GET', credentials: 'include' }),
       )
       const url = mockFetch.mock.calls[0]?.[0] as string
       expect(url).toContain('page=1')
@@ -69,9 +78,14 @@ describe('staff-message-board-api', () => {
     })
 
     it('throws on API error', async () => {
-      mockFetch.mockResolvedValueOnce({ ok: false, statusText: 'Forbidden' })
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        statusText: 'Forbidden',
+        json: () => Promise.resolve({}),
+      })
 
-      await expect(listPosts()).rejects.toThrow('Failed to fetch posts: Forbidden')
+      await expect(listPosts()).rejects.toThrow('Forbidden')
     })
   })
 
@@ -82,7 +96,11 @@ describe('staff-message-board-api', () => {
 
       const result = await getPost(1)
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1`)
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: baseHeaders,
+      })
       expect(result.title).toBe('Test')
     })
   })
@@ -97,7 +115,8 @@ describe('staff-message-board-api', () => {
 
       expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: baseHeaders,
         body: JSON.stringify(newPost),
       })
       expect(result.id).toBe(1)
@@ -114,7 +133,8 @@ describe('staff-message-board-api', () => {
 
       expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: baseHeaders,
         body: JSON.stringify(updates),
       })
       expect(result.title).toBe('Updated Title')
@@ -123,17 +143,26 @@ describe('staff-message-board-api', () => {
 
   describe('deletePost', () => {
     it('sends DELETE request', async () => {
-      mockFetch.mockResolvedValueOnce({ ok: true })
+      mockFetch.mockResolvedValueOnce({ ok: true, status: 204 })
 
       await deletePost(5)
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/5`, { method: 'DELETE' })
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/5`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: baseHeaders,
+      })
     })
 
     it('throws on API error', async () => {
-      mockFetch.mockResolvedValueOnce({ ok: false, statusText: 'Not Found' })
+      mockFetch.mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        json: () => Promise.resolve({}),
+      })
 
-      await expect(deletePost(999)).rejects.toThrow('Failed to delete post: Not Found')
+      await expect(deletePost(999)).rejects.toThrow('Not Found')
     })
   })
 
@@ -146,7 +175,8 @@ describe('staff-message-board-api', () => {
 
       expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: baseHeaders,
         body: JSON.stringify({ content: 'A reply' }),
       })
       expect(result.content).toBe('A reply')
@@ -162,7 +192,8 @@ describe('staff-message-board-api', () => {
 
       expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies/10`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: baseHeaders,
         body: JSON.stringify({ content: 'Updated' }),
       })
       expect(result.content).toBe('Updated')
@@ -171,11 +202,15 @@ describe('staff-message-board-api', () => {
 
   describe('deleteReply', () => {
     it('sends DELETE request to the correct reply endpoint', async () => {
-      mockFetch.mockResolvedValueOnce({ ok: true })
+      mockFetch.mockResolvedValueOnce({ ok: true, status: 204 })
 
       await deleteReply(1, 10)
 
-      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies/10`, { method: 'DELETE' })
+      expect(mockFetch).toHaveBeenCalledWith(`${API_BASE}/staff/message-board/1/replies/10`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: baseHeaders,
+      })
     })
   })
 })

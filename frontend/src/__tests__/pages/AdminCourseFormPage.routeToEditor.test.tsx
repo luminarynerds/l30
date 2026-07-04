@@ -256,6 +256,11 @@ describe('AdminCourseFormPage route-to-editor (W2-A)', () => {
     renderEdit()
     const addBtn = await screen.findByRole('button', { name: /Add lesson/i })
     fireEvent.click(addBtn)
+    // Add lesson now opens the lesson-template picker (E2) before creating
+    // a stub — see AdminCourseFormPage.tsx's templatePickerModuleId/
+    // LessonTemplatePicker. Pick "Blank" to proceed with the old stub flow.
+    const blankTemplateBtn = await screen.findByRole('button', { name: /^Blank$/i })
+    fireEvent.click(blankTemplateBtn)
     await waitFor(() =>
       expect(coursesApi.createStubLesson).toHaveBeenCalledWith(7),
     )
@@ -303,6 +308,8 @@ describe('AdminCourseFormPage route-to-editor (W2-A)', () => {
     renderEdit()
     const addBtn = await screen.findByRole('button', { name: /Add lesson/i })
     fireEvent.click(addBtn)
+    const blankTemplateBtn = await screen.findByRole('button', { name: /^Blank$/i })
+    fireEvent.click(blankTemplateBtn)
     await waitFor(() => {
       expect(screen.getByText(/Could not create lesson/i)).toBeInTheDocument()
     })

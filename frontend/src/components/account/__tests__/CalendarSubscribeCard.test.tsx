@@ -35,10 +35,10 @@ const mockFetchApi = fetchApi as unknown as ReturnType<typeof vi.fn>
 describe('CalendarSubscribeCard', () => {
   beforeEach(() => {
     mockFetchApi.mockReset()
-    // navigator.clipboard isn't available in jsdom by default; install a stub.
-    Object.assign(navigator, {
-      clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
-    })
+    // happy-dom (unlike jsdom) already implements navigator.clipboard as a
+    // getter-only accessor backed by a real object, so replacing the whole
+    // property throws. Spy on the existing writeText method instead.
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -98,7 +98,8 @@ describe('CalendarSubscribeCard', () => {
     await user.click(screen.getByRole('button', { name: /get calendar link/i }))
     await waitFor(() => screen.getByDisplayValue(/^webcal:\/\//))
 
-    await user.click(screen.getByRole('button', { name: /^copy$/i }))
+    // Accessible name comes from aria-label ("Copy URL"), not the visible "Copy" text.
+    await user.click(screen.getByRole('button', { name: /copy url/i }))
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
       'webcal://l30.org/api/v1/me/calendar.ics?token=42.abc'
     )
