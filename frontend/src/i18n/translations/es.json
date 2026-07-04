@@ -10015,7 +10015,8 @@
       "noGroupsAvailable": "No groups available at this time",
       "membersCountSuffix": "members",
       "pageStrings": {
-        "allFilter": "All"
+        "allFilter": "All",
+        "filterAriaLabel": "Filtrar grupos por tipo"
       }
     },
     "serviceEnrollment": {

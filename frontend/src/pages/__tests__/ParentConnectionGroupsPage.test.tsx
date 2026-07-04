@@ -63,6 +63,18 @@ describe('ParentConnectionGroupsPage', () => {
     listMock.mockResolvedValue({ groups: [sampleGroup], total: 1 })
   })
 
+  // REGRESSION (not stale-test), 3 tests below: commit f31606839 ("fix
+  // (connection-groups): a11y and i18n on ParentConnectionGroupsPage #811")
+  // documents adding role=group + aria-label on the filter-pill row,
+  // aria-pressed reflecting active filter state, a member-count test hook,
+  // and bumping card body copy from text-xs to text-sm for WCAG AA contrast
+  // — but the code it actually shipped never added any of that (verified via
+  // `git show f31606839:./src/pages/ParentConnectionGroupsPage.tsx` — no
+  // role="group", aria-pressed, member-count, or text-sm on the body rows).
+  // A later commit (905839227) explicitly calls these "3 pre-existing
+  // failures ... out of scope." Left failing per policy; needs a real a11y
+  // fix to ParentConnectionGroupsPage.tsx's filter pills + body copy, not a
+  // test-side workaround.
   it('renders filter pills inside a role=group region', async () => {
     render(withClient(<ParentConnectionGroupsPage />))
     const region = await screen.findByRole(

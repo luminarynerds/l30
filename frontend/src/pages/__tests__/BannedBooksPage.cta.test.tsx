@@ -150,6 +150,17 @@ describe('BannedBooksPage E2 CTA wiring', () => {
     // renders the story list, see BannedBooksPage.tsx) calls it with --
     // resolves the paginated BookChallengePublicListResponse, not a bare
     // array. See [[project_l30_walkthrough_fixes... TransparencyLog extraction]].
+    //
+    // REGRESSION (not stale-test): commit fe98b65a3 added this "View in
+    // Catalog" Link (BannedBooksPage.tsx:~440, inline story rendering at the
+    // time). Commit 494fb1b6c extracted that story-list rendering into the
+    // new shared src/components/banned-books/TransparencyLog.tsx (now used by
+    // BannedBooksPage) but dropped the catalog_item_id Link entirely — verify
+    // with `git show 494fb1b6c^:frontend/src/pages/BannedBooksPage.tsx | grep
+    // "View in Catalog"` (present before) vs `git show 494fb1b6c:...` (gone).
+    // TransparencyLog.tsx's current story <article> (around line 226-273)
+    // has no catalog_item_id branch at all. Left failing per policy; needs a
+    // real fix re-adding the Link to TransparencyLog.tsx, not a test workaround.
     getPublicChallengesMock.mockResolvedValue({
       items: [makeChallenge({ id: 7, catalog_item_id: 42 })],
       total: 1,

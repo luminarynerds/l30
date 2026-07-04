@@ -225,7 +225,7 @@ describe('SessionTimeoutWarning', () => {
       render(<SessionTimeoutWarning {...defaultProps} />)
 
       const stayButton = screen.getByRole('button', { name: 'Stay Signed In' })
-      expect(stayButton).toHaveAttribute('autoFocus')
+      expect(stayButton).toHaveFocus()
     })
   })
 
@@ -343,11 +343,8 @@ describe('SessionTimeoutWarning', () => {
   })
 
   describe('Keyboard Accessibility', () => {
-    it('can tab to Stay Signed In button', async () => {
-      const user = userEvent.setup()
+    it('Stay Signed In button has focus on open (autoFocus)', async () => {
       render(<SessionTimeoutWarning {...defaultProps} />)
-
-      await user.tab()
 
       const stayButton = screen.getByRole('button', { name: 'Stay Signed In' })
       expect(stayButton).toHaveFocus()
@@ -357,8 +354,8 @@ describe('SessionTimeoutWarning', () => {
       const user = userEvent.setup()
       render(<SessionTimeoutWarning {...defaultProps} />)
 
-      await user.tab() // Focus Stay Signed In
-      await user.tab() // Focus Sign Out
+      // Stay Signed In already has focus via autoFocus; one tab reaches Sign Out
+      await user.tab()
 
       const signOutButton = screen.getByRole('button', { name: 'Sign Out Now' })
       expect(signOutButton).toHaveFocus()
@@ -413,7 +410,7 @@ describe('SessionTimeoutWarning', () => {
 
       // Due to autoFocus attribute
       const stayButton = screen.getByRole('button', { name: 'Stay Signed In' })
-      expect(stayButton).toHaveAttribute('autoFocus')
+      expect(stayButton).toHaveFocus()
     })
 
     it('focus is trapped within modal', async () => {
@@ -575,8 +572,7 @@ describe('SessionTimeoutWarning', () => {
 
       render(<SessionTimeoutWarning {...defaultProps} onStaySignedIn={onStaySignedIn} />)
 
-      // Navigate with keyboard
-      await user.tab()
+      // Stay Signed In already has focus via autoFocus; Enter activates it directly
       await user.keyboard('{Enter}')
 
       expect(onStaySignedIn).toHaveBeenCalled()

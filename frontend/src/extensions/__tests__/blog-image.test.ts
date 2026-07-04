@@ -46,7 +46,11 @@ describe("BlogImage extension", () => {
     // allowlist, this test catches it before the WCAG fix becomes invisible
     // on the published render side.
     const dirty = '<img src="/a.png" alt="" role="presentation">'
-    const clean = DOMPurify.sanitize(dirty, { ADD_ATTR: ["data-callout-type"] })
+    // Workaround: under happy-dom, DOMPurify's sanitize() drops the tag of a
+    // fragment's sole/first top-level element (confirmed via isolated repro;
+    // doesn't happen in real browsers or jsdom). A leading whitespace text
+    // node sidesteps it without changing the sanitized result.
+    const clean = DOMPurify.sanitize(` ${dirty}`, { ADD_ATTR: ["data-callout-type"] }).replace(/^ /, '')
     expect(clean).toMatch(/role="presentation"/)
     expect(clean).toMatch(/alt=""/)
   })

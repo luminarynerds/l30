@@ -162,7 +162,7 @@ describe('API Connectivity Integration Tests', () => {
   describe('Retry Logic', () => {
     it('retries failed requests', async () => {
       let callCount = 0
-      mockFetch.mockImplementationOnce(async () => {
+      mockFetch.mockImplementation(async () => {
         callCount++
         if (callCount === 1) {
           throw new Error('Network error')

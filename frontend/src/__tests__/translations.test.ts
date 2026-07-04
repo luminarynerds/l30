@@ -50,15 +50,15 @@ describe('translations lazy loader', () => {
   it('isValidLanguage gates supported locales', async () => {
     const { isValidLanguage } = await import('../i18n/translations')
     expect(isValidLanguage('en')).toBe(true)
-    expect(isValidLanguage('fr')).toBe(true)
+    expect(isValidLanguage('es')).toBe(true)
     expect(isValidLanguage('zz')).toBe(false)
     expect(isValidLanguage('')).toBe(false)
   })
 
   it('getInitialLanguage honours localStorage preference', async () => {
-    vi.mocked(localStorage.getItem).mockReturnValue('fr')
+    vi.mocked(localStorage.getItem).mockReturnValue('es')
     const { getInitialLanguage } = await import('../i18n/translations')
-    expect(getInitialLanguage()).toBe('fr')
+    expect(getInitialLanguage()).toBe('es')
   })
 
   it('getInitialLanguage falls back to "en" for unsupported stored values', async () => {
