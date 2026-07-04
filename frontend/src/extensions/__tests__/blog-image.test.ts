@@ -11,16 +11,28 @@
  * contract; if a TipTap upgrade ever drops the role attr again, this test
  * fails loudly instead of letting decorative images sneak past WCAG checks.
  */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, afterEach } from "vitest"
 import { Editor } from "@tiptap/core"
 import StarterKit from "@tiptap/starter-kit"
 import DOMPurify from "dompurify"
 import { BlogImage } from "../blog-image"
 
+// Undestroyed editors leave internal timers running; one firing after worker
+// teardown surfaces as an unhandled error that fails the whole suite run
+// even with every test green (seen in the deploy gate on 2026-07-04).
+let editors: Editor[] = []
+
+afterEach(() => {
+  for (const e of editors) e.destroy()
+  editors = []
+})
+
 function getEditor() {
-  return new Editor({
+  const editor = new Editor({
     extensions: [StarterKit, BlogImage],
   })
+  editors.push(editor)
+  return editor
 }
 
 describe("BlogImage extension", () => {

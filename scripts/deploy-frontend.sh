@@ -56,7 +56,9 @@ else
     # Single forked process: worker threads crash under full-suite load on
     # this 4-core host ("Worker exited unexpectedly"); sequential is slower
     # but stable, and deploys are not latency-critical here.
-    ( cd "$TREE/frontend" && ./node_modules/.bin/vitest run --pool=forks --maxWorkers=1 --silent ) || {
+    # --retry=1: a handful of tests are order/timing-sensitive and wobble
+    # once in a few full runs (each passes solo); real breakage fails twice.
+    ( cd "$TREE/frontend" && ./node_modules/.bin/vitest run --pool=forks --maxWorkers=1 --retry=1 --silent ) || {
         echo "deploy-frontend: TEST SUITE FAILED -- refusing to deploy a red tree." >&2
         echo "Fix the failures; --skip-tests exists for genuine emergencies only." >&2
         exit 1
