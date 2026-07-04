@@ -12,11 +12,16 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getVolunteerRoles, getSkillLevels } from '../volunteers';
 import * as fetchApiModule from '@/api/fetchApi';
+import * as Sentry from '@/lib/sentry-lazy';
 
 vi.mock('@/api/fetchApi');
+vi.mock('@/lib/sentry-lazy', () => ({
+  captureException: vi.fn(),
+}));
 
 describe('Volunteer Configuration Service', () => {
   const mockFetchApi = vi.mocked(fetchApiModule.fetchApi);
+  const mockedCapture = vi.mocked(Sentry.captureException);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -80,7 +85,7 @@ describe('Volunteer Configuration Service', () => {
       expect(mockFetchApi).toHaveBeenCalledWith(
         '/volunteers/config/roles',
         expect.objectContaining({
-          token
+          headers: { Authorization: `Bearer ${token}` }
         })
       );
     });
@@ -172,7 +177,7 @@ describe('Volunteer Configuration Service', () => {
       expect(mockFetchApi).toHaveBeenCalledWith(
         '/volunteers/config/skill-levels',
         expect.objectContaining({
-          token
+          headers: { Authorization: `Bearer ${token}` }
         })
       );
     });
@@ -229,14 +234,12 @@ describe('Volunteer Configuration Service', () => {
   });
 
   describe('Error Handling', () => {
-    it('should log errors to console', async () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    it('should report errors to Sentry', async () => {
       mockFetchApi.mockRejectedValue(new Error('Test error'));
 
       await getVolunteerRoles();
 
-      expect(consoleSpy).toHaveBeenCalled();
-      consoleSpy.mockRestore();
+      expect(mockedCapture).toHaveBeenCalled();
     });
 
     it('should handle permission errors gracefully', async () => {

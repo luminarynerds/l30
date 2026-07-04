@@ -13,6 +13,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SendNotificationModal from '../../../components/staff/SendNotificationModal'
 import toast from 'react-hot-toast'
+import { createMockPatron } from '../../helpers/testHelpers'
 
 // Mock toast notifications
 vi.mock('react-hot-toast', () => ({
@@ -23,292 +24,308 @@ vi.mock('react-hot-toast', () => ({
   },
 }))
 
-// Mock fetch API
-const mockFetch = vi.fn()
-global.fetch = mockFetch as unknown as typeof fetch
-
 describe('SendNotificationModal', () => {
   const mockOnClose = vi.fn()
   const mockOnSend = vi.fn()
+  const mockPatron = createMockPatron({ first_name: 'Jane', last_name: 'Rivera', phone: '555-0100' })
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        success: true,
-        sent: 3,
-        failed: 0,
-      }),
-    })
+    mockOnSend.mockResolvedValue(undefined)
   })
 
   // ========== RENDERING TESTS ==========
 
   describe('Rendering', () => {
-    it('renders notification modal', () => {
+    it('renders notification modal with patron name in the title', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      expect(screen.getByText(/send notifications?/i)).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: /send notification - jane rivera/i })).toBeInTheDocument()
     })
 
     it('displays template selection', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      expect(screen.getByRole('combobox', { name: /template/i })).toBeInTheDocument()
+      expect(screen.getByLabelText(/template/i)).toBeInTheDocument()
     })
 
-    it('shows available templates', () => {
+    it('shows available templates filtered to the selected notification type', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      expect(screen.getByText(/overdue reminder/i)).toBeInTheDocument()
-      expect(screen.getByText(/renewal notice/i)).toBeInTheDocument()
-      expect(screen.getByText(/hold available/i)).toBeInTheDocument()
+      // Defaults to the "email" type, which all three seed templates support
+      expect(screen.getByRole('option', { name: 'Overdue Notice' })).toBeInTheDocument()
+      expect(screen.getByRole('option', { name: 'Hold Ready' })).toBeInTheDocument()
+      expect(screen.getByRole('option', { name: 'Account Update' })).toBeInTheDocument()
     })
 
-    it('displays recipient count', () => {
+    it('displays recipient info for the patron', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      expect(screen.getByText(/3 recipients?/i)).toBeInTheDocument()
+      expect(screen.getByText('Jane Rivera')).toBeInTheDocument()
+      expect(screen.getByText('patron@example.com')).toBeInTheDocument()
     })
 
     it('does not render when isOpen is false', () => {
-      const { container } = render(
+      render(
         <SendNotificationModal isOpen={false}
+          onClose={mockOnClose}
+          patron={mockPatron} onSend={mockOnSend}
+        />
+      )
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    it('does not render when there is no patron', () => {
+      render(
+        <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
           patron={null} onSend={mockOnSend}
         />
       )
 
-      expect(container.querySelector('[role="dialog"]')).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
   })
 
   // ========== TEMPLATE SELECTION TESTS ==========
 
   describe('Template Selection', () => {
-    it('requires template selection before sending', () => {
+    it('requires a non-empty message before sending is enabled', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       expect(sendButton).toBeDisabled()
     })
 
-    it('enables send button when template is selected', async () => {
+    it('enables send button once a template populates the message', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       expect(sendButton).not.toBeDisabled()
     })
 
-    it('displays template preview', async () => {
+    it('populates subject and message from the selected template', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      expect(screen.getByText(/template preview/i)).toBeInTheDocument()
+      expect(screen.getByDisplayValue('Overdue Items')).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: /message/i })).toHaveValue(
+        'You have overdue items. Please return them as soon as possible.'
+      )
     })
 
-    it('shows template description', async () => {
+    it('narrows the template list when switching to SMS (account_update is email-only)', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      await user.click(screen.getByRole('button', { name: /^sms$/i }))
 
-      expect(screen.getByText(/notifies patrons about overdue items/i)).toBeInTheDocument()
+      expect(screen.getByRole('option', { name: 'Overdue Notice' })).toBeInTheDocument()
+      expect(screen.queryByRole('option', { name: 'Account Update' })).not.toBeInTheDocument()
     })
   })
 
   // ========== CUSTOMIZATION TESTS ==========
 
   describe('Notification Customization', () => {
-    it('allows customizing subject line', async () => {
+    it('allows customizing the subject line', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const subjectInput = screen.getByDisplayValue(/overdue items/i)
-      expect(subjectInput).toBeInTheDocument()
+      const subjectInput = screen.getByLabelText(/subject/i)
+      await user.clear(subjectInput)
+      await user.type(subjectInput, 'Custom subject')
+
+      expect(subjectInput).toHaveValue('Custom subject')
     })
 
-    it('allows customizing message body', async () => {
+    it('allows customizing the message body', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
-
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
 
       const bodyTextarea = screen.getByRole('textbox', { name: /message/i })
-      expect(bodyTextarea).toBeInTheDocument()
+      await user.type(bodyTextarea, 'A hand-written note')
+
+      expect(bodyTextarea).toHaveValue('A hand-written note')
     })
 
-    it('shows character count for message body', async () => {
+    it('shows a live character count for the message body', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const bodyTextarea = screen.getByRole('textbox', { name: /message/i })
+      await user.type(bodyTextarea, 'Hi')
 
-      expect(screen.getByText(/character/i)).toBeInTheDocument()
+      expect(screen.getByText('2 / 500 characters')).toBeInTheDocument()
+    })
+
+    it('disables the SMS notification type when the patron has no phone on file', () => {
+      const patronWithoutPhone = createMockPatron({ phone: null })
+      render(
+        <SendNotificationModal isOpen={true}
+          onClose={mockOnClose}
+          patron={patronWithoutPhone} onSend={mockOnSend}
+        />
+      )
+
+      expect(screen.getByRole('button', { name: /^sms$/i })).toBeDisabled()
     })
   })
 
   // ========== SENDING TESTS ==========
 
   describe('Sending Notifications', () => {
-    it('sends notification with selected template', async () => {
+    it('sends the notification with the selected template and trimmed message', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith(
-          expect.stringContaining('/notification'),
+        expect(mockOnSend).toHaveBeenCalledWith(
+          mockPatron,
           expect.objectContaining({
-            method: 'POST',
-            body: expect.stringContaining('overdue-reminder'),
+            type: 'email',
+            template: 'overdue',
+            subject: 'Overdue Items',
+            message: 'You have overdue items. Please return them as soon as possible.',
           })
         )
       })
     })
 
-    it('shows sending progress', async () => {
+    it('shows sending progress on the submit button', async () => {
       const user = userEvent.setup()
-      mockFetch.mockImplementationOnce(
-        () => new Promise(() => {}) // Never resolve
-      )
+      mockOnSend.mockImplementation(() => new Promise(() => {})) // never resolves
 
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       await user.click(sendButton)
 
-      expect(screen.getByText(/sending/i)).toBeInTheDocument()
+      expect(await screen.findByText(/sending\.\.\./i)).toBeInTheDocument()
     })
 
-    it('displays success message', async () => {
+    it('shows a success toast naming the patron', async () => {
       const user = userEvent.setup()
-      
-
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(toast.success).toHaveBeenCalledWith(
-          expect.stringContaining('3')
-        )
+        expect(toast.success).toHaveBeenCalledWith('Notification sent to Jane Rivera')
       })
     })
 
-    it('calls onSuccess after sending', async () => {
+    it('closes the modal after a successful send', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(mockOnSend).toHaveBeenCalled()
+        expect(mockOnClose).toHaveBeenCalled()
       })
     })
   })
@@ -316,57 +333,48 @@ describe('SendNotificationModal', () => {
   // ========== ERROR HANDLING TESTS ==========
 
   describe('Error Handling', () => {
-    it('displays error message on API failure', async () => {
+    it('shows an error toast with the failure message when onSend rejects', async () => {
       const user = userEvent.setup()
-      mockFetch.mockRejectedValueOnce(new Error('API Error'))
+      mockOnSend.mockRejectedValueOnce(new Error('Delivery service unavailable'))
 
-      
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       await user.click(sendButton)
 
       await waitFor(() => {
-        expect(toast.error).toHaveBeenCalled()
+        expect(toast.error).toHaveBeenCalledWith('Delivery service unavailable')
       })
+      // Failure keeps the modal open for the staff member to retry
+      expect(mockOnClose).not.toHaveBeenCalled()
     })
 
-    it('handles partial failures', async () => {
+    it('falls back to a generic error toast for non-Error rejections', async () => {
       const user = userEvent.setup()
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          success: true,
-          sent: 2,
-          failed: 1,
-          failures: [{ id: 3, error: 'Invalid email' }],
-        }),
-      })
+      mockOnSend.mockRejectedValueOnce('network blip')
 
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'overdue')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
-      await user.click(sendButton)
+      await user.click(screen.getByRole('button', { name: /send notification/i }))
 
       await waitFor(() => {
-        expect(screen.getByText(/2 successful/i)).toBeInTheDocument()
-        expect(screen.getByText(/1 failed/i)).toBeInTheDocument()
+        expect(toast.error).toHaveBeenCalledWith('Failed to send notification')
       })
     })
   })
@@ -374,54 +382,48 @@ describe('SendNotificationModal', () => {
   // ========== USER INTERACTION TESTS ==========
 
   describe('User Interactions', () => {
-    it('closes modal when cancel button is clicked', async () => {
+    it('closes the modal when the header close button is clicked', async () => {
       const user = userEvent.setup()
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const cancelButton = screen.getByRole('button', { name: /cancel/i })
-      await user.click(cancelButton)
-
-      expect(mockOnClose).toHaveBeenCalled()
-    })
-
-    it('closes modal when X button is clicked', async () => {
-      const user = userEvent.setup()
-      render(
-        <SendNotificationModal isOpen={true}
-          onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
-        />
-      )
-
-      const closeButton = screen.getByRole('button', { name: /close|dismiss/i })
+      const closeButton = screen.getByRole('button', { name: /close modal/i })
       await user.click(closeButton)
 
       expect(mockOnClose).toHaveBeenCalled()
     })
 
-    it('closes modal after successful send', async () => {
+    it('resets subject and message once closed and reopened', async () => {
       const user = userEvent.setup()
-      render(
+      const { rerender } = render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      await user.selectOptions(screen.getByLabelText(/template/i), 'overdue')
+      expect(screen.getByLabelText(/subject/i)).toHaveValue('Overdue Items')
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
-      await user.click(sendButton)
+      rerender(
+        <SendNotificationModal isOpen={false}
+          onClose={mockOnClose}
+          patron={mockPatron} onSend={mockOnSend}
+        />
+      )
+      rerender(
+        <SendNotificationModal isOpen={true}
+          onClose={mockOnClose}
+          patron={mockPatron} onSend={mockOnSend}
+        />
+      )
 
-      await waitFor(() => {
-        expect(mockOnSend).toHaveBeenCalled()
-      })
+      expect(screen.getByLabelText(/subject/i)).toHaveValue('')
+      expect(screen.getByRole('textbox', { name: /message/i })).toHaveValue('')
     })
   })
 
@@ -432,7 +434,7 @@ describe('SendNotificationModal', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
@@ -441,74 +443,66 @@ describe('SendNotificationModal', () => {
       expect(dialog).toHaveAttribute('aria-labelledby')
     })
 
-    it('template select has label', () => {
+    it('template select has an associated label', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      expect(templateSelect).toHaveAttribute('aria-label')
+      expect(screen.getByLabelText(/template/i).tagName).toBe('SELECT')
     })
 
-    it('buttons have descriptive labels', () => {
+    it('message textarea has an associated label', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const sendButton = screen.getByRole('button', { name: /send/i })
-      expect(sendButton).toHaveAttribute('aria-label')
+      expect(screen.getByLabelText(/^message$/i).tagName).toBe('TEXTAREA')
     })
 
-    it('character count is announced', async () => {
-      const user = userEvent.setup()
+    it('the close button has a descriptive accessible name', () => {
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
-
-      const counter = screen.getByText(/character/)
-      expect(counter).toHaveAttribute('aria-live', 'polite')
+      expect(screen.getByRole('button', { name: /close modal/i })).toBeInTheDocument()
     })
   })
 
   // ========== INTEGRATION TESTS ==========
 
   describe('Integration', () => {
-    it('completes full notification sending workflow', async () => {
+    it('completes the full notification sending workflow', async () => {
       const user = userEvent.setup()
-      
 
       render(
         <SendNotificationModal isOpen={true}
           onClose={mockOnClose}
-          patron={null} onSend={mockOnSend}
+          patron={mockPatron} onSend={mockOnSend}
         />
       )
 
-      // Select template
-      const templateSelect = screen.getByRole('combobox', { name: /template/i })
-      await user.selectOptions(templateSelect, 'overdue-reminder')
+      // Select template (populates subject + message)
+      const templateSelect = screen.getByLabelText(/template/i)
+      await user.selectOptions(templateSelect, 'hold_ready')
 
       // Send
-      const sendButton = screen.getByRole('button', { name: /send/i })
+      const sendButton = screen.getByRole('button', { name: /send notification/i })
       await user.click(sendButton)
 
       // Verify success
       await waitFor(() => {
-        expect(toast.success).toHaveBeenCalled()
         expect(mockOnSend).toHaveBeenCalled()
-        expect(global.fetch).toHaveBeenCalled()
+        expect(toast.success).toHaveBeenCalled()
+        expect(mockOnClose).toHaveBeenCalled()
       })
     })
   })

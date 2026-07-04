@@ -11,12 +11,36 @@ import userEvent from '@testing-library/user-event';
 import { LinkFamilyAccountForm } from '../LinkFamilyAccountForm';
 import { API_BASE } from '@/api/types'
 
+// LinkFamilyAccountForm calls useTranslation() from the '@/i18n' barrel,
+// which now requires I18nProvider (and I18nProvider itself requires
+// BrandingProvider). Rather than wrap with the real providers -- which
+// themselves call fetchApi (src/lib/api-client.ts, backed by the same
+// global.fetch this file mocks raw) and would silently steal queued
+// mockResolvedValueOnce() values meant for the component's own submit
+// call -- mock the barrel directly, matching this file's existing
+// "mock raw fetch" style.
+vi.mock('@/i18n', () => ({
+  useTranslation: () => ({
+    t: (key: string, fallback?: string) => fallback ?? key,
+    language: 'en',
+    setLanguage: vi.fn(),
+    isRTL: false,
+  }),
+}))
+
 // Mock fetch
-global.fetch = jest.fn();
+global.fetch = vi.fn();
+
+// Minimal fake Response -- these tests only ever read `.ok` and `.json()`.
+// vi.mocked(global.fetch) types its resolved value as a real `Response`,
+// which the plain `{ ok, json }` object literals don't satisfy structurally.
+function fakeResponse<T>(ok: boolean, data: T): Response {
+  return { ok, json: async () => data } as Response
+}
 
 describe('LinkFamilyAccountForm', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('renders form fields', () => {
@@ -47,10 +71,7 @@ describe('LinkFamilyAccountForm', () => {
 
   it('submits form with email and optional message', async () => {
     const user = userEvent.setup();
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ id: 1, status: 'pending' }),
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, { id: 1, status: 'pending' }));
 
     render(<LinkFamilyAccountForm />);
 
@@ -78,10 +99,7 @@ describe('LinkFamilyAccountForm', () => {
 
   it('displays success message after successful submission', async () => {
     const user = userEvent.setup();
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ id: 1, status: 'pending' }),
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, { id: 1, status: 'pending' }));
 
     render(<LinkFamilyAccountForm />);
 
@@ -98,10 +116,7 @@ describe('LinkFamilyAccountForm', () => {
 
   it('displays error message on submission failure', async () => {
     const user = userEvent.setup();
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ detail: 'Parent not found' }),
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(false, { detail: 'Parent not found' }));
 
     render(<LinkFamilyAccountForm />);
 
@@ -118,12 +133,9 @@ describe('LinkFamilyAccountForm', () => {
 
   it('calls onSuccess callback after successful submission', async () => {
     const user = userEvent.setup();
-    const onSuccess = jest.fn();
+    const onSuccess = vi.fn();
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ id: 1, status: 'pending' }),
-    });
+    vi.mocked(global.fetch).mockResolvedValueOnce(fakeResponse(true, { id: 1, status: 'pending' }));
 
     render(<LinkFamilyAccountForm onSuccess={onSuccess} />);
 
@@ -140,7 +152,7 @@ describe('LinkFamilyAccountForm', () => {
 
   it('calls onCancel callback when cancel button is clicked', async () => {
     const user = userEvent.setup();
-    const onCancel = jest.fn();
+    const onCancel = vi.fn();
 
     render(<LinkFamilyAccountForm onCancel={onCancel} />);
 
@@ -162,7 +174,7 @@ describe('LinkFamilyAccountForm', () => {
 
   it('disables form during submission', async () => {
     const user = userEvent.setup();
-    (global.fetch as jest.Mock).mockImplementation(
+    vi.mocked(global.fetch).mockImplementation(
       () => new Promise(resolve => setTimeout(resolve, 100))
     );
 

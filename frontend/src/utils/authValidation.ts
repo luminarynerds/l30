@@ -19,6 +19,15 @@ export function validateEmail(email: string): { isValid: boolean; error?: string
     return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_INVALID }
   }
 
+  // Dot placement in the local part, which the regex above is too loose to
+  // catch. The backend (email_validator via pydantic EmailStr) rejects
+  // these, so catching them here keeps the failure inline instead of a
+  // server-side 422 after submit.
+  const localPart = email.slice(0, email.lastIndexOf('@'))
+  if (localPart.startsWith('.') || localPart.endsWith('.') || localPart.includes('..')) {
+    return { isValid: false, error: AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_INVALID }
+  }
+
   return { isValid: true }
 }
 

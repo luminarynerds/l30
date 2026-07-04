@@ -141,6 +141,11 @@ describe('TransparencyLog', () => {
     render(wrap(<TransparencyLog />))
 
     const outcomeSelect = await screen.findByLabelText('Outcome')
+    // Wait for the stats-driven options to populate before selecting one;
+    // jsdom silently ignores a value with no matching <option>.
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: 'Removed' })).toBeInTheDocument()
+    })
     fireEvent.change(outcomeSelect, { target: { value: 'removed' } })
 
     await waitFor(() => {

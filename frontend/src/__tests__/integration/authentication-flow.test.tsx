@@ -58,11 +58,15 @@ describe('Authentication Flow Integration (smoke)', () => {
         </MemoryRouter>
       )
 
+      // RegisterPage was rewritten (#1484) as an invite-only waiting-list
+      // form: it collects only an email address (no password field — account
+      // creation happens later, once staff invite the patron).
       await waitFor(() => {
         expect(screen.getAllByLabelText(/Email/i).length).toBeGreaterThan(0)
       })
-      // Register pages typically have at least one password field
-      expect(screen.getAllByLabelText(/Password/i).length).toBeGreaterThan(0)
+      expect(
+        screen.getByRole('button', { name: /Join the waiting list/i })
+      ).toBeInTheDocument()
     })
   })
 

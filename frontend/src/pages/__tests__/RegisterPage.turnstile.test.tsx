@@ -3,52 +3,20 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '../../__tests__/utils/test-utils'
+import { render, screen, waitFor } from '../../__tests__/utils/test-utils'
+import userEvent from '@testing-library/user-event'
 
-const mockRegister = vi.fn()
-
-// Per-file override of the global AuthContext mock (setup.ts) so we can
-// observe the args register() is called with. See
-// feedback_l30_authcontext_global_mock_override.
-vi.mock('@/contexts/AuthContext', async () => {
-  const React = await import('react')
-  return {
-    AuthProvider: ({ children }: { children: React.ReactNode }) =>
-      React.createElement(React.Fragment, null, children),
-    useAuth: () => ({
-      register: mockRegister,
-      isLoading: false,
-      isAuthenticated: false,
-    }),
-  }
-})
-
-// TurnstileWidget — fire onVerify('test-token') on mount (deferred via
-// useEffect to avoid setState-in-render) so the parent submit button
-// becomes enabled and the token is in component state.
-vi.mock('@/components/TurnstileWidget', async () => {
-  const React = await import('react')
-  return {
-    TurnstileWidget: ({ onVerify }: { onVerify: (t: string) => void }) => {
-      React.useEffect(() => onVerify('test-token'), [onVerify])
-      return null
-    },
-  }
-})
-
-// Stub the duplicate / address hooks so the form doesn't try real API calls.
-vi.mock('@/hooks/useEmailDuplicateCheck', () => ({
-  useEmailDuplicateCheck: () => ({ duplicateError: null, duplicateChecking: false }),
-}))
-vi.mock('@/hooks/useAddressAutocomplete', () => ({
-  useAddressAutocomplete: () => ({
-    suggestions: [],
-    showSuggestions: false,
-    setShowSuggestions: vi.fn(),
-  }),
-}))
-vi.mock('@/hooks/useJourneyTracker', () => ({
-  useJourneyTracker: () => ({ trackStage: vi.fn() }),
+// RegisterPage was rewritten (#1484) as an invite-only waiting-list form: it
+// posts directly to /waitlist via fetchApi and no longer builds an account
+// (no AuthContext.register(), no multi-step flow, no Turnstile widget --
+// bot-check on new-patron intake now lives on the staff-reviewed Card
+// Application flow instead). This test used to pin the Turnstile token
+// getting threaded through register() on submit; that flow doesn't exist on
+// this page anymore, so it's retargeted to the equivalent current contract:
+// the waiting-list submission reaches the backend with the right payload.
+const { mockFetchApi } = vi.hoisted(() => ({ mockFetchApi: vi.fn() }))
+vi.mock('@/api/fetchApi', () => ({
+  fetchApi: (...args: unknown[]) => mockFetchApi(...args),
 }))
 
 import RegisterPage from '../RegisterPage'
@@ -57,37 +25,27 @@ function renderPage() {
   return render(<RegisterPage />)
 }
 
-describe('RegisterPage Turnstile wiring', () => {
+describe('RegisterPage waiting-list wiring', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockRegister.mockResolvedValue({ library_card: 'TEMP-XYZ' })
+    mockFetchApi.mockResolvedValue({})
   })
 
-  it('passes the Turnstile token through register() on submit', async () => {
+  it('posts the email to /waitlist on submit', async () => {
+    const user = userEvent.setup()
     renderPage()
 
-    // Fill required Step 1 fields and advance to Step 2.
-    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Ada' } })
-    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'Lovelace' } })
-    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: 'ada@example.com' } })
-    fireEvent.change(screen.getByLabelText(/create a password/i), { target: { value: 'CorrectHorseBatteryStaple1!' } })
-
-    fireEvent.click(screen.getByRole('button', { name: /^continue$/i }))
-
-    // Submit on Step 2. Turnstile widget mock auto-verifies, enabling the
-    // submit button.
-    const submitBtn = await screen.findByRole('button', { name: /create account|register/i })
-    fireEvent.click(submitBtn)
+    await user.type(screen.getByLabelText(/email/i), 'ada@example.com')
+    await user.click(screen.getByRole('button', { name: /join the waiting list/i }))
 
     await waitFor(() => {
-      expect(mockRegister).toHaveBeenCalledTimes(1)
+      expect(mockFetchApi).toHaveBeenCalledTimes(1)
     })
-    const arg = mockRegister.mock.calls[0][0]
-    expect(arg).toMatchObject({
+    const [path, init] = mockFetchApi.mock.calls[0]!
+    expect(path).toBe('/waitlist')
+    expect(JSON.parse(init.body)).toMatchObject({
       email: 'ada@example.com',
-      first_name: 'Ada',
-      last_name: 'Lovelace',
-      turnstile_token: 'test-token',
+      source: 'register',
     })
   })
 })

@@ -26,7 +26,7 @@ describe('TurnstileWidget', () => {
     vi.clearAllMocks()
   })
 
-  it('regression/default: calls ts.render with appearance "always" when no appearance prop given', async () => {
+  it('regression/default: calls ts.render with appearance "interaction-only" when no appearance prop given', async () => {
     const onVerify = vi.fn()
     render(<TurnstileWidget onVerify={onVerify} />)
 
@@ -36,7 +36,7 @@ describe('TurnstileWidget', () => {
 
     expect(window.turnstile!.render).toHaveBeenCalledWith(
       expect.any(HTMLElement),
-      expect.objectContaining({ appearance: 'always' }),
+      expect.objectContaining({ appearance: 'interaction-only' }),
     )
   })
 

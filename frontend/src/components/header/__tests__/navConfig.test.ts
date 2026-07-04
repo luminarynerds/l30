@@ -45,18 +45,21 @@ describe('getNavConfig', () => {
   })
 
   it('omits a section when every item is flag-gated off', () => {
+    // read-and-discover always keeps /picks, /coming-soon, and
+    // /catalog/partner-search unconditionally, so it can never fully empty.
+    // learn-and-create is entirely flag-gated and can.
     const groups = configWith({
-      community_features_enabled: false,
-      book_clubs_enabled: false,
-      collection_management_enabled: false,
-      reading_programs_enabled: false,
+      ai_tools_enabled: false,
+      banned_books_tracking_enabled: false,
+      learning_platform_enabled: false,
+      indie_platform_enabled: false,
     })
     const explore = groups.find(g => g.key === 'explore')
     expect(explore).toBeDefined()
-    expect(explore!.sections.find(s => s.key === 'read-and-discover')).toBeUndefined()
+    expect(explore!.sections.find(s => s.key === 'learn-and-create')).toBeUndefined()
   })
 
-  it('omits the entire Explore group when every section is empty', () => {
+  it('keeps the Explore group (via always-on discovery items) even when every gated item is off', () => {
     const groups = configWith({
       community_features_enabled: false,
       book_clubs_enabled: false,
@@ -67,7 +70,11 @@ describe('getNavConfig', () => {
       learning_platform_enabled: false,
       indie_platform_enabled: false,
     })
-    expect(groups.find(g => g.key === 'explore')).toBeUndefined()
+    const explore = groups.find(g => g.key === 'explore')
+    expect(explore).toBeDefined()
+    expect(explore!.sections.map(s => s.key)).toEqual(['read-and-discover'])
+    const items = explore!.sections.flatMap(s => s.items)
+    expect(items.map(i => i.to)).toEqual(['/picks', '/coming-soon', '/catalog/partner-search'])
   })
 
   it('omits Teachers when feature flag is off even if authenticated', () => {

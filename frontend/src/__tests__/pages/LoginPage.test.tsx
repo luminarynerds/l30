@@ -327,7 +327,7 @@ describe('LoginPage', () => {
     it('should have link to registration page', () => {
       renderLoginPage()
 
-      const registerLink = screen.getByRole('link', { name: /Create one now/i })
+      const registerLink = screen.getByRole('link', { name: /Join the waiting list/i })
       expect(registerLink).toBeInTheDocument()
       expect(registerLink).toHaveAttribute('href', '/register')
     })

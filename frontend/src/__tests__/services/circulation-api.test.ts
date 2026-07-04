@@ -233,7 +233,8 @@ describe('Circulation API', () => {
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/circulation/holds', {
         method: 'POST',
         token: 'auth-token',
-        body: { item_id: 101 },
+        // pickup_location_id defaults to null when the caller doesn't pass one (#1567)
+        body: { item_id: 101, pickup_location_id: null },
       })
     })
 

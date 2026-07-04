@@ -63,8 +63,9 @@ describe("LibraryHubPage i18n structural", () => {
     const props = capturedProps.current!;
     expect(props).toBeTruthy();
 
-    // Top-level strings translate to English.
-    expect(props.title).toBe("Library Hub");
+    // Top-level strings translate to English. #1409 retitled this page from
+    // "Library Hub" to "Programs" (en.json libraryHub.title).
+    expect(props.title).toBe("Programs");
     expect(props.searchPlaceholder).toBe("Search library...");
     expect(isRawKeyLeak(props.title)).toBe(false);
     expect(isRawKeyLeak(props.searchPlaceholder)).toBe(false);

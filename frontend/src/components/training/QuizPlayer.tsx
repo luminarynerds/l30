@@ -114,7 +114,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
       setResult(null);
       setPhase("in_progress");
     } catch (_err) {
-      setError(_err instanceof Error ? _err.message : "Failed to start quiz");
+      const message = (_err as { message?: string })?.message;
+      setError(message || "Failed to start quiz");
       setPhase("ready");
     }
   }, [lessonId]);
@@ -155,7 +156,8 @@ export function QuizPlayer({ lessonId, lessonTitle, onBack, onComplete }: QuizPl
         onComplete();
       }
     } catch (_err) {
-      setError(_err instanceof Error ? _err.message : "Failed to submit quiz");
+      const message = (_err as { message?: string })?.message;
+      setError(message || "Failed to submit quiz");
     } finally {
       setIsSubmitting(false);
     }

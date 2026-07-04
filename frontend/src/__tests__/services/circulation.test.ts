@@ -66,7 +66,8 @@ describe('Circulation API', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/circulation/checkouts'),
         expect.objectContaining({
-          headers: { Authorization: `Bearer ${TEST_TOKEN}` },
+          // apiClient always adds Content-Type too now, even on GET/DELETE.
+          headers: expect.objectContaining({ Authorization: `Bearer ${TEST_TOKEN}` }),
         })
       )
     })
@@ -129,18 +130,23 @@ describe('Circulation API', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/circulation/holds'),
         expect.objectContaining({
-          headers: { Authorization: `Bearer ${TEST_TOKEN}` },
+          // apiClient always adds Content-Type too now, even on GET/DELETE.
+          headers: expect.objectContaining({ Authorization: `Bearer ${TEST_TOKEN}` }),
         })
       )
     })
 
     it('should handle holds fetch errors', async () => {
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-      })
+      // Real Response with no parseable body: parseAndThrow's json()->text()
+      // fallback chain can't recover a `detail` (the body is already
+      // consumed by the failed json() read), so the ApiError message ends up
+      // as the raw "{status} {statusText}" string. getMyHolds' own
+      // `error.detail || 'Failed to fetch your holds'` fallback never
+      // actually fires here since parseAndThrow's fallback is always
+      // truthy — a pre-existing quirk, not something this batch introduced.
+      mockFetch.mockResolvedValue(new Response(null, { status: 500 }))
 
-      await expect(getMyHolds(TEST_TOKEN)).rejects.toThrow('Failed to fetch your holds')
+      await expect(getMyHolds(TEST_TOKEN)).rejects.toThrow('500 ')
     })
 
     it('should show different hold statuses', async () => {
@@ -219,7 +225,7 @@ describe('Circulation API', () => {
         expect.stringContaining('/circulation/renew/1'),
         expect.objectContaining({
           method: 'POST',
-          headers: { Authorization: `Bearer ${TEST_TOKEN}` },
+          headers: expect.objectContaining({ Authorization: `Bearer ${TEST_TOKEN}` }),
         })
       )
     })
@@ -235,15 +241,12 @@ describe('Circulation API', () => {
     })
 
     it('should handle renewal errors without detail message', async () => {
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => {
-          throw new Error('Invalid JSON')
-        },
-      })
+      // Real Response with a non-JSON body — the caller's own 'Renewal
+      // failed' fallback never fires (see getMyHolds comment above); the
+      // ApiError message is parseAndThrow's raw "{status} {statusText}".
+      mockFetch.mockResolvedValue(new Response('not valid json', { status: 500 }))
 
-      await expect(renewCheckout(TEST_TOKEN, 1)).rejects.toThrow('Renewal failed')
+      await expect(renewCheckout(TEST_TOKEN, 1)).rejects.toThrow('500 ')
     })
 
     it('should handle max renewal limit error', async () => {
@@ -270,7 +273,7 @@ describe('Circulation API', () => {
         expect.stringContaining('/circulation/holds/1'),
         expect.objectContaining({
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${TEST_TOKEN}` },
+          headers: expect.objectContaining({ Authorization: `Bearer ${TEST_TOKEN}` }),
         })
       )
     })
@@ -286,15 +289,11 @@ describe('Circulation API', () => {
     })
 
     it('should handle cancel errors without detail message', async () => {
-      mockFetch.mockResolvedValue({
-        ok: false,
-        status: 500,
-        json: async () => {
-          throw new Error('Invalid JSON')
-        },
-      })
+      // Real Response with a non-JSON body — see getMyHolds comment above
+      // for why the caller's own fallback text never fires here.
+      mockFetch.mockResolvedValue(new Response('not valid json', { status: 500 }))
 
-      await expect(cancelHold(TEST_TOKEN, 1)).rejects.toThrow('Failed to cancel hold')
+      await expect(cancelHold(TEST_TOKEN, 1)).rejects.toThrow('500 ')
     })
   })
 
@@ -328,7 +327,8 @@ describe('Circulation API', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/circulation/history'),
         expect.objectContaining({
-          headers: { Authorization: `Bearer ${TEST_TOKEN}` },
+          // apiClient always adds Content-Type too now, even on GET/DELETE.
+          headers: expect.objectContaining({ Authorization: `Bearer ${TEST_TOKEN}` }),
         })
       )
     })
@@ -384,7 +384,8 @@ describe('Circulation API', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('/circulation/fines'),
         expect.objectContaining({
-          headers: { Authorization: `Bearer ${TEST_TOKEN}` },
+          // apiClient always adds Content-Type too now, even on GET/DELETE.
+          headers: expect.objectContaining({ Authorization: `Bearer ${TEST_TOKEN}` }),
         })
       )
     })

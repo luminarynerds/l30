@@ -6,6 +6,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen } from "@testing-library/react"
 import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrandingProvider } from '../../contexts/BrandingContext'
+import { OrganizationFeaturesProvider } from '../../contexts/OrganizationFeaturesContext'
 import LoginPage from '../LoginPage'
 
 // Mock the AuthContext
@@ -39,6 +42,7 @@ vi.mock('../../i18n/I18nContext', () => ({
         'auth.signInToAccount': 'Sign in to your account',
         'auth.sessionExpired': 'Your session has expired. Please sign in again.',
         'auth.email': 'Email',
+        'auth.emailAddress': 'Email address',
         'auth.password': 'Password',
         'auth.signIn': 'Sign In',
         'auth.libraryCard': 'Library Card',
@@ -51,9 +55,16 @@ vi.mock('../../i18n/I18nContext', () => ({
 }))
 
 function renderLoginPage(locationState?: { from?: string; sessionExpired?: boolean }) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <MemoryRouter initialEntries={[{ pathname: '/login', state: locationState }]}>
-      <LoginPage />
+      <QueryClientProvider client={queryClient}>
+        <BrandingProvider>
+          <OrganizationFeaturesProvider>
+            <LoginPage />
+          </OrganizationFeaturesProvider>
+        </BrandingProvider>
+      </QueryClientProvider>
     </MemoryRouter>
   )
 }
@@ -128,7 +139,7 @@ describe('LoginPage', () => {
       renderLoginPage()
 
       // Email validation is handled by the form
-      const emailInput = screen.getByLabelText(/email/i) || screen.getByPlaceholderText(/email/i)
+      const emailInput = screen.getByLabelText(/email address/i)
       expect(emailInput).toBeInTheDocument()
     })
   })

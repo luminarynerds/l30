@@ -18,6 +18,10 @@ import { searchCatalog, getCatalogItem } from '@/api/catalog-api'
 vi.mock('@/lib/api-client', () => ({
   fetchApi: vi.fn(),
   isApiError: vi.fn(),
+  // lib/api-helpers.ts imports getErrorMessage at module scope
+  // (extractErrorMessage = getErrorMessage), and catalog-api.ts pulls in
+  // api-helpers -- needs to exist even though this test never calls it.
+  getErrorMessage: vi.fn((_err: unknown, fallback?: string) => fallback ?? 'Error'),
 }))
 
 describe('Catalog API', () => {
@@ -59,7 +63,9 @@ describe('Catalog API', () => {
       const result = await searchCatalog({ query: 'gatsby' })
 
       expect(result).toEqual(mockResults)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('/catalog?'))
+      // searchCatalog builds `/catalog/${queryString}` — trailing slash before
+      // the query string is intentional (backend route requires it).
+      expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('/catalog/?'))
       expect(apiClient.fetchApi).toHaveBeenCalledWith(expect.stringContaining('q=gatsby'))
     })
 
@@ -76,7 +82,8 @@ describe('Catalog API', () => {
       const result = await searchCatalog({})
 
       expect(result).toEqual(mockResults)
-      expect(apiClient.fetchApi).toHaveBeenCalledWith('/catalog')
+      // Empty queryString still leaves the trailing slash from the template.
+      expect(apiClient.fetchApi).toHaveBeenCalledWith('/catalog/')
     })
 
     it('should support pagination', async () => {

@@ -16,13 +16,16 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor, fireEvent } from '../utils/test-utils'
+import { render, screen, waitFor, fireEvent, within } from '../utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import RoomBookingPage from '@/pages/RoomBookingPage'
 import { API_BASE } from '@/api/types'
 
-// Mock i18n — the component uses t() without destructuring from useTranslation
-const tFn = (key: string, fallback?: string) => {
+// Mock i18n — the component uses t() without destructuring from useTranslation.
+// The real t() (src/i18n/I18nContext.tsx) accepts either a string fallback or a
+// params object for `{placeholder}`-style interpolation — mirror both here since
+// RoomBookingPage/RoomBookingForm use both forms.
+const tFn = (key: string, paramsOrFallback?: Record<string, unknown> | string) => {
   const translations: Record<string, string> = {
     'roomBooking.pleaseFillInAllRequired': 'Please fill in all required fields',
     'roomBooking.roomReservationSubmittedForApproval': 'Room reservation submitted for approval!',
@@ -31,11 +34,24 @@ const tFn = (key: string, fallback?: string) => {
     'roomBooking.yourRoomReservationHasBeen': 'Your room reservation has been confirmed! You will receive a confirmation email at',
     'roomBooking.noRoomsAvailableAtThis': 'No rooms available at this time',
     'roomBooking.pleaseCheckBackLaterOr': 'Please check back later or contact the front desk.',
-    'roomBooking.selectARoomFirst': 'Select a room first',
     'roomBooking.noAvailableTimeSlotsFor': 'No available time slots for this date.',
     'roomBooking.trySelectingADifferentDate': 'Try selecting a different date or room.',
+    'placeholder.roomBooking.johnDoe': 'John Doe',
+    'placeholder.roomBooking.egStudyGroupTeam': 'e.g. Study group, Team meeting, Presentation practice',
+    'placeholder.registrationModal.johnexamplecom': 'john@example.com',
+    'placeholder.guestPassForm.5551234567': '(555) 123-4567',
+    'toast.roomBooking.guestCountExceedsRoomCapacity': 'Guest count exceeds room capacity of {capacity}',
+    'toast.roomBooking.roomReservationConfirmed': 'Room reservation confirmed!',
+    'toast.roomBooking.failedToSubmitReservation': 'Failed to submit reservation',
+    'toast.roomBooking.checkedInSuccessfully': 'Checked in successfully!',
+    'toast.computers.reservationCancelled': 'Reservation cancelled',
   }
-  return translations[key] || fallback || key
+  const template = translations[key]
+  if (template === undefined) {
+    return typeof paramsOrFallback === 'string' ? paramsOrFallback : key
+  }
+  if (typeof paramsOrFallback === 'string' || paramsOrFallback === undefined) return template
+  return template.replace(/\{(\w+)\}/g, (_match, name) => String(paramsOrFallback[name] ?? `{${name}}`))
 }
 vi.mock('@/i18n', () => ({
   useTranslation: () => ({ t: tFn, language: 'en', setLanguage: vi.fn(), isRTL: false }),
@@ -53,16 +69,35 @@ vi.mock('react-hot-toast', () => ({
 // Mock API client
 const mockGet = vi.fn()
 const mockPost = vi.fn()
-vi.mock('@/lib/api-client', () => ({
-  default: {
-    get: (...args: unknown[]) => mockGet(...args),
-    post: (...args: unknown[]) => mockPost(...args),
-  },
-  api: {
-    get: (...args: unknown[]) => mockGet(...args),
-    post: (...args: unknown[]) => mockPost(...args),
-  },
-}))
+vi.mock('@/lib/api-client', () => {
+  // friendlyErrorMessage (src/utils/friendlyError.ts) does `error instanceof ApiError`
+  // against the real class, so the mock must export a matching ApiError -- otherwise
+  // that check throws (ReferenceError: ApiError is not defined on the mock) whenever
+  // a rejection reaches it, e.g. the availability-fetch error path. Declared inside
+  // the factory since vi.mock factories are hoisted above top-level module code.
+  class ApiError extends Error {
+    status: number
+    constructor(message: string, status: number) {
+      super(message)
+      this.name = 'ApiError'
+      this.status = status
+    }
+  }
+  return {
+    default: {
+      get: (...args: unknown[]) => mockGet(...args),
+      post: (...args: unknown[]) => mockPost(...args),
+    },
+    api: {
+      get: (...args: unknown[]) => mockGet(...args),
+      post: (...args: unknown[]) => mockPost(...args),
+    },
+    // BrandingContext (pulled in by the shared test-utils AllProviders wrapper)
+    // calls fetchApi directly for setup-status; it fails soft on rejection.
+    fetchApi: vi.fn().mockRejectedValue(new Error('not mocked in this test')),
+    ApiError,
+  }
+})
 
 // Sample room data
 const STUDY_ROOM = {
@@ -152,6 +187,14 @@ function getRoomRadio(roomId: number): HTMLInputElement {
   return document.querySelector(`input[type="radio"][value="${roomId}"]`) as HTMLInputElement
 }
 
+// Helper: get the available start-time slot buttons (time-first flow: pick a
+// start time, e.g. "10:00 AM" — duration defaults to the room's minimum and a
+// separate duration picker appears once a start time is chosen).
+function getSlotButtons(): HTMLElement[] {
+  const group = screen.getByRole('group', { name: /available time slots/i })
+  return within(group).getAllByRole('button')
+}
+
 // Helper: select a room and set a date, then wait for slots
 async function selectRoomAndDate(
   user: ReturnType<typeof userEvent.setup>,
@@ -196,7 +239,10 @@ describe('RoomBookingPage Edge Cases', () => {
     it('shows error message when rooms API fails', async () => {
       mockGet.mockImplementation((url: string) => {
         if (url.startsWith(`${API_BASE}/rooms?`)) {
-          return Promise.reject({ message: 'Server error' })
+          // useRoomBookings only trusts `.message` off a real Error instance
+          // (`err instanceof Error ? err.message : 'Failed to load rooms'`);
+          // a plain object here falls through to the generic fallback text.
+          return Promise.reject(new Error('Server error'))
         }
         return Promise.resolve({})
       })
@@ -222,22 +268,25 @@ describe('RoomBookingPage Edge Cases', () => {
   // ================================================================
 
   describe('Room and Date Interaction', () => {
-    it('disables date input until a room is selected', async () => {
+    it('enables the date input up front (time-first flow: date before room)', async () => {
       render(<RoomBookingPage />)
 
       await waitFor(() => {
         expect(screen.getByText('Study Room A')).toBeInTheDocument()
       })
 
-      expect(getDateInput()).toBeDisabled()
-      expect(screen.getByText('Select a room first')).toBeInTheDocument()
+      // Current UX is time-first: pick a date, then room cards show that
+      // date's availability. The date input is never gated on a room pick.
+      expect(getDateInput()).not.toBeDisabled()
     })
 
-    it('shows "requires approval" badge for meeting rooms', async () => {
+    it('shows a "Staff approves" cost/approval summary for meeting rooms', async () => {
       render(<RoomBookingPage />)
 
+      // The old standalone "Requires approval" badge was replaced by a combined
+      // cost + approval-turnaround line (costApprovalSummary in RoomBookingForm).
       await waitFor(() => {
-        expect(screen.getByText('Requires approval')).toBeInTheDocument()
+        expect(screen.getByText(/Staff approves within 1 business day/)).toBeInTheDocument()
       })
     })
 
@@ -288,7 +337,11 @@ describe('RoomBookingPage Edge Cases', () => {
 
       mockGet.mockImplementation((url: string) => {
         if (url.startsWith(`${API_BASE}/rooms?`)) return Promise.resolve(MOCK_ROOMS_RESPONSE)
-        if (url.includes('/availability')) return Promise.reject({ message: 'Availability service unavailable' })
+        // RoomBookingPage's loadAvailability() runs every rejection through
+        // friendlyErrorMessage(), which keyword-matches real Error messages into
+        // a small set of user-facing strings rather than surfacing them verbatim.
+        // "service unavailable" hits its 5xx bucket, so that's what the toast gets.
+        if (url.includes('/availability')) return Promise.reject(new Error('Availability service unavailable'))
         return Promise.resolve({})
       })
 
@@ -301,7 +354,7 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(mockToastError).toHaveBeenCalledWith('Availability service unavailable')
+        expect(mockToastError).toHaveBeenCalledWith('Something went wrong on our end. Please try again in a moment.')
       })
     })
 
@@ -319,7 +372,7 @@ describe('RoomBookingPage Edge Cases', () => {
 
       // Wait for slots to appear
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
       // Switch to meeting room - should clear availability/slot
@@ -368,11 +421,11 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
       // Select a slot
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
 
       // Set guest count above capacity
@@ -414,11 +467,11 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
       // Select a slot
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
 
       // Don't fill name/email - submit via fireEvent to bypass native validation
@@ -431,15 +484,18 @@ describe('RoomBookingPage Edge Cases', () => {
       expect(mockPost).not.toHaveBeenCalled()
     })
 
-    it('disables submit button when no room is selected', async () => {
+    it('does not render the submit button until a room is selected', async () => {
       render(<RoomBookingPage />)
 
       await waitFor(() => {
         expect(screen.getByText('Study Room A')).toBeInTheDocument()
       })
 
-      const submitButton = screen.getByRole('button', { name: /reserve room/i })
-      expect(submitButton).toBeDisabled()
+      // The whole slots/guests/contact/submit section is gated on selectedRoom
+      // (RoomBookingForm wraps it in `{selectedRoom && (<>...)}`) — there's no
+      // disabled button to find before a room is picked, it simply isn't there.
+      expect(screen.queryByRole('button', { name: /reserve room/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /submit for approval/i })).not.toBeInTheDocument()
     })
 
     it('disables submit button when no time slot is selected', async () => {
@@ -475,10 +531,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
 
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
@@ -568,10 +624,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
 
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
@@ -619,10 +675,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 2, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getByText('120 min')).toBeInTheDocument()
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      await user.click(screen.getByText('120 min'))
+      await user.click(getSlotButtons()[0]!)
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
       await user.type(screen.getByPlaceholderText('john@example.com'), 'test@example.com')
 
@@ -649,10 +705,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
       await user.type(screen.getByPlaceholderText('john@example.com'), 'test@example.com')
@@ -665,11 +721,18 @@ describe('RoomBookingPage Edge Cases', () => {
 
       await user.click(screen.getByText('Book Another Room'))
 
+      // "Book a Room" also matches the tab button text, so disambiguate with
+      // the page heading (role=heading) to confirm we're back on the main page.
       await waitFor(() => {
-        expect(screen.getByText('Book a Room')).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Book a Room' })).toBeInTheDocument()
       })
 
-      expect(screen.getByText('Select a room first')).toBeInTheDocument()
+      // resetForm() clears selectedRoom/selectedDate; with no room selected the
+      // whole slots/guests/contact/submit section (gated on selectedRoom) is gone
+      // again, and the date input is back to its empty initial value.
+      expect(getDateInput().value).toBe('')
+      expect(getRoomRadio(1)).not.toBeChecked()
+      expect(screen.queryByRole('button', { name: /reserve room/i })).not.toBeInTheDocument()
     })
   })
 
@@ -691,10 +754,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
 
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
@@ -751,10 +814,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 1, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getAllByText('60 min').length).toBeGreaterThan(0)
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      const slotButtons = screen.getAllByText('60 min')
+      const slotButtons = getSlotButtons()
       await user.click(slotButtons[0]!)
 
       expect(screen.getByRole('button', { name: /reserve room/i })).toBeInTheDocument()
@@ -792,10 +855,10 @@ describe('RoomBookingPage Edge Cases', () => {
       await selectRoomAndDate(user, 2, '2026-03-15')
 
       await waitFor(() => {
-        expect(screen.getByText('120 min')).toBeInTheDocument()
+        expect(getSlotButtons().length).toBeGreaterThan(0)
       })
 
-      await user.click(screen.getByText('120 min'))
+      await user.click(getSlotButtons()[0]!)
 
       expect(screen.getByRole('button', { name: /submit for approval/i })).toBeInTheDocument()
     })

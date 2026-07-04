@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  AlertTriangle, CheckCircle, XCircle, Clock, Loader2,
+  AlertTriangle, BookOpen, CheckCircle, XCircle, Clock, Loader2,
 } from 'lucide-react'
 import {
   getPublicChallenges,
@@ -252,6 +253,17 @@ export default function TransparencyLog() {
                       {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason] ?? challenge.primary_reason}
                     </span>
                   </div>
+                  {challenge.catalog_item_id != null && (
+                    <div className="mb-3">
+                      <Link
+                        to={`/catalog/${challenge.catalog_item_id}`}
+                        className="inline-flex items-center gap-1 text-sm text-lsc-rose hover:underline"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                        View in Catalog
+                      </Link>
+                    </div>
+                  )}
                   {challenge.public_summary && (
                     <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 mb-3">
                       {challenge.public_summary}

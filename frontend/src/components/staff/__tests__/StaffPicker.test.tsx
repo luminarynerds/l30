@@ -49,7 +49,9 @@ describe('StaffPicker', () => {
 
   it('queries the users endpoint with the debounced search term and a role filter', async () => {
     const user = userEvent.setup()
-    getMock.mockResolvedValue({ data: { users: [], total: 0, page: 1, limit: 10 } })
+    // api.get<T> resolves to the unwrapped body (dcbc1ae6f), not an axios-style
+    // { data } envelope.
+    getMock.mockResolvedValue({ users: [], total: 0, page: 1, limit: 10 })
     setup()
     const input = screen.getByLabelText(/Manager/i)
     await user.type(input, 'jo')
@@ -69,21 +71,21 @@ describe('StaffPicker', () => {
 
   it('stamps the selected user id (not free-typed text) when a result is clicked', async () => {
     const user = userEvent.setup()
+    // api.get<T> resolves to the unwrapped body (dcbc1ae6f), not an axios-style
+    // { data } envelope.
     getMock.mockResolvedValue({
-      data: {
-        users: [
-          {
-            id: 42,
-            email: 'jo@library.org',
-            first_name: 'Jo',
-            last_name: 'Lin',
-            role: 'staff',
-          },
-        ],
-        total: 1,
-        page: 1,
-        limit: 10,
-      },
+      users: [
+        {
+          id: 42,
+          email: 'jo@library.org',
+          first_name: 'Jo',
+          last_name: 'Lin',
+          role: 'staff',
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 10,
     })
     const onChange = vi.fn()
     render(
@@ -95,7 +97,8 @@ describe('StaffPicker', () => {
     await user.click(option)
     expect(onChange).toHaveBeenCalledWith(42)
     // onChange receives the id, not a parsed integer of free-typed text.
-    const arg = onChange.mock.calls.at(-1)?.[0]
+    const calls = onChange.mock.calls
+    const arg = calls[calls.length - 1]?.[0]
     expect(typeof arg).toBe('number')
     expect(arg).toBe(42)
   })

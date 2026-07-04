@@ -90,7 +90,10 @@ describe('EbookActionPanel — logged-in patron borrow CTA', () => {
     // universal lending key — matched against the active-borrows list.
     mockGetActiveBorrows.mockResolvedValue([makeBorrow()])
     renderPanel()
-    expect(await screen.findByRole('link', { name: /Read now/i })).toBeTruthy()
+    // The link's accessible name is its aria-label ("Read {title} in your
+    // browser"), added in the same commit as this test (5e0c343c3) for a11y —
+    // it overrides the visible "Read now" text as the accessible name.
+    expect(await screen.findByRole('link', { name: /Read Ember and Thorn in your browser/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Return Ember and Thorn/i })).toBeTruthy()
     expect(screen.getByText(/Due in 10 days/i)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /indieBookDetail\.borrowFor/i })).toBeNull()

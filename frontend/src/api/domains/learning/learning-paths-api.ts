@@ -123,7 +123,7 @@ export async function getLearningPaths(params?: {
   const searchParams = new URLSearchParams()
   if (params?.status) searchParams.set('status', params.status)
   if (params?.is_public !== undefined) searchParams.set('is_public', String(params.is_public))
-  if (params?.skip) searchParams.set('skip', params.skip.toString())
+  if (params?.skip !== undefined) searchParams.set('skip', params.skip.toString())
   if (params?.limit) searchParams.set('limit', params.limit.toString())
   const query = searchParams.toString() ? `?${searchParams}` : ''
   try {

@@ -14,36 +14,127 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, waitFor } from './utils/test-utils'
+// Plain @testing-library/react render, not the shared './utils/test-utils'
+// one: that helper wraps everything in its own AllProviders (with a
+// second, unrelated fake AuthContext) regardless of what's already in the
+// tree, so it was double-wrapping this file's own local AllProviders below
+// — the outer, unmocked EssentialsModeProvider it pulls in then called this
+// file's mocked useAuth() with no matching AuthProvider ancestor in that
+// branch, throwing "useAuth must be used within an AuthProvider".
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
 import { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AccountPage from '../pages/AccountPage'
-import { AuthProvider } from '../contexts/AuthContext'
+import { BrandingProvider } from '../contexts/BrandingContext'
 import * as collectionsApi from '../api/collections-api'
 
-// Mock data
-const mockReadingLists = [
-  {
-    id: 1,
-    name: 'Summer Reading',
-    description: 'Books to read this summer',
-    created_at: '2025-01-15T10:00:00Z',
-    item_count: 5,
-    is_public: false,
-  },
-  {
-    id: 2,
-    name: 'Classics',
-    description: null,
-    created_at: '2025-01-20T15:30:00Z',
-    item_count: 3,
-    is_public: true,
-  },
-]
+// src/__tests__/setup.ts installs a global `vi.mock('@/contexts/AuthContext', ...)`
+// with a static fake useAuth() (login/etc are no-ops that never flip
+// isAuthenticated), so every test file gets that fake by default. This file
+// needs a login submission to actually flip isAuthenticated, so it overrides
+// that mock per-file (the supported pattern per setup.ts's own comment).
+//
+// `vi.unmock` + a dynamic re-import of the real AuthContext was tried here
+// first, but it doesn't get the whole module graph back to one consistent
+// module instance: AccountPage's *static* imports (e.g.
+// EssentialsModeContext.tsx importing AuthContext) still resolve to
+// setup.ts's globally-mocked module, while the dynamic re-import here yields
+// a second, separate module — so the <AuthProvider> rendered below satisfies
+// a different React Context object than the one EssentialsModeProvider's
+// useAuth() subscribes to, throwing "useAuth must be used within an
+// AuthProvider" even though a provider is clearly rendered. A same-file
+// vi.mock() factory (hoisted, applies once, consistently) avoids that split.
+//
+// This fake still calls the mocked login()/getMe() from '../api/api' so
+// getMyListsSpy assertions are checking a real (if stubbed) login flow, not
+// just flipping a flag.
+vi.mock('@/contexts/AuthContext', async () => {
+  const React = await import('react')
+  const api = await import('../api/api')
 
-const mockListWithItems = {
+  const AuthContext = React.createContext<{
+    user: unknown
+    token: string | null
+    isLoading: boolean
+    isAuthenticated: boolean
+    login: (credential: string, secret: string) => Promise<void>
+    logout: () => Promise<void>
+    register: () => Promise<void>
+    updateProfile: () => Promise<void>
+    refreshUser: () => Promise<void>
+  } | null>(null)
+
+  function AuthProvider({ children }: { children: React.ReactNode }) {
+    const [user, setUser] = React.useState<unknown>(null)
+    const [token, setToken] = React.useState<string | null>(null)
+
+    const login = async (credential: string, secret: string) => {
+      const response = await api.login(credential, secret)
+      setToken(response.access_token)
+      const userData = await api.getMe(response.access_token)
+      setUser(userData)
+    }
+    const logout = async () => {
+      setUser(null)
+      setToken(null)
+    }
+
+    return React.createElement(
+      AuthContext.Provider,
+      {
+        value: {
+          user,
+          token,
+          isLoading: false,
+          isAuthenticated: !!user,
+          login,
+          logout,
+          register: async () => {},
+          updateProfile: async () => {},
+          refreshUser: async () => {},
+        },
+      },
+      children,
+    )
+  }
+
+  function useAuth() {
+    const ctx = React.useContext(AuthContext)
+    if (!ctx) throw new Error('useAuth must be used within an AuthProvider')
+    return ctx
+  }
+
+  return { AuthProvider, useAuth }
+})
+
+const { AuthProvider } = await import('../contexts/AuthContext')
+
+// Mock data — vi.hoisted so vi.mock() factories (which run before this
+// module's own top-level code, since they're hoisted above imports) can
+// reference them without a "before initialization" error.
+const { mockReadingLists, mockListWithItems } = vi.hoisted(() => {
+  const mockReadingLists = [
+    {
+      id: 1,
+      name: 'Summer Reading',
+      description: 'Books to read this summer',
+      created_at: '2025-01-15T10:00:00Z',
+      item_count: 5,
+      is_public: false,
+    },
+    {
+      id: 2,
+      name: 'Classics',
+      description: null,
+      created_at: '2025-01-20T15:30:00Z',
+      item_count: 3,
+      is_public: true,
+    },
+  ]
+
+  const mockListWithItems = {
   id: 1,
   name: 'Summer Reading',
   description: 'Books to read this summer',
@@ -84,7 +175,10 @@ const mockListWithItems = {
       },
     },
   ],
-}
+  }
+
+  return { mockReadingLists, mockListWithItems }
+})
 
 // Create a fresh QueryClient for each test
 let queryClient: QueryClient
@@ -138,6 +232,27 @@ vi.mock('../api/api', () => ({
   refreshAccessToken: vi.fn(),
 }))
 
+// AccountPage actually imports getMyLists/getMyFavorites/etc from
+// '../services/api' -> '@/api/collections-api' (the domain-organized
+// module), not the '../api/api' legacy barrel mocked above — that mock
+// covers auth/circulation calls AccountPage still resolves through '../api/api'
+// but never intercepts collections-api, so getMyLists made real, unmocked
+// network calls that resolved (or hung) after the test had already
+// unmounted, tripping React's "Should not already be working" guard.
+// Mocking the real path here lets `vi.spyOn(collectionsApi, 'getMyLists')`
+// (used throughout this file) actually control a mock, not the live function.
+vi.mock('../api/collections-api', () => ({
+  getMyFavorites: vi.fn().mockResolvedValue([]),
+  removeFavorite: vi.fn().mockResolvedValue(undefined),
+  getMyLists: vi.fn().mockResolvedValue(mockReadingLists),
+  getList: vi.fn().mockResolvedValue(mockListWithItems),
+  createList: vi.fn().mockResolvedValue(mockReadingLists[0]),
+  deleteList: vi.fn().mockResolvedValue(undefined),
+  addToList: vi.fn().mockResolvedValue(undefined),
+  removeFromList: vi.fn().mockResolvedValue(undefined),
+  updateListPrivacy: vi.fn().mockResolvedValue(undefined),
+}))
+
 // Mock react-hot-toast
 vi.mock('react-hot-toast', () => ({
   default: {
@@ -147,7 +262,13 @@ vi.mock('react-hot-toast', () => ({
   },
 }))
 
-// Mock the accessibility hook
+// Mock the accessibility hook. Real consumers read both the flat
+// spread-through properties (e.g. `reduceMotion`) AND the nested
+// `settings.sensory.reduceMotion` (see UseUnifiedAccessibilityReturn in
+// useUnifiedAccessibility.ts, which extends both AccessibilitySettings and
+// UnifiedAccessibilityContextType) — ConfirmDialog (mounted inside
+// ListsSection's delete-list confirmation) reads the nested form and threw
+// on `settings` being undefined without it.
 vi.mock('../features/accessibility/hooks/useUnifiedAccessibility', () => ({
   useUnifiedAccessibility: () => ({
     quietMode: false,
@@ -157,6 +278,14 @@ vi.mock('../features/accessibility/hooks/useUnifiedAccessibility', () => ({
     showImages: true,
     preferPagination: false,
     noFOMO: false,
+    settings: {
+      sensory: {
+        reduceMotion: false,
+        reduceVisualStimulation: false,
+        reduceAudioStimulation: false,
+        reduceTactileFeedback: false,
+      },
+    },
     announceToScreenReader: vi.fn(),
   }),
 }))
@@ -173,18 +302,48 @@ vi.mock('../contexts/PreferencesContext', () => ({
   PreferencesProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }))
 
-vi.mock('../i18n/I18nContext', () => ({
-  I18nProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
+// The real BrandingProvider fetches branding config over the network on
+// mount (fetchApi, unmocked here) — AccountPage's usePageTitle() calls
+// useBranding() unconditionally, so it needs a lightweight stand-in.
+vi.mock('../contexts/BrandingContext', () => ({
+  BrandingProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
+  useBranding: () => ({ library_name: 'Library' }),
 }))
 
-// Wrapper with all providers
+// useTranslation() returns the full i18n context — { language, setLanguage,
+// t, isRTL } (see I18nContext.tsx). This mock was missing setLanguage,
+// which useI18nSync (mounted deep in the provider tree) calls unconditionally
+// in an effect — a mock without it throws on every render, which is what was
+// actually causing the "Should not already be working" React error: a
+// downstream symptom of that crash during the passive-effects phase, not a
+// separate bug.
+vi.mock('../i18n/I18nContext', async () => {
+  // Delegate to the real translate function (setup.ts preloads English) so
+  // rendered copy matches what the app actually shows — LoginPage's inputs
+  // key their placeholders off real catalog strings like "your@email.com",
+  // which an identity `t: (key) => key` stub can't produce.
+  const { t: realT } = await import('../i18n/translations')
+  return {
+    I18nProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
+    useTranslation: () => ({
+      language: 'en',
+      setLanguage: vi.fn(),
+      t: realT,
+      isRTL: false,
+    }),
+  }
+})
+
+// Wrapper with all providers. AccountPage's usePageTitle() calls
+// useBranding(), which throws without a real BrandingProvider ancestor — it
+// fails soft to DEFAULT_BRANDING via try/catch when its fetch goes unmocked
+// (see BrandingContext.tsx), so it's safe to include for real here.
 const AllProviders = ({ children }: { children: ReactNode }) => (
   <BrowserRouter>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <BrandingProvider>
+        <AuthProvider>{children}</AuthProvider>
+      </BrandingProvider>
     </QueryClientProvider>
   </BrowserRouter>
 )
@@ -202,8 +361,11 @@ describe('Reading Lists Data Flow', () => {
 
       // Login first
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
-      const passwordInput = passwordInputs[0]!
+      // AuthForm's password input placeholder is masked bullets ("••••••••",
+      // see placeholder.account.input), not literal "password" text, and its
+      // <label> isn't htmlFor/id-associated — so neither placeholder nor
+      // label queries find it. Select on the type attribute instead.
+      const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -216,8 +378,12 @@ describe('Reading Lists Data Flow', () => {
       })
 
       // Click on lists tab
-      const listsTab = await screen.findByRole('button', { name: /lists/i })
-      await userEvent.click(listsTab)
+      // Both the mobile pill-nav and desktop sidebar-nav "Lists" buttons
+      // mount unconditionally (Tailwind's hidden/lg:hidden classes aren't
+      // applied in happy-dom), so a singular findByRole throws on multiple
+      // matches — grab the first of the two identical buttons.
+      const [listsTab] = await screen.findAllByRole('button', { name: /lists/i })
+      await userEvent.click(listsTab!)
 
       // Verify API was called
       await waitFor(() => {
@@ -233,8 +399,8 @@ describe('Reading Lists Data Flow', () => {
       renderWithProviders(<AccountPage />)
 
       // Without logging in, click lists tab
-      const listsTab = screen.queryByRole('button', { name: /lists/i })
-      expect(listsTab).not.toBeInTheDocument()
+      const listsTabs = screen.queryAllByRole('button', { name: /lists/i })
+      expect(listsTabs).toHaveLength(0)
 
       // API should not be called when not authenticated
       expect(getMyListsSpy).not.toHaveBeenCalled()
@@ -315,14 +481,17 @@ describe('Reading Lists Data Flow', () => {
 
   describe('5. UI renders correctly', () => {
     it('should render empty state when no lists exist', async () => {
-      vi.mocked(collectionsApi.getMyLists).mockResolvedValueOnce([])
+      vi.spyOn(collectionsApi, 'getMyLists').mockResolvedValueOnce([])
 
       renderWithProviders(<AccountPage />)
 
       // Login
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
-      const passwordInput = passwordInputs[0]!
+      // AuthForm's password input placeholder is masked bullets ("••••••••",
+      // see placeholder.account.input), not literal "password" text, and its
+      // <label> isn't htmlFor/id-associated — so neither placeholder nor
+      // label queries find it. Select on the type attribute instead.
+      const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -335,8 +504,9 @@ describe('Reading Lists Data Flow', () => {
       })
 
       // Click lists tab
-      const listsButton = await screen.findByRole('button', { name: /lists/i })
-      await userEvent.click(listsButton)
+      // Same mobile+desktop duplicate-button situation as above.
+      const [listsButton] = await screen.findAllByRole('button', { name: /lists/i })
+      await userEvent.click(listsButton!)
 
       // Empty state should be shown
       await waitFor(() => {
@@ -345,14 +515,17 @@ describe('Reading Lists Data Flow', () => {
     })
 
     it('should render lists when data is available', async () => {
-      vi.mocked(collectionsApi.getMyLists).mockResolvedValueOnce(mockReadingLists)
+      vi.spyOn(collectionsApi, 'getMyLists').mockResolvedValueOnce(mockReadingLists)
 
       renderWithProviders(<AccountPage />)
 
       // Login
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
-      const passwordInput = passwordInputs[0]!
+      // AuthForm's password input placeholder is masked bullets ("••••••••",
+      // see placeholder.account.input), not literal "password" text, and its
+      // <label> isn't htmlFor/id-associated — so neither placeholder nor
+      // label queries find it. Select on the type attribute instead.
+      const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -365,8 +538,9 @@ describe('Reading Lists Data Flow', () => {
       })
 
       // Click lists tab
-      const listsButton = await screen.findByRole('button', { name: /lists/i })
-      await userEvent.click(listsButton)
+      // Same mobile+desktop duplicate-button situation as above.
+      const [listsButton] = await screen.findAllByRole('button', { name: /lists/i })
+      await userEvent.click(listsButton!)
 
       // Lists should render
       await waitFor(() => {
@@ -376,7 +550,7 @@ describe('Reading Lists Data Flow', () => {
     })
 
     it('should show loading state while fetching', async () => {
-      vi.mocked(collectionsApi.getMyLists).mockImplementationOnce(
+      vi.spyOn(collectionsApi, 'getMyLists').mockImplementationOnce(
         () => new Promise(resolve => setTimeout(() => resolve(mockReadingLists), 500))
       )
 
@@ -384,8 +558,11 @@ describe('Reading Lists Data Flow', () => {
 
       // Login
       const emailInput = screen.getByPlaceholderText(/your@email.com/i)
-      const passwordInputs = screen.getAllByPlaceholderText(/password/i)
-      const passwordInput = passwordInputs[0]!
+      // AuthForm's password input placeholder is masked bullets ("••••••••",
+      // see placeholder.account.input), not literal "password" text, and its
+      // <label> isn't htmlFor/id-associated — so neither placeholder nor
+      // label queries find it. Select on the type attribute instead.
+      const passwordInput = document.querySelector('input[type="password"]') as HTMLInputElement
       const submitButton = screen.getByRole('button', { name: /sign in/i })
 
       await userEvent.type(emailInput, 'test@example.com')
@@ -397,8 +574,9 @@ describe('Reading Lists Data Flow', () => {
         expect(screen.queryByRole('heading', { name: /sign in/i })).not.toBeInTheDocument()
       })
 
-      const listsButton = await screen.findByRole('button', { name: /lists/i })
-      await userEvent.click(listsButton)
+      // Same mobile+desktop duplicate-button situation as above.
+      const [listsButton] = await screen.findAllByRole('button', { name: /lists/i })
+      await userEvent.click(listsButton!)
 
       // Lists should eventually render after loading
       await waitFor(() => {

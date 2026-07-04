@@ -25,9 +25,15 @@ vi.mock('@/api/api', () => ({
     put: vi.fn().mockResolvedValue({ data: null }),
     delete: vi.fn().mockResolvedValue({ data: null }),
   },
-  getEvents: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+  getEvents: vi.fn().mockResolvedValue({
+    data: [],
+    pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+  }),
   getEventTags: vi.fn().mockResolvedValue([]),
-  getRelatedEvents: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+  getRelatedEvents: vi.fn().mockResolvedValue({
+    data: [],
+    pagination: { page: 1, per_page: 20, total: 0, total_pages: 0, has_next: false, has_previous: false },
+  }),
   registerForEvent: vi.fn().mockResolvedValue({ id: 1 }),
   cancelRegistration: vi.fn().mockResolvedValue(undefined),
   getMe: vi.fn().mockResolvedValue(null),
@@ -38,6 +44,17 @@ vi.mock('@/api/api', () => ({
   refreshAccessToken: vi.fn(),
 }))
 
+// getEventCategories/getEventAudiences live in @/api/events-api (a thin
+// re-export of domains/services/events-api) and otherwise go through the
+// real fetchApi -> global.fetch, which in this file is a blanket mock that
+// resolves whatever the currently-active test set it to (usually a list of
+// Event objects). Without this mock those helpers would receive Event[]
+// where they expect string[], crashing eventCategoryColors' normalizeCategoryKey.
+vi.mock('@/api/events-api', () => ({
+  getEventCategories: vi.fn().mockResolvedValue([]),
+  getEventAudiences: vi.fn().mockResolvedValue([]),
+}))
+
 import { ReactNode } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -45,6 +62,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import EventsPage from '@/pages/EventsPage'
 import { I18nProvider } from '@/i18n/I18nContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
 import { UnifiedAccessibilityProvider } from '@/features/accessibility/context/UnifiedAccessibilityContext'
 import { OrganizationFeaturesProvider } from '@/contexts/OrganizationFeaturesContext'
 import { OnboardingProvider } from '@/contexts/OnboardingContext'
@@ -77,6 +95,7 @@ function buildWrapper(queryClient: QueryClient) {
     return (
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
+          <BrandingProvider>
           <I18nProvider>
             <UnifiedAccessibilityProvider>
               <OrganizationFeaturesProvider>
@@ -86,6 +105,7 @@ function buildWrapper(queryClient: QueryClient) {
               </OrganizationFeaturesProvider>
             </UnifiedAccessibilityProvider>
           </I18nProvider>
+          </BrandingProvider>
         </MemoryRouter>
       </QueryClientProvider>
     )
