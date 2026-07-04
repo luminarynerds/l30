@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -505,17 +505,15 @@ async def get_featured_author(db: AsyncSession = Depends(get_db)):
 
     author = _random.choice(authors)
 
-    # Count books from MetisLib for this author
-    book_count = 0
-    try:
-        client = _require_metislib()
-        catalog = await client.search_catalog(
-            query=author.pen_name,
-            filters={"source_type": "indie"}, per_page=1,
+    # Count books from the owned indie_ebooks table (no live MetisLib call --
+    # this was the last MetisLib dependency on the /indie browse path).
+    from ...models.indie_ebook_borrow import IndieEbook
+
+    book_count = (
+        await db.execute(
+            select(func.count(IndieEbook.id)).where(IndieEbook.author_pen_name == author.pen_name)
         )
-        book_count = catalog.get("total", 0)
-    except Exception:  # noqa: BLE001  # MetisLib catalog probe — book_count stays 0 on failure
-        pass
+    ).scalar() or 0
 
     return {
         "id": author.id,

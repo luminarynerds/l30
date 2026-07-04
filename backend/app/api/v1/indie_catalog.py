@@ -257,6 +257,99 @@ async def get_author_profile(
     )
 
 
+class IndieCollectionOut(BaseModel):
+    id: int
+    title: str
+    description: Optional[str]
+    items: list[IndieCatalogItem]
+
+
+@router.get("/collections", response_model=list[IndieCollectionOut])
+async def list_collections(db: AsyncSession = Depends(get_db)):
+    """Published curated collections, hydrated from the owned indie_ebooks table.
+
+    Curation rows key on metislib_ebook_id; items without an owned row (e.g.
+    open-access titles mixed into a collection) are skipped with a log line
+    rather than proxied live -- /indie browse never touches MetisLib.
+    """
+    from ...core.logging import get_logger
+    from ...models.ebook_curation import CollectionStatus, EbookCollection
+    from sqlalchemy.orm import selectinload
+
+    logger = get_logger(__name__)
+    collections = (
+        await db.execute(
+            select(EbookCollection)
+            .where(EbookCollection.status == CollectionStatus.PUBLISHED)
+            .options(selectinload(EbookCollection.items))
+            .order_by(EbookCollection.display_order)
+            .limit(100)
+        )
+    ).scalars().unique().all()
+    if not collections:
+        return []
+
+    metislib_ids = {item.metislib_ebook_id for coll in collections for item in coll.items}
+    owned_rows = (
+        await db.execute(select(IndieEbook).where(IndieEbook.metislib_ebook_id.in_(metislib_ids)))
+    ).scalars().all() if metislib_ids else []
+    by_metislib = {r.metislib_ebook_id: r for r in owned_rows}
+    d = await _derived(db, [r.id for r in owned_rows])
+
+    out = []
+    for coll in collections:
+        items = []
+        for item in coll.items:
+            row = by_metislib.get(item.metislib_ebook_id)
+            if row is None:
+                logger.warning(
+                    f"indie collections: skipping unowned curation item metislib_ebook_id={item.metislib_ebook_id} in collection {coll.id}"
+                )
+                continue
+            items.append(_item_from_row(row, d.get(row.id, {})))
+        out.append(IndieCollectionOut(id=coll.id, title=coll.title, description=coll.description, items=items))
+    return out
+
+
+@router.get("/staff-picks", response_model=list[IndieCatalogItem])
+async def list_staff_picks(db: AsyncSession = Depends(get_db)):
+    """Curated ebook_featured rows (indie entries), hydrated from the owned table."""
+    from ...core.logging import get_logger
+    from ...models.ebook_curation import EbookFeatured
+
+    logger = get_logger(__name__)
+    featured = (
+        await db.execute(
+            select(EbookFeatured)
+            .where(or_(EbookFeatured.entry_type == "indie_ebook", EbookFeatured.entry_type.is_(None)))
+            .order_by(EbookFeatured.display_order)
+        )
+    ).scalars().all()
+    if not featured:
+        return []
+
+    owned_rows = (
+        await db.execute(
+            select(IndieEbook).where(
+                IndieEbook.metislib_ebook_id.in_([f.metislib_ebook_id for f in featured])
+            )
+        )
+    ).scalars().all()
+    by_metislib = {r.metislib_ebook_id: r for r in owned_rows}
+    d = await _derived(db, [r.id for r in owned_rows])
+
+    items = []
+    for f in featured:
+        row = by_metislib.get(f.metislib_ebook_id)
+        if row is None:
+            logger.warning(
+                f"indie staff-picks: skipping unowned featured item metislib_ebook_id={f.metislib_ebook_id}"
+            )
+            continue
+        items.append(_item_from_row(row, d.get(row.id, {})))
+    return items
+
+
 @router.get("/{id}", response_model=IndieCatalogDetail)
 async def get_ebook_detail(id: int, db: AsyncSession = Depends(get_db)):
     """Detail page for a single owned indie ebook, keyed on local IndieEbook.id."""
