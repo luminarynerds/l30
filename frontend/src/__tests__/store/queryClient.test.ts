@@ -118,16 +118,18 @@ describe('QueryClient Retry Logic', () => {
     expect(retryFn(0, error)).toBe(true)
   })
 
-  it('should retry on 5xx errors once', () => {
+  it('should retry on 5xx errors up to the max', () => {
     const error = { status: 500 }
     expect(retryFn(0, error)).toBe(true)
-    expect(retryFn(1, error)).toBe(false) // Max 2 retries total
+    expect(retryFn(1, error)).toBe(true) // Max 2 retries total (failureCount < 2)
+    expect(retryFn(2, error)).toBe(false)
   })
 
   it('should retry on network errors', () => {
     const error = new Error('Network timeout')
     expect(retryFn(0, error)).toBe(true)
-    expect(retryFn(1, error)).toBe(false)
+    expect(retryFn(1, error)).toBe(true)
+    expect(retryFn(2, error)).toBe(false)
   })
 
   it('should not retry if max retries reached', () => {
@@ -138,7 +140,8 @@ describe('QueryClient Retry Logic', () => {
   it('should handle errors without status property', () => {
     const error = new TypeError('Failed to fetch')
     expect(retryFn(0, error)).toBe(true)
-    expect(retryFn(1, error)).toBe(false)
+    expect(retryFn(1, error)).toBe(true)
+    expect(retryFn(2, error)).toBe(false)
   })
 
   it('should handle null/undefined errors', () => {
