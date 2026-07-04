@@ -12,6 +12,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from ....schemas._base import MoneyDecimal
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse
@@ -227,7 +228,7 @@ class BulkWaiveFinesResponse(BaseModel):
     success: bool
     patrons_processed: int
     fines_waived: int
-    total_amount_waived: Decimal
+    total_amount_waived: MoneyDecimal
     failed_ids: list[int]
     message: str
 
