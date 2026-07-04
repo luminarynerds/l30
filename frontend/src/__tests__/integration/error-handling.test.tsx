@@ -136,10 +136,6 @@ function setCatalogDefault(fn: () => Promise<unknown>) {
   catalogDefault = fn
 }
 
-function queueCatalogOnce(fn: () => Promise<unknown>) {
-  catalogQueue.push(fn)
-}
-
 // The catalog landing panel (shown whenever there's no active query/filters,
 // i.e. on every fresh mount) fires several parallel queries beyond the main
 // search — mood categories, new arrivals, public reading lists, staff picks —

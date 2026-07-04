@@ -383,7 +383,7 @@ describe('Reading Lists Data Flow', () => {
       // applied in happy-dom), so a singular findByRole throws on multiple
       // matches — grab the first of the two identical buttons.
       const [listsTab] = await screen.findAllByRole('button', { name: /lists/i })
-      await userEvent.click(listsTab)
+      await userEvent.click(listsTab!)
 
       // Verify API was called
       await waitFor(() => {
@@ -506,7 +506,7 @@ describe('Reading Lists Data Flow', () => {
       // Click lists tab
       // Same mobile+desktop duplicate-button situation as above.
       const [listsButton] = await screen.findAllByRole('button', { name: /lists/i })
-      await userEvent.click(listsButton)
+      await userEvent.click(listsButton!)
 
       // Empty state should be shown
       await waitFor(() => {
@@ -540,7 +540,7 @@ describe('Reading Lists Data Flow', () => {
       // Click lists tab
       // Same mobile+desktop duplicate-button situation as above.
       const [listsButton] = await screen.findAllByRole('button', { name: /lists/i })
-      await userEvent.click(listsButton)
+      await userEvent.click(listsButton!)
 
       // Lists should render
       await waitFor(() => {
@@ -576,7 +576,7 @@ describe('Reading Lists Data Flow', () => {
 
       // Same mobile+desktop duplicate-button situation as above.
       const [listsButton] = await screen.findAllByRole('button', { name: /lists/i })
-      await userEvent.click(listsButton)
+      await userEvent.click(listsButton!)
 
       // Lists should eventually render after loading
       await waitFor(() => {
