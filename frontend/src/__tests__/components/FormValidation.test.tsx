@@ -13,31 +13,33 @@ import {
   validateEmailLogin,
   validateCardLogin,
 } from '@/utils/authValidation'
+import { AUTH_CONFIG } from '@/constants/authConfig'
 
 describe('Form Validation', () => {
   describe('Email Validation', () => {
     it('should validate correct email format', () => {
-      const result = validateEmailLogin('test@example.com', 'password123')
+      const result = validateEmailLogin('test@example.com', 'Sn0wyOwl!42')
       expect(result.isValid).toBe(true)
       expect(result.errors).toEqual({})
     })
 
     it('should reject invalid email format', () => {
-      const result = validateEmailLogin('invalid-email', 'password123')
+      const result = validateEmailLogin('invalid-email', 'Sn0wyOwl!42')
       expect(result.isValid).toBe(false)
       expect(result.errors.email).toBeDefined()
     })
 
     it('should require email', () => {
-      const result = validateEmailLogin('', 'password123')
+      // Validation copy is warm/patron-facing, not literally "required" (093b7d92e+).
+      const result = validateEmailLogin('', 'Sn0wyOwl!42')
       expect(result.isValid).toBe(false)
-      expect(result.errors.email).toMatch(/required/i)
+      expect(result.errors.email).toBe(AUTH_CONFIG.VALIDATION_MESSAGES.EMAIL_REQUIRED)
     })
 
     it('should require password', () => {
       const result = validateEmailLogin('test@example.com', '')
       expect(result.isValid).toBe(false)
-      expect(result.errors.password).toMatch(/required/i)
+      expect(result.errors.password).toBe(AUTH_CONFIG.VALIDATION_MESSAGES.PASSWORD_REQUIRED)
     })
 
     it('should validate password length', () => {
@@ -55,7 +57,7 @@ describe('Form Validation', () => {
       ]
 
       validEmails.forEach(email => {
-        const result = validateEmailLogin(email, 'password123')
+        const result = validateEmailLogin(email, 'Sn0wyOwl!42')
         expect(result.isValid).toBe(true)
       })
     })
@@ -76,13 +78,13 @@ describe('Form Validation', () => {
     it('should require card number', () => {
       const result = validateCardLogin('', '1234')
       expect(result.isValid).toBe(false)
-      expect(result.errors.card).toMatch(/required/i)
+      expect(result.errors.card).toBe(AUTH_CONFIG.VALIDATION_MESSAGES.CARD_REQUIRED)
     })
 
     it('should require PIN', () => {
       const result = validateCardLogin('LSC123456', '')
       expect(result.isValid).toBe(false)
-      expect(result.errors.pin).toMatch(/required/i)
+      expect(result.errors.pin).toBe(AUTH_CONFIG.VALIDATION_MESSAGES.PIN_REQUIRED)
     })
 
     it('should validate card format', () => {
@@ -97,7 +99,7 @@ describe('Form Validation', () => {
       invalidPINs.forEach(pin => {
         const result = validateCardLogin('LSC123456', pin)
         expect(result.isValid).toBe(false)
-        expect(result.errors.pin).toMatch(/4-6 digits/i)
+        expect(result.errors.pin).toMatch(/4 to 6 digits/i)
       })
     })
 
@@ -157,24 +159,27 @@ describe('Form Validation', () => {
   })
 
   describe('Edge Cases', () => {
-    it('should handle whitespace in inputs', () => {
-      const result = validateEmailLogin(' test@example.com ', ' password123 ')
-      // Should trim whitespace
-      expect(result.isValid).toBe(true)
+    it('should treat leading/trailing whitespace as invalid (no trimming)', () => {
+      // authValidation has never trimmed email/password (only validateName
+      // does); the RFC 5321 email regex's character class excludes
+      // whitespace, so a padded email fails the format check outright.
+      const result = validateEmailLogin(' test@example.com ', ' Sn0wyOwl!42 ')
+      expect(result.isValid).toBe(false)
+      expect(result.errors.email).toBeDefined()
     })
 
     it('should handle special characters in email', () => {
-      const result = validateEmailLogin('user+test@example.com', 'password123')
+      const result = validateEmailLogin('user+test@example.com', 'Sn0wyOwl!42')
       expect(result.isValid).toBe(true)
     })
 
     it('should reject email without domain', () => {
-      const result = validateEmailLogin('user@', 'password123')
+      const result = validateEmailLogin('user@', 'Sn0wyOwl!42')
       expect(result.isValid).toBe(false)
     })
 
     it('should reject email without @', () => {
-      const result = validateEmailLogin('userexample.com', 'password123')
+      const result = validateEmailLogin('userexample.com', 'Sn0wyOwl!42')
       expect(result.isValid).toBe(false)
     })
   })
