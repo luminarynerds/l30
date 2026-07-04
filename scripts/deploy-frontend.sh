@@ -48,12 +48,15 @@ fi
 # rotten tests back to zero; this keeps it that way). --skip-tests is an
 # emergency hatch only -- a skipped gate must be named in the PR/handoff.
 if [ -n "$DRY_RUN" ]; then
-    echo "[dry-run] would: npx vitest run --maxWorkers=2 (in $TREE/frontend)"
+    echo "[dry-run] would: vitest run --pool=forks --maxWorkers=1 (in $TREE/frontend)"
 elif [ -n "$SKIP_TESTS" ]; then
     echo "deploy-frontend: WARNING -- test gate SKIPPED (--skip-tests)" >&2
 else
     echo "deploy-frontend: running frontend test suite (gate; several minutes on this host)"
-    ( cd "$TREE/frontend" && npx vitest run --maxWorkers=2 --silent ) || {
+    # Single forked process: worker threads crash under full-suite load on
+    # this 4-core host ("Worker exited unexpectedly"); sequential is slower
+    # but stable, and deploys are not latency-critical here.
+    ( cd "$TREE/frontend" && ./node_modules/.bin/vitest run --pool=forks --maxWorkers=1 --silent ) || {
         echo "deploy-frontend: TEST SUITE FAILED -- refusing to deploy a red tree." >&2
         echo "Fix the failures; --skip-tests exists for genuine emergencies only." >&2
         exit 1
