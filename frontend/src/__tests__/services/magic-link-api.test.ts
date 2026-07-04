@@ -12,6 +12,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import * as apiClient from '@/lib/api-client'
+import { AUTH_CONFIG } from '@/constants/authConfig'
 import {
   requestMagicLink,
   verifyMagicLink,
@@ -105,13 +106,21 @@ describe('Magic Link API', () => {
       expect(result.token_type).toBe('bearer')
     })
 
-    it('should throw locked account error for 423 status', async () => {
-      const apiError = { status: 423, detail: 'Account locked' }
+    it('should prefer the backend detail for 423 (carries lockout duration)', async () => {
+      const apiError = { status: 423, detail: 'Your account is locked for 30 minutes due to multiple failed login attempts.' }
+      vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
+      vi.mocked(apiClient.isApiError).mockReturnValue(true)
+
+      await expect(verifyMagicLink('some-token')).rejects.toThrow(apiError.detail)
+    })
+
+    it('should throw warm locked-account copy for 423 without detail', async () => {
+      const apiError = { status: 423 }
       vi.mocked(apiClient.fetchApi).mockRejectedValue(apiError)
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
       await expect(verifyMagicLink('some-token')).rejects.toThrow(
-        'Account is temporarily locked'
+        AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED
       )
     })
 
