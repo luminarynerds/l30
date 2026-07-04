@@ -61,7 +61,6 @@ function renderTabs(status: string, isLoggedIn = true, onPlaceHold: () => void =
         formats={[makeFormat(status)]}
         holdPosition={noHold}
         onPlaceHold={onPlaceHold}
-        onBorrowEbook={() => {}}
         onOpenWayfinding={() => {}}
         reduceMotion
         isLoggedIn={isLoggedIn}
@@ -78,9 +77,12 @@ describe('FormatTabs hold wording', () => {
     expect(screen.getByText(/on the shelf .* set it aside for you/i)).toBeInTheDocument()
   })
 
-  it('uses a single "Place a hold" button for a checked-out item', () => {
+  it('uses a "Join waitlist" button for a checked-out item', () => {
+    // Physical hold wording was split from one generic "Place a hold" label
+    // into status-specific copy (228814ec3): "Request for pickup" when on the
+    // shelf, "Join waitlist" when checked out.
     renderTabs('checked_out')
-    expect(screen.getByRole('button', { name: /place a hold/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /join waitlist/i })).toBeInTheDocument()
     expect(screen.getByText(/email you when it's back/i)).toBeInTheDocument()
   })
 
@@ -102,8 +104,12 @@ describe('FormatTabs logged-out sign-in-and-return', () => {
     expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/1?action=hold')
   })
 
-  it('labels the ebook CTA as sign-in-to-borrow and routes to login WITHOUT an action param', () => {
-    const onBorrowEbook = vi.fn()
+  it('shows a "Browse eBooks to borrow" link for catalog ebooks instead of a sign-in-to-borrow CTA (in-app catalog ebook borrowing was removed as broken, #1721)', () => {
+    // f5b056e99 removed onBorrowEbook/the sign-in-to-borrow flow entirely:
+    // catalog ebooks are a separate, non-lendable dataset from indie ebooks,
+    // so the old CTA always 500d. Catalog ebooks now point patrons at /indie,
+    // regardless of login state, and there is no sign-in-and-return flow left
+    // to test for this format.
     const item = { id: 1, title: 'Test Title', status: 'available' } as unknown as CatalogItem
     render(
       <MemoryRouter>
@@ -112,7 +118,6 @@ describe('FormatTabs logged-out sign-in-and-return', () => {
           formats={[{ ...makeFormat('available'), item_type: 'ebook' } as FormatVariant]}
           holdPosition={noHold}
           onPlaceHold={() => {}}
-          onBorrowEbook={onBorrowEbook}
           onOpenWayfinding={() => {}}
           reduceMotion
           isLoggedIn={false}
@@ -120,17 +125,20 @@ describe('FormatTabs logged-out sign-in-and-return', () => {
         <LocationProbe />
       </MemoryRouter>,
     )
-    const btn = screen.getByRole('button', { name: 'catalog.item.signInToBorrow' })
-    fireEvent.click(btn)
-    expect(onBorrowEbook).not.toHaveBeenCalled()
-    expect(screen.getByTestId('location').textContent).toBe('/login')
-    expect(screen.getByTestId('location-state-from').textContent).toBe('/catalog/1')
+    const link = screen.getByRole('link', { name: 'catalog.item.browseEbooksToBorrow' })
+    expect(link).toHaveAttribute('href', '/indie')
+    fireEvent.click(link)
+    // A real <Link> navigation straight to /indie, not a sign-in-and-return
+    // redirect through /login: no sign-in-to-borrow button exists any more
+    // for this format.
+    expect(screen.queryByRole('button', { name: /sign in/i })).not.toBeInTheDocument()
+    expect(screen.getByTestId('location').textContent).toBe('/indie')
   })
 
   it('calls onPlaceHold directly when logged in', () => {
     const onPlaceHold = vi.fn()
     renderTabs('checked_out', true, onPlaceHold)
-    fireEvent.click(screen.getByRole('button', { name: /place a hold/i }))
+    fireEvent.click(screen.getByRole('button', { name: /join waitlist/i }))
     expect(onPlaceHold).toHaveBeenCalled()
     expect(screen.getByTestId('location').textContent).toBe('/')
   })

@@ -596,13 +596,20 @@ describe('Reports API', () => {
       )
     })
 
-    it('should throw error if any request fails', async () => {
+    it('should degrade gracefully (not throw) if one report request fails', async () => {
+      // fetchAllCirculationReports runs the 7 report calls through
+      // Promise.allSettled and falls back to a sane default per field (#54)
+      // so one flaky endpoint doesn't blank the whole staff dashboard.
       vi.mocked(apiClient.fetchApi)
         .mockResolvedValueOnce({ date: '2024-01-15' }) // daily succeeds
         .mockRejectedValueOnce({ status: 500, detail: 'Database error' }) // holds fails
+        .mockResolvedValue({ items: [], data: [] }) // remaining calls succeed
       vi.mocked(apiClient.isApiError).mockReturnValue(true)
 
-      await expect(fetchAllCirculationReports()).rejects.toThrow()
+      const result = await fetchAllCirculationReports()
+
+      expect(result.daily).toEqual({ date: '2024-01-15' })
+      expect(result.holds).toEqual({ pending_holds: 0, ready_for_pickup: 0, avg_wait_days: null })
     })
   })
 })

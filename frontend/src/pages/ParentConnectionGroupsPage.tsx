@@ -341,10 +341,15 @@ export default function ParentConnectionGroupsPage() {
       </div>
 
       {/* Filter */}
-      <div className="flex items-center gap-2 flex-wrap">
+      <div
+        className="flex items-center gap-2 flex-wrap"
+        role="group"
+        aria-label={t('parentOnboarding.connectionGroups.pageStrings.filterAriaLabel', 'Filter groups by type')}
+      >
         <span className="text-sm text-lsc-dark/85 dark:text-lsc-cream/85">{t('parentOnboarding.connectionGroups.filterByType')}:</span>
         <button
           type="button"
+          aria-pressed={filterType === ''}
           onClick={() => setFilterType('')}
           className={`px-3 py-1.5 text-xs rounded-full transition-colors ${FOCUS_RING} ${
             filterType === ''
@@ -359,6 +364,7 @@ export default function ParentConnectionGroupsPage() {
           <button
             type="button"
             key={type}
+            aria-pressed={filterType === type}
             onClick={() => setFilterType(type)}
             className={`px-3 py-1.5 text-xs rounded-full transition-colors ${FOCUS_RING} ${
               filterType === type
@@ -431,7 +437,7 @@ export default function ParentConnectionGroupsPage() {
                   </p>
                 )}
 
-                <div className="space-y-2 text-xs text-lsc-dark/85 dark:text-lsc-cream/85 flex-1">
+                <div className="space-y-2 text-sm text-lsc-dark/85 dark:text-lsc-cream/85 flex-1">
                   {group.meeting_schedule && (
                     <div className="flex items-center gap-2">
                       <Calendar className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
@@ -472,7 +478,7 @@ export default function ParentConnectionGroupsPage() {
                     </div>
                   ) : (
                     typeof group.current_members === 'number' && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2" data-testid="member-count">
                         <Users className="w-3.5 h-3.5 text-lsc-dark/85 dark:text-lsc-cream/85" aria-hidden="true" />
                         {group.current_members}/{group.max_members} {t('parentOnboarding.connectionGroups.membersCountSuffix', 'members')}
                       </div>

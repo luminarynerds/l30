@@ -71,6 +71,8 @@ describe('staff analytics api', () => {
 
 
   it('maps backend activity envelope responses to UI activity shape', async () => {
+    // patron_name is deliberately dropped: it's only shown on a specific
+    // patron record, not on the general staff dashboard (see 7eec39abf).
     mockFetchApi.mockResolvedValueOnce({
       activities: [
         {
@@ -88,7 +90,6 @@ describe('staff analytics api', () => {
         id: 0,
         type: 'checkout',
         description: 'Checked out: Dune',
-        patron_name: 'A. Patron',
         item_title: 'Dune',
         timestamp: '2026-01-03T00:00:00Z',
       },

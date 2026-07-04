@@ -11,10 +11,18 @@
  * Ensures all accessibility features meet WCAG 2.2 standards.
  */
 
-import { render } from "@testing-library/react";
+import { render as rtlRender } from "@testing-library/react";
 import { screen, fireEvent, waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import { MemoryRouter } from 'react-router-dom';
+import type { ReactElement } from 'react';
+
+// QuickAccessibilityWidget renders react-router <Link>s (#1517 ND/a11y sweep),
+// so it needs a Router in the tree even though these tests never navigate.
+function render(ui: ReactElement) {
+  return rtlRender(ui, { wrapper: MemoryRouter });
+}
 
 // Extend Jest matchers
 expect.extend(toHaveNoViolations);

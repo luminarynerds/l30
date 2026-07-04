@@ -51,11 +51,13 @@ describe('EssentialsModeContext', () => {
       </EssentialsModeProvider>
     )
 
-    expect(screen.getByTestId('mode')).toHaveTextContent('essentials')
+    // "L30: Guests see the full editorial experience" (EssentialsModeContext.tsx)
+    // — isEssentialsMode defaults to false for guests, not true.
+    expect(screen.getByTestId('mode')).toHaveTextContent('full')
 
     await user.click(screen.getByRole('button', { name: /toggle/i }))
 
-    expect(screen.getByTestId('mode')).toHaveTextContent('full')
+    expect(screen.getByTestId('mode')).toHaveTextContent('essentials')
     expect(mockApiPatch).not.toHaveBeenCalled()
   })
 

@@ -325,23 +325,29 @@ describe('Events API', () => {
 
       await expect(cancelRegistration(1, 123, 'john@example.com')).resolves.toBeUndefined()
 
+      // patron_email travels in the request body, not the URL query string,
+      // so it doesn't end up in server access logs / browser history.
       expect(apiClient.fetchApi).toHaveBeenCalledWith(
-        '/events/1/register/123?patron_email=john%40example.com',
+        '/events/1/register/123',
         {
           method: 'DELETE',
+          body: JSON.stringify({ patron_email: 'john@example.com' }),
+          headers: { 'Content-Type': 'application/json' },
           skipJsonParse: true,
         }
       )
     })
 
-    it('should encode email in URL', async () => {
+    it('should send email in the request body, not the URL', async () => {
       vi.mocked(apiClient.fetchApi).mockResolvedValue(undefined)
 
       await cancelRegistration(1, 123, 'test+user@example.com')
 
       expect(apiClient.fetchApi).toHaveBeenCalledWith(
-        expect.stringContaining('patron_email=test%2Buser%40example.com'),
-        expect.anything()
+        expect.not.stringContaining('test+user@example.com'),
+        expect.objectContaining({
+          body: JSON.stringify({ patron_email: 'test+user@example.com' }),
+        })
       )
     })
 

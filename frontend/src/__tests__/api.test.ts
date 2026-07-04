@@ -44,9 +44,14 @@ describe("API Service", () => {
         },
       ]
 
+      // getMyCheckouts unwraps the paginated { data, pagination } envelope.
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve(mockCheckouts),
+        json: () =>
+          Promise.resolve({
+            data: mockCheckouts,
+            pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+          }),
       })
 
       const result = await getMyCheckouts(mockToken)
@@ -90,9 +95,14 @@ describe("API Service", () => {
         },
       ]
 
+      // getMyHolds unwraps the paginated { data, pagination } envelope.
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve(mockHolds),
+        json: () =>
+          Promise.resolve({
+            data: mockHolds,
+            pagination: { page: 1, per_page: 20, total: 1, total_pages: 1, has_next: false, has_previous: false },
+          }),
       })
 
       const result = await getMyHolds(mockToken)
@@ -250,7 +260,8 @@ describe("API Service", () => {
       expect(result.items).toHaveLength(1)
       expect(result.total).toBe(1)
       expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining(`${API_BASE}/catalog?`),
+        // searchCatalog hits /catalog/ (trailing slash) before the query string.
+        expect.stringContaining(`${API_BASE}/catalog/?`),
         expect.objectContaining({ credentials: "include" })
       )
     })

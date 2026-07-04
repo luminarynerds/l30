@@ -90,19 +90,13 @@ describe('Staff API', () => {
       expect(apiClient.fetchApi).toHaveBeenCalledWith('/staff/dashboard/stats', { token: 'auth-token' })
     })
 
-    it('should return fallback data on error', async () => {
+    it('should propagate the error rather than mask it with fake stats', async () => {
+      // #1558 deliberately removed the silent try/catch fallback here —
+      // showing made-up dashboard numbers when the real request fails
+      // hides the failure from staff instead of surfacing it.
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Server error'))
 
-      const result = await getStaffDashboardStats('token')
-
-      expect(result).toEqual({
-        checkouts_today: 12,
-        returns_today: 8,
-        overdue_items: 23,
-        active_holds: 45,
-        new_patrons_this_week: 7,
-        total_patrons: 1234,
-      })
+      await expect(getStaffDashboardStats('token')).rejects.toThrow('Server error')
     })
   })
 
@@ -136,12 +130,11 @@ describe('Staff API', () => {
       expect(result).toEqual([{ id: 1, type: 'checkout' }])
     })
 
-    it('should return empty array on error', async () => {
+    it('should propagate the error rather than mask it with an empty feed', async () => {
+      // Same #1558 change as getStaffDashboardStats above.
       vi.mocked(apiClient.fetchApi).mockRejectedValue(new Error('Server error'))
 
-      const result = await getStaffActivityFeed('token')
-
-      expect(result).toEqual([])
+      await expect(getStaffActivityFeed('token')).rejects.toThrow('Server error')
     })
   })
 

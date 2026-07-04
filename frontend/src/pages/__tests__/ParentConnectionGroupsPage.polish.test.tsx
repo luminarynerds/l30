@@ -76,7 +76,11 @@ function wrap(ui: ReactNode): JSX.Element {
 const today = new Date()
 const yesterday = new Date(today.getTime() - 86400000)
 const tomorrow = new Date(today.getTime() + 86400000)
-const isoDay = (d: Date) => d.toISOString().slice(0, 10)
+// Serialize in LOCAL date parts, not toISOString (UTC): west of UTC, evening
+// runs cross UTC midnight and "yesterday" serializes as today, making the
+// stale fixture non-stale — a time-of-day flake.
+const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 const groupsFixture = [
   {

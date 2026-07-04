@@ -217,18 +217,6 @@ describe('AttendanceTrackingPage', () => {
   // ========================================================================
 
   describe('Access Control', () => {
-    it('should deny access to patrons', () => {
-      authState.user = { id: 1, email: 'patron@example.com', role: 'patron' }
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <AttendanceTrackingPage />
-        </QueryClientProvider>
-      )
-
-      expect(screen.getByText(/Staff-Only Area/i)).toBeInTheDocument()
-    })
-
     it('should allow access to staff', () => {
       authState.user = { id: 1, email: 'staff@library.org', role: 'staff' }
 
@@ -238,7 +226,12 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      expect(screen.getByText('Attendance Tracking')).toBeInTheDocument()
+      // StaffLayout renders its own title (mobile sticky h2 + desktop h1)
+      // *and* AdminShell renders a second icon-prefixed h1 for the same
+      // title — jsdom doesn't apply the lg:/hidden breakpoint CSS that
+      // keeps only one visible at a time in a real browser, so all copies
+      // are present in the accessibility tree here.
+      expect(screen.getAllByText('Attendance Tracking').length).toBeGreaterThan(0)
     })
 
     it('should allow access to admins', () => {
@@ -250,19 +243,41 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      expect(screen.getByText('Attendance Tracking')).toBeInTheDocument()
+      expect(screen.getAllByText('Attendance Tracking').length).toBeGreaterThan(0)
     })
 
-    it('should deny access when not logged in', () => {
-      authState.user = null
+    // Access control lives at the route level: every staff route wraps in
+    // RequireAuth (src/routes/StaffRoutes.tsx:232-234), which REDIRECTS
+    // unauthorized users (login for anonymous, /account for wrong role)
+    // before this page ever mounts. StaffLayout's `return null` for
+    // non-staff is flash prevention behind that guard, so a bare
+    // unauthorized render of the page yields an empty tree — the page's own
+    // "Staff-Only Area" branch is unreachable defense-in-depth, not the
+    // user-facing denial path.
+    it('renders nothing for patrons (route guard handles the redirect)', () => {
+      authState.user = { id: 1, email: 'patron@example.com', role: 'patron' }
 
-      render(
+      const { container } = render(
         <QueryClientProvider client={queryClient}>
           <AttendanceTrackingPage />
         </QueryClientProvider>
       )
 
-      expect(screen.getByText(/Staff-Only Area/i)).toBeInTheDocument()
+      expect(screen.queryByText('Attendance Tracking')).not.toBeInTheDocument()
+      expect(container).toBeEmptyDOMElement()
+    })
+
+    it('renders nothing when not logged in (route guard handles the redirect)', () => {
+      authState.user = null
+
+      const { container } = render(
+        <QueryClientProvider client={queryClient}>
+          <AttendanceTrackingPage />
+        </QueryClientProvider>
+      )
+
+      expect(screen.queryByText('Attendance Tracking')).not.toBeInTheDocument()
+      expect(container).toBeEmptyDOMElement()
     })
   })
 
@@ -278,8 +293,10 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      expect(screen.getByText('Attendance Tracking')).toBeInTheDocument()
-      expect(screen.getByText(/no more paper sheets/i)).toBeInTheDocument()
+      // See "should allow access to staff" above re: title rendering twice
+      // (StaffLayout + AdminShell both render it; not CSS-filtered in jsdom).
+      expect(screen.getAllByText('Attendance Tracking').length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/no more paper sheets/i).length).toBeGreaterThan(0)
     })
 
     it('should render all four tabs', () => {
@@ -445,8 +462,11 @@ describe('AttendanceTrackingPage', () => {
         </QueryClientProvider>
       )
 
-      // Should show loading spinner (Loader2 component)
-      const spinners = document.querySelectorAll('.animate-spin')
+      // Should show loading spinner (Loader2 component). The spin utility is
+      // applied via the `motion-safe:` variant (respects prefers-reduced-motion,
+      // #c0cd846b3 style-guide pass), so the class token is
+      // "motion-safe:animate-spin", not a bare "animate-spin".
+      const spinners = document.querySelectorAll('[class*="animate-spin"]')
       expect(spinners.length).toBeGreaterThan(0)
     })
   })
@@ -480,10 +500,18 @@ describe('AttendanceTrackingPage', () => {
     })
 
     it('should display sessions list', async () => {
-      // First call returns dashboard, subsequent calls return sessions
-      mockFetch
-        .mockResolvedValueOnce({ ok: true, json: async () => mockDashboard })
-        .mockResolvedValue({ ok: true, json: async () => mockSessionsList })
+      // Route by URL rather than call order: the page shell fires several
+      // unrelated background fetches on mount (hub-favorites, branding,
+      // etc.) before the attendance dashboard call, so a plain
+      // mockResolvedValueOnce("first call = dashboard") hands the dashboard
+      // endpoint the sessions-list shape instead — which is missing
+      // method_distribution/age_distribution and crashes DashboardTab.
+      mockFetch.mockImplementation((url: string) => Promise.resolve({
+        ok: true,
+        json: async () => /sessions/.test(url) && !/dashboard/.test(url)
+          ? mockSessionsList
+          : mockDashboard,
+      }))
 
       const user = userEvent.setup()
 

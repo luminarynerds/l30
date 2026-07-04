@@ -105,8 +105,9 @@ describe('LanguageSwitcher', () => {
 
     const menu = await screen.findByRole('menu')
     expect(menu).toBeInTheDocument()
+    // L30 currently ships 2 supported languages (en, es) — see src/i18n/translations.ts
     const items = screen.getAllByRole('menuitemradio')
-    expect(items.length).toBeGreaterThanOrEqual(3)
+    expect(items.length).toBeGreaterThanOrEqual(2)
   })
 
   it('marks the current language with aria-checked', async () => {

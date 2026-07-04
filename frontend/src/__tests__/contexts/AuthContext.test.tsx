@@ -14,13 +14,19 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { renderHook, act } from "@testing-library/react"
+import { renderHook, act, render } from "@testing-library/react"
 import { waitFor } from "@testing-library/react"
-import { ReactNode } from 'react'
-import { AuthProvider, useAuth } from '@/contexts/AuthContext'
+import { Component, ReactNode } from 'react'
 import * as api from '@/api/api'
 import * as tokenStore from '@/utils/tokenStore'
 import { mockUser, mockLoginResponse, mockRefreshResponse } from '../utils/mock-helpers'
+
+// src/__tests__/setup.ts installs a global `vi.mock('@/contexts/AuthContext', ...)`
+// with a static fake useAuth() (for pages/components that just need *some*
+// auth context to render), so every test file gets the fake by default. This
+// file is testing the real AuthContext, so it must opt back out.
+vi.unmock('@/contexts/AuthContext')
+const { AuthProvider, useAuth } = await import('@/contexts/AuthContext')
 
 // Mock the API module
 vi.mock('@/api/api', () => ({
@@ -37,11 +43,19 @@ vi.mock('@/utils/tokenStore', () => ({
   setAccessToken: vi.fn(),
   clearAccessToken: vi.fn(),
   getAccessToken: vi.fn(),
+  // AuthContext gates the mount-time refresh attempt on a session hint (a
+  // non-httpOnly cookie/flag) to avoid every anonymous page load firing a
+  // doomed /auth/refresh call. Default to "hint present" so these tests keep
+  // exercising the refresh-on-mount path they were written for.
+  hasSessionHint: vi.fn(() => true),
+  setSessionHint: vi.fn(),
+  clearSessionHint: vi.fn(),
 }))
 
 describe('AuthContext', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(tokenStore.hasSessionHint).mockReturnValue(true)
     // Set default mock for refreshAccessToken to reject (no valid session on mount)
     // Tests that need different behavior will override this
     vi.mocked(api.refreshAccessToken).mockRejectedValue(
@@ -98,7 +112,8 @@ describe('AuthContext', () => {
         expect(result.current.isAuthenticated).toBe(true)
       })
 
-      expect(api.login).toHaveBeenCalledWith('test@example.com', 'password123')
+      // AuthContext forwards a (possibly undefined) Turnstile token as the 3rd arg.
+      expect(api.login).toHaveBeenCalledWith('test@example.com', 'password123', undefined)
       expect(api.getMe).toHaveBeenCalledWith(mockLoginResponse.access_token)
       expect(tokenStore.setAccessToken).toHaveBeenCalledWith(mockLoginResponse.access_token)
     })
@@ -117,7 +132,7 @@ describe('AuthContext', () => {
         expect(result.current.isAuthenticated).toBe(true)
       })
 
-      expect(api.login).toHaveBeenCalledWith('LSC123456', '1234')
+      expect(api.login).toHaveBeenCalledWith('LSC123456', '1234', undefined)
     })
 
     it('should handle login errors', async () => {
@@ -186,7 +201,7 @@ describe('AuthContext', () => {
       })
 
       expect(api.register).toHaveBeenCalledWith(registerData)
-      expect(api.login).toHaveBeenCalledWith(registerData.email, registerData.password)
+      expect(api.login).toHaveBeenCalledWith(registerData.email, registerData.password, undefined)
     })
   })
 
@@ -359,12 +374,40 @@ describe('AuthContext', () => {
 
   describe('Hook Error Handling', () => {
     it('should throw error if used outside AuthProvider', () => {
-      // Suppress console.error for this test
+      // React 18's concurrent root (what RTL renders into by default) logs
+      // render-phase errors via console.error / reportError instead of
+      // re-throwing them synchronously to the renderHook() caller the way
+      // the legacy ReactDOM.render root used to. An error boundary is the
+      // supported way to observe a render throw under a concurrent root.
       const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-      expect(() => {
-        renderHook(() => useAuth())
-      }).toThrow('useAuth must be used within an AuthProvider')
+      let caught: Error | null = null
+      class CaughtError extends Component<{ children: ReactNode }, { error: Error | null }> {
+        state = { error: null as Error | null }
+        static getDerivedStateFromError(error: Error) {
+          return { error }
+        }
+        componentDidCatch(error: Error) {
+          caught = error
+        }
+        render() {
+          return this.state.error ? null : this.props.children
+        }
+      }
+
+      const ThrowsOutsideProvider = () => {
+        useAuth()
+        return null
+      }
+
+      render(
+        <CaughtError>
+          <ThrowsOutsideProvider />
+        </CaughtError>
+      )
+
+      expect(caught).not.toBeNull()
+      expect((caught as unknown as Error).message).toBe('useAuth must be used within an AuthProvider')
 
       consoleError.mockRestore()
     })

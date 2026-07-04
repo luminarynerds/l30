@@ -23,6 +23,9 @@ import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { OrganizationFeaturesProvider } from '@/contexts/OrganizationFeaturesContext'
+import { BrandingProvider } from '@/contexts/BrandingContext'
+import { UnifiedAccessibilityProvider } from '@/features/accessibility/context/UnifiedAccessibilityContext'
 
 // --------------------------------------------------------------------------
 // Mocks — must be at module level before component imports
@@ -44,8 +47,24 @@ vi.mock('@/api/domains/catalog/catalog-api', () => ({
 const mockUnifiedSearch = vi.fn()
 const mockGetSearchSuggestions = vi.fn()
 
+// useCatalogSearch runs fetchCatalogFacets alongside unifiedSearch (in
+// Promise.all) to populate sidebar facets, falling back to EMPTY_FACETS on
+// failure. Both must be present here or the queryFn throws synchronously
+// (calling `undefined(...)`) and the results grid never leaves "loading".
+const mockEmptyFacets = vi.hoisted(() => ({
+  item_type: [],
+  status: [],
+  publication_year: [],
+  location: [],
+  subject: [],
+  author: [],
+  series: [],
+}))
+
 vi.mock('@/api/domains/catalog/unified-search-api', () => ({
   unifiedSearch: (...args: unknown[]) => mockUnifiedSearch(...args),
+  fetchCatalogFacets: vi.fn().mockResolvedValue(mockEmptyFacets),
+  EMPTY_FACETS: mockEmptyFacets,
   getSourceLabel: (s: string) => s === 'local' ? 'Local Catalog' : s === 'openlibrary' ? 'Open Library' : s,
 }))
 
@@ -97,6 +116,9 @@ vi.mock('@/features/accessibility/hooks/useUnifiedAccessibility', () => ({
 
 vi.mock('@/i18n/I18nContext', () => ({
   useTranslation: () => ({
+    language: 'en',
+    setLanguage: vi.fn(),
+    isRTL: false,
     t: (key: string, fallbackOrVars?: string | Record<string, unknown>) => {
       const translations: Record<string, string> = {
         'catalog.title': 'Browse the Catalog',
@@ -119,9 +141,17 @@ vi.mock('@/i18n/I18nContext', () => ({
         'catalog.filter.location': 'Location',
         'catalog.sortBy': 'Sort results by',
         'catalog.itemsFound': '{count} items found',
-        'catalog.noResults': 'No items matched',
-        'catalog.noResultsQuery': "No items matched '{query}'.",
-        'catalog.searchSuggestion': 'Try checking your spelling, or search with fewer or different words.',
+        // Empty-state copy actually read by CatalogResultsList/CatalogPageContent
+        // (getEmptyStateHeadline + the sr-only live region in CatalogPageContent).
+        // {query} is not interpolated by this test's stub t(), which is fine —
+        // assertions only need the surrounding literal text.
+        'catalog.emptyState.queryWithFilters': "No items matched '{query}' with current filters.",
+        'catalog.emptyState.queryOnly': "No items matched '{query}'.",
+        'catalog.emptyState.filtersOnly': 'No items matched your current filters.',
+        'catalog.noSearchMatches': 'No matches for your search. Try a broader keyword.',
+        'catalog.noFilterMatches': 'No matches for your current filters. Clear one filter or try a broader keyword.',
+        'aria.catalogContent.sortResultsBy': 'Sort results by',
+        'catalog.tryDifferentSearch': 'Try checking your spelling, or search with fewer or different words.',
         'catalog.exploreByType': 'You can also explore by type:',
         'catalog.clearFilters': 'Clear filters',
         'catalog.browseByFormat': 'Browse by format',
@@ -137,6 +167,7 @@ vi.mock('@/i18n/I18nContext', () => ({
         'common.loading': 'Loading',
         'common.previous': 'Previous',
         'common.next': 'Next',
+        'aria.gutenberg.searchProjectGutenberg': 'Search Project Gutenberg',
       }
       if (typeof fallbackOrVars === 'string') return fallbackOrVars
       return translations[key] || key
@@ -414,20 +445,48 @@ function makeUnifiedSearchResult(items: MockCatalogItem[], total?: number) {
 }
 
 function renderCatalogPage(initialRoute = '/catalog') {
+  // useCatalogSearch reads its initial query/filters from window.location.search
+  // directly (not react-router's useSearchParams) to avoid stale params under
+  // v7_startTransition (see 52e725957). MemoryRouter never touches
+  // window.location, so tests must push it there themselves.
+  window.history.pushState({}, '', initialRoute)
   const queryClient = createQueryClient()
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialRoute]}>
-        <Routes>
-          <Route path="/catalog" element={<CatalogPage />} />
-        </Routes>
-      </MemoryRouter>
+      <BrandingProvider>
+        <OrganizationFeaturesProvider>
+          <UnifiedAccessibilityProvider>
+            <MemoryRouter initialEntries={[initialRoute]}>
+              <Routes>
+                <Route path="/catalog" element={<CatalogPage />} />
+              </Routes>
+            </MemoryRouter>
+          </UnifiedAccessibilityProvider>
+        </OrganizationFeaturesProvider>
+      </BrandingProvider>
     </QueryClientProvider>,
   )
 }
 
 function renderCatalogPageWithSearchParam(query: string) {
   return renderCatalogPage(`/catalog?q=${encodeURIComponent(query)}`)
+}
+
+// GutenbergPage and CatalogItemPage both call useOrganizationFeatures (feature
+// gating), so they need OrganizationFeaturesProvider in the tree.
+function renderGutenbergPage() {
+  const queryClient = createQueryClient()
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <OrganizationFeaturesProvider>
+        <MemoryRouter initialEntries={['/gutenberg']}>
+          <Routes>
+            <Route path="/gutenberg" element={<GutenbergPage />} />
+          </Routes>
+        </MemoryRouter>
+      </OrganizationFeaturesProvider>
+    </QueryClientProvider>,
+  )
 }
 
 // ==================== Tests ====================
@@ -712,13 +771,16 @@ describe('Catalog Search', () => {
       expect(screen.getAllByText('DVD').length).toBeGreaterThanOrEqual(1)
     })
 
-    it('shows a "Clear filters" button in empty state', async () => {
+    it('shows a "Clear search" button in empty state (no active filters)', async () => {
       mockUnifiedSearch.mockResolvedValue(makeUnifiedSearchResult([], 0))
 
       renderCatalogPageWithSearchParam('xyzzyflurb')
 
+      // CatalogResultsList is supposed to show "Clear all filters" only when
+      // filters are active, and plain "Clear search" for a bare text search
+      // (CatalogResultsList.tsx:417-418, hasActiveFilters ? ... : ...).
       await waitFor(() => {
-        expect(screen.getByText(/clear filters/i)).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /^clear search$/i })).toBeInTheDocument()
       })
     })
   })
@@ -732,11 +794,17 @@ describe('Catalog Search', () => {
 
       render(
         <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={['/catalog/42']}>
-            <Routes>
-              <Route path="/catalog/:id" element={<CatalogItemPage />} />
-            </Routes>
-          </MemoryRouter>
+          <BrandingProvider>
+            <OrganizationFeaturesProvider>
+              <UnifiedAccessibilityProvider>
+                <MemoryRouter initialEntries={['/catalog/42']}>
+                  <Routes>
+                    <Route path="/catalog/:id" element={<CatalogItemPage />} />
+                  </Routes>
+                </MemoryRouter>
+              </UnifiedAccessibilityProvider>
+            </OrganizationFeaturesProvider>
+          </BrandingProvider>
         </QueryClientProvider>,
       )
 
@@ -749,9 +817,14 @@ describe('Catalog Search', () => {
       expect(screen.getByText('F. Scott Fitzgerald')).toBeInTheDocument()
 
       // Cover image
-      const coverImg = screen.getByAltText('The Great Gatsby cover')
+      // Alt text is built by buildCoverAlt (title, author, format) — see
+      // e16070e59 (accessibility improvements in catalog).
+      const coverImg = screen.getByAltText('The Great Gatsby, by F. Scott Fitzgerald, Book cover')
       expect(coverImg).toBeInTheDocument()
-      expect(coverImg).toHaveAttribute('src', 'https://example.com/gatsby-cover.jpg')
+      // Cover images render through the backend cover-proxy, not the raw
+      // cover_url, to keep patron browsing private (no third-party Referer)
+      // — see 6148d0479 (feat(catalog): proxy cover images via backend).
+      expect(coverImg).toHaveAttribute('src', '/api/v1/catalog/covers/42')
 
       // Description
       expect(screen.getByText(/Set in the Jazz Age/)).toBeInTheDocument()
@@ -781,9 +854,11 @@ describe('Catalog Search', () => {
       })
       mockGetSemanticHealth.mockResolvedValue({
         status: 'healthy',
-        total_embeddings: 5000,
-        index_coverage: 0.95,
-        last_indexed_at: '2026-01-15T00:00:00Z',
+        semantic_search_ready: true,
+        embeddings_available: 5000,
+        minimum_embeddings_required: 100,
+        features: {},
+        message: 'Semantic search is ready.',
       })
       mockAutocomplete.mockResolvedValue({
         query: '',
@@ -805,9 +880,14 @@ describe('Catalog Search', () => {
         </QueryClientProvider>,
       )
 
-      // Page should render with a search interface
+      // Page should render with a search interface. The default "hybrid"
+      // mode's search input is role="combobox" (autocomplete listbox), not
+      // "textbox" — see afa81fa3a (a11y: dialog semantics + control names).
       await waitFor(() => {
-        const searchInputs = screen.getAllByRole('textbox')
+        const searchInputs = [
+          ...screen.queryAllByRole('textbox'),
+          ...screen.queryAllByRole('combobox'),
+        ]
         expect(searchInputs.length).toBeGreaterThan(0)
       })
     })
@@ -852,7 +932,11 @@ describe('Catalog Search', () => {
         expect(screen.getAllByText(/4.*items?\s*found/i).length).toBeGreaterThanOrEqual(1)
       })
 
-      // Format chip group should be present
+      // With no query and no filters, CatalogPageContent is supposed to show
+      // CatalogLandingPanel's "browse by format" chip row (role="group",
+      // aria-label catalog.browseByFormat -> CatalogFormatChips.tsx:29).
+      // The landing panel is gated on `!activeQuery && !hasActiveFilters`
+      // (CatalogPageContent.tsx:551).
       const formatGroup = screen.getByRole('group', { name: /format/i })
       expect(formatGroup).toBeInTheDocument()
       const chipButtons = within(formatGroup).getAllByRole('button')
@@ -933,17 +1017,7 @@ describe('Catalog Search', () => {
   // --------------------------------------------------------------------------
   describe('9. Gutenberg free ebooks page', () => {
     it('renders the Gutenberg page with hero, search, genres, and quick links', () => {
-      const queryClient = createQueryClient()
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={['/gutenberg']}>
-            <Routes>
-              <Route path="/gutenberg" element={<GutenbergPage />} />
-            </Routes>
-          </MemoryRouter>
-        </QueryClientProvider>,
-      )
+      renderGutenbergPage()
 
       // Page title (may appear in heading + navigation; use heading role)
       expect(screen.getByRole('heading', { name: 'Project Gutenberg', level: 1 })).toBeInTheDocument()
@@ -975,15 +1049,7 @@ describe('Catalog Search', () => {
     })
 
     it('expands genres when clicked to show sample titles', async () => {
-      const queryClient = createQueryClient()
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter>
-            <GutenbergPage />
-          </MemoryRouter>
-        </QueryClientProvider>,
-      )
+      renderGutenbergPage()
 
       // Click on Fiction & Literature genre
       const fictionButton = screen.getByText('Fiction & Literature').closest('button')
@@ -1004,15 +1070,7 @@ describe('Catalog Search', () => {
       const mockOpen = vi.fn()
       vi.spyOn(window, 'open').mockImplementation(mockOpen)
 
-      const queryClient = createQueryClient()
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter>
-            <GutenbergPage />
-          </MemoryRouter>
-        </QueryClientProvider>,
-      )
+      renderGutenbergPage()
 
       const searchInput = screen.getByLabelText('Search Project Gutenberg')
       await userEvent.type(searchInput, 'Jane Austen')
@@ -1028,15 +1086,7 @@ describe('Catalog Search', () => {
     })
 
     it('renders the FAQ section', () => {
-      const queryClient = createQueryClient()
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter>
-            <GutenbergPage />
-          </MemoryRouter>
-        </QueryClientProvider>,
-      )
+      renderGutenbergPage()
 
       expect(screen.getByText('What is Project Gutenberg?')).toBeInTheDocument()
       expect(screen.getByText('Are these books really free?')).toBeInTheDocument()
@@ -1045,15 +1095,7 @@ describe('Catalog Search', () => {
     })
 
     it('renders vendor wind-down messaging', () => {
-      const queryClient = createQueryClient()
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter>
-            <GutenbergPage />
-          </MemoryRouter>
-        </QueryClientProvider>,
-      )
+      renderGutenbergPage()
 
       expect(screen.getByText(/Why We.*Canceling Commercial Digital Platforms/)).toBeInTheDocument()
     })

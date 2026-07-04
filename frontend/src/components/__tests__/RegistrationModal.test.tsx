@@ -215,16 +215,16 @@ describe('RegistrationModal', () => {
     expect(heading).toHaveAttribute('tabindex', '-1')
   })
 
-  it('reminder checkbox renders and defaults to checked', () => {
+  it('reminder checkbox renders and defaults to unchecked (opt-in)', () => {
     renderModal()
     const checkbox = screen.getByRole('checkbox', {
       name: /Send me a reminder 24 hours before this event/i,
     })
     expect(checkbox).toBeInTheDocument()
-    expect(checkbox).toBeChecked()
+    expect(checkbox).not.toBeChecked()
   })
 
-  it('sends reminder_requested=true when checkbox stays checked', async () => {
+  it('sends reminder_requested=true when checkbox is checked', async () => {
     mocks.registerForEvent.mockResolvedValue({
       id: 1003,
       event_id: 42,
@@ -237,8 +237,18 @@ describe('RegistrationModal', () => {
       waitlist_position: null,
     })
 
+    const user = userEvent.setup()
     renderModal()
-    await fillAndSubmit()
+    await user.type(screen.getByLabelText(/Full Name/i), 'Ada Lovelace')
+    await user.type(screen.getByLabelText(/Email Address/i), 'ada@example.com')
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Send me a reminder 24 hours before this event/i,
+    })
+    await user.click(checkbox)
+    expect(checkbox).toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: /Register/i }))
 
     await waitFor(() => {
       expect(mocks.registerForEvent).toHaveBeenCalled()
@@ -248,7 +258,7 @@ describe('RegistrationModal', () => {
     expect(payload.reminder_requested).toBe(true)
   })
 
-  it('sends reminder_requested=false when checkbox is unchecked', async () => {
+  it('sends reminder_requested=false when checkbox stays unchecked (default)', async () => {
     mocks.registerForEvent.mockResolvedValue({
       id: 1004,
       event_id: 42,
@@ -261,18 +271,8 @@ describe('RegistrationModal', () => {
       waitlist_position: null,
     })
 
-    const user = userEvent.setup()
     renderModal()
-    await user.type(screen.getByLabelText(/Full Name/i), 'Ada Lovelace')
-    await user.type(screen.getByLabelText(/Email Address/i), 'ada@example.com')
-
-    const checkbox = screen.getByRole('checkbox', {
-      name: /Send me a reminder 24 hours before this event/i,
-    })
-    await user.click(checkbox)
-    expect(checkbox).not.toBeChecked()
-
-    await user.click(screen.getByRole('button', { name: /Register/i }))
+    await fillAndSubmit()
 
     await waitFor(() => {
       expect(mocks.registerForEvent).toHaveBeenCalled()

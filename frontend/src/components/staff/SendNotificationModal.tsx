@@ -49,7 +49,8 @@ export default function SendNotificationModal({
   patron,
   onClose,
   onSend,
-  availableTemplates = [],
+  // kept for API compatibility; templates are sourced from NOTIFICATION_TEMPLATES below
+  availableTemplates: _availableTemplates = [],
 }: SendNotificationModalProps): React.ReactElement | null {
   const [notificationType, setNotificationType] = useState<NotificationType>('email')
   const [selectedTemplate, setSelectedTemplate] = useState<string>('')
@@ -81,12 +82,12 @@ export default function SendNotificationModal({
 
   // Update message when template changes
   useEffect(() => {
-    const template = availableTemplates.find(t => t.id === selectedTemplate)
+    const template = NOTIFICATION_TEMPLATES.find(t => t.id === selectedTemplate)
     if (template) {
       setSubject(template.subject || '')
-      setMessage(template.message)
+      setMessage(template.body)
     }
-  }, [selectedTemplate, availableTemplates])
+  }, [selectedTemplate])
 
   // Handle send
   const handleSend = async (e: React.FormEvent) => {
@@ -162,7 +163,7 @@ export default function SendNotificationModal({
                         onClick={() => {
                           setNotificationType(type)
                           // Reset template if not available for this type
-                          const template = availableTemplates.find(t => t.id === selectedTemplate)
+                          const template = NOTIFICATION_TEMPLATES.find(t => t.id === selectedTemplate)
                           if (template && !template.notification_types.includes(type)) {
                             setSelectedTemplate('')
                           }

@@ -304,7 +304,15 @@ export function useCatalogSearch() {
   // Query
   // -----------------------------------------------------------------------
 
-  const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
+  // Single source of truth for "are any filters active": derive from the
+  // same per-field chip builder the sidebar renders, rather than re-deriving
+  // truthiness ad hoc. `Object.values(filters).some(v => v)` used to live
+  // here, but CatalogFilters always carries subject_facets/author_facets/
+  // series_facets as `[]` (see EMPTY_FILTERS) — an empty array is truthy in
+  // JS, so that check was permanently `true` and the browse-by-format
+  // landing panel never rendered.
+  const activeFilterChips = buildActiveFilterChips(filters, showNewArrivals, showLargePrintOnly)
+  const hasActiveFilters = activeFilterChips.length > 0
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection, [...(debouncedFilters.subject_facets ?? [])].sort(), [...(debouncedFilters.author_facets ?? [])].sort(), [...(debouncedFilters.series_facets ?? [])].sort()],
@@ -666,8 +674,6 @@ export function useCatalogSearch() {
   const currentSortValue = SORT_OPTIONS.find(
     opt => opt.sortBy === sortBy && opt.sortDirection === sortDirection,
   )?.value || 'relevance'
-
-  const activeFilterChips = buildActiveFilterChips(filters, showNewArrivals, showLargePrintOnly)
 
   return {
     // Accessibility settings

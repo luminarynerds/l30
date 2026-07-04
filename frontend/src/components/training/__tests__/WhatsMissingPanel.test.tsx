@@ -49,14 +49,21 @@ describe('WhatsMissingPanel (Wave 3)', () => {
   it('uses amber/warning tokens (not red/danger)', () => {
     render(<WhatsMissingPanel courseId={42} course={baseCourse} modules={baseModules} />)
     const region = screen.getByRole('region', { name: /things to finish/i })
-    const wrapperCls = region.closest('aside')?.className ?? ''
-    expect(wrapperCls).toMatch(/status-warning|amber/i)
-    expect(wrapperCls).not.toMatch(/status-danger|red-/i)
+    // No <aside> wrapper anymore (panel moved from a persistent column to a
+    // header-badge popover) - check the tokens used within the region itself.
+    const innerCls = Array.from(region.querySelectorAll('*'))
+      .map(el => el.className)
+      .join(' ')
+    expect(innerCls).toMatch(/status-warning|amber/i)
+    expect(innerCls).not.toMatch(/status-danger|red-/i)
   })
 
   it('per-item Skip-for-now button persists dismissal in localStorage keyed by courseId', () => {
     render(<WhatsMissingPanel courseId={42} course={baseCourse} modules={baseModules} />)
-    const skipBtns = screen.getAllByRole('button', { name: /skip for now/i })
+    // Accessible name is the descriptive aria-label ("Dismiss: <issue>"), not
+    // the visible "Skip for now" text - intentional so a screen-reader list
+    // isn't N identical "Skip for now"s (see component docblock).
+    const skipBtns = screen.getAllByRole('button', { name: /^dismiss:/i })
     fireEvent.click(skipBtns[0]!)
     const stored = JSON.parse(localStorage.getItem('lsc_authoring_dismissed_42') || '{}')
     expect(Object.keys(stored).length).toBeGreaterThanOrEqual(1)

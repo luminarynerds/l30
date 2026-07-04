@@ -258,7 +258,12 @@ describe('Role and Permission Services', () => {
         permissions: mockPermissions.map(p => p.code),
       }
 
-      mockFetch.mockResolvedValueOnce({
+      // applyPermissionTemplate diffs against the role's *current*
+      // permissions before assigning anything (getRole), then re-fetches
+      // the role once it's done (getRole again). Since mockUpdatedRole
+      // already carries every code the template maps, the diff finds
+      // nothing missing and skips straight to the second getRole call.
+      mockFetch.mockResolvedValue({
         ok: true,
         json: async () => mockUpdatedRole,
       })

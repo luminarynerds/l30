@@ -239,7 +239,8 @@ describe('MoreOverflow', () => {
     vi.stubGlobal('requestAnimationFrame', rafSpy)
 
     try {
-      // Bucket = 1024 (lg). 1100 and 1200 both fall in [1024, 1280).
+      // Bucket = 1024 (lg). SNAP_POINTS includes 1152, so 1024's bucket only
+      // spans [1024, 1152) — 1100 and 1130 both fall inside it.
       const harness = renderHarness(1100)
       expect(lastROCallback).not.toBeNull()
 
@@ -247,15 +248,15 @@ describe('MoreOverflow', () => {
       const baseline = rafSpy.mock.calls.length
 
       // Fire RO callback at a new width inside the same bucket.
-      harness.setWidth(1200)
+      harness.setWidth(1130)
       lastROCallback!([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
       await Promise.resolve()
 
       // Same bucket → scheduleMeasure returns early → no rAF scheduled.
       expect(rafSpy.mock.calls.length).toBe(baseline)
 
-      // And again, still inside [1024, 1280).
-      harness.setWidth(1279)
+      // And again, still inside [1024, 1152).
+      harness.setWidth(1151)
       lastROCallback!([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
       await Promise.resolve()
       expect(rafSpy.mock.calls.length).toBe(baseline)

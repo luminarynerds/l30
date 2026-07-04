@@ -59,18 +59,23 @@ beforeEach(() => {
   submitAgentFeedbackMock.mockResolvedValue(undefined)
 })
 
+// The agent-selection card leads with the patron's need (specialties), not a
+// fictional staff identity — see "Lead with the need" in AskLibrarianPage.tsx.
+// For this fixture's specialties, that's the button's accessible name.
+const START_CHAT_NAME = /start ai chat: research, genealogy/i
+
 /** Render the page, open a chat, send one message, and wait for the reply. */
 async function openChatAndSendMessage(user: ReturnType<typeof userEvent.setup>) {
   render(<AskLibrarianPage />)
-  await waitFor(() => expect(screen.getByText('Ada Reference')).toBeInTheDocument())
+  await waitFor(() => expect(screen.getByText('Research, Genealogy')).toBeInTheDocument())
 
-  await user.click(screen.getByRole('button', { name: /chat with ada reference/i }))
+  await user.click(screen.getByRole('button', { name: START_CHAT_NAME }))
   await waitFor(() =>
     expect(screen.getByText('Hi, I can help with research.')).toBeInTheDocument(),
   )
 
   await user.type(
-    screen.getByLabelText('Message Ada Reference'),
+    screen.getByLabelText('Message the AI assistant'),
     'What books do you have?',
   )
   await user.click(screen.getByRole('button', { name: 'Send message' }))
@@ -82,17 +87,17 @@ async function openChatAndSendMessage(user: ReturnType<typeof userEvent.setup>) 
 describe('AskLibrarianPage', () => {
   it('lists the available librarians once loaded', async () => {
     render(<AskLibrarianPage />)
-    await waitFor(() => expect(screen.getByText('Ada Reference')).toBeInTheDocument())
-    expect(screen.getByText('Reference Librarian')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('Research, Genealogy')).toBeInTheDocument())
+    expect(screen.getByRole('button', { name: START_CHAT_NAME })).toBeInTheDocument()
     expect(getAgentsMock).toHaveBeenCalled()
   })
 
   it('opens a chat showing the greeting, with no feedback controls on it', async () => {
     const user = userEvent.setup()
     render(<AskLibrarianPage />)
-    await waitFor(() => expect(screen.getByText('Ada Reference')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Research, Genealogy')).toBeInTheDocument())
 
-    await user.click(screen.getByRole('button', { name: /chat with ada reference/i }))
+    await user.click(screen.getByRole('button', { name: START_CHAT_NAME }))
     expect(await screen.findByText('Hi, I can help with research.')).toBeInTheDocument()
     // The greeting is local-only (no conversation_id), so it carries no thumbs.
     expect(screen.queryByRole('button', { name: /mark this response/i })).toBeNull()
