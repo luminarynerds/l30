@@ -13,12 +13,14 @@ interface ConfettiCelebrationProps {
 
 export default function ConfettiCelebration({ milestone }: ConfettiCelebrationProps) {
   const [visible, setVisible] = useState(false)
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  // Lazy-init so the first render already knows the preference — no
+  // confetti frame flashes before an effect can correct it.
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing external media query state
-    setPrefersReducedMotion(mq.matches)
     const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches)
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
@@ -27,16 +29,13 @@ export default function ConfettiCelebration({ milestone }: ConfettiCelebrationPr
   useEffect(() => {
     if (!milestone) return
     if (prefersReducedMotion) {
-      // Also reset visibility: on mount this effect can fire once with the
-      // stale default (false) and show confetti before the media query is
-      // read; that first run's hide-timer is cleared by this re-run, so
-      // without the reset the confetti would stay up permanently.
+      // Reset visibility in case the preference flipped while confetti was
+      // mid-animation (this re-run cleared that run's hide-timer).
       // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing animation state with reduced-motion preference
       setVisible(false)
       toast.success(t('toast.shelf.title', { title: milestone.title }))
       return
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- animation trigger from milestone change
     setVisible(true)
     const timer = setTimeout(() => setVisible(false), 3000)
     return () => clearTimeout(timer)

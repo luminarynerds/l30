@@ -4,6 +4,7 @@
  */
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { AuthError } from '@/utils/authErrors'
+import { AUTH_CONFIG } from '@/constants/authConfig'
 import { MessageResponse } from '@/api/types'
 
 // ==================== Auth Types ====================
@@ -106,12 +107,19 @@ export async function login(
       body: JSON.stringify({ email, password, turnstile_token: turnstileToken }),
     })
   } catch (error: unknown) {
+    // Patron-facing copy from AUTH_CONFIG (b8e47395e); 423 prefers the backend
+    // detail because it carries the configured lockout duration.
     if (isApiError(error)) {
-      if (error.status === 423) throw new AuthError('Account is temporarily locked. Please try again later.', 423, false)
-      if (error.status === 429) throw new AuthError('Too many login attempts. Please wait a minute.', 429, true)
-      throw new AuthError(error.detail || 'Login failed', error.status, error.status >= 500)
+      if (error.status === 423) throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED, 423, false)
+      if (error.status === 429) throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.RATE_LIMITED, 429, true)
+      if (error.status === 401) throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.INVALID_CREDENTIALS, 401, false)
+      if (error.status >= 500) throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.SERVER_ERROR, error.status, true)
+      throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED, error.status, false)
     }
-    throw error
+    if (error instanceof TypeError) {
+      throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.NETWORK_ERROR, undefined, true)
+    }
+    throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.GENERIC_LOGIN_FAILED, undefined, false)
   }
 }
 
@@ -123,9 +131,12 @@ export async function register(data: RegisterData): Promise<User> {
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Registration failed')
+      throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.GENERIC_REGISTER_FAILED, error.status, false)
     }
-    throw error
+    if (error instanceof TypeError) {
+      throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.NETWORK_ERROR, undefined, true)
+    }
+    throw new AuthError(AUTH_CONFIG.ERROR_MESSAGES.GENERIC_REGISTER_FAILED, undefined, false)
   }
 }
 
@@ -241,7 +252,9 @@ export async function verifyMagicLink(token: string): Promise<TokenResponse> {
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      if (error.status === 423) throw new AuthError('Account is temporarily locked. Please try again later.', 423, false)
+      // Same warm-copy mapping as login() (b8e47395e) — 423 prefers the
+      // backend detail because it carries the configured lockout duration.
+      if (error.status === 423) throw new AuthError(error.detail || AUTH_CONFIG.ERROR_MESSAGES.ACCOUNT_LOCKED, 423, false)
       if (error.status === 401) throw new Error(error.detail || 'Invalid or expired magic link')
       throw new Error(error.detail || 'Magic link verification failed')
     }
