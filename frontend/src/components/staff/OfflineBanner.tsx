@@ -5,6 +5,7 @@
 import { WifiOff, CheckCircle2, RefreshCw, AlertTriangle } from 'lucide-react'
 import { useOfflineCheckout } from '@/hooks/useOfflineCheckout'
 import { useAuth } from '@/contexts/AuthContext'
+import { getAccessToken } from '@/utils/tokenStore'
 
 interface OfflineBannerProps {
   isOffline: boolean
@@ -23,14 +24,11 @@ export function OfflineBanner({ isOffline, isDeparted = false }: OfflineBannerPr
   if (!showBanner) return null
 
   const handleSyncNow = async () => {
-    const tokenData = localStorage.getItem('lsc_auth_token')
-    if (!tokenData) return
-    try {
-      const { token } = JSON.parse(tokenData)
-      if (token) await syncNow(token)
-    } catch {
-      // token not available
-    }
+    // In-memory token store is the only real token source (localStorage
+    // never held one; the old 'lsc_auth_token' read here was always null,
+    // which made this button a silent no-op).
+    const token = getAccessToken()
+    if (token) await syncNow(token)
   }
 
   const syncDisabled = isOffline || isSyncing || pendingCount === 0

@@ -13,12 +13,14 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TREE=/opt/l30
 ALLOW_STALE=
 DRY_RUN=
+SKIP_TESTS=
 while [ $# -gt 0 ]; do
     case "$1" in
         --tree) TREE="$2"; shift 2 ;;
         --allow-stale) ALLOW_STALE="--allow-stale"; shift ;;
         --dry-run) DRY_RUN=1; shift ;;
-        *) echo "usage: deploy-frontend.sh [--tree DIR] [--allow-stale] [--dry-run]" >&2; exit 2 ;;
+        --skip-tests) SKIP_TESTS=1; shift ;;
+        *) echo "usage: deploy-frontend.sh [--tree DIR] [--allow-stale] [--dry-run] [--skip-tests]" >&2; exit 2 ;;
     esac
 done
 export DEPLOY_TREE="$TREE"
@@ -39,6 +41,26 @@ else
     guard_build_load
     rm -rf "$TREE/frontend/dist"
     npm --prefix "$TREE/frontend" run build
+fi
+
+# 3b. test gate, still OUTSIDE the lock. GitHub CI is billing-red, so this
+# is the only thing standing between a red suite and prod (#1786 took 481
+# rotten tests back to zero; this keeps it that way). --skip-tests is an
+# emergency hatch only -- a skipped gate must be named in the PR/handoff.
+if [ -n "$DRY_RUN" ]; then
+    echo "[dry-run] would: vitest run --pool=forks --maxWorkers=1 (in $TREE/frontend)"
+elif [ -n "$SKIP_TESTS" ]; then
+    echo "deploy-frontend: WARNING -- test gate SKIPPED (--skip-tests)" >&2
+else
+    echo "deploy-frontend: running frontend test suite (gate; several minutes on this host)"
+    # Single forked process: worker threads crash under full-suite load on
+    # this 4-core host ("Worker exited unexpectedly"); sequential is slower
+    # but stable, and deploys are not latency-critical here.
+    ( cd "$TREE/frontend" && ./node_modules/.bin/vitest run --pool=forks --maxWorkers=1 --silent ) || {
+        echo "deploy-frontend: TEST SUITE FAILED -- refusing to deploy a red tree." >&2
+        echo "Fix the failures; --skip-tests exists for genuine emergencies only." >&2
+        exit 1
+    }
 fi
 
 # 4. acquire lock for the cutover
