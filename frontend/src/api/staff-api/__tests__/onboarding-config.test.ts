@@ -12,11 +12,16 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getFollowUpPeriods } from '../onboarding-config';
 import * as fetchApiModule from '@/api/fetchApi';
+import * as Sentry from '@/lib/sentry-lazy';
 
 vi.mock('@/api/fetchApi');
+vi.mock('@/lib/sentry-lazy', () => ({
+  captureException: vi.fn(),
+}));
 
 describe('Onboarding Configuration Service', () => {
   const mockFetchApi = vi.mocked(fetchApiModule.fetchApi);
+  const mockedCapture = vi.mocked(Sentry.captureException);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -146,14 +151,12 @@ describe('Onboarding Configuration Service', () => {
   });
 
   describe('Error Handling', () => {
-    it('should log errors to console', async () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    it('should report errors to Sentry', async () => {
       mockFetchApi.mockRejectedValue(new Error('Test error'));
 
       await getFollowUpPeriods();
 
-      expect(consoleSpy).toHaveBeenCalled();
-      consoleSpy.mockRestore();
+      expect(mockedCapture).toHaveBeenCalled();
     });
 
     it('should handle permission errors', async () => {

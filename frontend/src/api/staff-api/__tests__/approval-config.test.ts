@@ -12,11 +12,16 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getApprovalStatuses } from '../approval-config';
 import * as fetchApiModule from '@/api/fetchApi';
+import * as Sentry from '@/lib/sentry-lazy';
 
 vi.mock('@/api/fetchApi');
+vi.mock('@/lib/sentry-lazy', () => ({
+  captureException: vi.fn(),
+}));
 
 describe('Approval Configuration Service', () => {
   const mockFetchApi = vi.mocked(fetchApiModule.fetchApi);
+  const mockedCapture = vi.mocked(Sentry.captureException);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -143,14 +148,12 @@ describe('Approval Configuration Service', () => {
   });
 
   describe('Error Handling', () => {
-    it('should log errors to console', async () => {
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    it('should report errors to Sentry', async () => {
       mockFetchApi.mockRejectedValue(new Error('Test error'));
 
       await getApprovalStatuses();
 
-      expect(consoleSpy).toHaveBeenCalled();
-      consoleSpy.mockRestore();
+      expect(mockedCapture).toHaveBeenCalled();
     });
 
     it('should handle HTTP 403 Forbidden', async () => {

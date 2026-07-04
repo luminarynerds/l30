@@ -4,9 +4,13 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, act } from "@testing-library/react"
-import { screen, waitFor } from "@testing-library/react"
-import userEvent from '@testing-library/user-event'
+import { screen, fireEvent } from "@testing-library/react"
 import { AuthProvider, useAuth, parseAbsoluteSessionTimeoutMs } from '../AuthContext'
+
+// setup.ts globally mocks @/contexts/AuthContext for every test file; this
+// file tests the real provider, so restore the actual module (the override
+// mechanism the setup mock's own comment prescribes).
+vi.mock('@/contexts/AuthContext', async (importOriginal) => await importOriginal())
 
 // Mock the API module
 vi.mock('../../api/api', () => ({
@@ -18,10 +22,15 @@ vi.mock('../../api/api', () => ({
   refreshAccessToken: vi.fn(),
 }))
 
-// Mock the token store
+// Mock the token store. hasSessionHint returns true so the provider's init
+// attempts the refresh call (the paths these tests exercise); without it the
+// init effect throws on the missing export and isLoading never settles.
 vi.mock('../../utils/tokenStore', () => ({
   setAccessToken: vi.fn(),
   clearAccessToken: vi.fn(),
+  setSessionHint: vi.fn(),
+  clearSessionHint: vi.fn(),
+  hasSessionHint: vi.fn(() => true),
 }))
 
 // Mock react-hot-toast
@@ -115,9 +124,10 @@ describe('AuthContext', () => {
         await vi.runAllTimersAsync()
       })
 
-      await waitFor(() => {
-        expect(screen.getByTestId('loading').textContent).toBe('false')
-      })
+      // Direct assertion: waitFor polls on a timer, which never fires under
+      // the fake timers this suite runs with. runAllTimersAsync has already
+      // settled the init promise chain by here.
+      expect(screen.getByTestId('loading').textContent).toBe('false')
     })
   })
 
@@ -153,8 +163,12 @@ describe('AuthContext', () => {
         await vi.runAllTimersAsync()
       })
 
+      // fireEvent, not userEvent: userEvent's internal delays are fake-timer
+      // setTimeouts that never fire in this suite.
       const clearButton = screen.getByTestId('clear-expired')
-      await userEvent.click(clearButton)
+      await act(async () => {
+        fireEvent.click(clearButton)
+      })
 
       expect(screen.getByTestId('session-expired').textContent).toBe('false')
     })
