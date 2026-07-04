@@ -528,3 +528,29 @@ async def reconcile_metislib_borrow_sync() -> int:
                         error=e, entity_type="indie_ebook_borrow", entity_id=borrow.id,
                     )
     return reconciled
+
+
+async def sync_indie_opds_catalog() -> None:
+    """Nightly owned-catalog refresh from MetisLib's indie OPDS feed.
+
+    Keeps indie_ebooks current so /indie browse (owned-table only, never a
+    live MetisLib call) picks up new titles. Gated on the same flag as the
+    manual admin trigger (POST /api/v1/admin/indie-import); no-op when off.
+    """
+    if not get_settings().indie_opds_import_enabled:
+        return
+    from ..metislib_opds_import_service import MetisLibOpdsImporter
+
+    async with JobExecutionContext(
+        job_id="indie_opds_catalog_sync",
+        job_name="Indie OPDS Owned-Catalog Sync",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        async with AsyncSessionLocal() as db:
+            try:
+                stats = await MetisLibOpdsImporter(db).import_all()
+                logger.info("Indie OPDS nightly sync completed: %s", stats)
+                ctx.record_success()
+            except Exception as e:  # noqa: BLE001  # nightly sync must fail visibly via job-failure surface, not crash the scheduler
+                logger.error("Indie OPDS nightly sync failed: %s", e, exc_info=True)
+                ctx.record_failure(error=e, entity_type="indie_opds_sync", entity_id=0)

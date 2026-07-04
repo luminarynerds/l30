@@ -447,8 +447,11 @@ export async function returnEbook(borrowId: number, rating?: number, reviewText?
 
 
 export async function joinWaitlist(ebookId: number): Promise<WaitlistResponse> {
+  // Owned waitlist, keyed on the local IndieEbook id the catalog serves.
+  // The old /ebooks/{id}/hold route reads ids in the MetisLib id space, which
+  // collides with local ids and could waitlist the wrong title.
   const token = getAccessToken()
-  return fetchApi<WaitlistResponse>(`/ebooks/${ebookId}/hold`, {
+  return fetchApi<WaitlistResponse>(`/indie/lending/waitlist/${ebookId}`, {
     method: 'POST',
     ...(token ? { token } : {}),
   })
@@ -585,9 +588,10 @@ export async function getPublicAuthorBooks(slug: string, page: number = 1): Prom
 }
 
 export async function getDiscoveryPage(): Promise<DiscoveryPageData> {
-  const [rails, genres] = await Promise.allSettled([
+  const [rails, genres, staffPicks] = await Promise.allSettled([
     getIndieCatalogRails(),
     getIndieCatalogGenres(),
+    fetchApi<OwnedCatalogItem[]>('/indie/catalog/staff-picks'),
   ])
 
   const railsData = rails.status === 'fulfilled'
@@ -607,11 +611,16 @@ export async function getDiscoveryPage(): Promise<DiscoveryPageData> {
     if (item.author_pen_name) authorSet.add(item.author_pen_name)
   }
 
+  const staffPicksList =
+    staffPicks.status === 'fulfilled' && Array.isArray(staffPicks.value)
+      ? staffPicks.value.map(ownedToBookCard)
+      : []
+
   return {
     featured,
     trending: popular,
     new_arrivals: newArrivals,
-    staff_picks: [],
+    staff_picks: staffPicksList,
     popular_genres: genreList.map((g) => ({ name: g.genre, count: g.count })),
     total_books: 0,
     total_authors: authorSet.size,
@@ -651,19 +660,34 @@ export async function getGenreList(): Promise<GenreInfo[]> {
   }
 }
 
+type OwnedCollection = {
+  id: number
+  title: string
+  description: string | null
+  items: OwnedCatalogItem[]
+}
+
 export async function getCollectionList(): Promise<CollectionSummary[]> {
   try {
-    const result = await fetchApi<{ items: CollectionSummary[] }>('/ebooks/collections')
-    return result.items || []
+    // Owned-table collections; items carry local IndieEbook ids.
+    const result = await fetchApi<OwnedCollection[]>('/indie/catalog/collections')
+    return (result || []).map((c) => ({
+      id: String(c.id),
+      slug: c.title.toLowerCase().replace(/\s+/g, '-'),
+      title: c.title,
+      description: c.description,
+      book_count: c.items?.length || 0,
+    }))
   } catch {
     return []
   }
 }
 
 export async function getCollection(slug: string, _page: number = 1): Promise<CollectionData> {
-  const result = await fetchApi<{ items: Array<{ id: number; title: string; description: string | null; ebooks: BookCard[] }> }>('/ebooks/collections')
-  const match = result.items?.find(c => String(c.id) === slug || c.title.toLowerCase().replace(/\s+/g, '-') === slug)
+  const result = await fetchApi<OwnedCollection[]>('/indie/catalog/collections')
+  const match = result?.find(c => String(c.id) === slug || c.title.toLowerCase().replace(/\s+/g, '-') === slug)
   if (!match) throw new Error('Collection not found')
+  const books = (match.items || []).map(ownedToBookCard)
   return {
     id: String(match.id),
     slug: match.title.toLowerCase().replace(/\s+/g, '-'),
@@ -671,8 +695,8 @@ export async function getCollection(slug: string, _page: number = 1): Promise<Co
     description: match.description,
     cover_url: null,
     curator_name: 'Library Staff',
-    book_count: match.ebooks?.length || 0,
-    books: (match.ebooks || []) as BookCard[],
+    book_count: books.length,
+    books,
     created_at: '',
   }
 }
