@@ -4,6 +4,12 @@
 -->
 # L30 Backend Architecture
 
+> **Scope:** backend internals -- project structure, route organization,
+> registry, service-layer conventions, and API patterns. For the product-level
+> stack and topology overview see [../ARCHITECTURE.md](../ARCHITECTURE.md);
+> for the runtime wiring map (middleware order, auth flow, deploy mechanics)
+> see [../docs/codebase-map/ARCHITECTURE.md](../docs/codebase-map/ARCHITECTURE.md).
+
 ## Overview
 
 L30 is a full-featured library management system (ILS) built with FastAPI, SQLAlchemy 2.0 (async), and PostgreSQL 16 with pgvector. It serves two domains: **librarians.cloud** and **l30.org**.

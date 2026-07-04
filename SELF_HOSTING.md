@@ -6,42 +6,58 @@
 
 A practical guide for deploying your own L30 library instance. Assumes familiarity with Docker, Docker Compose, and basic Linux server administration.
 
+> **Which guide do I want?** This one, if you are a sysadmin who wants to
+> build from source, customize the stack, or manage TLS, backups, and
+> upgrades yourself. If you just want a running library system with
+> pre-built images and a setup script, follow
+> [INSTALL.md](INSTALL.md) instead -- it is the canonical step-by-step
+> quick start (server prep, `setup.sh`, SSL, admin account).
+
 ## Quick Start (Pre-Built Images)
 
-The recommended way to run L30 is with pre-built Docker images. No source
-code or build step needed.
+The recommended way to run L30 is with pre-built Docker images -- no source
+code or build step needed. That path is documented end to end in
+[INSTALL.md](INSTALL.md): download `docker-compose.dist.yml`, `.env.dist`,
+`setup.sh`, and `branding.json.example`, run `./setup.sh` to generate
+secrets and configuration, then `docker compose -f docker-compose.dist.yml
+up -d`. The rest of this guide covers what INSTALL.md does not: building
+from source, environment variable details, database internals, backups,
+upgrades, and running a custom frontend.
 
-```bash
-mkdir -p /opt/l30 && cd /opt/l30
+## Building from Source
 
-# Download distribution files
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
-chmod +x setup.sh
-
-# Generate secrets and configure your library
-./setup.sh
-
-# Start the stack
-docker compose -f docker-compose.dist.yml up -d
-```
-
-### Building from source
-
-If you need to modify the code, clone the repository and build locally:
+If you need to modify the code, clone the repository and build locally with
+`docker-compose.prod.yml`:
 
 ```bash
 git clone https://github.com/luminarynerds/l30.git
 cd l30
 cp .env.example .env.prod
+cp branding.json.example branding.json
 
 # Edit .env.prod with your values (see Environment Variables below)
 nano .env.prod
 
+# Edit branding.json with your library's name, contact info, and colors
+nano branding.json
+
 # Build and start everything
 docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The first build takes 5-10 minutes. Generate the required secrets before
+starting (`setup.sh` does this for you on the pre-built path; from source
+you set them yourself):
+
+```bash
+# DB and Redis passwords
+openssl rand -base64 32
+
+# SECRET_KEY and JWT_SECRET
+openssl rand -base64 48
+
+# PII encryption key (Fernet)
+python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
 The backend entrypoint handles database initialization, migrations, and seed data automatically on first boot. Watch the logs to confirm:
@@ -50,7 +66,7 @@ The backend entrypoint handles database initialization, migrations, and seed dat
 docker compose -f docker-compose.prod.yml logs -f l30-backend
 ```
 
-The application will be available on port 8081 (localhost only). You need a reverse proxy (nginx, Caddy, etc.) in front for SSL termination and public access.
+The application will be available on port 8081 (localhost only). You need a reverse proxy (nginx, Caddy, etc.) in front for SSL termination and public access. A worked host-nginx + Certbot example lives in [INSTALL.md](INSTALL.md) ("Set up SSL"); it applies unchanged to a from-source deployment. Whatever proxy you use, forward `X-Forwarded-Proto` and WebSocket upgrade headers to `127.0.0.1:8081`, and keep ports 5432/6379/8081 bound to localhost only (see the Security Checklist below).
 
 ## Branding Your Instance
 
@@ -128,6 +144,26 @@ The Postgres container also runs two init scripts on first creation (mounted int
 
 These only run on the first `docker compose up` when the data volume is empty.
 
+## Upgrading
+
+On the pre-built path, pull new images and recreate:
+
+```bash
+docker compose -f docker-compose.dist.yml pull
+docker compose -f docker-compose.dist.yml up -d
+```
+
+From source, pull and rebuild:
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The backend entrypoint applies migrations on boot; if a release notes that
+migrations shipped, verify them with the manual procedure below. Take a
+database backup (see Backups) before any upgrade.
+
 ### Manual migration
 
 If you need to run migrations manually (e.g., after pulling an update), **run the preflight gate first** -- L30's main branch periodically ships with multi-head migrations, and `alembic upgrade head` will silently advance only one lineage:
@@ -139,7 +175,7 @@ docker compose -f docker-compose.prod.yml exec l30-backend alembic upgrade head
 
 If preflight fails, resolve per `docs/runbooks/drift-response.md` Section 2.8 before upgrading.
 
-### Backups
+## Backups
 
 The database container mounts `./backups:/backups`. Use `pg_dump` inside the container:
 
@@ -150,7 +186,7 @@ docker compose -f docker-compose.prod.yml exec database \
 
 For automated nightly backups with off-site replication, see `scripts/automated-backup.sh`. To encrypt those archives at rest, set `BACKUP_AGE_RECIPIENTS_FILE` to the path of a file containing one or more age public recipients — see `docs/security/disk-encryption.md`.
 
-### At-rest encryption
+## At-rest encryption
 
 The DB cluster, uploads, audit logs, Redis data, and backup archives can be placed on a LUKS2-encrypted volume (auto-unlocked at boot via Tang/Clevis NBDE). Provisioning script: `scripts/setup-luks-nbde.sh`. Full runbook including data migration and rollback: `docs/security/disk-encryption.md`.
 

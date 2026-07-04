@@ -4,6 +4,13 @@
 -->
 # L30 Architecture
 
+> **Scope:** product-level overview -- what L30 is, the tech stack, directory
+> map, service topology, data model, and key design decisions. For the runtime
+> wiring map (middleware order, router registry, feature gating, deploy
+> mechanics) see [docs/codebase-map/ARCHITECTURE.md](docs/codebase-map/ARCHITECTURE.md);
+> for backend internals (route patterns, services, pagination/caching) see
+> [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
+
 ## What L30 Is
 
 L30 is a free, open-source integrated library system (ILS) built for public libraries. The reference deployment serves "L30 Library." The codebase was co-authored with Claude (Anthropic) as an AI pair programmer.

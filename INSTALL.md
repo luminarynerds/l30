@@ -8,6 +8,12 @@ A practical guide for librarians who want to run their own library system.
 No programming required. You need a computer, an internet connection, and
 about 2 hours.
 
+> **Which guide do I want?** This one, if you want the simplest path:
+> pre-built images, a setup script, and step-by-step commands you can copy
+> and paste. If you are a sysadmin who wants to build from source, customize
+> the stack, or set up backups and upgrades, see
+> [SELF_HOSTING.md](SELF_HOSTING.md).
+
 ## What you are setting up
 
 L30 is a complete library management system: catalog, circulation, patron
@@ -22,66 +28,8 @@ computer that stays on) and your patrons access it through a web browser.
 - SSH access to your server (your VPS provider will give you this)
 - About 2 hours on a quiet Sunday
 
-## Path A: Install from Pre-Built Images (Recommended)
-
-This is the fastest path. No source code, no building. You download three
-files, run a setup script, and start the system.
-
-### Download the distribution files
-
-After connecting to your server (see "What you need" above), run:
-
-```
-mkdir -p /opt/l30 && cd /opt/l30
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
-curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
-chmod +x setup.sh
-```
-
-### Run the setup script
-
-```
-./setup.sh
-```
-
-The script will:
-- Generate all required secrets automatically
-- Ask for your library name, domain, and contact email
-- Create your `.env` and `branding.json` files
-
-You can also pass values directly:
-
-```
-./setup.sh --domain yourlibrary.org --email admin@yourlibrary.org --name "Your Library Name"
-```
-
-### Start the system
-
-```
-docker compose -f docker-compose.dist.yml up -d
-```
-
-This pulls pre-built images from GitHub Container Registry. No compilation,
-no build step. Check that everything is running:
-
-```
-docker compose -f docker-compose.dist.yml ps
-```
-
-You should see 5 services: database, redis, l30-backend, frontend, nginx.
-Wait until all show "healthy" (2-3 minutes after startup).
-
-Now skip to [Step 7: Set up SSL](#step-7-set-up-ssl-https) to configure
-HTTPS, then [Step 8: Create your admin account](#step-8-create-your-admin-account).
-
----
-
-## Path B: Build from Source
-
-Use this path if you want to modify the code or contribute to development.
-Most libraries should use Path A above.
+This guide uses pre-built images. You download a few files, run a setup
+script, and start the system -- no source code, no building, no compiling.
 
 ## Step 1: Connect to your server
 
@@ -128,96 +76,53 @@ ufw enable
 Type "y" when it asks to confirm. This allows SSH, web traffic, and
 nothing else.
 
-## Step 4: Download L30 source code
+## Step 4: Download the distribution files
 
 ```
-cd /opt
-git clone https://github.com/luminarynerds/l30.git
-cd l30
+mkdir -p /opt/l30 && cd /opt/l30
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/docker-compose.dist.yml
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/.env.dist
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/setup.sh
+curl -LO https://raw.githubusercontent.com/luminarynerds/l30/main/branding.json.example
+chmod +x setup.sh
 ```
 
-## Step 5: Configure your library
-
-Copy the example files:
+## Step 5: Run the setup script
 
 ```
-cp .env.example .env.prod
-cp branding.json.example branding.json
+./setup.sh
 ```
 
-Generate your secure values. Run each command, copy the output, and paste
-it into .env.prod in the next step:
+The script will:
+- Generate all required secrets automatically
+- Ask for your library name, domain, and contact email
+- Create your `.env` and `branding.json` files
+
+You can also pass values directly:
 
 ```
-# Generate a database credential
-openssl rand -base64 32
-
-# Generate a cache credential
-openssl rand -base64 32
-
-# Generate a secret key
-openssl rand -base64 48
-
-# Generate a JWT secret
-openssl rand -base64 48
-
-# Generate an encryption key (requires python3)
-python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+./setup.sh --domain yourlibrary.org --email admin@yourlibrary.org --name "Your Library Name"
 ```
 
-If the last command fails, install the dependency first:
-```
-pip3 install cryptography
-```
-
-Now edit the config file:
-
-```
-nano .env.prod
-```
-
-Find and update these lines (use Ctrl+W to search in nano):
-
-| Find this line | Replace with |
-|----------------|-------------|
-| `DATABASE_URL=postgresql+asyncpg://lsc:GENERATE_STRONG_DB_...` | Use your generated database credential in the URL |
-| `REDIS_PASSWORD=GENERATE_STRONG...` | Paste your generated cache credential |
-| `REDIS_URL=redis://:GENERATE_STRONG...` | Same cache credential after the colon |
-| `SECRET_KEY=GENERATE_SECRET...` | Paste your generated secret key |
-| `JWT_SECRET=GENERATE_JWT...` | Paste your generated JWT secret |
-| `PII_ENCRYPTION_KEY=GENERATE_FERNET...` | Paste your generated encryption key |
-| `FRONTEND_URL=https://...` | `https://yourlibrary.org` |
-| `CORS_ORIGINS=https://yourdomain...` | `https://yourlibrary.org` |
-| `FROM_EMAIL=noreply@l30.org` | `noreply@yourlibrary.org` |
-| `EMAIL_DOMAIN=...` | `yourlibrary.org` |
-
-Save with Ctrl+O, Enter, Ctrl+X.
-
-Now edit your library branding:
-
-```
-nano branding.json
-```
-
-Change the library name, contact info, address, and colors to match your
-library. Save and exit.
+If you want to fine-tune your branding (colors, address, contact info)
+later, edit `branding.json` -- it starts as a copy of
+`branding.json.example` with your answers filled in.
 
 ## Step 6: Start the system
 
 ```
-docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.dist.yml up -d
 ```
 
-This takes 5-10 minutes the first time. It downloads and builds everything.
-
-Check that all containers are running:
+This pulls pre-built images from GitHub Container Registry. No compilation,
+no build step. Check that everything is running:
 
 ```
-docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.dist.yml ps
 ```
 
 You should see 5 services: database, redis, l30-backend, frontend, nginx.
-Wait until all show "healthy" (this can take 2-3 minutes after startup).
+Wait until all show "healthy" (2-3 minutes after startup).
 
 ## Step 7: Set up SSL (HTTPS)
 
@@ -336,20 +241,21 @@ Check the logs:
 
 ```
 # Backend logs
-docker compose -f docker-compose.prod.yml logs l30-backend --tail 50
+docker compose -f docker-compose.dist.yml logs l30-backend --tail 50
 
 # All logs
-docker compose -f docker-compose.prod.yml logs --tail 50
+docker compose -f docker-compose.dist.yml logs --tail 50
 ```
 
 Restart everything:
 
 ```
-docker compose -f docker-compose.prod.yml restart
+docker compose -f docker-compose.dist.yml restart
 ```
 
 ### Getting help
 
-- Technical docs: see SELF_HOSTING.md in this directory
+- Building from source, backups, upgrades, custom frontends:
+  see [SELF_HOSTING.md](SELF_HOSTING.md)
 - API documentation: visit https://yourlibrary.org/docs (disabled by
-  default in production -- set API_DOCS_ENABLED=true in .env.prod)
+  default in production -- set API_DOCS_ENABLED=true in your .env)

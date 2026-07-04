@@ -4,20 +4,16 @@
 -->
 # L30 Architecture — Runtime & Wiring Map
 
-A structured map of how L30 is wired together at runtime: request flow, middleware
-stack, router registration, the service layer, cross-cutting concerns, and deploy
-mechanics. This complements the existing docs and **does not duplicate** them — read
-those first for stack, directory layout, data model, and role list:
-
-- `codebase-map/ARCHITECTURE.md` — top-level: tech stack table, directory map, data
-  model (241 models / ~1,048 tables), 9-role list, CI workflow inventory.
-- `codebase-map/backend/ARCHITECTURE.md` — backend: route-package vs flat-module
-  pattern, registry, pagination/caching helpers.
-- `codebase-map/docs/l30-architecture-brief.md` — privacy + cataloging brief
-  (local-only AI, MARC21 canonical, BIBFRAME derived).
-
-This doc fills the gap those leave: the *runtime view* — middleware order, feature-gate
-mechanics, the real service-layer shape, embedding-provider reality, and deploy/caveats.
+> **Scope:** how L30 is wired together *at runtime* — request flow, middleware
+> order, router registration, the real service-layer shape, feature-gate
+> mechanics, cross-cutting concerns, and deploy mechanics/caveats. It
+> complements and **does not duplicate** the other two architecture docs — read
+> [../../ARCHITECTURE.md](../../ARCHITECTURE.md) first for the product-level
+> overview (tech stack table, directory map, data model, 9-role list, CI
+> workflow inventory), and
+> [../../backend/ARCHITECTURE.md](../../backend/ARCHITECTURE.md) for backend
+> internals (route-package vs flat-module pattern, registry,
+> pagination/caching helpers).
 
 Source: read-only `origin/main` worktree at `/opt/l30-wt/codebase-map/`. References
 below use `file:line` against that tree.
@@ -30,7 +26,7 @@ Production runs as Docker Compose project **`l30`** (5 app containers) behind a 
 nginx, plus a co-located local Ollama instance and Umami analytics.
 
 ```
-                          Internet (https://l30.org)
+                          Internet (https://your-library.example)
                                    │
                                    ▼
                     ┌──────────────────────────────┐
@@ -67,12 +63,12 @@ nginx, plus a co-located local Ollama instance and Umami analytics.
 | DB | `l30-database` | `pgvector/pgvector:pg16` | extensions/bootstrap via `scripts/init-*.sql` (`compose:58-59`) |
 | Cache/sessions/jobstore | `l30-redis` | `redis:7-alpine` | rate-limit counters, cache, APScheduler jobstore, pub/sub bus |
 | Local AI | external | Ollama | `llama3.2:3b` (chat) + `nomic-embed-text` (embeddings); **no third-party AI** |
-| Analytics | external | Umami | self-hosted, per the privacy brief |
+| Analytics | external | Umami | self-hosted; no third-party analytics |
 
 **Two-nginx trap & coexistence.** Host nginx → `l30-nginx` is a deliberate two-hop.
-A separate MetisLib stack runs its own bare `nginx` container on shared Docker networks;
-`l30-backend` is named unambiguously (was `backend`) precisely so sibling stacks
-(`metislib_default`) reaching `backend:8000` DNS don't collide — see the rename note at
+Other Docker stacks co-located on the same host may run their own bare `nginx` container
+on shared Docker networks; `l30-backend` is named unambiguously (was `backend`) precisely
+so sibling stacks reaching `backend:8000` DNS don't collide — see the rename note at
 `docker-compose.prod.yml:194-200`. The backend's TrustedHost middleware also exempts
 `/health` because cross-stack probes arrive with `Host: backend:8000`
 (`backend/app/main.py:88-110`).
@@ -271,7 +267,7 @@ runs in Postgres via pgvector `cosine_distance` / `<=>`.
 - **DB**: `pgvector/pgvector:pg16`, extensions + bootstrap seeded via
   `scripts/init-db.sql` / `init-bootstrap.sql` mounted into the entrypoint init dir
   (`compose:58-59`). Host port mapped to 5434 (prod) to avoid host-Postgres conflicts.
-- **Backend container env** sets `TRUSTED_HOSTS=l30.org,www.l30.org,localhost,l30-nginx`
+- **Backend container env** sets `TRUSTED_HOSTS=your-library.example,www.your-library.example,localhost,l30-nginx`
   (`compose:146`).
 
 ---

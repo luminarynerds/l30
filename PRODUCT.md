@@ -1,9 +1,5 @@
 # Product
 
-## Register
-
-product
-
 ## Users
 Patrons of all ages (from children to seniors) and library staff (librarians, directors, and administrators). Patrons use the system for discovery and account management, while staff use it for high-velocity circulation and complex administration.
 
