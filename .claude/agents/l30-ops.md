@@ -63,8 +63,6 @@ The canonical compose network is `l30_l30_network`. The backend container is `l3
 
 ## Deploy workflow
 
-**`scripts/deploy_updates.sh` is STALE — do not use.** It is a pre-Docker (systemctl-era) script.
-
 **`docker compose down` is FORBIDDEN on production.** It destroys named volumes and wipes data. Use `stop`/`start` for services, `network connect` for networking fixes, or targeted `up -d --no-deps <service>` for recreates.
 
 ### Backend deploy

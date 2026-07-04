@@ -168,7 +168,6 @@ export default function ParentResourcesPage() {
   // restores and copy-pasted links land filtered. Empty string = "All
   // languages" (see spec section "Page-level filter").
   //
-  // Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
   const langFilter = (searchParams.get('lang') ?? '').toLowerCase()
 
   function setLangFilter(code: string) {

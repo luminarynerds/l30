@@ -61,7 +61,6 @@ async def get_dashboard(
 # ============================================================================
 # Weekly Summary Export (CSV)
 #
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-dashboard-weekly-export.md
 # ============================================================================
 
 
@@ -172,7 +171,6 @@ async def get_weekly_summary_report(
 # ============================================================================
 # Family Snapshot pane (read-only, consent-gated)
 #
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
 # NOTE: literal sub-route /sessions/{session_id}/family-snapshot/reveal
 # is declared BEFORE the plain GET so FastAPI's registration order is correct.
 # ============================================================================

@@ -71,7 +71,7 @@ jobs:
 
             # Backup database
             docker-compose -f docker-compose.prod.yml exec -T database \
-              pg_dump -U lsc -d lsc_library --format=custom \
+              sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' \
               > "$BACKUP_DIR/database.dump"
 
             # Backup Redis data
@@ -253,7 +253,7 @@ jobs:
             sleep 10
 
             docker-compose -f docker-compose.prod.yml exec -T database \
-              pg_restore -U lsc -d lsc_library --clean --if-exists \
+              sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' \
               < "$LATEST_BACKUP/database.dump"
 
             # Restore Redis

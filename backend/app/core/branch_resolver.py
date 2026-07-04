@@ -4,7 +4,7 @@
 from typing import Optional
 
 
-# Canonical map. Keep in sync with backfill_branch_id_phase2.sql.
+# Canonical map. Keep in sync with the copy in app/api/v1/library_agents.py.
 _BRANCH_LABEL_MAP: dict[str, int] = {
     "Main": 7,
     "Main Branch": 7,

@@ -1088,7 +1088,6 @@ HomeVisitRescheduleResponse.model_rebuild()
 # Component 8: Session follow-ups + referrals
 # ============================================================================
 #
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
 #
 # All input schemas extend StrictInputSchema (extra=forbid) per the L30
 # strict-input convention -- this keeps the OpenAPI contract honest and
@@ -1328,7 +1327,6 @@ class GeocodeManualOverride(StrictInputSchema):
 # ----------------------------------------------------------------------------
 # Component 9: Resource handouts (catalog + per-session assignments)
 # ----------------------------------------------------------------------------
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
 
 
 class ResourceHandoutResponse(BaseModel):

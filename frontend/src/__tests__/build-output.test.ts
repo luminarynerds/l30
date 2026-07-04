@@ -10,7 +10,6 @@
  * required so nginx can serve them via `brotli_static` / `gzip_static`
  * without per-request runtime compression.
  *
- * See: docs/superpowers/specs/2026-05-16-l30-precompressed-static-assets-design.md
  *
  * This test reads from `dist/` and is skipped when `dist/` is not present
  * (e.g. unit-test runs before a build). To exercise it, run:

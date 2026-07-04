@@ -148,9 +148,8 @@ class ChatSessionSummary(BaseModel):
         from_attributes = True
 
 
-# Canonical branch-label map. Source of truth lives in
-# backend/migrations/backfill_branch_id_phase2.sql; mirror new entries there.
-# See: docs/specs/2026-05-13-db-brittleness-reduction-spec.md (Item 1).
+# Canonical branch-label map. Keep in sync with the copy in
+# app/core/branch_resolver.py.
 _BRANCH_LABEL_MAP: dict[str, int] = {
     "Main": 7,
     "Main Branch": 7,

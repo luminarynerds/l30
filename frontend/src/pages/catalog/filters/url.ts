@@ -13,7 +13,6 @@
  * owned by the hook; this module only knows about filter and sibling-bool
  * fields declared in `schema.ts`.
  *
- * See: docs/superpowers/specs/2026-05-19-l30-catalog-filters-phase-0-audit.md
  */
 import {
   filterSchema,

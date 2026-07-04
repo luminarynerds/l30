@@ -8,8 +8,6 @@
 set -euo pipefail
 
 CONTAINER="l30-database"
-DB_USER="l30"
-DB_NAME="l30_library"
 LOG_FILE="/opt/l30/logs/roll_demo_dates.log"
 
 # Demo-instance guard: this script resurrects past events forever, which is
@@ -29,8 +27,11 @@ log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
 }
 
+# Use the container's own POSTGRES_USER/POSTGRES_DB so the script works
+# regardless of how the deployment named its database.
 run_sql() {
-    docker exec "$CONTAINER" psql -U "$DB_USER" -d "$DB_NAME" -t -c "$1"
+    docker exec -e SQL="$1" "$CONTAINER" \
+        sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -t -c "$SQL"'
 }
 
 log "Starting demo date roll-forward"

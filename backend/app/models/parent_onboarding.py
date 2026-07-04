@@ -263,7 +263,6 @@ class ParentResourceGuideItem(Base, TimestampMixin):
     url = Column(String(500), nullable=True)
     languages = Column(ARRAY(String), default=list)
     # Multilingual variants -- spec
-    # docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-multilingual.md
     # Per-language overrides of title/description. Shape:
     #   {"es": {"title": "...", "description": "..."}, "so": {...}}
     # Empty {} on existing rows is intentional -- API falls back to the
@@ -279,7 +278,6 @@ class ParentResourceGuideItem(Base, TimestampMixin):
     display_order = Column(Integer, default=0, nullable=False)
 
     # Verification trail -- spec
-    # docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
     # NULL on existing rows is intentional: rendered as "Not yet re-verified"
     # and treated as stale. updated_at (from TimestampMixin) mutates on any
     # edit, including typo fixes, so it cannot stand in for "verified".
@@ -839,7 +837,6 @@ class HomeVisitStatusHistory(Base):
 # - ParentOnboardingReferral: link to partner_agency or freetext name
 # - PartnerAgency: canonical lookup table (WIC, SNAP, shelter, etc.)
 #
-# See docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
 
 
 class FollowupStatus(StrEnum):
@@ -1026,7 +1023,6 @@ class HomeVisitAccessNotes(Base):
 # Component 9: Session resource handouts (catalog + per-session assignments)
 # ============================================================================
 #
-# Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
 #
 # Replaces the freeform `resources_provided` string input on the Complete
 # Session form (which existed only in the FE-TS-types snapshot -- the prod

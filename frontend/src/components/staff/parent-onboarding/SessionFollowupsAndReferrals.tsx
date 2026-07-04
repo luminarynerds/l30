@@ -7,7 +7,6 @@
  * and forms so it can be dropped into the page without coupling to the
  * page's existing (drift-prone) session model.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
  *
  * A11y:
  *   - Two distinct <section aria-labelledby="..."> regions

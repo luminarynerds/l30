@@ -40,7 +40,6 @@ These bring ALA-aligned, equity-default library-worker judgment a general LLM do
 ## Load-bearing guardrails (read before any prod action)
 
 - **`docker compose down` is FORBIDDEN on prod** — it destroys named volumes and wipes data. Use `stop`/`start`, `network connect`, or targeted `up -d --no-deps <service>`.
-- **`scripts/deploy_updates.sh` is STALE** (pre-Docker, systemctl-era). Do not use it. Use the `l30-ops` agent's deploy workflow.
 - **Backend boot is slow (~2 min)** — scheduler init. `docker inspect` reports `starting` and the healthcheck logs `curl: (7) Failed to connect to port 8000`. **This is NORMAL.** Confirm boot via `docker logs l30-backend | grep "Application startup complete"`.
 - **The silent 502 trap**: after any merge/recreate, the backend can lose `l30_l30_network` membership. nginx then 502s every request while `docker inspect` still reports `healthy` (the in-container healthcheck hits `localhost:8000`, blind to nginx). Always verify network membership post-deploy; reconnect only what the healthcheck flags.
 - **Frontend deploy does not build** — `npm run build` first, then `scripts/deploy-frontend-cp.sh`. Never run two deploys concurrently (they race on `.br`/`.gz` files).

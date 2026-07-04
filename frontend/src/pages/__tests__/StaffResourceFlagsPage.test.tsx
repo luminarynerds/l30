@@ -5,7 +5,6 @@
  * Vitest for StaffResourceFlagsPage -- the queue UI under
  * /staff/parent-onboarding/resource-flags.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi, beforeEach } from 'vitest'

@@ -21,7 +21,6 @@ alembic runs (see feedback_l30_init_db_vs_alembic_new_table). The CHECK
 constraint on parent_onboarding_referrals is added in a separate ALTER
 that is also idempotent (catalog probe before add).
 
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-followup-referrals.md
 """
 from alembic import op
 import sqlalchemy as sa

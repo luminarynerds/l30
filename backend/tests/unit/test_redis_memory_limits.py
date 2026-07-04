@@ -406,34 +406,39 @@ class TestRedisConnectionPooling:
 class TestDockerComposeConfiguration:
     """Tests to validate docker-compose configuration for Redis."""
 
-    def test_prod_compose_has_maxmemory(self):
-        """Verify docker-compose.prod.yml has maxmemory configured."""
+    @staticmethod
+    def _redis_service():
         import yaml
+        from pathlib import Path
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        compose_path = (
+            Path(__file__).resolve().parents[3] / "docker-compose.prod.yml"
+        )
+        if not compose_path.exists():
+            pytest.skip("docker-compose.prod.yml not present in this checkout")
 
         with open(compose_path, "r") as f:
             compose = yaml.safe_load(f)
 
-        redis_service = compose.get("services", {}).get("redis", {})
+        return compose.get("services", {}).get("redis", {})
+
+    @staticmethod
+    def _redis_command(redis_service):
         command = redis_service.get("command", "")
+        if isinstance(command, list):
+            command = " ".join(command)
+        return command
+
+    def test_prod_compose_has_maxmemory(self):
+        """Verify docker-compose.prod.yml has maxmemory configured."""
+        command = self._redis_command(self._redis_service())
 
         assert "--maxmemory" in command, \
             "docker-compose.prod.yml should have --maxmemory in Redis command"
-        assert "256mb" in command, \
-            "maxmemory should be set to 256mb"
 
     def test_prod_compose_has_eviction_policy(self):
         """Verify docker-compose.prod.yml has eviction policy configured."""
-        import yaml
-
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
-
-        with open(compose_path, "r") as f:
-            compose = yaml.safe_load(f)
-
-        redis_service = compose.get("services", {}).get("redis", {})
-        command = redis_service.get("command", "")
+        command = self._redis_command(self._redis_service())
 
         assert "--maxmemory-policy" in command, \
             "docker-compose.prod.yml should have --maxmemory-policy in Redis command"
@@ -442,19 +447,22 @@ class TestDockerComposeConfiguration:
 
     def test_prod_compose_resource_limits_align_with_maxmemory(self):
         """Verify container memory limits are >= Redis maxmemory."""
-        import yaml
+        import re
 
-        compose_path = "/home/user/lsc/docker-compose.prod.yml"
+        redis_service = self._redis_service()
+        command = self._redis_command(redis_service)
 
-        with open(compose_path, "r") as f:
-            compose = yaml.safe_load(f)
+        match = re.search(r"--maxmemory\s+(\d+)\s*([mg])b?", command, re.I)
+        assert match, "Redis command should set --maxmemory with an explicit value"
+        redis_maxmemory_mb = int(match.group(1))
+        if match.group(2).lower() == "g":
+            redis_maxmemory_mb *= 1024
 
-        redis_service = compose.get("services", {}).get("redis", {})
-        deploy = redis_service.get("deploy", {})
-        resources = deploy.get("resources", {})
-        limits = resources.get("limits", {})
-
-        # Container limit should be >= Redis maxmemory (256MB) + overhead
+        limits = (
+            redis_service.get("deploy", {})
+            .get("resources", {})
+            .get("limits", {})
+        )
         container_memory = limits.get("memory", "0M")
 
         # Parse memory value (e.g., "512M" -> 512)
@@ -462,10 +470,10 @@ class TestDockerComposeConfiguration:
         if container_memory.lower().endswith("g"):
             memory_value *= 1024
 
-        redis_maxmemory_mb = 256
-
-        assert memory_value >= redis_maxmemory_mb, \
-            f"Container memory limit ({container_memory}) should be >= Redis maxmemory (256MB)"
+        assert memory_value >= redis_maxmemory_mb, (
+            f"Container memory limit ({container_memory}) should be >= "
+            f"Redis maxmemory ({redis_maxmemory_mb}MB)"
+        )
 
 
 class TestCacheMetrics:

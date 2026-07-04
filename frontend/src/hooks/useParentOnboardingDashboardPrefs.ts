@@ -5,8 +5,7 @@
 /**
  * Persisted UI preferences for the Parent Onboarding dashboard.
  *
- * Shape A (localStorage only) per spec
- * `docs/superpowers/specs/2026-05-18-l30-parent-onboarding-dashboard-risk-filter.md`.
+ * Shape A (localStorage only) by design.
  * Backend persistence (shape B) was considered but the existing
  * PreferencesContext / `learning/preferences` endpoint takes a typed schema,
  * not an arbitrary JSON blob, so adopting it would require backend changes

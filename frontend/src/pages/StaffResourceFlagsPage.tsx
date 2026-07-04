@@ -4,7 +4,6 @@
  *
  * Staff queue page for resource guide flags.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
  *
  * Lists open flags oldest-first (FIFO triage) with item context inline.
  * Per-row actions:

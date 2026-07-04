@@ -22,7 +22,6 @@ init_db.py at container startup auto-creates tables from SQLAlchemy model
 metadata BEFORE alembic runs (see feedback_l30_init_db_vs_alembic_new_table).
 The CHECK constraint adds via a catalog probe so re-runs are safe.
 
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
 """
 from alembic import op
 import sqlalchemy as sa

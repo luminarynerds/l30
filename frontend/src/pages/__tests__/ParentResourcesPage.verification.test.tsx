@@ -4,7 +4,6 @@
  *
  * Vitest for the verification-trail UI on ParentResourcesPage.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
  *
  * Covers (per spec testing section):
  *   - Item renders "Verified ..." line when last_verified_at is set.

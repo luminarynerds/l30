@@ -26,7 +26,6 @@ IF NOT EXISTS because init_db.py at container startup auto-creates
 from SQLAlchemy model metadata BEFORE alembic runs
 (feedback_l30_init_db_vs_alembic_new_table).
 
-Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
 """
 from alembic import op
 import sqlalchemy as sa

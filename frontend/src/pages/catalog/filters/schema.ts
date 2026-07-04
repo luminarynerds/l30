@@ -13,7 +13,6 @@
  * in `pages/catalog/utils/catalogFilters.ts` until Phase 2 begins migrating
  * call sites.
  *
- * See: docs/superpowers/specs/2026-05-19-l30-catalog-filters-phase-0-audit.md
  */
 
 // ---------- value-type registry ----------

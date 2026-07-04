@@ -7,7 +7,6 @@
  * forms so it can be dropped into the page without coupling to the
  * page's existing (drift-prone) session model.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-catalog-handout.md
  *
  * Three groups:
  *   1. Suggested for this family (only when patronLanguage is set and

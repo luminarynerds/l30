@@ -11,7 +11,6 @@
  * server-side. The Reveal state auto-collapses after 5 minutes of
  * inactivity.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-session-family-snapshot.md
  *
  * A11y:
  *   - <section aria-labelledby="family-snapshot-heading"> wrapper

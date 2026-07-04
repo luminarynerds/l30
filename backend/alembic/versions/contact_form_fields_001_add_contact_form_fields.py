@@ -16,7 +16,6 @@ Net additions here:
 Plus: relax ``name`` and ``email`` to nullable. Anonymous + COPPA-safe
 under-13 + "no reply needed" paths legitimately have no identifying data.
 
-See: docs/superpowers/specs/2026-05-17-l30-contact-page-panel-review.md
 """
 from typing import Sequence, Union
 

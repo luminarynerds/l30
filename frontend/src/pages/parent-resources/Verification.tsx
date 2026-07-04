@@ -4,7 +4,6 @@
  *
  * Verification trail components for ParentResourcesPage.
  *
- * Spec: docs/superpowers/specs/2026-05-18-l30-parent-onboarding-resources-verification-trail.md
  *
  * Three pieces live in this file so the parent page stays focused on
  * layout + handout mode:
