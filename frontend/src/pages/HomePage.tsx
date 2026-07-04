@@ -300,8 +300,8 @@ export default function HomePage(): React.ReactElement {
             </Link>
           </div>
 
-          <Suspense fallback={<div className="grid grid-cols-1 md:grid-cols-3 gap-8"><Skeleton className="h-72" /><Skeleton className="h-72" /><Skeleton className="h-72" /></div>}>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+          <Suspense fallback={<div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8"><Skeleton className="h-72" /><Skeleton className="h-72" /><Skeleton className="h-72" /></div>}>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
               {/* Featured Post - Large */}
               {blogPostsData?.items?.[0] && (
                 <div className="md:col-span-8 motion-safe:hover:scale-[1.01] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
@@ -323,7 +323,7 @@ export default function HomePage(): React.ReactElement {
         <SectionDivider />
       </div>
 
-      <section className="py-24 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-16 motion-safe:animate-hero-fade-up-3">
+      <section className="py-12 sm:py-20 md:py-32 text-center max-w-3xl mx-auto px-6 space-y-10 sm:space-y-16 motion-safe:animate-hero-fade-up-3">
         {todaysQuote && (
           <blockquote className="space-y-10" aria-live="off">
             <p className="font-serif text-3xl md:text-4xl lg:text-5xl font-bold text-gradient-warm leading-snug italic tracking-tight pb-3">

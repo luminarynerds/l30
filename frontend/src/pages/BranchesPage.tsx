@@ -51,7 +51,7 @@ export function BranchesPage() {
     >
       {/* Quick filters */}
       <div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setSelectedFilter('all')}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-lsc-rose focus-visible:ring-offset-2 ${
