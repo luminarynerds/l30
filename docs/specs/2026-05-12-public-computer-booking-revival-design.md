@@ -6,7 +6,6 @@
 
 **Date:** 2026-05-12
 **Status:** Draft / Request for Comment (revised after senior dev review)
-**Owner:** Sam
 **Branch:** `feat/public-computer-booking-revival`
 
 ## Summary

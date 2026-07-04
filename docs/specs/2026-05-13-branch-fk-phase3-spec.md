@@ -6,7 +6,6 @@
 
 **Status:** spec only; pilot attempted but lost to a working-tree conflict; rerun cleanly in a follow-up
 **Date:** 2026-05-13
-**Owner:** sam
 **Related:** [DB brittleness reduction spec](2026-05-13-db-brittleness-reduction-spec.md)
 
 ## Context

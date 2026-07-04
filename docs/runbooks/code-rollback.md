@@ -31,7 +31,7 @@ Symptoms that point to a bad deploy rather than infrastructure failure:
 Verify the deploy actually happened on prod. Prod runs from `/opt/l30` checked out to a specific branch — usually `main`, but sometimes a dev branch. Check first:
 
 ```bash
-ssh stacks
+ssh <your-server>
 cd /opt/l30
 git branch --show-current
 git log --oneline -5
@@ -88,7 +88,7 @@ docker compose -f docker-compose.prod.yml -p l30 build l30-backend
 docker compose -f docker-compose.prod.yml -p l30 up -d --no-deps l30-backend
 ```
 
-`--no-deps` keeps other services running. After recreate, the backend may land on the wrong Docker network (the well-known `l30-db` DNS alias issue — see `docs/l30-architecture-brief.md`, "Operational baseline"). Reconnect:
+`--no-deps` keeps other services running. After recreate, the backend may land on the wrong Docker network (the well-known `l30-db` DNS alias compose-recreate regression). Reconnect:
 
 ```bash
 /opt/l30/scripts/reconnect-network.sh
@@ -181,7 +181,7 @@ Run these in order. Each must pass before declaring the incident closed.
 ### 6.1 Health endpoint
 
 ```bash
-curl -sk https://l30.org/api/v1/healthz
+curl -sk https://your-library.example/api/v1/healthz
 ```
 
 Expect `{"status": "ok", ...}` or equivalent. A 502 here means the backend isn't reachable — re-run `reconnect-network.sh` and check `docker logs l30-backend`.
@@ -189,7 +189,7 @@ Expect `{"status": "ok", ...}` or equivalent. A 502 here means the backend isn't
 ### 6.2 Public site loads
 
 ```bash
-curl -sIk https://l30.org/ | head -1
+curl -sIk https://your-library.example/ | head -1
 ```
 
 Expect `HTTP/2 200` or `HTTP/1.1 200 OK`.
@@ -226,7 +226,7 @@ Template:
 >
 > Next steps: [one line — e.g. "Fix-forward in progress; will redeploy after testing on staging."]
 
-Send to: director@l30.org (or current director address) and board@l30.org for board-visible incidents. Skip for fully-internal incidents (e.g., the drift cron alert).
+Send to: `<director-email>` (or current director address) and `<board-email>` for board-visible incidents. Skip for fully-internal incidents (e.g., the drift cron alert).
 
 ---
 
@@ -241,7 +241,7 @@ Send to: director@l30.org (or current director address) and board@l30.org for bo
 
 ## 9. When to escalate
 
-Escalate to Sam directly if:
+Escalate to the on-call sysadmin directly if:
 
 - The revert merges cleanly but the backend still won't start.
 - An Alembic downgrade fails partway through and leaves the schema in an indeterminate state.

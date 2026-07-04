@@ -17,7 +17,7 @@ Estimated time: 5-15 minutes for triage. Resolution time depends on the underlyi
 Before drilling into a specific failure mode, get an overall picture:
 
 ```bash
-ssh stacks
+ssh <your-server>
 docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 ```
 
@@ -26,7 +26,7 @@ You should see five L30 containers running: `l30-backend`, `l30-frontend`, `l30-
 If all five are `Up (healthy)` but something is still broken, jump to Section 3 ("API returns 5xx") — that's the catch-all for "infrastructure looks fine but app doesn't work."
 
 ```bash
-curl -sk https://l30.org/api/v1/healthz
+curl -sk https://your-library.example/api/v1/healthz
 df -h /
 free -m
 ```
@@ -61,7 +61,7 @@ Log shows `ValueError: PII_ENCRYPTION_KEY must be set` or similar.
 Log shows asyncpg / SQLAlchemy connection errors mentioning `l30-db` or `Connection refused`.
 
 - Cause: the network alias `l30-db` is missing from the database container (the known compose-recreate regression).
-- Action: see `docs/l30-architecture-brief.md`, "Operational baseline" for the alias quirk. Run:
+- Action: this is the known compose-recreate alias regression. Run:
   ```
   /opt/l30/scripts/reconnect-network.sh
   ```
@@ -95,7 +95,7 @@ Log shows `psycopg2.errors.*` or asyncpg errors during `alembic upgrade`.
 Log shows `ImportError` or `ModuleNotFoundError`.
 
 - Cause: a code change broke imports, or the image was built against a code state that's inconsistent.
-- Action: rebuild the image from `/opt/l30` (not from a worktree — see the build-context note in the architecture brief). If the bad code was a recent deploy, see `runbooks/code-rollback.md`.
+- Action: rebuild the image from `/opt/l30` (not from a worktree — the build context must be the production checkout). If the bad code was a recent deploy, see `runbooks/code-rollback.md`.
 
 ### 1.6 Out of memory
 
@@ -201,7 +201,7 @@ Symptom: browser warns "Your connection is not private," `curl` reports `certifi
 ### 4.1 Check expiry
 
 ```bash
-sudo openssl x509 -in /etc/letsencrypt/live/l30.org/fullchain.pem -noout -dates
+sudo openssl x509 -in /etc/letsencrypt/live/your-library.example/fullchain.pem -noout -dates
 ```
 
 ### 4.2 Force a renew
@@ -223,7 +223,7 @@ docker exec l30-nginx nginx -s reload
 ### 4.4 Verify the new cert
 
 ```bash
-echo | openssl s_client -servername l30.org -connect l30.org:443 2>/dev/null | openssl x509 -noout -dates
+echo | openssl s_client -servername your-library.example -connect your-library.example:443 2>/dev/null | openssl x509 -noout -dates
 ```
 
 The new `notAfter` date should be ~90 days out.
@@ -231,7 +231,7 @@ The new `notAfter` date should be ~90 days out.
 ### 4.5 If renew fails
 
 - Rate-limited by Let's Encrypt: wait and retry, or use the staging endpoint for testing.
-- DNS challenge failing: verify the L30 domain still points at this VPS (`dig l30.org`).
+- DNS challenge failing: verify the library's domain still points at this server (`dig your-library.example`).
 - Renewal cron broken: check `systemctl status certbot.timer` and `journalctl -u certbot`.
 
 ---
@@ -261,7 +261,7 @@ Generic "Something unexpected happened" error boundary in users' browsers, but t
 docker exec l30-frontend ls /usr/share/nginx/html/assets/ | head -20
 ```
 
-If a referenced chunk is genuinely missing from the image, the build was incomplete. Rebuild from `/opt/l30` (see the build-context note in the architecture brief):
+If a referenced chunk is genuinely missing from the image, the build was incomplete. Rebuild from `/opt/l30` (the build context must be the production checkout, not a worktree):
 
 ```bash
 cd /opt/l30
@@ -376,14 +376,14 @@ iostat -x 1 3
 Common patterns:
 
 - **One container is eating CPU/memory.** Identify in `docker stats`. If it's a known cron / job, ride it out. If it's unexpected, restart that container.
-- **The whole host is overloaded** (load >> CPU count, swap in use). Check whether other co-located services on `stacks` are misbehaving. L30 is not the only tenant.
+- **The whole host is overloaded** (load >> CPU count, swap in use). If the server hosts other services besides L30, check whether they are misbehaving.
 - **Parallel-agent overload.** Concurrent heavy builds (tsc, webpack, docker build) can OOM the host. If you started an agent fleet, cap it.
 
 ---
 
 ## 9. When to escalate
 
-Escalate to Sam directly if:
+Escalate to the on-call sysadmin directly if:
 
 - More than one of the above sections matches and you can't tell which is causal.
 - You ran the suggested fix and the symptom didn't change.

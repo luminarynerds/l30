@@ -62,7 +62,7 @@ The patron-facing FAQ at `/faq/borrowing` and `/faq/library-cards` is the canoni
 
 ## For doc contributors
 
-The spec for this documentation lives at `2026-05-12-l30-staff-training-docs-design.md` (Sam's home repo, not the L30 repo -- this is a deliberate split between the L30 codebase and the cross-project doc-authoring workflow). The implementation plan for P0 lives at `2026-05-12-l30-staff-training-docs-p0.md`. Read both before writing.
+The original design spec and P0 implementation plan for this documentation were authored outside the L30 repo and are not included here. The voice rules below are the operative guidance for contributors.
 
 Voice rules in short:
 

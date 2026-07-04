@@ -7,7 +7,7 @@
 ## Who this is for
 
 - **Circulation / front-desk staff:** read Section 1 ("Quick action") and stop. Database restores are not a desk task. If you're seeing data loss symptoms, page the on-call sysadmin.
-- **Ops / engineer on call:** Section 2 ("Full procedure") is the working runbook. All commands assume you're on `stacks` with sudo, in `/opt/l30`, and the production stack is running. DB user / database name come from `/opt/l30/.env.prod` (defaults: user `l30`, db `l30_library`). The DB container is named `l30-database`.
+- **Ops / engineer on call:** Section 2 ("Full procedure") is the working runbook. All commands assume you're on the production server with sudo, in `/opt/l30`, and the production stack is running. DB user / database name come from `/opt/l30/.env.prod` (defaults: user `l30`, db `l30_library`). The DB container is named `l30-database`.
 
 When to use this runbook:
 
@@ -26,7 +26,7 @@ If a patron or staff member tells you "data is missing" or "the catalog looks wr
 
 1. **Do not** make local fixes (don't reseat records, don't re-create patrons, don't "fix" balances). Anything you change now will be overwritten when ops restores.
 2. **Capture what you saw.** Patron ID, item barcode, screenshot if you can.
-3. **Page the on-call sysadmin** (Sam at {{oncall_email}}). Provide the timestamp the problem started.
+3. **Page the on-call sysadmin** ({{oncall_email}}). Provide the timestamp the problem started.
 4. **Tell waiting patrons** the catalog is being checked. The public site will go into a maintenance state for ~15-30 minutes during a real restore. Use the desk script for "we're doing a system check, please come back in 30 minutes" rather than promising specifics.
 5. **Wait for the all-clear** before resuming circulation transactions. Resuming early means double-entries the restore will then overwrite.
 
@@ -161,14 +161,14 @@ Confirm the Alembic head matches the schema you expect.
 ```bash
 docker compose -f docker-compose.prod.yml -p l30 start l30-backend
 sleep 10
-curl -sk https://l30.org/api/v1/healthz
+curl -sk https://your-library.example/api/v1/healthz
 ```
 Bring the backend back up first (it needs to be running for the next check), wait for startup, then smoke-test the API. You should see `{"status":"ok",...}`.
 
 After the backend is up, do a UI sanity check:
 
-1. Visit `https://l30.org` — public catalog should load.
-2. Visit `https://l30.org/staff` — staff dashboard should load.
+1. Visit `https://your-library.example` — public catalog should load.
+2. Visit `https://your-library.example/staff` — staff dashboard should load.
 3. Spot-check a patron account, a catalog item, today's checkouts.
 4. Check the backend logs for errors: `docker logs l30-backend --tail 50`.
 
@@ -191,8 +191,6 @@ If you restored because a migration corrupted the data, the backend startup in 2
   docker compose -f docker-compose.prod.yml -p l30 start l30-backend
   ```
 - Pin the Alembic head by reverting the bad migration in code, then redeploy. See `runbooks/code-rollback.md` for the code-rollback procedure.
-
-See `docs/audit-alembic-2026-05-12.md` for the project's Alembic conventions.
 
 ### 2.10 Roll back the restore (if it went wrong)
 
@@ -227,4 +225,4 @@ Escalate immediately if any of these are true:
 - The backup file you need is missing from both `/opt/l30/backups/daily/` and `/opt/l30-backups/`, and the off-site copy is also unavailable.
 - You attempted decryption and the `age` identity file does not unlock the backup.
 
-Contact: Sam at {{oncall_email}}. Capture `docker logs l30-database`, `docker logs l30-backend`, and the full output of any failed restore command before reaching out.
+Contact: the on-call sysadmin at {{oncall_email}}. Capture `docker logs l30-database`, `docker logs l30-backend`, and the full output of any failed restore command before reaching out.

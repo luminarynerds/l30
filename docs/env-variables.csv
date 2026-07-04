@@ -40,8 +40,8 @@ CORE APPLICATION,API_DOCS_ENABLED,false,No,Expose OpenAPI docs at /docs. Keep fa
 CORE APPLICATION,APP_VERSION,1.0.0,No,Version string shown in the API and admin panel,No
 CORE APPLICATION,DEBUG,false,No,Show detailed error messages (disable in production),No
 CORE APPLICATION,ENVIRONMENT,production,No,"Deployment mode: production, staging, or development",No
-CORE APPLICATION,FRONTEND_URL,https://l30.org,No,Public URL of the library website,No
-CORE APPLICATION,TRUSTED_HOSTS,"l30.org,localhost",No,Comma-separated list of hostnames allowed in the Host header.,Yes
+CORE APPLICATION,FRONTEND_URL,https://your-library.example,No,Public URL of the library website,No
+CORE APPLICATION,TRUSTED_HOSTS,"your-library.example,localhost",No,Comma-separated list of hostnames allowed in the Host header.,Yes
 DATABASE CONFIGURATION (REQUIRED),DATABASE_REQUIRE_SSL,true,No,Require encrypted database connections (keep on in production),No
 DATABASE CONFIGURATION (REQUIRED),DATABASE_URL,(generate),Yes,Connection string for PostgreSQL (generate a strong password),Yes
 DATABASE CONFIGURATION (REQUIRED),DB_MAX_OVERFLOW,30,No,Extra connections allowed when the pool is full,No
@@ -72,8 +72,8 @@ DOCKER RESOURCE LIMITS,REDIS_MEMORY_RESERVED,256M,No,Guaranteed memory for the R
 EMAIL & COMMUNICATION SERVICES,EMAIL_ALERT_THRESHOLD,100,No,Alert when hourly email volume exceeds this number.,No
 EMAIL & COMMUNICATION SERVICES,EMAIL_DAILY_SEND_CAP,500,No,Maximum total emails sent per day across all categories. Hard cap.,No
 EMAIL & COMMUNICATION SERVICES,EMAIL_DEDUP_WINDOW_HOURS,24,No,Suppress duplicate notifications to the same recipient within this window.,No
-EMAIL & COMMUNICATION SERVICES,EMAIL_DOMAIN,l30.org,No,Domain used for outgoing email addresses,No
-EMAIL & COMMUNICATION SERVICES,FROM_EMAIL,noreply@l30.org,No,Sender address for system emails,No
+EMAIL & COMMUNICATION SERVICES,EMAIL_DOMAIN,your-library.example,No,Domain used for outgoing email addresses,No
+EMAIL & COMMUNICATION SERVICES,FROM_EMAIL,noreply@your-library.example,No,Sender address for system emails,No
 EMAIL & COMMUNICATION SERVICES,MAILCHIMP_API_KEY,,No,Newsletter service credential (optional),No
 EMAIL & COMMUNICATION SERVICES,MAILCHIMP_LIST_ID,,No,Mailchimp audience/list to sync patrons with,No
 EMAIL & COMMUNICATION SERVICES,MAILCHIMP_SERVER_PREFIX,,No,Mailchimp data center prefix (e.g. us1),No
@@ -178,26 +178,26 @@ FINANCIAL CONFIGURATION,MINOR_DAMAGE_CHARGE_PCT,0.0,No,Minor damage charge as pe
 FINANCIAL CONFIGURATION,MODERATE_DAMAGE_CHARGE_PCT,25.0,No,Moderate damage charge as percentage of replacement cost (config.py path).,No
 FINANCIAL CONFIGURATION,SEVERE_DAMAGE_CHARGE_PCT,50.0,No,Severe damage charge as percentage of replacement cost (config.py path).,No
 FINANCIAL CONFIGURATION,TOTAL_LOSS_DAMAGE_CHARGE_PCT,100.0,No,Total-loss damage charge as percentage of replacement cost (config.py path).,No
-LIBRARY IDENTITY,BIBFRAME_BASE_URI,https://l30.org,No,Base URI for BIBFRAME linked-data exports.,No
-LIBRARY IDENTITY,BOARD_EMAIL,board@l30.org,No,Library board contact address.,No
-LIBRARY IDENTITY,DOCS_URL,https://l30.org/docs,No,Public docs URL (linked from the app shell).,No
-LIBRARY IDENTITY,EXTERNAL_CERT_DOMAIN,l30.org,No,Domain name on the deployed TLS certificate.,Yes
+LIBRARY IDENTITY,BIBFRAME_BASE_URI,https://your-library.example,No,Base URI for BIBFRAME linked-data exports.,No
+LIBRARY IDENTITY,BOARD_EMAIL,board@your-library.example,No,Library board contact address.,No
+LIBRARY IDENTITY,DOCS_URL,https://your-library.example/docs,No,Public docs URL (linked from the app shell).,No
+LIBRARY IDENTITY,EXTERNAL_CERT_DOMAIN,your-library.example,No,Domain name on the deployed TLS certificate.,Yes
 LIBRARY IDENTITY,FACEBOOK_HANDLE,,No,Library Facebook page handle for social cards.,No
-LIBRARY IDENTITY,GENEALOGY_EMAIL,genealogy@l30.org,No,Genealogy-service contact address (only used by genealogy module).,No
-LIBRARY IDENTITY,LETSENCRYPT_CERT_PATH,/etc/letsencrypt/live/l30.org/fullchain.pem,No,Path to the deployed Let's Encrypt fullchain cert (used by cert-expiry monitoring).,No
+LIBRARY IDENTITY,GENEALOGY_EMAIL,genealogy@your-library.example,No,Genealogy-service contact address (only used by genealogy module).,No
+LIBRARY IDENTITY,LETSENCRYPT_CERT_PATH,/etc/letsencrypt/live/your-library.example/fullchain.pem,No,Path to the deployed Let's Encrypt fullchain cert (used by cert-expiry monitoring).,No
 LIBRARY IDENTITY,LIBRARY_ADDRESS,,No,Library street address (for contact pages and structured data).,No
 LIBRARY IDENTITY,LIBRARY_CITY_STATE_ZIP,,No,"City, state, and ZIP for the library (used in structured data).",No
-LIBRARY IDENTITY,LIBRARY_EMAIL,library@l30.org,No,General library contact address.,Yes
+LIBRARY IDENTITY,LIBRARY_EMAIL,library@your-library.example,No,General library contact address.,Yes
 LIBRARY IDENTITY,LIBRARY_ID,,No,"Stable identifier for this library, used in linked-data and external integrations.",No
 LIBRARY IDENTITY,LIBRARY_LATITUDE,0.0,No,"Latitude for the library's primary location (structured data, maps).",No
 LIBRARY IDENTITY,LIBRARY_LONGITUDE,0.0,No,"Longitude for the library's primary location (structured data, maps).",No
 LIBRARY IDENTITY,LIBRARY_NAME,My Library,No,Public-facing library name.,Yes
 LIBRARY IDENTITY,LIBRARY_PHONE,,No,Library phone number (public-facing).,No
 LIBRARY IDENTITY,LIBRARY_SERVICE_AREA,,No,Geographic service area description (used in structured data).,No
-LIBRARY IDENTITY,LIBRARY_USER_AGENT,L30Library/1.0 (library@l30.org),No,User-Agent string used when making outbound HTTP requests to external APIs.,No
-LIBRARY IDENTITY,LIBRARY_WEBSITE,https://l30.org,No,"Library public website URL (used in emails, RDF, OpenGraph).",Yes
-LIBRARY IDENTITY,SCHEMA_ORG_BASE_URL,https://l30.org,No,Base URL for schema.org structured data in HTML pages.,No
-LIBRARY IDENTITY,SUPPORT_EMAIL,support@l30.org,No,Patron-facing support contact address.,No
+LIBRARY IDENTITY,LIBRARY_USER_AGENT,L30Library/1.0 (library@your-library.example),No,User-Agent string used when making outbound HTTP requests to external APIs.,No
+LIBRARY IDENTITY,LIBRARY_WEBSITE,https://your-library.example,No,"Library public website URL (used in emails, RDF, OpenGraph).",Yes
+LIBRARY IDENTITY,SCHEMA_ORG_BASE_URL,https://your-library.example,No,Base URL for schema.org structured data in HTML pages.,No
+LIBRARY IDENTITY,SUPPORT_EMAIL,support@your-library.example,No,Patron-facing support contact address.,No
 LIBRARY IDENTITY,TWITTER_HANDLE,,No,Library Twitter handle for social cards (without the @).,No
 MONITORING & LOGGING,AUDIT_LOG_ENABLED,true,No,"Write an immutable audit log of security-critical events (logins, payments, permission changes).",No
 MONITORING & LOGGING,AUDIT_LOG_PATH,/var/log/l30/audit.log,No,Path to the audit log file. Must be writable by the backend container user.,No
@@ -336,10 +336,10 @@ URL CONFIGURATION,EXTERNAL_ORCID,https://orcid.org/,No,Researcher ID lookups (ra
 URL CONFIGURATION,EXTERNAL_VIAF_BASE,https://viaf.org/viaf/,No,Authority database for author name lookups,No
 URL CONFIGURATION,EXTERNAL_WIKIDATA_ENTITY,https://www.wikidata.org/entity/,No,Wikidata entity links for enriched metadata,No
 URL CONFIGURATION,EXTERNAL_WORLDCAT_FAST,https://id.worldcat.org/fast/,No,WorldCat subject heading lookups,No
-URL CONFIGURATION,INTERNAL_BASE_URI,https://library.l30.org,No,Base URI for catalog linked data (rarely needs changing),No
-URL CONFIGURATION,INTERNAL_DOCS_URL,https://l30.org/docs,No,URL for library documentation pages,No
-URL CONFIGURATION,INTERNAL_FRONTEND_URL,https://l30.org,No,Your library website address (used in links),No
-URL CONFIGURATION,INTERNAL_PRODUCT_URL,https://l30.org,No,Library landing/product page URL,No
+URL CONFIGURATION,INTERNAL_BASE_URI,https://library.your-library.example,No,Base URI for catalog linked data (rarely needs changing),No
+URL CONFIGURATION,INTERNAL_DOCS_URL,https://your-library.example/docs,No,URL for library documentation pages,No
+URL CONFIGURATION,INTERNAL_FRONTEND_URL,https://your-library.example,No,Your library website address (used in links),No
+URL CONFIGURATION,INTERNAL_PRODUCT_URL,https://your-library.example,No,Library landing/product page URL,No
 URL CONFIGURATION,LOC_BASE,https://id.loc.gov,No,Library of Congress base URL (rarely needs changing),No
 URL CONFIGURATION,LOC_BIBFRAME,https://id.loc.gov/resources/works,No,Library of Congress bibliographic data (BIBFRAME),No
 URL CONFIGURATION,LOC_SEARCH,https://id.loc.gov/search/,No,Library of Congress search service URL,No

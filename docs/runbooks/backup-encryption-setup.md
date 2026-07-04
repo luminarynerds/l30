@@ -32,7 +32,7 @@ when the encryption feature shipped in commit `cc0170dc1`
    bootstrap, not steady-state).
 2. This runbook.
 
-**What this PR does NOT do** (gated on Sam's decision):
+**What this PR does NOT do** (gated on the operator's decision):
 
 - Does not generate an age keypair.
 - Does not install a recipients file.
@@ -52,14 +52,14 @@ Pick at least two of the following for the **private key** (`l30-backup.key`):
 - **1Password** (or equivalent team password manager) — preferred primary.
   Store the full identity string (`AGE-SECRET-KEY-1...`) in a secure note
   named "L30 backup decryption key".
-- **Sam's laptop** — `~/.config/age/l30-backup.key`, chmod 600, included in
+- **The operator's laptop** — `~/.config/age/l30-backup.key`, chmod 600, included in
   the encrypted user backup. Good as the operational-restore copy.
 - **Paper / cold storage** — printed and locked physically. Insurance against
   losing both digital copies.
 
 Do **not** store the private key only on `/opt/l30/` or any path on the VPS.
 
-## Step 2 — Generate the keypair (off-box, on Sam's laptop)
+## Step 2 — Generate the keypair (off-box, on the operator's laptop)
 
 On the **laptop** (not the VPS):
 
@@ -101,7 +101,7 @@ It does five things atomically:
 Run it (substitute the real public key from Step 2):
 
 ```bash
-ssh stacks
+ssh <your-server>
 sudo /opt/l30/scripts/install-backup-age-key.sh age1xxxxxxxxxxxxxxxxxxxx...
 ```
 
@@ -121,7 +121,7 @@ Two options.
 ### Option A — Wait for the next 02:00 UTC cron run
 
 ```bash
-ssh stacks
+ssh <your-server>
 ls -la /opt/l30/backups/daily/ | tail -3
 # Expect a fresh l30_backup_YYYYMMDD-HHMMSS.sql.gz.age (note .age suffix).
 
@@ -138,7 +138,7 @@ head -c 21 /opt/l30/backups/daily/l30_backup_*.sql.gz.age | tail -1
 ### Option B — Trigger a backup immediately
 
 ```bash
-ssh stacks
+ssh <your-server>
 sudo /opt/l30/scripts/automated-backup.sh
 # Watch for "encrypted=1" in output and a .sql.gz.age file appearing.
 ```
@@ -147,7 +147,7 @@ sudo /opt/l30/scripts/automated-backup.sh
 
 ```bash
 # On the laptop, with the private key:
-scp stacks:/opt/l30/backups/daily/l30_backup_<latest>.sql.gz.age /tmp/
+scp <your-server>:/opt/l30/backups/daily/l30_backup_<latest>.sql.gz.age /tmp/
 age -d -i ~/l30-backup.key /tmp/l30_backup_<latest>.sql.gz.age \
   | gunzip \
   | head -c 200
@@ -161,7 +161,7 @@ age -d -i ~/l30-backup.key /tmp/l30_backup_<latest>.sql.gz.age \
 ## Step 5 — Deal with the existing plaintext dumps
 
 Pre-encryption dumps in `/opt/l30/backups/daily/` are plaintext patron data
-on disk. Sam picks ONE option below (this runbook does NOT decide):
+on disk. The operator picks ONE option below (this runbook does NOT decide):
 
 - **(A) Encrypt-in-place, then shred originals.**
   ```bash
@@ -233,7 +233,7 @@ rather than silently regress to plaintext.
 | Date | Decision | By |
 |------|----------|----|
 | 2026-05-20 | Runbook + guard merged | (this PR) |
-| _TBD_      | Key custody chosen: ____ | Sam |
-| _TBD_      | Recipients file installed | Sam |
-| _TBD_      | Existing-dump option chosen: __ | Sam |
-| _TBD_      | First encrypted backup verified | Sam |
+| _TBD_      | Key custody chosen: ____ | Operator |
+| _TBD_      | Recipients file installed | Operator |
+| _TBD_      | Existing-dump option chosen: __ | Operator |
+| _TBD_      | First encrypted backup verified | Operator |

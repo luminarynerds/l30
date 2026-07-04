@@ -53,7 +53,7 @@ clipboard or a password manager.
 ## 2. Update the env file on prod
 
 ```bash
-ssh stacks
+ssh <your-server>
 cd /opt/l30/backend
 cp .env .env.bak.YYYY-MM-DD
 # Edit .env in-place. The line is RESEND_API_KEY=<old key>
@@ -87,9 +87,8 @@ docker compose -f docker-compose.prod.yml logs --tail=50 backend | grep -iE 'sta
 Confirm the backend came back up clean. The slow-boot healthcheck takes
 ~2 min — be patient and re-check `docker ps` until `(healthy)`.
 
-> Don't `docker compose down` — the
-> [feedback_never_compose_down_prod] memory covers why. `restart` is the
-> right verb.
+> Don't `docker compose down` on prod — it destroys named volumes and
+> network state. `restart` is the right verb.
 
 ---
 
@@ -142,7 +141,7 @@ beyond process memory, so this is belt-and-suspenders.
 
 ```bash
 # Delete the backup env file once you're confident:
-ssh stacks 'rm /opt/l30/backend/.env.bak.YYYY-MM-DD'
+ssh <your-server> 'rm /opt/l30/backend/.env.bak.YYYY-MM-DD'
 
 # Confirm no commit accidentally captured the key. (env is gitignored,
 # but check anyway if you used any temp files.)
@@ -167,7 +166,7 @@ row has a non-empty `sendgrid_api_key` value AND `RESEND_API_KEY` env is
 empty (rare in current L30 prod).
 
 ```bash
-ssh stacks
+ssh <your-server>
 docker exec -it l30-postgres psql -U l30 -d l30 -c "
 SELECT id, configuration->'email_marketing'->>'sendgrid_api_key' IS NOT NULL AS has_db_key
 FROM organization_features;

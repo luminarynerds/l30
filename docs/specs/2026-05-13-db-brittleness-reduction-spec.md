@@ -6,8 +6,6 @@
 
 **Status:** draft
 **Date:** 2026-05-13
-**Owner:** sam
-**Related:** [2026-05-13 librarian-agent adapter spec](../superpowers/specs/2026-05-13-l30-librarian-agent-spec.md)
 
 ## Why
 
@@ -210,9 +208,7 @@ Estimate: 1 spec + 1 PR view migration + 1 PR sync removal + 1 PR drop.
 **Ship now.** Migration only; no code changes required for the migration
 itself. Endpoint and frontend changes are follow-up PRs.
 
-See: `backend/migrations/add_messagechannel_print_and_status.sql`.
-
-Migration adds:
+The migration (an Alembic revision in `backend/alembic/versions/`) adds:
 - `print` value to `messagechannel` enum.
 - `messagestatus` enum: `queued`, `sent`, `delivered`, `failed`, `printed`.
 - `patron_messages.status messagestatus NOT NULL DEFAULT 'sent'`

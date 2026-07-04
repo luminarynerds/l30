@@ -7,7 +7,7 @@
 ## Who this is for
 
 - **Circulation / front-desk staff:** drift-check alerts go to the on-call sysadmin, not the desk. If a director or staff member forwards you a drift-check email by mistake, forward it to {{oncall_email}} and stop. Drift-check failures are not a circulation problem and do not need a desk response. Section 1 ("Quick action") is for the rare case where you receive the alert directly.
-- **Ops / engineer on call:** Section 2 ("Full procedure") is the working runbook. You'll need SSH to `stacks` and the ability to `docker exec` into `l30-backend`. Schema or migration responses may need a backend developer.
+- **Ops / engineer on call:** Section 2 ("Full procedure") is the working runbook. You'll need SSH to the production server and the ability to `docker exec` into `l30-backend`. Schema or migration responses may need a backend developer.
 
 When to use this runbook: you received an email from `l30-drift-check` (subject: `[L30] Drift errors detected`). The daily cron at 05:30 UTC runs `check_drift.py --mode full` and emails the alert recipient only when it finds **error-level** findings. Warnings are logged silently.
 
@@ -19,7 +19,7 @@ Estimated time: 5-30 minutes depending on which check failed.
 
 If you received the alert directly:
 
-1. **Forward it** to Sam at {{oncall_email}} if it isn't already going there.
+1. **Forward it** to the on-call sysadmin at {{oncall_email}} if it isn't already going there.
 2. **Do not** restart the backend, do not edit any config, do not "clear" anything.
 3. **Carry on with circulation** unless patrons are actively reporting errors. Drift-check findings rarely cause user-visible breakage; they catch schema-vs-code mismatches that need a developer.
 
@@ -53,7 +53,7 @@ The body lists each error finding. Five checks run in `--mode full`:
 Open the log for the full report and the breakdown:
 
 ```bash
-ssh stacks
+ssh <your-server>
 tail -50 /opt/l30/logs/drift-check.log
 ```
 
@@ -74,7 +74,7 @@ The number after each check name is its **total** findings count. Cosmetic warni
 
 ### 2.3 Triage step 1: reproduce
 
-Run the same command the cron runs, on stacks:
+Run the same command the cron runs, on the production server:
 
 ```bash
 docker exec l30-backend python scripts/check_drift.py --mode full --json | python3 -m json.tool
@@ -224,7 +224,7 @@ The wrapper must be executable and the cron entry must point at it.
 
 ### 2.12 When to escalate
 
-Escalate to Sam directly if:
+Escalate to the on-call sysadmin directly if:
 
 - The same finding fires three nights in a row with no code change.
 - The finding maps to a schema-corruption risk (column type changing under live rows, enum being narrowed, foreign key being dropped).
