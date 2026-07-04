@@ -106,6 +106,7 @@ from .indie_lending_jobs import (
     reconcile_metislib_borrow_sync,
     send_indie_due_soon_notifications,
     send_indie_author_release_digests,
+    sync_indie_opds_catalog,
 )
 from .edi_jobs import poll_edi_inbound_messages, process_edi_retries
 from .saved_search_jobs import run_saved_search_notifier
@@ -803,6 +804,18 @@ def init_scheduler() -> None:
         "indie_metislib_sync_reconcile",
         ScheduleType.INDIE_LENDING,
         "Indie MetisLib Borrow-Sync Reconcile",
+        misfire_grace_time=3600,
+    )
+
+    # Nightly owned-catalog refresh from MetisLib's indie OPDS feed at 4:00 AM.
+    # No-op unless INDIE_OPDS_IMPORT_ENABLED; /indie browse reads only the
+    # owned table, so this is what keeps new indie titles appearing.
+    _add_job_to_unified(
+        sync_indie_opds_catalog,
+        CronTrigger(hour=4, minute=0),
+        "indie_opds_catalog_sync",
+        ScheduleType.INDIE_LENDING,
+        "Indie OPDS Owned-Catalog Sync",
         misfire_grace_time=3600,
     )
 
