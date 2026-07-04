@@ -86,12 +86,16 @@ else
     done
     [ -n "$started" ] || echo "deploy-backend: WARNING -- 'Application startup complete' not seen after 180s; check 'docker logs l30-backend'" >&2
     bash "$SCRIPT_DIR/post-deploy-healthcheck.sh" || echo "deploy-backend: healthcheck reported issues; see above"
-    code=$(curl -s -o /dev/null -w '%{http_code}' https://l30.org/api/v1/health || echo 000)
-    echo "deploy-backend: https://l30.org/api/v1/health -> $code"
+    SITE_URL="${SITE_URL:-https://${DOMAIN:-localhost}}"
+    code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/api/v1/health" || echo 000)
+    echo "deploy-backend: $SITE_URL/api/v1/health -> $code"
 fi
 echo "deploy-backend: done (tree=$TREE${DRY_RUN:+ [dry-run]})"
 
 # Non-blocking: warn (never fail the deploy) if live host nginx vhosts have
-# drifted from the copies tracked in nginx/host/. An unsaved /etc/nginx edit
-# silently reverted l30.org Umami analytics on 2026-05-12; this surfaces it.
-sh "$SCRIPT_DIR/../nginx/host/check-drift.sh" || echo ">> host nginx drift detected (non-blocking) -- reconcile nginx/host/ vs /etc/nginx; see above"
+# drifted from deployment-local copies. Deployments that keep their host
+# nginx configs under nginx/host/ (untracked) get drift detection for free;
+# an unsaved /etc/nginx edit can otherwise silently revert on next apply.
+if [ -f "$SCRIPT_DIR/../nginx/host/check-drift.sh" ]; then
+    sh "$SCRIPT_DIR/../nginx/host/check-drift.sh" || echo ">> host nginx drift detected (non-blocking) -- reconcile nginx/host/ vs /etc/nginx; see above"
+fi

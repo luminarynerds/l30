@@ -143,7 +143,7 @@ services:
       - ENVIRONMENT=production
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - SENTRY_DSN=${SENTRY_DSN}
-      - FROM_EMAIL=${FROM_EMAIL:-noreply@l30.org}
+      - FROM_EMAIL=${FROM_EMAIL:-noreply@example.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama-zcuy-ollama-1:11434}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:0.5b}
@@ -155,7 +155,7 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - WORKERS=1
       - RATE_LIMIT_ENABLED=true
-      - TRUSTED_HOSTS=l30.org,localhost,l30-nginx
+      - TRUSTED_HOSTS=${DOMAIN:-localhost},localhost,l30-nginx
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false
@@ -272,7 +272,7 @@ services:
       - l30_nginx_logs:/var/log/nginx
       - /opt/l30/media:/usr/share/nginx/media:ro
     environment:
-      - DOMAIN=${DOMAIN:-l30.org}
+      - DOMAIN=${DOMAIN:-localhost}
       - API_BACKEND=http://l30-backend:8000
       - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:

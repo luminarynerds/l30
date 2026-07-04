@@ -1,18 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Luminary Nerds
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # =============================================================================
-# L30 Library System - Production Docker Compose
+# L30 Library System - Production Docker Compose (build from source)
 # =============================================================================
+# For prebuilt images, use docker-compose.dist.yml instead (see README.md).
+#
 # WARNING: Do NOT change container_name, ports, or volume names without
-# updating the host nginx config at /etc/nginx/sites-available/l30
-# Host nginx proxies l30.org -> 127.0.0.1:8081
+# updating your host reverse-proxy config. The stack serves HTTP on
+# 127.0.0.1:8081; your host nginx/proxy terminates TLS and forwards to it.
 # =============================================================================
 
 services:
   database:
     image: pgvector/pgvector:pg16
     container_name: l30-database
-    oom_score_adj: -900  # shield Postgres from the OOM-killer (2026-06-13, after agent-fleet OOM)
+    oom_score_adj: -900  # shield Postgres from the OOM-killer under host memory pressure
     environment:
       POSTGRES_USER: ${DB_USER:-l30}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -134,17 +136,17 @@ services:
       - ENVIRONMENT=production
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - SENTRY_DSN=${SENTRY_DSN}
-      - FROM_EMAIL=${FROM_EMAIL:-howdy@l30.org}
+      - FROM_EMAIL=${FROM_EMAIL:-noreply@example.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
-      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama-zcuy-ollama-1:11434}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
-      - EMBEDDING_API_URL=${EMBEDDING_API_URL:-http://ollama-zcuy-ollama-1:11434/v1/embeddings}
+      - EMBEDDING_API_URL=${EMBEDDING_API_URL:-}
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-nomic-embed-text}
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - WORKERS=2
       - RATE_LIMIT_ENABLED=true
       - EDI_POLLING_ENABLED=true
-      - TRUSTED_HOSTS=l30.org,www.l30.org,localhost,l30-nginx
+      - TRUSTED_HOSTS=${DOMAIN:-localhost},www.${DOMAIN:-localhost},localhost,l30-nginx
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false
@@ -160,7 +162,7 @@ services:
       - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
       - METISLIB_BASE_URL=${METISLIB_BASE_URL:-http://metislib-backend:8000/api/v1}
       - METISLIB_API_KEY=${METISLIB_API_KEY}
-      - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-lsc}
+      - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-}
       - METISLIB_TIMEOUT_SECONDS=${METISLIB_TIMEOUT_SECONDS:-10}
       - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}
       - AUDIT_LOG_ENABLED=${AUDIT_LOG_ENABLED:-true}
@@ -183,29 +185,14 @@ services:
       start_period: 90s
     restart: always
     networks:
-      # ============================================================
-      # CROSS-PROJECT DNS COLLISION FIX (metislib_default)
-      # ============================================================
-      # MetisLib's backend service is also named `backend`. When two
-      # services with the same name join the same network, Docker
-      # registers both under the auto-added `backend` DNS alias on
-      # that network, producing round-robin DNS that misroutes traffic
-      # between projects.
-      #
-      # Fix: this service is named `l30-backend` (formerly `backend`),
-      # so the only auto-added alias on every network we join is
-      # `l30-backend` — unambiguous across projects. Callers inside
-      # l30_network and metislib_default both reach us at
-      # `l30-backend:8000`.
-      #
-      # See PR refactor/compose-service-rename-l30-backend for the
-      # rename. Sibling PR #750 adds defense-in-depth by exempting
-      # `/health` from TrustedHostMiddleware so probe traffic from
-      # any sibling tenant is harmless if a future collision recurs.
-      # ============================================================
+      # This service is deliberately named `l30-backend` (never bare
+      # `backend`): on a shared Docker host, two projects with a service
+      # named `backend` joined to the same network get round-robin DNS on
+      # the auto-added `backend` alias, misrouting traffic between them.
+      # If this stack must join external networks (e.g. a shared Ollama
+      # instance), add them in a local compose override file rather than
+      # editing this template.
       l30_network: {}
-      metislib_default: {}
-      ollama-zcuy_default: {}
     deploy:
       resources:
         limits:
@@ -271,9 +258,9 @@ services:
       - "127.0.0.1:8081:80"
     volumes:
       - l30_nginx_cache:/var/cache/nginx
-      - /opt/l30/media:/usr/share/nginx/media:ro
+      - ./media:/usr/share/nginx/media:ro
     environment:
-      - DOMAIN=${DOMAIN:-l30.org}
+      - DOMAIN=${DOMAIN:-localhost}
       - API_BACKEND=http://l30-backend:8000
       - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:
@@ -334,14 +321,9 @@ networks:
   # sets `name: l30_network`, the two files declare DIFFERENT networks under
   # the same key, and any `compose up` against prod.yml alone reconciles
   # containers onto an orphan `l30_network` — detaching them from the
-  # canonical `l30_l30_network` that nginx routes through. This was the
-  # cause of repeated /api 502 incidents through May 2026. See
-  # feedback_l30_compose_network.md.
+  # canonical `l30_l30_network` that nginx routes through, which 502s
+  # every /api request while containers still report healthy.
   l30_network:
     driver: bridge
     driver_opts:
       com.docker.network.bridge.default_bridge: "false"
-  metislib_default:
-    external: true
-  ollama-zcuy_default:
-    external: true

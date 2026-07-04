@@ -1,5 +1,0 @@
-# Host nginx vhosts tracked for drift detection.
-# Format: <live path on the VPS>|<path in this repo>
-# Add a line here (and copy the live file into nginx/host/) to track another vhost.
-/etc/nginx/sites-enabled/l30|nginx/host/l30.conf
-/etc/nginx/sites-enabled/logs.l30.org|nginx/host/logs.l30.org.conf

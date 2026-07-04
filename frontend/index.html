@@ -13,7 +13,6 @@
     <meta name="keywords" content="library, L30, community library, books, digital resources, events, ebooks" />
     <meta name="author" content="L30 Library" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://l30.org/" />
     <link rel="alternate" type="application/atom+xml" title="L30 Library Blog" href="/api/v1/blog/feed" />
     <link rel="alternate" type="text/calendar" title="L30 Board Meetings" href="/api/v1/board/meetings/calendar.ics" />
     <link rel="alternate" type="text/calendar" title="L30 Library Events" href="/api/v1/events/calendar.ics" />
@@ -61,54 +60,21 @@
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
     <link rel="dns-prefetch" href="https://images.unsplash.com">
 
-    <!-- OpenGraph -->
+    <!-- OpenGraph / Twitter Card fallbacks. Search engines and social
+         crawlers get per-page canonical URLs, meta, and JSON-LD from the
+         backend SEO layer (nginx routes crawler user-agents to
+         /api/v1/seo/*), which uses this deployment's configured branding
+         and domain. These static tags are only a fallback shell. -->
     <meta property="og:site_name" content="L30 Library">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://l30.org/">
     <meta property="og:title" content="L30. A complete library system. Free, open-source, yours.">
-    <meta property="og:description" content="Tour a full working demo library. The community is fictional. The software is real.">
-    <meta property="og:image" content="https://l30.org/og-image.png">
+    <meta property="og:description" content="A free, open-source integrated library system for public libraries.">
+    <meta property="og:image" content="/og-image.png">
 
-    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="L30. A complete library system. Free, open-source, yours.">
-    <meta name="twitter:description" content="Tour a full working demo library. The community is fictional. The software is real.">
-    <meta name="twitter:image" content="https://l30.org/og-image.png">
-    <!-- Structured data: Organization + WebSite (JSON-LD) for search engines / AI agents -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://l30.org/#organization",
-          "name": "L30 Library",
-          "url": "https://l30.org/",
-          "logo": "https://l30.org/favicon.svg",
-          "description": "L30 is a free, open-source library management system. This site is a live demo serving a fictional community."
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://l30.org/#website",
-          "url": "https://l30.org/",
-          "name": "L30 Library",
-          "inLanguage": "en",
-          "publisher": { "@id": "https://l30.org/#organization" },
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://l30.org/catalog?q={search_term_string}"
-            },
-            "query-input": "required name=search_term_string"
-          }
-        }
-      ]
-    }
-    </script>
-
-    <!-- Umami analytics — self-hosted, first-party proxy to umami:3000 (cookieless, no PII) -->
-    <script defer src="/script.js" data-website-id="aabbe343-b12d-41f5-9553-6ec48e1ce6db" data-host-url="/"></script>
+    <meta name="twitter:description" content="A free, open-source integrated library system for public libraries.">
+    <meta name="twitter:image" content="/og-image.png">
   </head>
   <body>
     <div id="root">
