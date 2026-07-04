@@ -85,7 +85,7 @@ vi.mock('@/api/api', () => ({
   default: apiMock,
   api: apiMock,
 }))
-vi.mock('../api/api', () => ({
+vi.mock('../../api/api', () => ({
   default: apiMock,
   api: apiMock,
 }))
