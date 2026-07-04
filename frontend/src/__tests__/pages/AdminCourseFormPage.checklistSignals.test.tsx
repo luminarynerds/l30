@@ -107,7 +107,7 @@ const { apiMock } = vi.hoisted(() => ({
   },
 }))
 vi.mock('@/api/api', () => ({ default: apiMock, api: apiMock }))
-vi.mock('../api/api', () => ({ default: apiMock, api: apiMock }))
+vi.mock('../../api/api', () => ({ default: apiMock, api: apiMock }))
 vi.mock('../../api/api', () => ({ default: apiMock, api: apiMock }))
 
 // ── toast ──────────────────────────────────────────────────────────────────

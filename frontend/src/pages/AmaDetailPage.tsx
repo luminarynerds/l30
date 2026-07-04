@@ -471,9 +471,6 @@ export default function AmaDetailPage(): React.ReactElement {
   const id = Number(sessionId)
 
   const { user } = useAuth()
-  // No live SSE endpoint exists on the backend; live updates use the polling
-  // fallback below. This stays false so the polling branch is always taken.
-  const sseConnected = false
 
   // Upvote in-flight tracking
   const [upvotingId, setUpvotingId] = useState<number | null>(null)
@@ -491,9 +488,10 @@ export default function AmaDetailPage(): React.ReactElement {
     enabled: !isNaN(id),
     staleTime: 30_000,
     refetchInterval: (query) => {
-      // Fallback polling only when SSE is disconnected and session is live
+      // Poll while the session is live. (No SSE endpoint exists on the
+      // backend; polling IS the live-update mechanism.)
       const status = query.state.data?.session?.status
-      if (!sseConnected && (status === 'live' || status === 'grace_period')) {
+      if (status === 'live' || status === 'grace_period') {
         return 15_000
       }
       return false
@@ -523,9 +521,8 @@ export default function AmaDetailPage(): React.ReactElement {
   // ------- Live updates -------
   // The backend AMA router (/api/v1/amas/*) is a thin proxy to MetisLib and
   // exposes no SSE stream endpoint, so we do not open an EventSource here.
-  // Live updates are driven by the refetchInterval polling fallback above,
-  // which runs every 15s while the session is live or in grace_period
-  // (sseConnected stays false, so the polling branch is always taken).
+  // Live updates are driven by the refetchInterval polling above, which runs
+  // every 15s while the session is live or in grace_period.
 
   // ------- Upvote handler -------
   const handleUpvote = useCallback(
@@ -636,12 +633,6 @@ export default function AmaDetailPage(): React.ReactElement {
             )}
           </span>
 
-          {sseConnected && (
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-              Connected
-            </span>
-          )}
         </div>
 
         {/* Title */}

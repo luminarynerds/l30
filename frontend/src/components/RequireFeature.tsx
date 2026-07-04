@@ -3,22 +3,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import FeatureDisabledNotice from './FeatureDisabledNotice'
 
 interface RequireFeatureProps {
   children: ReactNode
   feature: string
-  // When the feature is off we render an in-place "turned off" notice instead
-  // of a bare 404. Pass an explicit `redirectTo` to keep the old redirect.
-  redirectTo?: string
 }
 
 export default function RequireFeature({
   children,
   feature,
-  redirectTo,
 }: RequireFeatureProps) {
   const { features, loading } = useOrganizationFeatures()
 
@@ -34,12 +29,10 @@ export default function RequireFeature({
   const featureValue = features?.[feature as keyof typeof features]
   const isEnabled = typeof featureValue === 'boolean' ? featureValue : false
 
+  // When the feature is off, render an in-place "turned off" notice instead
+  // of a bare 404 or redirect.
   if (!isEnabled) {
-    return redirectTo ? (
-      <Navigate to={redirectTo} replace />
-    ) : (
-      <FeatureDisabledNotice feature={feature} />
-    )
+    return <FeatureDisabledNotice feature={feature} />
   }
 
   return <>{children}</>

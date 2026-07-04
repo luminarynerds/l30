@@ -35,6 +35,7 @@ import {
   markItemCheckedOut,
   markItemAvailable,
 } from '../lib/offlinePatronCache'
+import { getAccessToken } from '../utils/tokenStore'
 
 // ==================== Types ====================
 
@@ -154,20 +155,16 @@ export function useOfflineCheckout(staffId: string): UseOfflineCheckoutReturn {
     refreshQueueState()
   }, [refreshQueueState])
 
-  // Auto-sync when coming back online
+  // Auto-sync when coming back online. Token comes from the in-memory store
+  // (the only real token source; the old 'lsc_auth_token' localStorage read
+  // was always null, so auto-sync never actually fired). If the token isn't
+  // in memory yet (e.g. right after a reload, before the cookie refresh
+  // completes), the periodic queueStats refresh retriggers this effect.
   useEffect(() => {
     if (isOnline && queueStats.pending > 0 && !syncInProgressRef.current) {
-      // Get token from localStorage for auto-sync
-      const tokenData = localStorage.getItem('lsc_auth_token')
-      if (tokenData) {
-        try {
-          const { token } = JSON.parse(tokenData)
-          if (token) {
-            syncNow(token)
-          }
-        } catch {
-          // Token not available, manual sync required
-        }
+      const token = getAccessToken()
+      if (token) {
+        syncNow(token)
       }
     }
   }, [isOnline, queueStats.pending, syncNow])
