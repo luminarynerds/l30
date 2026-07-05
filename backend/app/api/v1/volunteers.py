@@ -32,7 +32,8 @@ from ...models.volunteer import (
     AppreciationRecord, AvailabilityPreference, BackgroundCheck,
     ReferenceLetter, RecognitionAward, ShiftSignup, SkillMatch,
     SkillOpportunity, TrainingRecord, TrainingType, Volunteer,
-    VolunteerApplication, VolunteerCommunication, GeneralVolunteerHourLog,
+    VolunteerApplication, VolunteerApplicationStatus,
+    VolunteerCommunication, GeneralVolunteerHourLog,
     VolunteerMilestone, VolunteerShift, VolunteerSkill, VolunteerRoleCategory
 )
 from ...services.volunteer_service import (
@@ -53,6 +54,21 @@ router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 # ============================================================================
 # Volunteer Application Endpoints
 # ============================================================================
+
+# Public-form interest labels -> VolunteerRoleCategory values. preferred_roles
+# feeds Volunteer.primary_role_category on approval, which is a DB enum.
+INTEREST_TO_ROLE_CATEGORY = {
+    "Shelving & Sorting": "shelving",
+    "Event Support": "programming",
+    "Storytime Helper": "programming",
+    "Reading Buddy": "reader_advisory",
+    "Tech Help": "tech_support",
+    "Outreach & Delivery": "community_outreach",
+    "Garden & Grounds": "other",
+    "Translation": "patron_services",
+    "Special Projects": "other",
+}
+
 
 class VolunteerApplyRequest(BaseModel):
     """Accepts both the model's field names and the public /volunteer/apply
@@ -81,6 +97,15 @@ class VolunteerApplyRequest(BaseModel):
     address: Optional[str] = None
 
     def to_model_kwargs(self) -> dict:
+        # Approval feeds preferred_roles[0] into Volunteer.primary_role_category,
+        # a DB enum — translate form labels to canonical slugs, keep valid slugs.
+        valid_roles = {category.value for category in VolunteerRoleCategory}
+        raw_roles = self.preferred_roles or self.interests
+        mapped_roles = list(dict.fromkeys(
+            role if role in valid_roles
+            else INTEREST_TO_ROLE_CATEGORY.get(role, "other")
+            for role in raw_roles
+        ))
         why = self.why_volunteer.strip()
         extras = []
         if self.skills:
@@ -89,12 +114,14 @@ class VolunteerApplyRequest(BaseModel):
             extras.append("Phone: " + self.phone.strip())
         if self.address:
             extras.append("Address: " + self.address.strip())
+        if mapped_roles != raw_roles:
+            extras.append("Interests: " + ", ".join(raw_roles))
         if extras:
             why = why + "\n\n[From application form]\n" + "\n".join(extras)
         return {
             "why_volunteer": why,
             "background_check_consent": self.background_check_consent,
-            "preferred_roles": self.preferred_roles or self.interests,
+            "preferred_roles": mapped_roles,
             "preferred_days": self.preferred_days or [
                 part.strip()
                 for part in (self.availability or "").split(";")
@@ -509,18 +536,23 @@ async def list_volunteer_applications(
     }
 
 
+class ApplicationReviewRequest(BaseModel):
+    status: str
+    review_notes: Optional[str] = None
+    approval_data: Optional[dict] = None
+
+
 @router.post("/applications/{app_id}/review", dependencies=[Depends(require_staff)])
 async def review_application(
     app_id: int,
-    status: str,
-    review_notes: Optional[str] = None,
-    approval_data: Optional[dict] = None,
+    payload: ApplicationReviewRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Review volunteer application."""
     try:
-        if status == "approved":
+        review_status = VolunteerApplicationStatus(payload.status)
+        if review_status == VolunteerApplicationStatus.approved:
             application, volunteer = await VolunteerApplicationService.approve_and_create_profile(
                 db=db,
                 application_id=app_id,
@@ -536,13 +568,13 @@ async def review_application(
                 db=db,
                 application_id=app_id,
                 reviewer_id=current_user.id,
-                status=status,
-                review_notes=review_notes
+                status=review_status,
+                review_notes=payload.review_notes
             )
             return {
                 "application_id": application.id,
                 "status": application.status,
-                "message": f"Application status updated to {status}"
+                "message": f"Application status updated to {review_status}"
             }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
