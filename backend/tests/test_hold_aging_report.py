@@ -172,7 +172,8 @@ class TestHoldAgingReportAccess:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 403
-        assert "staff" in response.json()["detail"].lower() or "admin" in response.json()["detail"].lower()
+        message = response.json()["error"]["message"]
+        assert "staff" in message.lower() or "admin" in message.lower()
 
     async def test_aging_report_allowed_for_staff(
         self, client, test_staff, test_staff_data
@@ -386,7 +387,8 @@ class TestHoldAgingReportFiltering:
         # Filter for holds created in the last 7 days
         date_from = (now - timedelta(days=7)).isoformat()
         response = await client.get(
-            f"/api/v1/circulation/holds/aging-report?date_from={date_from}",
+            "/api/v1/circulation/holds/aging-report",
+            params={"date_from": date_from},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
@@ -405,7 +407,8 @@ class TestHoldAgingReportFiltering:
         date_from = (now - timedelta(days=30)).isoformat()
 
         response = await client.get(
-            f"/api/v1/circulation/holds/aging-report?location=Main%20Library&date_from={date_from}",
+            "/api/v1/circulation/holds/aging-report",
+            params={"location": "Main Library", "date_from": date_from},
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200

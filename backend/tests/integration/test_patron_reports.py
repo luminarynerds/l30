@@ -109,7 +109,7 @@ async def test_blocked_patron(test_db):
         first_name="Blocked",
         last_name="Patron",
         role=UserRole.PATRON,
-        is_active=True,
+        is_active=False,
         email_verified=True,
         patron_status=PatronStatus.BLOCKED,
         block_reason="Testing blocked status",
@@ -637,7 +637,7 @@ class TestPatronsWithBlocksReports:
     ):
         """Test blocking a patron via status update endpoint."""
         token = await get_staff_token(client, test_staff_data)
-        response = await client.patch(
+        response = await client.post(
             f"/api/v1/staff/patrons/{test_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -655,7 +655,7 @@ class TestPatronsWithBlocksReports:
     ):
         """Test unblocking a patron via status update endpoint."""
         token = await get_staff_token(client, test_staff_data)
-        response = await client.patch(
+        response = await client.post(
             f"/api/v1/staff/patrons/{test_blocked_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -673,7 +673,7 @@ class TestPatronsWithBlocksReports:
         """Test suspending a patron via status update endpoint."""
         token = await get_staff_token(client, test_staff_data)
         suspended_until = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
-        response = await client.patch(
+        response = await client.post(
             f"/api/v1/staff/patrons/{test_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -692,7 +692,7 @@ class TestPatronsWithBlocksReports:
     ):
         """Test unsuspending a patron via status update endpoint."""
         token = await get_staff_token(client, test_staff_data)
-        response = await client.patch(
+        response = await client.post(
             f"/api/v1/staff/patrons/{test_suspended_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -855,7 +855,7 @@ class TestDemographicBreakdownsReports:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
-        assert response.json()["role"] == "PATRON"
+        assert response.json()["role"] == "patron"
 
         # Verify child role
         response = await client.get(
@@ -863,7 +863,7 @@ class TestDemographicBreakdownsReports:
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
-        assert response.json()["role"] == "CHILD"
+        assert response.json()["role"] == "child"
 
 
 # =============================================================================

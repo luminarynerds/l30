@@ -560,11 +560,16 @@ class TestLessonCompletionAndQuizzes:
 
     async def test_quiz_question_feedback(self, test_db, course_with_quiz):
         """Test that quiz questions include explanation/feedback."""
+        from sqlalchemy import select
+
         from app.models.learning import QuizQuestion
 
-        questions = await test_db.query(QuizQuestion).filter(
-            QuizQuestion.lesson_id == course_with_quiz["lessons"][1].id
-        ).all()
+        result = await test_db.execute(
+            select(QuizQuestion).where(
+                QuizQuestion.lesson_id == course_with_quiz["lessons"][1].id
+            )
+        )
+        questions = result.scalars().all()
 
         assert len(questions) == 2
         for q in questions:
@@ -766,7 +771,7 @@ class TestLearningPathsWithPrerequisites:
             status="published",
             is_public=True,
             enforce_prerequisites=True,
-            created_by_id=1,
+            created_by_id=patron_user.id,
         )
         test_db.add(path)
         await test_db.flush()
@@ -812,7 +817,7 @@ class TestLearningPathsWithPrerequisites:
         path = LearningPath(
             title="Progress Path",
             status="published",
-            created_by_id=1,
+            created_by_id=patron_user.id,
         )
         test_db.add(path)
         await test_db.flush()
@@ -937,6 +942,8 @@ class TestEnrollmentPersistence:
         self, test_db, patron_user, basic_course, advanced_course
     ):
         """Test that user's enrolled courses list persists."""
+        from sqlalchemy import select
+
         from app.models.learning import Enrollment
 
         # Create multiple enrollments
@@ -948,9 +955,10 @@ class TestEnrollmentPersistence:
         await test_db.commit()
 
         # Retrieve user's courses
-        enrollments = await test_db.query(Enrollment).filter(
-            Enrollment.user_id == patron_user.id
-        ).all()
+        result = await test_db.execute(
+            select(Enrollment).where(Enrollment.user_id == patron_user.id)
+        )
+        enrollments = result.scalars().all()
 
         assert len(enrollments) == 2
         course_ids = {e.course_id for e in enrollments}
@@ -1029,9 +1037,12 @@ class TestAccessibilityFeatures:
         await test_db.commit()
 
         # Verify variants
-        variants = await test_db.query(LessonVariant).filter(
-            LessonVariant.lesson_id == lesson.id
-        ).all()
+        from sqlalchemy import select
+
+        result = await test_db.execute(
+            select(LessonVariant).where(LessonVariant.lesson_id == lesson.id)
+        )
+        variants = result.scalars().all()
 
         assert len(variants) == 2
         variant_types = {v.variant_type for v in variants}
@@ -1069,7 +1080,7 @@ class TestLearningEndpoints:
 
     async def test_course_list_endpoint_exists(self, client):
         """Test GET /learning/courses endpoint."""
-        response = await client.get("/learning/courses")
+        response = await client.get("/api/v1/learning/courses")
         assert response.status_code in [200, 401]  # 401 if auth required, 200 if public
 
     async def test_course_detail_endpoint_exists(self, client):
@@ -1106,7 +1117,7 @@ class TestLearningEndpoints:
 
     async def test_learning_paths_list_endpoint_exists(self, client):
         """Test GET /learning-paths endpoint."""
-        response = await client.get("/learning-paths")
+        response = await client.get("/api/v1/learning-paths")
         assert response.status_code in [200, 401]
 
     async def test_path_enrollment_endpoint_exists(self, client):
@@ -1116,15 +1127,15 @@ class TestLearningEndpoints:
 
     async def test_user_courses_endpoint_exists(self, client):
         """Test GET /learning/my-courses endpoint."""
-        response = await client.get("/learning/my-courses")
+        response = await client.get("/api/v1/learning/my-courses")
         assert response.status_code in [200, 401]
 
     async def test_user_paths_endpoint_exists(self, client):
         """Test GET /learning-paths/enrollments/my endpoint."""
-        response = await client.get("/learning-paths/enrollments/my")
+        response = await client.get("/api/v1/learning-paths/enrollments/my")
         assert response.status_code in [200, 401]
 
     async def test_gamification_stats_endpoint_exists(self, client):
         """Test GET /learning/gamification/stats endpoint."""
-        response = await client.get("/learning/gamification/stats")
+        response = await client.get("/api/v1/learning/gamification/stats")
         assert response.status_code in [200, 401]

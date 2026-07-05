@@ -72,8 +72,8 @@ class TestLockUserEndpoint:
         test_db.add(user)
         # We need to commit synchronously in this context
         import asyncio
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(user))
+        await test_db.commit()
+        await test_db.refresh(user)
 
         # Lock the user
         lock_response = await client.post(
@@ -108,7 +108,7 @@ class TestLockUserEndpoint:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "own account" in response.json()["detail"].lower()
+        assert "own account" in response.json()["error"]["message"].lower()
 
     async def test_lock_nonexistent_user(self, client: TestClient, admin_token):
         """Test locking a non-existent user returns 404."""
@@ -131,7 +131,7 @@ class TestUnlockUserEndpoint:
         # First lock the user
         test_patron.locked_until = datetime.now(timezone.utc) + timedelta(days=100)
         test_patron.failed_login_attempts = 5
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
+        await test_db.commit()
 
         # Now unlock
         response = await client.post(
@@ -162,8 +162,8 @@ class TestUnlockUserEndpoint:
             failed_login_attempts=5,
         )
         test_db.add(user)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(user))
+        await test_db.commit()
+        await test_db.refresh(user)
 
         # Verify login fails while locked
         login_response = await client.post(
@@ -202,7 +202,7 @@ class TestUnlockUserEndpoint:
         # Set failed attempts
         test_patron.failed_login_attempts = 10
         test_patron.locked_until = datetime.now(timezone.utc) + timedelta(days=1)
-        asyncio.get_event_loop().run_until_complete(test_db.commit())
+        await test_db.commit()
 
         # Unlock
         response = await client.post(
@@ -213,7 +213,7 @@ class TestUnlockUserEndpoint:
         assert response.status_code == status.HTTP_200_OK
 
         # Refresh from DB to verify
-        asyncio.get_event_loop().run_until_complete(test_db.refresh(test_patron))
+        await test_db.refresh(test_patron)
         assert test_patron.failed_login_attempts == 0
         assert test_patron.locked_until is None
 
@@ -247,7 +247,7 @@ class TestUserListEndpoint:
     async def test_list_users_with_filters(self, client: TestClient, admin_token):
         """Test that user list can be filtered by role."""
         response = await client.get(
-            "/api/v1/users?role=PATRON",
+            "/api/v1/users?role=patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
@@ -255,7 +255,7 @@ class TestUserListEndpoint:
         data = response.json()
         # All returned users should be patrons
         for user in data["users"]:
-            assert user["role"] == "PATRON"
+            assert user["role"] == "patron"
 
 
 @pytest.mark.integration
