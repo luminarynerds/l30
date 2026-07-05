@@ -54,13 +54,54 @@ router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 # Volunteer Application Endpoints
 # ============================================================================
 
+class VolunteerApplyRequest(BaseModel):
+    """Payload sent by the public /volunteer/apply page."""
+    why_volunteer: str
+    background_check_consent: bool
+    interests: List[str] = []
+    skills: List[str] = []
+    availability: Optional[str] = None
+    # Identity fields the form collects; the user record is authoritative for
+    # name/email, and phone/address have no application columns, so they are
+    # folded into the reviewer-visible text below.
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+
+
 @router.post("/apply", status_code=status.HTTP_201_CREATED)
 async def apply_as_volunteer(
-    application_data: dict,
+    payload: VolunteerApplyRequest,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
     """Submit a volunteer application."""
+    extra_lines = [
+        f"{label}: {value}"
+        for label, value in (
+            ("Phone", payload.phone),
+            ("Address", payload.address),
+            ("Skills", ", ".join(payload.skills)),
+        )
+        if value
+    ]
+    why_volunteer = payload.why_volunteer
+    if extra_lines:
+        why_volunteer = f"{why_volunteer}\n\n" + "\n".join(extra_lines)
+
+    application_data = {
+        "preferred_roles": payload.interests,
+        "preferred_days": [
+            part.strip()
+            for part in (payload.availability or "").split(";")
+            if part.strip()
+        ],
+        "availability_hours_per_week": 0,
+        "why_volunteer": why_volunteer,
+        "background_check_consent": payload.background_check_consent,
+    }
     try:
         application = await VolunteerApplicationService.submit_application(
             db=db,
