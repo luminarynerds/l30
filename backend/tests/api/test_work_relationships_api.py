@@ -13,8 +13,21 @@ Tests REST API endpoints for:
 import pytest
 from httpx import AsyncClient
 
+from app.core.security import create_access_token
 from app.models.bibframe import BibframeWork, WorkType
 from app.models.work_relationships import RelationshipType
+
+
+@pytest.fixture
+def staff_token(test_staff) -> str:
+    """Bearer token string for the staff fixture user."""
+    return create_access_token(subject=str(test_staff.id))
+
+
+@pytest.fixture
+def user_token(test_patron) -> str:
+    """Bearer token string for a non-staff (patron) fixture user."""
+    return create_access_token(subject=str(test_patron.id))
 
 
 @pytest.mark.asyncio

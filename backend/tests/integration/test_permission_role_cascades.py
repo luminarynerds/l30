@@ -16,10 +16,41 @@ Tests role-based access control across different endpoints:
 import pytest
 from sqlalchemy import select
 
+from app.models.catalog import CatalogItem, ItemStatus
 from app.models.permission import Permission, RolePermission, RoleSettings
 from app.models.user import User, UserRole
 from app.models.circulation import Checkout, Hold
 from app.models.fine import Fine
+
+
+@pytest.fixture
+async def checkout_item(test_db):
+    """A catalog item available to attach to a checkout row."""
+    item = CatalogItem(
+        title="Permission Cascade Checkout Item",
+        author="Test Author",
+        status=ItemStatus.available,
+        call_number="PERM-CHK-001",
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
+
+
+@pytest.fixture
+async def hold_item(test_db):
+    """A catalog item available to attach to a hold row."""
+    item = CatalogItem(
+        title="Permission Cascade Hold Item",
+        author="Test Author",
+        status=ItemStatus.available,
+        call_number="PERM-HOLD-001",
+    )
+    test_db.add(item)
+    await test_db.commit()
+    await test_db.refresh(item)
+    return item
 
 
 @pytest.fixture

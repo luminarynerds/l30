@@ -18,6 +18,12 @@ from app.models.user import User, UserRole, PatronStatus
 
 
 @pytest.fixture
+def test_patron_data(test_user_data):
+    """Alias: the patron fixture's credentials, for get_patron_token()."""
+    return test_user_data
+
+
+@pytest.fixture
 async def search_test_patrons(test_db):
     """Create a diverse set of patrons for search testing."""
     from app.core.security import hash_password
@@ -107,7 +113,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=alice.smith@example.com",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -122,7 +128,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=Alice",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -137,7 +143,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=Smith",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -151,7 +157,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=555-0001",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -165,7 +171,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=CARD-001",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -179,7 +185,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=Eve",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -193,7 +199,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=Miller&active_only=true",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -208,7 +214,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?limit=2",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -224,14 +230,14 @@ class TestStaffPatronSearchMatrix:
         token = await get_staff_token(client, test_staff_data)
 
         # Get first page
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/patrons/search?limit=2&offset=0",
             headers={"Authorization": f"Bearer {token}"},
         )
         data1 = response1.json()
 
         # Get second page
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/patrons/search?limit=2&offset=2",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -250,7 +256,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=Ali",  # Partial match for Alice
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -266,11 +272,11 @@ class TestStaffPatronSearchMatrix:
         token = await get_staff_token(client, test_staff_data)
 
         # Search with different cases
-        response_upper = client.get(
+        response_upper = await client.get(
             "/api/v1/staff/patrons/search?q=ALICE",
             headers={"Authorization": f"Bearer {token}"},
         )
-        response_lower = client.get(
+        response_lower = await client.get(
             "/api/v1/staff/patrons/search?q=alice",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -288,7 +294,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -302,7 +308,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_patron_token
 
         token = await get_patron_token(client, test_patron_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -314,7 +320,7 @@ class TestStaffPatronSearchMatrix:
         from tests.conftest import get_staff_token
 
         token = await get_staff_token(client, test_staff_data)
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?q=Alice",
             headers={"Authorization": f"Bearer {token}"},
         )

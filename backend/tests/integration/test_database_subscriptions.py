@@ -17,6 +17,29 @@ from decimal import Decimal
 import pytest
 from fastapi import status
 
+from app.core.security import create_access_token
+
+
+@pytest.fixture
+def admin_auth_header(test_admin):
+    """Bearer auth header for the admin fixture user."""
+    token = create_access_token(subject=str(test_admin.id))
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def staff_auth_header(test_staff):
+    """Bearer auth header for the staff fixture user."""
+    token = create_access_token(subject=str(test_staff.id))
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def patron_auth_header(test_patron):
+    """Bearer auth header for the patron fixture user."""
+    token = create_access_token(subject=str(test_patron.id))
+    return {"Authorization": f"Bearer {token}"}
+
 
 @pytest.fixture
 def proxy_config_data():

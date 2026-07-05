@@ -14,6 +14,26 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
+
+
+@pytest.fixture
+async def async_client(client):
+    """Alias for the standard async client fixture (name used throughout this file)."""
+    return client
+
+
+@pytest.fixture
+def staff_user_token(test_staff) -> str:
+    """Bearer token string for the staff fixture user."""
+    return create_access_token(subject=str(test_staff.id))
+
+
+@pytest.fixture
+def patron_user_token(test_patron) -> str:
+    """Bearer token string for the patron fixture user."""
+    return create_access_token(subject=str(test_patron.id))
+
 
 class TestContentFlagsEndpoints:
     """Test content flags API endpoints."""

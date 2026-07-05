@@ -39,7 +39,6 @@ def sample_user():
     """Fixture for sample user."""
     user = User(
         id=1,
-        username="testuser",
         email="test@example.com",
         first_name="Test",
         last_name="User"
@@ -231,7 +230,7 @@ async def test_get_certificate_by_code_found(
 ):
     """Test retrieving certificate by code when it exists."""
     # Setup
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = sample_certificate
     mock_session.execute.return_value = mock_result
 
@@ -248,7 +247,7 @@ async def test_get_certificate_by_code_found(
 async def test_get_certificate_by_code_not_found(certificate_service, mock_session):
     """Test retrieving certificate by code when it doesn't exist."""
     # Setup
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     mock_session.execute.return_value = mock_result
 
@@ -287,7 +286,7 @@ async def test_verify_certificate_success(
     """Test successful certificate verification."""
     # Setup
     mock_session.get.return_value = sample_user
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = sample_certificate
     mock_session.execute.return_value = mock_result
     mock_session.flush = AsyncMock()
@@ -328,7 +327,7 @@ async def test_verify_certificate_not_found(certificate_service, mock_session, s
     """Test verification when certificate doesn't exist."""
     # Setup
     mock_session.get.return_value = sample_user
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     mock_session.execute.return_value = mock_result
 
@@ -396,7 +395,7 @@ async def test_get_user_certificates_success(certificate_service, mock_session):
     cert1 = CompletionCertificate(id=1, user_id=1, program_id=1)
     cert2 = CompletionCertificate(id=2, user_id=1, program_id=2)
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [cert1, cert2]
     mock_session.execute.return_value = mock_result
 
@@ -414,7 +413,7 @@ async def test_get_user_certificates_filter_by_program(certificate_service, mock
     # Setup
     cert = CompletionCertificate(id=1, user_id=1, program_id=1)
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [cert]
     mock_session.execute.return_value = mock_result
 
@@ -435,7 +434,7 @@ async def test_get_user_certificates_verified_only(certificate_service, mock_ses
     # Setup
     cert = CompletionCertificate(id=1, user_id=1, is_verified=True)
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [cert]
     mock_session.execute.return_value = mock_result
 
@@ -462,7 +461,7 @@ async def test_get_program_certificates(certificate_service, mock_session):
     cert2 = CompletionCertificate(id=2, user_id=2, program_id=1)
     cert3 = CompletionCertificate(id=3, user_id=3, program_id=1)
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [cert1, cert2, cert3]
     mock_session.execute.return_value = mock_result
 
@@ -481,7 +480,7 @@ async def test_get_program_certificates_verified_only(certificate_service, mock_
     cert_verified = CompletionCertificate(id=1, program_id=1, is_verified=True)
     _ = CompletionCertificate(id=2, program_id=1, is_verified=False)
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [cert_verified]
     mock_session.execute.return_value = mock_result
 
@@ -518,7 +517,7 @@ async def test_get_template_by_id(certificate_service, mock_session, sample_temp
 async def test_get_template_by_program_id(certificate_service, mock_session, sample_template):
     """Test retrieving template for specific program."""
     # Setup
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().first.return_value = sample_template
     mock_session.execute.return_value = mock_result
 
@@ -542,7 +541,7 @@ async def test_get_template_fallback_to_default(certificate_service, mock_sessio
         is_active=True
     )
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().first.return_value = default_template
     mock_session.execute.return_value = mock_result
 
@@ -613,7 +612,7 @@ async def test_create_template_as_default(certificate_service, mock_session):
 async def test_get_program_templates(certificate_service, mock_session, sample_template):
     """Test retrieving all templates for a program."""
     # Setup
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [sample_template]
     mock_session.execute.return_value = mock_result
 
@@ -632,7 +631,7 @@ async def test_get_program_templates_include_inactive(certificate_service, mock_
     active = CertificateTemplate(id=1, program_id=1, is_active=True)
     inactive = CertificateTemplate(id=2, program_id=1, is_active=False)
 
-    mock_result = AsyncMock()
+    mock_result = MagicMock()
     mock_result.scalars().all.return_value = [active, inactive]
     mock_session.execute.return_value = mock_result
 
