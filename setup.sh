@@ -23,6 +23,33 @@ echo -e "${GREEN}L30 Library System - Setup${NC}"
 echo "==========================================="
 echo ""
 
+# --- Parse flags (non-interactive install support, see INSTALL.md) ---
+DOMAIN=""
+LIBRARY_NAME=""
+FROM_EMAIL=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --domain)
+            DOMAIN="${2:-}"
+            shift 2
+            ;;
+        --email)
+            FROM_EMAIL="${2:-}"
+            shift 2
+            ;;
+        --name)
+            LIBRARY_NAME="${2:-}"
+            shift 2
+            ;;
+        *)
+            echo -e "${RED}Error: unknown argument '$1'${NC}"
+            echo "Usage: ./setup.sh [--domain <domain>] [--email <email>] [--name <library name>]"
+            exit 1
+            ;;
+    esac
+done
+
 # --- Check prerequisites ---
 if ! command -v openssl &> /dev/null; then
     echo -e "${RED}Error: openssl is required but not installed.${NC}"
@@ -50,14 +77,24 @@ if [ ! -f .env.dist ]; then
     exit 1
 fi
 
-# --- Prompt for library details ---
-echo ""
-echo "Enter your library details:"
-echo ""
-
-read -rp "Domain (e.g. library.example.com): " DOMAIN
-read -rp "Library name (e.g. Springfield Public Library): " LIBRARY_NAME
-read -rp "From email (e.g. hello@library.example.com): " FROM_EMAIL
+# --- Prompt for any library details not already supplied via flags ---
+if [ -z "$DOMAIN" ] || [ -z "$LIBRARY_NAME" ] || [ -z "$FROM_EMAIL" ]; then
+    if [ -t 0 ]; then
+        echo ""
+        echo "Enter your library details:"
+        echo ""
+        [ -z "$DOMAIN" ] && read -rp "Domain (e.g. library.example.com): " DOMAIN
+        [ -z "$LIBRARY_NAME" ] && read -rp "Library name (e.g. Springfield Public Library): " LIBRARY_NAME
+        [ -z "$FROM_EMAIL" ] && read -rp "From email (e.g. hello@library.example.com): " FROM_EMAIL
+    else
+        echo -e "${RED}Error: no terminal attached and required value(s) missing.${NC}"
+        [ -z "$DOMAIN" ] && echo -e "${RED}  Missing --domain${NC}"
+        [ -z "$LIBRARY_NAME" ] && echo -e "${RED}  Missing --name${NC}"
+        [ -z "$FROM_EMAIL" ] && echo -e "${RED}  Missing --email${NC}"
+        echo "Usage: ./setup.sh --domain <domain> --email <email> --name \"<library name>\""
+        exit 1
+    fi
+fi
 
 # Validate inputs
 if [ -z "$DOMAIN" ] || [ -z "$LIBRARY_NAME" ] || [ -z "$FROM_EMAIL" ]; then
