@@ -77,6 +77,13 @@ ORANGE: dict[str, Any] = {
     # Placeholder Beaux-Arts palette -- Task 10/11 own the real brand theme.
     "primary_color": "#8B5E3C",
     "accent_color": "#C9A85C",
+    "logo_url": "",
+    "display_font": "Cormorant Garamond",
+    "body_font": "",
+    "secondary_color": "#0F1F3D",
+    "surface_color": "#FBF7EE",
+    "ink_color": "#26221C",
+    "nav_style": "needs-based",
     "hero_title": "Welcome to the Orange Public Library",
     "hero_subtitle": "You belong here.",
     "tagline": "Serving Orange since 1832.",
@@ -218,6 +225,13 @@ async def _seed_branding(db: AsyncSession, branding: dict) -> None:
     row.address_line1 = branding["address_line1"]
     row.primary_color = branding["primary_color"]
     row.accent_color = branding["accent_color"]
+    row.logo_url = branding["logo_url"]
+    row.display_font = branding["display_font"]
+    row.body_font = branding["body_font"]
+    row.secondary_color = branding["secondary_color"]
+    row.surface_color = branding["surface_color"]
+    row.ink_color = branding["ink_color"]
+    row.nav_style = branding["nav_style"]
     row.card_prefix = branding["code"]
     row.hero_title = branding["hero_title"]
     row.hero_subtitle = branding["hero_subtitle"]
