@@ -95,6 +95,18 @@
       "body": "Your account has been scheduled for deletion on {date}.",
       "cancel_notice": "If you change your mind, you can cancel this request before that date by logging into your account.",
       "view_account": "View My Account"
+    },
+    "due_group": {
+      "greeting": "Hi {user_name},",
+      "subject_predue": "Friendly reminder: items due in 3 days",
+      "intro_predue": "Just a heads-up: these items are due in 3 days.",
+      "subject_due_today": "Reminder: your library items are due today",
+      "intro_due_today": "These items are due today. Return or renew now to avoid overdue notices.",
+      "subject_overdue": "Overdue notice (Day {day}) - please return your library items",
+      "intro_overdue": "This is your day {day} overdue notice. Please return these items as soon as possible.",
+      "item_due_label": "(due {due_date})",
+      "manage_items_button": "Manage My Items",
+      "sent_footer": "Sent {date} by {app_name}."
     }
   },
   "notifications": {

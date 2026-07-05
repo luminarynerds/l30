@@ -95,6 +95,18 @@
       "body": "Tu cuenta ha sido programada para eliminación el {date}.",
       "cancel_notice": "Si cambias de opinión, puedes cancelar esta solicitud antes de esa fecha iniciando sesión en tu cuenta.",
       "view_account": "Ver mi cuenta"
+    },
+    "due_group": {
+      "greeting": "Hola {user_name},",
+      "subject_predue": "Recordatorio: artículos por vencer en 3 días",
+      "intro_predue": "Solo un aviso: estos artículos vencen en 3 días.",
+      "subject_due_today": "Recordatorio: tus artículos de la biblioteca vencen hoy",
+      "intro_due_today": "Estos artículos vencen hoy. Devuélvelos o renuévalos ahora para evitar avisos de vencimiento.",
+      "subject_overdue": "Aviso de vencimiento (Día {day}) - por favor devuelve tus artículos de la biblioteca",
+      "intro_overdue": "Este es tu aviso de vencimiento del día {day}. Por favor devuelve estos artículos lo antes posible.",
+      "item_due_label": "(vence el {due_date})",
+      "manage_items_button": "Gestionar mis préstamos",
+      "sent_footer": "Enviado el {date} por {app_name}."
     }
   },
   "notifications": {
