@@ -42,7 +42,7 @@ anonymous_incident_patterns
 appreciation_records
 article_bookmarks
 attendance_check_ins
-attendance_sessions
+## attendance_sessions  # un-deferred 2026-07-05: POST /events/{id}/registrations/{id}/check-in queries this table unconditionally, no try/except -- core event check-in flow (Task 4b static sweep)
 attendance_trends
 audit_readiness_checklists
 audit_scans
@@ -67,7 +67,7 @@ bibframe_subjects
 bibframe_work_contributors
 bibframe_work_subjects
 bibframe_works
-board_audit_logs
+## board_audit_logs  # un-deferred 2026-07-05: board_public_comments_service writes this table unconditionally via BoardAuditService.log_action, no try/except (Task 4b static sweep)
 board_committee_members
 board_committees
 board_decision_links
@@ -92,7 +92,7 @@ book_drops
 boundary_escalations
 boundary_policies
 boundary_templates
-branch_closures
+## branch_closures  # un-deferred 2026-07-05: check_and_create_overdue_fine() (core overdue/fine assessment on return) queries this table unconditionally via count_closure_days(), no try/except (Task 4b static sweep)
 branch_item_copies
 branch_statistics
 bright_spots
@@ -133,7 +133,7 @@ cipa_compliance_reports
 cipa_compliance_tracking
 circulation_statistics
 citizenship_resources
-claims_returned_disputes
+## claims_returned_disputes  # un-deferred 2026-07-05: ClaimsReturnedService reads/writes this table unconditionally from the staff checkin "claims returned" resolution and the patron claims-returned endpoint, no try/except (Task 4b static sweep)
 co_sponsored_programs
 coaching_sessions
 cohort_members
@@ -141,7 +141,7 @@ cohort_trainings
 cohorts
 collectible_cards
 collection
-collection_alerts
+## collection_alerts  # un-deferred 2026-07-05: checkout_service.create_checkout() calls check_checkout_alerts() unconditionally on EVERY checkout, no try/except -- this is the dist-smoke.sh step-7 checkout 500 root cause (Task 4b, live-reproduced traceback: checkout_service.py:633 -> collection_alert_service.py:94)
 collection_recovery_projects
 collection_statistics
 college_application_support
@@ -208,7 +208,7 @@ data_correction_logs
 data_sharing_logs
 data_sync_queue
 database_access_logs
-database_renewal_notifications
+## database_renewal_notifications  # un-deferred 2026-07-05: send_database_renewal_notifications scheduler (daily cron) queries this table unconditionally, no try/except (Task 4b static sweep)
 ## database_subscriptions  # un-deferred 2026-07-05: scheduler job queries this table unconditionally (Task 4, dist-install-characterization.md §4/§5)
 database_usage_stats
 database_vendors
@@ -243,7 +243,7 @@ download_anomalies
 download_events
 ebook_access_cards
 ebook_card_tier_configs
-ebook_checkout_log
+## ebook_checkout_log  # un-deferred 2026-07-05: GET /circulation/checkouts (the patron's own checkout-history/"my checkouts" page) queries this table unconditionally once physical checkouts don't fill the page, no try/except (Task 4b static sweep)
 ebook_collection_items
 ebook_collections
 ebook_featured
@@ -298,15 +298,15 @@ family_reading_challenges
 faq_analytics
 faq_chatbot_conversations
 faq_patterns
-favorites
+## favorites  # un-deferred 2026-07-05: GET /catalog/{id}/my-activity and staff patron-merge endpoint query this table unconditionally, no try/except (Task 4b static sweep)
 fee_waiver_eligibility
 feedbooks_books
 feedbooks_downloads
 feedbooks_favorites
 feedbooks_sync_status
 filter_bypass_requests
-fine_payment_history
-fine_policies
+## fine_payment_history  # un-deferred 2026-07-05: GET /patron/fines/{id}/payments queries this table unconditionally, no try/except -- core patron account flow (Task 4b static sweep)
+## fine_policies  # un-deferred 2026-07-05: scheduler daily-fine-generation job (circulation_jobs.py) queries this table unconditionally via get_active_fine_policies(), no try/except -- core circulation/fines path (Task 4b static sweep)
 first_aid_kit_locations
 flag_analysis_results
 focus_time_approvals
@@ -381,7 +381,7 @@ indie_reading_list_items
 indie_reading_lists
 ## indie_recommendations  # STALE 2026-07-05: no matching model, pruned from active skip list (Task 4, §8)
 initiative_milestones
-institutional_cards
+## institutional_cards  # un-deferred 2026-07-05: process_expired_institutional_cards_job scheduler (daily cron) queries this table unconditionally, no try/except around the query itself (Task 4b static sweep)
 institutional_checkouts
 insurance_documentations
 insurance_policies
@@ -475,7 +475,7 @@ link_health_alerts
 link_health_checks
 link_health_config
 link_health_summaries
-list_items
+## list_items  # un-deferred 2026-07-05: GET /catalog/{id}/my-activity queries this table (joined with reading_lists) unconditionally, no try/except (Task 4b static sweep)
 literacy_access_requests
 literacy_assessments
 literacy_audit_logs
@@ -504,8 +504,8 @@ literacy_tutor_qualifications
 literacy_tutor_training_records
 literacy_tutors
 local_compliance_configs
-lost_damaged_settings
-lost_item_records
+## lost_damaged_settings  # un-deferred 2026-07-05: ClaimsReturnedService (staff checkin "claims returned" resolution, a documented core checkin path) queries this table unconditionally, no try/except (Task 4b static sweep)
+## lost_item_records  # un-deferred 2026-07-05: ClaimsReturnedService writes this table unconditionally when a claims-returned dispute resolves to lost, no try/except (Task 4b static sweep)
 makerspace_certification_types
 makerspace_certifications
 makerspace_consumable_usage
@@ -547,9 +547,9 @@ new_arrival_alerts
 newsletter_subscriptions
 note_audits
 note_templates
-notification_history
+## notification_history  # un-deferred 2026-07-05: scheduler notification job queries this table unconditionally, no try/except (Task 4b static sweep)
 notification_metrics
-notification_preferences
+## notification_preferences  # un-deferred 2026-07-05: staff GET/PUT /staff/patrons/{id}/settings queries this table unconditionally, no try/except -- core patron account flow (Task 4b static sweep)
 ## notification_queue  # un-deferred 2026-07-05: scheduler: notification_queue_job crash-loops without it (Task 4, dist-install-characterization.md §4/§5)
 notifications
 offline_mode_sessions
@@ -563,7 +563,7 @@ open_library_downloads
 open_library_favorites
 open_library_sync_status
 operation_contact_cascades
-operations_audit_log
+## operations_audit_log  # un-deferred 2026-07-05: operations_audit_service writes an audit row on every checkout (unified_circulation_service checkout path) unconditionally, no try/except -- fresh install 500s on first real checkout (Task 4b, dist-smoke.sh step 7)
 order_templates
 orientation_schedules
 out_of_scope_requests
@@ -593,7 +593,7 @@ partner_organizations
 partner_recognition
 partnership_agreements
 partnership_meetings
-password_history
+## password_history  # un-deferred 2026-07-05: staff patron password-reset and password-info endpoints query this table unconditionally, no try/except -- core patron account flow (Task 4b static sweep)
 path_courses
 path_enrollments
 patron_accounts
@@ -603,11 +603,11 @@ patron_chatbot_context
 patron_group_members
 patron_groups
 patron_medical_info
-patron_merge_audits
+## patron_merge_audits  # un-deferred 2026-07-05: staff patron-merge-history endpoint queries this table unconditionally, no try/except (Task 4b static sweep)
 patron_messages
 ## patron_notes  # undeferred: needed by context-card endpoint
-patron_notifications
-patron_onboarding_progress
+## patron_notifications  # un-deferred 2026-07-05: GET /notifications and /notifications/live/unread-count (patron bell icon, hit on most logged-in page loads) query this table unconditionally, no try/except -- also written unconditionally from hold_service.py and fine_service.py (Task 4b static sweep)
+## patron_onboarding_progress  # un-deferred 2026-07-05: staff GET/POST /staff/patrons/{id}/onboarding-status queries this table unconditionally, no try/except (Task 4b static sweep)
 patron_preferences
 patron_purchase_requests
 patron_reading_history
@@ -633,7 +633,7 @@ pod_orders
 pod_title_configs
 policies
 policy_acknowledgments
-policy_change_log
+## policy_change_log  # un-deferred 2026-07-05: app/api/v1/operations_audit.py queries this table unconditionally on the (ungated) audit-log endpoints, no try/except (Task 4b static sweep)
 policy_enforcement_tracking
 policy_exceptions
 policy_feedback
@@ -692,13 +692,13 @@ purchase_orders
 quiz_attempts
 quiz_questions
 rally_points
-reading_achievements
+## reading_achievements  # un-deferred 2026-07-05: send_smart_automated_communications scheduler job queries this table unconditionally; the job's single outer try/except re-raises, so a missing table aborts the whole daily communications job (due-date, hold-expiring, card-expiry, winback, post-event-feedback all chained before it) (Task 4b static sweep)
 reading_activities
 reading_ambassador_certifications
 reading_exports
 reading_goals
-reading_lists
-reading_log_entries
+## reading_lists  # un-deferred 2026-07-05: GET /catalog/{id}/my-activity and staff patron-merge endpoint query this table unconditionally, no try/except (Task 4b static sweep)
+## reading_log_entries  # un-deferred 2026-07-05: grant_event_attendance_credits writes this table unconditionally; only IntegrityError is caught, not a missing-table ProgrammingError (Task 4b static sweep)
 reading_logs
 reading_milestones
 reading_order_event_issues
@@ -706,9 +706,9 @@ reading_order_events
 reading_prizes
 reading_programs
 reading_progress
-reading_registrations
+## reading_registrations  # un-deferred 2026-07-05: grant_event_attendance_credits (event check-in -> reading-program credit flow) queries this table unconditionally, no try/except (Task 4b static sweep)
 reading_stats
-reading_statuses
+## reading_statuses  # un-deferred 2026-07-05: GET /catalog/{id}/my-activity queries this table unconditionally for the logged-in patron, no try/except -- core patron catalog-item page (Task 4b static sweep)
 recent_searches
 reciprocal_borrowing_settings
 recognition_awards
@@ -725,7 +725,7 @@ resource_sharing_requests
 retaliation_prevention_policies
 retention_policy_rules
 reunification_events
-reviews
+## reviews  # un-deferred 2026-07-05: GET /catalog/{id}/my-activity queries this table unconditionally, no try/except (Task 4b static sweep)
 rfid_readers
 rfid_scans
 rfid_sessions
@@ -946,7 +946,7 @@ unreasonable_demand_logs
 usage_statistics_settings
 user_antidotes
 user_follows
-user_notification_preferences
+## user_notification_preferences  # un-deferred 2026-07-05: patron notification-preferences endpoint queries this table unconditionally, no try/except -- core notifications flow (Task 4b static sweep)
 user_skills
 variant_covers
 vendor_edi_profiles
