@@ -29,7 +29,7 @@ import toast from 'react-hot-toast';
 import { StatCard } from '@/components/ui/StatCard';
 import { StatGrid } from '@/components/ui/StatGrid';
 import AdminGettingStartedChecklist from '@/components/onboarding/AdminGettingStartedChecklist';
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import PageContainer from '@/components/layout/PageContainer'
 
 interface ConfigCard {
@@ -598,7 +598,7 @@ export default function AdminDashboardPage() {
 
 // Helper functions
 function formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     year: 'numeric',
     month: 'short',

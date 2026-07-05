@@ -15,7 +15,7 @@ import {
   Send,
   Loader2,
 } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import type {
   LawEnforcementRequestDetail,
   ChecklistItem,
@@ -323,7 +323,7 @@ export function DetailPanel({
                               )}
                             </div>
                             <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
-                              {new Date(entry.timestamp).toLocaleString('en-US', {
+                              {new Date(entry.timestamp).toLocaleString(getCurrentLocale(), {
                                 year: 'numeric',
                                 month: 'short',
                                 day: 'numeric',

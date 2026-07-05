@@ -14,6 +14,7 @@ import StaffMessages from './panels/StaffMessages'
 import MyCourses from './panels/MyCourses'
 import TodayCard from './panels/TodayCard'
 import { lazyWithRetry } from '../../../utils/lazyWithRetry'
+import { getCurrentLocale } from '@/i18n'
 
 const FrontDeskDashboard = lazyWithRetry(() => import('./dashboards/FrontDeskDashboard'), 'staff-dashboard-front-desk-dashboard')
 const BoardOpsDashboard = lazyWithRetry(() => import('./dashboards/BoardOpsDashboard'), 'staff-dashboard-board-ops-dashboard')
@@ -57,7 +58,7 @@ function useShiftSunset(role: DashboardFunction): number {
 
     const check = () => {
       const now = new Date(
-        new Date().toLocaleString('en-US', { timeZone: LIBRARY_TIMEZONE }),
+        new Date().toLocaleString(getCurrentLocale(), { timeZone: LIBRARY_TIMEZONE }),
       )
       const timeInMin = now.getHours() * 60 + now.getMinutes()
 

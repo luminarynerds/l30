@@ -11,7 +11,7 @@ import {
   DocumentVersion,
   DocumentVersionCreate,
 } from '../../api/board-api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface DocumentVersionHistoryProps {
@@ -86,7 +86,7 @@ export default function DocumentVersionHistory({
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
+    return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

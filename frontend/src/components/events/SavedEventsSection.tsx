@@ -16,7 +16,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useQueries } from "@tanstack/react-query"
 import { getEventById, type Event } from "@/api/events-api"
 import { isApiError } from "@/lib/api-client"
-import { t } from "@/i18n"
+import { t, getCurrentLocale } from "@/i18n"
 import EventCard from "./EventCard"
 
 interface SavedEventsSectionProps {
@@ -203,7 +203,7 @@ export default function SavedEventsSection({
                         {event.title}
                       </p>
                       <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                        {new Date(event.start_time).toLocaleDateString("en-US", {
+                        {new Date(event.start_time).toLocaleDateString(getCurrentLocale(), {
                           month: "short",
                           day: "numeric",
                           year: "numeric",

@@ -27,7 +27,7 @@ import {
   X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const TABS = [{ id: 'logs', label: 'Activity Log', icon: ClipboardCheck }] as const
@@ -122,7 +122,7 @@ export function OpsAuditSection({ onBack }: { onBack: () => void }) {
   const handleCloseModal = () => setSelectedLog(null)
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString('en-US', {
+    return new Date(dateStr).toLocaleString(getCurrentLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

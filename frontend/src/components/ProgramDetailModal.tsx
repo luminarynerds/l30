@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Clock, TrendingUp, Users, X } from 'lucide-react'
 import { ReadingProgram, ReadingRegistration } from '@/api/api'
 import { getProgramTypeConfig } from '@/config/program-types'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 import { parseDate } from '@/utils/format-utils'
 import { getProgramBooklist } from '@/api/domains/content/reading-programs-api'
 import BooklistItemCard from '@/components/programs/BooklistItemCard'
@@ -286,7 +286,7 @@ export default function ProgramDetailModal({
                 </button>
               ) : (
                 <div className="flex-1 px-4 py-3 min-h-[48px] bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-xl text-center font-medium flex items-center justify-center">
-                  Registration opens {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  Registration opens {start.toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric' })}
                 </div>
               )
             })()}

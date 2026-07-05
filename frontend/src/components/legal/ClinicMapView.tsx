@@ -6,6 +6,7 @@ import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import { Icon } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { LegalClinicSummary } from '@/api/legal-api'
+import { getCurrentLocale } from '@/i18n'
 
 const MARKER_CDN = 'https://unpkg.com/leaflet@1.9.4/dist/images'
 
@@ -26,7 +27,7 @@ const ZANESVILLE_CENTER: [number, number] = [39.9403, -82.0132]
 const DEFAULT_ZOOM = 11
 
 const formatDate = (dateStr: string): string =>
-  new Date(dateStr).toLocaleDateString('en-US', {
+  new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

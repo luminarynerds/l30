@@ -10,6 +10,7 @@ import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
+import { getCurrentLocale } from '@/i18n'
 
 interface CostBreakdownItem {
   name?: string
@@ -252,7 +253,7 @@ export default function ExpandableGuideCard({
           {guide.last_reviewed_at && (
             <span className="block">
               Last reviewed:{' '}
-              {new Date(guide.last_reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              {new Date(guide.last_reviewed_at).toLocaleDateString(getCurrentLocale(), { month: 'long', year: 'numeric' })}
             </span>
           )}
         </div>

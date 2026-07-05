@@ -13,7 +13,7 @@ import {
 import { LegalCollection, recordCollectionFeedback } from '@/api/legal-api'
 import SaveButton from './SaveButton'
 import RelatedCollections from './RelatedCollections'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 const ICON_MAP: Record<string, LucideIcon> = {
   banknote: Banknote,
@@ -81,7 +81,7 @@ export default function LegalCollectionCard({
   }
 
   const lastReviewedDate = collection.last_reviewed_date
-    ? new Date(collection.last_reviewed_date).toLocaleDateString('en-US', {
+    ? new Date(collection.last_reviewed_date).toLocaleDateString(getCurrentLocale(), {
         year: 'numeric',
         month: 'short',
       })

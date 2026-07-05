@@ -7,6 +7,7 @@
  */
 
 import { parseDate } from './format-utils'
+import { getCurrentLocale } from '@/i18n'
 
 export function safeInitial(value: string | null | undefined, fallback: string = '?'): string {
   if (!value || typeof value !== 'string') return fallback
@@ -39,7 +40,7 @@ export function formatDate(dateString: string | Date | null | undefined): string
   const date = parseDate(dateString)
   if (date === null) return 'Invalid date'
 
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -51,7 +52,7 @@ export function formatDateTime(dateString: string | Date | null | undefined): st
   const date = parseDate(dateString)
   if (date === null) return 'Invalid date'
 
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(getCurrentLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

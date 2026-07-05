@@ -7,7 +7,7 @@ import FocusTrap from 'focus-trap-react'
 import { Printer, X, Calendar } from 'lucide-react'
 import type { Event } from '@/api/api'
 import { useBranding } from '@/contexts/BrandingContext'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 interface PrintableCalendarProps {
   events: Event[]
@@ -18,7 +18,7 @@ interface PrintableCalendarProps {
 
 function formatTime(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString(getCurrentLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -26,7 +26,7 @@ function formatTime(dateStr: string): string {
 
 function formatDate(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getCurrentLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -44,7 +44,7 @@ export default function PrintableCalendar({
 
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
-  const monthName = month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const monthName = month.toLocaleDateString(getCurrentLocale(), { month: 'long', year: 'numeric' })
   const firstDay = new Date(year, monthIndex, 1)
   const lastDay = new Date(year, monthIndex + 1, 0)
   const daysInMonth = lastDay.getDate()
@@ -450,7 +450,7 @@ export default function PrintableCalendar({
                 {branding.library_name} | {branding.phone} | {branding.contact_email}
               </p>
               <p className="mt-1">
-                Printed on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                Printed on {new Date().toLocaleDateString(getCurrentLocale(), { month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
             </div>
           </div>
