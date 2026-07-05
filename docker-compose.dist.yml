@@ -75,6 +75,12 @@ services:
       - WORKERS=${WORKERS:-2}
       - RATE_LIMIT_ENABLED=true
       - TRUSTED_HOSTS=${DOMAIN},www.${DOMAIN},localhost,l30-nginx
+      # Self-host default: disable backend Turnstile verification so login works
+      # out of the box (symmetric with the frontend's VITE_TURNSTILE_SITE_KEY=disabled).
+      # Without this the backend runs ENVIRONMENT=production with no CF secret and
+      # verify_turnstile() fails closed, rejecting every login. An operator who
+      # wants Turnstile sets TURNSTILE_DISABLED=false + a real CF_TURNSTILE_SECRET.
+      - TURNSTILE_DISABLED=${TURNSTILE_DISABLED:-true}
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=postgresql
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
