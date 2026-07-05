@@ -70,12 +70,16 @@ async def test_apply_accepts_public_form_payload(test_db, test_patron):
         )
     )
     application = result.scalar_one()
-    assert application.preferred_roles == ["Shelving & Sorting", "Tech Help"]
+    # Interests are mapped to VolunteerRoleCategory values: approval feeds
+    # preferred_roles[0] into a DB enum column.
+    assert application.preferred_roles == ["shelving", "tech_support"]
     assert application.preferred_days == ["Weekday mornings", "Evenings"]
     assert application.background_check_consent is True
-    # Contact/skills have no columns; they must survive in the reviewer-visible text.
+    # Contact/skills/original labels have no columns; they must survive in
+    # the reviewer-visible text.
     assert "555-0100" in application.why_volunteer
     assert "Spanish" in application.why_volunteer
+    assert "Shelving & Sorting" in application.why_volunteer
     assert "I want to help." in application.why_volunteer
 
 
