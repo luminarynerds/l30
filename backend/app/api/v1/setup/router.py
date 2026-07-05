@@ -118,6 +118,11 @@ async def create_admin_account(
         password_hash=hash_password(payload.password),
         role=UserRole.SUPER_ADMIN,
         is_active=True,
+        # Fresh installs have no mail server configured yet, so there is no way
+        # for the founding admin to click a verification link. Auto-verify the
+        # wizard-created admin; login's email_verified check stays intact for
+        # every other account.
+        email_verified=True,
     )
     db.add(user)
     await db.commit()
@@ -294,12 +299,11 @@ async def save_domain(payload: DomainUpdate) -> SetupResponse:
 
 @router.post("/demo/load", response_model=SetupResponse, dependencies=[Depends(require_setup_not_complete)])
 async def load_demo_data(db: AsyncSession = Depends(get_db)) -> SetupResponse:
-    if not await is_setup_required(db):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Cannot load demo data: admin account already exists",
-        )
-
+    # Intentionally not gated on is_setup_required(): demo data and a real
+    # founding admin account must be able to coexist during the wizard (e.g.
+    # create the admin first, then load sample data to explore the system).
+    # require_setup_not_complete already prevents this from running once the
+    # wizard has been marked complete.
     seed_file = _seed_file_path()
     if seed_file is None:
         raise HTTPException(
