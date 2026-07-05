@@ -232,6 +232,11 @@ services:
       dockerfile: Dockerfile.prod
       args:
         - VITE_SENTRY_DSN=${VITE_SENTRY_DSN}
+    # Pin to the actual image the container runs (pulled from GHCR, updated via
+    # hot-cp). Without this, compose derives the name l30-frontend:latest for a
+    # build-only service, which does NOT exist -> any `compose up`/recreate of
+    # frontend fails with "No such image". Added 2026-07-05.
+    image: ghcr.io/luminarynerds/l30/frontend:latest
     container_name: l30-frontend
     environment:
       - NODE_ENV=production
