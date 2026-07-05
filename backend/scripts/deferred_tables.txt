@@ -390,7 +390,7 @@ interest_categories
 internet_policy_acceptances
 introduction_announcements
 inventory_audits
-item_copies
+## item_copies  # un-deferred 2026-07-05: checkout_service.create_checkout() queries item_copies unconditionally on every checkout (copy-count availability check, checkout_service.py:566) -- not a deferred/unused feature, missing table 500s every checkout on a fresh install (Task 9, dist-smoke)
 item_lifecycle_events
 ## job_alert_thresholds  # needed by scheduler alerting
 joint_grant_opportunities
