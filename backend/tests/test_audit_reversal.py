@@ -183,13 +183,27 @@ async def privacy_change_audit_log(test_db, target_user):
     Returns:
         AuditLog: An audit log entry for a privacy change action
     """
+    from app.models.reading_list import ReadingList
+
+    # The reversal handler looks up a real ReadingList row by resource_id
+    # and flips is_public back to the old value, so the fixture needs an
+    # actual row -- a made-up ID makes the revert legitimately fail.
+    reading_list = ReadingList(
+        user_id=target_user.id,
+        name="Test Reading List",
+        is_public=True,  # matches new_privacy below
+    )
+    test_db.add(reading_list)
+    await test_db.commit()
+    await test_db.refresh(reading_list)
+
     audit_log = AuditLog(
         admin_id=None,  # Privacy changes are user-initiated
         target_user_id=target_user.id,
         action=AuditAction.PRIVACY_CHANGE_READING_LIST,
         details={
             "resource_type": "reading_list",
-            "resource_id": 123,
+            "resource_id": reading_list.id,
             "old_privacy": "private",
             "new_privacy": "public",
             "changed_at": datetime.now(timezone.utc).isoformat(),
@@ -298,7 +312,7 @@ class TestAuditReversibilityCheck:
         data = response.json()
         assert data["audit_log_id"] == user_update_audit_log.id
         assert data["is_reversible"] is True
-        assert data["action"] == "UPDATE_USER"
+        assert data["action"] == "update_user"
         assert "reason" in data
 
     async def test_admin_can_check_if_action_is_reversible_lock_user(
@@ -321,7 +335,7 @@ class TestAuditReversibilityCheck:
         data = response.json()
         assert data["audit_log_id"] == lock_user_audit_log.id
         assert data["is_reversible"] is True
-        assert data["action"] == "LOCK_USER"
+        assert data["action"] == "lock_user"
 
     async def test_admin_can_check_if_action_is_reversible_create_user(
         self,
@@ -344,7 +358,7 @@ class TestAuditReversibilityCheck:
         data = response.json()
         assert data["audit_log_id"] == create_user_audit_log.id
         assert data["is_reversible"] is False
-        assert data["action"] == "CREATE_USER"
+        assert data["action"] == "create_user"
         assert "reason" in data
         # The reason should explain why it's not reversible
         assert "cannot" in data["reason"].lower() or "not reversible" in data["reason"].lower()
@@ -396,7 +410,7 @@ class TestRevertUserUpdateAction:
         data = response.json()
         assert data["success"] is True
         assert data["audit_log_id"] == user_update_audit_log.id
-        assert data["action"] == "UPDATE_USER"
+        assert data["action"] == "update_user"
         assert "reverted_changes" in data
 
         # Verify the user was actually reverted
@@ -469,7 +483,7 @@ class TestRevertLockUserAction:
         data = response.json()
         assert data["success"] is True
         assert data["audit_log_id"] == lock_user_audit_log.id
-        assert data["action"] == "LOCK_USER"
+        assert data["action"] == "lock_user"
 
         # Verify the user was unlocked
         asyncio.get_event_loop().run_until_complete(test_db.refresh(target_user))
@@ -501,7 +515,7 @@ class TestRevertPrivacyChangeAction:
         data = response.json()
         assert data["success"] is True
         assert data["audit_log_id"] == privacy_change_audit_log.id
-        assert data["action"] == "PRIVACY_CHANGE_READING_LIST"
+        assert data["action"] == "privacy_change_reading_list"
 
         # The reverted changes should show the privacy was restored
         assert "reverted_changes" in data
@@ -624,7 +638,7 @@ class TestAlreadyRevertedActions:
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         data = response.json()
-        assert "already" in data["detail"].lower() or "reverted" in data["detail"].lower()
+        assert "already" in data["error"]["message"].lower() or "reverted" in data["error"]["message"].lower()
 
     async def test_check_reversibility_of_already_reverted_action(
         self,
@@ -673,7 +687,7 @@ class TestNonReversibleActions:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         data = response.json()
         # Error message should indicate the action type is not reversible
-        assert "not reversible" in data["detail"].lower() or "cannot" in data["detail"].lower()
+        assert "not reversible" in data["error"]["message"].lower() or "cannot" in data["error"]["message"].lower()
 
     async def test_gdpr_deletion_action_cannot_be_reverted(
         self,
@@ -712,7 +726,7 @@ class TestNonReversibleActions:
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         data = response.json()
-        assert "not reversible" in data["detail"].lower() or "cannot" in data["detail"].lower()
+        assert "not reversible" in data["error"]["message"].lower() or "cannot" in data["error"]["message"].lower()
 
     async def test_bulk_action_cannot_be_reverted(
         self,
@@ -751,7 +765,7 @@ class TestNonReversibleActions:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         data = response.json()
         # Should indicate bulk actions cannot be reverted this way
-        assert "bulk" in data["detail"].lower() or "not reversible" in data["detail"].lower()
+        assert "bulk" in data["error"]["message"].lower() or "not reversible" in data["error"]["message"].lower()
 
 
 @pytest.mark.integration
@@ -880,11 +894,11 @@ class TestRevertableActionTypes:
         assert isinstance(data["non_reversible"], list)
 
         # UPDATE_USER and LOCK_USER should be reversible
-        assert "UPDATE_USER" in data["reversible"]
-        assert "LOCK_USER" in data["reversible"]
+        assert "update_user" in data["reversible"]
+        assert "lock_user" in data["reversible"]
 
         # CREATE_USER and GDPR actions should not be reversible
-        assert "CREATE_USER" in data["non_reversible"]
+        assert "create_user" in data["non_reversible"]
 
 
 if __name__ == "__main__":

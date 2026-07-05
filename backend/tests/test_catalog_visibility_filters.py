@@ -84,9 +84,10 @@ async def test_catalog_items_with_visibility(test_db: AsyncSession):
 async def patron_user(test_db: AsyncSession):
     """Create a test patron user."""
     user = User(
-        username="patron_user",
         email="patron@test.com",
         password_hash="hashed",
+        first_name="Patron",
+        last_name="User",
         role=UserRole.PATRON,
     )
     test_db.add(user)
@@ -98,9 +99,10 @@ async def patron_user(test_db: AsyncSession):
 async def staff_user(test_db: AsyncSession):
     """Create a test staff user."""
     user = User(
-        username="staff_user",
         email="staff@test.com",
         password_hash="hashed",
+        first_name="Staff",
+        last_name="User",
         role=UserRole.STAFF,
     )
     test_db.add(user)
@@ -112,9 +114,10 @@ async def staff_user(test_db: AsyncSession):
 async def admin_user(test_db: AsyncSession):
     """Create a test admin user."""
     user = User(
-        username="admin_user",
         email="admin@test.com",
         password_hash="hashed",
+        first_name="Admin",
+        last_name="User",
         role=UserRole.ADMIN,
     )
     test_db.add(user)

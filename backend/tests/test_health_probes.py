@@ -12,14 +12,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi import status
 
-from app.core.security import create_access_token
-
-
-@pytest.fixture
-def token(test_staff) -> str:
-    """Bearer token string for the staff fixture user."""
-    return create_access_token(subject=str(test_staff.id))
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -40,6 +32,14 @@ def _make_mock_scheduler(running: bool = True, job_count: int = 5):
         jobs.append(job)
     mock_scheduler.get_jobs.return_value = jobs
     return mock_scheduler
+
+
+@pytest.fixture
+def token(test_staff):
+    """Staff auth token -- health/readiness/dashboard endpoints require staff."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
 
 
 # ---------------------------------------------------------------------------
@@ -80,9 +80,10 @@ class TestReadinessProbe:
         )
         # May be 200 or 503 depending on dependencies, but structure should be consistent
         data = response.json()
-        # If 503, the detail field contains the response
+        # A 503 is wrapped by the generic HTTPException handler, which nests
+        # the raised `detail` payload at error.message, not top-level "detail".
         if response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-            data = data.get("detail", data)
+            data = data["error"]["message"]
         assert "checks" in data
         checks = data["checks"]
         assert "database" in checks
@@ -98,7 +99,7 @@ class TestReadinessProbe:
         )
         data = response.json()
         if response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE:
-            data = data.get("detail", data)
+            data = data["error"]["message"]
         db_check = data["checks"]["database"]
         assert "response_time_ms" in db_check
         assert "status" in db_check
@@ -178,16 +179,19 @@ class TestSchedulerCheck:
     """Tests for the internal _check_scheduler helper."""
 
     async def test_scheduler_none_returns_disabled(self):
-        """When scheduler is None, status should be disabled."""
-        # _check_scheduler is async (source change); the old outer
-        # `patch("app.api.v1.health._check_scheduler")` shadowed the real
-        # function with a MagicMock, so the "direct" call below never actually
-        # exercised it. Dropped to match the sibling tests in this class.
+        """When scheduler is None and no lock file exists, status is unhealthy.
+
+        _check_scheduler only reports "disabled" when
+        settings.scheduler_enabled is False; the test env leaves that at its
+        default of True, so a None scheduler with no lock file at
+        /tmp/.lsc_scheduler.lock falls through to the "lock file not found"
+        branch, which reports "unhealthy".
+        """
         from app.api.v1.health import _check_scheduler
 
         with patch("app.services.schedulers.main.get_scheduler", return_value=None):
             result = await _check_scheduler()
-            assert result["status"] == "disabled"
+            assert result["status"] == "unhealthy"
 
     async def test_scheduler_running_returns_healthy(self):
         """When scheduler is running with jobs, status should be healthy."""
@@ -240,14 +244,17 @@ class TestRootHealthEndpoint:
     """Tests for the root /health endpoint in main.py."""
 
     async def test_root_health_returns_healthy(self, client):
-        """Root health check returns 200 with status healthy."""
+        """Root health check returns 200 with status healthy.
+
+        This is the bare /health route defined directly in app/main.py (not
+        the fuller /api/v1/health router), and it intentionally returns a
+        minimal payload with no timestamp or version.
+        """
         response = await client.get("/health")
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "healthy"
         assert data["service"] == "l30-library"
-        assert "timestamp" in data
-        assert "version" in data
 
 
 class TestHealthTrustedHostExempt:

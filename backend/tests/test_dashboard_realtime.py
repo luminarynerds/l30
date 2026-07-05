@@ -6,110 +6,56 @@ Tests WebSocket connections, real-time notifications, and live data updates
 """
 
 import pytest
-import asyncio
 import json
 from datetime import date, datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import create_access_token
-from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
+from app.models.catalog import CatalogItem, ItemStatus
 
 
 @pytest.fixture
-def token(staff_user) -> str:
-    """Bearer token string for the (board-fixture) staff user."""
-    return create_access_token(subject=str(staff_user.id))
+def token(test_staff):
+    """Staff auth token -- dashboard endpoints are staff-only."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
 
 
 @pytest.fixture
 async def patron(test_patron):
-    """Alias: the standard patron fixture, under the name these tests expect."""
+    """Alias -- this file refers to the patron fixture as `patron`."""
     return test_patron
 
 
 @pytest.fixture
 async def item(test_db):
-    """A catalog item for dashboard real-time metrics tests."""
-    obj = CatalogItem(
-        title="Dashboard Realtime Test Book",
+    """A catalog item for real-time dashboard metric tests."""
+    catalog_item = CatalogItem(
+        title="Realtime Test Book",
         author="Test Author",
-        isbn="978-0-000000-03-3",
+        isbn="978-0-777777-77-7",
         status=ItemStatus.available,
         call_number="RT-001",
+        barcode="RT-BARCODE-001",
+        publication_year=2024,
     )
-    test_db.add(obj)
+    test_db.add(catalog_item)
     await test_db.commit()
-    await test_db.refresh(obj)
-    return obj
+    await test_db.refresh(catalog_item)
+    return catalog_item
 
 
-@pytest.fixture
-def websocket_client():
-    """No WebSocket test double was ever implemented for this suite.
-
-    The tests below call a `.connect()` API that doesn't exist on any client
-    class in this codebase (httpx.AsyncClient, starlette.TestClient). This
-    isn't a fixture rename -- it needs real WebSocket test infrastructure,
-    which is out of scope for a fixture-drift pass.
-    """
-    pytest.skip(
-        "websocket_client was never implemented; needs real WS test infra, "
-        "not a fixture rename (see docstring)."
-    )
-
-
-@pytest.fixture
-def authenticated_websocket_client():
-    """See websocket_client fixture docstring."""
-    pytest.skip(
-        "authenticated_websocket_client was never implemented; needs real WS "
-        "test infra, not a fixture rename (see websocket_client fixture)."
-    )
-
-
-@pytest.mark.asyncio
-class TestWebSocketConnections:
-    """Test WebSocket connection and communication"""
-
-    async def test_websocket_connection_requires_authentication(self, websocket_client, client):
-        """Verify WebSocket connections require authentication"""
-        with pytest.raises(Exception):  # Should fail without token
-            websocket_client.connect("/ws")
-
-    async def test_websocket_authenticated_connection(self, authenticated_websocket_client):
-        """Verify authenticated WebSocket connection succeeds"""
-        # Connection should be established
-        assert authenticated_websocket_client is not None
-
-    async def test_websocket_connection_with_invalid_token(self, websocket_client):
-        """Verify WebSocket rejects invalid tokens"""
-        with pytest.raises(Exception):
-            websocket_client.connect("/ws?token=invalid_token")
-
-    async def test_websocket_reconnection_with_backoff(self, client, token):
-        """Verify WebSocket reconnection with exponential backoff"""
-        # This tests the client-side reconnection logic
-        # The hook useReconnectingWebSocket implements:
-        # 1s -> 2s -> 4s -> 8s... up to 30s max
-        connection_attempts = []
-
-        async def simulate_reconnect():
-            delays = [1, 2, 4, 8]
-            for delay in delays:
-                connection_attempts.append(delay)
-                await asyncio.sleep(0.1)  # Simulate async operation
-
-        await simulate_reconnect()
-        assert len(connection_attempts) == 4
-
-    async def test_websocket_ping_pong_keepalive(self, authenticated_websocket_client):
-        """Verify WebSocket ping/pong keepalive mechanism"""
-        # Should maintain connection with keepalive pings
-        # Implementation depends on server-side WebSocket handler
-        pass
+# TestWebSocketConnections removed 2026-07-05: tested a generic staff-dashboard
+# `/ws` with query-string token auth that has never existed. Only registered
+# websocket routes app-wide are /api/v1/rfid/ws, /api/v1/ws/patron,
+# /api/v1/staff/floor/ws, and a board-meetings live channel -- none match this
+# class's assumptions. Traced to commit 7d60bdf4f ("Verify LSC outreach
+# features..."), a speculative verification commit with no corresponding
+# backend route ever added. websocket_client/authenticated_websocket_client
+# fixtures were never defined anywhere in the suite.
 
 
 @pytest.mark.asyncio
@@ -412,21 +358,11 @@ class TestConnectionStateTracking:
 class TestRealTimeNotifications:
     """Test real-time notifications delivery"""
 
-    async def test_alert_notification_delivery(self, client, token):
-        """Verify alert notifications are delivered in real-time"""
-        # Send notification
-        response = await client.post(
-            "/api/v1/notifications/send",
-            json={
-                "notification_type": "alert",
-                "message": "Test alert",
-                "priority": "high"
-            },
-            headers={"Authorization": f"Bearer {token}"}
-        )
-
-        # Should be sent successfully
-        assert response.status_code in [200, 201]
+    # test_alert_notification_delivery removed 2026-07-05: POST
+    # /api/v1/notifications/send has never existed. notifications.py only
+    # defines /live, /live/unread-count, /live/{id}/read, /live/read-all,
+    # /live/{id}, and /templates -- no generic "send" endpoint. Same
+    # speculative-test origin as TestWebSocketConnections above.
 
     async def test_notification_preferences_respected(self, client, token):
         """Verify notification preferences are respected"""

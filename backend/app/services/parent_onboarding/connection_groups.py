@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 
 from ...models.parent_onboarding import (
     GroupMemberStatus,
+    MeetingFrequency,
     ParentConnectionGroup,
     ParentConnectionGroupMeeting,
     ParentConnectionGroupMember,
@@ -83,7 +84,7 @@ class ConnectionGroupService:
         override_justification: Optional[str] = None,
         caller_is_facilitator_or_admin: bool = False,
     ) -> dict:
-        from ..models.user import User as _User  # local import; user model
+        from ...models.user import User as _User  # local import; user model
 
         group = await ConnectionGroupService.get_group(db, group_id)
         if not group:
@@ -227,7 +228,7 @@ class ConnectionGroupService:
     async def list_members(
         db: AsyncSession, group_id: int
     ) -> list[dict]:
-        from ..models.user import User as _User
+        from ...models.user import User as _User
         q = (
             select(ParentConnectionGroupMember)
             .where(
@@ -284,7 +285,7 @@ class ConnectionGroupService:
         request_message: Optional[str] = None,
         consent_to_share_contact: bool = False,
     ) -> dict:
-        from ..models.user import User as _User
+        from ...models.user import User as _User
 
         group = await ConnectionGroupService.get_group(db, group_id)
         if not group:
@@ -357,7 +358,7 @@ class ConnectionGroupService:
     async def list_approval_queue(
         db: AsyncSession, group_id: int
     ) -> dict:
-        from ..models.user import User as _User
+        from ...models.user import User as _User
         from datetime import datetime as _dt, timezone as _tz
 
         group = await ConnectionGroupService.get_group(db, group_id)
@@ -765,7 +766,7 @@ class ConnectionGroupService:
     async def active_member_emails(
         db: AsyncSession, group_id: int
     ) -> list[tuple[int, str, str]]:
-        from ..models.user import User as _User
+        from ...models.user import User as _User
         q = (
             select(ParentConnectionGroupMember.patron_id, _User.email, _User.first_name)
             .join(_User, _User.id == ParentConnectionGroupMember.patron_id)

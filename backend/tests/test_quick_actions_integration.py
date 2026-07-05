@@ -11,45 +11,49 @@ from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import create_access_token
 from app.models.user import User, UserRole
 from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus
 
 
 @pytest.fixture
-def token(staff_user) -> str:
-    """Bearer token string for the (board-fixture) staff user."""
-    return create_access_token(subject=str(staff_user.id))
+def token(test_staff):
+    """Staff auth token -- quick actions are staff-only."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
+
+
+@pytest.fixture
+def user_token(test_patron):
+    """Non-staff (patron) auth token for permission-denial tests."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_patron.id, email=test_patron.email)
 
 
 @pytest.fixture
 async def patron(test_patron):
-    """Alias: the standard patron fixture, under the name these tests expect."""
+    """Alias -- this file refers to the patron fixture as `patron`."""
     return test_patron
 
 
 @pytest.fixture
-def user_token(patron) -> str:
-    """Bearer token string for a non-staff (patron) user."""
-    return create_access_token(subject=str(patron.id))
-
-
-@pytest.fixture
 async def item(test_db):
-    """A barcoded catalog item for checkout/checkin quick-action tests."""
-    obj = CatalogItem(
+    """A catalog item with a barcode set, for barcode-driven quick actions."""
+    catalog_item = CatalogItem(
         title="Quick Action Test Book",
         author="Test Author",
-        isbn="978-0-000000-01-1",
+        isbn="978-0-999999-99-9",
         status=ItemStatus.available,
         call_number="QA-001",
         barcode="QA-BARCODE-001",
+        publication_year=2024,
     )
-    test_db.add(obj)
+    test_db.add(catalog_item)
     await test_db.commit()
-    await test_db.refresh(obj)
-    return obj
+    await test_db.refresh(catalog_item)
+    return catalog_item
 
 
 @pytest.mark.asyncio
@@ -67,11 +71,8 @@ class TestCheckoutQuickAction:
     ):
         """Verify checkout action succeeds with valid patron and item"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": patron.id,
-                "item_barcode": item.barcode
-            },
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -84,11 +85,8 @@ class TestCheckoutQuickAction:
     async def test_checkout_action_fails_with_invalid_patron(self, client, token, item):
         """Verify checkout fails with invalid patron"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": 99999,  # Invalid ID
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/patrons/99999/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -105,11 +103,8 @@ class TestCheckoutQuickAction:
     ):
         """Verify checkout fails with invalid item"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": patron.id,
-                "item_barcode": "INVALID_BARCODE_12345"
-            },
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": "INVALID_BARCODE_12345"},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -141,11 +136,8 @@ class TestCheckoutQuickAction:
         await db_session.commit()
 
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": blocked_patron.id,
-                "item_barcode": item.barcode
-            },
+            f"/api/v1/staff/patrons/{blocked_patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -177,11 +169,8 @@ class TestCheckoutQuickAction:
 
         # Try to checkout same item again
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": patron.id,
-                "item_barcode": item.barcode
-            },
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -210,11 +199,8 @@ class TestCheckoutQuickAction:
 
         # Perform checkout
         await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": patron.id,
-                "item_barcode": item.barcode
-            },
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -255,10 +241,8 @@ class TestCheckinQuickAction:
 
         # Then checkin
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -267,14 +251,13 @@ class TestCheckinQuickAction:
     async def test_checkin_action_fails_with_invalid_item(self, client, token):
         """Verify checkin fails with invalid item"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": "INVALID_BARCODE_12345"
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": "INVALID_BARCODE_12345"},
             headers={"Authorization": f"Bearer {token}"}
         )
 
-        assert response.status_code == status.HTTP_404_NOT_FOUND
+        # checkin-barcode wraps any lookup failure in a generic 400, not 404
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
 
     async def test_checkin_action_handles_already_checked_in_item(
         self,
@@ -285,10 +268,8 @@ class TestCheckinQuickAction:
         """Verify checkin handles already checked-in items gracefully"""
         # Try to checkin item that's not checked out
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -328,10 +309,8 @@ class TestCheckinQuickAction:
 
         # Perform checkin
         await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -368,10 +347,8 @@ class TestCheckinQuickAction:
 
         # Perform checkin
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -390,7 +367,7 @@ class TestPatronLookupQuickAction:
     ):
         """Verify patron lookup by email works"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -398,7 +375,7 @@ class TestPatronLookupQuickAction:
         data = response.json()
 
         # Should find the patron
-        assert 'results' in data or len(data) > 0
+        assert 'patrons' in data or len(data) > 0
 
     async def test_patron_lookup_by_name(
         self,
@@ -408,7 +385,7 @@ class TestPatronLookupQuickAction:
     ):
         """Verify patron lookup by name works"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.first_name}",
+            f"/api/v1/staff/patrons?search={patron.first_name}",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -416,7 +393,7 @@ class TestPatronLookupQuickAction:
         data = response.json()
 
         # Should find the patron
-        assert 'results' in data or len(data) > 0
+        assert 'patrons' in data or len(data) > 0
 
     async def test_patron_lookup_returns_patron_details(
         self,
@@ -426,7 +403,7 @@ class TestPatronLookupQuickAction:
     ):
         """Verify patron lookup returns necessary details"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -434,7 +411,7 @@ class TestPatronLookupQuickAction:
         data = response.json()
 
         # Should include patron ID and name for quick actions
-        result = data.get('results', data)[0] if isinstance(data, dict) else data[0]
+        result = data.get('patrons', data)[0] if isinstance(data, dict) else data[0]
         assert 'id' in result or 'patron_id' in result
         assert 'email' in result or 'first_name' in result
 
@@ -445,7 +422,7 @@ class TestPatronLookupQuickAction:
     ):
         """Verify patron lookup handles no results gracefully"""
         response = await client.get(
-            "/api/v1/staff/patrons/search?query=nonexistent_email_12345@test.com",
+            "/api/v1/staff/patrons?search=nonexistent_email_12345@test.com",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -453,7 +430,7 @@ class TestPatronLookupQuickAction:
         data = response.json()
 
         # Should return empty results, not error
-        results = data.get('results', data)
+        results = data.get('patrons', data)
         assert len(results) == 0
 
     async def test_patron_lookup_pagination(
@@ -464,7 +441,7 @@ class TestPatronLookupQuickAction:
     ):
         """Verify patron lookup supports pagination"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.first_name}&limit=10&offset=0",
+            f"/api/v1/staff/patrons?search={patron.first_name}&limit=10&offset=0",
             headers={"Authorization": f"Bearer {token}"}
         )
 
@@ -478,14 +455,14 @@ class TestPatronLookupQuickAction:
     ):
         """Verify patron lookup doesn't expose sensitive data"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
 
-        result = data.get('results', data)[0] if isinstance(data, dict) else data[0]
+        result = data.get('patrons', data)[0] if isinstance(data, dict) else data[0]
 
         # Should not include password or sensitive data
         assert 'password_hash' not in result
@@ -506,11 +483,8 @@ class TestQuickActionPermissions:
     ):
         """Verify checkout requires staff role"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": patron.id,
-                "item_barcode": item.barcode
-            },
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {user_token}"}
         )
 
@@ -524,10 +498,8 @@ class TestQuickActionPermissions:
     ):
         """Verify checkin requires staff role"""
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {user_token}"}
         )
 
@@ -540,7 +512,7 @@ class TestQuickActionPermissions:
     ):
         """Verify patron lookup requires authentication"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}"
+            f"/api/v1/staff/patrons?search={patron.email}"
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -553,7 +525,7 @@ class TestQuickActionPermissions:
     ):
         """Verify patron lookup requires staff role"""
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {user_token}"}
         )
 
@@ -576,11 +548,8 @@ class TestQuickActionPerformance:
 
         start = time.time()
         response = await client.post(
-            "/api/v1/staff/circulation/checkout",
-            json={
-                "patron_id": patron.id,
-                "item_barcode": item.barcode
-            },
+            f"/api/v1/staff/patrons/{patron.id}/quick-checkout",
+            json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
         elapsed = time.time() - start
@@ -613,10 +582,8 @@ class TestQuickActionPerformance:
 
         start = time.time()
         response = await client.post(
-            "/api/v1/staff/circulation/checkin",
-            json={
-                "item_barcode": item.barcode
-            },
+            "/api/v1/staff/checkin-barcode",
+            params={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
         )
         elapsed = time.time() - start
@@ -636,7 +603,7 @@ class TestQuickActionPerformance:
 
         start = time.time()
         response = await client.get(
-            f"/api/v1/staff/patrons/search?query={patron.email}",
+            f"/api/v1/staff/patrons?search={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
         elapsed = time.time() - start
