@@ -29,6 +29,13 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'book-open': BookOpen,
 }
 
+// DB complexity_level values: easy | moderate | complex
+const COMPLEXITY_LABEL_KEYS: Record<string, { key: string; fallback: string }> = {
+  easy: { key: 'components.legal.legalCollectionCard.complexityEasy', fallback: 'Easy' },
+  moderate: { key: 'components.legal.legalCollectionCard.complexityModerate', fallback: 'Moderate' },
+  complex: { key: 'components.legal.legalCollectionCard.complexityComplex', fallback: 'Complex' },
+}
+
 interface LegalCollectionCardProps {
   collection: LegalCollection
   onViewClick?: () => void
@@ -145,7 +152,12 @@ export default function LegalCollectionCard({
 
               <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                 <Zap className="w-4 h-4" />
-                <span className="capitalize">{collection.complexity_level || t('components.legal.legalCollectionCard.intermediate', 'intermediate')}</span>
+                <span className="capitalize">{(() => {
+                  const label = COMPLEXITY_LABEL_KEYS[collection.complexity_level ?? '']
+                  return label
+                    ? t(label.key, label.fallback)
+                    : collection.complexity_level || t('components.legal.legalCollectionCard.intermediate', 'intermediate')
+                })()}</span>
               </div>
 
               <div className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/20 rounded">
