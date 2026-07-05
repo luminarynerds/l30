@@ -162,7 +162,7 @@ class TestJourneyAnalyticsEndpoints:
         dropoff_events: list,
     ):
         """Test getting the complete analytics dashboard."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys",
             headers={"Authorization": f"Bearer {staff_user.id}"},
             params={"hours": 24},
@@ -189,7 +189,7 @@ class TestJourneyAnalyticsEndpoints:
         journey_events: list,
     ):
         """Test getting funnel metrics for a specific journey."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/funnel",
             headers={"Authorization": f"Bearer {staff_user.id}"},
             params={"hours": 24},
@@ -222,7 +222,7 @@ class TestJourneyAnalyticsEndpoints:
         journey_events: list,
     ):
         """Test filtering funnel by device type."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/funnel",
             headers={"Authorization": f"Bearer {staff_user.id}"},
             params={"hours": 24, "device": "mobile"},
@@ -243,7 +243,7 @@ class TestJourneyAnalyticsEndpoints:
         dropoff_events: list,
     ):
         """Test getting drop-off analysis for a journey."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/dropoffs",
             headers={"Authorization": f"Bearer {staff_user.id}"},
             params={"hours": 24},
@@ -275,7 +275,7 @@ class TestJourneyAnalyticsEndpoints:
         journey_events: list,
     ):
         """Test getting segmented metrics."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/search_to_hold/segments",
             headers={"Authorization": f"Bearer {staff_user.id}"},
             params={"hours": 24},
@@ -303,7 +303,7 @@ class TestJourneyAnalyticsEndpoints:
         regression_alerts: list,
     ):
         """Test getting active regression alerts."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/alerts/active",
             headers={"Authorization": f"Bearer {staff_user.id}"},
         )
@@ -328,7 +328,7 @@ class TestJourneyAnalyticsEndpoints:
         regression_alerts: list,
     ):
         """Test filtering alerts by journey."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/alerts/active",
             headers={"Authorization": f"Bearer {staff_user.id}"},
             params={"journey_id": "search_to_hold"},
@@ -348,7 +348,7 @@ class TestJourneyAnalyticsEndpoints:
         staff_user: User,
     ):
         """Test requesting invalid journey type."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/invalid_journey/funnel",
             headers={"Authorization": f"Bearer {staff_user.id}"},
         )
@@ -361,7 +361,7 @@ class TestJourneyAnalyticsEndpoints:
         client: TestClient,
     ):
         """Test that non-staff users cannot access endpoints."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys",
             headers={"Authorization": "Bearer invalid_token"},
         )
@@ -375,7 +375,7 @@ class TestJourneyAnalyticsEndpoints:
         staff_user: User,
     ):
         """Test analytics health check endpoint."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/analytics/journeys/health",
             headers={"Authorization": f"Bearer {staff_user.id}"},
         )

@@ -36,13 +36,13 @@ async def test_fine_12_dollars(test_db, test_patron):
     return fine
 
 
-def get_auth_headers(client, email: str, password: str) -> dict:
+async def get_auth_headers(client, email: str, password: str) -> dict:
     """Get authentication headers for a user."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     assert response.status_code == 200
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
@@ -63,10 +63,10 @@ class TestPartialPaymentEndpoint:
         - Fine status should be 'partial'
         """
         # Get staff authentication
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         # Make partial payment of $5.00
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 5.00,
@@ -118,10 +118,10 @@ class TestPartialPaymentEndpoint:
         - FinePaymentHistory should have 2 records
         - Fine should be marked as paid
         """
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         # First partial payment of $5.00
-        response1 = client.post(
+        response1 = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 5.00,
@@ -141,7 +141,7 @@ class TestPartialPaymentEndpoint:
         assert test_fine_12_dollars.status == FineStatus.partial
 
         # Second partial payment of $7.00 (remaining balance)
-        response2 = client.post(
+        response2 = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 7.00,
@@ -188,10 +188,10 @@ class TestPartialPaymentEndpoint:
 
     async def test_payment_exceeding_balance_rejected(self, client, test_staff, test_staff_data, test_fine_12_dollars):
         """Test that a payment exceeding the remaining balance is rejected."""
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         # Try to pay more than the balance
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 15.00,
@@ -205,7 +205,7 @@ class TestPartialPaymentEndpoint:
 
     async def test_payment_on_already_paid_fine_rejected(self, client, test_db, test_staff, test_staff_data, test_fine_12_dollars):
         """Test that a payment on an already-paid fine is rejected."""
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         # Mark fine as paid
         test_fine_12_dollars.status = FineStatus.paid
@@ -213,7 +213,7 @@ class TestPartialPaymentEndpoint:
         await test_db.commit()
 
         # Try to make another payment
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 5.00,
@@ -227,14 +227,14 @@ class TestPartialPaymentEndpoint:
 
     async def test_payment_on_waived_fine_rejected(self, client, test_db, test_staff, test_staff_data, test_fine_12_dollars):
         """Test that a payment on a waived fine is rejected."""
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         # Mark fine as waived
         test_fine_12_dollars.status = FineStatus.waived
         await test_db.commit()
 
         # Try to make a payment
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 5.00,
@@ -248,9 +248,9 @@ class TestPartialPaymentEndpoint:
 
     async def test_payment_on_nonexistent_fine_returns_404(self, client, test_staff, test_staff_data):
         """Test that payment on a nonexistent fine returns 404."""
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/fines/99999/partial-payment",
             json={
                 "amount": 5.00,
@@ -263,9 +263,9 @@ class TestPartialPaymentEndpoint:
 
     async def test_payment_requires_staff_role(self, client, test_patron, test_user_data, test_fine_12_dollars):
         """Test that payment endpoint requires staff role."""
-        headers = get_auth_headers(client, test_user_data["email"], test_user_data["password"])
+        headers = await get_auth_headers(client, test_user_data["email"], test_user_data["password"])
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{test_fine_12_dollars.id}/partial-payment",
             json={
                 "amount": 5.00,
@@ -278,7 +278,7 @@ class TestPartialPaymentEndpoint:
 
     async def test_multiple_payment_methods(self, client, test_db, test_staff, test_staff_data, test_patron):
         """Test that different payment methods are correctly recorded."""
-        headers = get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
+        headers = await get_auth_headers(client, test_staff_data["email"], test_staff_data["password"])
 
         # Create multiple fines
         payment_methods_to_test = [
@@ -303,7 +303,7 @@ class TestPartialPaymentEndpoint:
             await test_db.refresh(fine)
 
             # Make payment
-            response = client.post(
+            response = await client.post(
                 f"/api/v1/staff/fines/{fine.id}/partial-payment",
                 json={
                     "amount": 5.00,

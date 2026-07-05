@@ -275,13 +275,13 @@ async def test_item_with_hold_for_other_patron(test_db, test_patron):
     return {"item": item, "hold": hold, "other_patron": other_patron}
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -303,12 +303,12 @@ class TestStaffCheckoutBarcodeScanning:
         self, client, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
     ):
         """Test successful staff checkout using barcode."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -324,12 +324,12 @@ class TestStaffCheckoutBarcodeScanning:
         self, client, test_staff, test_staff_data, test_patron, test_catalog_item_codabar
     ):
         """Test staff checkout with Codabar format barcode."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": test_catalog_item_codabar.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -342,12 +342,12 @@ class TestStaffCheckoutBarcodeScanning:
         self, client, test_staff, test_staff_data, test_patron, test_catalog_item_code39
     ):
         """Test staff checkout with Code 39 format barcode."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": test_catalog_item_code39.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -360,12 +360,12 @@ class TestStaffCheckoutBarcodeScanning:
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test staff checkout fails with non-existent barcode."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": "NONEXISTENT-BARCODE-XYZ",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -389,9 +389,9 @@ class TestStaffCheckoutBarcodeScanning:
         test_db.add(checkout)
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkin_data = {"barcode": test_catalog_item_with_barcode.barcode}
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkin-barcode",
             json=checkin_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -405,9 +405,9 @@ class TestStaffCheckoutBarcodeScanning:
         self, client, test_staff, test_staff_data, test_catalog_item_with_barcode
     ):
         """Test staff checkin by barcode fails when no active checkout."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkin_data = {"barcode": test_catalog_item_with_barcode.barcode}
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkin-barcode",
             json=checkin_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -429,12 +429,12 @@ class TestStaffCheckoutManualEntry:
         self, client, test_staff, test_staff_data, test_patron, test_catalog_item_with_barcode
     ):
         """Test staff checkout by manually entering patron ID and barcode."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -447,12 +447,12 @@ class TestStaffCheckoutManualEntry:
         self, client, test_staff, test_staff_data, test_catalog_item_with_barcode
     ):
         """Test checkout fails when manually entered patron ID doesn't exist."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": 99999,  # Non-existent patron
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -476,12 +476,12 @@ class TestStaffCheckoutManualEntry:
         test_db.add(checkout)
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -506,8 +506,8 @@ class TestStaffCheckoutManualEntry:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/checkin/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -529,12 +529,12 @@ class TestStaffCheckoutOverrides:
         self, client, test_staff, test_staff_data, test_suspended_patron, test_catalog_item_with_barcode
     ):
         """Test staff CAN checkout for a suspended patron (override allowed)."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_suspended_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -549,12 +549,12 @@ class TestStaffCheckoutOverrides:
         self, client, test_staff, test_staff_data, test_blocked_patron, test_catalog_item_with_barcode
     ):
         """Test staff CANNOT checkout for a blocked patron (no override)."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_blocked_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -568,12 +568,12 @@ class TestStaffCheckoutOverrides:
         self, client, test_staff, test_staff_data, test_deceased_patron, test_catalog_item_with_barcode
     ):
         """Test staff CANNOT checkout for a deceased patron (no override)."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_deceased_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -601,12 +601,12 @@ class TestStaffCheckoutOverrides:
         await test_db.commit()
         await test_db.refresh(inactive_patron)
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": inactive_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -631,8 +631,8 @@ class TestStaffCheckoutOverrides:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -660,12 +660,12 @@ class TestStaffCheckoutOverrides:
         await test_db.commit()
         await test_db.refresh(expired_card_patron)
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": expired_card_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -690,12 +690,12 @@ class TestStaffCheckoutWithHolds:
         item = test_item_with_ready_hold["item"]
         hold = test_item_with_ready_hold["hold"]
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": item.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -712,12 +712,12 @@ class TestStaffCheckoutWithHolds:
         """Test that checkout is blocked when item is on hold for a different patron."""
         item = test_item_with_hold_for_other_patron["item"]
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkout_data = {
             "patron_id": test_patron.id,  # Try to checkout for different patron
             "barcode": item.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -745,8 +745,8 @@ class TestStaffCheckoutWithHolds:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/checkin/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -776,9 +776,9 @@ class TestStaffCheckoutWithHolds:
         test_db.add(checkout)
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         checkin_data = {"barcode": item.barcode}
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkin-barcode",
             json=checkin_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -833,8 +833,8 @@ class TestStaffCheckoutWithHolds:
 
         # Staff can override renew even with holds
         original_due_date = checkout.due_date
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -863,8 +863,8 @@ class TestStaffCheckoutWithHolds:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/checkin/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -892,8 +892,8 @@ class TestStaffCheckoutWithHolds:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/checkin/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -920,14 +920,14 @@ class TestStaffCheckoutEdgeCases:
             "username": test_user_data["email"],
             "password": test_user_data["password"],
         }
-        response = client.post("/api/v1/auth/login", data=login_data)
+        response = await client.post("/api/v1/auth/login", json=login_data)
         token = response.json()["access_token"]
 
         checkout_data = {
             "patron_id": test_patron.id,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json=checkout_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -940,7 +940,7 @@ class TestStaffCheckoutEdgeCases:
             "patron_id": 1,
             "barcode": test_catalog_item_with_barcode.barcode,
         }
-        response = client.post("/api/v1/staff/checkout", json=checkout_data)
+        response = await client.post("/api/v1/staff/checkout", json=checkout_data)
         assert response.status_code == 401
 
     async def test_checkin_already_returned_fails(
@@ -960,8 +960,8 @@ class TestStaffCheckoutEdgeCases:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/checkin/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -985,8 +985,8 @@ class TestStaffCheckoutEdgeCases:
         await test_db.commit()
         await test_db.refresh(checkout)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -996,8 +996,8 @@ class TestStaffCheckoutEdgeCases:
         self, client, test_staff, test_staff_data
     ):
         """Test checkin fails for non-existent checkout ID."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             "/api/v1/staff/checkin/99999",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1020,10 +1020,10 @@ class TestStaffCheckoutEdgeCases:
         test_db.add(checkout)
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Test with patron filter
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/checkouts?patron_id={test_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1058,7 +1058,7 @@ class TestStaffCheckoutEdgeCases:
         for item in items:
             await test_db.refresh(item)
 
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Checkout all items
         for item in items:
@@ -1066,7 +1066,7 @@ class TestStaffCheckoutEdgeCases:
                 "patron_id": test_patron.id,
                 "barcode": item.barcode,
             }
-            response = client.post(
+            response = await client.post(
                 "/api/v1/staff/checkout",
                 json=checkout_data,
                 headers={"Authorization": f"Bearer {token}"},
@@ -1074,7 +1074,7 @@ class TestStaffCheckoutEdgeCases:
             assert response.status_code == 200
 
         # Verify all checkouts exist
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/checkouts?patron_id={test_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )

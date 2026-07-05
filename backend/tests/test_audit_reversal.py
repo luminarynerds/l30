@@ -277,7 +277,7 @@ async def reverted_audit_log(test_db, test_admin, target_user):
 class TestAuditReversibilityCheck:
     """Test the endpoint that checks if an audit action is reversible."""
 
-    def test_admin_can_check_if_action_is_reversible_user_update(
+    async def test_admin_can_check_if_action_is_reversible_user_update(
         self,
         client: TestClient,
         test_admin,
@@ -289,7 +289,7 @@ class TestAuditReversibilityCheck:
         USER_UPDATE actions should be marked as reversible since the old
         values are stored in the audit log and can be restored.
         """
-        response = client.get(
+        response = await client.get(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -301,7 +301,7 @@ class TestAuditReversibilityCheck:
         assert data["action"] == "UPDATE_USER"
         assert "reason" in data
 
-    def test_admin_can_check_if_action_is_reversible_lock_user(
+    async def test_admin_can_check_if_action_is_reversible_lock_user(
         self,
         client: TestClient,
         test_admin,
@@ -312,7 +312,7 @@ class TestAuditReversibilityCheck:
 
         LOCK_USER actions should be reversible since the user can be unlocked.
         """
-        response = client.get(
+        response = await client.get(
             f"/api/v1/admin/audit/{lock_user_audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -323,7 +323,7 @@ class TestAuditReversibilityCheck:
         assert data["is_reversible"] is True
         assert data["action"] == "LOCK_USER"
 
-    def test_admin_can_check_if_action_is_reversible_create_user(
+    async def test_admin_can_check_if_action_is_reversible_create_user(
         self,
         client: TestClient,
         test_admin,
@@ -335,7 +335,7 @@ class TestAuditReversibilityCheck:
         CREATE_USER actions should NOT be reversible since we cannot
         un-create a user through reversal (use delete instead).
         """
-        response = client.get(
+        response = await client.get(
             f"/api/v1/admin/audit/{create_user_audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -349,13 +349,13 @@ class TestAuditReversibilityCheck:
         # The reason should explain why it's not reversible
         assert "cannot" in data["reason"].lower() or "not reversible" in data["reason"].lower()
 
-    def test_check_reversible_nonexistent_audit_log(
+    async def test_check_reversible_nonexistent_audit_log(
         self,
         client: TestClient,
         admin_token,
     ):
         """Test checking reversibility of a non-existent audit log returns 404."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/admin/audit/99999/reversible",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -367,7 +367,7 @@ class TestAuditReversibilityCheck:
 class TestRevertUserUpdateAction:
     """Test reverting USER_UPDATE actions."""
 
-    def test_admin_can_revert_user_update_action(
+    async def test_admin_can_revert_user_update_action(
         self,
         client: TestClient,
         test_db,
@@ -387,7 +387,7 @@ class TestRevertUserUpdateAction:
         target_user.phone = "555-1111"
         asyncio.get_event_loop().run_until_complete(test_db.commit())
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -404,7 +404,7 @@ class TestRevertUserUpdateAction:
         # Note: The actual field values depend on implementation
         # The reversal should restore old values from the audit log
 
-    def test_revert_user_update_creates_reversal_audit_log(
+    async def test_revert_user_update_creates_reversal_audit_log(
         self,
         client: TestClient,
         test_db,
@@ -423,7 +423,7 @@ class TestRevertUserUpdateAction:
         target_user.phone = "555-1111"
         asyncio.get_event_loop().run_until_complete(test_db.commit())
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -440,7 +440,7 @@ class TestRevertUserUpdateAction:
 class TestRevertLockUserAction:
     """Test reverting LOCK_USER actions."""
 
-    def test_admin_can_revert_lock_user_action(
+    async def test_admin_can_revert_lock_user_action(
         self,
         client: TestClient,
         test_db,
@@ -460,7 +460,7 @@ class TestRevertLockUserAction:
         asyncio.get_event_loop().run_until_complete(test_db.refresh(target_user))
         assert target_user.locked_until is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{lock_user_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -480,7 +480,7 @@ class TestRevertLockUserAction:
 class TestRevertPrivacyChangeAction:
     """Test reverting privacy change actions."""
 
-    def test_admin_can_revert_privacy_change_action(
+    async def test_admin_can_revert_privacy_change_action(
         self,
         client: TestClient,
         test_admin,
@@ -492,7 +492,7 @@ class TestRevertPrivacyChangeAction:
         After reverting a privacy change, the privacy setting should be
         restored to its previous value (old_privacy in the audit log).
         """
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{privacy_change_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -511,7 +511,7 @@ class TestRevertPrivacyChangeAction:
 class TestRevertAccessControl:
     """Test access control for revert endpoints."""
 
-    def test_staff_cannot_access_revert_endpoint(
+    async def test_staff_cannot_access_revert_endpoint(
         self,
         client: TestClient,
         test_staff,
@@ -523,14 +523,14 @@ class TestRevertAccessControl:
         Only ADMIN and SUPER_ADMIN should be able to revert audit actions.
         STAFF should receive a 403 Forbidden response.
         """
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {staff_token}"},
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
-    def test_staff_cannot_check_reversibility(
+    async def test_staff_cannot_check_reversibility(
         self,
         client: TestClient,
         test_staff,
@@ -541,14 +541,14 @@ class TestRevertAccessControl:
 
         Only ADMIN and SUPER_ADMIN should be able to access this endpoint.
         """
-        response = client.get(
+        response = await client.get(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {staff_token}"},
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
-    def test_patron_cannot_access_revert_endpoint(
+    async def test_patron_cannot_access_revert_endpoint(
         self,
         client: TestClient,
         test_patron,
@@ -560,14 +560,14 @@ class TestRevertAccessControl:
         Patrons should have no access to administrative audit functionality.
         They should receive a 403 Forbidden response.
         """
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
-    def test_patron_cannot_check_reversibility(
+    async def test_patron_cannot_check_reversibility(
         self,
         client: TestClient,
         test_patron,
@@ -578,14 +578,14 @@ class TestRevertAccessControl:
 
         Patrons should have no access to administrative audit functionality.
         """
-        response = client.get(
+        response = await client.get(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
-    def test_unauthenticated_cannot_access_revert_endpoint(
+    async def test_unauthenticated_cannot_access_revert_endpoint(
         self,
         client: TestClient,
         user_update_audit_log,
@@ -594,7 +594,7 @@ class TestRevertAccessControl:
 
         All revert operations require authentication.
         """
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{user_update_audit_log.id}/revert",
         )
 
@@ -605,7 +605,7 @@ class TestRevertAccessControl:
 class TestAlreadyRevertedActions:
     """Test handling of already-reverted actions."""
 
-    def test_cannot_revert_already_reverted_action(
+    async def test_cannot_revert_already_reverted_action(
         self,
         client: TestClient,
         test_admin,
@@ -617,7 +617,7 @@ class TestAlreadyRevertedActions:
         If an action has already been reverted (has reverted_at timestamp),
         attempting to revert it again should fail with an appropriate error.
         """
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{reverted_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -626,7 +626,7 @@ class TestAlreadyRevertedActions:
         data = response.json()
         assert "already" in data["detail"].lower() or "reverted" in data["detail"].lower()
 
-    def test_check_reversibility_of_already_reverted_action(
+    async def test_check_reversibility_of_already_reverted_action(
         self,
         client: TestClient,
         admin_token,
@@ -637,7 +637,7 @@ class TestAlreadyRevertedActions:
         The reversibility check should indicate that an already-reverted
         action cannot be reverted again.
         """
-        response = client.get(
+        response = await client.get(
             f"/api/v1/admin/audit/{reverted_audit_log.id}/reversible",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -652,7 +652,7 @@ class TestAlreadyRevertedActions:
 class TestNonReversibleActions:
     """Test handling of actions that cannot be reversed."""
 
-    def test_create_user_action_cannot_be_reverted(
+    async def test_create_user_action_cannot_be_reverted(
         self,
         client: TestClient,
         test_admin,
@@ -665,7 +665,7 @@ class TestNonReversibleActions:
         a user through reversal. The proper way to handle this is through
         user deletion or deactivation.
         """
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{create_user_audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -675,7 +675,7 @@ class TestNonReversibleActions:
         # Error message should indicate the action type is not reversible
         assert "not reversible" in data["detail"].lower() or "cannot" in data["detail"].lower()
 
-    def test_gdpr_deletion_action_cannot_be_reverted(
+    async def test_gdpr_deletion_action_cannot_be_reverted(
         self,
         client: TestClient,
         test_db,
@@ -705,7 +705,7 @@ class TestNonReversibleActions:
         asyncio.get_event_loop().run_until_complete(test_db.commit())
         asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -714,7 +714,7 @@ class TestNonReversibleActions:
         data = response.json()
         assert "not reversible" in data["detail"].lower() or "cannot" in data["detail"].lower()
 
-    def test_bulk_action_cannot_be_reverted(
+    async def test_bulk_action_cannot_be_reverted(
         self,
         client: TestClient,
         test_db,
@@ -743,7 +743,7 @@ class TestNonReversibleActions:
         asyncio.get_event_loop().run_until_complete(test_db.commit())
         asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -758,20 +758,20 @@ class TestNonReversibleActions:
 class TestRevertEdgeCases:
     """Test edge cases and error handling for revert functionality."""
 
-    def test_revert_nonexistent_audit_log(
+    async def test_revert_nonexistent_audit_log(
         self,
         client: TestClient,
         admin_token,
     ):
         """Test that reverting a non-existent audit log returns 404."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/admin/audit/99999/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
 
-    def test_revert_with_missing_target_user(
+    async def test_revert_with_missing_target_user(
         self,
         client: TestClient,
         test_db,
@@ -801,7 +801,7 @@ class TestRevertEdgeCases:
         asyncio.get_event_loop().run_until_complete(test_db.commit())
         asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -809,7 +809,7 @@ class TestRevertEdgeCases:
         # Should return an error indicating the target user doesn't exist
         assert response.status_code in [status.HTTP_404_NOT_FOUND, status.HTTP_400_BAD_REQUEST]
 
-    def test_revert_with_incomplete_audit_details(
+    async def test_revert_with_incomplete_audit_details(
         self,
         client: TestClient,
         test_db,
@@ -840,7 +840,7 @@ class TestRevertEdgeCases:
         asyncio.get_event_loop().run_until_complete(test_db.commit())
         asyncio.get_event_loop().run_until_complete(test_db.refresh(audit_log))
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/admin/audit/{audit_log.id}/revert",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
@@ -853,7 +853,7 @@ class TestRevertEdgeCases:
 class TestRevertableActionTypes:
     """Test the list of reversible action types."""
 
-    def test_get_list_of_reversible_action_types(
+    async def test_get_list_of_reversible_action_types(
         self,
         client: TestClient,
         admin_token,
@@ -863,7 +863,7 @@ class TestRevertableActionTypes:
         This endpoint should return information about which action types
         are reversible and which are not, for documentation purposes.
         """
-        response = client.get(
+        response = await client.get(
             "/api/v1/admin/audit/reversible-actions",
             headers={"Authorization": f"Bearer {admin_token}"},
         )

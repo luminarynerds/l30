@@ -421,14 +421,14 @@ class TestPartialFinePayment:
 class TestBackgroundJobSecurity:
     """Test background job endpoint security."""
 
-    def test_process_expired_holds_requires_auth(self, client):
+    async def test_process_expired_holds_requires_auth(self, client):
         """Test that process-expired-holds endpoint requires authentication."""
-        response = client.post("/api/v1/circulation/jobs/process-expired-holds")
+        response = await client.post("/api/v1/circulation/jobs/process-expired-holds")
         assert response.status_code == 401
 
-    def test_process_overdue_fines_requires_auth(self, client):
+    async def test_process_overdue_fines_requires_auth(self, client):
         """Test that process-overdue-fines endpoint requires authentication."""
-        response = client.post("/api/v1/circulation/jobs/process-overdue-fines")
+        response = await client.post("/api/v1/circulation/jobs/process-overdue-fines")
         assert response.status_code == 401
 
     @pytest.mark.asyncio
@@ -437,7 +437,7 @@ class TestBackgroundJobSecurity:
     ):
         """Test that regular patrons cannot access job endpoints."""
         # Login as patron
-        login_response = client.post(
+        login_response = await client.post(
             "/api/v1/auth/login",
             json={
                 "email": test_user_data["email"],
@@ -450,7 +450,7 @@ class TestBackgroundJobSecurity:
             headers = {"Authorization": f"Bearer {token}"}
 
             # Try to access job endpoint
-            response = client.post(
+            response = await client.post(
                 "/api/v1/circulation/jobs/process-expired-holds",
                 headers=headers,
             )

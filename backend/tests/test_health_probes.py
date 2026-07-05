@@ -41,9 +41,9 @@ def _make_mock_scheduler(running: bool = True, job_count: int = 5):
 class TestLivenessProbe:
     """Tests for /api/v1/health and /api/v1/health/live."""
 
-    def test_basic_health_returns_ok(self, client):
+    async def test_basic_health_returns_ok(self, client):
         """Basic health check returns 200 with status ok."""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "ok"
@@ -51,9 +51,9 @@ class TestLivenessProbe:
         assert "timestamp" in data
         assert "version" in data
 
-    def test_live_returns_alive(self, client):
+    async def test_live_returns_alive(self, client):
         """Liveness probe returns 200 with status alive."""
-        response = client.get("/api/v1/health/live")
+        response = await client.get("/api/v1/health/live")
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "alive"
@@ -64,9 +64,9 @@ class TestLivenessProbe:
 class TestReadinessProbe:
     """Tests for /api/v1/health/ready."""
 
-    def test_readiness_returns_checks_structure(self, client, db_session, token):
+    async def test_readiness_returns_checks_structure(self, client, db_session, token):
         """Readiness probe returns checks for all dependencies."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/health/ready",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -82,9 +82,9 @@ class TestReadinessProbe:
         assert "scheduler" in checks
         assert "websockets" in checks
 
-    def test_readiness_database_check_has_response_time(self, client, db_session, token):
+    async def test_readiness_database_check_has_response_time(self, client, db_session, token):
         """Database check should include response_time_ms."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/health/ready",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -99,9 +99,9 @@ class TestReadinessProbe:
 class TestStartupProbe:
     """Tests for /api/v1/health/startup."""
 
-    def test_startup_returns_started(self, client, db_session, token):
+    async def test_startup_returns_started(self, client, db_session, token):
         """Startup probe returns database and scheduler info."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/health/startup",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -115,9 +115,9 @@ class TestStartupProbe:
 class TestDetailedHealth:
     """Tests for /api/v1/health/detailed."""
 
-    def test_detailed_returns_comprehensive_info(self, client, db_session, token):
+    async def test_detailed_returns_comprehensive_info(self, client, db_session, token):
         """Detailed health includes all subsystems and uptime."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/health/detailed",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -139,17 +139,17 @@ class TestDetailedHealth:
 class TestHealthDashboard:
     """Tests for /api/v1/health/dashboard (staff-only)."""
 
-    def test_dashboard_requires_authentication(self, client):
+    async def test_dashboard_requires_authentication(self, client):
         """Dashboard endpoint rejects unauthenticated requests."""
-        response = client.get("/api/v1/health/dashboard")
+        response = await client.get("/api/v1/health/dashboard")
         assert response.status_code in (
             status.HTTP_401_UNAUTHORIZED,
             status.HTTP_403_FORBIDDEN,
         )
 
-    def test_dashboard_returns_full_data(self, client, db_session, token):
+    async def test_dashboard_returns_full_data(self, client, db_session, token):
         """Dashboard returns comprehensive data when authenticated."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/health/dashboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -169,7 +169,7 @@ class TestHealthDashboard:
 class TestSchedulerCheck:
     """Tests for the internal _check_scheduler helper."""
 
-    def test_scheduler_none_returns_disabled(self):
+    async def test_scheduler_none_returns_disabled(self):
         """When scheduler is None, status should be disabled."""
         with patch(
             "app.api.v1.health._check_scheduler"
@@ -181,7 +181,7 @@ class TestSchedulerCheck:
                 result = _check_scheduler()
                 assert result["status"] == "disabled"
 
-    def test_scheduler_running_returns_healthy(self):
+    async def test_scheduler_running_returns_healthy(self):
         """When scheduler is running with jobs, status should be healthy."""
         from app.api.v1.health import _check_scheduler
 
@@ -193,7 +193,7 @@ class TestSchedulerCheck:
             assert result["job_count"] == 3
             assert result["next_run_time"] is not None
 
-    def test_scheduler_stopped_returns_unhealthy(self):
+    async def test_scheduler_stopped_returns_unhealthy(self):
         """When scheduler exists but is not running, status should be unhealthy."""
         from app.api.v1.health import _check_scheduler
 
@@ -207,7 +207,7 @@ class TestSchedulerCheck:
 class TestWebSocketCheck:
     """Tests for the internal _check_websockets helper."""
 
-    def test_websocket_check_returns_both_managers(self):
+    async def test_websocket_check_returns_both_managers(self):
         """WebSocket check should return both patron and rfid data."""
         from app.api.v1.health import _check_websockets
 
@@ -216,7 +216,7 @@ class TestWebSocketCheck:
         assert "patron" in result
         assert "rfid" in result
 
-    def test_websocket_patron_stats_structure(self):
+    async def test_websocket_patron_stats_structure(self):
         """Patron WS stats should include key metrics."""
         from app.api.v1.health import _check_websockets
 
@@ -231,9 +231,9 @@ class TestWebSocketCheck:
 class TestRootHealthEndpoint:
     """Tests for the root /health endpoint in main.py."""
 
-    def test_root_health_returns_healthy(self, client):
+    async def test_root_health_returns_healthy(self, client):
         """Root health check returns 200 with status healthy."""
-        response = client.get("/health")
+        response = await client.get("/health")
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "healthy"
@@ -280,41 +280,41 @@ class TestHealthTrustedHostExempt:
 
         return TestClient(_main.app)
 
-    def test_health_accepts_compose_service_host(self):
+    async def test_health_accepts_compose_service_host(self):
         """Host: backend:8000 (the compose service name) must return 200.
 
         This is the exact Host header used by docker-compose healthchecks
         and by sibling stacks doing service-name lookups across networks.
         """
         client = self._isolated_app()
-        r = client.get("/health", headers={"Host": "backend:8000"})
+        r = await client.get("/health", headers={"Host": "backend:8000"})
         assert r.status_code == 200, (
             f"expected 200 for Host=backend:8000, got {r.status_code}: {r.text}"
         )
         assert r.json()["status"] == "healthy"
 
-    def test_health_accepts_arbitrary_host(self):
+    async def test_health_accepts_arbitrary_host(self):
         """Any Host should reach /health — the endpoint is Host-agnostic."""
         client = self._isolated_app()
-        r = client.get("/health", headers={"Host": "evil.example"})
+        r = await client.get("/health", headers={"Host": "evil.example"})
         assert r.status_code == 200, (
             f"expected 200 for arbitrary Host, got {r.status_code}: {r.text}"
         )
 
-    def test_api_v1_health_also_exempt(self):
+    async def test_api_v1_health_also_exempt(self):
         """/api/v1/health gets the same exemption."""
         client = self._isolated_app()
-        r = client.get("/api/v1/health", headers={"Host": "backend:8000"})
+        r = await client.get("/api/v1/health", headers={"Host": "backend:8000"})
         assert r.status_code == 200, (
             f"expected 200 for /api/v1/health with stray Host, got "
             f"{r.status_code}: {r.text}"
         )
 
-    def test_other_paths_still_check_host(self):
+    async def test_other_paths_still_check_host(self):
         """Non-health paths must still reject untrusted hosts (regression guard)."""
         client = self._isolated_app()
         # /openapi.json is unauthenticated but should still be Host-gated.
-        r = client.get("/openapi.json", headers={"Host": "evil.example"})
+        r = await client.get("/openapi.json", headers={"Host": "evil.example"})
         assert r.status_code == 400, (
             f"expected 400 for non-health path with bad Host, got "
             f"{r.status_code}: {r.text}"
@@ -324,7 +324,7 @@ class TestHealthTrustedHostExempt:
 class TestOverallStatusHelper:
     """Tests for the _overall_status helper function."""
 
-    def test_all_healthy(self):
+    async def test_all_healthy(self):
         from app.api.v1.health import _overall_status
 
         checks = {
@@ -333,7 +333,7 @@ class TestOverallStatusHelper:
         }
         assert _overall_status(checks) == "healthy"
 
-    def test_any_unhealthy(self):
+    async def test_any_unhealthy(self):
         from app.api.v1.health import _overall_status
 
         checks = {
@@ -342,7 +342,7 @@ class TestOverallStatusHelper:
         }
         assert _overall_status(checks) == "unhealthy"
 
-    def test_degraded(self):
+    async def test_degraded(self):
         from app.api.v1.health import _overall_status
 
         checks = {
@@ -351,7 +351,7 @@ class TestOverallStatusHelper:
         }
         assert _overall_status(checks) == "degraded"
 
-    def test_unhealthy_trumps_degraded(self):
+    async def test_unhealthy_trumps_degraded(self):
         from app.api.v1.health import _overall_status
 
         checks = {

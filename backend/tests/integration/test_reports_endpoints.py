@@ -9,13 +9,13 @@ from datetime import datetime, timedelta
 import pytest
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -104,15 +104,15 @@ async def test_paid_fine(test_db, test_patron):
 class TestCirculationReports:
     """Test circulation report endpoints."""
 
-    def test_daily_stats_requires_staff(self, client):
+    async def test_daily_stats_requires_staff(self, client):
         """Test daily stats requires staff role."""
-        response = client.get("/api/v1/reports/circulation/daily")
+        response = await client.get("/api/v1/reports/circulation/daily")
         assert response.status_code == 401
 
     async def test_daily_stats_structure(self, client, test_staff, test_staff_data, test_checkout):
         """Test daily stats returns proper structure with authenticated staff user."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/daily",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -138,8 +138,8 @@ class TestCirculationReports:
 
     async def test_overdue_items_report(self, client, test_staff, test_staff_data, test_overdue_checkout):
         """Test overdue items report returns list of overdue checkouts."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/overdue",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -170,8 +170,8 @@ class TestCirculationReports:
 
     async def test_popular_items_report(self, client, test_staff, test_staff_data, test_multiple_checkouts):
         """Test popular items report returns ranked items by checkout count."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/popular?days=30&limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -198,8 +198,8 @@ class TestCirculationReports:
 
     async def test_holds_stats(self, client, test_staff, test_staff_data, test_hold, test_ready_hold):
         """Test hold queue statistics endpoint."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/holds",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -225,15 +225,15 @@ class TestCirculationReports:
 class TestFineReports:
     """Test fine-related reports."""
 
-    def test_fine_stats_requires_staff(self, client):
+    async def test_fine_stats_requires_staff(self, client):
         """Test fine stats requires staff role."""
-        response = client.get("/api/v1/reports/circulation/fines")
+        response = await client.get("/api/v1/reports/circulation/fines")
         assert response.status_code == 401
 
     async def test_fine_stats_structure(self, client, test_staff, test_staff_data, test_fine, test_paid_fine):
         """Test fine stats returns proper structure with authenticated staff user."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/fines",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -265,8 +265,8 @@ class TestCirculationTrends:
 
     async def test_circulation_trends(self, client, test_staff, test_staff_data, test_multiple_checkouts):
         """Test circulation trends endpoint returns daily checkout data."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/circulation/trends?days=30",
             headers={"Authorization": f"Bearer {token}"}
         )

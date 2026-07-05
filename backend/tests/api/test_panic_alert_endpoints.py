@@ -327,14 +327,14 @@ class TestListActivePanicAlerts:
         headers = get_auth_headers(client, api_staff_user)
 
         # Create two alerts
-        create1 = client.post(
+        create1 = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "keyboard_shortcut"},
             headers=headers,
         )
         alert1_id = create1.json()["id"]
 
-        _ = client.post(
+        _ = await client.post(
             "/api/v1/panic-alerts",
             json={"activation_source": "physical_button"},
             headers=headers,

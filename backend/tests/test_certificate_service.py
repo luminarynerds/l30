@@ -650,7 +650,7 @@ async def test_get_program_templates_include_inactive(certificate_service, mock_
 # Test Certificate Code Generation
 # ============================================================================
 
-def test_generate_certificate_code_format():
+async def test_generate_certificate_code_format():
     """Test certificate code format."""
     service = ReadingCertificateService(AsyncMock(spec=AsyncSession))
     code = service._generate_certificate_code()
@@ -665,7 +665,7 @@ def test_generate_certificate_code_format():
     assert len(parts[2]) == 6  # 6-char hex
 
 
-def test_generate_certificate_code_uniqueness():
+async def test_generate_certificate_code_uniqueness():
     """Test that generated codes are unique."""
     service = ReadingCertificateService(AsyncMock(spec=AsyncSession))
     codes = {service._generate_certificate_code() for _ in range(100)}

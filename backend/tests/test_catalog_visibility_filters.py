@@ -130,7 +130,7 @@ class TestCatalogVisibilityFilters:
         self, client, test_catalog_items_with_visibility
     ):
         """Public users should only see CATALOGED + PUBLIC items."""
-        response = client.get("/api/v1/catalog/items")
+        response = await client.get("/api/v1/catalog/items")
         assert response.status_code == 200
         data = response.json()
 
@@ -143,7 +143,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Public users cannot access uncataloged items directly."""
         uncataloged_item = test_catalog_items_with_visibility[1]
-        response = client.get(f"/api/v1/catalog/items/{uncataloged_item.id}")
+        response = await client.get(f"/api/v1/catalog/items/{uncataloged_item.id}")
         assert response.status_code == 404
 
     async def test_public_user_cannot_access_sensitive_item(
@@ -151,7 +151,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Public users cannot access SENSITIVE items."""
         sensitive_item = test_catalog_items_with_visibility[2]
-        response = client.get(f"/api/v1/catalog/items/{sensitive_item.id}")
+        response = await client.get(f"/api/v1/catalog/items/{sensitive_item.id}")
         assert response.status_code == 404
 
     async def test_public_user_cannot_access_confidential_item(
@@ -159,7 +159,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Public users cannot access CONFIDENTIAL items."""
         confidential_item = test_catalog_items_with_visibility[3]
-        response = client.get(f"/api/v1/catalog/items/{confidential_item.id}")
+        response = await client.get(f"/api/v1/catalog/items/{confidential_item.id}")
         assert response.status_code == 404
 
     async def test_patron_sees_public_and_sensitive_items(
@@ -168,7 +168,7 @@ class TestCatalogVisibilityFilters:
         """Patron users should see PUBLIC and SENSITIVE items (but not CONFIDENTIAL)."""
         # Login as patron
         auth_header = {"Authorization": f"Bearer {patron_user.id}"}
-        response = client.get("/api/v1/catalog/items", headers=auth_header)
+        response = await client.get("/api/v1/catalog/items", headers=auth_header)
         assert response.status_code == 200
         data = response.json()
 
@@ -184,7 +184,7 @@ class TestCatalogVisibilityFilters:
         """Patron users cannot access CONFIDENTIAL items."""
         auth_header = {"Authorization": f"Bearer {patron_user.id}"}
         confidential_item = test_catalog_items_with_visibility[3]
-        response = client.get(
+        response = await client.get(
             f"/api/v1/catalog/items/{confidential_item.id}",
             headers=auth_header,
         )
@@ -196,7 +196,7 @@ class TestCatalogVisibilityFilters:
         """Patron users cannot access UNCATALOGED items."""
         auth_header = {"Authorization": f"Bearer {patron_user.id}"}
         uncataloged_item = test_catalog_items_with_visibility[1]
-        response = client.get(
+        response = await client.get(
             f"/api/v1/catalog/items/{uncataloged_item.id}",
             headers=auth_header,
         )
@@ -207,7 +207,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Staff users should see all CATALOGED items regardless of sensitivity."""
         auth_header = {"Authorization": f"Bearer {staff_user.id}"}
-        response = client.get("/api/v1/catalog/items", headers=auth_header)
+        response = await client.get("/api/v1/catalog/items", headers=auth_header)
         assert response.status_code == 200
         data = response.json()
 
@@ -225,7 +225,7 @@ class TestCatalogVisibilityFilters:
         """Staff users can access CONFIDENTIAL items."""
         auth_header = {"Authorization": f"Bearer {staff_user.id}"}
         confidential_item = test_catalog_items_with_visibility[3]
-        response = client.get(
+        response = await client.get(
             f"/api/v1/catalog/items/{confidential_item.id}",
             headers=auth_header,
         )
@@ -236,7 +236,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Staff users can explicitly filter by cataloging status."""
         auth_header = {"Authorization": f"Bearer {staff_user.id}"}
-        response = client.get(
+        response = await client.get(
             "/api/v1/catalog/items?cataloging_status=uncataloged",
             headers=auth_header,
         )
@@ -253,7 +253,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Staff users can explicitly filter by sensitivity level."""
         auth_header = {"Authorization": f"Bearer {staff_user.id}"}
-        response = client.get(
+        response = await client.get(
             "/api/v1/catalog/items?sensitivity_level=sensitive",
             headers=auth_header,
         )
@@ -270,7 +270,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Admin users should see all items regardless of cataloging status or sensitivity."""
         auth_header = {"Authorization": f"Bearer {admin_user.id}"}
-        response = client.get("/api/v1/catalog/items", headers=auth_header)
+        response = await client.get("/api/v1/catalog/items", headers=auth_header)
         assert response.status_code == 200
         data = response.json()
 
@@ -281,7 +281,7 @@ class TestCatalogVisibilityFilters:
         self, client, test_catalog_items_with_visibility
     ):
         """Search results should respect visibility filters."""
-        response = client.get("/api/v1/catalog/items?q=Book")
+        response = await client.get("/api/v1/catalog/items?q=Book")
         assert response.status_code == 200
         data = response.json()
 
@@ -296,7 +296,7 @@ class TestCatalogVisibilityFilters:
     ):
         """Visibility filters should apply to /books endpoint."""
         auth_header = {"Authorization": f"Bearer {patron_user.id}"}
-        response = client.get("/api/v1/catalog/books", headers=auth_header)
+        response = await client.get("/api/v1/catalog/books", headers=auth_header)
         assert response.status_code == 200
         data = response.json()
 
@@ -317,7 +317,7 @@ class TestCatalogVisibilityFilters:
         await test_db.commit()
 
         # Public user shouldn't be able to lookup by barcode
-        response = client.get("/api/v1/catalog/barcode/TEST-SENSITIVE-001")
+        response = await client.get("/api/v1/catalog/barcode/TEST-SENSITIVE-001")
         assert response.status_code == 404
 
     async def test_cache_respects_user_role(
@@ -326,12 +326,12 @@ class TestCatalogVisibilityFilters:
         """Cache keys should include user role to prevent cross-role data leakage."""
         # Make request as patron
         auth_header = {"Authorization": f"Bearer {patron_user.id}"}
-        response1 = client.get("/api/v1/catalog/items", headers=auth_header)
+        response1 = await client.get("/api/v1/catalog/items", headers=auth_header)
         assert response1.status_code == 200
         data1 = response1.json()
 
         # Make request as anonymous
-        response2 = client.get("/api/v1/catalog/items")
+        response2 = await client.get("/api/v1/catalog/items")
         assert response2.status_code == 200
         data2 = response2.json()
 
@@ -350,7 +350,7 @@ class TestCatalogVisibilityFilters:
         ]
 
         for endpoint in endpoints:
-            response = client.get(endpoint)
+            response = await client.get(endpoint)
             assert response.status_code == 200
             data = response.json()
 
@@ -380,7 +380,7 @@ class TestVisibilityEdgeCases:
         await test_db.commit()
 
         _ = {"Authorization": f"Bearer {patron_user.id}"}
-        response = client.get("/api/v1/catalog/items")
+        response = await client.get("/api/v1/catalog/items")
 
         # IN_PROGRESS should not be visible
         visible_titles = {
@@ -395,7 +395,7 @@ class TestVisibilityEdgeCases:
         uncataloged_item = test_catalog_items_with_visibility[1]
 
         # Even if someone knows the ID, they shouldn't access uncataloged items
-        response = client.get(f"/api/v1/catalog/{uncataloged_item.id}")
+        response = await client.get(f"/api/v1/catalog/{uncataloged_item.id}")
         assert response.status_code == 404
 
     async def test_explicit_filter_respected(
@@ -405,7 +405,7 @@ class TestVisibilityEdgeCases:
         auth_header = {"Authorization": f"Bearer {staff_user.id}"}
 
         # Explicitly request only UNCATALOGED items
-        response = client.get(
+        response = await client.get(
             "/api/v1/catalog/items?cataloging_status=uncataloged",
             headers=auth_header,
         )
