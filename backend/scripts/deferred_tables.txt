@@ -204,7 +204,7 @@ damaged_item_records
 damaged_items
 dashboard_widgets
 data_correction_logs
-data_retention_policies
+## data_retention_policies  # un-deferred 2026-07-05: _get_legal_holds() queries this table unconditionally, before run_all_retention_jobs()'s per-job try/except -- missing table aborts the entire daily retention job (refresh tokens, password history, consent tokens, minor-patron anonymization, litigation holds) (Task 4, dist-install-characterization.md §4/§5)
 data_sharing_logs
 data_sync_queue
 database_access_logs
