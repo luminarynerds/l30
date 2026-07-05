@@ -24,13 +24,17 @@ def _make_db_with(user):
 
 
 def _ensure_routers():
-    from app.main import app
-    from app.api.v1.registry import register_all_routers
+    # Importing app.main runs its module-level `register_all_routers(app,
+    # debug=settings.debug)` exactly once (Python caches the module), so
+    # routers are already registered by the time this runs. Calling
+    # register_all_routers() again here would double every route: fastapi
+    # >=0.139's lazy `_IncludedRouter` wrappers don't expose `.path` at the
+    # top level of app.routes, so the old "is /api/v1/auth/login already
+    # registered" check can no longer detect prior registration and always
+    # re-fired, silently doubling app.routes on every import of this module.
+    from app.main import app  # noqa: F401
     from app.core.rate_limit import limiter
     limiter.enabled = False
-    routes = [r.path for r in app.routes]
-    if "/api/v1/auth/login" not in routes:
-        register_all_routers(app)
 
 
 _ensure_routers()
