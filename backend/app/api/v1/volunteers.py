@@ -32,7 +32,8 @@ from ...models.volunteer import (
     AppreciationRecord, AvailabilityPreference, BackgroundCheck,
     ReferenceLetter, RecognitionAward, ShiftSignup, SkillMatch,
     SkillOpportunity, TrainingRecord, TrainingType, Volunteer,
-    VolunteerApplication, VolunteerCommunication, GeneralVolunteerHourLog,
+    VolunteerApplication, VolunteerApplicationStatus,
+    VolunteerCommunication, GeneralVolunteerHourLog,
     VolunteerMilestone, VolunteerShift, VolunteerSkill, VolunteerRoleCategory
 )
 from ...services.volunteer_service import (
@@ -494,18 +495,23 @@ async def list_volunteer_applications(
     }
 
 
+class ApplicationReviewRequest(BaseModel):
+    status: str
+    review_notes: Optional[str] = None
+    approval_data: Optional[dict] = None
+
+
 @router.post("/applications/{app_id}/review", dependencies=[Depends(require_staff)])
 async def review_application(
     app_id: int,
-    status: str,
-    review_notes: Optional[str] = None,
-    approval_data: Optional[dict] = None,
+    payload: ApplicationReviewRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Review volunteer application."""
     try:
-        if status == "approved":
+        review_status = VolunteerApplicationStatus(payload.status)
+        if review_status == VolunteerApplicationStatus.approved:
             application, volunteer = await VolunteerApplicationService.approve_and_create_profile(
                 db=db,
                 application_id=app_id,
@@ -521,13 +527,13 @@ async def review_application(
                 db=db,
                 application_id=app_id,
                 reviewer_id=current_user.id,
-                status=status,
-                review_notes=review_notes
+                status=review_status,
+                review_notes=payload.review_notes
             )
             return {
                 "application_id": application.id,
                 "status": application.status,
-                "message": f"Application status updated to {status}"
+                "message": f"Application status updated to {review_status}"
             }
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
