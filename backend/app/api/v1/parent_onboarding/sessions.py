@@ -814,7 +814,7 @@ async def create_session_handout(
     if data.community_resource_link_id is not None:
         # The model lives in app.models.community_resource; lazy import to
         # keep this module's imports tidy.
-        from ...models.community_resource import CommunityResourceLink
+        from ....models.community_resource import CommunityResourceLink
         crl = (await db.execute(
             select(CommunityResourceLink).where(
                 CommunityResourceLink.id == data.community_resource_link_id,
