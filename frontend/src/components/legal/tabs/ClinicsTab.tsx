@@ -6,7 +6,7 @@ import { Suspense, useState } from 'react'
 import { Calendar, Clock, List, Loader2, Map as MapIcon, MapPin, Phone } from 'lucide-react'
 import type { LegalClinicSummary } from '@/api/legal-api'
 import { fetchApi } from '@/api/fetchApi'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import EligibilityChecker from '../EligibilityChecker'
 import { lazyWithRetry } from '../../../utils/lazyWithRetry'
 
@@ -18,7 +18,7 @@ interface ClinicsTabProps {
 }
 
 const formatDate = (dateStr: string): string =>
-  new Date(dateStr).toLocaleDateString('en-US', {
+  new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

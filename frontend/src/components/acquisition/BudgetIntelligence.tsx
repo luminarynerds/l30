@@ -13,7 +13,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 interface FY2025Comparison {
   fy2025_allocated: number
@@ -83,7 +83,7 @@ export default function BudgetIntelligence({ token, formatMoney }: Props) {
   const formatDate = (dateStr: string | null): string => {
     if (!dateStr) return "N/A"
     const date = new Date(dateStr)
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    return date.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
   }
 
   const getStatusColor = (status: string) => {

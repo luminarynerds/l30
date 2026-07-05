@@ -8,6 +8,7 @@
  */
 import { Clock, MapPin, Users, UserPlus, Bookmark } from 'lucide-react'
 import type { Event } from '@/api/api'
+import { getCurrentLocale } from '@/i18n'
 
 interface EventCardProps {
   event: Event
@@ -21,7 +22,7 @@ interface EventCardProps {
 
 function formatTime(dateStr: string): string {
   const date = new Date(dateStr)
-  return date.toLocaleTimeString('en-US', {
+  return date.toLocaleTimeString(getCurrentLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   })
@@ -88,7 +89,7 @@ export default function EventCard({
           <div className="text-center flex-shrink-0">
             <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-800 rounded-xl flex flex-col items-center justify-center">
               <span className="text-xs text-lsc-rose dark:text-lsc-rose-light font-medium">
-                {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
+                {new Date(event.start_time).toLocaleDateString(getCurrentLocale(), { month: 'short' })}
               </span>
               <span className="text-lg sm:text-xl font-bold text-lsc-rose dark:text-lsc-cream">
                 {new Date(event.start_time).getDate()}

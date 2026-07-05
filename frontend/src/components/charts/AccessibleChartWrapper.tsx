@@ -14,6 +14,7 @@
  */
 
 import React from "react"
+import { getCurrentLocale } from '@/i18n'
 
 export interface ChartColumn {
   key: string
@@ -188,7 +189,7 @@ export function formatDateValue(value: unknown): string {
   if (!value) return "N/A"
   const date = new Date(String(value))
   if (isNaN(date.getTime())) return String(value)
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",

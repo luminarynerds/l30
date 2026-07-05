@@ -469,7 +469,6 @@ export function validateMigratedSettings(settings: AccessibilitySettings): boole
   try {
     // Check for required properties
     const requiredProps = [
-      'language',
       'fontSize',
       'lineSpacing',
       'theme',

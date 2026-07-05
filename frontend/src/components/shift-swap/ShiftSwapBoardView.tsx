@@ -11,6 +11,7 @@
 import React, { useState } from 'react'
 import { Listing } from '../../pages/ShiftSwapBoard'
 import { parseDate } from '@/utils/format-utils'
+import { getCurrentLocale } from '@/i18n'
 
 interface Props {
   listings: Listing[]
@@ -35,7 +36,7 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
   const formatDate = (dateStr: string) => {
     const date = parseDate(dateStr)
     if (date === null) return '-'
-    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+    return date.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
   }
 
   const formatTime = (timeStr: string) => {

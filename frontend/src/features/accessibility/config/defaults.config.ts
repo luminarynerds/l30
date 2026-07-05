@@ -96,9 +96,6 @@ function createDefaultSettings(): AccessibilitySettings {
 
   // Base defaults
   const baseDefaults: AccessibilitySettings = {
-    // Language
-    language: 'en',
-
     // Dyslexia Support
     dyslexiaFont: false,
     letterSpacing: 'normal',

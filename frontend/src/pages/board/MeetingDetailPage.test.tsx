@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 
 vi.mock('@/i18n', () => ({
+  getCurrentLocale: () => 'en-US',
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 

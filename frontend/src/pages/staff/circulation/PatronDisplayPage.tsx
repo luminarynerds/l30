@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useState } from "react"
+import { getCurrentLocale } from '@/i18n'
 import {
   CIRC_BROADCAST_CHANNEL,
   type CirculationBroadcastMessage,
@@ -19,7 +20,7 @@ interface DisplayState {
 function formatDueDate(d: string | null): string {
   if (!d) return ""
   try {
-    return new Date(d).toLocaleDateString("en-US", {
+    return new Date(d).toLocaleDateString(getCurrentLocale(), {
       weekday: "short",
       month: "short",
       day: "numeric",
@@ -31,7 +32,7 @@ function formatDueDate(d: string | null): string {
 
 function formatBalance(b: number | null): string | null {
   if (b == null) return null
-  return b.toLocaleString("en-US", { style: "currency", currency: "USD" })
+  return b.toLocaleString(getCurrentLocale(), { style: "currency", currency: "USD" })
 }
 
 export default function PatronDisplayPage(): React.ReactElement {

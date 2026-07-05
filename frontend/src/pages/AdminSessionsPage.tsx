@@ -12,6 +12,7 @@ import { getModuleSessions, createModuleSession, cancelModuleSession, type Modul
 import { getAllCoursesAdmin, getCourse } from '@/api/domains/learning/courses-api'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
+import { getCurrentLocale } from '@/i18n'
 
 interface CourseInfo { id: number; title: string; modules: { id: number; title: string }[] }
 
@@ -192,7 +193,7 @@ export default function AdminSessionsPage() {
                       <div key={session.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex-1">
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-lsc-rose" />{date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at {date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span>
+                            <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5 text-lsc-rose" />{date.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at {date.toLocaleTimeString(getCurrentLocale(), { hour: 'numeric', minute: '2-digit' })}</span>
                             <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{session.duration_minutes} min</span>
                             {session.location && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{session.location}</span>}
                             <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{session.rsvp_count} RSVPs{session.max_participants ? `/${session.max_participants}` : ''}</span>

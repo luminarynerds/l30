@@ -129,10 +129,10 @@ export interface AccessibilitySettings {
   sessionResume?: boolean;
   experienceLevel?: string;
   neurodivergentSettings?: object;
-  // Language Settings
 
-  /** Selected language for UI and content */
-  language: Language;
+  // Language is deliberately NOT part of accessibility settings.
+  // I18nContext owns it; a second copy here caused saved settings to
+  // stomp the user's language choice on every page load.
 
   // Dyslexia Support
 
@@ -464,7 +464,6 @@ export function isSettingKey(value: unknown): value is SettingKey {
   if (typeof value !== 'string') return false;
 
   const validKeys: SettingKey[] = [
-    'language',
     'dyslexiaFont',
     'letterSpacing',
     'fontSize',

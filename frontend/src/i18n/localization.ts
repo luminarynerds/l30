@@ -7,7 +7,7 @@
  * Uses native Intl API for proper localization
  */
 
-import { Language } from './translations'
+import { Language, getCurrentLanguage } from './translations'
 
 // Map our language codes to BCP 47 locale tags
 const LOCALE_MAP: Record<Language, string> = {
@@ -17,6 +17,16 @@ const LOCALE_MAP: Record<Language, string> = {
 
 export function getLocale(language: Language): string {
   return LOCALE_MAP[language] || 'en-US'
+}
+
+/**
+ * BCP 47 locale tag for the currently active UI language.
+ * For toLocale*String call sites (API helpers, module-level formatters)
+ * that can't reach useTranslation(); components re-render on language
+ * switch, so these pick up the new locale on the next render.
+ */
+export function getCurrentLocale(): string {
+  return getLocale(getCurrentLanguage())
 }
 
 export function formatDate(

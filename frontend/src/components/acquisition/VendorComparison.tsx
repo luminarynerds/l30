@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from '@/api/fetchApi'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 interface Vendor {
   id: number
@@ -109,7 +109,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
 
   const formatDate = (dateStr: string): string => {
     const date = new Date(dateStr)
-    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    return date.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric", year: "numeric" })
   }
 
   const activeVendors = vendors.filter((v) => v.is_active)

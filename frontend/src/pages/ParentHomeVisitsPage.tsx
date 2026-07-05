@@ -35,7 +35,7 @@ import {
   type HomeVisitConflictCheck,
   type ParentHomeVisit,
 } from '@/api/parent-onboarding-api'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import toast from 'react-hot-toast'
 import { AdminShell } from '../components/shells/AdminShell'
 import { parseDate } from '@/utils/format-utils'
@@ -45,7 +45,7 @@ import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 function formatDate(d: string): string {
   const parsed = parseDate(d)
   if (!parsed) return '-'
-  return parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+  return parsed.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 const PURPOSE_LABELS: Record<string, string> = {

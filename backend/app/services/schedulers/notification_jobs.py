@@ -4,6 +4,7 @@
 import contextlib
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Optional
 
 from apscheduler.triggers.cron import CronTrigger
@@ -17,6 +18,7 @@ from ...core.config import get_settings
 from ...core.database import AsyncSessionLocal, engine
 from ...core.email import send_email, COLORS
 from ...core.frontend_routes import routes
+from ...core.i18n import get_patron_language, get_translator
 from ...core.logging import get_logger
 from ...models.audit_log import AuditAction, AuditLog
 from ...models.catalog import CatalogItem
@@ -42,6 +44,7 @@ from ..notifications.preference_gate import (
     should_send_email,
     should_send_email_by_email,
 )
+from ..notifications.templates import render_hold_expiring_email, render_hold_ready_email
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -149,36 +152,15 @@ async def _send_hold_expired_notification(
 
 
 async def _send_hold_ready_notification(
-    user: User, item: CatalogItem, db: Optional[AsyncSession] = None
+    user: User,
+    item: CatalogItem,
+    db: Optional[AsyncSession] = None,
+    hold: Optional[Hold] = None,
 ) -> bool:
     from ..sms_service import SMSService
 
-    subject = f"Your hold is ready: {item.title}"
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Your Hold is Ready!</h2>
-        <p>Hi {user.first_name},</p>
-        <p>Great news! The item you placed on hold is now available for pickup:</p>
-        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{item.title}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
-        </div>
-        <p>Please pick up your item within <strong>{settings.hold_expiry_days} days</strong>
-           or your hold will expire and the item will be made available to other patrons.</p>
-        <p style="text-align: center; margin: 30px 0;">
-            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
-                      text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
-            </a>
-        </p>
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - {settings.library_name}
-        </p>
-    </div>
-    """
+    lang = await get_patron_language(user, db)
+    subject, html_content = render_hold_ready_email(user, item, hold, lang)
 
     email_sent = await send_email(user.email, subject, html_content)
 
@@ -304,6 +286,8 @@ async def send_hold_expiration_reminders() -> None:
                             user=hold.user,
                             item=hold.item,
                             expires_at=hold.expires_at,
+                            hold=hold,
+                            db=db,
                         )
                     )
 
@@ -448,8 +432,9 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
             dedup_key=f"smartcomm:{template}:{now.date().isoformat()}",
         ):
             continue
+        lang = await get_patron_language(patron_checkouts[0].user, db)
         if await _send_due_date_email(
-            patron_checkouts[0].user, patron_checkouts, template, now
+            patron_checkouts[0].user, patron_checkouts, template, now, lang=lang
         ):
             sent += 1
             # Escalation tiers (day 1/7/14/30) also stage an in-app
@@ -473,41 +458,42 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
 
 
 async def _send_due_date_email(
-    user: User, checkouts: list[Checkout], template: str, now: datetime
+    user: User,
+    checkouts: list[Checkout],
+    template: str,
+    now: datetime,
+    lang: str = "en",
 ) -> bool:
+    tr = get_translator(lang)
     if template == "predue_3_days":
-        subject = "Friendly reminder: items due in 3 days"
-        intro = "Just a heads-up: these items are due in 3 days."
+        subject = tr("email.due_group.subject_predue")
+        intro = tr("email.due_group.intro_predue")
     elif template == "due_today":
-        subject = "Reminder: your library items are due today"
-        intro = (
-            "These items are due today. Return or renew now to avoid overdue notices."
-        )
+        subject = tr("email.due_group.subject_due_today")
+        intro = tr("email.due_group.intro_due_today")
     else:
         day = template.split("_")[-1]
-        subject = f"Overdue notice (Day {day}) - please return your library items"
-        intro = (
-            f"This is your day {day} overdue notice. "
-            "Please return these items as soon as possible."
-        )
+        subject = tr("email.due_group.subject_overdue", day=day)
+        intro = tr("email.due_group.intro_overdue", day=day)
 
     rows = ""
     for checkout in checkouts:
         title = checkout.item.title if checkout.item else "Library item"
         due_str = checkout.due_date.strftime("%B %d, %Y")
-        rows += f"<li><strong>{title}</strong> (due {due_str})</li>"
+        due_label = tr("email.due_group.item_due_label", due_date=due_str)
+        rows += f"<li><strong>{title}</strong> {due_label}</li>"
 
     html = f"""
     <div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">
         <h2 style=\"color: {COLORS['heading']};\">{settings.app_name} Reminder</h2>
-        <p>Hi {user.first_name},</p>
+        <p>{tr('email.due_group.greeting', user_name=user.first_name)}</p>
         <p>{intro}</p>
         <ul>{rows}</ul>
         <p style=\"text-align: center; margin: 24px 0;\">
             <a href=\"{routes.url(settings.frontend_url, routes.account_checkouts_alt)}\"
-               style=\"background-color: {COLORS['button']}; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Manage My Items</a>
+               style=\"background-color: {COLORS['button']}; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">{tr('email.due_group.manage_items_button')}</a>
         </p>
-        <p style=\"color: {COLORS['text_light']}; font-size: 12px;\">Sent {now.strftime('%B %d, %Y')} by {settings.app_name}.</p>
+        <p style=\"color: {COLORS['text_light']}; font-size: 12px;\">{tr('email.due_group.sent_footer', date=now.strftime('%B %d, %Y'), app_name=settings.app_name)}</p>
     </div>
     """
     return await send_email(user.email, subject, html)
@@ -542,7 +528,7 @@ async def _send_hold_expiring_tomorrow_communications(
         if not hold.user or not hold.user.email or not hold.item:
             continue
         if await _send_hold_expiration_reminder_notification(
-            hold.user, hold.item, hold.expires_at
+            hold.user, hold.item, hold.expires_at, hold=hold, db=db
         ):
             hold.reminder_sent_at = now
             sent += 1
@@ -714,49 +700,18 @@ async def _send_reading_milestone_communications(
 
 
 async def _send_hold_expiration_reminder_notification(
-    user: User, item: CatalogItem, expires_at: datetime
+    user: User,
+    item: CatalogItem,
+    expires_at: datetime,
+    hold: Optional[Hold] = None,
+    db: Optional[AsyncSession] = None,
 ) -> bool:
-    subject = "Reminder: Your hold expires soon"
-
-    # Format expiration date nicely
-    expires_date_str = expires_at.strftime("%B %d, %Y")
-    days_until_expiry = (expires_at - datetime.now(timezone.utc)).days
-    if days_until_expiry <= 0:
-        days_message = "today"
-    elif days_until_expiry == 1:
-        days_message = "tomorrow"
-    else:
-        days_message = f"in {days_until_expiry} days"
-
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: {COLORS['heading']};">Hold Expiration Reminder</h2>
-        <p>Hi {user.first_name},</p>
-        <p>This is a friendly reminder that your hold is expiring <strong>{days_message}</strong>!</p>
-        <div style="background-color: {COLORS['border']}; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <strong style="color: {COLORS['heading']};">{item.title}</strong>
-            {f'<br><span style="color: {COLORS["body"]};">by {item.author}</span>' if item.author else ''}
-        </div>
-        <div style="background-color: #FFF3E0; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #FF9800;">
-            <p style="margin: 0;">
-                <strong style="color: #E65100;">Expiration Date:</strong> {expires_date_str}
-            </p>
-        </div>
-        <p>Please visit the library to pick up your item before it expires.
-           If you're unable to pick it up, you may cancel your hold from your account.</p>
-        <p style="text-align: center; margin: 30px 0;">
-            <a href="{routes.url(settings.frontend_url, routes.account_holds_alt)}"
-               style="background-color: {COLORS['button']}; color: white; padding: 12px 30px;
-                      text-decoration: none; border-radius: 5px; display: inline-block;">
-                View My Holds
-            </a>
-        </p>
-        <hr style="border: none; border-top: 1px solid {COLORS['divider']}; margin: 30px 0;">
-        <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - {settings.library_name}
-        </p>
-    </div>
-    """
+    days_until_expiry = max((expires_at - datetime.now(timezone.utc)).days, 0)
+    lang = await get_patron_language(user, db)
+    effective_hold = hold if hold is not None else SimpleNamespace(expires_at=expires_at)
+    subject, html_content = render_hold_expiring_email(
+        user, item, effective_hold, days_until_expiry, lang
+    )
 
     try:
         return await send_email(user.email, subject, html_content)

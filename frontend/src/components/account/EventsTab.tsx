@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { Calendar, Clock, MapPin, RefreshCw, Loader2, X, ChevronRight } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
 import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '../ConfirmDialog'
@@ -105,13 +105,13 @@ export function EventsTab({ events, eventsLoading, onRefresh, onCancelled }: Eve
                   {start && (
                     <div className={`text-center flex-shrink-0 rounded-xl p-2 min-w-[56px] ${isToday ? 'bg-lsc-rose text-white' : 'bg-lsc-white dark:bg-earth-700'}`}>
                       <span className={`block text-xs font-medium ${isToday ? 'text-white/90' : 'text-lsc-rose'}`}>
-                        {start.toLocaleDateString('en-US', { month: 'short' })}
+                        {start.toLocaleDateString(getCurrentLocale(), { month: 'short' })}
                       </span>
                       <span className={`block text-xl font-bold ${isToday ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'}`}>
                         {start.getDate()}
                       </span>
                       <span className={`block text-xs ${isToday ? 'text-white/90' : 'text-lsc-dark/60 dark:text-lsc-cream/60'}`}>
-                        {start.toLocaleDateString('en-US', { weekday: 'short' })}
+                        {start.toLocaleDateString(getCurrentLocale(), { weekday: 'short' })}
                       </span>
                     </div>
                   )}
@@ -133,8 +133,8 @@ export function EventsTab({ events, eventsLoading, onRefresh, onCancelled }: Eve
                       {start && (
                         <span className="flex items-center gap-1">
                           <Clock className="w-4 h-4" />
-                          {start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
-                          {end ? ` – ${end.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}
+                          {start.toLocaleTimeString(getCurrentLocale(), { hour: 'numeric', minute: '2-digit' })}
+                          {end ? ` – ${end.toLocaleTimeString(getCurrentLocale(), { hour: 'numeric', minute: '2-digit' })}` : ''}
                         </span>
                       )}
                       {reg.event_location && (

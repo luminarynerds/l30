@@ -5,6 +5,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, Clock } from 'lucide-react'
+import { getCurrentLocale } from '@/i18n'
 
 interface BoardMemberCardProps {
   id: number
@@ -44,7 +45,7 @@ function getInitials(fullName: string): string {
 }
 
 function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('en-US', {
+  return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
     year: 'numeric',
     month: 'short',
   })

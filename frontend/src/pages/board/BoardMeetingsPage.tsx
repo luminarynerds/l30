@@ -10,7 +10,7 @@ import api from "../../api/api";
 import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import ActiveCommentPeriodBanner from '../../components/board/ActiveCommentPeriodBanner'
 import { useBranding } from '@/contexts/BrandingContext'
 import PageContainer from '@/components/layout/PageContainer'
@@ -235,7 +235,7 @@ export default function BoardMeetingsPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -245,7 +245,7 @@ export default function BoardMeetingsPage() {
 
   const formatTime = (dateString?: string) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleTimeString("en-US", {
+    return new Date(dateString).toLocaleTimeString(getCurrentLocale(), {
       hour: "numeric",
       minute: "2-digit",
     });
@@ -253,7 +253,7 @@ export default function BoardMeetingsPage() {
 
   // Compact "Mon Day" for badge faces.
   const formatShortDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
     });
@@ -261,8 +261,8 @@ export default function BoardMeetingsPage() {
 
   const formatShortDateTime = (dateString: string) => {
     const d = new Date(dateString);
-    const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const date = d.toLocaleDateString(getCurrentLocale(), { month: "short", day: "numeric" });
+    const time = d.toLocaleTimeString(getCurrentLocale(), { hour: "numeric", minute: "2-digit" });
     return `${date}, ${time}`;
   };
 
@@ -477,13 +477,13 @@ export default function BoardMeetingsPage() {
     if (dayDiff <= 0) countdown = "Today";
     else if (dayDiff === 1) countdown = "Tomorrow";
     else countdown = `In ${dayDiff} days`;
-    const formattedDate = meetingDate.toLocaleDateString("en-US", {
+    const formattedDate = meetingDate.toLocaleDateString(getCurrentLocale(), {
       weekday: "short",
       month: "short",
       day: "numeric",
     });
     const formattedTime = meeting.start_time
-      ? new Date(meeting.start_time).toLocaleTimeString("en-US", {
+      ? new Date(meeting.start_time).toLocaleTimeString(getCurrentLocale(), {
           hour: "numeric",
           minute: "2-digit",
         })
