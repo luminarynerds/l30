@@ -275,8 +275,8 @@ def test_user(db: AsyncSession) -> User:
 
     user = User(
         email="test@example.com",
-        username="testuser",
-        name="Test User",
+        first_name="Test",
+        last_name="User",
         role=UserRole.STAFF,
     )
     db.add(user)

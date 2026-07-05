@@ -980,8 +980,7 @@ class TestHoldLimits:
         # Create another user
         other_user = User(
             email="other@example.com",
-            username="other",
-            hashed_password="hashed",
+            password_hash="hashed",
             first_name="Other",
             last_name="User",
             role=UserRole.PATRON,
