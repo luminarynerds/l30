@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: 2026 Luminary Nerds
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""
+Regression tests for POST /volunteers/apply.
+
+The public /volunteer/apply page (PR #1022) sends
+{first_name, last_name, email, phone, interests, skills, why_volunteer,
+background_check_consent, availability} but the endpoint forwarded the raw
+dict into VolunteerApplication(**data), whose columns are
+{preferred_roles, preferred_days, availability_hours_per_week, ...}.
+Every real submission 500'd with
+TypeError: 'first_name' is an invalid keyword argument.
+"""
+
+import pytest
+
+FORM_PAYLOAD = {
+    "first_name": "Sam",
+    "last_name": "Chada",
+    "email": "sam@example.org",
+    "phone": "555-0100",
+    "address": "123 Main St",
+    "interests": ["Shelving & Sorting", "Tech Help"],
+    "skills": ["Spanish", "teaching"],
+    "why_volunteer": "I want to help.",
+    "background_check_consent": True,
+    "availability": "Weekday mornings; Evenings",
+}
+
+
+async def _post_apply(user, db, payload):
+    from httpx import AsyncClient, ASGITransport
+    from app.api.v1.dependencies import require_authenticated
+    from app.core.database import get_db
+    from app.main import app
+
+    async def override_user():
+        return user
+
+    async def override_db():
+        yield db
+
+    app.dependency_overrides[require_authenticated] = override_user
+    app.dependency_overrides[get_db] = override_db
+    app.state.setup_complete = True
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as ac:
+            return await ac.post("/api/v1/volunteers/apply", json=payload)
+    finally:
+        app.dependency_overrides.pop(require_authenticated, None)
+        app.dependency_overrides.pop(get_db, None)
+
+
+@pytest.mark.asyncio
+async def test_apply_accepts_public_form_payload(test_db, test_patron):
+    """The exact payload the /volunteer/apply page sends must create a draft."""
+    response = await _post_apply(test_patron, test_db, FORM_PAYLOAD)
+    assert response.status_code == 201, (
+        f"apply must accept the public form payload; got "
+        f"{response.status_code}: {response.text}"
+    )
+
+    from sqlalchemy import select
+    from app.models.volunteer import VolunteerApplication
+
+    result = await test_db.execute(
+        select(VolunteerApplication).where(
+            VolunteerApplication.id == response.json()["id"]
+        )
+    )
+    application = result.scalar_one()
+    assert application.preferred_roles == ["Shelving & Sorting", "Tech Help"]
+    assert application.preferred_days == ["Weekday mornings", "Evenings"]
+    assert application.background_check_consent is True
+    # Contact/skills have no columns; they must survive in the reviewer-visible text.
+    assert "555-0100" in application.why_volunteer
+    assert "Spanish" in application.why_volunteer
+    assert "I want to help." in application.why_volunteer
+
+
+@pytest.mark.asyncio
+async def test_apply_rejects_missing_required_fields(test_db, test_patron):
+    """Missing why_volunteer/consent must be a 422, not a 500."""
+    response = await _post_apply(test_patron, test_db, {"interests": []})
+    assert response.status_code == 422, (
+        f"invalid payload must 422; got {response.status_code}: {response.text}"
+    )
