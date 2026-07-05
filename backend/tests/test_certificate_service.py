@@ -39,7 +39,6 @@ def sample_user():
     """Fixture for sample user."""
     user = User(
         id=1,
-        username="testuser",
         email="test@example.com",
         first_name="Test",
         last_name="User"

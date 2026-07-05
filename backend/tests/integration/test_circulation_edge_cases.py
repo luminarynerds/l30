@@ -36,7 +36,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron, test_catalog_item
     ):
         """Test that expired ready holds are cancelled by process_expired_holds."""
-        from app.api.v1.circulation import process_expired_holds
+        from app.services.hold_service import process_expired_holds
 
         # Create an expired ready hold
         hold = Hold(
@@ -67,7 +67,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_catalog_item
     ):
         """Test that when a hold expires, the next person in queue is promoted."""
-        from app.api.v1.circulation import process_expired_holds
+        from app.services.hold_service import process_expired_holds
         from app.core.security import hash_password
 
         # Create two patrons
@@ -133,7 +133,7 @@ class TestHoldExpiration:
         self, test_db: AsyncSession, test_patron, test_catalog_item
     ):
         """Test that item becomes available when last hold expires."""
-        from app.api.v1.circulation import process_expired_holds
+        from app.services.hold_service import process_expired_holds
 
         # Create an expired ready hold (only hold on item)
         hold = Hold(
@@ -230,7 +230,7 @@ class TestFineCalculation:
         self, test_db: AsyncSession, test_patron, test_catalog_item
     ):
         """Test that partial days are rounded up in fine calculation."""
-        from app.api.v1.circulation import check_and_create_overdue_fine
+        from app.services.fine_service import check_and_create_overdue_fine
 
         # Create checkout overdue by 25 hours (1 day + 1 hour)
         checkout = Checkout(
@@ -257,7 +257,7 @@ class TestFineCalculation:
         self, test_db: AsyncSession, test_patron, test_catalog_item
     ):
         """Test that fines are updated when items become more overdue."""
-        from app.api.v1.circulation import check_and_create_overdue_fine
+        from app.services.fine_service import check_and_create_overdue_fine
 
         # Create checkout overdue by 2 days
         checkout = Checkout(
@@ -344,7 +344,7 @@ class TestReadingMinutesTracking:
         await test_db.refresh(checkout)
         await test_db.refresh(patron)
 
-        from app.api.v1.circulation import check_and_create_overdue_fine
+        from app.services.fine_service import check_and_create_overdue_fine
 
         # First call - should add minutes for 3 days
         initial_minutes = patron.reading_minutes_owed
@@ -375,7 +375,7 @@ class TestPartialFinePayment:
         self, test_db: AsyncSession, test_patron, test_catalog_item
     ):
         """Test that partially paid fines can still be updated as items become more overdue."""
-        from app.api.v1.circulation import check_and_create_overdue_fine
+        from app.services.fine_service import check_and_create_overdue_fine
 
         # Create overdue checkout
         checkout = Checkout(
@@ -506,7 +506,7 @@ class TestHoldExpirationViaCheckout:
         await test_db.commit()
 
         # Process expired holds (simulating what checkout does)
-        from app.api.v1.circulation import process_expired_holds
+        from app.services.hold_service import process_expired_holds
 
         await process_expired_holds(test_db, item_id=test_catalog_item.id)
         await test_db.commit()

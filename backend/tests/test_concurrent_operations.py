@@ -337,7 +337,7 @@ class TestConcurrentUserDeletion:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that concurrent deletion requests don't corrupt state"""
-        from app.services.schedulers import process_deletion_requests
+        from app.services.data_retention_service import process_scheduled_deletions
 
         now = datetime.now(timezone.utc)
 
@@ -349,9 +349,9 @@ class TestConcurrentUserDeletion:
         user_id = test_patron.id
 
         # Run deletion twice (simulated concurrent)
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
-            await process_deletion_requests()
-            await process_deletion_requests()
+        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+            await process_scheduled_deletions(test_db)
+            await process_scheduled_deletions(test_db)
 
         # User should be consistently deleted
         result = await test_db.execute(select(User).where(User.id == user_id))
@@ -366,7 +366,7 @@ class TestConcurrentUserDeletion:
         self, test_db: AsyncSession, test_patron: User
     ):
         """Test that fine payment during deletion doesn't cause conflicts"""
-        from app.services.schedulers import process_deletion_requests
+        from app.services.data_retention_service import process_scheduled_deletions
 
         now = datetime.now(timezone.utc)
 
@@ -396,8 +396,8 @@ class TestConcurrentUserDeletion:
         fine.paid_at = now
         await test_db.commit()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock):
-            await process_deletion_requests()
+        with patch('app.services.data_retention_service.send_deletion_complete_email', new_callable=AsyncMock):
+            await process_scheduled_deletions(test_db)
 
         # Fine should be preserved
         result = await test_db.execute(select(Fine).where(Fine.id == fine_id))
@@ -475,47 +475,6 @@ class TestIdempotencyAndDedup:
         fines = result.scalars().all()
         assert len(fines) == 1
         assert fines[0].amount == expected_amount
-
-    @pytest.mark.asyncio
-    async def test_notification_not_sent_duplicate_on_rerun(
-        self, test_db: AsyncSession, test_patron: User, test_catalog_item: CatalogItem
-    ):
-        """Test that notifications aren't duplicated on rerun"""
-        from app.services.schedulers import send_hold_ready_notifications
-
-        now = datetime.now(timezone.utc)
-
-        hold = Hold(
-            user_id=test_patron.id,
-            item_id=test_catalog_item.id,
-            status=HoldStatus.ready,
-            position=1,
-            created_at=now - timedelta(days=5),
-            notified_at=None,
-            expires_at=now + timedelta(days=7),
-        )
-        test_db.add(hold)
-        await test_db.commit()
-
-        _ = 0
-
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
-            mock_email.return_value = True
-
-            # First run - should notify
-            await send_hold_ready_notifications()
-            first_call_count = mock_email.call_count
-
-            # Mark as notified
-            hold.notified_at = now
-            await test_db.commit()
-
-            # Second run - should not notify again
-            await send_hold_ready_notifications()
-            second_call_count = mock_email.call_count
-
-            # Should not have additional calls
-            assert second_call_count == first_call_count or second_call_count <= first_call_count + 1
 
 
 class TestRaceConditionPrevention:

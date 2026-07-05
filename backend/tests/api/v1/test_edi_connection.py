@@ -30,7 +30,6 @@ class TestEDIConnection:
         """Create an admin user for testing."""
         user = User(
             email="admin@library.edu",
-            username="admin_user",
             password_hash="hashed_password",  # In real tests, this would be properly hashed
             first_name="Admin",
             last_name="User",

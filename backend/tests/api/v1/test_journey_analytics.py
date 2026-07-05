@@ -30,7 +30,6 @@ async def staff_user(db: AsyncSession) -> User:
     """Create a staff user for testing."""
     user = User(
         email="staff@test.lib",
-        username="staff_test",
         first_name="Staff",
         last_name="User",
         password_hash="test_hash",

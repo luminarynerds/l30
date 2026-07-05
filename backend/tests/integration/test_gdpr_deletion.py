@@ -32,7 +32,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_eligible_user_can_delete(self, test_db, test_patron):
         """User with no blockers should be eligible for deletion."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         eligibility = await check_deletion_eligibility(test_db, test_patron)
 
@@ -45,7 +45,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_unpaid_fines_block_deletion(self, test_db, test_patron, test_fine):
         """User with unpaid fines should not be eligible."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         eligibility = await check_deletion_eligibility(test_db, test_patron)
 
@@ -57,7 +57,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_active_checkouts_block_deletion(self, test_db, test_patron, test_checkout):
         """User with active checkouts should not be eligible."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         eligibility = await check_deletion_eligibility(test_db, test_patron)
 
@@ -69,7 +69,7 @@ class TestDeletionEligibility:
     @pytest.mark.asyncio
     async def test_child_accounts_block_deletion(self, test_db, test_patron):
         """User with linked child accounts should not be eligible."""
-        from app.api.v1.privacy import check_deletion_eligibility
+        from app.api.v1.privacy.helpers import check_deletion_eligibility
 
         # Create a child account linked to the patron
         child = User(
@@ -98,7 +98,7 @@ class TestSelfServiceDeletionRequest:
     @pytest.mark.asyncio
     async def test_request_deletion_schedules_for_30_days(self, test_db, test_patron, test_user_data):
         """Deletion request should schedule deletion for 30 days."""
-        from app.api.v1.privacy import AccountDeletionRequest
+        from app.api.v1.privacy.schemas import AccountDeletionRequest
         from app.core.security import verify_password
 
         # Set up deletion request
@@ -299,7 +299,7 @@ class TestUserDeletion:
     @pytest.mark.asyncio
     async def test_user_deletion_anonymizes_checkouts(self, test_db, test_patron, test_catalog_item):
         """Checkouts should be anonymized (not deleted) on user deletion."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a returned checkout
         checkout = Checkout(
@@ -331,7 +331,7 @@ class TestUserDeletion:
     @pytest.mark.asyncio
     async def test_user_deletion_anonymizes_fines(self, test_db, test_patron):
         """Fines should be anonymized (not deleted) for legal records."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a paid fine
         fine = Fine(
@@ -363,7 +363,7 @@ class TestUserDeletion:
     @pytest.mark.asyncio
     async def test_user_deletion_deletes_holds(self, test_db, test_patron, test_catalog_item):
         """Holds should be deleted on user deletion."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a hold
         hold = Hold(
@@ -392,7 +392,7 @@ class TestUserDeletion:
     @pytest.mark.asyncio
     async def test_user_record_deleted(self, test_db, test_user_data):
         """User record should be fully deleted."""
-        from app.api.v1.privacy import _perform_user_deletion
+        from app.api.v1.privacy.helpers import _perform_user_deletion
 
         # Create a test user just for deletion
         user = User(

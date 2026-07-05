@@ -71,14 +71,14 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_send_sms_when_hold_ready_and_user_has_sms_enabled(self):
         """Test that SMS is queued when hold becomes ready and user has SMS enabled"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -103,14 +103,14 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_user_has_sms_disabled(self):
         """Test that no SMS is queued when user has SMS notifications disabled"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs(sms_enabled=False)
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -126,14 +126,14 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_hold_ready_preference_disabled(self):
         """Test that no SMS is queued when user has sms_hold_ready disabled"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs(hold_ready=False)
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -148,14 +148,14 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_phone_not_verified(self):
         """Test that no SMS is queued when phone number is not verified"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs(verified=False)
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -170,14 +170,14 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_no_phone_number(self):
         """Test that no SMS is queued when user has no phone number"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs(phone=None)
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -192,13 +192,13 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_no_preferences(self):
         """Test that no SMS is queued when user has no notification preferences"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -213,14 +213,14 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_sms_failure_does_not_affect_email_success(self):
         """Test that SMS failure does not affect email notification success"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -241,12 +241,12 @@ class TestHoldReadySMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_no_db_session(self):
         """Test that no SMS is attempted when db session is not provided"""
-        from app.services.schedulers import _send_hold_ready_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_ready_notification
 
         user = create_mock_user()
         item = create_mock_item()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
@@ -263,14 +263,14 @@ class TestHoldExpiredSMSNotification:
     @pytest.mark.asyncio
     async def test_send_sms_when_hold_expires_and_user_has_sms_enabled(self):
         """Test that SMS is queued when hold expires and user has SMS enabled"""
-        from app.services.schedulers import _send_hold_expired_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_expired_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -297,14 +297,14 @@ class TestHoldExpiredSMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_hold_expired_preference_disabled(self):
         """Test that no SMS is queued when user has sms_hold_expired disabled"""
-        from app.services.schedulers import _send_hold_expired_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_expired_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs(hold_expired=False)
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -319,14 +319,14 @@ class TestHoldExpiredSMSNotification:
     @pytest.mark.asyncio
     async def test_expired_sms_failure_does_not_affect_email_success(self):
         """Test that SMS failure does not affect email notification success for expired holds"""
-        from app.services.schedulers import _send_hold_expired_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_expired_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -346,14 +346,14 @@ class TestHoldExpiredSMSNotification:
     @pytest.mark.asyncio
     async def test_email_failure_does_not_prevent_sms(self):
         """Test that email failure does not prevent SMS from being queued"""
-        from app.services.schedulers import _send_hold_expired_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_expired_notification
 
         user = create_mock_user()
         item = create_mock_item()
         prefs = create_mock_prefs()
         mock_db = MagicMock(spec=AsyncSession)
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.side_effect = Exception("Email service unavailable")
 
             with patch('app.services.sms_service.SMSService.get_sms_preferences', new_callable=AsyncMock) as mock_get_prefs:
@@ -377,12 +377,12 @@ class TestHoldExpiredSMSNotification:
     @pytest.mark.asyncio
     async def test_no_sms_when_no_db_session_for_expired(self):
         """Test that no SMS is attempted when db session is not provided for expired holds"""
-        from app.services.schedulers import _send_hold_expired_notification
+        from app.services.schedulers.circulation_jobs import _send_hold_expired_notification
 
         user = create_mock_user()
         item = create_mock_item()
 
-        with patch('app.services.scheduler_service.send_email', new_callable=AsyncMock) as mock_email:
+        with patch('app.services.schedulers.circulation_jobs.send_email', new_callable=AsyncMock) as mock_email:
             mock_email.return_value = True
 
             with patch('app.services.sms_service.SMSService.queue_sms', new_callable=AsyncMock) as mock_queue_sms:
