@@ -374,34 +374,34 @@ export default function RoomBookingPage() {
           <h2 className={`text-2xl font-serif font-bold mb-3 ${
             isPending ? 'text-status-warning-900 dark:text-status-warning-100' : 'text-status-success-900 dark:text-status-success-100'
           }`}>
-            {isPending ? 'Reservation Submitted for Approval' : 'Reservation Confirmed!'}
+            {isPending ? t('roomBooking.reservationSubmittedHeading', 'Reservation Submitted for Approval') : t('roomBooking.reservationConfirmedHeading', 'Reservation Confirmed!')}
           </h2>
           <p className={`mb-4 ${isPending ? 'text-status-warning-700 dark:text-status-warning-200' : 'text-status-success-700 dark:text-status-success-200'}`}>
             {isPending
-              ? <>Your reservation for <strong>{selectedRoomData?.name}</strong> requires staff approval. You'll receive an email at <strong>{email}</strong> once it's been reviewed.</>
-              : <>{t('roomBooking.yourRoomReservationHasBeen')} <strong>{email}</strong> shortly.</>
+              ? <>{t('roomBooking.pendingApprovalPrefix', 'Your reservation for')} <strong>{selectedRoomData?.name}</strong> {t('roomBooking.pendingApprovalMiddle', "requires staff approval. You'll receive an email at")} <strong>{email}</strong> {t('roomBooking.pendingApprovalSuffix', "once it's been reviewed.")}</>
+              : <>{t('roomBooking.yourRoomReservationHasBeen')} <strong>{email}</strong> {t('roomBooking.confirmationShortly', 'shortly.')}</>
             }
           </p>
           {isPending && (
             <p className="text-sm text-status-warning-600 dark:text-status-warning-300 mb-4">
-              Meeting rooms and event spaces require approval. Most requests are reviewed within 24 hours.
+              {t('roomBooking.approvalTimeframeNotice', 'Meeting rooms and event spaces require approval. Most requests are reviewed within 24 hours.')}
             </p>
           )}
           <p className={`text-sm ${isPending ? 'text-status-warning-600 dark:text-status-warning-300' : 'text-status-success-600 dark:text-status-success-300'}`}>
-            You can manage your reservations from the My Reservations tab.
+            {t('roomBooking.manageFromTabHint', 'You can manage your reservations from the My Reservations tab.')}
           </p>
           <div className="flex gap-3 justify-center mt-6">
             <button
               onClick={() => { resetForm(); setActiveTab('reservations') }}
               className="px-6 py-2 border-2 border-lsc-rose text-lsc-rose font-semibold rounded-lg hover:bg-lsc-rose/10 transition"
             >
-              View My Reservations
+              {t('roomBooking.viewMyReservations', 'View My Reservations')}
             </button>
             <button
               onClick={resetForm}
               className="px-6 py-2 bg-lsc-rose text-white font-semibold rounded-lg hover:bg-lsc-rose/90 transition"
             >
-              Book Another Room
+              {t('roomBooking.bookAnotherRoom', 'Book Another Room')}
             </button>
           </div>
         </div>
@@ -423,10 +423,10 @@ export default function RoomBookingPage() {
           <div className="p-3 bg-lsc-rose/10 rounded-full">
             <Calendar className="w-8 h-8 text-lsc-rose" />
           </div>
-          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">Book a Room</h1>
+          <h1 className="font-serif text-4xl font-bold text-lsc-dark dark:text-lsc-cream">{t('roomBooking.bookARoom', 'Book a Room')}</h1>
         </div>
         <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
-          Reserve a quiet space for studying, meetings, or group work. Study rooms are free for library patrons. Meeting and event spaces may have rental fees.
+          {t('roomBooking.subtitle', 'Reserve a quiet space for studying, meetings, or group work. Study rooms are free for library patrons. Meeting and event spaces may have rental fees.')}
         </p>
       </div>
 
@@ -444,7 +444,7 @@ export default function RoomBookingPage() {
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
-          Book a Room
+          {t('roomBooking.bookARoom', 'Book a Room')}
         </button>
         <button
           role="tab"
@@ -458,7 +458,7 @@ export default function RoomBookingPage() {
               : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
-          My Reservations
+          {t('roomBooking.myReservations', 'My Reservations')}
         </button>
       </div>
 
@@ -468,20 +468,20 @@ export default function RoomBookingPage() {
           {loadingBookings && (
             <div className="text-center py-12">
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose mx-auto mb-2" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your reservations...</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('roomBooking.loadingYourReservations', 'Loading your reservations...')}</p>
             </div>
           )}
 
           {!loadingBookings && bookings.length === 0 && (
             <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
               <Calendar className="w-12 h-12 text-earth-600 mx-auto mb-4 opacity-50" />
-              <p className="text-lsc-dark dark:text-lsc-cream font-medium">No reservations yet</p>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">Book a room to see your reservations here.</p>
+              <p className="text-lsc-dark dark:text-lsc-cream font-medium">{t('roomBooking.noReservationsYet', 'No reservations yet')}</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('roomBooking.bookRoomToSeeReservationsHere', 'Book a room to see your reservations here.')}</p>
               <button
                 onClick={() => setActiveTab('book')}
                 className="mt-4 px-6 py-2 bg-lsc-rose text-white font-semibold rounded-lg hover:bg-lsc-rose/90 transition"
               >
-                Book a Room
+                {t('roomBooking.bookARoom', 'Book a Room')}
               </button>
             </div>
           )}
@@ -509,17 +509,17 @@ export default function RoomBookingPage() {
                           {formatDateTime(booking.start_time)} — {formatSlotTime(booking.end_time)}
                         </p>
                         {booking.purpose && (
-                          <p className="truncate" title={`Purpose: ${booking.purpose}`}>Purpose: {booking.purpose}</p>
+                          <p className="truncate" title={t('roomBooking.purposeLabel', 'Purpose: {{purpose}}').replace('{{purpose}}', booking.purpose)}>{t('roomBooking.purposeLabel', 'Purpose: {{purpose}}').replace('{{purpose}}', booking.purpose)}</p>
                         )}
                         {booking.attendee_count > 1 && (
                           <p>
                             <Users className="w-3.5 h-3.5 inline mr-1" />
-                            {booking.attendee_count} people
+                            {t('roomBooking.peopleCount', '{{count}} people').replace('{{count}}', String(booking.attendee_count))}
                           </p>
                         )}
                         {booking.rejection_reason && (
                           <p className="text-status-danger-600 dark:text-status-danger-400">
-                            Reason: {booking.rejection_reason}
+                            {t('roomBooking.rejectionReasonLabel', 'Reason: {{reason}}').replace('{{reason}}', booking.rejection_reason)}
                           </p>
                         )}
                       </div>
@@ -537,7 +537,7 @@ export default function RoomBookingPage() {
                           ) : (
                             <LogIn className="w-3.5 h-3.5" />
                           )}
-                          Check In
+                          {t('roomBooking.checkIn', 'Check In')}
                         </button>
                       )}
                       {canCancel(booking) && (
@@ -545,12 +545,12 @@ export default function RoomBookingPage() {
                           onClick={() => {
                             setSelectedRoom(booking.room_id)
                             setActiveTab('book')
-                            toast('Select a new date and time. Your current reservation remains active until you cancel it.', { duration: 5000 })
+                            toast(t('roomBooking.rescheduleToast', 'Select a new date and time. Your current reservation remains active until you cancel it.'), { duration: 5000 })
                           }}
                           className="px-3 py-1.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream text-sm font-medium rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700/50 transition flex items-center gap-1"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
-                          Reschedule
+                          {t('roomBooking.reschedule', 'Reschedule')}
                         </button>
                       )}
                       {canCancel(booking) && (
@@ -564,7 +564,7 @@ export default function RoomBookingPage() {
                           ) : (
                             <X className="w-3.5 h-3.5" />
                           )}
-                          Cancel
+                          {t('common.cancel', 'Cancel')}
                         </button>
                       )}
                     </div>
@@ -583,7 +583,7 @@ export default function RoomBookingPage() {
           {roomsLoading && (
             <div className="text-center py-12">
               <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-rose mx-auto mb-2" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading available rooms...</p>
+              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('roomBooking.loadingAvailableRooms', 'Loading available rooms...')}</p>
             </div>
           )}
 
@@ -594,7 +594,7 @@ export default function RoomBookingPage() {
                 onClick={() => fetchRooms()}
                 className="text-sm font-medium text-lsc-rose hover:underline ml-4 shrink-0"
               >
-                Try again
+                {t('states.tryAgain')}
               </button>
             </div>
           )}
@@ -661,13 +661,13 @@ export default function RoomBookingPage() {
           <div className="mt-12 p-6 bg-lsc-cream/30 dark:bg-lsc-dark/30 rounded-xl border border-lsc-border dark:border-earth-700">
             <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
               <AlertCircle className="w-5 h-5" aria-hidden="true" />
-              Questions about room reservations?
+              {t('roomBooking.questionsHeading', 'Questions about room reservations?')}
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              Contact us at <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline font-semibold">{branding.contact_email}</a> for help with room reservations.
+              {t('roomBooking.contactPrefix', 'Contact us at')} <a href={`mailto:${branding.contact_email}`} className="text-lsc-rose hover:underline font-semibold">{branding.contact_email}</a> {t('roomBooking.contactSuffix', 'for help with room reservations.')}
             </p>
             <a href="/contact" className="text-lsc-rose hover:text-lsc-rose/80 font-semibold">
-              Contact us &rarr;
+              {t('roomBooking.contactUsLink', 'Contact us')} &rarr;
             </a>
           </div>
         </div>
