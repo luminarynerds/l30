@@ -85,14 +85,14 @@ class TestSensitiveEndpointDetection:
             ("/", False),
         ],
     )
-    def test_sensitive_endpoint_detection(self, path: str, expected: bool):
+    async def test_sensitive_endpoint_detection(self, path: str, expected: bool):
         """Verify sensitive endpoints are correctly identified."""
         result = _is_sensitive_endpoint(path)
         assert result == expected, (
             f"Path '{path}' should {'be' if expected else 'NOT be'} marked as sensitive"
         )
 
-    def test_all_patron_pii_endpoints_are_sensitive(self):
+    async def test_all_patron_pii_endpoints_are_sensitive(self):
         """Verify that ALL patron PII endpoints are marked sensitive."""
         patron_pii_endpoints = [
             "/api/v1/staff/patrons/123",  # Contains: name, email, phone, address
@@ -108,7 +108,7 @@ class TestSensitiveEndpointDetection:
                 f"Patron PII endpoint '{endpoint}' MUST be marked as sensitive"
             )
 
-    def test_all_session_token_endpoints_are_sensitive(self):
+    async def test_all_session_token_endpoints_are_sensitive(self):
         """Verify that ALL session/token endpoints are marked sensitive."""
         session_endpoints = [
             "/api/v1/auth/login",  # Returns access token
@@ -122,7 +122,7 @@ class TestSensitiveEndpointDetection:
                 f"Session endpoint '{endpoint}' MUST be marked as sensitive"
             )
 
-    def test_all_payment_endpoints_are_sensitive(self):
+    async def test_all_payment_endpoints_are_sensitive(self):
         """Verify that ALL payment/financial endpoints are marked sensitive."""
         payment_endpoints = [
             "/api/v1/fines",  # Financial obligations
@@ -138,7 +138,7 @@ class TestSensitiveEndpointDetection:
                 f"Payment endpoint '{endpoint}' MUST be marked as sensitive"
             )
 
-    def test_public_catalog_endpoints_are_not_sensitive(self):
+    async def test_public_catalog_endpoints_are_not_sensitive(self):
         """Verify that public catalog endpoints are NOT marked sensitive."""
         public_endpoints = [
             "/api/v1/catalog/search",
@@ -158,7 +158,7 @@ class TestSensitiveEndpointDetection:
 class TestSensitiveEndpointPatterns:
     """Test the SENSITIVE_ENDPOINT_PATTERNS list."""
 
-    def test_patterns_cover_all_api_versions(self):
+    async def test_patterns_cover_all_api_versions(self):
         """Verify patterns use \\d+ to match all API versions."""
         import re
 
@@ -170,7 +170,7 @@ class TestSensitiveEndpointPatterns:
                     f"Pattern '{pattern_str}' should use \\d+ to match all API versions"
                 )
 
-    def test_minimum_required_patterns_exist(self):
+    async def test_minimum_required_patterns_exist(self):
         """Verify all critical sensitive endpoint categories are covered."""
         pattern_strings = [p.pattern for p in SENSITIVE_ENDPOINT_PATTERNS]
 
@@ -193,11 +193,11 @@ class TestSensitiveEndpointPatterns:
 class TestCacheControlHeaders:
     """Integration tests for Cache-Control header behavior."""
 
-    def test_sensitive_endpoint_returns_no_store(self, client):
+    async def test_sensitive_endpoint_returns_no_store(self, client):
         """Verify sensitive endpoints return Cache-Control: no-store."""
         # Note: This test requires authentication, which may return 401
         # The important thing is that the middleware adds the header
-        response = client.get("/api/v1/me")
+        response = await client.get("/api/v1/me")
 
         # Even for 401 responses, the header should be set
         assert "Cache-Control" in response.headers
@@ -205,10 +205,10 @@ class TestCacheControlHeaders:
         assert "no-store" in cache_control
         assert "no-cache" in cache_control
 
-    def test_auth_endpoints_return_no_store(self, client):
+    async def test_auth_endpoints_return_no_store(self, client):
         """Verify auth endpoints return strict no-cache headers."""
         # POST to login endpoint (will fail with 422, but headers should be set)
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/login",
             json={"email": "test@example.com", "password": "test"},
         )
@@ -217,9 +217,9 @@ class TestCacheControlHeaders:
         cache_control = response.headers["Cache-Control"]
         assert "no-store" in cache_control
 
-    def test_public_endpoint_allows_private_cache(self, client):
+    async def test_public_endpoint_allows_private_cache(self, client):
         """Verify public endpoints allow private caching."""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
 
         # Health endpoint might not be in sensitive list
         # and should allow some caching
@@ -229,18 +229,18 @@ class TestCacheControlHeaders:
             # (or should have reasonable cache settings)
             assert cache_control  # Just verify header exists
 
-    def test_pragma_header_for_http10_compatibility(self, client):
+    async def test_pragma_header_for_http10_compatibility(self, client):
         """Verify sensitive endpoints include Pragma header for HTTP/1.0."""
-        response = client.get("/api/v1/auth/me")
+        response = await client.get("/api/v1/auth/me")
 
         # Should include Pragma: no-cache for HTTP/1.0 compatibility
         if _is_sensitive_endpoint("/api/v1/auth/me"):
             assert "Pragma" in response.headers
             assert response.headers["Pragma"] == "no-cache"
 
-    def test_expires_header_for_http10_compatibility(self, client):
+    async def test_expires_header_for_http10_compatibility(self, client):
         """Verify sensitive endpoints include Expires header for HTTP/1.0."""
-        response = client.get("/api/v1/auth/me")
+        response = await client.get("/api/v1/auth/me")
 
         # Should include Expires: 0 for HTTP/1.0 compatibility
         if _is_sensitive_endpoint("/api/v1/auth/me"):
@@ -260,7 +260,7 @@ class TestPatronDataCaching:
             "/api/v1/patrons/me",
         ],
     )
-    def test_patron_endpoint_is_sensitive(self, endpoint):
+    async def test_patron_endpoint_is_sensitive(self, endpoint):
         """All patron endpoints must be marked sensitive."""
         assert _is_sensitive_endpoint(endpoint), (
             f"Patron endpoint {endpoint} MUST be marked sensitive to prevent PII caching"
@@ -275,7 +275,7 @@ class TestPatronDataCaching:
             "/api/v1/circulation/history",
         ],
     )
-    def test_checkout_endpoint_is_sensitive(self, endpoint):
+    async def test_checkout_endpoint_is_sensitive(self, endpoint):
         """Checkout endpoints reveal patron activity and must be sensitive."""
         assert _is_sensitive_endpoint(endpoint), (
             f"Checkout endpoint {endpoint} MUST be marked sensitive"
@@ -297,7 +297,7 @@ class TestFinancialDataCaching:
             "/api/v1/billing/123",
         ],
     )
-    def test_financial_endpoint_is_sensitive(self, endpoint):
+    async def test_financial_endpoint_is_sensitive(self, endpoint):
         """All financial endpoints must be marked sensitive."""
         assert _is_sensitive_endpoint(endpoint), (
             f"Financial endpoint {endpoint} MUST be marked sensitive"
@@ -338,7 +338,7 @@ class TestIndiePerUserEndpoints:
             "/api/v1/indie/lending/for-you",
         ],
     )
-    def test_per_user_indie_endpoint_is_sensitive(self, path: str):
+    async def test_per_user_indie_endpoint_is_sensitive(self, path: str):
         """Per-user indie paths MUST be sensitive so the public indie media
         cache rule doesn't serve one patron's state to another."""
         assert _is_sensitive_endpoint(path) is True, (
@@ -361,7 +361,7 @@ class TestIndiePerUserEndpoints:
             "/api/v1/indie/books/81/recommendations",
         ],
     )
-    def test_public_indie_endpoint_is_not_sensitive(self, path: str):
+    async def test_public_indie_endpoint_is_not_sensitive(self, path: str):
         """Public indie catalog/discovery paths must NOT be marked sensitive,
         preserving the `public, max-age=1800` caching rule for performance."""
         assert _is_sensitive_endpoint(path) is False, (

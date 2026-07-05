@@ -55,7 +55,7 @@ async def test_launch_summer_reading_automation_clones_program_and_prizes(
     source_summer_program,
 ):
     """Staff can launch summer reading automation from a previous program."""
-    login_response = client.post(
+    login_response = await client.post(
         "/api/v1/auth/login",
         json={"email": test_admin_data["email"], "password": test_admin_data["password"]},
     )
@@ -64,7 +64,7 @@ async def test_launch_summer_reading_automation_clones_program_and_prizes(
     new_start = date.today() + timedelta(days=35)
     new_end = date.today() + timedelta(days=95)
 
-    response = client.post(
+    response = await client.post(
         f"/api/v1/reading-programs/programs/{source_summer_program.id}/launch-summer",
         json={
             "name": "Summer Reading Challenge 2026",
@@ -94,13 +94,13 @@ async def test_launch_summer_reading_automation_requires_staff(
     source_summer_program,
 ):
     """Patrons cannot run launch automation."""
-    login_response = client.post(
+    login_response = await client.post(
         "/api/v1/auth/login",
         json={"email": test_user_data["email"], "password": test_user_data["password"]},
     )
     token = login_response.json()["access_token"]
 
-    response = client.post(
+    response = await client.post(
         f"/api/v1/reading-programs/programs/{source_summer_program.id}/launch-summer",
         json={
             "name": "Summer Reading Challenge 2026",

@@ -218,11 +218,11 @@ async def sample_milestone(test_db, sample_plan):
     return milestone
 
 
-def get_auth_headers(client, email, password):
+async def get_auth_headers(client, email, password):
     """Helper function to get authentication headers."""
-    login_response = client.post(
+    login_response = await client.post(
         "/api/v1/auth/login",
-        data={"username": email, "password": password},
+        json={"username": email, "password": password},
     )
     if login_response.status_code != 200:
         return None
@@ -239,7 +239,7 @@ class TestPlanCRUD:
 
     async def test_create_strategic_plan(self, client, strategic_admin):
         """Test creating a strategic plan as admin."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None, "Admin login failed"
 
         plan_data = {
@@ -253,7 +253,7 @@ class TestPlanCRUD:
             "status": "draft",
         }
 
-        response = client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
+        response = await client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
         assert response.status_code == 200, f"Create plan failed: {response.text}"
         data = response.json()
         assert data["title"] == "New Strategic Plan 2025-2030"
@@ -263,7 +263,7 @@ class TestPlanCRUD:
 
     async def test_get_strategic_plan_public(self, client, sample_plan):
         """Test getting a specific strategic plan (public endpoint)."""
-        response = client.get(f"/api/v1/strategic/plans/{sample_plan.id}")
+        response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}")
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == sample_plan.title
@@ -271,7 +271,7 @@ class TestPlanCRUD:
 
     async def test_update_strategic_plan(self, client, strategic_admin, sample_plan):
         """Test updating a strategic plan as admin."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         update_data = {
@@ -279,7 +279,7 @@ class TestPlanCRUD:
             "mission": "Updated mission statement",
         }
 
-        response = client.put(
+        response = await client.put(
             f"/api/v1/strategic/plans/{sample_plan.id}",
             json=update_data,
             headers=headers,
@@ -291,10 +291,10 @@ class TestPlanCRUD:
 
     async def test_delete_strategic_plan(self, client, strategic_admin, sample_plan):
         """Test deleting a strategic plan as admin (draft plan)."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/plans/{sample_plan.id}",
             headers=headers,
         )
@@ -302,15 +302,15 @@ class TestPlanCRUD:
         assert "deleted" in response.json()["message"].lower()
 
         # Verify plan is deleted
-        response = client.get(f"/api/v1/strategic/plans/{sample_plan.id}")
+        response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}")
         assert response.status_code == 404
 
     async def test_cannot_delete_active_plan(self, client, strategic_admin, active_plan):
         """Test that active plans cannot be deleted."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/plans/{active_plan.id}",
             headers=headers,
         )
@@ -321,11 +321,11 @@ class TestPlanCRUD:
         self, client, strategic_admin, sample_plan, active_plan, test_db
     ):
         """Test that activating a plan deactivates the currently active plan."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         # Activate the draft plan
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/plans/{sample_plan.id}/activate",
             headers=headers,
         )
@@ -347,7 +347,7 @@ class TestPlanCRUD:
 
     async def test_get_active_plan(self, client, active_plan):
         """Test getting the current active strategic plan."""
-        response = client.get("/api/v1/strategic/plans/active")
+        response = await client.get("/api/v1/strategic/plans/active")
         assert response.status_code == 200
         data = response.json()
         assert data is not None
@@ -356,7 +356,7 @@ class TestPlanCRUD:
 
     async def test_list_plans_public_sees_only_active(self, client, sample_plan, active_plan):
         """Test that unauthenticated users only see active plans."""
-        response = client.get("/api/v1/strategic/plans")
+        response = await client.get("/api/v1/strategic/plans")
         assert response.status_code == 200
         data = response.json()
         # Should only see active plan
@@ -364,10 +364,10 @@ class TestPlanCRUD:
 
     async def test_list_plans_staff_sees_all(self, client, strategic_staff, sample_plan, active_plan):
         """Test that staff can see all plans regardless of status."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.get("/api/v1/strategic/plans", headers=headers)
+        response = await client.get("/api/v1/strategic/plans", headers=headers)
         assert response.status_code == 200
         data = response.json()
         # Staff should see both draft and active plans
@@ -375,7 +375,7 @@ class TestPlanCRUD:
 
     async def test_get_nonexistent_plan(self, client):
         """Test getting a plan that doesn't exist."""
-        response = client.get("/api/v1/strategic/plans/99999")
+        response = await client.get("/api/v1/strategic/plans/99999")
         assert response.status_code == 404
 
 
@@ -388,7 +388,7 @@ class TestGoalCRUD:
 
     async def test_create_goal(self, client, strategic_admin, sample_plan):
         """Test creating a goal as admin."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         goal_data = {
@@ -404,7 +404,7 @@ class TestGoalCRUD:
             "priority": 2,
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/plans/{sample_plan.id}/goals",
             json=goal_data,
             headers=headers,
@@ -417,7 +417,7 @@ class TestGoalCRUD:
 
     async def test_staff_can_create_goal(self, client, strategic_staff, sample_plan):
         """Test that staff can create goals."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         goal_data = {
@@ -427,7 +427,7 @@ class TestGoalCRUD:
             "status": "not_started",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/plans/{sample_plan.id}/goals",
             json=goal_data,
             headers=headers,
@@ -438,7 +438,7 @@ class TestGoalCRUD:
 
     async def test_update_goal(self, client, strategic_admin, sample_goal):
         """Test updating a goal as admin."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         update_data = {
@@ -447,7 +447,7 @@ class TestGoalCRUD:
             "status": "on_track",
         }
 
-        response = client.put(
+        response = await client.put(
             f"/api/v1/strategic/goals/{sample_goal.id}",
             json=update_data,
             headers=headers,
@@ -461,7 +461,7 @@ class TestGoalCRUD:
     async def test_staff_can_update_permission(self, client, strategic_staff, sample_goal):
         """Test that staff can update goals when staff_can_update is True."""
         # sample_goal has staff_can_update=True
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         update_data = {
@@ -469,7 +469,7 @@ class TestGoalCRUD:
             "status": "on_track",
         }
 
-        response = client.put(
+        response = await client.put(
             f"/api/v1/strategic/goals/{sample_goal.id}",
             json=update_data,
             headers=headers,
@@ -480,10 +480,10 @@ class TestGoalCRUD:
 
     async def test_delete_goal(self, client, strategic_admin, sample_goal):
         """Test deleting a goal as admin."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/goals/{sample_goal.id}",
             headers=headers,
         )
@@ -492,7 +492,7 @@ class TestGoalCRUD:
 
     async def test_goal_progress_update(self, client, strategic_staff, sample_goal):
         """Test recording a progress update for a goal."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         progress_data = {
@@ -501,7 +501,7 @@ class TestGoalCRUD:
             "status": "on_track",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/goals/{sample_goal.id}/progress",
             json=progress_data,
             headers=headers,
@@ -516,7 +516,7 @@ class TestGoalCRUD:
 
     async def test_goal_auto_complete_at_100(self, client, strategic_staff, sample_goal):
         """Test that setting progress to 100 auto-completes the goal."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         progress_data = {
@@ -524,7 +524,7 @@ class TestGoalCRUD:
             "note": "Goal completed!",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/goals/{sample_goal.id}/progress",
             json=progress_data,
             headers=headers,
@@ -537,10 +537,10 @@ class TestGoalCRUD:
 
     async def test_goal_not_found(self, client, strategic_admin):
         """Test updating a goal that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.put(
+        response = await client.put(
             "/api/v1/strategic/goals/99999",
             json={"title": "Updated"},
             headers=headers,
@@ -557,7 +557,7 @@ class TestMilestoneCRUD:
 
     async def test_create_milestone(self, client, strategic_staff, sample_plan):
         """Test creating a milestone as staff."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         milestone_data = {
@@ -570,7 +570,7 @@ class TestMilestoneCRUD:
             "milestone_type": "achievement",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/plans/{sample_plan.id}/milestones",
             json=milestone_data,
             headers=headers,
@@ -582,7 +582,7 @@ class TestMilestoneCRUD:
 
     async def test_update_milestone(self, client, strategic_staff, sample_milestone):
         """Test updating a milestone."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         update_data = {
@@ -591,7 +591,7 @@ class TestMilestoneCRUD:
             "celebration_text": "Updated celebration message!",
         }
 
-        response = client.put(
+        response = await client.put(
             f"/api/v1/strategic/milestones/{sample_milestone.id}",
             json=update_data,
             headers=headers,
@@ -603,10 +603,10 @@ class TestMilestoneCRUD:
 
     async def test_delete_milestone(self, client, strategic_admin, sample_milestone):
         """Test deleting a milestone as admin."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/milestones/{sample_milestone.id}",
             headers=headers,
         )
@@ -615,7 +615,7 @@ class TestMilestoneCRUD:
 
     async def test_list_milestones_public(self, client, sample_plan, sample_milestone):
         """Test listing public milestones."""
-        response = client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
+        response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
         assert response.status_code == 200
         data = response.json()
         # Should only see public milestones
@@ -624,7 +624,7 @@ class TestMilestoneCRUD:
     async def test_featured_milestone_filter(self, client, test_db, sample_plan, sample_milestone):
         """Test that milestones are properly filtered."""
         # sample_milestone is featured, let's verify it's in results
-        response = client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
+        response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
         assert response.status_code == 200
         data = response.json()
         featured = [m for m in data if m["is_featured"]]
@@ -647,15 +647,15 @@ class TestMilestoneCRUD:
         await test_db.commit()
 
         # Public request should not see private milestones
-        response = client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
+        response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
         assert response.status_code == 200
         data = response.json()
         titles = [m["title"] for m in data]
         assert "Private Milestone" not in titles
 
         # Staff with include_private should see it
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
-        response = client.get(
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        response = await client.get(
             f"/api/v1/strategic/plans/{sample_plan.id}/milestones?include_private=true",
             headers=headers,
         )
@@ -674,7 +674,7 @@ class TestPermissions:
 
     async def test_public_user_cannot_create_plan(self, client, strategic_patron):
         """Test that a patron/public user cannot create strategic plans."""
-        headers = get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
+        headers = await get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
         assert headers is not None
 
         plan_data = {
@@ -684,16 +684,16 @@ class TestPermissions:
             "period_end": datetime(2030, 12, 31, tzinfo=timezone.utc).isoformat(),
         }
 
-        response = client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
+        response = await client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
         assert response.status_code == 403
         assert "admin" in response.json()["detail"].lower()
 
     async def test_staff_cannot_delete_plan(self, client, strategic_staff, sample_plan):
         """Test that staff cannot delete strategic plans."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/plans/{sample_plan.id}",
             headers=headers,
         )
@@ -701,10 +701,10 @@ class TestPermissions:
 
     async def test_staff_cannot_delete_goal(self, client, strategic_staff, sample_goal):
         """Test that staff cannot delete goals."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/goals/{sample_goal.id}",
             headers=headers,
         )
@@ -712,10 +712,10 @@ class TestPermissions:
 
     async def test_staff_cannot_delete_milestone(self, client, strategic_staff, sample_milestone):
         """Test that staff cannot delete milestones (admin only)."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/milestones/{sample_milestone.id}",
             headers=headers,
         )
@@ -723,7 +723,7 @@ class TestPermissions:
 
     async def test_admin_has_full_access(self, client, strategic_admin, sample_plan, test_db):
         """Test that admin has full access to all operations."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         # Can create plan
@@ -733,12 +733,12 @@ class TestPermissions:
             "period_start": datetime(2025, 1, 1, tzinfo=timezone.utc).isoformat(),
             "period_end": datetime(2030, 12, 31, tzinfo=timezone.utc).isoformat(),
         }
-        response = client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
+        response = await client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
         assert response.status_code == 200
         new_plan_id = response.json()["id"]
 
         # Can update plan
-        response = client.put(
+        response = await client.put(
             f"/api/v1/strategic/plans/{new_plan_id}",
             json={"title": "Admin Updated Plan"},
             headers=headers,
@@ -747,7 +747,7 @@ class TestPermissions:
 
         # Can create goal
         goal_data = {"title": "Admin Goal", "status": "not_started"}
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/plans/{new_plan_id}/goals",
             json=goal_data,
             headers=headers,
@@ -756,14 +756,14 @@ class TestPermissions:
         goal_id = response.json()["id"]
 
         # Can delete goal
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/goals/{goal_id}",
             headers=headers,
         )
         assert response.status_code == 200
 
         # Can delete plan
-        response = client.delete(
+        response = await client.delete(
             f"/api/v1/strategic/plans/{new_plan_id}",
             headers=headers,
         )
@@ -771,7 +771,7 @@ class TestPermissions:
 
     async def test_public_cannot_create_goal(self, client, strategic_patron, sample_plan):
         """Test that patron/public users cannot create goals."""
-        headers = get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
+        headers = await get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
         assert headers is not None
 
         goal_data = {
@@ -779,7 +779,7 @@ class TestPermissions:
             "status": "not_started",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/plans/{sample_plan.id}/goals",
             json=goal_data,
             headers=headers,
@@ -794,11 +794,11 @@ class TestPermissions:
             "period_start": datetime(2025, 1, 1).isoformat(),
             "period_end": datetime(2030, 12, 31).isoformat(),
         }
-        response = client.post("/api/v1/strategic/plans", json=plan_data)
+        response = await client.post("/api/v1/strategic/plans", json=plan_data)
         assert response.status_code == 401
 
         # Try to update plan without auth
-        response = client.put(
+        response = await client.put(
             f"/api/v1/strategic/plans/{sample_plan.id}",
             json={"title": "Updated"},
         )
@@ -814,7 +814,7 @@ class TestDashboardAnalytics:
 
     async def test_dashboard_statistics(self, client, active_plan_with_goals):
         """Test that dashboard returns correct statistics."""
-        response = client.get("/api/v1/strategic/dashboard")
+        response = await client.get("/api/v1/strategic/dashboard")
         assert response.status_code == 200
         data = response.json()
 
@@ -838,14 +838,14 @@ class TestDashboardAnalytics:
     async def test_dashboard_no_active_plan(self, client, sample_plan):
         """Test dashboard response when no active plan exists."""
         # sample_plan is draft, not active
-        response = client.get("/api/v1/strategic/dashboard")
+        response = await client.get("/api/v1/strategic/dashboard")
         assert response.status_code == 200
         data = response.json()
         assert data["has_active_plan"] is False
 
     async def test_dashboard_by_category(self, client, active_plan_with_goals):
         """Test dashboard category breakdown."""
-        response = client.get("/api/v1/strategic/dashboard")
+        response = await client.get("/api/v1/strategic/dashboard")
         assert response.status_code == 200
         data = response.json()
 
@@ -918,7 +918,7 @@ class TestDashboardAnalytics:
         await test_db.commit()
 
         # Test Our Story endpoint
-        response = client.get("/api/v1/strategic/our-story")
+        response = await client.get("/api/v1/strategic/our-story")
         assert response.status_code == 200
         data = response.json()
 
@@ -951,10 +951,10 @@ class TestImportExport:
 
     async def test_export_plan(self, client, strategic_admin, sample_plan, sample_goal, sample_milestone):
         """Test exporting a strategic plan."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/strategic/plans/{sample_plan.id}/export",
             headers=headers,
         )
@@ -976,10 +976,10 @@ class TestImportExport:
 
     async def test_export_plan_not_found(self, client, strategic_admin):
         """Test exporting a plan that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/strategic/plans/99999/export",
             headers=headers,
         )
@@ -987,10 +987,10 @@ class TestImportExport:
 
     async def test_export_plan_unauthorized(self, client, strategic_staff, sample_plan):
         """Test that non-admin cannot export plans."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/strategic/plans/{sample_plan.id}/export",
             headers=headers,
         )
@@ -998,7 +998,7 @@ class TestImportExport:
 
     async def test_import_plan(self, client, strategic_admin):
         """Test importing a strategic plan."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         import_data = {
@@ -1043,7 +1043,7 @@ class TestImportExport:
             ],
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/strategic/import",
             json=import_data,
             headers=headers,
@@ -1056,7 +1056,7 @@ class TestImportExport:
         assert data["milestones_imported"] == 1
 
         # Verify the imported plan
-        plan_response = client.get(f"/api/v1/strategic/plans/{data['plan_id']}")
+        plan_response = await client.get(f"/api/v1/strategic/plans/{data['plan_id']}")
         assert plan_response.status_code == 200
         plan_data = plan_response.json()
         assert plan_data["title"] == "Imported Strategic Plan"
@@ -1065,7 +1065,7 @@ class TestImportExport:
 
     async def test_import_plan_unauthorized(self, client, strategic_staff):
         """Test that non-admin cannot import plans."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         import_data = {
@@ -1074,7 +1074,7 @@ class TestImportExport:
             "period_end": "2030-12-31T23:59:59Z",
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/strategic/import",
             json=import_data,
             headers=headers,
@@ -1083,7 +1083,7 @@ class TestImportExport:
 
     async def test_import_invalid_data(self, client, strategic_admin):
         """Test importing with invalid data."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         # Missing required fields
@@ -1092,7 +1092,7 @@ class TestImportExport:
             # Missing period_start and period_end
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/strategic/import",
             json=import_data,
             headers=headers,
@@ -1120,10 +1120,10 @@ class TestStaffViews:
         )
         await test_db.commit()
 
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.get("/api/v1/strategic/staff/my-goals", headers=headers)
+        response = await client.get("/api/v1/strategic/staff/my-goals", headers=headers)
         assert response.status_code == 200
         data = response.json()
 
@@ -1134,10 +1134,10 @@ class TestStaffViews:
 
     async def test_staff_goals_unauthorized(self, client, strategic_patron):
         """Test that patrons cannot access staff goals view."""
-        headers = get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
+        headers = await get_auth_headers(client, "strategic_patron@example.com", "PatronPassword123!")
         assert headers is not None
 
-        response = client.get("/api/v1/strategic/staff/my-goals", headers=headers)
+        response = await client.get("/api/v1/strategic/staff/my-goals", headers=headers)
         assert response.status_code == 403
 
 
@@ -1150,7 +1150,7 @@ class TestEdgeCases:
 
     async def test_create_goal_nonexistent_plan(self, client, strategic_admin):
         """Test creating a goal for a plan that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         goal_data = {
@@ -1158,7 +1158,7 @@ class TestEdgeCases:
             "status": "not_started",
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/strategic/plans/99999/goals",
             json=goal_data,
             headers=headers,
@@ -1168,7 +1168,7 @@ class TestEdgeCases:
 
     async def test_create_milestone_nonexistent_plan(self, client, strategic_staff):
         """Test creating a milestone for a plan that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         milestone_data = {
@@ -1176,7 +1176,7 @@ class TestEdgeCases:
             "milestone_type": "achievement",
         }
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/strategic/plans/99999/milestones",
             json=milestone_data,
             headers=headers,
@@ -1185,7 +1185,7 @@ class TestEdgeCases:
 
     async def test_progress_update_invalid_value(self, client, strategic_staff, sample_goal):
         """Test progress update with invalid value (>100)."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         progress_data = {
@@ -1193,7 +1193,7 @@ class TestEdgeCases:
             "note": "Invalid progress",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/goals/{sample_goal.id}/progress",
             json=progress_data,
             headers=headers,
@@ -1202,7 +1202,7 @@ class TestEdgeCases:
 
     async def test_progress_update_negative_value(self, client, strategic_staff, sample_goal):
         """Test progress update with negative value."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         progress_data = {
@@ -1210,7 +1210,7 @@ class TestEdgeCases:
             "note": "Invalid progress",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/goals/{sample_goal.id}/progress",
             json=progress_data,
             headers=headers,
@@ -1219,10 +1219,10 @@ class TestEdgeCases:
 
     async def test_activate_nonexistent_plan(self, client, strategic_admin):
         """Test activating a plan that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/strategic/plans/99999/activate",
             headers=headers,
         )
@@ -1230,10 +1230,10 @@ class TestEdgeCases:
 
     async def test_update_nonexistent_milestone(self, client, strategic_staff):
         """Test updating a milestone that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.put(
+        response = await client.put(
             "/api/v1/strategic/milestones/99999",
             json={"title": "Updated"},
             headers=headers,
@@ -1242,10 +1242,10 @@ class TestEdgeCases:
 
     async def test_delete_nonexistent_milestone(self, client, strategic_admin):
         """Test deleting a milestone that doesn't exist."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
-        response = client.delete(
+        response = await client.delete(
             "/api/v1/strategic/milestones/99999",
             headers=headers,
         )
@@ -1253,7 +1253,7 @@ class TestEdgeCases:
 
     async def test_plan_period_validation(self, client, strategic_admin):
         """Test that plan period end must be after period start."""
-        headers = get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
+        headers = await get_auth_headers(client, "strategic_admin@example.com", "AdminPassword123!")
         assert headers is not None
 
         # Create plan with period_end before period_start
@@ -1263,7 +1263,7 @@ class TestEdgeCases:
             "period_end": datetime(2025, 12, 31, tzinfo=timezone.utc).isoformat(),  # Before start
         }
 
-        response = client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
+        response = await client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
         # Should either reject (422) or accept and let the business logic handle it
         # The API might not validate this - testing the actual behavior
         assert response.status_code in [200, 400, 422]
@@ -1278,14 +1278,14 @@ class TestComments:
 
     async def test_create_comment_endpoint_exists(self, client, strategic_staff, sample_goal):
         """Test if comment creation endpoint exists."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
         comment_data = {
             "content": "This is a test comment",
         }
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/strategic/goals/{sample_goal.id}/comments",
             json=comment_data,
             headers=headers,
@@ -1306,10 +1306,10 @@ class TestNotifications:
 
     async def test_get_notifications_endpoint_exists(self, client, strategic_staff):
         """Test if notifications endpoint exists."""
-        headers = get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
+        headers = await get_auth_headers(client, "strategic_staff@example.com", "StaffPassword123!")
         assert headers is not None
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/strategic/notifications",
             headers=headers,
         )
