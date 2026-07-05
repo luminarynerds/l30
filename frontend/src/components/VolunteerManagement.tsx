@@ -249,7 +249,7 @@ export const VolunteerDashboard: React.FC = () => {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
+        <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="shifts">Shifts</TabsTrigger>
           <TabsTrigger value="hours">Hours</TabsTrigger>
@@ -291,40 +291,30 @@ export const VolunteerDashboard: React.FC = () => {
 // ============================================================================
 
 const OverviewTab: React.FC<{ profile: VolunteerProfile }> = ({ profile }) => {
+  const rows: Array<[string, React.ReactNode]> = [
+    ['Name', profile?.name || '—'],
+    ['Primary role', <span key="role" className="capitalize">{(profile?.primary_role_category ?? '').replace(/_/g, ' ')}</span>],
+    ['Status', <Badge key="status">{VOLUNTEER_STATUS_LABELS[profile?.status ?? ''] ?? profile?.status}</Badge>],
+    ['Phone', profile?.phone || '—'],
+    ['Max hours/week', `${profile?.max_hours_per_week ?? '—'} hours`],
+    ['Joined', profile?.joined_at ? new Date(profile.joined_at).toLocaleDateString() : '—'],
+  ];
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Name:</span>
-            <span>{profile?.name || '—'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Primary Role:</span>
-            <span className="capitalize">{profile?.primary_role_category}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Status:</span>
-            <Badge>{VOLUNTEER_STATUS_LABELS[profile?.status ?? ''] ?? profile?.status}</Badge>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Phone:</span>
-            <span>{profile?.phone || '—'}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Max Hours/Week:</span>
-            <span>{profile?.max_hours_per_week} hours</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Joined:</span>
-            <span>{profile?.joined_at ? new Date(profile.joined_at).toLocaleDateString() : "—"}</span>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Profile Information</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className="grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="text-sm text-right">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
   );
 };
 
@@ -553,6 +543,11 @@ const HoursTab: React.FC = () => {
             <CardTitle>Recent Logs</CardTitle>
           </CardHeader>
           <CardContent>
+            {hourLogs.logs.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No hours logged yet. Use "Log Hours" above to record your first shift.
+              </p>
+            )}
             <div className="space-y-2">
               {hourLogs.logs.map((log: HourLog) => (
                 <div key={log.id} className="flex justify-between items-center p-2 border rounded">
@@ -703,6 +698,11 @@ const TrainingTab: React.FC = () => {
         <CardDescription>{t('components.volunteerManagement.trackYourTrainingCompletionAnd')}</CardDescription>
       </CardHeader>
       <CardContent>
+        {(!trainings || trainings.length === 0) && (
+          <p className="text-sm text-muted-foreground">
+            No training assigned yet. Staff will add any required training here.
+          </p>
+        )}
         <div className="space-y-3">
           {trainings?.map((training: Training) => (
             <div key={training.id} className="flex items-center justify-between p-3 border rounded">
@@ -754,7 +754,7 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
         <Button onClick={() => setShowSkillDialog(true)}>Add Skill</Button>
       </div>
 
-      {skills && skills.length > 0 && (
+      {skills && skills.length > 0 ? (
         <Card>
           <CardContent className="pt-4">
             <div className="flex flex-wrap gap-2">
@@ -766,6 +766,10 @@ const SkillsTab: React.FC<SkillsTabProps> = ({ availableSkillLevels = [] }) => {
             </div>
           </CardContent>
         </Card>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          No skills yet. Add one so staff can match you to volunteer opportunities.
+        </p>
       )}
 
       {matches && matches.length > 0 && (
@@ -946,11 +950,12 @@ const StatCard: React.FC<{
   icon: React.ReactNode;
   color: string;
 }> = ({ title, value, icon, color }) => {
+  // Keys match what callers pass (accent/success/category/warning).
   const colorClasses = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
-    green: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
-    purple: 'bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-300',
-    orange: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
+    accent: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-rose dark:text-lsc-rose-light',
+    success: 'bg-status-success-50 dark:bg-status-success-900/20 text-status-success-700 dark:text-status-success-300',
+    category: 'bg-category-50 dark:bg-category-900/20 text-category-700 dark:text-category-300',
+    warning: 'bg-status-warning-50 dark:bg-status-warning-900/20 text-status-warning-700 dark:text-status-warning-300',
   };
 
   // Numbers get stat sizing; phrases (e.g. status labels) get text sizing so
