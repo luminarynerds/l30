@@ -6,9 +6,10 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { AlertCircle, CheckCircle, HelpCircle, Loader2, Phone } from 'lucide-react'
 import { checkEligibility, type EligibilityResult } from '@/api/legal-api'
-import { getCurrentLocale } from '@/i18n'
+import { getCurrentLocale, useTranslation } from '@/i18n'
 
 export default function EligibilityChecker(): React.ReactElement {
+  const { t } = useTranslation()
   const [householdSize, setHouseholdSize] = useState<number>(1)
   const [income, setIncome] = useState<string>('')
 
@@ -38,13 +39,13 @@ export default function EligibilityChecker(): React.ReactElement {
       <div className="flex items-center gap-2 mb-4">
         <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-rose" />
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-earth-50">
-          Check if you may qualify for free legal help
+          {t('components.legal.eligibilityChecker.checkIfYouMayQualify', 'Check if you may qualify for free legal help')}
         </h3>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 mb-4">
         <label className="flex-1">
-          <span className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Household size</span>
+          <span className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">{t('components.legal.eligibilityChecker.householdSize', 'Household size')}</span>
           <select
             value={householdSize}
             onChange={(e) => setHouseholdSize(Number(e.target.value))}
@@ -57,7 +58,7 @@ export default function EligibilityChecker(): React.ReactElement {
         </label>
 
         <label className="flex-1">
-          <span className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Annual household income</span>
+          <span className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">{t('components.legal.eligibilityChecker.annualHouseholdIncome', 'Annual household income')}</span>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/50 dark:text-lsc-cream/50">$</span>
             <input
@@ -80,7 +81,7 @@ export default function EligibilityChecker(): React.ReactElement {
             {mutation.isPending ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
             ) : (
-              'Check eligibility'
+              t('components.legal.eligibilityChecker.checkEligibility', 'Check eligibility')
             )}
           </button>
         </div>
@@ -109,9 +110,9 @@ export default function EligibilityChecker(): React.ReactElement {
               <div className="flex-1">
                 <p className="font-medium text-sm text-lsc-dark dark:text-earth-50">{r.provider_name}</p>
                 <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                  {r.status === 'likely_eligible' && 'You likely qualify based on income guidelines.'}
-                  {r.status === 'may_be_eligible' && "You're close to the limit -- call to confirm."}
-                  {r.status === 'over_limit' && 'You may not qualify based on income, but call anyway -- exceptions exist.'}
+                  {r.status === 'likely_eligible' && t('components.legal.eligibilityChecker.youLikelyQualifyBased', 'You likely qualify based on income guidelines.')}
+                  {r.status === 'may_be_eligible' && t('components.legal.eligibilityChecker.youReCloseTo', "You're close to the limit -- call to confirm.")}
+                  {r.status === 'over_limit' && t('components.legal.eligibilityChecker.youMayNotQualify', 'You may not qualify based on income, but call anyway -- exceptions exist.')}
                 </p>
                 {r.phone && (
                   <a
@@ -129,7 +130,10 @@ export default function EligibilityChecker(): React.ReactElement {
       )}
 
       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-        This is an estimate based on federal poverty guidelines. Each provider makes their own eligibility determination. Call to confirm.
+        {t(
+          'components.legal.eligibilityChecker.thisIsAnEstimate',
+          'This is an estimate based on federal poverty guidelines. Each provider makes their own eligibility determination. Call to confirm.',
+        )}
       </p>
     </div>
   )

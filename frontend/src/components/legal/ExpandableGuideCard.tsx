@@ -10,7 +10,7 @@ import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
-import { getCurrentLocale } from '@/i18n'
+import { getCurrentLocale, useTranslation } from '@/i18n'
 
 interface CostBreakdownItem {
   name?: string
@@ -19,15 +19,11 @@ interface CostBreakdownItem {
 }
 
 
-const READING_LEVEL_LABELS: Record<string, string> = {
-  elementary: 'Elementary (grades 3-5)',
-  middle_school: 'Middle school (grades 6-8)',
-  high_school: 'High school (grades 9-12)',
-  college: 'College level',
-}
-
-const formatReadingLevel = (readingLevel: string): string => {
-  return READING_LEVEL_LABELS[readingLevel] || readingLevel.replace(/_/g, ' ')
+const READING_LEVEL_KEYS: Record<string, { key: string; fallback: string }> = {
+  elementary: { key: 'components.legal.expandableGuideCard.readingLevelElementary', fallback: 'Elementary (grades 3-5)' },
+  middle_school: { key: 'components.legal.expandableGuideCard.readingLevelMiddleSchool', fallback: 'Middle school (grades 6-8)' },
+  high_school: { key: 'components.legal.expandableGuideCard.readingLevelHighSchool', fallback: 'High school (grades 9-12)' },
+  college: { key: 'components.legal.expandableGuideCard.readingLevelCollege', fallback: 'College level' },
 }
 
 interface ExpandableGuideCardProps {
@@ -46,6 +42,7 @@ export default function ExpandableGuideCard({
   guide,
   onFeedback,
 }: ExpandableGuideCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
@@ -104,12 +101,16 @@ export default function ExpandableGuideCard({
             )}
             {guide.reading_level && (
               <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-700 dark:text-lsc-rose-light rounded text-xs">
-                Reading level: {formatReadingLevel(guide.reading_level)}
+                {t('components.legal.expandableGuideCard.readingLevel', 'Reading level:')}{' '}
+                {(() => {
+                  const label = READING_LEVEL_KEYS[guide.reading_level]
+                  return label ? t(label.key, label.fallback) : guide.reading_level.replace(/_/g, ' ')
+                })()}
               </span>
             )}
             {guide.is_featured && (
               <span className="px-2 py-0.5 bg-status-warning-100 dark:bg-status-warning-900/30 text-status-warning-700 dark:text-status-warning-300 rounded text-xs">
-                Featured
+                {t('components.legal.expandableGuideCard.featured', 'Featured')}
               </span>
             )}
           </div>
@@ -137,8 +138,8 @@ export default function ExpandableGuideCard({
           {/* Video section */}
           {guide.video_url && (
             <CollapsibleSection
-              title="Watch Guide"
-              badge="Video"
+              title={t('components.legal.expandableGuideCard.watchGuide', 'Watch Guide')}
+              badge={t('components.legal.expandableGuideCard.video', 'Video')}
               isOpen={expandedSections['video'] || false}
               onToggle={() => toggleSection('video')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
@@ -149,7 +150,7 @@ export default function ExpandableGuideCard({
                 rel="noopener noreferrer"
                 className="text-sm text-lsc-rose hover:text-lsc-rose/80 font-medium inline-flex items-center gap-1"
               >
-                Open video in new window
+                {t('components.legal.expandableGuideCard.openVideoInNew', 'Open video in new window')}
                 <span>→</span>
               </a>
             </CollapsibleSection>
@@ -158,8 +159,8 @@ export default function ExpandableGuideCard({
           {/* Timeline section */}
           {guide.timeline_description && (
             <CollapsibleSection
-              title="Timeline"
-              badge="Estimated"
+              title={t('components.legal.expandableGuideCard.timeline', 'Timeline')}
+              badge={t('components.legal.expandableGuideCard.estimated', 'Estimated')}
               isOpen={expandedSections['timeline'] || false}
               onToggle={() => toggleSection('timeline')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
@@ -173,8 +174,8 @@ export default function ExpandableGuideCard({
           {/* Cost breakdown section */}
           {guide.cost_breakdown && guide.cost_breakdown.length > 0 && (
             <CollapsibleSection
-              title="Costs"
-              badge="Breakdown"
+              title={t('components.legal.expandableGuideCard.costs', 'Costs')}
+              badge={t('components.legal.expandableGuideCard.breakdown', 'Breakdown')}
               isOpen={expandedSections['costs'] || false}
               onToggle={() => toggleSection('costs')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
@@ -195,8 +196,8 @@ export default function ExpandableGuideCard({
           {/* Content section */}
           {guide.content && (
             <CollapsibleSection
-              title="Full Content"
-              badge="Details"
+              title={t('components.legal.expandableGuideCard.fullContent', 'Full Content')}
+              badge={t('components.legal.expandableGuideCard.details', 'Details')}
               isOpen={expandedSections['content'] || false}
               onToggle={() => toggleSection('content')}
               className="bg-lsc-cream/50 dark:bg-earth-900/30"
@@ -215,7 +216,7 @@ export default function ExpandableGuideCard({
             const relevantTerms = searchTerms('settlement plaintiff defendant damages liability')
             return relevantTerms.length > 0 ? (
               <CollapsibleSection
-                title="Key Legal Terms"
+                title={t('components.legal.expandableGuideCard.keyLegalTerms', 'Key Legal Terms')}
                 badge={relevantTerms.length.toString()}
                 isOpen={expandedSections['glossary'] || false}
                 onToggle={() => toggleSection('glossary')}
@@ -247,12 +248,12 @@ export default function ExpandableGuideCard({
           {helpfulRatio !== null && (
             <span className="block">
               <Heart aria-hidden="true" className="w-3 h-3 inline mr-1" />
-              {helpfulRatio}% found helpful
+              {t('components.legal.expandableGuideCard.percentFoundHelpful', { percent: helpfulRatio })}
             </span>
           )}
           {guide.last_reviewed_at && (
             <span className="block">
-              Last reviewed:{' '}
+              {t('components.legal.expandableGuideCard.lastReviewed', 'Last reviewed:')}{' '}
               {new Date(guide.last_reviewed_at).toLocaleDateString(getCurrentLocale(), { month: 'long', year: 'numeric' })}
             </span>
           )}
@@ -276,7 +277,7 @@ export default function ExpandableGuideCard({
                 aria-pressed={false}
               >
                 <Heart aria-hidden="true" className="w-3 h-3" />
-                Helpful
+                {t('components.legal.expandableGuideCard.helpful', 'Helpful')}
               </button>
               <button
                 onClick={() => handleFeedback(false)}
@@ -285,7 +286,7 @@ export default function ExpandableGuideCard({
                 aria-pressed={false}
               >
                 <MessageCircle aria-hidden="true" className="w-3 h-3" />
-                Not helpful
+                {t('components.legal.expandableGuideCard.notHelpful', 'Not helpful')}
               </button>
             </>
           )}

@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { downloadPacketPdf } from '@/api/legal-api'
+import { useTranslation } from '@/i18n'
 
 interface DownloadPacketButtonProps {
   packetId: number
@@ -17,6 +18,7 @@ export default function DownloadPacketButton({
   packetName,
   formCount,
 }: DownloadPacketButtonProps): React.ReactElement {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -32,7 +34,7 @@ export default function DownloadPacketButton({
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      setError("Couldn't generate packet. Try again or download forms individually.")
+      setError(t('components.legal.downloadPacketButton.couldntGeneratePacketTry', "Couldn't generate packet. Try again or download forms individually."))
     } finally {
       setLoading(false)
     }
@@ -48,12 +50,12 @@ export default function DownloadPacketButton({
         {loading ? (
           <>
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
-            Generating packet...
+            {t('components.legal.downloadPacketButton.generatingPacket', 'Generating packet...')}
           </>
         ) : (
           <>
             <Download aria-hidden="true" className="w-4 h-4" />
-            Download {packetName} packet ({formCount} forms)
+            {t('components.legal.downloadPacketButton.downloadPacketForms', { packetName, formCount })}
           </>
         )}
       </button>

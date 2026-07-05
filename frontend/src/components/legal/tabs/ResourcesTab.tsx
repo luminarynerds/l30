@@ -98,7 +98,7 @@ export default function ResourcesTab({
             }`}
           >
             <Scale aria-hidden="true" className="w-4 h-4" />
-            <span className="font-medium">All Topics</span>
+            <span className="font-medium">{t('components.legal.resourcesTab.allTopics', 'All Topics')}</span>
           </button>
           {topics.map((topic) => (
             <button
@@ -126,13 +126,16 @@ export default function ResourcesTab({
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-rose dark:text-lsc-rose-light" />
-              <h3 className="font-medium text-lsc-dark dark:text-earth-50">Bankruptcy Filing Search</h3>
+              <h3 className="font-medium text-lsc-dark dark:text-earth-50">{t('components.legal.resourcesTab.bankruptcyFilingSearch', 'Bankruptcy Filing Search')}</h3>
             </div>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              Search recent federal bankruptcy filings from all U.S. courts. Free access via CourtListener.
+              {t(
+                'components.legal.resourcesTab.searchRecentFederalBankruptcy',
+                'Search recent federal bankruptcy filings from all U.S. courts. Free access via CourtListener.',
+              )}
             </p>
             <span className="inline-flex items-center gap-1 text-sm text-lsc-rose dark:text-lsc-rose-light font-medium">
-              Search Filings
+              {t('components.legal.resourcesTab.searchFilings', 'Search Filings')}
               <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </span>
           </div>
@@ -159,18 +162,18 @@ export default function ResourcesTab({
               onClick={onShowMore}
               className="mt-6 w-full py-3 text-sm font-medium text-lsc-rose dark:text-lsc-rose-light bg-lsc-cream/50 dark:bg-earth-800/50 hover:bg-lsc-cream dark:hover:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"
             >
-              Show more ({filteredGuides.length - guidesLimit} remaining)
+              {t('components.legal.resourcesTab.showMoreRemaining', { count: filteredGuides.length - guidesLimit })}
             </button>
           )}
         </>
       ) : (
         <div className="text-center py-16">
           <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">No legal guides found</h3>
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">{t('components.legal.resourcesTab.noLegalGuidesFound', 'No legal guides found')}</h3>
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
             {searchQuery || activeCategory
-              ? 'Try adjusting your search or filters.'
-              : 'Legal guides will appear here once they are added to the system.'}
+              ? t('components.legal.resourcesTab.tryAdjustingYourSearch2', 'Try adjusting your search or filters.')
+              : t('components.legal.resourcesTab.legalGuidesWillAppear', 'Legal guides will appear here once they are added to the system.')}
           </p>
         </div>
       )}
