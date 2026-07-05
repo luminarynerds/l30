@@ -257,7 +257,7 @@ class TestRFIDTagEndpoints:
             }
         )
         # May fail if tag already exists, which is expected in some test scenarios
-        assert response.status_code in [200, 400]
+        assert response.status_code in [201, 400]
 
     @pytest.mark.asyncio
     async def test_toggle_tag_security(self, client, test_staff, test_staff_data, test_rfid_tag):
@@ -379,7 +379,7 @@ class TestSecurityAlerts:
                 "description": "Test security alert",
             }
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["alert_type"] == "unauthorized_exit"
         assert data["is_resolved"] is False
@@ -455,7 +455,7 @@ class TestInventoryMode:
                 "audit_name": "Test Inventory Scan",
             }
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["session_type"] == "inventory_scan"
         assert data["is_active"] is True
@@ -481,7 +481,7 @@ class TestShelfReading:
                 "target_location": "Adult Fiction A-1",
             }
         )
-        assert response.status_code == 200
+        assert response.status_code == 201
         data = response.json()
         assert data["session_type"] == "shelf_read"
         assert data["target_location"] == "Adult Fiction A-1"
