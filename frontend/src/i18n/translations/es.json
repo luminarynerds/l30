@@ -8788,7 +8788,9 @@
       "whatDidYouDo": "¿Qué hizo?",
       "trackYourTrainingCompletionAnd": "Registre la finalización de su capacitación y las renovaciones",
       "opportunitiesThatMatchYourSkills": "Oportunidades que coinciden con sus habilidades",
-      "noRecognitionYetKeepUp": "Aún no hay reconocimientos. ¡Siga con el gran trabajo!"
+      "noRecognitionYetKeepUp": "Aún no hay reconocimientos. ¡Siga con el gran trabajo!",
+      "noRecognitionYet": "Aún no hay reconocimientos.",
+      "keepUpGreatWork": "¡Siga con el gran trabajo!"
     },
     "account": {
       "accessibilitySettingsSection": {
