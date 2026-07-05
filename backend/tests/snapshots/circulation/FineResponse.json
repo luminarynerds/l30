@@ -1,16 +1,6 @@
 {
-  "$comment": "Auto-generated from app.schemas.fine.FineResponse. Do not edit manually \u2014 run: python scripts/generate_snapshots.py",
+  "$comment": "Auto-generated from app.schemas.fine.FineResponse. Do not edit manually - run: python scripts/generate_snapshots.py",
   "$defs": {
-    "FineStatus": {
-      "enum": [
-        "unpaid",
-        "paid",
-        "waived",
-        "partial"
-      ],
-      "title": "FineStatus",
-      "type": "string"
-    },
     "FineType": {
       "enum": [
         "overdue",
@@ -71,9 +61,17 @@
       "title": "Checkout Id"
     },
     "created_at": {
-      "format": "date-time",
-      "title": "Created At",
-      "type": "string"
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Created At"
     },
     "description": {
       "anyOf": [
@@ -153,7 +151,8 @@
       "title": "Patron Name"
     },
     "status": {
-      "$ref": "#/$defs/FineStatus"
+      "title": "Status",
+      "type": "string"
     },
     "user_id": {
       "title": "User Id",
@@ -194,7 +193,6 @@
     "balance",
     "description",
     "notes",
-    "created_at",
     "paid_at",
     "waived_at",
     "waived_by_id"
