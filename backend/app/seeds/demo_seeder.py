@@ -74,14 +74,17 @@ ORANGE: dict[str, Any] = {
     "city": "Orange",
     "state": "NJ",
     "zip_code": "07050",
-    # Placeholder Beaux-Arts palette -- Task 10/11 own the real brand theme.
-    "primary_color": "#8B5E3C",
-    "accent_color": "#C9A85C",
+    # Contrast-verified Beaux-Arts palette (Task 11). Burnt-orange and
+    # gold-ink both pass WCAG AA as text on the cream surface_color and as
+    # button backgrounds with white text; do not swap in the brighter
+    # #ED9205 front-door accent here, it fails both checks.
+    "primary_color": "#9A4A0F",
+    "accent_color": "#6F5514",
     "logo_url": "",
     "display_font": "Cormorant Garamond",
     "body_font": "",
     "secondary_color": "#0F1F3D",
-    "surface_color": "#FBF7EE",
+    "surface_color": "#F2ECDF",
     "ink_color": "#26221C",
     "nav_style": "needs-based",
     "hero_title": "Welcome to the Orange Public Library",
