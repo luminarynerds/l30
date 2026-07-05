@@ -81,7 +81,7 @@ async def test_seed_demo_populates(fresh_schema_conn, monkeypatch):
             await session.execute(select(LibraryBranding).where(LibraryBranding.id == 1))
         ).scalar_one_or_none()
         assert branding_row is not None
-        assert branding_row.library_name == "City of Orange Public Library"
+        assert branding_row.library_name == "Orange Public Library"
 
         # Re-running must not duplicate the catalog (idempotency gate).
         second = await seed_demo(session)
