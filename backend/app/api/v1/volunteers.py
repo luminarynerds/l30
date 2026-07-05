@@ -55,6 +55,21 @@ router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 # Volunteer Application Endpoints
 # ============================================================================
 
+# Public-form interest labels -> VolunteerRoleCategory values. preferred_roles
+# feeds Volunteer.primary_role_category on approval, which is a DB enum.
+INTEREST_TO_ROLE_CATEGORY = {
+    "Shelving & Sorting": "shelving",
+    "Event Support": "programming",
+    "Storytime Helper": "programming",
+    "Reading Buddy": "reader_advisory",
+    "Tech Help": "tech_support",
+    "Outreach & Delivery": "community_outreach",
+    "Garden & Grounds": "other",
+    "Translation": "patron_services",
+    "Special Projects": "other",
+}
+
+
 class VolunteerApplyRequest(BaseModel):
     """Payload sent by the public /volunteer/apply page."""
     why_volunteer: str
@@ -85,15 +100,20 @@ async def apply_as_volunteer(
             ("Phone", payload.phone),
             ("Address", payload.address),
             ("Skills", ", ".join(payload.skills)),
+            ("Interests", ", ".join(payload.interests)),
         )
         if value
     ]
+    preferred_roles = list(dict.fromkeys(
+        INTEREST_TO_ROLE_CATEGORY.get(interest, "other")
+        for interest in payload.interests
+    ))
     why_volunteer = payload.why_volunteer
     if extra_lines:
         why_volunteer = f"{why_volunteer}\n\n" + "\n".join(extra_lines)
 
     application_data = {
-        "preferred_roles": payload.interests,
+        "preferred_roles": preferred_roles,
         "preferred_days": [
             part.strip()
             for part in (payload.availability or "").split(";")
