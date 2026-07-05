@@ -81,6 +81,10 @@ services:
       # verify_turnstile() fails closed, rejecting every login. An operator who
       # wants Turnstile sets TURNSTILE_DISABLED=false + a real CF_TURNSTILE_SECRET.
       - TURNSTILE_DISABLED=${TURNSTILE_DISABLED:-true}
+      # Self-host default: don't force admin TOTP 2FA on first login, so an
+      # operator can log in and evaluate the fork without an authenticator app.
+      # 2FA is still available to opt into. Set REQUIRE_ADMIN_2FA=true to harden.
+      - REQUIRE_ADMIN_2FA=${REQUIRE_ADMIN_2FA:-false}
       - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=postgresql
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}

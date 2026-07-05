@@ -64,6 +64,13 @@ class Settings(BaseSettings):
     # keeps the existing fail-closed behavior. Opt-in only.
     turnstile_disabled: bool = Field(default=False, alias="TURNSTILE_DISABLED")
 
+    # Whether admin-role accounts (admin/super_admin/director) are FORCED to set
+    # up TOTP 2FA on login. Default True keeps the hardened behavior for hosted
+    # deployments. Self-host/fork builds set this False so an operator can log in
+    # and evaluate the system without standing up an authenticator app first
+    # (2FA remains available to opt into via account settings, just not forced).
+    require_admin_2fa: bool = Field(default=True, alias="REQUIRE_ADMIN_2FA")
+
     # Public records clerk notification (public-form submissions)
     public_records_clerk_email: str | None = Field(default=None, alias="PUBLIC_RECORDS_CLERK_EMAIL")
 
