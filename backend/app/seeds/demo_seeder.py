@@ -66,20 +66,20 @@ _SEEDED_THRESHOLD = 2000
 DEMO_PASSWORD_HASH = hash_password("Demo-Patron-2026!")
 
 ORANGE: dict[str, Any] = {
-    "library_name": "City of Orange Public Library",
+    "library_name": "Orange Public Library",
     "code": "ORPL",
     "email": "info@orangepubliclibrary.example.org",
     "phone": "555-0100",
-    "address_line1": "101 Civic Center Plaza",
+    "address_line1": "348 Main Street",
     "city": "Orange",
-    "state": "CA",
-    "zip_code": "92866",
+    "state": "NJ",
+    "zip_code": "07050",
     # Placeholder Beaux-Arts palette -- Task 10/11 own the real brand theme.
     "primary_color": "#8B5E3C",
     "accent_color": "#C9A85C",
-    "hero_title": "Welcome to the City of Orange Public Library",
+    "hero_title": "Welcome to the Orange Public Library",
     "hero_subtitle": "You belong here.",
-    "tagline": "Serving Orange since 1919.",
+    "tagline": "Serving Orange since 1832.",
 }
 
 _ITEM_TYPE_MAP = {
