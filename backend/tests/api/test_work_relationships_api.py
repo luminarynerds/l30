@@ -17,6 +17,20 @@ from app.models.bibframe import BibframeWork, WorkType
 from app.models.work_relationships import RelationshipType
 
 
+@pytest.fixture
+def staff_token(test_staff):
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
+
+
+@pytest.fixture
+def user_token(test_patron):
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_patron.id, email=test_patron.email)
+
+
 @pytest.mark.asyncio
 class TestWorkRelationshipsAPI:
     """Test work relationship API endpoints."""
