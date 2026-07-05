@@ -219,11 +219,13 @@ async def get_my_volunteer_profile(
 
     return {
         "id": volunteer.id,
+        "name": f"{current_user.first_name or ''} {current_user.last_name or ''}".strip(),
         "status": volunteer.status,
         "primary_role_category": volunteer.primary_role_category,
         "total_hours": volunteer.total_hours,
         "total_shifts": volunteer.total_shifts,
         "last_active_at": volunteer.last_active_at,
+        "joined_at": volunteer.approved_at,
         "phone": volunteer.phone,
         "max_hours_per_week": volunteer.max_hours_per_week,
     }
@@ -365,6 +367,7 @@ async def get_my_training(
         return []
     result = await db.execute(
         select(TrainingRecord)
+        .options(selectinload(TrainingRecord.training_type))
         .where(TrainingRecord.volunteer_id == volunteer.id)
     )
     records = result.scalars().all()
@@ -372,6 +375,7 @@ async def get_my_training(
         {
             "id": r.id,
             "training_type_id": r.training_type_id,
+            "training_type": r.training_type.name if r.training_type else None,
             "status": r.status,
             "completed_at": r.completed_at,
             "expires_at": r.expires_at,
@@ -847,8 +851,10 @@ async def signup_for_shift(
 ):
     """Sign up for a volunteer shift."""
     try:
-        # Get volunteer profile
-        volunteer = await get_or_404(db, Volunteer, current_user.id, "Volunteer profile not found")
+        # Get volunteer profile (by user, NOT by primary key — ids diverge)
+        volunteer = await _get_current_volunteer(current_user, db)
+        if not volunteer:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Volunteer profile not found")
 
         signup = await ShiftService.signup_for_shift(
             db=db,
@@ -890,10 +896,18 @@ async def confirm_shift_signup(
 # Hour Logging Endpoints
 # ============================================================================
 
+class HourLogRequest(BaseModel):
+    log_date: date
+    hours: float = Field(gt=0, le=24)
+    activity_type: str
+    description: Optional[str] = None
+    shift_signup_id: Optional[int] = None
+
+
 @router.post("/{volunteer_id}/hours/log")
 async def log_volunteer_hours(
     volunteer_id: int,
-    log_data: dict,
+    log_data: HourLogRequest,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
@@ -907,7 +921,11 @@ async def log_volunteer_hours(
         hour_log = await HourLogService.log_hours(
             db=db,
             volunteer_id=volunteer_id,
-            **log_data
+            log_date=log_data.log_date,
+            hours=log_data.hours,
+            activity_type=log_data.activity_type,
+            description=log_data.description,
+            shift_signup_id=log_data.shift_signup_id,
         )
         return {
             "id": hour_log.id,
@@ -920,10 +938,14 @@ async def log_volunteer_hours(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
 
 
+class VerifyHoursRequest(BaseModel):
+    verification_notes: Optional[str] = None
+
+
 @router.post("/hour-logs/{log_id}/verify", dependencies=[Depends(require_staff)])
 async def verify_hours(
     log_id: int,
-    verification_notes: Optional[str] = None,
+    payload: Optional[VerifyHoursRequest] = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -933,7 +955,7 @@ async def verify_hours(
             db=db,
             log_id=log_id,
             verifier_id=current_user.id,
-            verification_notes=verification_notes
+            verification_notes=payload.verification_notes if payload else None
         )
         return {
             "id": hour_log.id,
@@ -982,10 +1004,17 @@ async def get_volunteer_hours(
 # Skill Management Endpoints
 # ============================================================================
 
+class AddSkillRequest(BaseModel):
+    skill_name: str = Field(min_length=1, max_length=255)
+    proficiency_level: str = "intermediate"
+    years_of_experience: Optional[float] = None
+    description: Optional[str] = None
+
+
 @router.post("/{volunteer_id}/skills")
 async def add_volunteer_skill(
     volunteer_id: int,
-    skill_data: dict,
+    skill_data: AddSkillRequest,
     current_user: User = Depends(require_authenticated),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1001,7 +1030,10 @@ async def add_volunteer_skill(
         skill = await SkillMatchingService.add_volunteer_skill(
             db=db,
             volunteer_id=volunteer_id,
-            **skill_data
+            skill_name=skill_data.skill_name,
+            proficiency_level=skill_data.proficiency_level,
+            years_of_experience=skill_data.years_of_experience,
+            description=skill_data.description,
         )
         return {
             "id": skill.id,
