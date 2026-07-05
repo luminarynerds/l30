@@ -21,7 +21,7 @@ import {
   Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 // Backend wire shapes (snake_case). The page previously consumed an approval
@@ -175,7 +175,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString("en-US", {
+    return new Date(dateStr).toLocaleString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
       year: "numeric",

@@ -23,7 +23,7 @@ import clsx from 'clsx'
 import { useAuth } from '../contexts/AuthContext'
 import { fetchApi } from '../lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { AdminShell } from '../components/shells/AdminShell'
 
 // ==================== Types ====================
@@ -267,7 +267,7 @@ const DataTable: React.FC<TableProps> = ({
                       className="px-4 py-3 text-earth-800 dark:text-earth-100"
                     >
                       {typeof row[header] === 'number'
-                        ? row[header].toLocaleString('en-US', {
+                        ? row[header].toLocaleString(getCurrentLocale(), {
                             style: header.toLowerCase().includes('amount') ||
                               header.toLowerCase().includes('balance')
                               ? 'currency'
@@ -444,7 +444,7 @@ const TreasurerDashboardBody: React.FC<TreasurerDashboardBodyProps> = ({
     if (hideSensitiveData) {
       return '••••••'
     }
-    return amount.toLocaleString('en-US', {
+    return amount.toLocaleString(getCurrentLocale(), {
       style: 'currency',
       currency: 'USD',
       minimumFractionDigits: 2,

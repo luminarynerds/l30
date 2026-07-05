@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 interface PrinterData {
@@ -368,7 +368,7 @@ export default function StaffPrintManagementPage() {
                               </td>
                               <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/60 flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                {new Date(job.submitted_at).toLocaleTimeString('en-US', {
+                                {new Date(job.submitted_at).toLocaleTimeString(getCurrentLocale(), {
                                   hour: 'numeric',
                                   minute: '2-digit',
                                 })}

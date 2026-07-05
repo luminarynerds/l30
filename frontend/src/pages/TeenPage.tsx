@@ -8,7 +8,7 @@ import { ArrowRight, Archive, BookOpen, Calendar, Clock, Code2, HandHeart, Mail,
 import { useQuery } from '@tanstack/react-query'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useAuth } from '@/contexts/AuthContext'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import {
   getActiveReadingPrograms,
   getUpcomingYouthEvents,
@@ -60,7 +60,7 @@ function isTeenEvent(e: UpcomingYouthEvent): boolean {
 
 function formatEventDate(dateStr: string): string {
   const d = new Date(dateStr + 'T00:00:00')
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 function formatTimeRange(start: string, end: string | null): string {

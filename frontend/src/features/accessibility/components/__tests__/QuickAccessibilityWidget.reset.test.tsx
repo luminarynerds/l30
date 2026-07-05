@@ -10,8 +10,9 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import { MemoryRouter } from 'react-router-dom'
 
-// Mock i18n so neither the widget nor UnifiedAccessibilityProvider's useI18nSync
-// needs the full I18nProvider/BrandingProvider tree.
+// Mock i18n so the widget doesn't need the full I18nProvider/BrandingProvider tree.
+// (Language itself lives in I18nContext, not accessibility settings, so reset
+// can never touch it — no language assertions needed here.)
 vi.mock('@/i18n', () => ({
   useTranslation: () => ({ t: (_k: string, fb?: string) => fb ?? _k, setLanguage: () => {}, language: 'en', isRTL: false }),
   useLanguage: () => ({ language: 'en', setLanguage: () => {}, isRTL: false }),
@@ -26,16 +27,14 @@ import { UnifiedAccessibilityProvider } from '../../context/UnifiedAccessibility
 import { useUnifiedAccessibility } from '../../hooks/useUnifiedAccessibility'
 import { QuickAccessibilityWidget } from '../QuickAccessibilityWidget'
 
-// Seeds a non-default visual setting, a non-English language, and one saved
-// profile, then exposes the live settings so the test can assert what reset
-// keeps vs clears.
+// Seeds a non-default visual setting and one saved profile, then exposes the
+// live settings so the test can assert what reset keeps vs clears.
 function SeedAndProbe() {
   const { settings, updateSetting } = useUnifiedAccessibility()
   const setLoose = updateSetting as unknown as (k: string, v: unknown) => void
   return (
     <>
       <button type="button" onClick={() => setLoose('reduceMotion', true)}>seed-motion</button>
-      <button type="button" onClick={() => setLoose('language', 'es')}>seed-lang</button>
       <button
         type="button"
         onClick={() =>
@@ -49,7 +48,6 @@ function SeedAndProbe() {
       <div
         data-testid="probe"
         data-reduce-motion={String(settings.reduceMotion)}
-        data-language={String(settings.language)}
         data-profiles={String((settings.savedProfiles || []).length)}
       />
     </>
@@ -70,18 +68,16 @@ function Harness() {
 }
 
 describe('QuickAccessibilityWidget — Reset to defaults', () => {
-  it('clears visual settings but keeps saved profiles and language', async () => {
+  it('clears visual settings but keeps saved profiles', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
     await user.click(screen.getByRole('button', { name: /seed-motion/i }))
-    await user.click(screen.getByRole('button', { name: /seed-lang/i }))
     await user.click(screen.getByRole('button', { name: /seed-profile/i }))
 
     const probe = screen.getByTestId('probe')
     await waitFor(() => {
       expect(probe.getAttribute('data-reduce-motion')).toBe('true')
-      expect(probe.getAttribute('data-language')).toBe('es')
       expect(probe.getAttribute('data-profiles')).toBe('1')
     })
 
@@ -93,7 +89,6 @@ describe('QuickAccessibilityWidget — Reset to defaults', () => {
     await waitFor(() => {
       expect(probe.getAttribute('data-reduce-motion')).toBe('false') // visual setting cleared
       expect(probe.getAttribute('data-profiles')).toBe('1')          // profile preserved
-      expect(probe.getAttribute('data-language')).toBe('es')         // language preserved
     })
   })
 

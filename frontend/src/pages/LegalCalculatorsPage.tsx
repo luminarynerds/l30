@@ -28,7 +28,7 @@ import {
   type ExpungementEligibilityResponse,
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { clean } from '@/lib/utils'
 import { parseDate } from '@/utils/format-utils'
 import PageContainer from '@/components/layout/PageContainer'
@@ -91,7 +91,7 @@ function DeadlineCalculator() {
   })
 
   const formatDate = (dateStr: string) => {
-    return parseDate(dateStr)?.toLocaleDateString('en-US', {
+    return parseDate(dateStr)?.toLocaleDateString(getCurrentLocale(), {
       weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
     }) ?? '-'
   }
@@ -553,7 +553,7 @@ function ExpungementCalculator() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return null
-    return parseDate(dateStr)?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) ?? null
+    return parseDate(dateStr)?.toLocaleDateString(getCurrentLocale(), { month: 'long', day: 'numeric', year: 'numeric' }) ?? null
   }
 
   return (

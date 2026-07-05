@@ -8,7 +8,7 @@ import toast from "react-hot-toast"
 import { fetchApi, isApiError } from "@/lib/api-client"
 import type { Checkout } from "@/api/api"
 import type { Patron } from "../types"
-import { useTranslation } from "@/i18n"
+import { useTranslation, getCurrentLocale } from "@/i18n"
 
 const STORAGE_KEY = "l30.circ.slip.lastChoice"
 type LastChoice = "print" | "email" | null
@@ -45,7 +45,7 @@ function saveLastChoice(choice: LastChoice) {
 function formatDate(iso: string | null | undefined): string {
   if (!iso) return ""
   try {
-    return new Date(iso).toLocaleDateString("en-US", {
+    return new Date(iso).toLocaleDateString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
       year: "numeric",

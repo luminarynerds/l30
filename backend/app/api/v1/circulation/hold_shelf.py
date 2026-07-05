@@ -564,7 +564,7 @@ async def mark_hold_not_picked_up(
             )
             next_user = user_result.scalar_one_or_none()
             if next_user and hold.item:
-                await _send_hold_ready_notification(next_user, hold.item, db)
+                await _send_hold_ready_notification(next_user, hold.item, db, hold=next_hold)
 
         response_data["next_hold_promoted"] = True
         response_data["next_hold"] = {
@@ -758,7 +758,7 @@ async def fulfill_hold(
             )
             next_user = user_result.scalar_one_or_none()
             if next_user and hold.item:
-                await _send_hold_ready_notification(next_user, hold.item, db)
+                await _send_hold_ready_notification(next_user, hold.item, db, hold=next_hold)
     else:
         # No more holds -- release item back to available
         if hold.item_id:

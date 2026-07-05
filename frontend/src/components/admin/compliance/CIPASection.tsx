@@ -22,7 +22,7 @@ import {
   UserX,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface CIPADashboardStats {
   active_sessions: number
@@ -171,7 +171,7 @@ export function CIPASection({ onBack }: CIPASectionProps) {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString('en-US', {
+    return new Date(dateStr).toLocaleString(getCurrentLocale(), {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',

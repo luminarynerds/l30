@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Wallet, Plus, ArrowUpDown, Loader2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { fetchApi } from "../../../../api/fetchApi"
-import { useTranslation, formatCurrency as formatCurrencyI18n } from "@/i18n"
+import { useTranslation, formatCurrency as formatCurrencyI18n, getCurrentLocale } from "@/i18n"
 
 interface AccountBalance {
   id: number
@@ -48,7 +48,7 @@ const PAYMENT_METHODS = [
 ] as const
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
+  return new Date(iso).toLocaleDateString(getCurrentLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

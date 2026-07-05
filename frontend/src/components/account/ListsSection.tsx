@@ -26,7 +26,7 @@ import {
 import toast from 'react-hot-toast'
 import { ReadingList, ReadingListWithItems } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
-import { t } from '@/i18n'
+import { t, getCurrentLocale } from '@/i18n'
 
 interface ListsSectionProps {
   lists: ReadingList[]
@@ -42,7 +42,7 @@ interface ListsSectionProps {
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('en-US', {
+  return new Date(dateStr).toLocaleDateString(getCurrentLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

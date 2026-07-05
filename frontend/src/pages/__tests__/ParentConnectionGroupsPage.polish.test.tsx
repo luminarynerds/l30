@@ -14,6 +14,7 @@ import ParentConnectionGroupsPage, {
 // we can assert on key paths rather than locale-rendered text. Matches the
 // pattern in ParentConnectionGroupsPage.test.tsx (PR #811).
 vi.mock('@/i18n', () => ({
+  getCurrentLocale: () => 'en-US',
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 

@@ -42,7 +42,6 @@ import {
   loadSettingsFromStorage,
 } from '../hooks/useSettingsPersistence';
 import { useThemeApplication } from '../hooks/useThemeApplication';
-import { useI18nSync } from '../hooks/useI18nSync';
 import { logger } from '../../../utils/logger';
 import {
   migrateNeurodivergentToAccessibility,
@@ -52,7 +51,7 @@ import { t } from '@/i18n'
 
 export interface UnifiedAccessibilityContextType extends AccessibilityContextType {
   // Category-based helpers for legacy compatibility
-  updateCategory: <K extends keyof Omit<AccessibilitySettings, 'language'>>(
+  updateCategory: <K extends keyof AccessibilitySettings>(
     category: K,
     updates: Partial<AccessibilitySettings[K]>
   ) => void;
@@ -222,7 +221,7 @@ export function UnifiedAccessibilityProvider({
    * Update settings by category (for legacy compatibility)
    * Useful for grouping related settings
    */
-  const updateCategory = useCallback(<K extends keyof Omit<AccessibilitySettings, 'language'>>(
+  const updateCategory = useCallback(<K extends keyof AccessibilitySettings>(
     category: K,
     updates: Partial<AccessibilitySettings[K]>
   ) => {
@@ -244,17 +243,17 @@ export function UnifiedAccessibilityProvider({
   /**
    * Reset all settings to defaults with error handling.
    *
-   * Preserves the patron's saved profiles (their own deliberate work) and
-   * language (resetting to English would lock a non-English reader out of
-   * the page). Everything else — the visual/sensory accommodations a "reset"
-   * is meant to undo — goes back to defaults.
+   * Preserves the patron's saved profiles (their own deliberate work).
+   * Language is not part of accessibility settings — I18nContext owns it —
+   * so a reset never touches the reader's language. Everything else — the
+   * visual/sensory accommodations a "reset" is meant to undo — goes back
+   * to defaults.
    */
   const resetSettings = useCallback(() => {
     try {
       setSettings((prev) => ({
         ...DEFAULT_SETTINGS,
         savedProfiles: prev.savedProfiles,
-        language: prev.language,
       }));
       setCurrentPreset(undefined);
       setError(null);
@@ -442,7 +441,6 @@ export function UnifiedAccessibilityProvider({
   // Side effects (must be called unconditionally per Rules of Hooks)
   useSettingsPersistence(settings);
   useThemeApplication(settings);
-  useI18nSync({ language: settings.language as import('../../../i18n/translations').Language });
 
   // Memoize context value to prevent unnecessary re-renders
   const contextValue = useMemo<UnifiedAccessibilityContextType>(

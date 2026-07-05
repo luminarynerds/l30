@@ -31,7 +31,7 @@ import {
   X,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { useTranslation} from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 import { ModalBackdrop } from '@/components/ui/ModalBackdrop'
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
@@ -180,7 +180,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString("en-US", {
+    return new Date(dateStr).toLocaleString(getCurrentLocale(), {
       month: "short",
       day: "numeric",
       year: "numeric",

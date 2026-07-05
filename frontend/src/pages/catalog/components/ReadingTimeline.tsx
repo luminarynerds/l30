@@ -7,6 +7,7 @@ import { BookOpen, RotateCcw, Star, Bookmark, Heart, List, ChevronDown, Clock } 
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { fetchApi } from '@/lib/api-client'
+import { getCurrentLocale } from '@/i18n'
 
 interface ActivityEvent {
   type: string
@@ -92,7 +93,7 @@ export function ReadingTimeline({ itemId }: ReadingTimelineProps): React.ReactEl
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">{event.detail}</p>
                   {event.date && (
                     <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">
-                      {new Date(event.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {new Date(event.date + 'T00:00:00').toLocaleDateString(getCurrentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}
                     </p>
                   )}
                 </div>

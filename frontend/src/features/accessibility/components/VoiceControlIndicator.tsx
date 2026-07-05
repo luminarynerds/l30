@@ -27,7 +27,7 @@ export function VoiceControlIndicator() {
     getCommands,
   } = useVoiceControl({
     enabled: settings.voiceControlEnabled,
-    language: settings.voiceControlLanguage || settings.language,
+    language: settings.voiceControlLanguage || undefined,
     continuous: settings.voiceControlContinuous,
   });
 

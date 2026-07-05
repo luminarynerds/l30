@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import api from "../../api/api";
 import PageContainer from '@/components/layout/PageContainer'
+import { getCurrentLocale } from '@/i18n'
 
 interface Committee {
   id: number;
@@ -157,7 +158,7 @@ export default function BoardCommitteeDetail() {
 
   const formatDate = (dateString: string | null) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -165,7 +166,7 @@ export default function BoardCommitteeDetail() {
   };
 
   const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(getCurrentLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -175,7 +176,7 @@ export default function BoardCommitteeDetail() {
 
   const formatTime = (dateString: string | null) => {
     if (!dateString) return null;
-    return new Date(dateString).toLocaleTimeString("en-US", {
+    return new Date(dateString).toLocaleTimeString(getCurrentLocale(), {
       hour: "numeric",
       minute: "2-digit",
     });

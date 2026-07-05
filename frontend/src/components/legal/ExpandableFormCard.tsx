@@ -9,7 +9,7 @@ import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
-import { useTranslation } from '@/i18n'
+import { useTranslation, getCurrentLocale } from '@/i18n'
 
 interface ExpandableFormCardProps {
   form: LegalForm
@@ -269,7 +269,7 @@ export default function ExpandableFormCard({
           {form.last_reviewed_at && (
             <span className="block">
               Last reviewed:{' '}
-              {new Date(form.last_reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              {new Date(form.last_reviewed_at).toLocaleDateString(getCurrentLocale(), { month: 'long', year: 'numeric' })}
             </span>
           )}
         </div>

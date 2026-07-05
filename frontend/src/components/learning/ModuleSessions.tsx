@@ -11,6 +11,7 @@ import { Calendar, MapPin, Clock, Users, Package, Check, Plus } from 'lucide-rea
 import { getModuleSessions, rsvpToSession, type ModuleSession } from '@/api/domains/learning/sessions-api'
 import { useAuth } from '../../contexts/AuthContext'
 import toast from 'react-hot-toast'
+import { getCurrentLocale } from '@/i18n'
 
 interface ModuleSessionsProps {
   moduleId: number
@@ -99,7 +100,7 @@ export function ModuleSessions({ moduleId, moduleTitle }: ModuleSessionsProps) {
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/60">
                     <span className="flex items-center gap-1">
                       <Calendar aria-hidden="true" className="w-3 h-3" />
-                      {date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} at {date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {date.toLocaleDateString(getCurrentLocale(), { weekday: 'short', month: 'short', day: 'numeric' })} at {date.toLocaleTimeString(getCurrentLocale(), { hour: 'numeric', minute: '2-digit' })}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock aria-hidden="true" className="w-3 h-3" />
