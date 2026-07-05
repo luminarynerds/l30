@@ -29,25 +29,25 @@ from app.models.user import User, UserRole, PatronStatus
 # =============================================================================
 
 
-def get_staff_token(client, email, password):
+async def get_staff_token(client, email, password):
     """Helper to get staff authentication token."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     if response.status_code == 200:
         return response.json()["access_token"]
     return None
 
 
-def get_patron_token(client, email, password):
+async def get_patron_token(client, email, password):
     """Helper to get patron authentication token."""
     login_data = {
         "username": email,
         "password": password,
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     if response.status_code == 200:
         return response.json()["access_token"]
     return None
@@ -345,10 +345,10 @@ class TestWaiveFines:
         unpaid_fine_record,
     ):
         """Staff should be able to waive an unpaid fine."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None, "Failed to get staff token"
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{unpaid_fine_record.id}/waive",
             json={"reason": "Customer hardship - one-time courtesy waiver"},
             headers={"Authorization": f"Bearer {token}"},
@@ -376,10 +376,10 @@ class TestWaiveFines:
         partial_fine_record,
     ):
         """Staff should be able to waive remaining balance of a partial fine."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{partial_fine_record.id}/waive",
             json={"reason": "Amnesty day waiver"},
             headers={"Authorization": f"Bearer {token}"},
@@ -415,10 +415,10 @@ class TestWaiveFines:
         await test_db.commit()
         await test_db.refresh(paid_fine)
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{paid_fine.id}/waive",
             json={"reason": "Testing waiver"},
             headers={"Authorization": f"Bearer {token}"},
@@ -448,10 +448,10 @@ class TestWaiveFines:
         test_db.add(another_fine)
         await test_db.commit()
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/bulk-waive-fines",
             json={
                 "patron_ids": [patron_test_user.id],
@@ -487,10 +487,10 @@ class TestOverrideRenewal:
         item, checkout = checked_out_item_with_checkout
         original_due_date = checkout.due_date
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -514,10 +514,10 @@ class TestOverrideRenewal:
         """Staff should be able to renew an overdue checkout."""
         item, checkout = overdue_checkout_item
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -548,10 +548,10 @@ class TestOverrideRenewal:
         item, checkout, hold = item_with_hold_record
         original_due_date = checkout.due_date
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -574,10 +574,10 @@ class TestOverrideRenewal:
         checked_out_item_with_checkout,
     ):
         """Staff should be able to renew all eligible items for a patron."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{patron_test_user.id}/renew-all",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -605,10 +605,10 @@ class TestLiftBlocks:
         blocked_patron_user,
     ):
         """Staff should be able to unblock a blocked patron."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{blocked_patron_user.id}/status",
             json={"action": "unblock"},
             headers={"Authorization": f"Bearer {token}"},
@@ -632,10 +632,10 @@ class TestLiftBlocks:
         suspended_patron_user,
     ):
         """Staff should be able to lift a suspension."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{suspended_patron_user.id}/status",
             json={"action": "unsuspend"},
             headers={"Authorization": f"Bearer {token}"},
@@ -660,10 +660,10 @@ class TestLiftBlocks:
         blocked_patron_user,
     ):
         """Legacy block endpoint should also work for unblocking."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{blocked_patron_user.id}/block",
             json={"blocked": False},
             headers={"Authorization": f"Bearer {token}"},
@@ -681,10 +681,10 @@ class TestLiftBlocks:
         patron_test_user,
     ):
         """Staff should be able to block a patron with a reason."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{patron_test_user.id}/status",
             json={
                 "action": "block",
@@ -713,10 +713,10 @@ class TestLiftBlocks:
         """Staff should be able to suspend a patron with an expiry date."""
         expiry_date = datetime.now(timezone.utc) + timedelta(days=30)
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{patron_test_user.id}/status",
             json={
                 "action": "suspend",
@@ -743,10 +743,10 @@ class TestLiftBlocks:
         patron_test_user,
     ):
         """Blocking a patron should require a reason."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{patron_test_user.id}/status",
             json={"action": "block"},  # No reason provided
             headers={"Authorization": f"Bearer {token}"},
@@ -774,10 +774,10 @@ class TestStaffCheckoutBypass:
         test_available_item,
     ):
         """Staff should be able to checkout items for a patron."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkout",
             json={
                 "patron_id": patron_test_user.id,
@@ -802,10 +802,10 @@ class TestStaffCheckoutBypass:
         """Staff should be able to checkin items by barcode."""
         item, checkout = checked_out_item_with_checkout
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/checkin-barcode",
             json={"barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"},
@@ -825,10 +825,10 @@ class TestStaffCheckoutBypass:
         """Staff should be able to checkin items by checkout ID."""
         item, checkout = checked_out_item_with_checkout
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/checkin/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -846,10 +846,10 @@ class TestStaffCheckoutBypass:
         checked_out_item_with_checkout,
     ):
         """Staff should be able to see all patron checkouts."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/checkouts?patron_id={patron_test_user.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -878,11 +878,11 @@ class TestCombinedScenarios:
         test_available_item,
     ):
         """Staff should be able to unblock a patron and then checkout for them."""
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         # First, unblock the patron
-        unblock_response = client.post(
+        unblock_response = await client.post(
             f"/api/v1/staff/patrons/{blocked_patron_user.id}/status",
             json={"action": "unblock"},
             headers={"Authorization": f"Bearer {token}"},
@@ -890,7 +890,7 @@ class TestCombinedScenarios:
         assert unblock_response.status_code == 200
 
         # Then checkout an item for them
-        checkout_response = client.post(
+        checkout_response = await client.post(
             "/api/v1/staff/checkout",
             json={
                 "patron_id": blocked_patron_user.id,
@@ -940,11 +940,11 @@ class TestCombinedScenarios:
         await test_db.refresh(fine)
         await test_db.refresh(patron)
 
-        token = get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
+        token = await get_staff_token(client, "override_staff@l30.org", "StaffTestPassword123!")
         assert token is not None
 
         # Waive the fine
-        waive_response = client.post(
+        waive_response = await client.post(
             f"/api/v1/staff/fines/{fine.id}/waive",
             json={"reason": "Lost book was found and returned"},
             headers={"Authorization": f"Bearer {token}"},
@@ -952,7 +952,7 @@ class TestCombinedScenarios:
         assert waive_response.status_code == 200
 
         # Unblock the patron
-        unblock_response = client.post(
+        unblock_response = await client.post(
             f"/api/v1/staff/patrons/{patron.id}/status",
             json={"action": "unblock"},
             headers={"Authorization": f"Bearer {token}"},
@@ -978,10 +978,10 @@ class TestAuthorization:
         unpaid_fine_record,
     ):
         """Patrons should not be able to waive their own fines."""
-        token = get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
+        token = await get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/fines/{unpaid_fine_record.id}/waive",
             json={"reason": "Self waiver attempt"},
             headers={"Authorization": f"Bearer {token}"},
@@ -998,10 +998,10 @@ class TestAuthorization:
         patron_test_user,
     ):
         """Patrons should not be able to unblock themselves."""
-        token = get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
+        token = await get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/patrons/{blocked_patron_user.id}/status",
             json={"action": "unblock"},
             headers={"Authorization": f"Bearer {token}"},
@@ -1020,10 +1020,10 @@ class TestAuthorization:
         """Patrons should not be able to use staff override renewal."""
         item, checkout = checked_out_item_with_checkout
 
-        token = get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
+        token = await get_patron_token(client, "override_patron@example.test", "PatronTestPassword123!")
         assert token is not None
 
-        response = client.post(
+        response = await client.post(
             f"/api/v1/staff/override-renew/{checkout.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1031,18 +1031,18 @@ class TestAuthorization:
         # Should be forbidden (403)
         assert response.status_code == 403
 
-    def test_unauthenticated_cannot_waive_fines(self, client):
+    async def test_unauthenticated_cannot_waive_fines(self, client):
         """Unauthenticated users should not be able to waive fines."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/fines/1/waive",
             json={"reason": "Anonymous waiver attempt"},
         )
 
         assert response.status_code == 401
 
-    def test_unauthenticated_cannot_unblock_patrons(self, client):
+    async def test_unauthenticated_cannot_unblock_patrons(self, client):
         """Unauthenticated users should not be able to unblock patrons."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/patrons/1/status",
             json={"action": "unblock"},
         )

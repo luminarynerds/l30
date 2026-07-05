@@ -146,23 +146,23 @@ async def test_consumable(test_db):
     return consumable
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
-def get_patron_token(client, test_user_data):
+async def get_patron_token(client, test_user_data):
     """Helper to get patron authentication token."""
     login_data = {
         "username": test_user_data["email"],
         "password": test_user_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -172,7 +172,7 @@ class TestMakerspaceResources:
 
     async def test_list_resources(self, client, test_makerspace_resource):
         """Test listing makerspace resources."""
-        response = client.get("/api/v1/makerspace/resources")
+        response = await client.get("/api/v1/makerspace/resources")
         assert response.status_code == 200
         data = response.json()
         assert len(data) >= 1
@@ -180,7 +180,7 @@ class TestMakerspaceResources:
 
     async def test_get_resource_detail(self, client, test_makerspace_resource):
         """Test getting resource details."""
-        response = client.get(f"/api/v1/makerspace/resources/{test_makerspace_resource.id}")
+        response = await client.get(f"/api/v1/makerspace/resources/{test_makerspace_resource.id}")
         assert response.status_code == 200
         data = response.json()
         assert data["name"] == "Prusa MK4"
@@ -188,13 +188,13 @@ class TestMakerspaceResources:
 
     async def test_get_resource_not_found(self, client):
         """Test getting non-existent resource."""
-        response = client.get("/api/v1/makerspace/resources/99999")
+        response = await client.get("/api/v1/makerspace/resources/99999")
         assert response.status_code == 404
 
     async def test_get_resource_availability(self, client, test_makerspace_resource):
         """Test getting resource availability."""
         date = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
-        response = client.get(
+        response = await client.get(
             f"/api/v1/makerspace/resources/{test_makerspace_resource.id}/availability?date={date}"
         )
         assert response.status_code == 200
@@ -208,7 +208,7 @@ class TestMakerspaceCertifications:
 
     async def test_list_certification_types(self, client, test_certification_type):
         """Test listing certification types."""
-        response = client.get("/api/v1/makerspace/certifications/types")
+        response = await client.get("/api/v1/makerspace/certifications/types")
         assert response.status_code == 200
         data = response.json()
         assert len(data) >= 1
@@ -216,15 +216,15 @@ class TestMakerspaceCertifications:
 
     async def test_get_my_certifications_requires_auth(self, client):
         """Test that getting certifications requires authentication."""
-        response = client.get("/api/v1/makerspace/my/certifications")
+        response = await client.get("/api/v1/makerspace/my/certifications")
         assert response.status_code == 401
 
     async def test_get_my_certifications(
         self, client, test_patron, test_user_data, test_patron_certification
     ):
         """Test patron can view their certifications."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/makerspace/my/certifications",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -236,8 +236,8 @@ class TestMakerspaceCertifications:
         self, client, test_patron, test_user_data, test_certification_type
     ):
         """Test enrolling in a certification."""
-        token = get_patron_token(client, test_user_data)
-        response = client.post(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.post(
             f"/api/v1/makerspace/certifications/enroll/{test_certification_type.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -251,15 +251,15 @@ class TestMakerspaceReservations:
 
     async def test_get_my_reservations_requires_auth(self, client):
         """Test that getting reservations requires authentication."""
-        response = client.get("/api/v1/makerspace/my/reservations")
+        response = await client.get("/api/v1/makerspace/my/reservations")
         assert response.status_code == 401
 
     async def test_get_my_reservations(
         self, client, test_patron, test_user_data, test_reservation
     ):
         """Test patron can view their reservations."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/makerspace/my/reservations",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -271,7 +271,7 @@ class TestMakerspaceReservations:
         self, client, test_patron, test_user_data, test_makerspace_resource
     ):
         """Test creating a reservation."""
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         start_time = datetime.now() + timedelta(days=2)
         end_time = start_time + timedelta(hours=2)
 
@@ -281,7 +281,7 @@ class TestMakerspaceReservations:
             "end_time": end_time.isoformat(),
             "notes": "Test reservation",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/makerspace/reservations",
             json=reservation_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -300,7 +300,7 @@ class TestMakerspaceReservations:
         test_makerspace_resource.status = ResourceStatus.maintenance
         await test_db.commit()
 
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         start_time = datetime.now() + timedelta(days=3)
         end_time = start_time + timedelta(hours=2)
 
@@ -309,7 +309,7 @@ class TestMakerspaceReservations:
             "start_time": start_time.isoformat(),
             "end_time": end_time.isoformat(),
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/makerspace/reservations",
             json=reservation_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -323,15 +323,15 @@ class TestMakerspaceJobs:
 
     async def test_get_my_jobs_requires_auth(self, client):
         """Test that getting jobs requires authentication."""
-        response = client.get("/api/v1/makerspace/my/jobs")
+        response = await client.get("/api/v1/makerspace/my/jobs")
         assert response.status_code == 401
 
     async def test_get_my_jobs(
         self, client, test_patron, test_user_data, test_makerspace_job
     ):
         """Test patron can view their jobs."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/makerspace/my/jobs",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -343,13 +343,13 @@ class TestMakerspaceJobs:
         self, client, test_patron, test_user_data, test_makerspace_resource
     ):
         """Test submitting a print job."""
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         job_data = {
             "resource_id": test_makerspace_resource.id,
             "file_url": "/uploads/test-model.stl",
             "notes": "Please print in blue PLA",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/makerspace/jobs",
             json=job_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -360,7 +360,7 @@ class TestMakerspaceJobs:
 
     async def test_get_queue_status(self, client, test_makerspace_job):
         """Test getting queue status."""
-        response = client.get("/api/v1/makerspace/queue")
+        response = await client.get("/api/v1/makerspace/queue")
         assert response.status_code == 200
         data = response.json()
         assert "queue_length" in data
@@ -374,8 +374,8 @@ class TestStaffMakerspaceManagement:
         self, client, test_staff, test_staff_data, test_makerspace_resource
     ):
         """Test staff can list all resources."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/resources",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -383,7 +383,7 @@ class TestStaffMakerspaceManagement:
 
     async def test_staff_create_resource(self, client, test_staff, test_staff_data):
         """Test staff can create a resource."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         resource_data = {
             "name": "New 3D Printer",
             "resource_type": "printer_3d",
@@ -393,7 +393,7 @@ class TestStaffMakerspaceManagement:
             "requires_certification": False,
             "hourly_rate": "3.00",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/makerspace/resources",
             json=resource_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -406,12 +406,12 @@ class TestStaffMakerspaceManagement:
         self, client, test_staff, test_staff_data, test_makerspace_resource
     ):
         """Test staff can update a resource."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         update_data = {
             "name": "Prusa MK4 Updated",
             "description": "Updated description",
         }
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/staff/makerspace/resources/{test_makerspace_resource.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -424,13 +424,13 @@ class TestStaffMakerspaceManagement:
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot create resources."""
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         resource_data = {
             "name": "Unauthorized Resource",
             "resource_type": "printer_3d",
             "description": "Should not be created",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/makerspace/resources",
             json=resource_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -446,8 +446,8 @@ class TestStaffJobManagement:
         self, client, test_staff, test_staff_data, test_makerspace_job
     ):
         """Test staff can list all jobs."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/jobs",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -457,8 +457,8 @@ class TestStaffJobManagement:
         self, client, test_staff, test_staff_data, test_makerspace_job
     ):
         """Test staff can approve a job."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/jobs/{test_makerspace_job.id}/review",
             json={"approved": True, "notes": "Looks good"},
             headers={"Authorization": f"Bearer {token}"},
@@ -504,8 +504,8 @@ class TestStaffJobManagement:
         await test_db.commit()
         await test_db.refresh(job)
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/jobs/{job.id}/review",
             json={"approved": False, "notes": "File not suitable for printing"},
             headers={"Authorization": f"Bearer {token}"},
@@ -522,8 +522,8 @@ class TestStaffJobManagement:
         test_makerspace_job.status = JobStatus.queued
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/jobs/{test_makerspace_job.id}/start",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -541,8 +541,8 @@ class TestStaffJobManagement:
         test_makerspace_job.status = JobStatus.in_progress
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/jobs/{test_makerspace_job.id}/complete",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -558,8 +558,8 @@ class TestStaffJobManagement:
         test_makerspace_job.status = JobStatus.completed
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/jobs/{test_makerspace_job.id}/ready-pickup",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -576,12 +576,12 @@ class TestStaffCertificationManagement:
         self, client, test_db, test_staff, test_staff_data, test_patron, test_certification_type
     ):
         """Test staff can certify a patron."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         cert_data = {
             "user_id": test_patron.id,
             "certification_type_id": test_certification_type.id,
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/makerspace/certifications",
             json=cert_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -598,8 +598,8 @@ class TestStaffConsumablesManagement:
         self, client, test_staff, test_staff_data, test_consumable
     ):
         """Test staff can list consumables."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/consumables",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -607,7 +607,7 @@ class TestStaffConsumablesManagement:
 
     async def test_staff_create_consumable(self, client, test_staff, test_staff_data):
         """Test staff can create a consumable."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         consumable_data = {
             "name": "PETG Filament - Black",
             "description": "1.75mm PETG filament, 1kg spool",
@@ -616,7 +616,7 @@ class TestStaffConsumablesManagement:
             "quantity_in_stock": "3000",
             "minimum_stock_level": "500",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/makerspace/consumables",
             json=consumable_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -627,11 +627,11 @@ class TestStaffConsumablesManagement:
         self, client, test_staff, test_staff_data, test_consumable
     ):
         """Test staff can update consumable stock."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         update_data = {
             "quantity_in_stock": "4500",
         }
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/staff/makerspace/consumables/{test_consumable.id}",
             json=update_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -647,8 +647,8 @@ class TestStaffReservationManagement:
         self, client, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can list all reservations."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/reservations",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -664,8 +664,8 @@ class TestStaffReservationManagement:
         test_reservation.status = ReservationStatus.pending
         await test_db.commit()
 
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/reservations/{test_reservation.id}/approve",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -675,8 +675,8 @@ class TestStaffReservationManagement:
         self, client, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can check in a reservation."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.post(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.post(
             f"/api/v1/staff/makerspace/reservations/{test_reservation.id}/check-in",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -691,8 +691,8 @@ class TestMakerspaceReports:
         self, client, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can get utilization report."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/reports/utilization",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -702,8 +702,8 @@ class TestMakerspaceReports:
         self, client, test_staff, test_staff_data
     ):
         """Test staff can get revenue report."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/reports/revenue",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -713,8 +713,8 @@ class TestMakerspaceReports:
         self, client, test_staff, test_staff_data, test_reservation
     ):
         """Test staff can get popular equipment report."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/reports/popular",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -724,8 +724,8 @@ class TestMakerspaceReports:
         self, client, test_patron, test_user_data
     ):
         """Test that patrons cannot access reports."""
-        token = get_patron_token(client, test_user_data)
-        response = client.get(
+        token = await get_patron_token(client, test_user_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/reports/utilization",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -740,7 +740,7 @@ class TestSafetyIncidents:
         self, client, test_staff, test_staff_data, test_makerspace_resource, test_patron
     ):
         """Test staff can create a safety incident."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         incident_data = {
             "resource_id": test_makerspace_resource.id,
             "user_id": test_patron.id,
@@ -748,7 +748,7 @@ class TestSafetyIncidents:
             "severity": "minor",
             "action_taken": "First aid administered, patron instructed on safety procedures",
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/makerspace/incidents",
             json=incident_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -759,8 +759,8 @@ class TestSafetyIncidents:
         self, client, test_staff, test_staff_data
     ):
         """Test staff can list safety incidents."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/incidents",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -775,14 +775,14 @@ class TestEquipmentMaintenance:
         self, client, test_staff, test_staff_data, test_makerspace_resource
     ):
         """Test staff can schedule maintenance."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         maintenance_data = {
             "resource_id": test_makerspace_resource.id,
             "maintenance_type": "preventive",
             "description": "Monthly calibration and cleaning",
             "scheduled_date": (datetime.now() + timedelta(days=7)).isoformat(),
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/makerspace/maintenance",
             json=maintenance_data,
             headers={"Authorization": f"Bearer {token}"},
@@ -793,8 +793,8 @@ class TestEquipmentMaintenance:
         self, client, test_staff, test_staff_data
     ):
         """Test staff can list maintenance records."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/makerspace/maintenance",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -809,13 +809,13 @@ class TestCostCalculation:
         self, client, test_patron, test_user_data, test_makerspace_resource
     ):
         """Test calculating cost for a job."""
-        token = get_patron_token(client, test_user_data)
+        token = await get_patron_token(client, test_user_data)
         cost_data = {
             "resource_id": test_makerspace_resource.id,
             "estimated_duration_minutes": 120,
             "consumables": [],
         }
-        response = client.post(
+        response = await client.post(
             "/api/v1/makerspace/calculate-cost",
             json=cost_data,
             headers={"Authorization": f"Bearer {token}"},

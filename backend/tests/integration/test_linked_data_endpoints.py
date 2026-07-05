@@ -129,18 +129,18 @@ async def test_bibframe_subject(test_db):
 class TestLinkedDataWorkEndpoints:
     """Test BIBFRAME Work API endpoints."""
 
-    def test_list_works(self, client, test_bibframe_work):
+    async def test_list_works(self, client, test_bibframe_work):
         """Test listing BIBFRAME works."""
-        response = client.get("/api/v1/linked-data/works")
+        response = await client.get("/api/v1/linked-data/works")
 
         assert response.status_code == 200
         data = response.json()
         assert "items" in data
         assert "total" in data
 
-    def test_get_work_json(self, client, test_bibframe_work):
+    async def test_get_work_json(self, client, test_bibframe_work):
         """Test getting a work as JSON."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/works/{test_bibframe_work.id}",
             headers={"Accept": "application/json"},
         )
@@ -150,9 +150,9 @@ class TestLinkedDataWorkEndpoints:
         assert data["title"] == "Test BIBFRAME Work"
         assert data["work_type"] == "text"
 
-    def test_get_work_jsonld(self, client, test_bibframe_work):
+    async def test_get_work_jsonld(self, client, test_bibframe_work):
         """Test getting a work as JSON-LD."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/works/{test_bibframe_work.id}",
             headers={"Accept": "application/ld+json"},
         )
@@ -164,9 +164,9 @@ class TestLinkedDataWorkEndpoints:
         assert "@type" in data
         assert data["@type"] == "bf:Work"
 
-    def test_get_work_turtle(self, client, test_bibframe_work):
+    async def test_get_work_turtle(self, client, test_bibframe_work):
         """Test getting a work as Turtle RDF."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/works/{test_bibframe_work.id}",
             headers={"Accept": "text/turtle"},
         )
@@ -177,15 +177,15 @@ class TestLinkedDataWorkEndpoints:
         assert "@prefix" in content or "PREFIX" in content
         assert "bf:" in content
 
-    def test_get_nonexistent_work(self, client):
+    async def test_get_nonexistent_work(self, client):
         """Test getting a nonexistent work returns 404."""
-        response = client.get("/api/v1/linked-data/works/99999")
+        response = await client.get("/api/v1/linked-data/works/99999")
 
         assert response.status_code == 404
 
-    def test_search_works_by_title(self, client, test_bibframe_work):
+    async def test_search_works_by_title(self, client, test_bibframe_work):
         """Test searching works by title."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/linked-data/works",
             params={"title": "BIBFRAME"},
         )
@@ -194,9 +194,9 @@ class TestLinkedDataWorkEndpoints:
         data = response.json()
         assert data["total"] >= 1
 
-    def test_search_works_by_language(self, client, test_bibframe_work):
+    async def test_search_works_by_language(self, client, test_bibframe_work):
         """Test searching works by language."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/linked-data/works",
             params={"language": "eng"},
         )
@@ -215,18 +215,18 @@ class TestLinkedDataWorkEndpoints:
 class TestLinkedDataInstanceEndpoints:
     """Test BIBFRAME Instance API endpoints."""
 
-    def test_list_instances(self, client, test_bibframe_instance):
+    async def test_list_instances(self, client, test_bibframe_instance):
         """Test listing BIBFRAME instances."""
-        response = client.get("/api/v1/linked-data/instances")
+        response = await client.get("/api/v1/linked-data/instances")
 
         assert response.status_code == 200
         data = response.json()
         assert "items" in data
         assert "total" in data
 
-    def test_get_instance_json(self, client, test_bibframe_instance):
+    async def test_get_instance_json(self, client, test_bibframe_instance):
         """Test getting an instance as JSON."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/instances/{test_bibframe_instance.id}",
             headers={"Accept": "application/json"},
         )
@@ -236,9 +236,9 @@ class TestLinkedDataInstanceEndpoints:
         assert data["title"] == "Test BIBFRAME Instance"
         assert data["isbn_13"] == "9780123456789"
 
-    def test_search_instances_by_isbn(self, client, test_bibframe_instance):
+    async def test_search_instances_by_isbn(self, client, test_bibframe_instance):
         """Test searching instances by ISBN."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/linked-data/instances",
             params={"isbn": "9780123456789"},
         )
@@ -247,9 +247,9 @@ class TestLinkedDataInstanceEndpoints:
         data = response.json()
         assert data["total"] >= 1
 
-    def test_get_instances_by_work(self, client, test_bibframe_instance, test_bibframe_work):
+    async def test_get_instances_by_work(self, client, test_bibframe_instance, test_bibframe_work):
         """Test getting instances for a specific work."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/linked-data/instances",
             params={"work_id": test_bibframe_work.id},
         )
@@ -268,26 +268,26 @@ class TestLinkedDataInstanceEndpoints:
 class TestLinkedDataItemEndpoints:
     """Test BIBFRAME Item API endpoints."""
 
-    def test_list_items(self, client, test_bibframe_item):
+    async def test_list_items(self, client, test_bibframe_item):
         """Test listing BIBFRAME items."""
-        response = client.get("/api/v1/linked-data/items")
+        response = await client.get("/api/v1/linked-data/items")
 
         assert response.status_code == 200
         data = response.json()
         assert "items" in data
 
-    def test_get_item_json(self, client, test_bibframe_item):
+    async def test_get_item_json(self, client, test_bibframe_item):
         """Test getting an item as JSON."""
-        response = client.get(f"/api/v1/linked-data/items/{test_bibframe_item.id}")
+        response = await client.get(f"/api/v1/linked-data/items/{test_bibframe_item.id}")
 
         assert response.status_code == 200
         data = response.json()
         assert data["barcode"] == "BF-TEST-001"
         assert data["library_branch"] == "Main"
 
-    def test_search_items_by_barcode(self, client, test_bibframe_item):
+    async def test_search_items_by_barcode(self, client, test_bibframe_item):
         """Test searching items by barcode."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/linked-data/items",
             params={"barcode": "BF-TEST-001"},
         )
@@ -296,9 +296,9 @@ class TestLinkedDataItemEndpoints:
         data = response.json()
         assert data["total"] >= 1
 
-    def test_search_items_by_branch(self, client, test_bibframe_item):
+    async def test_search_items_by_branch(self, client, test_bibframe_item):
         """Test searching items by branch."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/linked-data/items",
             params={"branch": "Main"},
         )
@@ -317,10 +317,10 @@ class TestLinkedDataItemEndpoints:
 class TestSparqlEndpoint:
     """Test SPARQL query endpoint."""
 
-    def test_sparql_get_query(self, client, test_bibframe_work):
+    async def test_sparql_get_query(self, client, test_bibframe_work):
         """Test SPARQL query via GET."""
         query = "SELECT ?title WHERE { ?work bf:title ?title } LIMIT 5"
-        response = client.get(
+        response = await client.get(
             "/api/v1/sparql/query",
             params={"query": query},
         )
@@ -331,10 +331,10 @@ class TestSparqlEndpoint:
         assert "results" in data
         assert "vars" in data["head"]
 
-    def test_sparql_post_query(self, client, test_bibframe_work):
+    async def test_sparql_post_query(self, client, test_bibframe_work):
         """Test SPARQL query via POST."""
         query = "SELECT ?work ?title WHERE { ?work a bf:Work . ?work bf:title ?title } LIMIT 10"
-        response = client.post(
+        response = await client.post(
             "/api/v1/sparql/query",
             content=query,
             headers={"Content-Type": "application/sparql-query"},
@@ -345,10 +345,10 @@ class TestSparqlEndpoint:
         assert "head" in data
         assert "results" in data
 
-    def test_sparql_json_results(self, client, test_bibframe_work):
+    async def test_sparql_json_results(self, client, test_bibframe_work):
         """Test SPARQL query returns JSON results."""
         query = "SELECT ?title WHERE { ?work bf:title ?title } LIMIT 1"
-        response = client.get(
+        response = await client.get(
             "/api/v1/sparql/query",
             params={"query": query, "format": "json"},
             headers={"Accept": "application/sparql-results+json"},
@@ -357,10 +357,10 @@ class TestSparqlEndpoint:
         assert response.status_code == 200
         assert "application/sparql-results+json" in response.headers["content-type"]
 
-    def test_sparql_xml_results(self, client, test_bibframe_work):
+    async def test_sparql_xml_results(self, client, test_bibframe_work):
         """Test SPARQL query returns XML results."""
         query = "SELECT ?title WHERE { ?work bf:title ?title } LIMIT 1"
-        response = client.get(
+        response = await client.get(
             "/api/v1/sparql/query",
             params={"query": query, "format": "xml"},
         )
@@ -369,10 +369,10 @@ class TestSparqlEndpoint:
         assert "xml" in response.headers["content-type"]
         assert "<?xml" in response.text
 
-    def test_sparql_csv_results(self, client, test_bibframe_work):
+    async def test_sparql_csv_results(self, client, test_bibframe_work):
         """Test SPARQL query returns CSV results."""
         query = "SELECT ?title WHERE { ?work bf:title ?title } LIMIT 1"
-        response = client.get(
+        response = await client.get(
             "/api/v1/sparql/query",
             params={"query": query, "format": "csv"},
         )
@@ -380,33 +380,33 @@ class TestSparqlEndpoint:
         assert response.status_code == 200
         assert "text/csv" in response.headers["content-type"]
 
-    def test_sparql_invalid_query(self, client):
+    async def test_sparql_invalid_query(self, client):
         """Test SPARQL endpoint handles invalid query."""
-        response = client.get(
+        response = await client.get(
             "/api/v1/sparql/query",
             params={"query": "INVALID QUERY SYNTAX"},
         )
 
         assert response.status_code == 400
 
-    def test_sparql_service_description(self, client):
+    async def test_sparql_service_description(self, client):
         """Test SPARQL service description endpoint."""
-        response = client.get("/api/v1/sparql")
+        response = await client.get("/api/v1/sparql")
 
         assert response.status_code == 200
 
-    def test_sparql_prefixes(self, client):
+    async def test_sparql_prefixes(self, client):
         """Test SPARQL prefixes endpoint."""
-        response = client.get("/api/v1/sparql/prefixes")
+        response = await client.get("/api/v1/sparql/prefixes")
 
         assert response.status_code == 200
         data = response.json()
         assert "prefixes" in data
         assert "bf" in data["prefixes"]
 
-    def test_sparql_examples(self, client):
+    async def test_sparql_examples(self, client):
         """Test SPARQL examples endpoint."""
-        response = client.get("/api/v1/sparql/examples")
+        response = await client.get("/api/v1/sparql/examples")
 
         assert response.status_code == 200
         data = response.json()
@@ -423,9 +423,9 @@ class TestSparqlEndpoint:
 class TestSchemaOrgEndpoints:
     """Test Schema.org markup endpoints."""
 
-    def test_work_schema_org(self, client, test_bibframe_work):
+    async def test_work_schema_org(self, client, test_bibframe_work):
         """Test getting Schema.org markup for a work."""
-        response = client.get(f"/api/v1/linked-data/schema-org/work/{test_bibframe_work.id}")
+        response = await client.get(f"/api/v1/linked-data/schema-org/work/{test_bibframe_work.id}")
 
         assert response.status_code == 200
         data = response.json()
@@ -433,18 +433,18 @@ class TestSchemaOrgEndpoints:
         assert data["@type"] in ["Book", "CreativeWork"]
         assert data["name"] == "Test BIBFRAME Work"
 
-    def test_instance_schema_org(self, client, test_bibframe_instance):
+    async def test_instance_schema_org(self, client, test_bibframe_instance):
         """Test getting Schema.org markup for an instance."""
-        response = client.get(f"/api/v1/linked-data/schema-org/instance/{test_bibframe_instance.id}")
+        response = await client.get(f"/api/v1/linked-data/schema-org/instance/{test_bibframe_instance.id}")
 
         assert response.status_code == 200
         data = response.json()
         assert data["@context"] == "https://schema.org"
         assert "isbn" in data or "identifier" in data
 
-    def test_library_schema_org(self, client):
+    async def test_library_schema_org(self, client):
         """Test getting Schema.org markup for the library."""
-        response = client.get("/api/v1/linked-data/schema-org/library")
+        response = await client.get("/api/v1/linked-data/schema-org/library")
 
         assert response.status_code == 200
         data = response.json()
@@ -461,18 +461,18 @@ class TestSchemaOrgEndpoints:
 class TestContributorSubjectEndpoints:
     """Test Contributor and Subject API endpoints."""
 
-    def test_get_contributor(self, client, test_bibframe_contributor):
+    async def test_get_contributor(self, client, test_bibframe_contributor):
         """Test getting a contributor."""
-        response = client.get(f"/api/v1/linked-data/contributors/{test_bibframe_contributor.id}")
+        response = await client.get(f"/api/v1/linked-data/contributors/{test_bibframe_contributor.id}")
 
         assert response.status_code == 200
         data = response.json()
         assert data["name"] == "Test Author"
         assert data["viaf_id"] == "12345678"
 
-    def test_get_subject(self, client, test_bibframe_subject):
+    async def test_get_subject(self, client, test_bibframe_subject):
         """Test getting a subject."""
-        response = client.get(f"/api/v1/linked-data/subjects/{test_bibframe_subject.id}")
+        response = await client.get(f"/api/v1/linked-data/subjects/{test_bibframe_subject.id}")
 
         assert response.status_code == 200
         data = response.json()
@@ -489,9 +489,9 @@ class TestContributorSubjectEndpoints:
 class TestAuthorityLinkEndpoints:
     """Test Authority Link API endpoints."""
 
-    def test_lookup_authority_viaf(self, client, test_bibframe_contributor):
+    async def test_lookup_authority_viaf(self, client, test_bibframe_contributor):
         """Test looking up a VIAF authority."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/authority-links/lookup/viaf/{test_bibframe_contributor.viaf_id}"
         )
 
@@ -508,16 +508,16 @@ class TestAuthorityLinkEndpoints:
 class TestContentNegotiation:
     """Test content negotiation for different RDF formats."""
 
-    def test_default_to_json(self, client, test_bibframe_work):
+    async def test_default_to_json(self, client, test_bibframe_work):
         """Test default response is JSON."""
-        response = client.get(f"/api/v1/linked-data/works/{test_bibframe_work.id}")
+        response = await client.get(f"/api/v1/linked-data/works/{test_bibframe_work.id}")
 
         assert response.status_code == 200
         assert "application/json" in response.headers["content-type"]
 
-    def test_accept_jsonld(self, client, test_bibframe_work):
+    async def test_accept_jsonld(self, client, test_bibframe_work):
         """Test Accept: application/ld+json returns JSON-LD."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/works/{test_bibframe_work.id}",
             headers={"Accept": "application/ld+json"},
         )
@@ -527,9 +527,9 @@ class TestContentNegotiation:
         data = response.json()
         assert "@context" in data
 
-    def test_accept_turtle(self, client, test_bibframe_work):
+    async def test_accept_turtle(self, client, test_bibframe_work):
         """Test Accept: text/turtle returns Turtle."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/works/{test_bibframe_work.id}",
             headers={"Accept": "text/turtle"},
         )
@@ -538,9 +538,9 @@ class TestContentNegotiation:
         assert "turtle" in response.headers["content-type"]
         assert "@prefix" in response.text or "PREFIX" in response.text
 
-    def test_accept_with_quality(self, client, test_bibframe_work):
+    async def test_accept_with_quality(self, client, test_bibframe_work):
         """Test Accept header with quality values."""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/linked-data/works/{test_bibframe_work.id}",
             headers={"Accept": "text/turtle;q=0.9, application/ld+json;q=1.0"},
         )
@@ -559,22 +559,22 @@ class TestContentNegotiation:
 class TestLinkedDataErrorHandling:
     """Test error handling for Linked Data endpoints."""
 
-    def test_work_not_found(self, client):
+    async def test_work_not_found(self, client):
         """Test 404 for nonexistent work."""
-        response = client.get("/api/v1/linked-data/works/99999")
+        response = await client.get("/api/v1/linked-data/works/99999")
         assert response.status_code == 404
 
-    def test_instance_not_found(self, client):
+    async def test_instance_not_found(self, client):
         """Test 404 for nonexistent instance."""
-        response = client.get("/api/v1/linked-data/instances/99999")
+        response = await client.get("/api/v1/linked-data/instances/99999")
         assert response.status_code == 404
 
-    def test_item_not_found(self, client):
+    async def test_item_not_found(self, client):
         """Test 404 for nonexistent item."""
-        response = client.get("/api/v1/linked-data/items/99999")
+        response = await client.get("/api/v1/linked-data/items/99999")
         assert response.status_code == 404
 
-    def test_invalid_work_id(self, client):
+    async def test_invalid_work_id(self, client):
         """Test invalid work ID format."""
-        response = client.get("/api/v1/linked-data/works/invalid")
+        response = await client.get("/api/v1/linked-data/works/invalid")
         assert response.status_code == 422

@@ -12,39 +12,39 @@ from fastapi.testclient import TestClient
 class TestRequestLoggingMiddleware:
     """Test request/response logging middleware."""
 
-    def test_request_logging_captures_basic_info(self, client: TestClient):
+    async def test_request_logging_captures_basic_info(self, client: TestClient):
         """Verify request logging captures method, path, and status."""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert response.status_code == 200
         # Middleware should allow request through
 
-    def test_request_logging_skips_health_checks(self, client: TestClient, caplog):
+    async def test_request_logging_skips_health_checks(self, client: TestClient, caplog):
         """Verify health checks are not logged to reduce noise."""
         import logging
 
         caplog.set_level(logging.INFO)
 
-        response = client.get("/health")
+        response = await client.get("/health")
         assert response.status_code == 200
         # Health check should not be logged
 
-    def test_request_logging_includes_duration(self, client: TestClient):
+    async def test_request_logging_includes_duration(self, client: TestClient):
         """Verify response includes X-Process-Time header."""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert "x-process-time" in response.headers
         # Duration should be a float
         duration = float(response.headers["x-process-time"])
         assert duration >= 0
 
-    def test_request_logging_includes_request_id(self, client: TestClient):
+    async def test_request_logging_includes_request_id(self, client: TestClient):
         """Verify response includes X-Request-ID header."""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert "x-request-id" in response.headers
 
-    def test_request_logging_masks_sensitive_data(self, client: TestClient):
+    async def test_request_logging_masks_sensitive_data(self, client: TestClient):
         """Verify sensitive data is masked in logs."""
         # Test password masking
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/register",
             json={
                 "email": "test@example.com",
@@ -55,9 +55,9 @@ class TestRequestLoggingMiddleware:
         # Password should be masked in logs (tested via middleware)
         assert response.status_code in [200, 400, 422, 409]
 
-    def test_post_request_body_captured(self, client: TestClient):
+    async def test_post_request_body_captured(self, client: TestClient):
         """Verify POST request bodies are captured for logging."""
-        response = client.post(
+        response = await client.post(
             "/api/v1/auth/register",
             json={
                 "email": "test@example.com",
@@ -73,7 +73,7 @@ class TestRequestLoggingMiddleware:
 class TestLoggingConfiguration:
     """Test logging configuration."""
 
-    def test_logging_module_initializes(self):
+    async def test_logging_module_initializes(self):
         """Verify logging module imports and initializes without error."""
         from app.core.logging import get_logger, setup_logging
 
@@ -84,7 +84,7 @@ class TestLoggingConfiguration:
         logger = get_logger("test")
         assert logger is not None
 
-    def test_logger_creates_log_files(self, tmp_path):
+    async def test_logger_creates_log_files(self, tmp_path):
         """Verify logger creates log files."""
         import logging.config
         import os
@@ -103,7 +103,7 @@ class TestLoggingConfiguration:
         finally:
             os.chdir(original_cwd)
 
-    def test_json_formatter_outputs_valid_json(self):
+    async def test_json_formatter_outputs_valid_json(self):
         """Verify JSON formatter produces valid JSON output."""
         import json
         import logging
@@ -137,7 +137,7 @@ class TestSentryIntegration:
     """Test Sentry error tracking integration."""
 
     @patch("sentry_sdk.init")
-    def test_sentry_initializes(self, mock_sentry_init):
+    async def test_sentry_initializes(self, mock_sentry_init):
         """Verify Sentry SDK initializes correctly."""
         from app.core.monitoring import setup_sentry
 
@@ -151,7 +151,7 @@ class TestSentryIntegration:
             mock_sentry_init.assert_not_called()
 
     @patch("sentry_sdk.init")
-    def test_sentry_initializes_with_dsn(self, mock_sentry_init):
+    async def test_sentry_initializes_with_dsn(self, mock_sentry_init):
         """Verify Sentry initializes when DSN is configured."""
         from app.core.monitoring import setup_sentry
 
@@ -174,7 +174,7 @@ class TestSentryIntegration:
             assert call_kwargs["dsn"] == "https://test@sentry.io/123"
             assert call_kwargs["environment"] == "production"
 
-    def test_sentry_ignores_http_exceptions(self):
+    async def test_sentry_ignores_http_exceptions(self):
         """Verify Sentry ignores HTTPException to reduce noise."""
         from app.core.monitoring import setup_sentry
 
@@ -188,7 +188,7 @@ class TestSentryIntegration:
 class TestApplicationStartupShutdown:
     """Test application startup and shutdown logging."""
 
-    def test_startup_event_logs_app_info(self, caplog):
+    async def test_startup_event_logs_app_info(self, caplog):
         """Verify startup event logs application information."""
         import logging
 
@@ -205,9 +205,9 @@ class TestApplicationStartupShutdown:
         # Startup logging may have occurred
         # (Difficult to test with test client due to event handling)
 
-    def test_health_check_endpoint_returns_version(self, client: TestClient):
+    async def test_health_check_endpoint_returns_version(self, client: TestClient):
         """Verify health check endpoint includes version."""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert response.status_code == 200
 
         data = response.json()

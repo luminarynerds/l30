@@ -16,13 +16,13 @@ from decimal import Decimal
 import pytest
 
 
-def get_staff_token(client, test_staff_data):
+async def get_staff_token(client, test_staff_data):
     """Helper to get staff authentication token."""
     login_data = {
         "username": test_staff_data["email"],
         "password": test_staff_data["password"],
     }
-    response = client.post("/api/v1/auth/login", data=login_data)
+    response = await client.post("/api/v1/auth/login", json=login_data)
     return response.json()["access_token"]
 
 
@@ -370,17 +370,17 @@ async def test_child_patron(test_db, test_patron):
 class TestNewRegistrationsReports:
     """Test new registrations reports functionality."""
 
-    def test_patron_statistics_requires_staff(self, client):
+    async def test_patron_statistics_requires_staff(self, client):
         """Test patron statistics endpoint requires staff authentication."""
-        response = client.get("/api/v1/staff/patrons/statistics")
+        response = await client.get("/api/v1/staff/patrons/statistics")
         assert response.status_code == 401
 
     async def test_patron_statistics_new_this_week(
         self, client, test_staff, test_staff_data, test_new_patron_this_week
     ):
         """Test patron statistics returns correct new patrons this week."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -400,8 +400,8 @@ class TestNewRegistrationsReports:
         test_new_patron_this_month,
     ):
         """Test patron statistics returns correct new patrons this month."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -417,8 +417,8 @@ class TestNewRegistrationsReports:
         self, client, test_staff, test_staff_data, test_old_patron
     ):
         """Test that patrons registered over a month ago are not counted as new."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -434,8 +434,8 @@ class TestNewRegistrationsReports:
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test patron statistics response structure is complete."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -471,17 +471,17 @@ class TestNewRegistrationsReports:
 class TestActiveBorrowersReports:
     """Test active borrowers reports functionality."""
 
-    def test_patron_engagement_requires_staff(self, client):
+    async def test_patron_engagement_requires_staff(self, client):
         """Test patron engagement endpoint requires staff authentication."""
-        response = client.get("/api/v1/reports/analytics/patron-engagement")
+        response = await client.get("/api/v1/reports/analytics/patron-engagement")
         assert response.status_code == 401
 
     async def test_patron_engagement_basic(
         self, client, test_staff, test_staff_data, test_active_borrower
     ):
         """Test patron engagement returns basic metrics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/patron-engagement",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -500,8 +500,8 @@ class TestActiveBorrowersReports:
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test patron engagement response structure is complete."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/patron-engagement",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -525,10 +525,10 @@ class TestActiveBorrowersReports:
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test patron engagement with custom time period."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Test with 7 days
-        response = client.get(
+        response = await client.get(
             "/api/v1/reports/analytics/patron-engagement?days=7",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -538,7 +538,7 @@ class TestActiveBorrowersReports:
         assert data_7d["metadata"]["time_window"] == "7d"
 
         # Test with 90 days
-        response = client.get(
+        response = await client.get(
             "/api/v1/reports/analytics/patron-engagement?days=90",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -550,8 +550,8 @@ class TestActiveBorrowersReports:
         self, client, test_staff, test_staff_data, test_inactive_patron
     ):
         """Test dormant patrons are correctly identified."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/patron-engagement",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -566,8 +566,8 @@ class TestActiveBorrowersReports:
         self, client, test_staff, test_staff_data, test_active_borrower
     ):
         """Test active borrowers appear in dashboard stats."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -591,8 +591,8 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_blocked_patron
     ):
         """Test blocked patrons are counted in statistics."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -607,8 +607,8 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_suspended_patron
     ):
         """Test suspended patron is retrievable with status info."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_suspended_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -622,8 +622,8 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_blocked_patron
     ):
         """Test blocked patron is retrievable with status info."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_blocked_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -636,8 +636,8 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test blocking a patron via status update endpoint."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.patch(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.patch(
             f"/api/v1/staff/patrons/{test_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -654,8 +654,8 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_blocked_patron
     ):
         """Test unblocking a patron via status update endpoint."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.patch(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.patch(
             f"/api/v1/staff/patrons/{test_blocked_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -671,9 +671,9 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_patron
     ):
         """Test suspending a patron via status update endpoint."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
         suspended_until = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
-        response = client.patch(
+        response = await client.patch(
             f"/api/v1/staff/patrons/{test_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -691,8 +691,8 @@ class TestPatronsWithBlocksReports:
         self, client, test_staff, test_staff_data, test_suspended_patron
     ):
         """Test unsuspending a patron via status update endpoint."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.patch(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.patch(
             f"/api/v1/staff/patrons/{test_suspended_patron.id}/status",
             headers={"Authorization": f"Bearer {token}"},
             json={
@@ -713,10 +713,10 @@ class TestPatronsWithBlocksReports:
         test_blocked_patron,
     ):
         """Test filtering patrons list by status."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Filter for blocked patrons
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons?status=blocked",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -748,10 +748,10 @@ class TestDemographicBreakdownsReports:
         test_child_patron,
     ):
         """Test patrons with different patron types are tracked."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Verify adult patron
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_adult_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -759,7 +759,7 @@ class TestDemographicBreakdownsReports:
         assert response.json()["patron_type"] == "adult"
 
         # Verify teen patron
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_teen_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -767,7 +767,7 @@ class TestDemographicBreakdownsReports:
         assert response.json()["patron_type"] == "teen"
 
         # Verify child patron
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_child_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -778,10 +778,10 @@ class TestDemographicBreakdownsReports:
         self, client, test_staff, test_staff_data, test_adult_patron, test_teen_patron
     ):
         """Test patron age is correctly calculated from date of birth."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Adult patron should be around 35
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_adult_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -791,7 +791,7 @@ class TestDemographicBreakdownsReports:
             assert data["date_of_birth"] is not None
 
         # Teen patron should be around 15
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_teen_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -804,10 +804,10 @@ class TestDemographicBreakdownsReports:
         self, client, test_staff, test_staff_data, test_adult_patron, test_teen_patron
     ):
         """Test patron language preferences are tracked."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Verify adult patron's language preference
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_adult_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -817,7 +817,7 @@ class TestDemographicBreakdownsReports:
             assert data["language_preference"] == "English"
 
         # Verify teen patron's language preference
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_teen_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -830,9 +830,9 @@ class TestDemographicBreakdownsReports:
         self, client, test_staff, test_staff_data, test_child_patron, test_patron
     ):
         """Test child patron has correct parent/guardian link."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_child_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -847,10 +847,10 @@ class TestDemographicBreakdownsReports:
         self, client, test_staff, test_staff_data, test_patron, test_child_patron
     ):
         """Test patron role demographics in user response."""
-        token = get_staff_token(client, test_staff_data)
+        token = await get_staff_token(client, test_staff_data)
 
         # Verify patron role
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -858,7 +858,7 @@ class TestDemographicBreakdownsReports:
         assert response.json()["role"] == "PATRON"
 
         # Verify child role
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/{test_child_patron.id}",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -879,8 +879,8 @@ class TestAtRiskPatronsReports:
         self, client, test_staff, test_staff_data, test_patron_with_many_overdue
     ):
         """Test patrons with 3+ overdue items are identified."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -905,8 +905,8 @@ class TestAtRiskPatronsReports:
         self, client, test_staff, test_staff_data, test_patron_with_high_fines
     ):
         """Test patrons with fines over $25 are identified."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -930,8 +930,8 @@ class TestAtRiskPatronsReports:
         self, client, test_staff, test_staff_data, test_inactive_patron
     ):
         """Test patrons with no activity in 90+ days are identified."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -949,8 +949,8 @@ class TestAtRiskPatronsReports:
         self, client, test_staff, test_staff_data, test_patron_with_high_fines
     ):
         """Test total outstanding fines are correctly calculated."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -965,8 +965,8 @@ class TestAtRiskPatronsReports:
         self, client, test_staff, test_staff_data, test_patron_with_many_overdue
     ):
         """Test total overdue items are correctly counted."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/staff/patrons/statistics",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -991,8 +991,8 @@ class TestAnalyticsDashboardPatrons:
         self, client, test_staff, test_staff_data, test_active_borrower
     ):
         """Test patron engagement stats in analytics dashboard."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/dashboard",
             headers={"Authorization": f"Bearer {token}"},
         )
@@ -1012,8 +1012,8 @@ class TestAnalyticsDashboardPatrons:
         self, client, test_staff, test_staff_data, test_patron_with_high_fines
     ):
         """Test fine stats in analytics dashboard."""
-        token = get_staff_token(client, test_staff_data)
-        response = client.get(
+        token = await get_staff_token(client, test_staff_data)
+        response = await client.get(
             "/api/v1/reports/analytics/dashboard",
             headers={"Authorization": f"Bearer {token}"},
         )

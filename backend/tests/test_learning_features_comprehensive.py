@@ -1069,62 +1069,62 @@ class TestLearningEndpoints:
 
     async def test_course_list_endpoint_exists(self, client):
         """Test GET /learning/courses endpoint."""
-        response = client.get("/learning/courses")
+        response = await client.get("/learning/courses")
         assert response.status_code in [200, 401]  # 401 if auth required, 200 if public
 
     async def test_course_detail_endpoint_exists(self, client):
         """Test GET /learning/courses/{id} endpoint."""
-        response = client.get("/learning/courses/1")
+        response = await client.get("/learning/courses/1")
         # Could be 404 if no course exists, but endpoint should exist
         assert response.status_code in [200, 404, 401]
 
     async def test_enrollment_endpoint_exists(self, client):
         """Test POST /learning/courses/{id}/enroll endpoint."""
         # Endpoint should exist even if request fails (auth/validation)
-        response = client.post("/learning/courses/1/enroll")
+        response = await client.post("/learning/courses/1/enroll")
         assert response.status_code in [201, 400, 401, 404]
 
     async def test_lesson_completion_endpoint_exists(self, client):
         """Test POST /learning/lessons/{id}/complete endpoint."""
-        response = client.post("/learning/lessons/1/complete")
+        response = await client.post("/learning/lessons/1/complete")
         assert response.status_code in [200, 400, 401, 404]
 
     async def test_quiz_submit_endpoint_exists(self, client):
         """Test POST /learning/lessons/{id}/quiz/submit endpoint."""
-        response = client.post("/learning/lessons/1/quiz/submit", json={"answers": []})
+        response = await client.post("/learning/lessons/1/quiz/submit", json={"answers": []})
         assert response.status_code in [200, 400, 401, 404]
 
     async def test_certificate_generation_endpoint_exists(self, client):
         """Test POST /learning/courses/{id}/certificate endpoint."""
-        response = client.post("/learning/courses/1/certificate")
+        response = await client.post("/learning/courses/1/certificate")
         assert response.status_code in [200, 400, 401, 404]
 
     async def test_certificate_verify_endpoint_exists(self, client):
         """Test POST /learning/certificates/{id}/verify endpoint."""
-        response = client.post("/learning/certificates/1/verify", json={})
+        response = await client.post("/learning/certificates/1/verify", json={})
         assert response.status_code in [200, 400, 401, 404]
 
     async def test_learning_paths_list_endpoint_exists(self, client):
         """Test GET /learning-paths endpoint."""
-        response = client.get("/learning-paths")
+        response = await client.get("/learning-paths")
         assert response.status_code in [200, 401]
 
     async def test_path_enrollment_endpoint_exists(self, client):
         """Test POST /learning-paths/{id}/enroll endpoint."""
-        response = client.post("/learning-paths/1/enroll")
+        response = await client.post("/learning-paths/1/enroll")
         assert response.status_code in [201, 400, 401, 404]
 
     async def test_user_courses_endpoint_exists(self, client):
         """Test GET /learning/my-courses endpoint."""
-        response = client.get("/learning/my-courses")
+        response = await client.get("/learning/my-courses")
         assert response.status_code in [200, 401]
 
     async def test_user_paths_endpoint_exists(self, client):
         """Test GET /learning-paths/enrollments/my endpoint."""
-        response = client.get("/learning-paths/enrollments/my")
+        response = await client.get("/learning-paths/enrollments/my")
         assert response.status_code in [200, 401]
 
     async def test_gamification_stats_endpoint_exists(self, client):
         """Test GET /learning/gamification/stats endpoint."""
-        response = client.get("/learning/gamification/stats")
+        response = await client.get("/learning/gamification/stats")
         assert response.status_code in [200, 401]

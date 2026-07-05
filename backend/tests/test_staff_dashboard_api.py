@@ -32,7 +32,7 @@ class TestDashboardMetricsLoading:
 
     async def test_dashboard_stats_endpoint_returns_all_metrics(self, client, db_session, staff_user, token):
         """Verify dashboard stats endpoint returns complete metrics object"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -68,7 +68,7 @@ class TestDashboardMetricsLoading:
         db_session.add(checkout)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -90,7 +90,7 @@ class TestDashboardMetricsLoading:
         db_session.add(checkout)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -120,7 +120,7 @@ class TestDashboardMetricsLoading:
         db_session.add(ready_hold)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -144,7 +144,7 @@ class TestDashboardMetricsLoading:
         db_session.add(fine)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -166,7 +166,7 @@ class TestDashboardMetricsLoading:
         db_session.add(checkout)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -177,7 +177,7 @@ class TestDashboardMetricsLoading:
 
     async def test_dashboard_lost_and_damaged_metrics(self, client, db_session, staff_user, token):
         """Verify lost and damaged item metrics are calculated"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -198,20 +198,20 @@ class TestSystemHealthChecks:
 
     async def test_health_check_endpoint_exists(self, client):
         """Verify health check endpoint is available"""
-        response = client.get("/api/v1/health")
+        response = await client.get("/api/v1/health")
         assert response.status_code in [status.HTTP_200_OK, status.HTTP_204_NO_CONTENT, status.HTTP_503_SERVICE_UNAVAILABLE]
 
     async def test_cache_metrics_endpoint_requires_staff(self, client, token, user_token):
         """Verify cache metrics endpoint requires staff role"""
         # Non-staff user should be denied
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/cache/metrics",
             headers={"Authorization": f"Bearer {user_token}"}
         )
         assert response.status_code == status.HTTP_403_FORBIDDEN
 
         # Staff user should have access
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/cache/metrics",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -219,7 +219,7 @@ class TestSystemHealthChecks:
 
     async def test_cache_metrics_returns_all_cache_types(self, client, token):
         """Verify cache metrics include all cache types"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/cache/metrics",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -235,7 +235,7 @@ class TestSystemHealthChecks:
 
     async def test_cache_clear_endpoint_clears_caches(self, client, token):
         """Verify cache clear endpoint works"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/cache/clear",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -249,7 +249,7 @@ class TestSystemHealthChecks:
 
     async def test_cache_clear_with_specific_prefix(self, client, token):
         """Verify cache clear with specific prefix"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/cache/clear?prefix=catalog",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -278,7 +278,7 @@ class TestKeyOperationalIndicators:
             db_session.add(hold)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -289,7 +289,7 @@ class TestKeyOperationalIndicators:
 
     async def test_overdue_items_indicator(self, client, db_session, staff_user, token, patron, item):
         """Verify overdue items indicator"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -301,7 +301,7 @@ class TestKeyOperationalIndicators:
 
     async def test_patron_statistics_indicator(self, client, db_session, staff_user, token):
         """Verify patron statistics are available"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -316,7 +316,7 @@ class TestKeyOperationalIndicators:
 
     async def test_outreach_dashboard_metrics(self, client, db_session, staff_user, token):
         """Verify outreach dashboard metrics endpoint"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/outreach",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -337,7 +337,7 @@ class TestQuickActions:
 
     async def test_staff_can_perform_checkout(self, client, db_session, staff_user, token, patron, item):
         """Verify staff can perform checkout via API"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={"patron_id": patron.id, "item_barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
@@ -359,7 +359,7 @@ class TestQuickActions:
         await db_session.commit()
 
         # Then check it in
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={"item_barcode": item.barcode},
             headers={"Authorization": f"Bearer {token}"}
@@ -369,7 +369,7 @@ class TestQuickActions:
 
     async def test_patron_lookup_functionality(self, client, db_session, staff_user, token, patron):
         """Verify patron lookup works"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -398,7 +398,7 @@ class TestAlertsAndNotifications:
             db_session.add(hold)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -422,7 +422,7 @@ class TestAlertsAndNotifications:
             db_session.add(fine)
         await db_session.commit()
 
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -434,14 +434,14 @@ class TestAlertsAndNotifications:
     async def test_notification_preferences_endpoint(self, client, token):
         """Verify notification preferences can be retrieved and updated"""
         # Get preferences
-        response = client.get(
+        response = await client.get(
             "/api/v1/notifications/preferences",
             headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == status.HTTP_200_OK
 
         # Update preferences
-        response = client.put(
+        response = await client.put(
             "/api/v1/notifications/preferences",
             json={"email_notifications": True, "sms_notifications": True},
             headers={"Authorization": f"Bearer {token}"}
@@ -456,7 +456,7 @@ class TestRealTimeUpdates:
     async def test_websocket_endpoint_is_available(self, client):
         """Verify WebSocket endpoint is available"""
         # Note: This is a basic check. Full WebSocket testing requires a WebSocket client
-        response = client.get("/ws")
+        response = await client.get("/ws")
         # Expect upgrade required or similar response
         assert response.status_code in [
             status.HTTP_426_UPGRADE_REQUIRED,
@@ -467,7 +467,7 @@ class TestRealTimeUpdates:
     async def test_activity_feed_updates_with_new_checkout(self, client, db_session, staff_user, token, patron, item):
         """Verify activity feed reflects new checkouts"""
         # Get initial activity
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -485,7 +485,7 @@ class TestRealTimeUpdates:
         await db_session.commit()
 
         # Get updated activity
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -508,7 +508,7 @@ class TestProductionReadiness:
         ]
 
         for endpoint in endpoints:
-            response = client.get(endpoint)
+            response = await client.get(endpoint)
             assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     async def test_all_endpoints_require_staff_role(self, client, user_token):
@@ -520,7 +520,7 @@ class TestProductionReadiness:
         ]
 
         for endpoint in endpoints:
-            response = client.get(
+            response = await client.get(
                 endpoint,
                 headers={"Authorization": f"Bearer {user_token}"}
             )
@@ -528,7 +528,7 @@ class TestProductionReadiness:
 
     async def test_error_handling_for_invalid_parameters(self, client, token):
         """Verify proper error handling for invalid parameters"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=1000",  # Exceeds max
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -538,7 +538,7 @@ class TestProductionReadiness:
     async def test_performance_under_load(self, client, db_session, staff_user, token):
         """Verify dashboard stats can be retrieved consistently"""
         for i in range(10):
-            response = client.get(
+            response = await client.get(
                 "/api/v1/staff/dashboard/stats",
                 headers={"Authorization": f"Bearer {token}"}
             )
@@ -550,7 +550,7 @@ class TestProductionReadiness:
         import time
 
         start = time.time()
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -562,14 +562,14 @@ class TestProductionReadiness:
 
     async def test_dashboard_data_consistency(self, client, db_session, staff_user, token):
         """Verify dashboard metrics are consistent across calls"""
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
         data1 = response1.json()
 
         # Immediately fetch again
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
