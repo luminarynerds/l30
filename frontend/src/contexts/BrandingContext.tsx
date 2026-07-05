@@ -74,6 +74,7 @@ export interface Branding {
   primary_color: string
   accent_color: string
   logo_url: string
+  hero_image_url: string
   display_font: string
   body_font: string
   secondary_color: string
@@ -124,6 +125,7 @@ const DEFAULT_BRANDING: Branding = {
   primary_color: '#8B5E5E',
   accent_color: '#D49898',
   logo_url: '',
+  hero_image_url: '',
   display_font: '',
   body_font: '',
   secondary_color: '',
