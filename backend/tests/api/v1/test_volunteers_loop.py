@@ -41,25 +41,9 @@ async def _request(user, db, method, url, json_body=None):
             app.dependency_overrides.pop(dep, None)
 
 
-async def _make_volunteer(db, user, offset_ids=False):
-    """Create a volunteer profile; optionally burn an id first so that
-    Volunteer.id != user.id (regression: signup used the pk as the user id)."""
+async def _make_volunteer(db, user):
     from app.models.volunteer import VolunteerStatus
     from app.services.volunteer_service import VolunteerProfileService
-
-    if offset_ids:
-        from app.models.volunteer import Volunteer
-
-        filler = Volunteer(
-            user_id=user.id,  # placeholder row; only exists to advance the id sequence
-            primary_role_category="other",
-            phone="",
-            status=VolunteerStatus.inactive,
-        )
-        db.add(filler)
-        await db.flush()
-        await db.delete(filler)
-        await db.flush()
 
     return await VolunteerProfileService.create_volunteer_profile(
         db,
@@ -89,9 +73,13 @@ async def _make_shift(db):
 
 
 @pytest.mark.asyncio
-async def test_signup_uses_current_users_volunteer_profile(test_db, test_patron):
+async def test_signup_uses_current_users_volunteer_profile(test_db, test_patron, test_admin):
     """Signup must resolve the volunteer via user_id, not Volunteer.id == user.id."""
-    volunteer = await _make_volunteer(test_db, test_patron, offset_ids=True)
+    # Another user's profile takes the first Volunteer id, so the patron's
+    # Volunteer.id diverges from their user id (regression: signup used the
+    # pk as the user id).
+    await _make_volunteer(test_db, test_admin)
+    volunteer = await _make_volunteer(test_db, test_patron)
     assert volunteer.id != test_patron.id, "test setup must diverge the ids"
     shift = await _make_shift(test_db)
 
