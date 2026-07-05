@@ -6,6 +6,7 @@ import { useMemo, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { Calendar } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
+import { getCurrentLocale } from '@/i18n'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 import { formatTime } from '@/pages/events/utils/formatters'
 import type { Event } from '@/api/api'
@@ -49,9 +50,16 @@ function dayKey(d: Date): string {
   return `${y}-${m}-${day}`
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+// Locale-aware day/month names (was hardcoded English arrays)
+function weekdayShortName(d: Date): string {
+  return new Intl.DateTimeFormat(getCurrentLocale(), { weekday: 'short' }).format(d)
+}
+function weekdayLongName(d: Date): string {
+  return new Intl.DateTimeFormat(getCurrentLocale(), { weekday: 'long' }).format(d)
+}
+function monthLongName(d: Date): string {
+  return new Intl.DateTimeFormat(getCurrentLocale(), { month: 'long' }).format(d)
+}
 
 export default function ThisWeekStrip({ events, isLoading, scrollTargetRef, embedded = false }: ThisWeekStripProps): React.ReactElement {
   const { t } = useTranslation()
@@ -128,9 +136,9 @@ export default function ThisWeekStrip({ events, isLoading, scrollTargetRef, embe
           const count = dayEvents.length
           const visible = dayEvents.slice(0, 3)
           const overflow = Math.max(0, count - visible.length)
-          const weekdayShort = WEEKDAYS[d.getDay()]
-          const weekdayLong = WEEKDAYS_LONG[d.getDay()]
-          const monthLong = MONTHS_LONG[d.getMonth()]
+          const weekdayShort = weekdayShortName(d)
+          const weekdayLong = weekdayLongName(d)
+          const monthLong = monthLongName(d)
           const isToday = key === dayKey(today)
           const ariaLabel = `${weekdayLong} ${monthLong} ${d.getDate()}`
 
