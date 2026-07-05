@@ -60,8 +60,9 @@ def test_fund_rollover_validation_in_endpoint():
     """Verify that fund rollover endpoint validates pending POs."""
     import pathlib
 
-    endpoint_file = pathlib.Path(
-        "/home/user/lsc/backend/app/api/v1/acquisition/main.py"
+    endpoint_file = (
+        pathlib.Path(__file__).resolve().parents[1]
+        / "app" / "api" / "v1" / "acquisition" / "main.py"
     )
     content = endpoint_file.read_text()
 

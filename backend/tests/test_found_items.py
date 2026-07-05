@@ -33,6 +33,12 @@ from app.services.found_item_service import (
 from app.core.datetime_utils import utc_now
 
 
+@pytest.fixture
+async def test_user(test_staff):
+    """Alias: the staff fixture user, used as found_by/logged_by across this file."""
+    return test_staff
+
+
 class TestFoundItemService:
     """Tests for FoundItemService."""
 

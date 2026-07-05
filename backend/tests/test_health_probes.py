@@ -12,6 +12,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from fastapi import status
 
+from app.core.security import create_access_token
+
+
+@pytest.fixture
+def token(test_staff) -> str:
+    """Bearer token string for the staff fixture user."""
+    return create_access_token(subject=str(test_staff.id))
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -171,15 +179,15 @@ class TestSchedulerCheck:
 
     async def test_scheduler_none_returns_disabled(self):
         """When scheduler is None, status should be disabled."""
-        with patch(
-            "app.api.v1.health._check_scheduler"
-        ) as _:  # noqa: F841
-            # Just test the function directly
-            from app.api.v1.health import _check_scheduler
+        # _check_scheduler is async (source change); the old outer
+        # `patch("app.api.v1.health._check_scheduler")` shadowed the real
+        # function with a MagicMock, so the "direct" call below never actually
+        # exercised it. Dropped to match the sibling tests in this class.
+        from app.api.v1.health import _check_scheduler
 
-            with patch("app.services.schedulers.main.get_scheduler", return_value=None):
-                result = _check_scheduler()
-                assert result["status"] == "disabled"
+        with patch("app.services.schedulers.main.get_scheduler", return_value=None):
+            result = await _check_scheduler()
+            assert result["status"] == "disabled"
 
     async def test_scheduler_running_returns_healthy(self):
         """When scheduler is running with jobs, status should be healthy."""
@@ -187,7 +195,7 @@ class TestSchedulerCheck:
 
         mock_sched = _make_mock_scheduler(running=True, job_count=3)
         with patch("app.services.schedulers.main.get_scheduler", return_value=mock_sched):
-            result = _check_scheduler()
+            result = await _check_scheduler()
             assert result["status"] == "healthy"
             assert result["running"] is True
             assert result["job_count"] == 3
@@ -199,7 +207,7 @@ class TestSchedulerCheck:
 
         mock_sched = _make_mock_scheduler(running=False, job_count=0)
         with patch("app.services.schedulers.main.get_scheduler", return_value=mock_sched):
-            result = _check_scheduler()
+            result = await _check_scheduler()
             assert result["status"] == "unhealthy"
             assert result["running"] is False
 
@@ -287,7 +295,7 @@ class TestHealthTrustedHostExempt:
         and by sibling stacks doing service-name lookups across networks.
         """
         client = self._isolated_app()
-        r = await client.get("/health", headers={"Host": "backend:8000"})
+        r = client.get("/health", headers={"Host": "backend:8000"})
         assert r.status_code == 200, (
             f"expected 200 for Host=backend:8000, got {r.status_code}: {r.text}"
         )
@@ -296,7 +304,7 @@ class TestHealthTrustedHostExempt:
     async def test_health_accepts_arbitrary_host(self):
         """Any Host should reach /health — the endpoint is Host-agnostic."""
         client = self._isolated_app()
-        r = await client.get("/health", headers={"Host": "evil.example"})
+        r = client.get("/health", headers={"Host": "evil.example"})
         assert r.status_code == 200, (
             f"expected 200 for arbitrary Host, got {r.status_code}: {r.text}"
         )
@@ -304,7 +312,7 @@ class TestHealthTrustedHostExempt:
     async def test_api_v1_health_also_exempt(self):
         """/api/v1/health gets the same exemption."""
         client = self._isolated_app()
-        r = await client.get("/api/v1/health", headers={"Host": "backend:8000"})
+        r = client.get("/api/v1/health", headers={"Host": "backend:8000"})
         assert r.status_code == 200, (
             f"expected 200 for /api/v1/health with stray Host, got "
             f"{r.status_code}: {r.text}"
@@ -314,7 +322,7 @@ class TestHealthTrustedHostExempt:
         """Non-health paths must still reject untrusted hosts (regression guard)."""
         client = self._isolated_app()
         # /openapi.json is unauthenticated but should still be Host-gated.
-        r = await client.get("/openapi.json", headers={"Host": "evil.example"})
+        r = client.get("/openapi.json", headers={"Host": "evil.example"})
         assert r.status_code == 400, (
             f"expected 400 for non-health path with bad Host, got "
             f"{r.status_code}: {r.text}"

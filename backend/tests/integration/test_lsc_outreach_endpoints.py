@@ -15,6 +15,26 @@ from httpx import AsyncClient
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
+
+
+@pytest.fixture
+def admin_token(test_admin) -> str:
+    """Bearer token string for the admin fixture user."""
+    return create_access_token(subject=str(test_admin.id))
+
+
+@pytest.fixture
+def staff_token(test_staff) -> str:
+    """Bearer token string for the staff fixture user."""
+    return create_access_token(subject=str(test_staff.id))
+
+
+@pytest.fixture
+def patron_token(test_patron) -> str:
+    """Bearer token string for the patron fixture user."""
+    return create_access_token(subject=str(test_patron.id))
+
 
 # =============================================================================
 # Campaign Endpoint Tests

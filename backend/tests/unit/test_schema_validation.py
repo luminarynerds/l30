@@ -197,10 +197,10 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.email == "test@example.test"
-        assert user.password == "SecurePassword123"
+        assert user.password == "SecurePassword123!"
 
     def test_user_create_password_required(self):
         """Test that password is required."""
@@ -228,7 +228,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.phone is None
 
@@ -238,7 +238,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123",
+            password="SecurePassword123!",
             phone="613-555-1234"
         )
         assert user.phone == "613-555-1234"
@@ -249,7 +249,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.address is None
 
@@ -260,7 +260,7 @@ class TestUserCreateSchema:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123",
+            password="SecurePassword123!",
             address=address
         )
         assert user.address == address
@@ -461,7 +461,7 @@ class TestSchemaEdgeCases:
             email="test@example.test",
             first_name="'; DROP TABLE users; --",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert user.first_name == "'; DROP TABLE users; --"
 
@@ -472,7 +472,7 @@ class TestSchemaEdgeCases:
             email="test@example.test",
             first_name="<script>alert('XSS')</script>",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert "<script>" in user.first_name
 
@@ -512,7 +512,7 @@ class TestSchemaIntegration:
             email="test@example.test",
             first_name="John",
             last_name="Doe",
-            password="SecurePassword123"
+            password="SecurePassword123!"
         )
         assert created.email == "test@example.test"
 

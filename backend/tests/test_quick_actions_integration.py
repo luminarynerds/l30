@@ -11,9 +11,45 @@ from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
 from app.models.user import User, UserRole
-from app.models.catalog import CatalogItem
+from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus
+
+
+@pytest.fixture
+def token(staff_user) -> str:
+    """Bearer token string for the (board-fixture) staff user."""
+    return create_access_token(subject=str(staff_user.id))
+
+
+@pytest.fixture
+async def patron(test_patron):
+    """Alias: the standard patron fixture, under the name these tests expect."""
+    return test_patron
+
+
+@pytest.fixture
+def user_token(patron) -> str:
+    """Bearer token string for a non-staff (patron) user."""
+    return create_access_token(subject=str(patron.id))
+
+
+@pytest.fixture
+async def item(test_db):
+    """A barcoded catalog item for checkout/checkin quick-action tests."""
+    obj = CatalogItem(
+        title="Quick Action Test Book",
+        author="Test Author",
+        isbn="978-0-000000-01-1",
+        status=ItemStatus.available,
+        call_number="QA-001",
+        barcode="QA-BARCODE-001",
+    )
+    test_db.add(obj)
+    await test_db.commit()
+    await test_db.refresh(obj)
+    return obj
 
 
 @pytest.mark.asyncio
@@ -30,7 +66,7 @@ class TestCheckoutQuickAction:
         item
     ):
         """Verify checkout action succeeds with valid patron and item"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": patron.id,
@@ -47,7 +83,7 @@ class TestCheckoutQuickAction:
 
     async def test_checkout_action_fails_with_invalid_patron(self, client, token, item):
         """Verify checkout fails with invalid patron"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": 99999,  # Invalid ID
@@ -68,7 +104,7 @@ class TestCheckoutQuickAction:
         patron
     ):
         """Verify checkout fails with invalid item"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": patron.id,
@@ -104,7 +140,7 @@ class TestCheckoutQuickAction:
         db_session.add(blocked_patron)
         await db_session.commit()
 
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": blocked_patron.id,
@@ -140,7 +176,7 @@ class TestCheckoutQuickAction:
         await db_session.commit()
 
         # Try to checkout same item again
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": patron.id,
@@ -166,14 +202,14 @@ class TestCheckoutQuickAction:
     ):
         """Verify checkout updates dashboard metrics"""
         # Get baseline
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
         baseline_checkouts = response1.json()['checkouts_today']
 
         # Perform checkout
-        client.post(
+        await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": patron.id,
@@ -183,7 +219,7 @@ class TestCheckoutQuickAction:
         )
 
         # Get updated metrics
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -218,7 +254,7 @@ class TestCheckinQuickAction:
         await db_session.commit()
 
         # Then checkin
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": item.barcode
@@ -230,7 +266,7 @@ class TestCheckinQuickAction:
 
     async def test_checkin_action_fails_with_invalid_item(self, client, token):
         """Verify checkin fails with invalid item"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": "INVALID_BARCODE_12345"
@@ -248,7 +284,7 @@ class TestCheckinQuickAction:
     ):
         """Verify checkin handles already checked-in items gracefully"""
         # Try to checkin item that's not checked out
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": item.barcode
@@ -284,14 +320,14 @@ class TestCheckinQuickAction:
         await db_session.commit()
 
         # Get baseline
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
         baseline_returns = response1.json()['returns_today']
 
         # Perform checkin
-        client.post(
+        await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": item.barcode
@@ -300,7 +336,7 @@ class TestCheckinQuickAction:
         )
 
         # Get updated metrics
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -331,7 +367,7 @@ class TestCheckinQuickAction:
         await db_session.commit()
 
         # Perform checkin
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": item.barcode
@@ -353,7 +389,7 @@ class TestPatronLookupQuickAction:
         patron
     ):
         """Verify patron lookup by email works"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -371,7 +407,7 @@ class TestPatronLookupQuickAction:
         patron
     ):
         """Verify patron lookup by name works"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.first_name}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -389,7 +425,7 @@ class TestPatronLookupQuickAction:
         patron
     ):
         """Verify patron lookup returns necessary details"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -408,7 +444,7 @@ class TestPatronLookupQuickAction:
         token
     ):
         """Verify patron lookup handles no results gracefully"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/patrons/search?query=nonexistent_email_12345@test.com",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -427,7 +463,7 @@ class TestPatronLookupQuickAction:
         patron
     ):
         """Verify patron lookup supports pagination"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.first_name}&limit=10&offset=0",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -441,7 +477,7 @@ class TestPatronLookupQuickAction:
         patron
     ):
         """Verify patron lookup doesn't expose sensitive data"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -469,7 +505,7 @@ class TestQuickActionPermissions:
         item
     ):
         """Verify checkout requires staff role"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": patron.id,
@@ -487,7 +523,7 @@ class TestQuickActionPermissions:
         item
     ):
         """Verify checkin requires staff role"""
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": item.barcode
@@ -503,7 +539,7 @@ class TestQuickActionPermissions:
         patron
     ):
         """Verify patron lookup requires authentication"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}"
         )
 
@@ -516,7 +552,7 @@ class TestQuickActionPermissions:
         patron
     ):
         """Verify patron lookup requires staff role"""
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}",
             headers={"Authorization": f"Bearer {user_token}"}
         )
@@ -539,7 +575,7 @@ class TestQuickActionPerformance:
         import time
 
         start = time.time()
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkout",
             json={
                 "patron_id": patron.id,
@@ -576,7 +612,7 @@ class TestQuickActionPerformance:
         await db_session.commit()
 
         start = time.time()
-        response = client.post(
+        response = await client.post(
             "/api/v1/staff/circulation/checkin",
             json={
                 "item_barcode": item.barcode
@@ -599,7 +635,7 @@ class TestQuickActionPerformance:
         import time
 
         start = time.time()
-        response = client.get(
+        response = await client.get(
             f"/api/v1/staff/patrons/search?query={patron.email}",
             headers={"Authorization": f"Bearer {token}"}
         )

@@ -12,6 +12,8 @@ from fastapi import status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
+from app.models.catalog import CatalogItem, ItemStatus
 from app.models.user import User, UserRole
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
@@ -24,6 +26,41 @@ from app.models.outreach import (
     OutreachPartner, OutreachPartnerStatus, OutreachVisit, VisitStatus,
     BulkCheckout, BulkCheckoutStatus, OutreachDeposit, DepositStatus
 )
+
+
+@pytest.fixture
+def token(staff_user) -> str:
+    """Bearer token string for the (board-fixture) staff user."""
+    return create_access_token(subject=str(staff_user.id))
+
+
+@pytest.fixture
+async def patron(test_patron):
+    """Alias: the standard patron fixture, under the name these tests expect."""
+    return test_patron
+
+
+@pytest.fixture
+def user_token(patron) -> str:
+    """Bearer token string for a non-staff (patron) user."""
+    return create_access_token(subject=str(patron.id))
+
+
+@pytest.fixture
+async def item(test_db):
+    """A barcoded catalog item for dashboard-metrics tests."""
+    obj = CatalogItem(
+        title="Staff Dashboard Test Book",
+        author="Test Author",
+        isbn="978-0-000000-02-2",
+        status=ItemStatus.available,
+        call_number="SDB-001",
+        barcode="SDB-BARCODE-001",
+    )
+    test_db.add(obj)
+    await test_db.commit()
+    await test_db.refresh(obj)
+    return obj
 
 
 @pytest.mark.asyncio

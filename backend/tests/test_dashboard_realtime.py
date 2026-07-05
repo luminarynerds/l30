@@ -12,8 +12,62 @@ from datetime import date, datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import create_access_token
+from app.models.catalog import CatalogItem, ItemStatus
 from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from app.models.fine import Fine, FineStatus, FineType
+
+
+@pytest.fixture
+def token(staff_user) -> str:
+    """Bearer token string for the (board-fixture) staff user."""
+    return create_access_token(subject=str(staff_user.id))
+
+
+@pytest.fixture
+async def patron(test_patron):
+    """Alias: the standard patron fixture, under the name these tests expect."""
+    return test_patron
+
+
+@pytest.fixture
+async def item(test_db):
+    """A catalog item for dashboard real-time metrics tests."""
+    obj = CatalogItem(
+        title="Dashboard Realtime Test Book",
+        author="Test Author",
+        isbn="978-0-000000-03-3",
+        status=ItemStatus.available,
+        call_number="RT-001",
+    )
+    test_db.add(obj)
+    await test_db.commit()
+    await test_db.refresh(obj)
+    return obj
+
+
+@pytest.fixture
+def websocket_client():
+    """No WebSocket test double was ever implemented for this suite.
+
+    The tests below call a `.connect()` API that doesn't exist on any client
+    class in this codebase (httpx.AsyncClient, starlette.TestClient). This
+    isn't a fixture rename -- it needs real WebSocket test infrastructure,
+    which is out of scope for a fixture-drift pass.
+    """
+    pytest.skip(
+        "websocket_client was never implemented; needs real WS test infra, "
+        "not a fixture rename (see docstring)."
+    )
+
+
+@pytest.fixture
+def authenticated_websocket_client():
+    """See websocket_client fixture docstring."""
+    pytest.skip(
+        "authenticated_websocket_client was never implemented; needs real WS "
+        "test infra, not a fixture rename (see websocket_client fixture)."
+    )
 
 
 @pytest.mark.asyncio
@@ -73,7 +127,7 @@ class TestDashboardRealTimeUpdates:
     ):
         """Verify new checkout updates dashboard metrics in real-time"""
         # Get baseline metrics
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -91,7 +145,7 @@ class TestDashboardRealTimeUpdates:
         await db_session.commit()
 
         # Get updated metrics
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -111,7 +165,7 @@ class TestDashboardRealTimeUpdates:
     ):
         """Verify new hold updates dashboard metrics in real-time"""
         # Get baseline
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -128,7 +182,7 @@ class TestDashboardRealTimeUpdates:
         await db_session.commit()
 
         # Get updated metrics
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -159,7 +213,7 @@ class TestDashboardRealTimeUpdates:
         await db_session.commit()
 
         # Activity feed should include the checkout
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -198,7 +252,7 @@ class TestDashboardRealTimeUpdates:
         await db_session.commit()
 
         # Get metrics - should show overdue item
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -217,7 +271,7 @@ class TestDashboardRealTimeUpdates:
     ):
         """Verify fines are updated in real-time"""
         # Get baseline fines
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -236,7 +290,7 @@ class TestDashboardRealTimeUpdates:
         await db_session.commit()
 
         # Get updated fines
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -259,14 +313,14 @@ class TestAutoRefreshMechanism:
 
     async def test_manual_refresh_button_functionality(self, client, token):
         """Verify manual refresh updates data"""
-        response1 = client.get(
+        response1 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
         _ = response1.json()
 
         # Manual refresh would call the same endpoint again
-        response2 = client.get(
+        response2 = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -361,7 +415,7 @@ class TestRealTimeNotifications:
     async def test_alert_notification_delivery(self, client, token):
         """Verify alert notifications are delivered in real-time"""
         # Send notification
-        response = client.post(
+        response = await client.post(
             "/api/v1/notifications/send",
             json={
                 "notification_type": "alert",
@@ -377,14 +431,14 @@ class TestRealTimeNotifications:
     async def test_notification_preferences_respected(self, client, token):
         """Verify notification preferences are respected"""
         # Update preferences to disable email
-        client.put(
+        await client.put(
             "/api/v1/notifications/preferences",
             json={"email_notifications": False},
             headers={"Authorization": f"Bearer {token}"}
         )
 
         # Verify preference was saved
-        response = client.get(
+        response = await client.get(
             "/api/v1/notifications/preferences",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -401,7 +455,7 @@ class TestPerformanceUnderRealTimeLoad:
         import time
 
         start = time.time()
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -416,7 +470,7 @@ class TestPerformanceUnderRealTimeLoad:
         import time
 
         start = time.time()
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/activity?limit=10",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -434,7 +488,7 @@ class TestPerformanceUnderRealTimeLoad:
             # Simulate concurrent requests
             responses = []
             for _ in range(5):
-                response = client.get(
+                response = await client.get(
                     "/api/v1/staff/dashboard/stats",
                     headers={"Authorization": f"Bearer {token}"}
                 )
@@ -454,7 +508,7 @@ class TestNetworkResilience:
     async def test_reconnection_on_network_failure(self, client, token):
         """Verify system handles network failures gracefully"""
         # Simulate network failure and recovery
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -463,7 +517,7 @@ class TestNetworkResilience:
 
     async def test_partial_response_handling(self, client, token):
         """Verify system handles incomplete responses"""
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
@@ -477,7 +531,7 @@ class TestNetworkResilience:
         """Verify timeouts are handled appropriately"""
         # This would test behavior when requests timeout
         # Implementation depends on client configuration
-        response = client.get(
+        response = await client.get(
             "/api/v1/staff/dashboard/stats",
             headers={"Authorization": f"Bearer {token}"}
         )
