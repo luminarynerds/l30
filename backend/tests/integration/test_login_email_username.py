@@ -59,7 +59,8 @@ class TestLoginEmailUsernameSupport:
         response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 400
         data = response.json()
-        assert "email" in data["detail"].lower() or "username" in data["detail"].lower()
+        message = data["error"]["message"]
+        assert "email" in message.lower() or "username" in message.lower()
 
     async def test_login_with_empty_email_and_username(self, client):
         """Test login fails when both email and username are empty strings."""
@@ -90,7 +91,7 @@ class TestLoginEmailUsernameSupport:
         }
         response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 401
-        assert "credentials" in response.json()["detail"].lower()
+        assert "didn't work" in response.json()["error"]["message"].lower()
 
     async def test_login_username_wrong_password(self, client, test_patron, test_user_data):
         """Test login with username field but wrong password."""
@@ -100,7 +101,7 @@ class TestLoginEmailUsernameSupport:
         }
         response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 401
-        assert "credentials" in response.json()["detail"].lower()
+        assert "didn't work" in response.json()["error"]["message"].lower()
 
     async def test_login_email_nonexistent_user(self, client):
         """Test login with email field for non-existent user."""
@@ -135,7 +136,7 @@ class TestLoginEmailUsernameSupport:
         # 6th attempt should be locked
         response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 423  # Locked
-        assert "locked" in response.json()["detail"].lower()
+        assert "locked" in response.json()["error"]["message"].lower()
 
     async def test_login_username_lockout(self, client, test_patron, test_user_data):
         """Test account lockout using username field."""
@@ -152,7 +153,7 @@ class TestLoginEmailUsernameSupport:
         # 6th attempt should be locked
         response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 423  # Locked
-        assert "locked" in response.json()["detail"].lower()
+        assert "locked" in response.json()["error"]["message"].lower()
 
     async def test_login_inactive_user_email(self, client, test_db, test_user_data):
         """Test login with inactive user using email field."""
@@ -170,8 +171,7 @@ class TestLoginEmailUsernameSupport:
             email_verified=True,
         )
         test_db.add(inactive_user)
-        import asyncio
-        asyncio.run(test_db.commit())
+        await test_db.commit()
 
         login_data = {
             "email": test_user_data["email"],
@@ -179,7 +179,7 @@ class TestLoginEmailUsernameSupport:
         }
         response = await client.post("/api/v1/auth/login", json=login_data)
         assert response.status_code == 400
-        assert "inactive" in response.json()["detail"].lower()
+        assert "inactive" in response.json()["error"]["message"].lower()
 
     async def test_login_returns_valid_access_token(self, client, test_patron, test_user_data):
         """Test that login with email returns a valid access token."""
@@ -193,7 +193,7 @@ class TestLoginEmailUsernameSupport:
 
         # Use token to access protected endpoint
         profile_response = await client.get(
-            "/api/v1/profile",
+            "/api/v1/auth/me",
             headers={"Authorization": f"Bearer {access_token}"}
         )
         assert profile_response.status_code == 200

@@ -34,6 +34,14 @@ def _make_mock_scheduler(running: bool = True, job_count: int = 5):
     return mock_scheduler
 
 
+@pytest.fixture
+def token(test_staff):
+    """Staff auth token -- health/readiness/dashboard endpoints require staff."""
+    from app.core.security import create_access_token
+
+    return create_access_token(subject=test_staff.id, email=test_staff.email)
+
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------

@@ -315,7 +315,7 @@ class TestPlanCRUD:
             headers=headers,
         )
         assert response.status_code == 400
-        assert "active" in response.json()["detail"].lower()
+        assert "active" in response.json()["error"]["message"].lower()
 
     async def test_activate_plan_deactivates_others(
         self, client, strategic_admin, sample_plan, active_plan, test_db
@@ -360,7 +360,7 @@ class TestPlanCRUD:
         assert response.status_code == 200
         data = response.json()
         # Should only see active plan
-        assert all(p["status"] == "active" for p in data)
+        assert all(p["status"] == "active" for p in data["items"])
 
     async def test_list_plans_staff_sees_all(self, client, strategic_staff, sample_plan, active_plan):
         """Test that staff can see all plans regardless of status."""
@@ -619,7 +619,7 @@ class TestMilestoneCRUD:
         assert response.status_code == 200
         data = response.json()
         # Should only see public milestones
-        assert all(m["is_public"] is True for m in data)
+        assert all(m["is_public"] is True for m in data["items"])
 
     async def test_featured_milestone_filter(self, client, test_db, sample_plan, sample_milestone):
         """Test that milestones are properly filtered."""
@@ -627,7 +627,7 @@ class TestMilestoneCRUD:
         response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
         assert response.status_code == 200
         data = response.json()
-        featured = [m for m in data if m["is_featured"]]
+        featured = [m for m in data["items"] if m["is_featured"]]
         assert len(featured) >= 1
 
     async def test_public_milestone_filter(self, client, test_db, sample_plan, strategic_admin):
@@ -650,7 +650,7 @@ class TestMilestoneCRUD:
         response = await client.get(f"/api/v1/strategic/plans/{sample_plan.id}/milestones")
         assert response.status_code == 200
         data = response.json()
-        titles = [m["title"] for m in data]
+        titles = [m["title"] for m in data["items"]]
         assert "Private Milestone" not in titles
 
         # Staff with include_private should see it
@@ -661,7 +661,7 @@ class TestMilestoneCRUD:
         )
         assert response.status_code == 200
         data = response.json()
-        titles = [m["title"] for m in data]
+        titles = [m["title"] for m in data["items"]]
         assert "Private Milestone" in titles
 
 
@@ -686,7 +686,7 @@ class TestPermissions:
 
         response = await client.post("/api/v1/strategic/plans", json=plan_data, headers=headers)
         assert response.status_code == 403
-        assert "admin" in response.json()["detail"].lower()
+        assert "admin" in response.json()["error"]["message"].lower()
 
     async def test_staff_cannot_delete_plan(self, client, strategic_staff, sample_plan):
         """Test that staff cannot delete strategic plans."""
@@ -1164,7 +1164,7 @@ class TestEdgeCases:
             headers=headers,
         )
         assert response.status_code == 404
-        assert "plan" in response.json()["detail"].lower()
+        assert "plan" in response.json()["error"]["message"].lower()
 
     async def test_create_milestone_nonexistent_plan(self, client, strategic_staff):
         """Test creating a milestone for a plan that doesn't exist."""

@@ -47,9 +47,9 @@ class TestListRoles:
 
         # Verify expected roles exist
         role_ids = [role["id"] for role in data]
-        assert "PATRON" in role_ids
-        assert "STAFF" in role_ids
-        assert "ADMIN" in role_ids
+        assert "patron" in role_ids
+        assert "staff" in role_ids
+        assert "admin" in role_ids
 
     async def test_list_roles_includes_permissions(self, client: TestClient, admin_token):
         """Test that role listing includes permissions for each role."""
@@ -90,48 +90,48 @@ class TestGetRole:
     async def test_get_role_patron(self, client: TestClient, admin_token):
         """Test getting the PATRON role."""
         response = await client.get(
-            "/api/v1/roles/PATRON",
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "PATRON"
+        assert data["id"] == "patron"
         assert "name" in data
         assert "permissions" in data
 
     async def test_get_role_admin(self, client: TestClient, admin_token):
         """Test getting the ADMIN role."""
         response = await client.get(
-            "/api/v1/roles/ADMIN",
+            "/api/v1/roles/admin",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "ADMIN"
+        assert data["id"] == "admin"
 
     async def test_get_role_staff(self, client: TestClient, admin_token):
         """Test getting the STAFF role."""
         response = await client.get(
-            "/api/v1/roles/STAFF",
+            "/api/v1/roles/staff",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "STAFF"
+        assert data["id"] == "staff"
 
     async def test_get_role_child(self, client: TestClient, admin_token):
         """Test getting the CHILD role."""
         response = await client.get(
-            "/api/v1/roles/CHILD",
+            "/api/v1/roles/child",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == "CHILD"
+        assert data["id"] == "child"
 
     async def test_get_nonexistent_role(self, client: TestClient, admin_token):
         """Test getting a non-existent role returns 404."""
@@ -141,12 +141,12 @@ class TestGetRole:
         )
 
         assert response.status_code == status.HTTP_404_NOT_FOUND
-        assert "not found" in response.json()["detail"].lower()
+        assert "not found" in response.json()["error"]["message"].lower()
 
     async def test_get_role_requires_admin(self, client: TestClient, patron_token):
         """Test that getting a role requires admin privileges."""
         response = await client.get(
-            "/api/v1/roles/PATRON",
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {patron_token}"},
         )
 
@@ -169,7 +169,7 @@ class TestCreateRole:
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "not supported" in response.json()["detail"].lower()
+        assert "not supported" in response.json()["error"]["message"].lower()
 
 
 @pytest.mark.integration
@@ -179,12 +179,12 @@ class TestDeleteRole:
     async def test_delete_role_not_allowed(self, client: TestClient, admin_token):
         """Test that deleting system roles is not allowed."""
         response = await client.delete(
-            "/api/v1/roles/PATRON",
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "cannot be deleted" in response.json()["detail"].lower()
+        assert "cannot be deleted" in response.json()["error"]["message"].lower()
 
 
 @pytest.mark.integration
@@ -204,7 +204,7 @@ class TestRoleDescriptions:
         for role in data:
             assert "description" in role
             # Description should be non-empty for standard roles
-            if role["id"] in ["PATRON", "STAFF", "ADMIN", "SUPER_ADMIN"]:
+            if role["id"] in ["patron", "staff", "admin", "super_admin"]:
                 assert role["description"] is not None
                 assert len(role["description"]) > 0
 
@@ -234,14 +234,14 @@ class TestRolePermissions:
         """Test that admin role has more permissions than patron."""
         # Get ADMIN role
         admin_response = await client.get(
-            "/api/v1/roles/ADMIN",
+            "/api/v1/roles/admin",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         admin_data = admin_response.json()
 
         # Get PATRON role
         patron_response = await client.get(
-            "/api/v1/roles/PATRON",
+            "/api/v1/roles/patron",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         patron_data = patron_response.json()
@@ -258,7 +258,7 @@ class TestRolePermissions:
     async def test_staff_has_specific_permissions(self, client: TestClient, admin_token):
         """Test that staff role has appropriate permissions."""
         response = await client.get(
-            "/api/v1/roles/STAFF",
+            "/api/v1/roles/staff",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
 
@@ -287,13 +287,13 @@ class TestAllRoleTypes:
 
         # Check all expected roles from UserRole enum
         expected_roles = [
-            "SUPER_ADMIN",
-            "ADMIN",
-            "STAFF",
-            "PATRON",
-            "CHILD",
-            "BOOKMOBILE",
-            "HOMEBOND",
+            "super_admin",
+            "admin",
+            "staff",
+            "patron",
+            "child",
+            "bookmobile",
+            "homebond",
         ]
 
         for expected in expected_roles:
