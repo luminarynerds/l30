@@ -93,6 +93,50 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 2b. Redis: container running + DNS resolves from backend + authed PING
+#
+# 2026-07-04 incident: a neighboring compose op recreated l30-redis and left it
+# in Created state (never started). Every login failed (token checks hit redis)
+# while this script passed green three times: gate 1 only checks network
+# *membership* (a Created container still counts), gate 2 only resolves the
+# database hostname, and gate 3's /api/v1/health is liveness-only by design.
+# ---------------------------------------------------------------------------
+step "2b" "redis reachability (l30-redis)"
+
+REDIS_STATE=$(docker inspect -f '{{.State.Status}}' l30-redis 2>/dev/null || true)
+if [ "$REDIS_STATE" = "running" ]; then
+    ok "l30-redis container state = running"
+else
+    fail "l30-redis container state = '${REDIS_STATE:-not found}' (expected running)" \
+         "docker start l30-redis  # if it crash-loops, check AOF: docker logs --tail 50 l30-redis"
+fi
+
+REDIS_DNS=$(docker exec l30-backend sh -c \
+    'getent hosts redis 2>/dev/null | awk "{print \$1; exit}"' 2>/dev/null | tr -d '\r')
+if [ -n "$REDIS_DNS" ]; then
+    ok "l30-backend resolves redis -> $REDIS_DNS"
+else
+    fail "l30-backend cannot resolve 'redis' DNS" \
+         "l30-redis not on $NETWORK with the backend; bash scripts/reconnect-network.sh"
+fi
+
+if [ "$REDIS_STATE" = "running" ]; then
+    # requirepass is set in prod: a bare `redis-cli ping` returns NOAUTH and
+    # would false-fail on a healthy redis. Auth via REDISCLI_AUTH (env, not
+    # argv) so the password never appears in a process list.
+    ENV_FILE="${ENV_FILE:-/opt/l30/.env.prod}"
+    REDIS_PASS=$(grep -m1 '^REDIS_PASSWORD=' "$ENV_FILE" 2>/dev/null | cut -d= -f2-)
+    REDIS_PING=$(docker exec -e REDISCLI_AUTH="$REDIS_PASS" l30-redis \
+        redis-cli --no-auth-warning ping 2>/dev/null | tr -d '\r')
+    if [ "$REDIS_PING" = "PONG" ]; then
+        ok "redis-cli ping -> PONG"
+    else
+        fail "redis-cli ping did not return PONG (got: '${REDIS_PING:-no response}')" \
+             "docker logs --tail 100 l30-redis"
+    fi
+fi
+
+# ---------------------------------------------------------------------------
 # 3. Backend /api/v1/health (via in-network DNS)
 # ---------------------------------------------------------------------------
 step 3 "backend health endpoint"
