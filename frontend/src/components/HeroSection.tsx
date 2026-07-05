@@ -67,7 +67,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       className={
         hasHero
-          ? 'relative pt-2 pb-4'
+          ? '-mt-8 relative pt-28 pb-4'
           : 'relative overflow-hidden max-w-5xl mx-auto pt-2 pb-4 px-6 rounded-xl bg-gradient-to-b from-lsc-cream/30 via-lsc-cream/10 to-brand-50/40 dark:from-lsc-dark dark:via-lsc-dark dark:to-lsc-brown/60'
       }
     >
