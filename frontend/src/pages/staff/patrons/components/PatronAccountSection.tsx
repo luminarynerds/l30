@@ -136,18 +136,28 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
     })
   }
 
+  // Persistent live region: survives the loading/loaded swap below so
+  // screen readers get one announcement instead of a torn-down node.
+  const accountStatusRegion = (
+    <div role="status" aria-live="polite" className="sr-only">
+      {isLoadingAccount
+        ? t('aria.patronAccount.loadingAccount', 'Loading account…')
+        : t('aria.patronAccount.accountLoaded', 'Account loaded')}
+    </div>
+  )
+
   if (isLoadingAccount) {
     return (
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
+        {accountStatusRegion}
         <div className="flex items-center gap-2 mb-4">
           <Wallet className="w-5 h-5 text-lsc-rose" />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
             Prepaid Account
           </h3>
         </div>
-        <div role="status" aria-live="polite" className="flex items-center justify-center py-4">
+        <div className="flex items-center justify-center py-4">
           <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-          <span className="sr-only">Loading account…</span>
         </div>
       </div>
     )
@@ -156,6 +166,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
   if (!account) {
     return (
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
+        {accountStatusRegion}
         <div className="flex items-center gap-2 mb-4">
           <Wallet className="w-5 h-5 text-lsc-rose" />
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -171,6 +182,7 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
 
   return (
     <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
+      {accountStatusRegion}
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
           <Wallet className="w-5 h-5 text-lsc-rose" />
@@ -257,10 +269,18 @@ export function PatronAccountSection({ patronId }: PatronAccountSectionProps) {
         <h4 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/60 flex items-center gap-1 mb-2">
           <ArrowUpDown className="w-3.5 h-3.5" /> Recent Transactions
         </h4>
+        {/* Persistent live region: survives the loading/results swap below so
+            screen readers get one announcement instead of a torn-down node. */}
+        <div role="status" aria-live="polite" className="sr-only">
+          {isLoadingTx
+            ? t('aria.patronAccount.loadingTransactions', 'Loading transactions…')
+            : transactions && transactions.items.length > 0
+              ? t('aria.patronAccount.transactionsLoaded', { count: String(transactions.items.length) })
+              : t('aria.patronAccount.noTransactions', 'No transactions yet')}
+        </div>
         {isLoadingTx ? (
-          <div role="status" aria-live="polite" className="flex items-center justify-center py-3">
+          <div className="flex items-center justify-center py-3">
             <Loader2 className="w-4 h-4 motion-safe:animate-spin text-lsc-rose" aria-hidden="true" />
-            <span className="sr-only">Loading transactions…</span>
           </div>
         ) : transactions && transactions.items.length > 0 ? (
           <div className="space-y-1">
