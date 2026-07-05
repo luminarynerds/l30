@@ -2413,6 +2413,7 @@
       "friSat": "Viernes a sábado",
       "monThur": "Lunes a jueves",
       "openNow": "Abierto ahora",
+      "statusRegion": "Estado y horario de la biblioteca",
       "openUntil": "Abierto hasta las {time}",
       "opensAt": "Abre a las {time}",
       "sunday": "Domingo",
