@@ -70,7 +70,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
         <p className="font-mono text-xs normal-case text-lsc-rose dark:text-lsc-rose mb-6 motion-safe:animate-hero-fade-up-0">
-          {t('home.hero.tagline')}
+          {branding.tagline || t('home.hero.tagline')}
         </p>
 
         <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
