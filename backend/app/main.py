@@ -162,6 +162,9 @@ async def startup_event():
     # Validate and log PII encryption configuration
     _validate_pii_encryption_startup()
 
+    # Warn loudly if bot/CAPTCHA protection is off in production
+    _validate_turnstile_startup()
+
     try:
         init_scheduler()
     except Exception as e:  # noqa: BLE001  # startup must not crash on scheduler failure
@@ -203,6 +206,23 @@ def _validate_pii_encryption_startup() -> None:
             )
     except Exception as e:
         logger.error(f"Failed to validate PII encryption configuration: {e}", exc_info=True)
+
+
+def _validate_turnstile_startup() -> None:
+    current_settings = get_settings()
+
+    if current_settings.environment == "production" and getattr(
+        current_settings, "turnstile_disabled", False
+    ):
+        logger.warning(
+            "TURNSTILE_DISABLED=true in PRODUCTION -- bot/CAPTCHA protection is OFF "
+            "on ALL public forms that call verify_turnstile, not just login: "
+            "registration, event registration, book challenge submissions, "
+            "public-records requests, card applications, account-security, and "
+            "password flows. This is expected on a fresh self-host that hasn't "
+            "logged in yet, but before exposing this site to the public internet, "
+            "set a real CF_TURNSTILE_SECRET and TURNSTILE_DISABLED=false."
+        )
 
 
 @app.on_event("shutdown")
